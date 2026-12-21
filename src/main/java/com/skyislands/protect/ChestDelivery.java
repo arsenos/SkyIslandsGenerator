@@ -10,6 +10,7 @@ import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.protocol.MovementControllerType;
 import com.hypixel.hytale.server.core.HytaleServer;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
@@ -18,7 +19,6 @@ import com.hypixel.hytale.server.core.modules.entity.item.ItemComponent;
 import com.hypixel.hytale.server.core.modules.entity.item.ItemPhysicsComponent;
 import com.hypixel.hytale.server.core.modules.entity.item.PreventPickup;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
-import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -134,13 +134,21 @@ public final class ChestDelivery {
             {0, 0, 0}, {0, 1, 0}, {0, -1, 0}, {1.5, 0, 0}, {-1.5, 0, 0}, {0, 0, 1.5}, {0, 0, -1.5}
     };
 
-    private enum Phase { WAIT, FLY_IN, HOVER, DROP, FLY_OFF, DONE }
+    private enum Phase { WAIT, FLY_IN, HOVER, DROP, FLY_OFF, HOLD, DONE }
+
+    /** A held pterodactyl (/islandadmin pterohold) is removed after this long. */
+    private static final long HOLD_MAX_MS = 300_000;
+    /** Held pterodactyl: this far in front of the player, origin this high above their feet. */
+    private static final double HOLD_DIST = 5;
+    private static final double HOLD_UP = 2.5;
+    /** The newest test delivery or held pterodactyl (one at a time on the server). */
+    private static volatile ChestDelivery currentTest;
 
     private final World world;
     private final IslandPlot plot;
     private final long startedAt = System.currentTimeMillis();
     private ScheduledFuture<?> task;
-    private Phase phase = Phase.WAIT;
+    private volatile Phase phase = Phase.WAIT;
     private long phaseAt;
     private long arrivedAt;
     private long seenAt;
@@ -154,39 +162,187 @@ public final class ChestDelivery {
     private Ref<EntityStore> bird;
     private Ref<EntityStore> item;
     private boolean chestDone;
-    /** Test run (/islandadmin testdelivery): flies and drops the chest item, but places no chest block. */
+    /** Test run (/islandadmin testdelivery, pterohold): flies and drops the chest item, but places no chest block. */
     private final boolean test;
+    /** Test runs: the admin who asked (gets chat messages at each step). null for real deliveries. */
+    private final UUID tester;
+    /** Test runs: /islandadmin pterohold asked to freeze (true) or release (false) the bird. */
+    private volatile boolean freezeWanted;
+    /** When the freeze started (0 = not frozen). World thread. */
+    private long frozenAt;
+    /** /islandadmin pterohold on a held bird: remove it. */
+    private volatile boolean stopWanted;
+    /** Last place and heading the bird was put at (for freezing it there). */
+    private Vector3d lastBirdPos;
+    private double[] lastFace = {0, 1};
+    /** Held bird (Phase.HOLD): where it stays and which way it faces. */
+    private Vector3d holdPos;
+    private double[] holdFace = {1, 0};
+    /** Carry offset the chest was last mounted with (re-mounted when /islandadmin chestoffset changes it). */
+    private double mountedDown = Double.NaN, mountedBack = Double.NaN;
 
-    private ChestDelivery(World world, IslandPlot plot, boolean test) {
+    private ChestDelivery(World world, IslandPlot plot, UUID tester) {
         this.world = world;
         this.plot = plot;
-        this.test = test;
+        this.test = tester != null;
+        this.tester = tester;
+    }
+
+    private String id() {
+        return plot != null ? plot.id() : "test " + tester;
+    }
+
+    private String activeKey() {
+        return test ? "test#" + tester : plot.id();
+    }
+
+    /** Chat line to the admin running a test (also logged). Never throws. */
+    private void tell(String text) {
+        if (!test) return;
+        LOG.at(Level.INFO).log("[SkyIslands] Test delivery (" + tester + "): " + text);
+        try {
+            PlayerRef p = Universe.get().getPlayer(tester);
+            if (p != null) p.sendMessage(Message.raw("[Sky Islands] " + text));
+        } catch (RuntimeException | LinkageError ignored) {
+            // chat is best effort
+        }
     }
 
     /**
-     * /islandadmin testdelivery: one delivery to the owner of plot, wherever they stand on it, without
-     * placing a chest block (the dropped chest item just disappears). For tuning the carry offset.
+     * /islandadmin testdelivery: one delivery to the admin wherever they stand in this world, on any
+     * island or none, without placing a chest block (the dropped chest item just disappears). For
+     * tuning the carry offset. Each step is reported in the admin's chat.
      */
-    public static String startTest(@Nonnull World world, @Nonnull IslandPlot plot) {
-        String key = plot.id() + "#test";
-        if (!ACTIVE.add(key)) return "A test delivery is already on its way.";
-        ChestDelivery d = new ChestDelivery(world, plot, true);
+    public static String startTest(@Nonnull World world, @Nonnull PlayerRef player) {
+        UUID uuid = player.getUuid();
+        String key = "test#" + uuid;
+        if (!ACTIVE.add(key)) {
+            return "Your test pterodactyl is still out. Run /islandadmin pterohold to freeze or remove it.";
+        }
+        ChestDelivery d = new ChestDelivery(world, null, uuid);
+        currentTest = d;
         try {
             d.task = HytaleServer.get().getTaskScheduler().scheduleAtFixedRate(d::post, TICK_MS, TICK_MS,
                     TimeUnit.MILLISECONDS);
         } catch (RuntimeException | LinkageError e) {
             ACTIVE.remove(key);
+            if (currentTest == d) currentTest = null;
             return "Could not start a test delivery: " + e;
         }
         double[] o = carryOffset();
-        return "Test delivery on its way (chest " + o[0] + " below, " + o[1] + " behind the bird). Look ahead.";
+        return "Test delivery starting (chest " + o[0] + " below, " + o[1] + " behind the bird). "
+                + "It flies in from the way you're looking in about 2 seconds. Run /islandadmin pterohold to freeze it in the air.";
+    }
+
+    /**
+     * /islandadmin pterohold. If your test delivery is flying: freezes it where it is (run again to let
+     * it carry on). If a held pterodactyl is there: removes it. Otherwise: a pterodactyl appears 5 blocks
+     * in front of you, side-on, holding the chest still, until you run the command again (or 5 minutes).
+     * While it is frozen or held, /islandadmin chestoffset moves the chest right away.
+     */
+    public static String toggleHold(@Nonnull World world, @Nonnull PlayerRef player) {
+        ChestDelivery c = currentTest;
+        if (c != null && c.phase != Phase.DONE && ACTIVE.contains(c.activeKey())) {
+            if (c.phase == Phase.HOLD) {
+                c.stopWanted = true;
+                return "Removing the held pterodactyl.";
+            }
+            if (c.phase == Phase.WAIT) {
+                return "The test pterodactyl hasn't appeared yet. Run /islandadmin pterohold again once you see it.";
+            }
+            if (c.freezeWanted) {
+                c.freezeWanted = false;
+                return "Released. The test delivery carries on.";
+            }
+            c.freezeWanted = true;
+            double[] o = carryOffset();
+            return "Frozen in place (chest " + o[0] + " below, " + o[1] + " behind). Change it with "
+                    + "/islandadmin chestoffset <down> <back> and the chest moves right away. "
+                    + "Run /islandadmin pterohold again to let it carry on.";
+        }
+        UUID uuid = player.getUuid();
+        String key = "test#" + uuid;
+        if (!ACTIVE.add(key)) return "Your test pterodactyl is still out; wait a moment and try again.";
+        ChestDelivery d = new ChestDelivery(world, null, uuid);
+        d.phase = Phase.HOLD;
+        currentTest = d;
+        try {
+            world.execute(() -> {
+                try {
+                    if (!d.spawnHeld()) {
+                        d.finish();
+                        return;
+                    }
+                    d.task = HytaleServer.get().getTaskScheduler().scheduleAtFixedRate(d::post, TICK_MS, TICK_MS,
+                            TimeUnit.MILLISECONDS);
+                } catch (RuntimeException | LinkageError e) {
+                    d.tell("Could not show the pterodactyl: " + e);
+                    d.finish();
+                }
+            });
+        } catch (RuntimeException e) {
+            ACTIVE.remove(key);
+            if (currentTest == d) currentTest = null;
+            return "Could not show the pterodactyl: " + e;
+        }
+        return "A pterodactyl is appearing 5 blocks in front of you, holding the chest still. "
+                + "Change the spot with /islandadmin chestoffset <down> <back>; run /islandadmin pterohold again to remove it.";
+    }
+
+    /** Spawns the held bird in front of the tester, side-on. World thread. False (after telling them) on failure. */
+    private boolean spawnHeld() {
+        PlayerRef owner = Universe.get().getPlayer(tester);
+        Store<EntityStore> store = world.getEntityStore().getStore();
+        Ref<EntityStore> pref = owner == null ? null : owner.getReference();
+        if (pref == null || !pref.isValid() || pref.getStore() != store) {
+            tell("You need to be in this world to see the pterodactyl.");
+            return false;
+        }
+        TransformComponent tc = store.getComponent(pref, TransformComponent.getComponentType());
+        if (tc == null) {
+            tell("Couldn't find where you are.");
+            return false;
+        }
+        Vector3d pp = new Vector3d(tc.getPosition());
+        double[] look = lookDirection(store, pref);
+        holdPos = new Vector3d(pp.x + look[0] * HOLD_DIST, pp.y + HOLD_UP, pp.z + look[1] * HOLD_DIST);
+        // Side-on (facing to your left), so "back" shows as left/right and "down" as up/down.
+        holdFace = new double[]{look[1], -look[0]};
+        var pair = NPCPlugin.get().spawnNPC(store, ROLE, null, holdPos, Rotation3f.ZERO);
+        if (pair == null || pair.first() == null || !pair.first().isValid()) {
+            tell("The server couldn't spawn a " + ROLE + ". Check the server log for errors.");
+            return false;
+        }
+        bird = pair.first();
+        moveBird(store, holdPos, holdFace[0], holdFace[1]);
+        spawnCarriedItem(store, holdPos, holdFace[0], holdFace[1]);
+        if (item == null) tell("The pterodactyl is there, but the chest item couldn't be made (see the server log).");
+        phaseAt = System.currentTimeMillis();
+        return true;
+    }
+
+    /** Horizontal direction the player looks (unit), or (0, -1). */
+    private static double[] lookDirection(Store<EntityStore> store, Ref<EntityStore> pref) {
+        try {
+            HeadRotation hr = store.getComponent(pref, HeadRotation.getComponentType());
+            if (hr != null) {
+                Vector3d d = hr.getDirection();
+                if (d != null && d.x * d.x + d.z * d.z > 1e-4) {
+                    double l = Math.sqrt(d.x * d.x + d.z * d.z);
+                    return new double[]{d.x / l, d.z / l};
+                }
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // fall back below
+        }
+        return new double[]{0, -1};
     }
 
     /** Call instead of StarterChest.place when an island finishes building. Any thread. */
     public static void start(@Nonnull World world, @Nonnull IslandPlot plot) {
         if (!StarterChest.needsChest(plot)) return;
         if (!ACTIVE.add(plot.id())) return; // already on its way
-        ChestDelivery d = new ChestDelivery(world, plot, false);
+        ChestDelivery d = new ChestDelivery(world, plot, null);
         try {
             d.task = HytaleServer.get().getTaskScheduler().scheduleAtFixedRate(d::post, TICK_MS, TICK_MS,
                     TimeUnit.MILLISECONDS);
@@ -229,8 +385,23 @@ public final class ChestDelivery {
                 waitForPlayer(now);
                 return;
             }
+            if (phase == Phase.HOLD) {
+                Store<EntityStore> hs = world.getEntityStore().getStore();
+                if (stopWanted || now - phaseAt > HOLD_MAX_MS || bird == null || !bird.isValid()) {
+                    tell(stopWanted ? "Held pterodactyl removed." : "Held pterodactyl removed (time's up or it vanished).");
+                    finish();
+                    return;
+                }
+                moveBird(hs, holdPos, holdFace[0], holdFace[1]);
+                carry(hs, holdPos, holdFace[0], holdFace[1]);
+                followHeading(hs, holdFace[0], holdFace[1], now);
+                return;
+            }
+            if (freezeWanted || frozenAt != 0) {
+                if (frozen(now)) return;
+            }
             if (!chestDone && now - arrivedAt > HARD_DEADLINE_MS) {
-                LOG.at(Level.INFO).log("[SkyIslands] Chest delivery for " + plot.id() + " overran; placing chest");
+                LOG.at(Level.INFO).log("[SkyIslands] Chest delivery for " + id() + " overran; placing chest");
                 placeChest();
             }
             Store<EntityStore> store = world.getEntityStore().getStore();
@@ -273,17 +444,54 @@ public final class ChestDelivery {
                     double s = leaveDistance(t); // accelerate, then cruise
                     double[] h = outPath.heading(s, dirX, dirZ);
                     moveBird(store, outPath.at(s), h[0], h[1]);
-                    if (t >= flyOffMs || s >= outPath.length) finish();
+                    if (t >= flyOffMs || s >= outPath.length) {
+                        tell("Test delivery done.");
+                        finish();
+                    }
                 }
                 default -> {
                 }
             }
         } catch (RuntimeException | LinkageError e) {
-            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Chest delivery failed for " + plot.id()
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Chest delivery failed for " + id()
                     + "; placing chest directly");
+            tell("The test delivery hit an error: " + e + " (full error in the server log).");
             placeChest();
             finish();
         }
+    }
+
+    /**
+     * Test runs: keeps the bird (and the chest, while carried) where it was when pterohold froze it.
+     * On release, shifts the timeline by the frozen time so the flight carries on from there.
+     * True while frozen.
+     */
+    private boolean frozen(long now) {
+        Store<EntityStore> store = world.getEntityStore().getStore();
+        if (freezeWanted) {
+            if (frozenAt == 0) {
+                frozenAt = now;
+                LOG.at(Level.INFO).log("[SkyIslands] Test delivery frozen in phase " + phase + " at " + lastBirdPos);
+            }
+            if (now - frozenAt > HOLD_MAX_MS) {
+                tell("The frozen pterodactyl was removed after 5 minutes.");
+                finish();
+                return true;
+            }
+            if (lastBirdPos != null) {
+                moveBird(store, lastBirdPos, lastFace[0], lastFace[1]);
+                if (phase == Phase.FLY_IN || phase == Phase.HOVER) {
+                    carry(store, lastBirdPos, lastFace[0], lastFace[1]);
+                    followHeading(store, lastFace[0], lastFace[1], now);
+                }
+            }
+            return true;
+        }
+        long held = now - frozenAt;
+        frozenAt = 0;
+        phaseAt += held;
+        arrivedAt += held;
+        return false;
     }
 
     private void waitForPlayer(long now) {
@@ -291,7 +499,12 @@ public final class ChestDelivery {
             finish();
             return;
         }
-        if (now - startedAt > WAIT_FOR_PLAYER_MS) {
+        if (now - startedAt > (test ? 10_000 : WAIT_FOR_PLAYER_MS)) {
+            if (test) {
+                tell("Test delivery cancelled: couldn't find you in this world. Run it again where you stand.");
+                finish();
+                return;
+            }
             LOG.at(Level.INFO).log("[SkyIslands] Owner of " + plot.id() + " didn't arrive; placing starter chest");
             placeChest();
             finish();
@@ -299,7 +512,7 @@ public final class ChestDelivery {
         }
         PlayerRef owner;
         try {
-            owner = Universe.get().getPlayer(UUID.fromString(plot.ownerUuid()));
+            owner = Universe.get().getPlayer(test ? tester : UUID.fromString(plot.ownerUuid()));
         } catch (IllegalArgumentException e) {
             owner = null;
         }
@@ -310,13 +523,15 @@ public final class ChestDelivery {
         TransformComponent tc = store.getComponent(pref, TransformComponent.getComponentType());
         if (tc == null) return;
         Vector3d pp = new Vector3d(tc.getPosition());
-        double[] sp = ShaperCache.get(plot).spawnPoint();
-        double dx = pp.x - sp[0], dz = pp.z - sp[2];
-        // Up to FLYING_ABOVE blocks above the plaza still counts (a player in flight mode hovers there).
-        double up = pp.y - sp[1];
-        if (!test && (dx * dx + dz * dz > ARRIVE_RADIUS * ARRIVE_RADIUS || up < -12 || up > FLYING_ABOVE)) {
-            seenAt = 0;
-            return;
+        if (!test) {
+            double[] sp = ShaperCache.get(plot).spawnPoint();
+            double dx = pp.x - sp[0], dz = pp.z - sp[2];
+            // Up to FLYING_ABOVE blocks above the plaza still counts (a player in flight mode hovers there).
+            double up = pp.y - sp[1];
+            if (dx * dx + dz * dz > ARRIVE_RADIUS * ARRIVE_RADIUS || up < -12 || up > FLYING_ABOVE) {
+                seenAt = 0;
+                return;
+            }
         }
         // Let the spawn teleport (position + view yaw) settle on the client before reading where the
         // player looks, so the bird really comes from in front of them.
@@ -328,7 +543,7 @@ public final class ChestDelivery {
 
         // Arrived.
         arrivedAt = now;
-        double[] open = StarterChest.openViewDirection(plot);
+        double[] open = test ? new double[]{0, -1} : StarterChest.openViewDirection(plot);
         dirX = open[0];
         dirZ = open[1];
         HeadRotation hr = store.getComponent(pref, HeadRotation.getComponentType());
@@ -340,8 +555,15 @@ public final class ChestDelivery {
                 dirZ = d.z / l;
             }
         }
-        spot = StarterChest.findSpotNear(world, plot, pp.x, pp.y, pp.z, dirX, dirZ);
+        if (test) {
+            // Batch 9 looked for ground on the admin's first island only; standing anywhere else, the bird
+            // went to that island's spawn, out of sight. A test now uses whatever is in front of you.
+            spot = testSpot(pp);
+        } else {
+            spot = StarterChest.findSpotNear(world, plot, pp.x, pp.y, pp.z, dirX, dirZ);
+        }
         if (spot == null) {
+            double[] sp = ShaperCache.get(plot).spawnPoint();
             // Flying above the ground: look for ground under the player, down to the plaza height.
             for (double gy = pp.y - 8; spot == null && gy >= sp[1] - 8; gy -= 8) {
                 spot = StarterChest.findSpotNear(world, plot, pp.x, gy, pp.z, dirX, dirZ);
@@ -365,25 +587,28 @@ public final class ChestDelivery {
         var pair = NPCPlugin.get().spawnNPC(store, ROLE, null, start, Rotation3f.ZERO);
         if (pair == null || pair.first() == null || !pair.first().isValid()) {
             LOG.at(Level.INFO).log("[SkyIslands] Could not spawn " + ROLE + " for chest delivery; placing directly");
+            tell("The server couldn't spawn a " + ROLE + ". Check the server log for errors.");
             placeChest();
             finish();
             return;
         }
         bird = pair.first();
-        spawnCarriedItem(store);
+        double[] h0 = inPath.heading(0, -dirX, -dirZ);
+        spawnCarriedItem(store, start, h0[0], h0[1]);
         next(Phase.FLY_IN, now);
-        LOG.at(Level.INFO).log("[SkyIslands] Starter chest delivery for " + plot.id() + " to "
+        LOG.at(Level.INFO).log("[SkyIslands] Starter chest delivery for " + id() + " to "
                 + spot[0] + "," + spot[1] + "," + spot[2]);
+        tell("Pterodactyl coming in from " + Math.round(start.distance(pp)) + " blocks away, in front of you."
+                + (item == null ? " (The chest item couldn't be made; see the server log.)" : ""));
     }
 
     /** The visible "carried" chest: a chest item entity nobody can pick up. Optional. */
-    private void spawnCarriedItem(Store<EntityStore> store) {
+    private void spawnCarriedItem(Store<EntityStore> store, Vector3d birdPos, double fx, double fz) {
         try {
             String name = StarterChest.chestBlockName();
             var items = Item.getAssetMap();
             if (name == null || items == null || items.getAsset(name) == null) return;
-            double[] h0 = inPath.heading(0, -dirX, -dirZ);
-            Vector3d p = carryPos(start, h0[0], h0[1]);
+            Vector3d p = carryPos(birdPos, fx, fz);
             Holder<EntityStore> h = ItemComponent.generateItemDrop(store, new ItemStack(name, 1), p,
                     Rotation3f.ZERO, 0f, 0f, 0f);
             if (h == null) return;
@@ -399,7 +624,7 @@ public final class ChestDelivery {
                 // cosmetic
             }
             item = store.addEntity(h, AddReason.SPAWN);
-            mountItem(store, h0[0], h0[1]);
+            mountItem(store, fx, fz);
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.INFO).log("[SkyIslands] Chest delivery: no carried chest item (" + e + ")");
             item = null;
@@ -426,6 +651,8 @@ public final class ChestDelivery {
             if (mounted) store.tryRemoveComponent(item, type);
             store.putComponent(item, type, MountedComponent.forEntity(bird, 1, CHEST_ANCHOR_NODE,
                     mountOffset(fx, fz), MovementControllerType.Passenger));
+            mountedDown = carryDown;
+            mountedBack = carryBack;
             mounted = true;
             mountFx = fx;
             mountFz = fz;
@@ -524,6 +751,14 @@ public final class ChestDelivery {
         TransformComponent tc = store.getComponent(bird, TransformComponent.getComponentType());
         if (tc == null) return;
         tc.setPosition(p);
+        lastBirdPos = new Vector3d(p);
+        if (fx * fx + fz * fz > 1e-6) lastFace = new double[]{fx, fz};
+        try {
+            Velocity v = store.getComponent(bird, Velocity.getComponentType());
+            if (v != null) v.setZero(); // the bird's own AI must not drift it between our updates
+        } catch (RuntimeException | LinkageError ignored) {
+            // cosmetic
+        }
         if (fx * fx + fz * fz > 1e-6) {
             try {
                 tc.setRotation(Rotation3f.lookAt(fx, 0, fz));
@@ -534,6 +769,8 @@ public final class ChestDelivery {
     }
 
     private void carry(Store<EntityStore> store, Vector3d birdPos, double fx, double fz) {
+        // /islandadmin chestoffset changed the offset since the chest was attached: attach it again.
+        if (mounted && (carryDown != mountedDown || carryBack != mountedBack)) mountItem(store, fx, fz);
         setPos(store, item, carryPos(birdPos, fx, fz));
     }
 
@@ -640,7 +877,8 @@ public final class ChestDelivery {
     private void cancel() {
         ScheduledFuture<?> t = task;
         if (t != null) t.cancel(false);
-        ACTIVE.remove(test ? plot.id() + "#test" : plot.id());
+        ACTIVE.remove(activeKey());
+        if (currentTest == this) currentTest = null;
     }
 
     // ---------------------------------------------------------------- path planning (world thread)
@@ -673,6 +911,24 @@ public final class ChestDelivery {
             if (!segmentClear(pts[i], pts[i + 1])) return false;
         }
         return true;
+    }
+
+    /**
+     * Test runs: ground 3 to 5 blocks in front of the player (any island, any block), else a spot in
+     * the air 4 blocks ahead at their feet (the test chest is never placed, so it may fall into air).
+     */
+    private int[] testSpot(Vector3d pp) {
+        int feet = (int) Math.floor(pp.y);
+        for (int dist = 3; dist <= 5; dist++) {
+            int x = (int) Math.floor(pp.x + dirX * dist);
+            int z = (int) Math.floor(pp.z + dirZ * dist);
+            for (int y = feet + 3; y >= feet - 6; y--) {
+                if (solid(x + 0.5, y, z + 0.5) && !solid(x + 0.5, y + 1, z + 0.5) && !solid(x + 0.5, y + 2, z + 0.5)) {
+                    return new int[]{x, y + 1, z};
+                }
+            }
+        }
+        return new int[]{(int) Math.floor(pp.x + dirX * 4), feet, (int) Math.floor(pp.z + dirZ * 4)};
     }
 
     /**

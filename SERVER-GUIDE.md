@@ -49,6 +49,12 @@ opening the server to the public. The scripts and the port guide are in the `ser
 All these files are in the plugin's data folder on the server (the same folder as `islands.json`
 and `config.json`, inside `mods`).
 
+## Batch 9d changes
+
+- **Version line:** the log now says `SkyIslandsGenerator 0.3.3 (batch 9d)`.
+- **`/islandadmin testdelivery` works wherever you stand:** before, it looked for ground only on the first island you own, so when you stood anywhere else the pterodactyl flew to that other island, out of sight. Now it flies to the ground just in front of you (or drops the chest in the air if there's none). You no longer need to own an island, and your chat tells you each step: coming in, done, or why it stopped.
+- **`/islandadmin pterohold` (ops):** while a test delivery is flying, it freezes the pterodactyl and the chest right where they are; run it again to let the flight carry on. With no test delivery out, a pterodactyl appears 5 blocks in front of you, side-on, holding the chest still; run it again to remove it. While it's frozen or held, `/islandadmin chestoffset <down> <back>` moves the chest right away, so you can tune it by eye. It's removed by itself after 5 minutes.
+
 ## Batch 9c changes
 
 - **Version line:** `SkyIslandsGenerator 0.3.2 (batch 9c)`.
@@ -71,7 +77,7 @@ and `config.json`, inside `mods`).
 - **Flying players get the delivery too:** being in flight mode up to 64 blocks above the plaza still counts as arrived, and the chest spot is found on the ground under you.
 - **Smooth balloon and whale rides:** the invisible floor under a basket or whale deck can only move a whole block at a time, so players standing on it were moved in steps (jumpy). Now, after you stand in the basket or on the deck for under a second, you're seated in it and the game carries you smoothly. Press the dismount key or use `/island leave` to step off; you can then walk around the deck and won't be seated again until you've been off it for 3 seconds.
 - **Caves like the survival world's:** new islands (made after the server first runs batch 9) get winding tunnels that narrow and widen, flatter chambers where they meet, and "Swiss cheese" is now a maze of passages instead of round holes. Older islands keep their cave shapes so nothing gets cut in half. All caves, old and new, now get decor in parts that haven't been generated yet: mushrooms, small crystals, stalagmites and loose rocks on the floor, stalactites on the ceiling, gravel and moss patches, and a few glowing pieces that light them a little. Ores stay out of sky islands on purpose (they're in the portal world). `config.json` gets a new `cavesV9SinceMillis` line on first start; leave it alone.
-- **Tuning the chest position (ops):** `/islandadmin chestoffset` shows where the chest is held. `/islandadmin chestoffset <down> <back>` changes it live (blocks below and behind the bird; negative numbers mean above or in front). `/islandadmin testdelivery` flies a test chest to you on your own island without placing a chest. The setting resets on restart, so send the numbers that look right and they'll become the default.
+- **Tuning the chest position (ops):** `/islandadmin chestoffset` shows where the chest is held. `/islandadmin chestoffset <down> <back>` changes it live (blocks below and behind the bird; negative numbers mean above or in front). `/islandadmin testdelivery` flies a test chest to where you stand without placing a chest, and `/islandadmin pterohold` freezes it (or shows a still one in front of you). The setting resets on restart, so send the numbers that look right and they'll become the default.
 
 ## Batch 8 changes
 
