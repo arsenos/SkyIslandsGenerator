@@ -287,7 +287,16 @@ public final class IslandService {
             } catch (Throwable t) {
                 LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Starter chest failed for " + done.id());
             }
-            if (teleportWhenDone) {
+            PlayerRef watcher = null;
+            try {
+                // watching it being built: set them down on it now (the teleport releases the hold)
+                watcher = com.skyislands.build.BuildSpectator.buildFinished(done.id());
+            } catch (Throwable t) {
+                LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Watch-it-build release failed for " + done.id());
+            }
+            if (watcher != null) {
+                teleportToIsland(watcher, done);
+            } else if (teleportWhenDone) {
                 PlayerRef owner = onlinePlayer(done.ownerUuid());
                 if (owner != null) {
                     teleportToIsland(owner, done);
@@ -342,6 +351,12 @@ public final class IslandService {
                 return;
             }
             Store<EntityStore> store = ref.getStore();
+            try {
+                // held above an island being built (watch it build): let go first, in this same tick
+                com.skyislands.build.BuildSpectator.releaseHold(player);
+            } catch (Throwable t) {
+                LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Could not release a build watcher before teleporting");
+            }
             store.putComponent(ref, Teleport.getComponentType(), Teleport.createForPlayer(targetWorld, where));
         });
     }

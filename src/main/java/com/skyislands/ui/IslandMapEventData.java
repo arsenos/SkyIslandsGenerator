@@ -17,7 +17,8 @@ public final class IslandMapEventData {
                     .append(new KeyedCodec<>(KEY_NUM, Codec.FLOAT), (d, v) -> d.num = v, d -> d.num).add()
                     .build();
 
-    /** "pan:N|S|E|W", "me", "lobby", "build", "auto", "back", "width", "widthRelease", "randWidth". */
+    /** "pan:N|S|E|W", "me", "lobby", "build", "auto", "back", "width", "widthRelease", "randWidth",
+     *  "watchYes" / "watchNo" (answer to "Would you like to watch the island being built?"). */
     String action;
     /** "row,col" of the clicked map square. */
     String cell;

@@ -113,6 +113,8 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     /** Where the player stands (world blocks), for the "@" marker. */
     private int meX = Integer.MIN_VALUE, meZ = Integer.MIN_VALUE;
     private boolean done;
+    /** "Build here" was pressed: the page asks "Would you like to watch the island being built?". */
+    private boolean askingWatch;
 
     private final String[] shownColor = new String[GRID * GRID];
     private final String[] shownMark = new String[GRID * GRID];
@@ -225,8 +227,10 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         bind(events, "#Back", "back");
         bind(events, "#AutoPlace", "auto");
         bind(events, "#Build", "build");
+        bind(events, "#WatchYes", "watchYes");
+        bind(events, "#WatchNo", "watchNo");
 
-        cmd.set("#AutoPlace.Visible", fromCreator);
+        cmd.set("#AutoPlaceBox.Visible", fromCreator);
         cmd.set("#Back.Text", fromCreator ? "Back to creator" : "Close");
         cmd.set("#Build.Text", fromCreator ? "Build here" : "Design island here");
         pushInfo(cmd);
@@ -245,11 +249,27 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         if (done) {
             return;
         }
+        String a = data.action;
+        if (askingWatch) {
+            if ("watchYes".equals(a) || "watchNo".equals(a)) {
+                onWatchAnswer(store, "watchYes".equals(a));
+                return;
+            }
+            // anything else (a new pick, width, pan, Back...) drops the question and goes back to the map
+            if (data.cell == null && a == null) {
+                return;
+            }
+            UICommandBuilder cmd = new UICommandBuilder();
+            endWatchQuestion(cmd);
+            sendUpdate(cmd, false);
+            if ("back".equals(a)) {
+                return;
+            }
+        }
         if (data.cell != null) {
             onCellClicked(data.cell);
             return;
         }
-        String a = data.action;
         if (a == null) {
             return;
         }
@@ -281,7 +301,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             case "back" -> onBack(ref, store);
             case "auto" -> onAuto(store);
             case "build" -> onBuild(ref, store);
-            default -> { }
+            default -> { }   // watchYes / watchNo outside the question: ignore
         }
     }
 
@@ -381,7 +401,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         done = true;
         IslandPlot plot = service.createIsland(playerRef, world, settings, true, chosenSeed);
         close();
-        announce(plot);
+        announce(plot, false);
     }
 
     private void onBuild(Ref<EntityStore> ref, Store<EntityStore> store) {
@@ -403,19 +423,74 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             show(store, ref, page);
             return;
         }
-        IslandPlot plot = createAtPick(world);
+        // Sam (batch 8): ask first whether they want to watch it being built.
+        askWatch();
+    }
+
+    /** Swaps the Build buttons for the "watch it build?" answer buttons and puts the question in the info box. */
+    private void askWatch() {
+        askingWatch = true;
+        UICommandBuilder cmd = new UICommandBuilder();
+        cmd.set("#InfoTitle.Text", "Watch it being built?");
+        cmd.set("#Info.Text", "Yes: you float high above this spot while it's built. You can't move, but you can "
+                + "look around and watch your island appear. You're set down on it when it's done (/island lobby "
+                + "stops watching). No: it's built as usual and you're teleported there when it's ready. "
+                + "Click another square or press Back to change the spot.");
+        cmd.set("#BuildButtons.Visible", false);
+        cmd.set("#WatchButtons.Visible", true);
+        cmd.set("#Back.Text", "Back to the map");
+        cmd.set("#StatusText.Text", "Would you like to watch the island being built?");
+        cmd.set("#StatusText.Visible", true);
+        sendUpdate(cmd, false);
+    }
+
+    /** Back to the normal map footer and pick info (does not send). */
+    private void endWatchQuestion(UICommandBuilder cmd) {
+        askingWatch = false;
+        cmd.set("#WatchButtons.Visible", false);
+        cmd.set("#BuildButtons.Visible", true);
+        cmd.set("#Back.Text", fromCreator ? "Back to creator" : "Close");
+        cmd.set("#StatusText.Visible", false);
+        pushInfo(cmd);
+    }
+
+    /** "Yes, watch it build" / "No, just build it": claims the pick and starts the build exactly as before. */
+    private void onWatchAnswer(Store<EntityStore> store, boolean watch) {
+        World world = store.getExternalData().getWorld();
+        String problem = null;
+        if (selX == null || !service.registry().isSpotFree(selX, selZ, settings.width())) {
+            problem = "Someone just took that spot. Pick another teal square.";
+        } else if (!IslandService.isSkyWorld(world)) {
+            problem = "Islands can only be created in the sky world.";
+        } else {
+            problem = service.createBlockedReason(playerRef);
+        }
+        IslandPlot plot = problem == null ? createAtPick(world) : null;
         if (plot == null) {
             UICommandBuilder cmd = new UICommandBuilder();
+            endWatchQuestion(cmd);
             pushCells(cmd);
             pushInfo(cmd);
-            cmd.set("#StatusText.Text", "Someone just took that spot. Pick another teal square.");
+            cmd.set("#StatusText.Text", problem != null ? problem : "Someone just took that spot. Pick another teal square.");
             cmd.set("#StatusText.Visible", true);
             sendUpdate(cmd, false);
             return;
         }
         done = true;
+        askingWatch = false;
         close();
-        announce(plot);
+        boolean watching = false;
+        if (watch) {
+            try {
+                watching = com.skyislands.build.BuildSpectator.watch(playerRef, world, plot);
+            } catch (RuntimeException | LinkageError e) {
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Watch-it-build failed for " + playerRef.getUsername());
+            }
+            if (!watching) {
+                playerRef.sendMessage(Message.raw(PREFIX + "Couldn't lift you up to watch, sorry."));
+            }
+        }
+        announce(plot, watching);
     }
 
     /**
@@ -454,9 +529,10 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         return true;
     }
 
-    private void announce(IslandPlot plot) {
+    private void announce(IslandPlot plot, boolean watching) {
         playerRef.sendMessage(Message.raw(PREFIX + "Claimed a " + plot.islandWidth() + "-block-wide spot at "
-                + plot.centerWorldX() + ", " + plot.centerWorldZ() + ". You'll be teleported when it's built."));
+                + plot.centerWorldX() + ", " + plot.centerWorldZ() + "."
+                + (watching ? "" : " You'll be teleported when it's built.")));
         playerRef.sendMessage(Message.raw(PREFIX + "Island code: " + IslandCodes.of(plot)
                 + " (others can copy it with /island copy " + IslandCodes.of(plot) + ")"));
     }

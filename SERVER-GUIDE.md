@@ -49,6 +49,19 @@ opening the server to the public. The scripts and the port guide are in the `ser
 All these files are in the plugin's data folder on the server (the same folder as `islands.json`
 and `config.json`, inside `mods`).
 
+## Batch 8 changes
+
+- **Watch it build (optional).** After "Build here" on the spot picker, players are asked whether
+  they want to watch. Yes: they're lifted high above their island and held still in the air
+  (camera free, no falling, no damage) while it builds, then set down on it. No: same as before.
+  They're released early if they use `/island lobby` or `/island home`, after 10 minutes, or if the
+  build fails. To free someone, send them anywhere with a plugin teleport (for example make them
+  use `/island lobby`). `build-watchers.txt` in the plugin folder lets players who disconnect while
+  watching be set down safely on their next join; it's safe to delete.
+- **Starter chest delivery.** The pterodactyl carries the chest up at its claws, arrives 1.5x
+  faster and flies about 320 blocks away before it disappears.
+- **Smoother sliders** in the island creator: every 10-block width (like 500) can be picked.
+
 ## Batch 7 changes
 
 - **Islands can sit closer:** the open sky kept between islands is half what it was (applied once

@@ -39,10 +39,11 @@ import java.util.logging.Level;
 /**
  * Starter chest delivery: once the owner stands on their new island, a pterodactyl flies in from
  * ~80 blocks out (high, from the open-sky side the player faces) with the chest (a non-pickup chest
- * item entity kept under it every tick), following a path planned against world blocks (straight if
- * clear, else another direction, else climbing over obstacles), hovers in clear air in front of the
- * player, drops it, and flies off the same way. The chest block then appears where it landed.
- * Any failure places the chest directly; the chest is always placed at most ~8 s after arrival.
+ * item entity held in its claws every tick), following a path planned against world blocks (straight
+ * if clear, else another direction, else climbing over obstacles), hovers in clear air in front of the
+ * player, drops it, and flies off sideways and up until it is a speck ~320 blocks away (pulled in to
+ * loaded chunks). The chest block then appears where it landed.
+ * Any failure places the chest directly; the chest is always placed at most ~12 s after arrival.
  * All state is touched on the world thread only.
  */
 public final class ChestDelivery {
@@ -63,20 +64,64 @@ public final class ChestDelivery {
     private static final double[] FRONT_ANGLES_DEG = {0, 12, -12, 24, -24, 35, -35};
     /** Extra climb tried, in front, before cruising over obstacles. */
     private static final double[] START_CLIMB = {0, 14, 28, 42};
-    private static final double FLY_SPEED = 16;          // blocks/s average along the planned path
-    private static final long MIN_FLY_MS = 3_500;
-    private static final long MAX_FLY_MS = 6_500;
+    /** Approach pace multiplier over batch 7 (16 blocks/s, 3.5-6.5 s). Scales FLY_SPEED and the fly-in time limits. */
+    private static final double SPEED_FACTOR = 1.5;
+    private static final double FLY_SPEED = 16 * SPEED_FACTOR;                  // 24 blocks/s average along the fly-in path
+    private static final long MIN_FLY_MS = Math.round(3_500 / SPEED_FACTOR);   // 2 333 ms
+    private static final long MAX_FLY_MS = Math.round(6_500 / SPEED_FACTOR);   // 4 333 ms
     private static final long HOVER_MS = 900;
     private static final long DROP_MS = 700;
-    private static final long HARD_DEADLINE_MS = 12_000; // from arrival: chest must exist by then
+    /** From arrival: chest must exist by then (fly-in max 4.3 s + hover 0.9 s + drop 0.7 s = 5.9 s normally). */
+    private static final long HARD_DEADLINE_MS = 12_000;
     private static final double START_DIST = 80;         // first appears this far out (shortened if unloaded)
     private static final double MIN_START_DIST = 40;
     private static final double START_HEIGHT = 24;       // above the hover point
-    private static final double LEAVE_DIST = 70;
-    private static final double LEAVE_HEIGHT = 30;
+    /** First leg of the departure (batch 7's whole departure): planned around obstacles, climbing over them. */
+    private static final double LEAVE_NEAR_DIST = 70;
+    private static final double LEAVE_NEAR_HEIGHT = 30;
+    /** Then straight on, climbing, out to here (horizontal from the hover point), so it shrinks to a speck. */
+    private static final double LEAVE_DIST = 320;
+    private static final double LEAVE_HEIGHT = 90;       // above the hover point at LEAVE_DIST
+    /** Extra height tried for the far leg if something is in the way. */
+    private static final double[] LEAVE_EXTRA_CLIMB = {0, 25, 50};
+    /** Departure: accelerates for LEAVE_ACCEL_MS, then cruises at LEAVE_SPEED (raised if needed to keep under MAX_LEAVE_MS). */
+    private static final double LEAVE_SPEED = 48;        // blocks/s (batch 7 reached ~32 at the end of its 70 blocks)
+    private static final long LEAVE_ACCEL_MS = 2_500;
+    private static final long MAX_LEAVE_MS = 15_000;
+    /** Keep the bird below the world top (chunk sections end at y 319). */
+    private static final double MAX_FLY_Y = 315;
     private static final double HOVER_HEIGHT = 6;
-    private static final double CARRY_BELOW = 0.8;
-    /** Bird body clearance probes (dx, dy, dz) around its position; dy -1 covers the carried chest. */
+
+    // ---- where the carried chest sits relative to the bird's position (its origin) ----
+    // Batch 7 hung the chest 0.8 below the origin and Sam's screenshots showed it about a body length
+    // under the claws, so in its flying pose the pterodactyl's claws are well above its origin. Tune
+    // these three numbers in game if the chest is still off (all in blocks).
+    /** Height of the claw tips above the bird's origin in its flying pose (estimate, see report). */
+    private static final double CLAW_HEIGHT = 1.3;
+    /** Height of the dropped-chest item model above its own position (item entities render from their base). */
+    private static final double CHEST_ITEM_HEIGHT = 0.5;
+    /** How far the chest top tucks up between the claws, so they look closed around it. */
+    private static final double CLAW_GRIP = 0.15;
+    /** Vertical offset of the chest item's position from the bird's: +0.95 (batch 7: -0.8). */
+    private static final double CARRY_Y = CLAW_HEIGHT - CHEST_ITEM_HEIGHT + CLAW_GRIP;
+    /**
+     * Shift along the bird's heading (+ = forward, - = back), applied to the chest's server position.
+     * 0: the claws are assumed under the origin. Not part of the mount offset (its forward axis is unknown).
+     */
+    private static final double CLAW_FORWARD = 0.0;
+    /**
+     * During the fly-in the chest's server position is taken this far ahead in time on the path, to
+     * cancel the client lagging the item entity behind the faster-interpolated bird (if the client does
+     * not glue it via the mount). Set to 0 if the chest now leads the bird.
+     */
+    private static final long CARRY_LEAD_MS = 100;
+    /**
+     * Pterodactyl model node to hang the chest from (e.g. a foot/claw node from its Model.blockymodel in
+     * Assets.zip). null = none: the mount uses the origin + CARRY_Y. With a node set, CARRY_Y probably
+     * needs to be near 0. Name not known yet, so left unset.
+     */
+    private static final String CHEST_ANCHOR_NODE = null;
+    /** Bird body clearance probes (dx, dy, dz) around its position; dy -1 keeps room under the bird. */
     private static final double[][] BODY = {
             {0, 0, 0}, {0, 1, 0}, {0, -1, 0}, {1.5, 0, 0}, {-1.5, 0, 0}, {0, 0, 1.5}, {0, 0, -1.5}
     };
@@ -96,6 +141,7 @@ public final class ChestDelivery {
     private Vector3d start, hover;
     private Path inPath, outPath;
     private long flyInMs, flyOffMs;
+    private double leaveSpeed; // blocks per ms
     private double[] hoverFace = {0, 1};
     private Ref<EntityStore> bird;
     private Ref<EntityStore> item;
@@ -166,22 +212,29 @@ public final class ChestDelivery {
                     Vector3d p = inPath.at(s);
                     double[] h = inPath.heading(s, dirX, dirZ);
                     moveBird(store, p, h[0], h[1]);
-                    carry(store, p);
+                    // chest: where the bird will be CARRY_LEAD_MS from now (cancels client lag on the item)
+                    double fl = Math.min(1, (t + CARRY_LEAD_MS) / (double) flyInMs);
+                    double sl = inPath.length * Math.sin(fl * Math.PI / 2);
+                    double[] hl = inPath.heading(sl, dirX, dirZ);
+                    carry(store, inPath.at(sl), hl[0], hl[1]);
                     if (f >= 1) next(Phase.HOVER, now);
                 }
                 case HOVER -> {
                     Vector3d p = new Vector3d(hover.x, hover.y + Math.sin(t / 150.0) * 0.4, hover.z);
                     moveBird(store, p, hoverFace[0], hoverFace[1]);
-                    carry(store, p);
+                    carry(store, p, hoverFace[0], hoverFace[1]);
                     if (t >= HOVER_MS) next(Phase.DROP, now);
                 }
                 case DROP -> {
                     unmountItem(store);
                     double f = Math.min(1, t / (double) DROP_MS);
                     moveBird(store, hover, hoverFace[0], hoverFace[1]);
-                    double topY = hover.y - CARRY_BELOW;
-                    double groundY = spot[1] + 0.1;
-                    setPos(store, item, new Vector3d(spot[0] + 0.5, topY + (groundY - topY) * f * f, spot[2] + 0.5));
+                    // falls from the claws (as carried at the hover point) onto the spot
+                    Vector3d from = carryPos(hover, hoverFace[0], hoverFace[1]);
+                    double gx = spot[0] + 0.5, gy = spot[1] + 0.1, gz = spot[2] + 0.5;
+                    double ff = f * f;
+                    setPos(store, item, new Vector3d(from.x + (gx - from.x) * f, from.y + (gy - from.y) * ff,
+                            from.z + (gz - from.z) * f));
                     if (f >= 1) {
                         removeItem(store);
                         placeChest();
@@ -189,11 +242,10 @@ public final class ChestDelivery {
                     }
                 }
                 case FLY_OFF -> {
-                    double f = Math.min(1, t / (double) flyOffMs);
-                    double s = outPath.length * f * f; // ease in
+                    double s = leaveDistance(t); // accelerate, then cruise
                     double[] h = outPath.heading(s, dirX, dirZ);
                     moveBird(store, outPath.at(s), h[0], h[1]);
-                    if (f >= 1) finish();
+                    if (t >= flyOffMs || s >= outPath.length) finish();
                 }
                 default -> {
                 }
@@ -271,7 +323,7 @@ public final class ChestDelivery {
         hoverFace = inPath.heading(inPath.length, -dirX, -dirZ); // keeps facing the way it flew in (toward the player)
         outPath = planOut();
         flyInMs = Math.clamp((long) (inPath.length / FLY_SPEED * 1000), MIN_FLY_MS, MAX_FLY_MS);
-        flyOffMs = Math.clamp((long) (outPath.length / FLY_SPEED * 1000), MIN_FLY_MS, MAX_FLY_MS);
+        planLeaveTiming();
 
         var pair = NPCPlugin.get().spawnNPC(store, ROLE, null, start, Rotation3f.ZERO);
         if (pair == null || pair.first() == null || !pair.first().isValid()) {
@@ -293,7 +345,7 @@ public final class ChestDelivery {
             String name = StarterChest.chestBlockName();
             var items = Item.getAssetMap();
             if (name == null || items == null || items.getAsset(name) == null) return;
-            Vector3d p = new Vector3d(start.x, start.y - CARRY_BELOW, start.z);
+            Vector3d p = new Vector3d(start.x, start.y + CARRY_Y, start.z);
             Holder<EntityStore> h = ItemComponent.generateItemDrop(store, new ItemStack(name, 1), p,
                     Rotation3f.ZERO, 0f, 0f, 0f);
             if (h == null) return;
@@ -328,8 +380,8 @@ public final class ChestDelivery {
         try {
             var type = MountedComponent.getComponentType();
             if (type == null) return;
-            store.putComponent(item, type, MountedComponent.forEntity(bird, 1, null,
-                    new Vector3f(0f, (float) -CARRY_BELOW, 0f), MovementControllerType.Passenger));
+            store.putComponent(item, type, MountedComponent.forEntity(bird, 1, CHEST_ANCHOR_NODE,
+                    new Vector3f(0f, (float) CARRY_Y, 0f), MovementControllerType.Passenger));
             mounted = true;
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.INFO).log("[SkyIslands] Chest delivery: could not attach chest to bird (" + e + ")");
@@ -361,8 +413,40 @@ public final class ChestDelivery {
         }
     }
 
-    private void carry(Store<EntityStore> store, Vector3d birdPos) {
-        setPos(store, item, new Vector3d(birdPos.x, birdPos.y - CARRY_BELOW, birdPos.z));
+    private void carry(Store<EntityStore> store, Vector3d birdPos, double fx, double fz) {
+        setPos(store, item, carryPos(birdPos, fx, fz));
+    }
+
+    /** Where the carried chest item goes for a bird at birdPos heading (fx, fz): in its claws. */
+    private static Vector3d carryPos(Vector3d birdPos, double fx, double fz) {
+        double l = Math.sqrt(fx * fx + fz * fz);
+        double ox = 0, oz = 0;
+        if (CLAW_FORWARD != 0 && l > 1e-6) {
+            ox = fx / l * CLAW_FORWARD;
+            oz = fz / l * CLAW_FORWARD;
+        }
+        return new Vector3d(birdPos.x + ox, birdPos.y + CARRY_Y, birdPos.z + oz);
+    }
+
+    /**
+     * Departure timing: speeds up from hover to leaveSpeed over LEAVE_ACCEL_MS, then cruises. The
+     * cruise speed is raised if the whole path would otherwise take longer than MAX_LEAVE_MS.
+     */
+    private void planLeaveTiming() {
+        double len = outPath.length;
+        double ta = LEAVE_ACCEL_MS;
+        double v = LEAVE_SPEED / 1000.0;
+        if (len / v + ta / 2 > MAX_LEAVE_MS) v = len / (MAX_LEAVE_MS - ta / 2);
+        leaveSpeed = v;
+        double tEnd = len >= v * ta / 2 ? len / v + ta / 2 : Math.sqrt(2 * len * ta / v);
+        flyOffMs = Math.max(MIN_FLY_MS, (long) Math.ceil(tEnd));
+    }
+
+    /** Distance along outPath after tMs of departure. */
+    private double leaveDistance(double tMs) {
+        double ta = LEAVE_ACCEL_MS;
+        double s = tMs < ta ? leaveSpeed * tMs * tMs / (2 * ta) : leaveSpeed * (tMs - ta / 2);
+        return Math.min(outPath.length, s);
     }
 
     private static void setPos(Store<EntityStore> store, Ref<EntityStore> ref, Vector3d p) {
@@ -508,15 +592,24 @@ public final class ChestDelivery {
         return out;
     }
 
-    /** A point out along d from hover, as far as START_DIST but pulled in until its chunk is loaded. */
+    /** A point out along d from hover, as far as dist but pulled in until its chunk is loaded. */
     private Vector3d farPoint(double[] d, double dist, double height) {
-        for (double r = dist; r >= MIN_START_DIST; r -= 10) {
-            Vector3d p = new Vector3d(hover.x + d[0] * r, hover.y + height, hover.z + d[1] * r);
+        Vector3d p = loadedPoint(d, dist, height, MIN_START_DIST);
+        if (p != null) return p;
+        double y = Math.min(hover.y + height, MAX_FLY_Y);
+        return new Vector3d(hover.x + d[0] * MIN_START_DIST, y, hover.z + d[1] * MIN_START_DIST);
+    }
+
+    /** Furthest point out along d (from dist down to minDist, 10-block steps) whose chunk is loaded, or null. */
+    private Vector3d loadedPoint(double[] d, double dist, double height, double minDist) {
+        double y = Math.min(hover.y + height, MAX_FLY_Y);
+        for (double r = dist; r >= minDist; r -= 10) {
+            Vector3d p = new Vector3d(hover.x + d[0] * r, y, hover.z + d[1] * r);
             if (StarterChest.blockIdAt(world, (int) Math.floor(p.x), (int) Math.floor(p.y), (int) Math.floor(p.z)) >= 0) {
                 return p;
             }
         }
-        return new Vector3d(hover.x + d[0] * MIN_START_DIST, hover.y + height, hover.z + d[1] * MIN_START_DIST);
+        return null;
     }
 
     /** Highest solid block (+1) in the corridor between a and b (horizontal), scanning y in [lo, hi]. */
@@ -563,19 +656,39 @@ public final class ChestDelivery {
         return cruise(farPoint(dirs[0], START_DIST, START_HEIGHT), hover);
     }
 
-    /** Leave path: up and away to the side (falling back to other directions), climbing over anything. */
+    /**
+     * Leave path: up and away to the side (falling back to other directions), climbing over anything,
+     * for the first LEAVE_NEAR_DIST blocks; then straight on in the same direction, climbing, out to
+     * LEAVE_DIST (pulled in to loaded chunks, higher if something is in the way). If no clear far leg
+     * exists it ends after the near leg, as batch 7 did.
+     */
     private Path planOut() {
+        Path near = planOutNear();
+        Vector3d e = near.pts[near.pts.length - 1];
+        double dx = e.x - hover.x, dz = e.z - hover.z;
+        double l = Math.sqrt(dx * dx + dz * dz);
+        if (l < 1) return near;
+        double[] d = {dx / l, dz / l};
+        for (double climb : LEAVE_EXTRA_CLIMB) {
+            Vector3d far = loadedPoint(d, LEAVE_DIST, Math.max(LEAVE_HEIGHT + climb, e.y - hover.y), l + 20);
+            if (far == null) break; // nothing loaded further out: end at the near leg
+            if (segmentClear(e, far)) return near.extended(far);
+        }
+        return near;
+    }
+
+    private Path planOutNear() {
         double[][] dirs = fan(-dirZ, dirX);
         for (double[] d : dirs) {
-            Vector3d e = farPoint(d, LEAVE_DIST, LEAVE_HEIGHT);
+            Vector3d e = farPoint(d, LEAVE_NEAR_DIST, LEAVE_NEAR_HEIGHT);
             if (pathClear(hover, e)) return new Path(hover, e);
         }
         for (double[] d : dirs) {
-            Vector3d e = farPoint(d, LEAVE_DIST, LEAVE_HEIGHT);
+            Vector3d e = farPoint(d, LEAVE_NEAR_DIST, LEAVE_NEAR_HEIGHT);
             Path p = cruise(e, hover).reversed();
             if (pathClear(p.pts)) return p;
         }
-        return cruise(farPoint(dirs[0], LEAVE_DIST, LEAVE_HEIGHT), hover).reversed();
+        return cruise(farPoint(dirs[0], LEAVE_NEAR_DIST, LEAVE_NEAR_HEIGHT), hover).reversed();
     }
 
     /** far -> (far at cruise height) -> above hover at cruise height -> hover. */
@@ -599,6 +712,12 @@ public final class ChestDelivery {
             this.cum = new double[pts.length];
             for (int i = 1; i < pts.length; i++) cum[i] = cum[i - 1] + pts[i - 1].distance(pts[i]);
             this.length = Math.max(1e-6, cum[pts.length - 1]);
+        }
+
+        Path extended(Vector3d end) {
+            Vector3d[] r = java.util.Arrays.copyOf(pts, pts.length + 1);
+            r[pts.length] = end;
+            return new Path(r);
         }
 
         Path reversed() {
