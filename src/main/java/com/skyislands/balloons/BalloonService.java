@@ -93,6 +93,9 @@ public final class BalloonService {
     private static final double DECK_HOLD_RANGE = 32.0;
     /** A player counts as aboard this long after they were last seen standing on the deck / in the basket. */
     private static final long ABOARD_GRACE_MS = 1_500L;
+    /** "Above your head": horizontally within the basket's half width plus this, and at most OVERHEAD_BELOW blocks under it. */
+    private static final double OVERHEAD_MARGIN = 6.0;
+    private static final double OVERHEAD_BELOW = 48.0;
     private static final double SPEED_RAMP_PER_S = 1.5;   // blocks/s per second: no sudden speed changes
     private static final double DECK_BRAKE_PER_S = 6.0;
     private static final double ALIGN_PER_S = 0.8;        // basket settling onto the floor takes ~1.2 s
@@ -598,7 +601,9 @@ public final class BalloonService {
             double h = Math.hypot(v.x - b.x, v.z - b.z);
             double dy = v.y - top;
             if (h <= DECK_ACTIVE_RANGE && Math.abs(dy) <= DECK_ACTIVE_RANGE) active = true;
-            if (h <= DECK_HOLD_RANGE + half && Math.abs(dy) <= DECK_HOLD_RANGE) {
+            // slow down only while the basket is above the player's head: the player stands (or flies)
+            // under it, no higher than the basket floor, at most OVERHEAD_BELOW blocks below it
+            if (h <= half + OVERHEAD_MARGIN && dy <= 1.0 && dy >= -OVERHEAD_BELOW) {
                 boolean seated;
                 try {
                     seated = RideService.isRiding(v.ref());

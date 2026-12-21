@@ -1,31 +1,64 @@
 $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
+// One slider row. The root stacks the row itself and its (hidden) help box under it, so the help box
+// only takes space while it is shown. The Java finds children by id ("#Rows[i] #Input"), so the
+// extra nesting doesn't change any selector. The map page reuses this row: #Help stays hidden there.
 Group {
-  LayoutMode: Left;
-  Anchor: (Height: 36, Bottom: 6);
+  LayoutMode: Top;
+  Anchor: (Bottom: 6);
 
-  Label #Label {
-    Anchor: (Width: 220, Left: 6, Right: 10);
-    Style: $S.@RowLabel;
+  Group {
+    LayoutMode: Left;
+    Anchor: (Height: 36);
+
+    // Names column (220 wide): the name, then the "?" right after it.
+    Group {
+      LayoutMode: Left;
+      Anchor: (Width: 220, Left: 6, Right: 10);
+
+      Label #Label {
+        Style: $S.@RowLabel;
+      }
+
+      $S.@SmallButton #Help {
+        @Text = "?";
+        Anchor: (Width: 22, Height: 22, Left: 6, Top: 7);
+        Padding: (Full: 0);
+        Visible: false;
+      }
+    }
+
+    $C.@FloatSlider #Input {
+      @Anchor = (Width: 300, Right: 12);
+      Style: $S.@GoldSliderStyle;
+      Value: 0.5;
+      Min: 0.0;
+      Max: 1.0;
+      Step: 0.01;
+    }
+
+    Label #ValueLabel {
+      Anchor: (Width: 140, Right: 12);
+      Style: $S.@ValueLabel;
+    }
+
+    $S.@SmallButton #Randomize {
+      @Text = "Randomize";
+      Anchor: (Width: 110, Height: 28);
+    }
   }
 
-  $C.@FloatSlider #Input {
-    @Anchor = (Width: 300, Right: 12);
-    Style: $S.@GoldSliderStyle;
-    Value: 0.5;
-    Min: 0.0;
-    Max: 1.0;
-    Step: 0.01;
-  }
+  // What the option does: shown under the name when "?" is clicked. Kept inside the names column.
+  Group #HelpBox {
+    LayoutMode: Top;
+    Anchor: (Width: 220, Left: 6, Top: 2);
+    Background: (Color: #161e33(0.85));
+    Padding: (Full: 6);
+    Visible: false;
 
-  Label #ValueLabel {
-    Anchor: (Width: 140, Right: 12);
-    Style: $S.@ValueLabel;
-  }
-
-  $S.@SmallButton #Randomize {
-    @Text = "Randomize";
-    Anchor: (Width: 110, Height: 28);
+    Label #HelpText {
+      Style: $S.@HintWrapLabel;
+    }
   }
 }

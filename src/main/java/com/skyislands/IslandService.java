@@ -263,13 +263,25 @@ public final class IslandService {
     /** Runs the builder again over a built island (fills chunks that came out empty). Overwrites terrain blocks. */
     public boolean rebuild(@Nonnull World world, @Nonnull IslandPlot plot) {
         if (builder.isQueued(plot.id())) return false;
-        builder.enqueue(world, plot, done -> LOG.at(Level.INFO).log("[SkyIslands] Rebuilt " + done.id()));
+        builder.enqueue(world, plot, done -> {
+            LOG.at(Level.INFO).log("[SkyIslands] Rebuilt " + done.id());
+            try {
+                world.execute(() -> com.skyislands.util.MapRefresh.afterBuild(world));
+            } catch (RuntimeException e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Map redraw request failed");
+            }
+        });
         return true;
     }
 
     private void startBuild(World world, IslandPlot plot, boolean teleportWhenDone) {
         builder.enqueue(world, plot, done -> {
             registry.replace(done.withBuilt(true));
+            try {
+                world.execute(() -> com.skyislands.util.MapRefresh.afterBuild(world));   // redraw the in-game map (M)
+            } catch (RuntimeException e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Map redraw request failed");
+            }
             try {
                 com.skyislands.protect.ChestDelivery.start(world, done); // pterodactyl drops it; falls back to direct placement
             } catch (Throwable t) {

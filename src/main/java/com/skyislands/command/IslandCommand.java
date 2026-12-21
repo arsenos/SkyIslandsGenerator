@@ -20,11 +20,22 @@ import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.Optional;
 
-/** /island create | home | lobby | delete | copy | map | list | trust | untrust | trusted | visit | vote | top | trade | waypoints */
+/**
+ * /island create | home | lobby | delete | copy | map | list | trust | invite | untrust | trusted | permissions
+ * | visit | vote | top | bounties | turnin | bountytop | trade | waypoints
+ *
+ * <p>Registered twice: as /island and as the short alias /i (same subcommands). Every subcommand must
+ * be added in the constructor below so both copies get it.
+ */
 public final class IslandCommand extends AbstractCommandCollection {
 
     public IslandCommand(@Nonnull IslandService service) {
-        super("island", "Your floating island in the shared sky");
+        this(service, "island", "Your floating island in the shared sky");
+    }
+
+    /** Same command under another name (used for the /i alias). Subcommand constructors must stay free of side effects. */
+    public IslandCommand(@Nonnull IslandService service, @Nonnull String name, @Nonnull String description) {
+        super(name, description);
         // GUESS: makes the command available to regular (Adventure mode) players, not just operators.
         setPermissionGroup(GameMode.Adventure);
         addSubCommand(new Create(service));

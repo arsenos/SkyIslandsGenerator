@@ -35,8 +35,15 @@ import java.util.logging.Level;
 /**
  * The island map: a 41 x 41 grid of squares. Each square is 25 to 400 blocks wide (zoom; opens at 75). Islands are
  * drawn as the circle of squares their footprint covers. Clicking a square picks its centre (snapped to the
- * 100-block tile grid) as the new island's centre; teal = an island of the chosen width may be centred there,
- * using exactly the registry's placement check (buffer included).
+ * 100-block tile grid) as the new island's centre. Square colours:
+ * <ul>
+ *   <li>red = no-build zone: inside an existing island's own square (centre +- SkyGrid.reach) grown by the
+ *       buffer. Nothing new may ever cover these squares, whatever its width.</li>
+ *   <li>teal = an island of the chosen width may be centred here (exactly the registry's placement check).</li>
+ *   <li>slate = outside every no-build zone, but an island this wide centred here would reach into one (or
+ *       past the edge of the sky). A narrower island may fit.</li>
+ * </ul>
+ * Because the placement check is the same box test, a valid pick's dim-gold footprint never covers red.
  *
  * The squares are created once in build(); panning / zoom / width changes only re-send what changed.
  */
@@ -62,7 +69,10 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
 
     // Colours
     static final String C_FREE = "#3f7f78";
+    /** No-build zone: an existing island's square grown by the buffer. */
     static final String C_BLOCKED = "#6b3940";
+    /** Not in any no-build zone, but no room to centre an island of the chosen width here. */
+    static final String C_NO_ROOM = "#2a3448";
     static final String C_OUTSIDE = "#05070a";
     static final String C_LOBBY = "#f2ede0";
     static final String C_MINE = "#3f7fd8";
@@ -74,7 +84,8 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
 
     private static final String[][] LEGEND = {
             {C_FREE, "Free for this width"},
-            {C_BLOCKED, "Too close to an island"},
+            {C_BLOCKED, "No-build zone around islands"},
+            {C_NO_ROOM, "Not enough room for this width"},
             {C_SELECTED, "Your pick (dim gold: its size)"},
             {C_MINE, "Your islands, numbered"},
             {C_OTHER, "Other players' islands"},
@@ -582,6 +593,11 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             }
         }
 
+        // No-build zones: each island's own square (centre +- reach) grown by the buffer, the same boxes the
+        // placement check uses. A square is red when its centre is strictly inside one, so a pick that passes
+        // the check (its footprint reaches at most reach(width) from its centre) can never cover a red square.
+        boolean[] noBuild = noBuildZones(reg.allPlots());
+
         // The pick: real (tile-aligned) centre and the circle a new island of this width would cover.
         int selIdx = -1;
         int ax = 0, az = 0;
@@ -607,11 +623,14 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                     if (islandMark[i] != null) mark = islandMark[i];
                 } else if (i == selIdx) {
                     color = C_SELECTED;
+                } else if (noBuild[i]) {
+                    // drawn over the footprint so a blocked pick shows where it runs into the zone
+                    color = C_BLOCKED;
                 } else if (selX != null && Math.abs(wx - ax) <= selRadius && Math.abs(wz - az) <= selRadius) {
                     // square footprint, the same shape the registry's placement check uses
                     color = C_FOOTPRINT;
                 } else {
-                    color = free[r][c] ? C_FREE : C_BLOCKED;
+                    color = free[r][c] ? C_FREE : C_NO_ROOM;
                 }
                 if (i == selIdx) {
                     mark = "X";
@@ -641,6 +660,41 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         cmd.set("#ScaleLabel.Text", "1 square = " + zoom + " blocks");
         cmd.set("#ZoomIn.Disabled", zoomIdx == 0);
         cmd.set("#ZoomOut.Disabled", zoomIdx == ZOOMS.length - 1);
+    }
+
+    /**
+     * Squares (index r * GRID + c) whose centre lies strictly inside some island's no-build zone:
+     * |x - cx| < reach(width) + buffer and |z - cz| < reach(width) + buffer. Only the islands the placement
+     * check counts (see {@link #hidden}).
+     */
+    private boolean[] noBuildZones(List<IslandPlot> plots) {
+        boolean[] out = new boolean[GRID * GRID];
+        int zoom = zoom();
+        int buffer = Math.max(0, SkyGrid.BUFFER_BLOCKS_PER_SIDE);
+        double viewReach = (HALF + 1) * (double) zoom;
+        for (IslandPlot p : plots) {
+            if (hidden(p)) continue;
+            int px = p.centerWorldX(), pz = p.centerWorldZ();
+            double zone = SkyGrid.reach(p.islandWidth()) + buffer;
+            if (Math.abs(px - viewX) > viewReach + zone || Math.abs(pz - viewZ) > viewReach + zone) continue;
+            int c0 = Math.max(0, colOf(px - zone)), c1 = Math.min(GRID - 1, colOf(px + zone));
+            int r0 = Math.max(0, rowOf(pz - zone)), r1 = Math.min(GRID - 1, rowOf(pz + zone));
+            for (int r = r0; r <= r1; r++) {
+                if (Math.abs(squareZ(r) - pz) >= zone) continue;
+                for (int c = c0; c <= c1; c++) {
+                    if (Math.abs(squareX(c) - px) < zone) {
+                        out[r * GRID + c] = true;
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /** True if this world point is inside {@code p}'s no-build zone (its square grown by the buffer). */
+    private static boolean inNoBuildZone(IslandPlot p, int wx, int wz) {
+        double zone = SkyGrid.reach(p.islandWidth()) + Math.max(0, SkyGrid.BUFFER_BLOCKS_PER_SIDE);
+        return Math.abs(wx - p.centerWorldX()) < zone && Math.abs(wz - p.centerWorldZ()) < zone;
     }
 
     /**
@@ -702,8 +756,9 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         if (selX == null) {
             title = "No spot picked yet";
             info = "Click a teal square to pick where your island goes. Change the width above: the teal squares "
-                    + "update to show where an island that size fits. Islands always keep at least "
-                    + SkyGrid.BUFFER_BLOCKS_PER_SIDE + " blocks of open sky between their edges, so they never touch.";
+                    + "update to show where an island that size fits. Red is the no-build zone: islands always keep "
+                    + "at least " + SkyGrid.BUFFER_BLOCKS_PER_SIDE + " blocks of open sky between their edges. "
+                    + "Slate squares are open sky, but too close to an island for this width.";
         } else {
             int width = settings.width();
             int ax = IslandRegistry.alignedCenter(selX, width), az = IslandRegistry.alignedCenter(selZ, width);
@@ -732,11 +787,17 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                 } else {
                     int gap = Math.max(Math.abs(ax - blocker.centerWorldX()), Math.abs(az - blocker.centerWorldZ()))
                             - SkyGrid.reach(width) - SkyGrid.reach(blocker.islandWidth());
-                    info = "Too close to " + describe(blocker) + " at " + blocker.centerWorldX() + ", "
-                            + blocker.centerWorldZ() + ": a " + width + "-block island here would leave "
-                            + (gap <= 0 ? "no gap (they would overlap)" : "only " + gap + " blocks")
-                            + " between their edges; " + SkyGrid.BUFFER_BLOCKS_PER_SIDE
-                            + " are needed. Make it narrower with the slider, or pick a teal square.";
+                    String where = describe(blocker) + " at " + blocker.centerWorldX() + ", " + blocker.centerWorldZ();
+                    String gapText = (gap <= 0 ? "no gap (they would overlap)" : "only " + gap + " blocks")
+                            + " between their edges; " + SkyGrid.BUFFER_BLOCKS_PER_SIDE + " are needed.";
+                    if (inNoBuildZone(blocker, selX, selZ)) {
+                        info = "That's in the no-build zone around " + where + " (red): a " + width
+                                + "-block island here would leave " + gapText + " Pick a teal square.";
+                    } else {
+                        info = "Not enough room for a " + width + "-block island here: it would reach toward "
+                                + where + " and leave " + gapText
+                                + " Make it narrower with the slider, or pick a teal square.";
+                    }
                 }
             }
         }

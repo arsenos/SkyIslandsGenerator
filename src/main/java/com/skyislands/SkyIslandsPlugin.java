@@ -103,6 +103,14 @@ public class SkyIslandsPlugin extends JavaPlugin {
 
         // 3. Commands and events.
         getCommandRegistry().registerCommand(new IslandCommand(service));
+        try {
+            // /i: short alias for /island, a second copy of the same command tree.
+            getCommandRegistry().registerCommand(new IslandCommand(service, "i", "Short for /island"));
+        } catch (RuntimeException e) {
+            // another plugin may already own /i: keep /island working and carry on loading
+            com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
+                    .log("[SkyIslands] Could not register /i (another plugin may have it). /island still works.");
+        }
         getCommandRegistry().registerCommand(new CreateIslandCommand(service));
         getCommandRegistry().registerCommand(new IslandAdminCommand(service));
         PlayerJoinListener joinListener = new PlayerJoinListener(service);

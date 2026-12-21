@@ -47,8 +47,8 @@ public final class SkyConfig {
     /** New players get a random island built on their first join (old behaviour) instead of starting in the lobby. */
     public static volatile boolean AUTO_ISLAND_ON_FIRST_JOIN = false;
 
-    /** Bumped when a release must change a setting in existing config files once (6: public launch). */
-    private static final int CONFIG_VERSION = 6;
+    /** Bumped when a release must change a setting in existing config files once (6: public launch, 7: half buffer). */
+    private static final int CONFIG_VERSION = 7;
 
     private SkyConfig() {}
 
@@ -91,9 +91,14 @@ public final class SkyConfig {
         // Public launch (config version 6): base-rank players own 1 island. Applied once to an older
         // config.json; after that the value in the file is respected, so it can be raised again later.
         int version = o.has("configVersion") ? o.get("configVersion").getAsInt() : 0;
-        if (version < CONFIG_VERSION) {
+        if (version < 6) {
             Tiers.Tier base = tierList.get(0);
             tierList.set(0, new Tiers.Tier(base.name(), base.maxWidth(), 1));
+        }
+        // Batch 7 (config version 7): half the open sky kept between islands, applied once to an
+        // older config.json. Existing islands don't move; new islands may be placed closer.
+        if (version < 7) {
+            buffer = Math.max(20, buffer / 2);
         }
         maxWidth = tierList.get(0).maxWidth();
         perPlayer = tierList.get(0).maxIslands();
