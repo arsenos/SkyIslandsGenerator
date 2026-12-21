@@ -525,6 +525,14 @@ public final class SkyWhales {
         }
         wh.deckHold = hold;
         wh.aboard = aboard;
+        // smooth rides: players standing on the deck are seated (game mount) instead of carried by the floor
+        if (active && wh.ref != null && wh.ref.isValid()) {
+            try {
+                RideService.autoSeat(store, wh.ref, wh.deck.standing(store), seatOffset(scale), wh.standingIds, "sky whale");
+            } catch (RuntimeException | LinkageError e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Sky whale automatic seating failed");
+            }
+        }
     }
 
     /** Height of the deck's walking surface above the whale's origin, in blocks (negative: below). */
@@ -1452,6 +1460,8 @@ public final class SkyWhales {
         volatile boolean deckHold;
         volatile boolean aboard;        // a player (not seated) stands on the deck: back to cruise speed
         volatile long aboardUntil;      // epoch ms until which the mount counts as boarded
+        /** Players seen standing on this deck last tick (for the automatic seating). */
+        final java.util.Set<java.util.UUID> standingIds = new java.util.HashSet<>();
         double vx, vz;          // horizontal velocity over the last tick (blocks/s)
         boolean hasPrev;
         final DeckPlatform deck = new DeckPlatform();

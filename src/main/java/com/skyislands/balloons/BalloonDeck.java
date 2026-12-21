@@ -262,6 +262,17 @@ final class BalloonDeck {
         return false;
     }
 
+    /** Players (not seated through the ride service) standing in this basket. World thread. */
+    List<PlayerRef> standing(@Nonnull Store<EntityStore> store) {
+        List<PlayerRef> out = new ArrayList<>();
+        if (!has || world == null) return out;
+        for (PlayerRef p : new ArrayList<PlayerRef>(world.getPlayerRefs())) {
+            Vector3d pos = feet(store, p);
+            if (pos != null && standsOn(pos, ox, oy, oz, ex, ez) && !riding(p)) out.add(p);
+        }
+        return out;
+    }
+
     boolean active() {
         return has;
     }

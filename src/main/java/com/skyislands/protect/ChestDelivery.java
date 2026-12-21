@@ -58,6 +58,8 @@ public final class ChestDelivery {
     /** Plot ids with a delivery in progress (one per island). */
     private static final Set<String> ACTIVE = ConcurrentHashMap.newKeySet();
     private static final double ARRIVE_RADIUS = 24;      // player counts as "on the island" within this of spawn
+    /** A player this far above the plaza (flight mode) still counts as arrived. */
+    private static final double FLYING_ABOVE = 64;
     private static final long WAIT_FOR_PLAYER_MS = 180_000; // then place directly
     private static final long SETTLE_MS = 1_200;          // player must stay on the island this long first
     /** Fly-in directions stay within this of the player's view direction (never from the side/back). */
@@ -93,34 +95,24 @@ public final class ChestDelivery {
     private static final double HOVER_HEIGHT = 6;
 
     // ---- where the carried chest sits relative to the bird's position (its origin) ----
-    // Batch 7 hung the chest 0.8 below the origin and Sam's screenshots showed it about a body length
-    // under the claws, so in its flying pose the pterodactyl's claws are well above its origin. Tune
-    // these three numbers in game if the chest is still off (all in blocks).
-    /** Height of the claw tips above the bird's origin in its flying pose (estimate, see report). */
-    private static final double CLAW_HEIGHT = 1.3;
-    /** Height of the dropped-chest item model above its own position (item entities render from their base). */
-    private static final double CHEST_ITEM_HEIGHT = 0.5;
-    /** How far the chest top tucks up between the claws, so they look closed around it. */
-    private static final double CLAW_GRIP = 0.15;
-    /** Vertical offset of the chest item's position from the bird's: +0.95 (batch 7: -0.8). */
-    private static final double CARRY_Y = CLAW_HEIGHT - CHEST_ITEM_HEIGHT + CLAW_GRIP;
+    // Batch 8 raised the chest to +0.95, which put it inside the bird's body, so it was hidden while
+    // carried and only showed once dropped. Batch 9 goes back to batch 7's height (0.8 below the
+    // origin), which Sam saw on the claws, and moves it 1 block back: batch 7 had it one chest length
+    // in front of the feet. The model faces +Z and its flying poses swing the pelvis and legs about
+    // 30 model units (~1 block) back, which matches. Both numbers can be changed live with
+    // /islandadmin chestoffset <down> <back> and tried with /islandadmin testdelivery.
+    /** Default drop of the chest below the bird's origin, in blocks (batch 7's value). */
+    public static final double DEFAULT_CARRY_DOWN = 0.8;
+    /** Default shift of the chest behind the bird's origin, along its heading, in blocks. */
+    public static final double DEFAULT_CARRY_BACK = 1.0;
+    private static volatile double carryDown = DEFAULT_CARRY_DOWN;
+    private static volatile double carryBack = DEFAULT_CARRY_BACK;
     /**
-     * Shift along the bird's heading (+ = forward, - = back), applied to the chest's server position.
-     * 0: the claws are assumed under the origin. Not part of the mount offset (its forward axis is unknown).
-     */
-    private static final double CLAW_FORWARD = 0.0;
-    /**
-     * During the fly-in the chest's server position is taken this far ahead in time on the path, to
-     * cancel the client lagging the item entity behind the faster-interpolated bird (if the client does
-     * not glue it via the mount). Set to 0 if the chest now leads the bird.
-     */
-    private static final long CARRY_LEAD_MS = 100;
-    /**
-     * Pterodactyl model node to hang the chest from (e.g. a foot/claw node from its Model.blockymodel in
-     * Assets.zip). null = none: the mount uses the origin + CARRY_Y. With a node set, CARRY_Y probably
-     * needs to be near 0. Name not known yet, so left unset.
+     * Pterodactyl model node to hang the chest from. null = the bird's origin. The legs end in
+     * L-Foot / R-Foot, but a node's own frame would also need its own offsets, so it stays unset.
      */
     private static final String CHEST_ANCHOR_NODE = null;
+
     /** Bird body clearance probes (dx, dy, dz) around its position; dy -1 keeps room under the bird. */
     private static final double[][] BODY = {
             {0, 0, 0}, {0, 1, 0}, {0, -1, 0}, {1.5, 0, 0}, {-1.5, 0, 0}, {0, 0, 1.5}, {0, 0, -1.5}
@@ -146,17 +138,39 @@ public final class ChestDelivery {
     private Ref<EntityStore> bird;
     private Ref<EntityStore> item;
     private boolean chestDone;
+    /** Test run (/islandadmin testdelivery): flies and drops the chest item, but places no chest block. */
+    private final boolean test;
 
-    private ChestDelivery(World world, IslandPlot plot) {
+    private ChestDelivery(World world, IslandPlot plot, boolean test) {
         this.world = world;
         this.plot = plot;
+        this.test = test;
+    }
+
+    /**
+     * /islandadmin testdelivery: one delivery to the owner of plot, wherever they stand on it, without
+     * placing a chest block (the dropped chest item just disappears). For tuning the carry offset.
+     */
+    public static String startTest(@Nonnull World world, @Nonnull IslandPlot plot) {
+        String key = plot.id() + "#test";
+        if (!ACTIVE.add(key)) return "A test delivery is already on its way.";
+        ChestDelivery d = new ChestDelivery(world, plot, true);
+        try {
+            d.task = HytaleServer.get().getTaskScheduler().scheduleAtFixedRate(d::post, TICK_MS, TICK_MS,
+                    TimeUnit.MILLISECONDS);
+        } catch (RuntimeException | LinkageError e) {
+            ACTIVE.remove(key);
+            return "Could not start a test delivery: " + e;
+        }
+        double[] o = carryOffset();
+        return "Test delivery on its way (chest " + o[0] + " below, " + o[1] + " behind the bird). Look ahead.";
     }
 
     /** Call instead of StarterChest.place when an island finishes building. Any thread. */
     public static void start(@Nonnull World world, @Nonnull IslandPlot plot) {
         if (!StarterChest.needsChest(plot)) return;
         if (!ACTIVE.add(plot.id())) return; // already on its way
-        ChestDelivery d = new ChestDelivery(world, plot);
+        ChestDelivery d = new ChestDelivery(world, plot, false);
         try {
             d.task = HytaleServer.get().getTaskScheduler().scheduleAtFixedRate(d::post, TICK_MS, TICK_MS,
                     TimeUnit.MILLISECONDS);
@@ -212,11 +226,7 @@ public final class ChestDelivery {
                     Vector3d p = inPath.at(s);
                     double[] h = inPath.heading(s, dirX, dirZ);
                     moveBird(store, p, h[0], h[1]);
-                    // chest: where the bird will be CARRY_LEAD_MS from now (cancels client lag on the item)
-                    double fl = Math.min(1, (t + CARRY_LEAD_MS) / (double) flyInMs);
-                    double sl = inPath.length * Math.sin(fl * Math.PI / 2);
-                    double[] hl = inPath.heading(sl, dirX, dirZ);
-                    carry(store, inPath.at(sl), hl[0], hl[1]);
+                    carry(store, p, h[0], h[1]);
                     if (f >= 1) next(Phase.HOVER, now);
                 }
                 case HOVER -> {
@@ -259,7 +269,7 @@ public final class ChestDelivery {
     }
 
     private void waitForPlayer(long now) {
-        if (!StarterChest.needsChest(plot)) {
+        if (!test && !StarterChest.needsChest(plot)) {
             finish();
             return;
         }
@@ -284,7 +294,9 @@ public final class ChestDelivery {
         Vector3d pp = new Vector3d(tc.getPosition());
         double[] sp = ShaperCache.get(plot).spawnPoint();
         double dx = pp.x - sp[0], dz = pp.z - sp[2];
-        if (dx * dx + dz * dz > ARRIVE_RADIUS * ARRIVE_RADIUS || Math.abs(pp.y - sp[1]) > 12) {
+        // Up to FLYING_ABOVE blocks above the plaza still counts (a player in flight mode hovers there).
+        double up = pp.y - sp[1];
+        if (!test && (dx * dx + dz * dz > ARRIVE_RADIUS * ARRIVE_RADIUS || up < -12 || up > FLYING_ABOVE)) {
             seenAt = 0;
             return;
         }
@@ -311,6 +323,13 @@ public final class ChestDelivery {
             }
         }
         spot = StarterChest.findSpotNear(world, plot, pp.x, pp.y, pp.z, dirX, dirZ);
+        if (spot == null) {
+            // Flying above the ground: look for ground under the player, down to the plaza height.
+            for (double gy = pp.y - 8; spot == null && gy >= sp[1] - 8; gy -= 8) {
+                spot = StarterChest.findSpotNear(world, plot, pp.x, gy, pp.z, dirX, dirZ);
+            }
+            if (spot == null) spot = StarterChest.findSpotNear(world, plot, sp[0], sp[1], sp[2], dirX, dirZ);
+        }
         if (spot == null) {
             placeChest(); // falls back to the spot near spawn
             finish();
@@ -345,7 +364,8 @@ public final class ChestDelivery {
             String name = StarterChest.chestBlockName();
             var items = Item.getAssetMap();
             if (name == null || items == null || items.getAsset(name) == null) return;
-            Vector3d p = new Vector3d(start.x, start.y + CARRY_Y, start.z);
+            double[] h0 = inPath.heading(0, -dirX, -dirZ);
+            Vector3d p = carryPos(start, h0[0], h0[1]);
             Holder<EntityStore> h = ItemComponent.generateItemDrop(store, new ItemStack(name, 1), p,
                     Rotation3f.ZERO, 0f, 0f, 0f);
             if (h == null) return;
@@ -381,7 +401,7 @@ public final class ChestDelivery {
             var type = MountedComponent.getComponentType();
             if (type == null) return;
             store.putComponent(item, type, MountedComponent.forEntity(bird, 1, CHEST_ANCHOR_NODE,
-                    new Vector3f(0f, (float) CARRY_Y, 0f), MovementControllerType.Passenger));
+                    new Vector3f(0f, (float) -carryDown, (float) -carryBack), MovementControllerType.Passenger));
             mounted = true;
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.INFO).log("[SkyIslands] Chest delivery: could not attach chest to bird (" + e + ")");
@@ -417,15 +437,26 @@ public final class ChestDelivery {
         setPos(store, item, carryPos(birdPos, fx, fz));
     }
 
-    /** Where the carried chest item goes for a bird at birdPos heading (fx, fz): in its claws. */
+    /** Where the carried chest item goes for a bird at birdPos heading (fx, fz): under it, a bit behind. */
     private static Vector3d carryPos(Vector3d birdPos, double fx, double fz) {
         double l = Math.sqrt(fx * fx + fz * fz);
-        double ox = 0, oz = 0;
-        if (CLAW_FORWARD != 0 && l > 1e-6) {
-            ox = fx / l * CLAW_FORWARD;
-            oz = fz / l * CLAW_FORWARD;
+        double back = carryBack, ox = 0, oz = 0;
+        if (back != 0 && l > 1e-6) {
+            ox = -fx / l * back;
+            oz = -fz / l * back;
         }
-        return new Vector3d(birdPos.x + ox, birdPos.y + CARRY_Y, birdPos.z + oz);
+        return new Vector3d(birdPos.x + ox, birdPos.y - carryDown, birdPos.z + oz);
+    }
+
+    /** Current carry offset (down, back) in blocks. */
+    public static double[] carryOffset() {
+        return new double[]{carryDown, carryBack};
+    }
+
+    /** Sets the carry offset for the next deliveries (not saved; back to the defaults on restart). */
+    public static void setCarryOffset(double down, double back) {
+        carryDown = Math.clamp(down, -4.0, 4.0);
+        carryBack = Math.clamp(back, -4.0, 4.0);
     }
 
     /**
@@ -470,6 +501,7 @@ public final class ChestDelivery {
     private void placeChest() {
         if (chestDone) return;
         chestDone = true;
+        if (test) return; // test runs place no chest
         try {
             boolean ok = spot != null && StarterChest.placeAt(world, plot, spot);
             if (!ok) StarterChest.place(world, plot);
@@ -508,7 +540,7 @@ public final class ChestDelivery {
     private void cancel() {
         ScheduledFuture<?> t = task;
         if (t != null) t.cancel(false);
-        ACTIVE.remove(plot.id());
+        ACTIVE.remove(test ? plot.id() + "#test" : plot.id());
     }
 
     // ---------------------------------------------------------------- path planning (world thread)

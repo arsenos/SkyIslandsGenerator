@@ -87,6 +87,9 @@ final class CreatorTerrain {
     private static final double SHORE_REACH = 64.0;
     private final boolean holes;
     private final Noise tunA, tunB, cavernN, mouthN;
+    /** V9 caves: second tunnel network (Swiss cheese), meander warp and tunnel width. */
+    private final Noise tunC, tunD, caveWarpN, widthN;
+    private final boolean cavesV9;
     private final Noise forestN;
     /** V2 secondary lobes: x, z, radius, depth fraction of the main depth. */
     private double[][] lobes = new double[0][];
@@ -278,6 +281,9 @@ final class CreatorTerrain {
         int floraId;
         int hangLo = 1, hangHi = 0, hangId, hangTip;
         int minY, maxY;
+        /** Cave air per block from maskLo up (built on first use, so every cave test is done once per block). */
+        volatile boolean[] caveMask;
+        volatile int maskLo;
     }
 
     // ================================================================== construction
@@ -363,6 +369,11 @@ final class CreatorTerrain {
         tunB = new Noise(seed ^ 0x70B2L);
         cavernN = new Noise(seed ^ 0xCA5EL);
         mouthN = new Noise(seed ^ 0x307EL);
+        tunC = new Noise(seed ^ 0x70C3L);
+        tunD = new Noise(seed ^ 0x70D4L);
+        caveWarpN = new Noise(seed ^ 0x3A9EL);
+        widthN = new Noise(seed ^ 0x3D7EL);
+        cavesV9 = cavesV6 && plot.createdAtMillis() >= SkyGrid.CAVES_V9_SINCE_MILLIS;
         v2SpikeCell = Math.clamp(mainR * 0.16, 18.0, 90.0);
         v2SpikeRad = v2SpikeCell * (0.28 + 0.12 * spire);
         v2SpikeChance = 0.12 + 0.18 * spire;
@@ -1996,8 +2007,12 @@ final class CreatorTerrain {
         if (c.terrain && y >= c.bottom && y <= c.top) {
             if (y == c.top) return c.entrance ? 0 : c.surfaceId;
             if (y <= c.poreHi) return 0;
-            if (c.caves && y > c.caveLo && (cavesV6 ? caveV6(x, y, z, c) : y < c.caveHi && cave(x, y, z))) return 0;
+            if (caveAt(x, y, z, c)) return caveDecor(x, y, z, c);
             if (y >= c.top - c.dirtDepth) return c.pal.subsurface;
+            if (caveAt(x, y + 1, z, c)) {
+                int floor = caveFloorBlock(x, y, z, c);
+                if (floor > 0) return floor;
+            }
             // No ores on sky islands: ore resources are mined in the portal world.
             // Wavy strata bands: mostly stone up high, mostly deep stone towards the tip.
             int band = Math.floorDiv(y + c.strataOff, 5);
@@ -2029,6 +2044,74 @@ final class CreatorTerrain {
         }
         if (c.floraId > 0 && y == c.top + 1) return c.floraId;
         if (y >= c.hangLo && y <= c.hangHi) return y == c.hangLo && c.hangTip > 0 ? c.hangTip : c.hangId;
+        return 0;
+    }
+
+    // ------------------------------------------------------------------ cave decor (batch 9)
+
+    /** True if (island-local) y is cave air inside the rock body (not a pore, not the surface). */
+    private boolean caveAt(int x, int y, int z, Col c) {
+        if (!c.caves || y <= c.caveLo || y < c.bottom || y >= c.top) return false;
+        boolean[] m = c.caveMask;
+        if (m == null) {
+            int lo = Math.max(c.caveLo + 1, c.bottom);
+            int n = Math.max(0, c.top - lo);
+            boolean[] built = new boolean[n];
+            for (int i = 0; i < n; i++) {
+                int yy = lo + i;
+                built[i] = cavesV6 ? caveV6(x, yy, z, c) : yy < c.caveHi && cave(x, yy, z);
+            }
+            c.maskLo = lo;
+            c.caveMask = built;
+            m = built;
+        }
+        int i = y - c.maskLo;
+        return i >= 0 && i < m.length && m[i];
+    }
+
+    /** True if y is solid ground of this column (rock, soil or the surface, not a cave, pore or mouth). */
+    private boolean solidAt(int x, int y, int z, Col c) {
+        if (!c.terrain || y < c.bottom || y > c.top) return false;
+        if (y == c.top) return !c.entrance;
+        return y > c.poreHi && !caveAt(x, y, z, c);
+    }
+
+    /**
+     * What fills a cave-air block: mostly air, with survival-style decor in patches. On the floor:
+     * mushrooms, small crystals, stalagmites, loose rocks and now and then a glowing piece that lights
+     * the cave a little. On the ceiling: stalactites.
+     */
+    private int caveDecor(int x, int y, int z, Col c) {
+        BlockPalette.Decor dc = c.pal.decor;
+        if (dc == null) return 0;
+        // clusters: decor gathers in some parts of a cave and leaves others bare
+        double patch = caveN.fbm3(x / 11.0 + 31.7, y / 9.0, z / 11.0 - 17.3, 2);
+        double r = Noise.random01(seed ^ 0xCA7E, x, y, z);
+        if (solidAt(x, y - 1, z, c) && y - 1 >= c.bottom) {
+            if (dc.caveGlow > 0 && r < 0.012 + 0.02 * Math.max(0, patch - 0.45)) return dc.caveGlow;
+            if (dc.caveFloor.length > 0 && r < 0.03 + 0.18 * Math.max(0, patch - 0.5)) {
+                int k = (int) (Noise.random01(seed ^ 0xCA7F, x, y, z) * dc.caveFloor.length);
+                return dc.caveFloor[Math.min(k, dc.caveFloor.length - 1)];
+            }
+            return 0;
+        }
+        if (solidAt(x, y + 1, z, c) && !solidAt(x, y - 1, z, c)) {
+            if (r < 0.04 + 0.16 * Math.max(0, patch - 0.5)) {
+                boolean big = dc.dripLarge > 0 && !solidAt(x, y - 2, z, c) && Noise.random01(seed ^ 0xCA80, x, y, z) < 0.25;
+                int id = big ? dc.dripLarge : dc.drip;
+                if (id > 0) return id;
+            }
+        }
+        return 0;
+    }
+
+    /** Rock under cave air: gravel and (in green biomes) mossy stone in patches, or 0 to keep the rock. */
+    private int caveFloorBlock(int x, int y, int z, Col c) {
+        BlockPalette.Decor dc = c.pal.decor;
+        if (dc == null) return 0;
+        double patch = caveN.fbm3(x / 9.0 - 5.1, y / 6.0, z / 9.0 + 12.9, 2);
+        if (patch > 0.62 && dc.gravel > 0) return dc.gravel;
+        if (patch < 0.36 && dc.lush && dc.mossRock > 0) return dc.mossRock;
         return 0;
     }
 
@@ -2076,7 +2159,7 @@ final class CreatorTerrain {
             for (Tree t : trees) if (t.x == x && t.z == z) { trunk = true; break; }
             if (!trunk) {
                 c.tunnelHi = c.top + 1;
-                c.entrance = tunnel(x, c.top, z);
+                c.entrance = cavesV9 ? tunnelV9(x, c.top, z) : tunnel(x, c.top, z);
             }
         }
         c.caves = Math.max(c.caveHi, c.tunnelHi) > c.caveLo + 1;
@@ -2085,6 +2168,7 @@ final class CreatorTerrain {
     }
 
     private boolean caveV6(int x, int y, int z, Col c) {
+        if (cavesV9) return caveV9(x, y, z, c);
         if (y < c.tunnelHi && tunnel(x, y, z)) return true;
         if (y >= c.caveHi) return false;
         if (cavern(x, y, z)) return true;
@@ -2102,6 +2186,51 @@ final class CreatorTerrain {
         double a = tunA.fbm3(x / ts, y / ys, z / ts, 2) - 0.5;
         if (Math.abs(a) >= w) return false;
         double b = tunB.fbm3(x / ts, y / ys, z / ts, 2) - 0.5;
+        return a * a + b * b < w * w;
+    }
+
+    // ------------------------------------------------------------------ V9 caves (batch 9)
+    // Closer to the survival world's caves: tunnels meander (domain warp), squeeze down and open up
+    // along their length, chambers are flatter and lumpier, and Swiss cheese is a second, tighter
+    // tunnel network instead of round bubbles, so it reads as a maze of passages, not scattered holes.
+
+    private boolean caveV9(int x, int y, int z, Col c) {
+        if (y >= c.tunnelHi && y >= c.caveHi) return false;
+        double[] w = warp(x, y, z);
+        if (y < c.tunnelHi && tunnelV9(w, y)) return true;
+        if (y >= c.caveHi) return false;
+        boolean swiss = s.caves() == IslandSettings.Caves.SWISS_CHEESE_HOLLOW;
+        double cs = swiss ? 30 : 36;
+        // chambers: squashed (flatter floors and ceilings), three octaves for lumpy walls
+        return cavernN.fbm3(w[0] / cs, y / (cs * 0.42), w[1] / cs, 3) > (swiss ? 0.69 : 0.72);
+    }
+
+    /** Meandering tunnels of changing width (one network, two with Swiss cheese). */
+    private boolean tunnelV9(int x, int y, int z) {
+        return tunnelV9(warp(x, y, z), y);
+    }
+
+    private boolean tunnelV9(double[] w, int y) {
+        boolean swiss = s.caves() == IslandSettings.Caves.SWISS_CHEESE_HOLLOW;
+        // 0.55x (squeezes) to 1.65x (wide halls) of the base width, changing slowly along the tunnel
+        double wf = 0.55 + 1.1 * widthN.fbm3(w[0] / 36.0, y / 24.0, w[1] / 36.0, 2);
+        if (crossing(tunA, tunB, w[0], y, w[1], swiss ? 36 : 42, (swiss ? 0.056 : 0.050) * wf)) return true;
+        return swiss && crossing(tunC, tunD, w[0] + 101.0, y, w[1] - 57.0, 27, 0.054 * wf);
+    }
+
+    /** Horizontal meander offsets (x, z) for a block, up to about 8 blocks. */
+    private double[] warp(int x, int y, int z) {
+        double wx = x + 16 * (caveWarpN.fbm3(x / 52.0, y / 40.0, z / 52.0, 2) - 0.5);
+        double wz = z + 16 * (caveWarpN.fbm3(x / 52.0 + 71.3, y / 40.0, z / 52.0 - 33.1, 2) - 0.5);
+        return new double[]{wx, wz};
+    }
+
+    /** Where two noise fields both sit near 0.5: a winding line (tunnel), squashed to run mostly level. */
+    private static boolean crossing(Noise na, Noise nb, double x, double y, double z, double ts, double w) {
+        double ys = ts * 0.7;
+        double a = na.fbm3(x / ts, y / ys, z / ts, 2) - 0.5;
+        if (Math.abs(a) >= w) return false;
+        double b = nb.fbm3(x / ts, y / ys, z / ts, 2) - 0.5;
         return a * a + b * b < w * w;
     }
 

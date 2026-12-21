@@ -627,6 +627,17 @@ public final class BalloonService {
         }
         b.deckHold = hold;
         b.aboard = aboard;
+        if (active) autoSeat(store, b, scale);
+    }
+
+    /** Seats players standing in the basket (smooth ride; see RideService.autoSeat). */
+    private static void autoSeat(Store<EntityStore> store, Balloon b, float scale) {
+        if (b.ref == null || !b.ref.isValid()) return;
+        try {
+            RideService.autoSeat(store, b.ref, b.deck.standing(store), seatOffset(scale), b.standingIds, "balloon");
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Balloon automatic seating failed");
+        }
     }
 
     private static double legLength(Balloon b, Route route) {
@@ -1285,6 +1296,8 @@ public final class BalloonService {
         volatile boolean deckHold;      // a player (not seated) is near / in the basket
         volatile boolean aboard;        // a player (not seated) stands in the basket: back to cruise speed
         volatile long aboardUntil;      // epoch ms until which the mount counts as boarded
+        /** Players seen standing in this basket last tick (for the automatic seating). */
+        final Set<java.util.UUID> standingIds = new HashSet<>();
         long lastHoldAt;
         final BalloonDeck deck = new BalloonDeck();
     }

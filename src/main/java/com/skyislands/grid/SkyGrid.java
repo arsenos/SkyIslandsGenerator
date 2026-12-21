@@ -52,6 +52,12 @@ public final class SkyGrid {
      * runs this version. Long.MAX_VALUE (no island gets it) until then, e.g. in the preview tools.
      */
     public static volatile long TERRAIN_V7_SINCE_MILLIS = Long.MAX_VALUE;
+    /**
+     * Islands created from this time on get the V9 caves (meandering tunnels of changing width, flatter
+     * chambers, Swiss cheese = a second tunnel network instead of round bubbles). Set by SkyConfig from
+     * config.json "cavesV9SinceMillis", filled in the first time the server runs batch 9.
+     */
+    public static volatile long CAVES_V9_SINCE_MILLIS = Long.MAX_VALUE;
     /** Islands created before this time (2026-12-18 02:25 UTC) keep their original deep-underside shape. */
     public static final long LEGACY_SHAPE_CUTOFF_MILLIS = 1797560700_000L;
 

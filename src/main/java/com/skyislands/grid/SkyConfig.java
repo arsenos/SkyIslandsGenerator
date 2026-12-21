@@ -22,6 +22,7 @@ import java.nio.file.Path;
  *   "islandCreateCooldownSeconds": 600, // wait between island creations / after a delete (ops exempt)
  *   "bufferBlocksPerSide": 500,    // empty sky kept around every island
  *   "terrainV7SinceMillis": ...,   // filled in automatically: islands made after this get shore slopes
+ *   "cavesV9SinceMillis": ...,     // filled in automatically: islands made after this get the batch 9 caves
  *   "autoIslandOnFirstJoin": false, // true = new players get a random island right away (old behaviour)
  *   "operatorAllowlist": ["YourName"], // ops lockdown: only these players get full rights from the op sync
  *   "tiers": [                     // rank tiers; a player gets the highest tier whose permission
@@ -84,6 +85,8 @@ public final class SkyConfig {
         AUTO_ISLAND_ON_FIRST_JOIN = autoIsland;
         long v7Since = o.has("terrainV7SinceMillis") ? o.get("terrainV7SinceMillis").getAsLong() : System.currentTimeMillis();
         SkyGrid.TERRAIN_V7_SINCE_MILLIS = v7Since;
+        long v9Caves = o.has("cavesV9SinceMillis") ? o.get("cavesV9SinceMillis").getAsLong() : System.currentTimeMillis();
+        SkyGrid.CAVES_V9_SINCE_MILLIS = v9Caves;
         IslandSettings.ELEVATION_MIN = elevMin;
         IslandSettings.ELEVATION_MAX = elevMax;
 
@@ -125,6 +128,7 @@ public final class SkyConfig {
         out.addProperty("elevationMax", elevMax);
         out.addProperty("islandCreateCooldownSeconds", cooldown);
         out.addProperty("terrainV7SinceMillis", v7Since);
+        out.addProperty("cavesV9SinceMillis", v9Caves);
         out.addProperty("autoIslandOnFirstJoin", autoIsland);
         com.google.gson.JsonArray allowArr = new com.google.gson.JsonArray();
         allow.forEach(allowArr::add);

@@ -131,7 +131,7 @@ Group #Frame {
         Label #Info {
           Anchor: (Height: 140, Top: 2);
           Style: (...$S.@HintWrapLabel, TextColor: #d8d0bc);
-          Text: "Click a teal square to pick where your island goes. Change the width above: teal squares update to show where an island that size fits. Red is the no-build zone around islands.";
+          Text: "Click a teal square to pick where your island goes. Red is the no-build zone around islands. If your pick turns red, it is too close to another island and can't be built there.";
         }
 
         Group {
