@@ -50,6 +50,8 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         addSubCommand(com.skyislands.market.MarketCommand.adminCommand());
         addSubCommand(new UnstuckCommand.Admin(service));
         addSubCommand(new com.skyislands.social.Ranks.RankCmd());
+        com.skyislands.lobby.BoardCommands.addToAdmin(this);          // batch 12: board, landing
+        com.skyislands.market.StallSetup.addToAdmin(this);            // batch 12: stall
     }
 
     /** /islandadmin mapinfo : what the server's in-game map offers (to wire the map redraw after builds). */

@@ -108,6 +108,8 @@ public final class MarketService {
     /** market.json */
     static final class State {
         String plotId;
+        /** Batch 12: "grid" (laid out by the mod) or "custom" (stalls set up by hand with /islandadmin stall). */
+        String mode;
         int originX, originZ, size, pitch, count;
         List<Stall> stalls = new ArrayList<>();
         /** owner uuid -> money earned while it couldn't be paid (currency off for deposits / owner offline) */
@@ -335,42 +337,91 @@ public final class MarketService {
         } catch (RuntimeException e) {
             return cur;
         }
-        StallGrid g = StallGrid.layout(p.id(), (int) Math.floor(sp[0]), (int) Math.floor(sp[2]),
-                p.centerWorldX(), p.centerWorldZ(), p.islandWidth(), cfg);
+        List<int[]> custom = StallSetup.rects();
+        StallGrid g = custom.isEmpty()
+                ? StallGrid.layout(p.id(), (int) Math.floor(sp[0]), (int) Math.floor(sp[2]),
+                p.centerWorldX(), p.centerWorldZ(), p.islandWidth(), cfg)
+                : StallGrid.fromCustom(p.id(), (int) Math.floor(sp[0]), (int) Math.floor(sp[2]), cfg.stallSize, custom);
+        String mode = g.isCustom() ? "custom" : "grid";
         synchronized (LOCK) {
             boolean had = state.plotId != null;
-            boolean changed = !p.id().equals(state.plotId) || state.originX != g.originX || state.originZ != g.originZ
-                    || state.size != g.size || state.pitch != g.pitch || state.count != g.count();
-            if (changed) {
-                if (had && !state.stalls.isEmpty()) {
-                    LOG.at(Level.WARNING).log("[SkyIslands] Market: the stall layout changed (island moved or stall settings edited). "
-                            + "Claimed stalls keep their numbers but may now be at a different spot; stall chests were reset.");
-                    for (Stall s : state.stalls) {
-                        s.chest = null;
-                        s.chestWorld = null;
-                        s.npc = null;
-                    }
+            String oldMode = state.mode == null ? "grid" : state.mode;
+            boolean changed;
+            if (g.isCustom() && "custom".equals(oldMode) && p.id().equals(state.plotId)) {
+                // hand-made stalls keep their numbers: a new one is only added at the end
+                changed = state.count != g.count() || state.originX != g.originX || state.originZ != g.originZ;
+                if (changed) {
+                    state.originX = g.originX;
+                    state.originZ = g.originZ;
+                    state.size = g.size;
+                    state.pitch = 0;
+                    state.count = g.count();
+                    state.stalls.removeIf(s -> !g.exists(s.index));
                 }
-                state.plotId = p.id();
-                state.originX = g.originX;
-                state.originZ = g.originZ;
-                state.size = g.size;
-                state.pitch = g.pitch;
-                state.count = g.count();
-                int before = state.stalls.size();
-                state.stalls.removeIf(s -> s.index >= g.count());
-                if (state.stalls.size() < before) {
-                    LOG.at(Level.WARNING).log("[SkyIslands] Market: " + (before - state.stalls.size())
-                            + " claimed stall(s) no longer exist in the new layout and were released.");
+            } else {
+                changed = !p.id().equals(state.plotId) || !mode.equals(oldMode) || state.originX != g.originX
+                        || state.originZ != g.originZ || state.size != g.size || state.pitch != g.pitch || state.count != g.count();
+                if (changed) {
+                    if (!mode.equals(oldMode) && !state.stalls.isEmpty()) {
+                        LOG.at(Level.WARNING).log("[SkyIslands] Market: switched to " + (g.isCustom() ? "the stalls set up by hand"
+                                : "the automatic stall grid") + "; the " + state.stalls.size() + " claimed stall(s) of the old layout were released.");
+                        state.stalls.clear();
+                    } else if (had && !state.stalls.isEmpty()) {
+                        LOG.at(Level.WARNING).log("[SkyIslands] Market: the stall layout changed (island moved or stall settings edited). "
+                                + "Claimed stalls keep their numbers but may now be at a different spot; stall chests were reset.");
+                        for (Stall s : state.stalls) {
+                            s.chest = null;
+                            s.chestWorld = null;
+                            s.npc = null;
+                        }
+                    }
+                    state.plotId = p.id();
+                    state.mode = mode;
+                    state.originX = g.originX;
+                    state.originZ = g.originZ;
+                    state.size = g.size;
+                    state.pitch = g.pitch;
+                    state.count = g.count();
+                    int before = state.stalls.size();
+                    state.stalls.removeIf(s -> !g.exists(s.index));
+                    if (state.stalls.size() < before) {
+                        LOG.at(Level.WARNING).log("[SkyIslands] Market: " + (before - state.stalls.size())
+                                + " claimed stall(s) no longer exist in the new layout and were released.");
+                    }
                 }
             }
             grid = g;
             rebuildOwners();
             if (changed) saveAsync();
         }
-        LOG.at(Level.INFO).log("[SkyIslands] Market: " + g.count() + " stalls of " + g.size + " x " + g.size
-                + " laid out on the " + ISLAND + " around " + g.originX + ", " + g.originZ + ".");
+        LOG.at(Level.INFO).log("[SkyIslands] Market: " + (g.isCustom() ? g.count() + " stall slot(s) set up by hand"
+                : g.count() + " stalls of " + g.size + " x " + g.size + " laid out") + " on the " + ISLAND + " around "
+                + g.originX + ", " + g.originZ + ".");
         return g;
+    }
+
+    /** Batch 12: the hand-made stalls changed; the grid is made again on next use. */
+    static void invalidateGrid() {
+        grid = null;
+        ensureGrid();
+    }
+
+    /** Owner's name of a claimed stall, or null when it's free. */
+    @Nullable
+    static String ownerNameOf(int index) {
+        synchronized (LOCK) {
+            Stall s = live(index);
+            return s == null ? null : s.ownerName;
+        }
+    }
+
+    /** Owner uuid of a claimed stall, or null when it's free. */
+    @Nullable
+    static String ownerOf(int index) {
+        synchronized (LOCK) {
+            Stall s = live(index);
+            return s == null ? null : s.owner;
+        }
     }
 
     /** Re-reads market-config.json (admin reload). */
@@ -495,6 +546,15 @@ public final class MarketService {
     /** /market claim. Returns the message. */
     @Nonnull
     static String claim(@Nonnull PlayerRef player, @Nonnull World world) {
+        return claim(player, world, -1);
+    }
+
+    /**
+     * Batch 12: claims stall {@code wanted} (index) when it's free, as the rent sign does; -1 takes the nearest
+     * free one (/market claim). Returns the message.
+     */
+    @Nonnull
+    static String claim(@Nonnull PlayerRef player, @Nonnull World world, int wanted) {
         if (!IslandService.isSkyWorld(world)) return "Go to the sky world first (/island lobby).";
         StallGrid g = ensureGrid();
         if (g == null || g.count() == 0) return "The " + ISLAND + " isn't ready yet. Try again in a minute.";
@@ -522,13 +582,22 @@ public final class MarketService {
             }
             boolean[] taken = new boolean[g.count()];
             for (Stall s : state.stalls) if (s.index < taken.length) taken[s.index] = true;
-            double best = Double.MAX_VALUE;
-            for (int i = 0; i < g.count(); i++) {
-                if (taken[i]) continue;
-                double d = g.distance(i, rx, rz);
-                if (d < best) {
-                    best = d;
-                    chosen = i;
+            if (wanted >= 0) {
+                if (!g.exists(wanted)) return "That stall doesn't exist anymore.";
+                if (taken[wanted]) {
+                    Stall o = live(wanted);
+                    return "Stall #" + (wanted + 1) + " is already rented" + (o == null ? "." : " by " + o.ownerName + ".");
+                }
+                chosen = wanted;
+            } else {
+                double best = Double.MAX_VALUE;
+                for (int i = 0; i < g.count(); i++) {
+                    if (taken[i]) continue;
+                    double d = g.distance(i, rx, rz);
+                    if (d < best) {
+                        best = d;
+                        chosen = i;
+                    }
                 }
             }
             if (chosen < 0) return "Every stall on the " + ISLAND + " is taken. Try again later.";

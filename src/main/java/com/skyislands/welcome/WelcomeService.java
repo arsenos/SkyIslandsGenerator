@@ -44,7 +44,76 @@ public final class WelcomeService {
             {"Furniture_Crude_Torch", 8},
     };
 
+    /** Batch 12: the full rules from "The Floating Isles: server rules and player agreement". Nothing to accept. */
     static final String[] DEFAULT_RULES = {
+            "# The Floating Isles rules, shown by /rules. Edit this file; lines starting with # are ignored,",
+            "# lines starting with ## are shown as headings. Changes show the next time someone runs /rules.",
+            "## Server rules",
+            "1. Be respectful: no harassment, hate speech, slurs, threats or bullying, in game or on Discord.",
+            "2. No griefing: don't break, change or build on someone else's island or claim without their trust.",
+            "3. No stealing: don't take items from chests, stalls or drops that aren't yours.",
+            "4. No cheating: no hacked clients, x-ray, fly, auto-clickers or macros.",
+            "5. No exploiting bugs: report bugs and dupes with /report instead of using them.",
+            "6. No spam: no flooding chat, repeated requests or caps spam.",
+            "7. No advertising: don't promote other servers, sites or Discords.",
+            "8. Keep it family friendly: no NSFW names, builds, skins or chat.",
+            "9. No scamming: trades and market sales must be honest.",
+            "10. No real-money trading: don't sell items, islands or accounts for real money.",
+            "11. Respect staff: follow staff instructions; disagree through an appeal, not in public chat.",
+            "12. Use /report: report problems in game or on Discord; false reports are punished too.",
+            "13. Appropriate names: no offensive, impersonating or staff-like names.",
+            "## Rules for our server's features",
+            "Partners: building in the gap between two islands needs both owners to agree with /i partner.",
+            "Trust levels: only give visit, build or chest trust to people you trust. If someone abuses it, staff can step in case by case.",
+            "Island kick and ban: owners can kick or ban visitors from their own island; don't use it to trap or bait players.",
+            "Market stalls: price honestly and stock what you list; no bait listings or scam stalls.",
+            "Survival world: it resets every week, so anything left there is lost; bosses and loot are first come, first served.",
+            "Survival fair play: no blocking the portal, camping boss spawns, or stealing someone's kill.",
+            "Flying machines: fly over islands freely; parking on someone else's island is fine if the owner doesn't mind, but don't ram or block it.",
+            "/unstuck: only for when you are really stuck, not to escape a fight or a trap you set.",
+            "Creator tools: staff only; don't try to get or use them as a player.",
+            "Ranks: player, moderator and admin; don't pretend to be staff or ask staff for ranks.",
+            "Rollbacks: staff can roll back griefing; rollbacks may not restore every item or block rotation.",
+            "## If rules are broken",
+            "Staff go step by step: warning, mute, kick, temporary ban, permanent ban. Serious offences like cheating, hate speech or heavy griefing can skip steps.",
+    };
+
+    /** French version, written to rules-fr.txt the first time. */
+    static final String[] DEFAULT_RULES_FR = {
+            "# Règles de The Floating Isles, montrées par /rules aux joueurs en français. Lignes avec # ignorées,",
+            "# lignes avec ## montrées comme titres.",
+            "## Règles du serveur",
+            "1. Sois respectueux : pas de harcèlement, de propos haineux, d'insultes, de menaces ni d'intimidation, en jeu ou sur Discord.",
+            "2. Pas de grief : ne casse, ne change et ne construis rien sur l'île ou la zone d'un autre sans sa confiance.",
+            "3. Pas de vol : ne prends rien dans les coffres, kiosques ou objets au sol qui ne sont pas à toi.",
+            "4. Pas de triche : pas de client modifié, x-ray, vol, auto-clic ou macro.",
+            "5. Pas d'abus de bogues : signale les bogues et duplications avec /report au lieu de t'en servir.",
+            "6. Pas de spam : pas d'inondation du chat, de demandes répétées ni de majuscules à répétition.",
+            "7. Pas de publicité : ne fais pas la promotion d'autres serveurs, sites ou Discord.",
+            "8. Reste convenable pour tous : pas de noms, constructions, apparences ou messages déplacés.",
+            "9. Pas d'arnaque : les échanges et les ventes au marché doivent être honnêtes.",
+            "10. Pas d'argent réel : ne vends pas d'objets, d'îles ou de comptes contre de l'argent réel.",
+            "11. Respecte l'équipe : suis les consignes de l'équipe; pour contester, fais un appel, pas dans le chat public.",
+            "12. Utilise /report : signale les problèmes en jeu ou sur Discord; les faux signalements sont punis aussi.",
+            "13. Noms convenables : pas de noms offensants, d'usurpation ou qui imitent l'équipe.",
+            "## Règles des fonctions du serveur",
+            "Partenaires : construire dans l'espace entre deux îles demande l'accord des deux propriétaires avec /i partner.",
+            "Niveaux de confiance : donne la confiance visite, construction ou coffre seulement à des gens de confiance. En cas d'abus, l'équipe peut intervenir au cas par cas.",
+            "Expulser et bannir d'une île : les propriétaires peuvent expulser ou bannir des visiteurs de leur île; ne t'en sers pas pour piéger des joueurs.",
+            "Kiosques du marché : prix honnêtes et stock réel; pas d'annonces trompeuses ni de kiosques arnaques.",
+            "Monde de survie : il est remis à zéro chaque semaine, ce qui y reste est perdu; boss et butin au premier arrivé.",
+            "Survie fair-play : ne bloque pas le portail, ne campe pas les boss et ne vole pas la victoire d'un autre.",
+            "Machines volantes : survole les îles librement; stationner sur l'île d'un autre est correct s'il est d'accord, mais ne la percute pas et ne la bloque pas.",
+            "/unstuck : seulement si tu es vraiment coincé, pas pour fuir un combat ou un piège que tu as posé.",
+            "Outils de création : réservés à l'équipe; n'essaie pas de les obtenir comme joueur.",
+            "Rangs : joueur, modérateur et admin; ne te fais pas passer pour l'équipe et ne demande pas de rang.",
+            "Retours en arrière : l'équipe peut annuler un grief; tous les objets ou l'orientation des blocs ne reviennent pas toujours.",
+            "## Si une règle n'est pas respectée",
+            "L'équipe y va par étapes : avertissement, mise en sourdine, expulsion, bannissement temporaire, bannissement permanent. Les fautes graves comme la triche, les propos haineux ou un gros grief peuvent sauter des étapes.",
+    };
+
+    /** The rules.txt that versions before batch 12 wrote; replaced by the full rules if left unedited. */
+    private static final String[] OLD_DEFAULT_RULES = {
             "# Sky Islands server rules. Edit this file; lines starting with # are ignored.",
             "# Changes are picked up the next time someone runs /rules.",
             "1. No griefing: don't break, take or change anything on islands you weren't trusted on.",
@@ -198,7 +267,33 @@ public final class WelcomeService {
 
     // ------------------------------------------------------------------ rules
 
-    /** Rule lines from rules.txt (comments and blank lines dropped); defaults if unreadable. */
+    /** True for a "## Heading" line from rules.txt. */
+    public static boolean isHeading(@Nonnull String line) {
+        return line.startsWith("##");
+    }
+
+    /** The heading text without the leading #s. */
+    @Nonnull
+    public static String headingText(@Nonnull String line) {
+        return line.replaceFirst("^#+\\s*", "");
+    }
+
+    /** The first section only (the general server rules, no headings): for the Welcome page. */
+    @Nonnull
+    public static List<String> mainRules(String lang) {
+        List<String> out = new ArrayList<>();
+        int headings = 0;
+        for (String l : rules(lang)) {
+            if (isHeading(l)) {
+                if (++headings > 1) break;
+                continue;
+            }
+            out.add(l);
+        }
+        return out;
+    }
+
+    /** Rule lines from rules.txt (comments and blank lines dropped, "## " headings kept); defaults if unreadable. */
     public static List<String> rules() {
         return rules("en");
     }
@@ -215,7 +310,7 @@ public final class WelcomeService {
                 if (Files.exists(fr)) {
                     for (String l : Files.readAllLines(fr, StandardCharsets.UTF_8)) {
                         String s = l.strip();
-                        if (!s.isEmpty() && !s.startsWith("#")) out.add(s);
+                        if (!s.isEmpty() && (!s.startsWith("#") || s.startsWith("##"))) out.add(s);
                     }
                 }
             } catch (IOException e) {
@@ -228,7 +323,7 @@ public final class WelcomeService {
             if (rulesFile != null && Files.exists(rulesFile)) {
                 for (String l : Files.readAllLines(rulesFile, StandardCharsets.UTF_8)) {
                     String s = l.strip();
-                    if (s.isEmpty() || s.startsWith("#")) continue;
+                    if (s.isEmpty() || (s.startsWith("#") && !s.startsWith("##"))) continue;
                     out.add(s);
                 }
             }
@@ -236,19 +331,29 @@ public final class WelcomeService {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read rules.txt; showing default rules.");
         }
         if (out.isEmpty()) {
-            for (String s : DEFAULT_RULES) if (!s.startsWith("#")) out.add(s);
+            for (String s : DEFAULT_RULES) if (!s.startsWith("#") || s.startsWith("##")) out.add(s);
         }
         return out;
     }
 
     private static void ensureRulesFile() {
         try {
+            Files.createDirectories(rulesFile.getParent());
             if (!Files.exists(rulesFile)) {
-                Files.createDirectories(rulesFile.getParent());
                 Files.write(rulesFile, List.of(DEFAULT_RULES), StandardCharsets.UTF_8);
+            } else {
+                List<String> cur = new ArrayList<>();
+                for (String l : Files.readAllLines(rulesFile, StandardCharsets.UTF_8)) if (!l.isBlank()) cur.add(l.strip());
+                if (cur.equals(List.of(OLD_DEFAULT_RULES))) {
+                    // never edited: bring in the full rules (batch 12)
+                    Files.write(rulesFile, List.of(DEFAULT_RULES), StandardCharsets.UTF_8);
+                    LOG.at(Level.INFO).log("[SkyIslands] rules.txt updated to the full server rules.");
+                }
             }
+            Path fr = rulesFile.resolveSibling("rules-fr.txt");
+            if (!Files.exists(fr)) Files.write(fr, List.of(DEFAULT_RULES_FR), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not create rules.txt");
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not create rules.txt / rules-fr.txt");
         }
     }
 

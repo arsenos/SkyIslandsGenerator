@@ -12,6 +12,9 @@ import java.util.Map;
  * lined up on the plaza centre. Lattice cells inside the plaza clearance or too near the island's edge are
  * skipped; the rest are numbered by distance from the plaza (stall #1 is the closest) up to maxStalls.
  * Immutable; a stall is found from a block column in O(1) (the build rule calls this for every block event).
+ *
+ * <p>Batch 12: once an admin has set up stalls by hand ({@link StallSetup}), the grid is made from those
+ * rectangles instead ({@link #fromCustom}); a stall that was deleted keeps its number as an empty slot.
  */
 final class StallGrid {
 
@@ -20,6 +23,8 @@ final class StallGrid {
     /** index -> lattice cell {i, j} */
     private final List<int[]> cells;
     private final Map<Long, Integer> byCell;
+    /** Batch 12: hand-made stalls {minX, minZ, maxX, maxZ} by index (null = deleted), or null for the lattice. */
+    private final int[][] custom;
 
     private StallGrid(String plotId, int originX, int originZ, int size, int pitch, List<int[]> cells) {
         this.plotId = plotId;
@@ -31,6 +36,39 @@ final class StallGrid {
         Map<Long, Integer> m = new HashMap<>();
         for (int k = 0; k < cells.size(); k++) m.put(key(cells.get(k)[0], cells.get(k)[1]), k);
         this.byCell = m;
+        this.custom = null;
+    }
+
+    private StallGrid(String plotId, int originX, int originZ, int size, int[][] custom) {
+        this.plotId = plotId;
+        this.originX = originX;
+        this.originZ = originZ;
+        this.size = size;
+        this.pitch = 0;
+        this.cells = List.of();
+        this.byCell = Map.of();
+        this.custom = custom;
+    }
+
+    /**
+     * Batch 12: stalls set up by hand. rects[i] is stall i's {minX, minZ, maxX, maxZ} (inclusive) or null if
+     * that stall was deleted. ox/oz is the plaza centre (where /market claim measures from).
+     */
+    @Nonnull
+    static StallGrid fromCustom(String plotId, int ox, int oz, int nominalSize, List<int[]> rects) {
+        int[][] c = new int[rects.size()][];
+        for (int i = 0; i < c.length; i++) c[i] = rects.get(i) == null ? null : rects.get(i).clone();
+        return new StallGrid(plotId, ox, oz, nominalSize, c);
+    }
+
+    boolean isCustom() {
+        return custom != null;
+    }
+
+    /** False for a deleted hand-made stall's empty slot. */
+    boolean exists(int index) {
+        if (index < 0 || index >= count()) return false;
+        return custom == null || custom[index] != null;
     }
 
     private static long key(int i, int j) {
@@ -74,11 +112,18 @@ final class StallGrid {
     }
 
     int count() {
-        return cells.size();
+        return custom != null ? custom.length : cells.size();
     }
 
     /** Stall index holding block column (x, z), or -1 (path, plaza, outside). */
     int indexAt(int x, int z) {
+        if (custom != null) {
+            for (int k = 0; k < custom.length; k++) {
+                int[] b = custom[k];
+                if (b != null && x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3]) return k;
+            }
+            return -1;
+        }
         int rx = x - originX + size / 2, rz = z - originZ + size / 2;
         int i = Math.floorDiv(rx, pitch), j = Math.floorDiv(rz, pitch);
         if (rx - i * pitch >= size || rz - j * pitch >= size) return -1;
@@ -89,6 +134,10 @@ final class StallGrid {
     /** {minX, minZ, maxX, maxZ} inclusive. */
     @Nonnull
     int[] bounds(int index) {
+        if (custom != null) {
+            int[] b = index >= 0 && index < custom.length ? custom[index] : null;
+            return b == null ? new int[]{originX, originZ, originX, originZ} : b.clone();
+        }
         int[] c = cells.get(index);
         int minX = originX + c[0] * pitch - size / 2, minZ = originZ + c[1] * pitch - size / 2;
         return new int[]{minX, minZ, minX + size - 1, minZ + size - 1};
@@ -103,6 +152,7 @@ final class StallGrid {
 
     /** Distance (blocks) from (x, z) to the nearest point of the stall; 0 inside. */
     double distance(int index, double x, double z) {
+        if (!exists(index)) return Double.MAX_VALUE;
         int[] b = bounds(index);
         double dx = Math.max(0, Math.max(b[0] - x, x - (b[2] + 1)));
         double dz = Math.max(0, Math.max(b[1] - z, z - (b[3] + 1)));
@@ -111,6 +161,7 @@ final class StallGrid {
 
     boolean sameAs(StallGrid o) {
         return o != null && o.plotId.equals(plotId) && o.originX == originX && o.originZ == originZ
-                && o.size == size && o.pitch == pitch && o.cells.size() == cells.size();
+                && o.size == size && o.pitch == pitch && o.cells.size() == cells.size()
+                && java.util.Arrays.deepEquals(o.custom, custom);
     }
 }

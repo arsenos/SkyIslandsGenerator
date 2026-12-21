@@ -116,8 +116,8 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
                             + "primes de la semaine (/island bounties).");
                 }
                 default -> {
-                    out.addAll(WelcomeService.rules("fr"));
-                    out.add("Briser les règles peut te valoir une expulsion ou un bannissement. /rules les montre de nouveau.");
+                    out.addAll(WelcomeService.mainRules("fr"));
+                    out.add("/rules montre toutes les règles, y compris celles des îles, du marché et du monde de survie.");
                 }
             }
             return out;
@@ -139,8 +139,8 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
                         + "(/island bounties).");
             }
             default -> {
-                out.addAll(WelcomeService.rules());
-                out.add("Breaking the rules can get you kicked or banned. /rules shows them again.");
+                out.addAll(WelcomeService.mainRules("en"));
+                out.add("/rules shows all the rules, including the ones for islands, the market and the survival world.");
             }
         }
         return out;

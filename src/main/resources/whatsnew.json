@@ -1,21 +1,17 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "en": [
-    "Pick English or French with /lang.",
-    "Name your island: /island name <name>. Choose where visitors land: /island setvisit.",
-    "See who visited your island: /island visitors. /island info shows an island's card.",
-    "Island chat for everyone on the same island: /ic.",
-    "Achievements and titles: /achievements, then show up to 2 titles with /title. Stats: /stats.",
-    "A small daily reward when you log in, bigger if you come back several days in a row.",
-    "The survival world now warns you before its weekly reset."
+    "New boards in the Starter Lobby: welcome, rules, quick start and commands, right where you land.",
+    "/rules now shows all the server rules.",
+    "A top islands board in the lobby shows this week's most voted islands.",
+    "Rent a market stall by clicking its sign on the market island.",
+    "Pick English or French with /lang. Name your island with /i name."
   ],
   "fr": [
-    "Choisis l'anglais ou le français avec /lang.",
-    "Nomme ton île : /island name <nom>. Choisis où arrivent les visiteurs : /island setvisit.",
-    "Vois qui a visité ton île : /island visitors. /island info montre la fiche d'une île.",
-    "Chat d'île pour tous ceux sur la même île : /ic.",
-    "Succès et titres : /achievements, puis affiche jusqu'à 2 titres avec /title. Statistiques : /stats.",
-    "Une petite récompense chaque jour à la connexion, plus grosse si tu reviens plusieurs jours de suite.",
-    "Le monde de survie t'avertit maintenant avant sa réinitialisation de la semaine."
+    "Nouveaux panneaux sur l'île de départ : bienvenue, règles, démarrage rapide et commandes, là où tu arrives.",
+    "/rules montre maintenant toutes les règles du serveur.",
+    "Un panneau des meilleures îles montre les îles les plus votées de la semaine.",
+    "Loue un kiosque au marché en cliquant sur son panneau, sur l'île du marché.",
+    "Choisis l'anglais ou le français avec /lang. Nomme ton île avec /i name."
   ]
 }

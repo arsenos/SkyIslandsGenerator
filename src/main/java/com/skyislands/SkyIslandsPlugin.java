@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.5.0 (batch 11)";
+    public static final String VERSION = "0.6.0 (batch 12)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -92,8 +92,11 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.whales.SkyWhales.install(this, service);
         com.skyislands.balloons.BalloonService.install(this, service);
         com.skyislands.hub.HubService.install(this, service);
+        com.skyislands.lobby.LobbyBoards.install(this, service);        // batch 12: landing circle + lobby boards
         com.skyislands.market.MarketService.install(this, service);     // player market stalls
         com.skyislands.market.MarketService.registerSystems(getEntityStoreRegistry());
+        com.skyislands.market.StallSetup.install(this);                 // batch 12: stalls set up by hand + rent signs
+        com.skyislands.market.StallSetup.registerSystems(getEntityStoreRegistry());
         com.skyislands.clouds.CloudService.install(this, service);
         com.skyislands.wind.WindService.install(this, service);
         com.skyislands.ambient.FireflyService.install(this, service);
@@ -152,9 +155,11 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.balloons.BalloonService.stop();
         com.skyislands.clouds.CloudService.stop();
         com.skyislands.hub.HubService.stop();
+        com.skyislands.lobby.LobbyBoards.stop();
         com.skyislands.portals.BossLoot.stop();
         com.skyislands.portals.PortalService.stop();
         com.skyislands.market.MarketService.stop();
+        com.skyislands.market.StallSetup.stop();
         com.skyislands.social.SocialService.stop();
         com.skyislands.moderation.Moderation.stop();
         com.skyislands.arrival.ArrivalService.stop();

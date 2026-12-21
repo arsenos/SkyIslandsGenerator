@@ -1,4 +1,4 @@
-# Sky Islands: public server guide (batch 11)
+# Sky Islands: public server guide (batch 12)
 
 This page explains what batch 6 changed, which settings you can edit, and what to do before
 opening the server to the public. The scripts and the port guide are in the `server-scripts` folder.
@@ -48,6 +48,50 @@ opening the server to the public. The scripts and the port guide are in the `ser
 
 All these files are in the plugin's data folder on the server (the same folder as `islands.json`
 and `config.json`, inside `mods`).
+
+## Batch 12 changes (0.6.0)
+
+**Landing circle.** A flat stone circle with a marble ring (radius 5) is built where players land at the
+Starter Lobby spawn, once per sky world, when someone is near. Build on it by hand. `/islandadmin landing`
+builds it again. Saving your finished build so the mod places it comes later.
+
+**Lobby boards.** Four boards go up 10 blocks north of the landing circle, facing it, left to right:
+welcome, rules, tutorial (quick start), commands. A fifth, "top", stands next to the waypoint board on the
+south side and lists this week's most voted islands (names and votes, refreshed every minute). Picture
+frames for the top islands are yours to place by hand (Custom Picture Frames mod). Each board is a wooden
+board with floating text; it grows taller when its text gets longer. Boards show one language for everyone.
+
+- Text lives in `lobby-boards.json` (title + lines per board; `""` is a gap line; `wrapWidth`, `topCount`).
+  Edit it by hand and run `/islandadmin board reload`, or change it in game:
+  - `/islandadmin board show <board>`: the text with line numbers
+  - `/islandadmin board set <board> <line> <text>` (`-` makes an empty gap line), `add <board> <text>`,
+    `insert <board> <line> <text>`, `remove <board> <line>`, `title <board> <text>`, `reset <board>`
+- `/islandadmin board spawn <board>`: a new copy 4 blocks in front of you, facing you (for testing).
+- `/islandadmin board delete <board>`: takes down the nearest copy of that board within 24 blocks
+  (`any` = nearest board of any kind). Spawn it again where you want it.
+- `/islandadmin board defaults`: takes down the default boards in this world and puts them up again.
+- `/islandadmin board list`: every board and where it stands (also in `lobby-boards-placed.json`).
+- Boards: welcome, rules, tutorial, commands, top. The board's block shape is in `lobby/BoardShape.java`,
+  so a design you build by hand can replace it later.
+
+**/rules.** Shows the full rules from the rules doc (server rules, feature rules, how punishments go),
+from `rules.txt`, or `rules-fr.txt` for players who picked French (both written the first time; an unedited
+old rules.txt is replaced). Lines starting with `##` are headings. There is nothing to accept anywhere.
+The Welcome page shows only the 13 server rules and points to /rules.
+
+**Market stalls set up by hand.** On the market island:
+1. `/islandadmin stall select`, then hit the two opposite corner blocks of the stall (they don't break).
+   Or stand on a corner and use `/islandadmin stall corner` twice.
+2. `/islandadmin stall create`: saves the stall and puts a rent sign on its edge facing the plaza, with
+   floating text "Stall #N - free / Click this sign to rent it".
+3. Players rent it by hitting or using the sign (one stall each, as before). `/market claim` still takes the
+   nearest free stall.
+- `/islandadmin stall list`, `/islandadmin stall delete <n>` (its renter loses it; numbers are never reused),
+  `/islandadmin stall cancel`.
+- The first stall made this way turns the automatic stall grid off (any claimed grid stalls are released).
+- Stalls are saved in `market-stalls.json`. Sizes from 3 to 40 blocks a side; they must be inside the market
+  island and must not overlap. If the server has no sign block, the rent sign is a wooden post (the log says
+  which block it used).
 
 ## Batch 11 changes (0.5.0)
 
