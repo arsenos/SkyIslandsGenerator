@@ -39,11 +39,11 @@ import java.util.logging.Level;
  * <ul>
  *   <li>red = no-build zone: inside an existing island's own square (centre +- SkyGrid.reach) grown by the
  *       buffer. Nothing new may ever cover these squares, whatever its width.</li>
- *   <li>teal = an island of the chosen width may be centred here (exactly the registry's placement check).</li>
- *   <li>slate = outside every no-build zone, but an island this wide centred here would reach into one (or
- *       past the edge of the sky). A narrower island may fit.</li>
+ *   <li>teal = open sky outside every no-build zone.</li>
  * </ul>
- * Because the placement check is the same box test, a valid pick's dim-gold footprint never covers red.
+ * The pick (bright square + its dim footprint) is drawn gold when an island of the chosen width fits there, and
+ * red when its footprint touches a red square or the registry's placement check refuses the spot ("Too close to
+ * another island"); "Build here" is then disabled and refused.
  *
  * The squares are created once in build(); panning / zoom / width changes only re-send what changed.
  */
@@ -71,22 +71,23 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     static final String C_FREE = "#3f7f78";
     /** No-build zone: an existing island's square grown by the buffer. */
     static final String C_BLOCKED = "#6b3940";
-    /** Not in any no-build zone, but no room to centre an island of the chosen width here. */
-    static final String C_NO_ROOM = "#2a3448";
     static final String C_OUTSIDE = "#05070a";
     static final String C_LOBBY = "#f2ede0";
     static final String C_MINE = "#3f7fd8";
     static final String C_OTHER = "#5d6573";
     static final String C_SELECTED = "#e0b84a";
     static final String C_FOOTPRINT = "#8a7840";
+    /** The pick and its footprint when it is too close to another island (can't build there). */
+    static final String C_BAD_PICK = "#e0524a";
+    static final String C_BAD_FOOTPRINT = "#b8463f";
     static final String C_TRADING = "#d98a3a";
     static final String C_PORTAL = "#9a63d6";
 
     private static final String[][] LEGEND = {
-            {C_FREE, "Free for this width"},
+            {C_FREE, "Open sky"},
             {C_BLOCKED, "No-build zone around islands"},
-            {C_NO_ROOM, "Not enough room for this width"},
             {C_SELECTED, "Your pick (dim gold: its size)"},
+            {C_BAD_PICK, "Red pick: too close, can't build"},
             {C_MINE, "Your islands, numbered"},
             {C_OTHER, "Other players' islands"},
             {C_LOBBY, "Starter lobby (L)"},
@@ -299,7 +300,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             }
             case "lobby" -> moveView(0, 0);
             case "back" -> onBack(ref, store);
-            case "auto" -> onAuto(store);
+            case "auto" -> onAuto(ref, store);
             case "build" -> onBuild(ref, store);
             default -> { }   // watchYes / watchNo outside the question: ignore
         }
@@ -395,13 +396,46 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         show(store, ref, page);
     }
 
-    private void onAuto(Store<EntityStore> store) {
+    /**
+     * "Closest free spot": finds the spot the auto-placer would claim (same spiral from the lobby as
+     * IslandRegistry.createAndRegisterPlot, through the public isCellFree check), picks it on the map, then goes
+     * through "Build here" exactly (so the creator asks whether to watch it being built).
+     */
+    private void onAuto(Ref<EntityStore> ref, Store<EntityStore> store) {
         World world = store.getExternalData().getWorld();
         if (!checkCanCreate(world)) return;
-        done = true;
-        IslandPlot plot = service.createIsland(playerRef, world, settings, true, chosenSeed);
-        close();
-        announce(plot, false);
+        int[] cell = closestFreeCell(settings.width());
+        if (cell == null) {
+            showStatus("The sky is full: no room for a " + settings.width() + "-block island.");
+            return;
+        }
+        selX = cell[0] * SkyGrid.PLACEMENT_STEP;
+        selZ = cell[1] * SkyGrid.PLACEMENT_STEP;
+        viewX = clampView(snapTo(selX, zoom()));
+        viewZ = clampView(snapTo(selZ, zoom()));
+        UICommandBuilder cmd = new UICommandBuilder();
+        pushCells(cmd);
+        pushInfo(cmd);
+        cmd.set("#StatusText.Visible", false);
+        sendUpdate(cmd, false);
+        onBuild(ref, store);
+    }
+
+    /** The cell (in PLACEMENT_STEP units) the auto-placer would pick: rings outward from the lobby, same order. */
+    @Nullable
+    private int[] closestFreeCell(int width) {
+        IslandRegistry reg = service.registry();
+        int maxRing = SkyGrid.MAX_COORD / SkyGrid.PLACEMENT_STEP;
+        if (reg.isCellFree(0, 0, width)) return new int[]{0, 0};
+        for (int ring = 1; ring <= maxRing; ring++) {
+            for (int i = -ring; i < ring; i++) {
+                if (reg.isCellFree(ring, i, width)) return new int[]{ring, i};      // east side
+                if (reg.isCellFree(-i, ring, width)) return new int[]{-i, ring};    // south side
+                if (reg.isCellFree(-ring, -i, width)) return new int[]{-ring, -i};  // west side
+                if (reg.isCellFree(i, -ring, width)) return new int[]{i, -ring};    // north side
+            }
+        }
+        return null;
     }
 
     private void onBuild(Ref<EntityStore> ref, Store<EntityStore> store) {
@@ -409,8 +443,9 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             showStatus("Click a teal square on the map first.");
             return;
         }
-        if (!service.registry().isSpotFree(selX, selZ, settings.width())) {
-            showStatus("That spot is not free for a " + settings.width() + "-block island. Pick a teal square.");
+        if (pickRefused(noBuildZones(service.registry().allPlots()))) {
+            showStatus("Too close to another island: a " + settings.width()
+                    + "-block island can't go there. Move the pick or make it narrower.");
             return;
         }
         World world = store.getExternalData().getWorld();
@@ -458,8 +493,8 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     private void onWatchAnswer(Store<EntityStore> store, boolean watch) {
         World world = store.getExternalData().getWorld();
         String problem = null;
-        if (selX == null || !service.registry().isSpotFree(selX, selZ, settings.width())) {
-            problem = "Someone just took that spot. Pick another teal square.";
+        if (selX == null || pickRefused(noBuildZones(service.registry().allPlots()))) {
+            problem = "Someone just took that spot. Pick another one.";
         } else if (!IslandService.isSkyWorld(world)) {
             problem = "Islands can only be created in the sky world.";
         } else {
@@ -471,7 +506,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             endWatchQuestion(cmd);
             pushCells(cmd);
             pushInfo(cmd);
-            cmd.set("#StatusText.Text", problem != null ? problem : "Someone just took that spot. Pick another teal square.");
+            cmd.set("#StatusText.Text", problem != null ? problem : "Someone just took that spot. Pick another one.");
             cmd.set("#StatusText.Visible", true);
             sendUpdate(cmd, false);
             return;
@@ -606,15 +641,6 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         int zoom = zoom();
         int n = GRID * GRID;
 
-        // Free-space check for the whole view in one registry call (same rule as creation).
-        int[] colSpot = new int[GRID];
-        int[] rowSpot = new int[GRID];
-        for (int i = 0; i < GRID; i++) {
-            colSpot[i] = snapTile(squareX(i));
-            rowSpot[i] = snapTile(squareZ(i));
-        }
-        boolean[][] free = reg.freeSpots(colSpot, rowSpot, width);
-
         // Islands: every square whose centre lies within width/2 of the island centre, plus its centre square.
         IslandPlot[] hit = new IslandPlot[n];
         double[] hitD = new double[n];
@@ -670,19 +696,19 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         }
 
         // No-build zones: each island's own square (centre +- reach) grown by the buffer, the same boxes the
-        // placement check uses. A square is red when its centre is strictly inside one, so a pick that passes
-        // the check (its footprint reaches at most reach(width) from its centre) can never cover a red square.
+        // placement check uses. A square is red when its centre is strictly inside one.
         boolean[] noBuild = noBuildZones(reg.allPlots());
 
-        // The pick: real (tile-aligned) centre and the circle a new island of this width would cover.
-        int selIdx = -1;
+        // The pick: real (tile-aligned) centre and the square a new island of this width would cover. Drawn red
+        // when it touches a red square or the placement check refuses it.
+        int selIdx = pickIndex();
         int ax = 0, az = 0;
         double selRadius = SkyGrid.reach(width);
         if (selX != null) {
             ax = IslandRegistry.alignedCenter(selX, width);
             az = IslandRegistry.alignedCenter(selZ, width);
-            if (inView(ax, az)) selIdx = rowOf(az) * GRID + colOf(ax);
         }
+        boolean badPick = pickRefused(noBuild);
         int meIdx = meX != Integer.MIN_VALUE && inView(meX, meZ) ? rowOf(meZ) * GRID + colOf(meX) : -1;
 
         for (int r = 0; r < GRID; r++) {
@@ -698,15 +724,15 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                     color = islandColor(h, me);
                     if (islandMark[i] != null) mark = islandMark[i];
                 } else if (i == selIdx) {
-                    color = C_SELECTED;
+                    color = badPick ? C_BAD_PICK : C_SELECTED;
                 } else if (noBuild[i]) {
                     // drawn over the footprint so a blocked pick shows where it runs into the zone
                     color = C_BLOCKED;
                 } else if (selX != null && Math.abs(wx - ax) <= selRadius && Math.abs(wz - az) <= selRadius) {
                     // square footprint, the same shape the registry's placement check uses
-                    color = C_FOOTPRINT;
+                    color = badPick ? C_BAD_FOOTPRINT : C_FOOTPRINT;
                 } else {
-                    color = free[r][c] ? C_FREE : C_NO_ROOM;
+                    color = C_FREE;
                 }
                 if (i == selIdx) {
                     mark = "X";
@@ -765,6 +791,45 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             }
         }
         return out;
+    }
+
+    /** Map index of the pick's (tile-aligned) centre square, or -1 when there is no pick or it is off screen. */
+    private int pickIndex() {
+        if (selX == null) return -1;
+        int width = settings.width();
+        int ax = IslandRegistry.alignedCenter(selX, width), az = IslandRegistry.alignedCenter(selZ, width);
+        return inView(ax, az) ? rowOf(az) * GRID + colOf(ax) : -1;
+    }
+
+    /**
+     * True when the picked island's footprint (its centre square plus every square within reach(width) of the
+     * aligned centre, as drawn) covers a red no-build square on screen.
+     */
+    private boolean footprintHitsRed(boolean[] noBuild) {
+        if (selX == null) return false;
+        int width = settings.width();
+        int ax = IslandRegistry.alignedCenter(selX, width), az = IslandRegistry.alignedCenter(selZ, width);
+        double radius = SkyGrid.reach(width);
+        int selIdx = pickIndex();
+        if (selIdx >= 0 && noBuild[selIdx]) return true;
+        int c0 = Math.max(0, colOf(ax - radius)), c1 = Math.min(GRID - 1, colOf(ax + radius));
+        int r0 = Math.max(0, rowOf(az - radius)), r1 = Math.min(GRID - 1, rowOf(az + radius));
+        for (int r = r0; r <= r1; r++) {
+            if (Math.abs(squareZ(r) - az) > radius) continue;
+            for (int c = c0; c <= c1; c++) {
+                if (noBuild[r * GRID + c] && Math.abs(squareX(c) - ax) <= radius) return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * True when "Build here" must refuse the pick: the server-side placement check refuses it, or its drawn
+     * footprint touches a red square. The red outline uses exactly this, so the map and the check agree.
+     */
+    private boolean pickRefused(boolean[] noBuild) {
+        if (selX == null) return false;
+        return !service.registry().isSpotFree(selX, selZ, settings.width()) || footprintHitsRed(noBuild);
     }
 
     /** True if this world point is inside {@code p}'s no-build zone (its square grown by the buffer). */
@@ -831,26 +896,29 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         String info;
         if (selX == null) {
             title = "No spot picked yet";
-            info = "Click a teal square to pick where your island goes. Change the width above: the teal squares "
-                    + "update to show where an island that size fits. Red is the no-build zone: islands always keep "
-                    + "at least " + SkyGrid.BUFFER_BLOCKS_PER_SIDE + " blocks of open sky between their edges. "
-                    + "Slate squares are open sky, but too close to an island for this width.";
+            info = "Click a teal square to pick where your island goes (change its width above). Red is the "
+                    + "no-build zone: islands always keep at least " + SkyGrid.BUFFER_BLOCKS_PER_SIDE
+                    + " blocks of open sky between their edges. If your pick turns red, it's too close to "
+                    + "another island: move it or make it narrower.";
         } else {
             int width = settings.width();
             int ax = IslandRegistry.alignedCenter(selX, width), az = IslandRegistry.alignedCenter(selZ, width);
             title = "Spot " + ax + ", " + az;
             IslandRegistry reg = service.registry();
             IslandPlot hit = plotAt(reg.allPlots(), selX, selZ);
+            boolean refused = pickRefused(noBuildZones(reg.allPlots()));
             if (Math.abs(selX) > SkyGrid.MAX_COORD || Math.abs(selZ) > SkyGrid.MAX_COORD) {
                 info = "That's past the edge of the sky.";
             } else if (hit != null && hit.isStarter()) {
                 String d = describe(hit);
-                info = "That's " + d + ". Pick a teal square.";
+                title = "Too close to another island";
+                info = "Spot " + ax + ", " + az + " is on " + d + ". Pick another spot.";
             } else if (hit != null) {
                 String d = describe(hit);
-                info = Character.toUpperCase(d.charAt(0)) + d.substring(1)
-                        + ": " + hit.islandWidth() + " blocks wide, code " + IslandCodes.of(hit) + ". Pick a teal square.";
-            } else if (reg.isSpotFree(selX, selZ, width)) {
+                title = "Too close to another island";
+                info = "Spot " + ax + ", " + az + " is on " + d + ": " + hit.islandWidth() + " blocks wide, code "
+                        + IslandCodes.of(hit) + ". Pick another spot.";
+            } else if (!refused) {
                 canBuild = true;
                 int dist = (int) Math.round(Math.hypot(ax, az));
                 info = "Free! A " + width + "-block-wide island fits here (dim gold squares show its size). "
@@ -858,21 +926,27 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                         + "\".";
             } else {
                 IslandPlot blocker = reg.blockerAt(selX, selZ, width);
-                if (blocker == null) {
-                    info = "Too close to the edge of the sky for a " + width + "-block island. Pick a teal square.";
+                if (blocker == null && reg.isSpotFree(selX, selZ, width)) {
+                    // the placement check passes but the drawn footprint touches red: refuse to match the map
+                    title = "Too close to another island";
+                    info = "Spot " + ax + ", " + az + ": the red outline runs into a no-build zone. "
+                            + "Move the pick or make the island narrower.";
+                } else if (blocker == null) {
+                    info = "Too close to the edge of the sky for a " + width + "-block island. Pick another spot.";
                 } else {
+                    title = "Too close to another island";
                     int gap = Math.max(Math.abs(ax - blocker.centerWorldX()), Math.abs(az - blocker.centerWorldZ()))
                             - SkyGrid.reach(width) - SkyGrid.reach(blocker.islandWidth());
                     String where = describe(blocker) + " at " + blocker.centerWorldX() + ", " + blocker.centerWorldZ();
                     String gapText = (gap <= 0 ? "no gap (they would overlap)" : "only " + gap + " blocks")
                             + " between their edges; " + SkyGrid.BUFFER_BLOCKS_PER_SIDE + " are needed.";
                     if (inNoBuildZone(blocker, selX, selZ)) {
-                        info = "That's in the no-build zone around " + where + " (red): a " + width
-                                + "-block island here would leave " + gapText + " Pick a teal square.";
+                        info = "Spot " + ax + ", " + az + " is in the no-build zone around " + where + ": a "
+                                + width + "-block island here would leave " + gapText + " Pick another spot.";
                     } else {
-                        info = "Not enough room for a " + width + "-block island here: it would reach toward "
+                        info = "Spot " + ax + ", " + az + ": a " + width + "-block island here would reach toward "
                                 + where + " and leave " + gapText
-                                + " Make it narrower with the slider, or pick a teal square.";
+                                + " Make it narrower with the slider, or move the pick.";
                     }
                 }
             }
