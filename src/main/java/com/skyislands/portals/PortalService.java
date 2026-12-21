@@ -10,11 +10,8 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.spawn.ISpawnProvider;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.skyislands.IslandService;
-import com.skyislands.grid.CuratedBiome;
 import com.skyislands.grid.IslandPlot;
 import com.skyislands.grid.IslandRegistry;
-import com.skyislands.grid.IslandSettings;
-import com.skyislands.grid.SkyGrid;
 import com.skyislands.worldgen.ShaperCache;
 import org.joml.Vector3d;
 
@@ -29,7 +26,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -41,13 +37,16 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /**
- * Weekly portals. Two gates (A and B) stand on small unclaimed portal islands far out in the sky.
- * Stepping into a gate sends the player to that gate's own survival world (SkyPortal_A / SkyPortal_B,
- * vanilla generator); a return gate at the survival world's spawn leads back to the portal island.
- * The first player each week to step into a gate is announced server-wide and a shortcut gate
- * appears on the Starter Lobby. Every week (default Monday 00:00 UTC) everyone in the portal worlds
- * is brought back to the lobby, both worlds are deleted and recreated with new seeds, and the
- * portal islands are replaced.
+ * The weekly survival portal. One gate stands on the Starter Lobby at all times (east side) and leads
+ * to the survival world SkyPortal_A (vanilla generator); a return gate next to that world's spawn leads
+ * back to the lobby gate. The first player into the survival world each week is announced server-wide.
+ * Every week (default Monday 00:00 UTC) everyone in the survival world is brought back to the lobby and
+ * the world is deleted and recreated with a new seed (BossLoot then raises a new boss there).
+ * <p>
+ * Older builds had two worlds (A and B) whose gates stood on portal islands far out in the sky. An older
+ * portals.json is converted once at startup: week and next reset are kept, the portal islands are removed
+ * (same removal as the weekly reset used), the old lobby shortcut to B is taken down, and SkyPortal_B is
+ * no longer loaded or used (its folder is left on disk; anyone found in it is sent to the lobby).
  * <p>
  * One daemon scheduler ticks every 250 ms: player positions are checked on each world's own
  * thread; building, world management and the reset run as small steps that never block. State is
@@ -60,8 +59,13 @@ public final class PortalService {
     private static final String ANNOUNCE_COLOR = "#d9b65c";
 
     public static final String WORLD_A = "SkyPortal_A";
+    /** Older layout's second world: never created, loaded or entered now. */
     public static final String WORLD_B = "SkyPortal_B";
     private static final String PLOT_PREFIX = "portal-";
+    private static final String KEY = "A";
+    private static final String GATE_NAME = "Survival Gate";
+    /** The worlds the weekly reset recreates. */
+    private static final String[] RESET_WORLDS = {WORLD_A};
 
     private static final long TICK_MS = 250L;
     private static final long MAINTAIN_MS = 2_000L;
@@ -90,7 +94,6 @@ public final class PortalService {
     /** World names with a load/create in flight. */
     private static final Set<String> WORLD_OPS = ConcurrentHashMap.newKeySet();
     private static final Map<String, Long> WORLD_RETRY_AT = new ConcurrentHashMap<>();
-    private static final Map<String, Long> PLACE_RETRY_AT = new ConcurrentHashMap<>();
     /** Build/lookup jobs posted to a world thread and not finished yet ("frame:A", "spawn:B", ...). */
     private static final Map<String, Long> JOBS = new ConcurrentHashMap<>();
 
@@ -99,22 +102,38 @@ public final class PortalService {
 
     // ------------------------------------------------------------------ public API (shared with BossLoot / PortalHints)
 
-    /** One of this week's portals. x/y/z is the gate in hostWorld (the island centre until the gate is built). */
+    /**
+     * This week's survival portal. x/y/z is the gate on the Starter Lobby in hostWorld (the lobby's
+     * centre until the gate is built). biome is always null now (there are no portal islands).
+     */
     public record ActivePortal(String key, String gateName, String survivalWorld, String hostWorld,
                                int x, int y, int z, String biome, boolean found, String finder) {
     }
 
-    /** This week's portals (empty before the first setup or while the system is disabled). */
+    /** This week's survival portal, as a list of at most one (empty before the first setup or while disabled). */
     @Nonnull
     public static List<ActivePortal> active() {
         PortalState s = state;
-        List<ActivePortal> out = new ArrayList<>(2);
+        List<ActivePortal> out = new ArrayList<>(1);
+        IslandPlot lobby = null;
+        try {
+            if (service != null) lobby = service.registry().starter();
+        } catch (RuntimeException ignored) {
+            // no lobby yet
+        }
         synchronized (LOCK) {
             if (!s.enabled || s.weekIndex <= 0) return out;
             for (PortalState.Portal p : s.portals) {
-                if (p.plotId == null) continue;
-                out.add(new ActivePortal(p.key, p.gateName, p.survivalWorld, s.hostWorld, p.x, p.y, p.z,
-                        p.biome, p.found, p.finder));
+                if (!KEY.equalsIgnoreCase(p.key)) continue;
+                int x = p.shortcutX, y = p.shortcutY, z = p.shortcutZ;
+                if (!p.shortcutBuilt) {
+                    x = lobby == null ? 0 : lobby.centerWorldX();
+                    y = lobby == null ? 0 : lobby.topElevationY();
+                    z = lobby == null ? 0 : lobby.centerWorldZ();
+                }
+                out.add(new ActivePortal(p.key, p.gateName == null ? GATE_NAME : p.gateName, p.survivalWorld,
+                        s.hostWorld, x, y, z, null, p.found, p.finder));
+                break;
             }
         }
         return out;
@@ -135,11 +154,12 @@ public final class PortalService {
         LOG.at(Level.INFO).log("[SkyIslands] Announced: " + text);
     }
 
+    /** SkyPortal_A, or the older SkyPortal_B (nobody is sent there now, but it may still be on disk). */
     public static boolean isPortalWorld(@Nullable String worldName) {
         return worldName != null && (worldName.equalsIgnoreCase(WORLD_A) || worldName.equalsIgnoreCase(WORLD_B));
     }
 
-    /** True for the registry plots that are portal islands. */
+    /** True for the registry plots that are (older layout) portal islands. None are made now. */
     public static boolean isPortalIsland(@Nullable IslandPlot plot) {
         return plot != null && plot.id().startsWith(PLOT_PREFIX);
     }
@@ -164,8 +184,16 @@ public final class PortalService {
             return t;
         });
         scheduler.scheduleWithFixedDelay(PortalService::tick, 5_000L, TICK_MS, TimeUnit.MILLISECONDS);
-        LOG.at(Level.INFO).log("[SkyIslands] Weekly portals " + (loaded.enabled ? "enabled" : "disabled")
-                + ": week " + loaded.weekIndex + ", next reset " + formatTime(loaded.nextResetMillis) + ".");
+        if (!loaded.enabled) {
+            LOG.at(Level.INFO).log("[SkyIslands] Survival portal disabled in portals.json.");
+        } else {
+            logSummary(loaded);
+            if (loaded.layout < PortalState.LAYOUT_LOBBY && loaded.weekIndex > 0) {
+                LOG.at(Level.INFO).log("[SkyIslands] portals.json is from the older two-gate layout; it will be converted"
+                        + " about 30 s after the sky world is up (portal islands removed, SkyPortal_B no longer used,"
+                        + " week and next reset kept).");
+            }
+        }
     }
 
     public static void stop() {
@@ -173,6 +201,11 @@ public final class PortalService {
         scheduler = null;
         if (s != null) s.shutdownNow();
         if (file != null) save();
+    }
+
+    private static void logSummary(PortalState s) {
+        LOG.at(Level.INFO).log("[SkyIslands] Survival portal on the Starter Lobby: world " + WORLD_A + ", week "
+                + s.weekIndex + ", next reset " + formatTime(s.nextResetMillis) + ".");
     }
 
     private static void save() {
@@ -191,65 +224,81 @@ public final class PortalService {
         PortalState s = state;
         long now = System.currentTimeMillis();
         synchronized (LOCK) {
-            out.add("Weekly portals: " + (s.enabled ? "enabled" : "disabled") + ", week " + s.weekIndex
+            out.add("Survival portal: " + (s.enabled ? "enabled" : "disabled") + ", week " + s.weekIndex
                     + ", next reset " + formatTime(s.nextResetMillis)
                     + (s.nextResetMillis > now ? " (in " + formatDuration(s.nextResetMillis - now) + ")" : "")
-                    + ". Host world: " + (s.hostWorld == null ? "-" : s.hostWorld) + ".");
+                    + ". Lobby world: " + (s.hostWorld == null ? "-" : s.hostWorld) + ".");
+            if (s.layout < PortalState.LAYOUT_LOBBY && s.weekIndex > 0) {
+                out.add("Still on the older two-gate layout: it is converted about 30 s after startup.");
+            }
             Reset r = reset;
-            if (r != null) out.add("A " + (r.worlds ? "reset" : "re-placement") + " is in progress (step " + r.phase + ").");
-            if (s.portals.isEmpty()) out.add("No portals yet.");
-            for (PortalState.Portal p : s.portals) {
+            if (r != null) {
+                out.add((r.worlds ? "A weekly reset" : r.convert ? "The conversion from the older layout" : "A gate rebuild")
+                        + " is in progress (step " + r.phase + ").");
+            }
+            PortalState.Portal p = s.portal(KEY);
+            if (p == null) {
+                out.add("Not set up yet.");
+            } else {
                 World sw = Universe.get().getWorld(p.survivalWorld);
-                out.add(p.key + ": " + p.gateName + " (" + p.biome + ") at " + p.x + ", " + p.y + ", " + p.z
-                        + (p.frameBuilt ? "" : " [gate not built yet]")
-                        + "; world " + p.survivalWorld + " " + (sw != null ? "loaded, " + sw.getPlayerCount() + " player(s)" : "not loaded")
-                        + ", seed " + p.seed + (p.returnBuilt ? "" : " [return gate pending]")
-                        + "; " + (p.found ? "found by " + p.finder + (p.shortcutBuilt ? ", lobby shortcut built" : ", shortcut pending")
-                        : "not found yet") + ".");
+                out.add("Lobby gate: " + (p.shortcutBuilt ? "at " + p.shortcutX + ", " + p.shortcutY + ", " + p.shortcutZ
+                        : "not built yet") + ". World " + p.survivalWorld + ": "
+                        + (sw != null ? "loaded, " + sw.getPlayerCount() + " player(s)" : "not loaded")
+                        + ", seed " + p.seed + (p.returnBuilt ? ", return gate at " + p.returnX + ", " + p.returnY + ", " + p.returnZ
+                        : ", return gate pending") + ".");
+                out.add(p.found ? "First in this week: " + p.finder + "." : "Nobody has gone in yet this week.");
+            }
+            if (!s.staleGates.isEmpty()) {
+                out.add(s.staleGates.size() + " old gate frame(s) still to take down (waiting for their chunks to load).");
             }
         }
+        World b = Universe.get().getWorld(WORLD_B);
+        if (b != null) out.add(WORLD_B + " (older layout) is loaded but unused; anyone in it is sent to the lobby.");
         return out;
     }
 
-    /** Starts a full reset now (worlds recreated, islands replaced). */
+    /** Starts a weekly reset now (survival world recreated, everyone in it sent to the lobby). */
     @Nonnull
     public static String resetNow() {
         if (scheduler == null) return "The portal service is not running.";
-        if (!state.enabled) return "Weekly portals are disabled in portals.json.";
+        if (!state.enabled) return "The survival portal is disabled in portals.json.";
         synchronized (LOCK) {
             if (reset != null) return "A reset is already in progress.";
-            reset = new Reset(true, true);
+            reset = new Reset(true, true, true, false);
         }
-        return "Resetting the portals now: players in the portal worlds go back to the lobby, both worlds are recreated and two new portal islands are placed.";
+        return "Resetting now: players in the survival world go back to the lobby and " + WORLD_A
+                + " is recreated with a new seed. This starts a new week (new boss, new first-in announcement).";
     }
 
-    /** Replaces only the portal islands (worlds kept). */
+    /** Rebuilds (repairs) the gate on the Starter Lobby where it stands; the survival world is kept. */
     @Nonnull
     public static String placeNow() {
         if (scheduler == null) return "The portal service is not running.";
-        if (!state.enabled) return "Weekly portals are disabled in portals.json.";
+        if (!state.enabled) return "The survival portal is disabled in portals.json.";
         synchronized (LOCK) {
             if (reset != null) return "A reset is already in progress.";
-            reset = new Reset(false, false);
+            PortalState.Portal p = state.portal(KEY);
+            if (p == null) return "The survival portal is not set up yet.";
+            p.shortcutBuilt = false;   // upkeep builds it again within seconds (same spot, missing blocks restored)
+            if (p.shortcutWorlds != null) p.shortcutWorlds.clear();
         }
-        return "Placing two new portal islands. The old ones are removed; the survival worlds are kept.";
+        save();
+        return "Rebuilding the survival gate on the Starter Lobby (and its copies in the other sky worlds).";
     }
 
-    /** Sends an admin to portal A or B's island. Returns a message for the admin. */
+    /** Sends an admin to the survival gate on the Starter Lobby. Returns a message for the admin. */
     @Nonnull
-    public static String teleportTo(@Nonnull PlayerRef player, @Nonnull String key) {
+    public static String teleportTo(@Nonnull PlayerRef player) {
         PortalState.Portal p;
         synchronized (LOCK) {
-            p = state.portal(key.trim());
+            p = state.portal(KEY);
         }
-        if (p == null || p.plotId == null) return "There is no portal " + key.toUpperCase(Locale.ROOT) + " this week.";
-        World host = hostWorld();
-        World here = IslandService.skyWorldFor(player);
-        if (here != null && com.skyislands.hub.WorldSetup.isPresent(here.getName(), p.plotId)) host = here;
-        if (host == null) return "The sky world is not loaded.";
+        if (p == null || !p.shortcutBuilt) return "The survival gate is not built yet.";
+        World w = lobbyWorldFor(player);
+        if (w == null) return "The sky world is not loaded.";
         COOLDOWN.put(player.getUuid(), System.currentTimeMillis() + ENTRY_COOLDOWN_MS);
-        IslandService.teleport(player, host, arrivalOf(p));
-        return "Sending you to the " + p.gateName + " (" + p.key + ") at " + p.x + ", " + p.y + ", " + p.z + ".";
+        IslandService.teleport(player, w, lobbyGateArrival(p));
+        return "Sending you to the survival gate at " + p.shortcutX + ", " + p.shortcutY + ", " + p.shortcutZ + ".";
     }
 
     // ------------------------------------------------------------------ scheduler
@@ -267,7 +316,13 @@ public final class PortalService {
             Reset r = reset;
             if (r == null && (s.weekIndex <= 0 || now >= s.nextResetMillis)) {
                 synchronized (LOCK) {
-                    if (reset == null) reset = new Reset(true, s.weekIndex > 0);
+                    if (reset == null) reset = new Reset(true, s.weekIndex > 0, true, false);
+                    r = reset;
+                }
+            } else if (r == null && s.layout < PortalState.LAYOUT_LOBBY) {
+                // older two-gate file: convert in place (week and next reset kept, worlds kept)
+                synchronized (LOCK) {
+                    if (reset == null) reset = new Reset(false, false, false, true);
                     r = reset;
                 }
             }
@@ -292,16 +347,16 @@ public final class PortalService {
         if (left <= 10 * 60_000L && left > 60_000L && warned10For != next) {
             warned10For = next;
             long mins = Math.max(2, (left + 59_999L) / 60_000L);
-            announce("The gates will close in " + mins + " minutes. Everyone beyond them will be brought back to the Starter Lobby, with their belongings.");
+            announce("The survival world resets in " + mins + " minutes. Everyone in it will be brought back to the Starter Lobby, with their belongings.");
         }
         if (left <= 60_000L && left > 0 && warned1For != next) {
             warned1For = next;
             warned10For = next;
-            announce("The gates will close in 1 minute.");
+            announce("The survival world resets in 1 minute.");
         }
     }
 
-    /** The sky world holding the portal islands: the remembered one, else the default world, else the first sky world. */
+    /** The sky world whose Starter Lobby holds the gate: the remembered one, else the current sky world, else the first. */
     @Nullable
     static World hostWorld() {
         String remembered = state.hostWorld;
@@ -310,7 +365,7 @@ public final class PortalService {
             if (w != null && w.isAlive() && com.skyislands.grid.Realms.CURRENT.equals(IslandService.realmOf(w))) return w;
         }
         World cur = IslandService.currentSkyWorld();
-        if (cur != null) return cur;   // the new SkyIslands world hosts the gates
+        if (cur != null) return cur;   // the new SkyIslands world hosts the gate
         String name = state.hostWorld;
         if (name != null) {
             World w = Universe.get().getWorld(name);
@@ -330,17 +385,21 @@ public final class PortalService {
     // ------------------------------------------------------------------ weekly reset
 
     private static final class Reset {
-        final boolean worlds;      // recreate the survival worlds (false = islands only)
+        final boolean worlds;      // recreate the survival world (false = conversion only)
         final boolean evacuate;    // false on the very first setup
-        int phase;                 // 0 evacuate, 1 wait, 2 removing worlds, 3 creating worlds, 4 place islands
+        final boolean newWeek;     // week index +1, next reset rescheduled, first-in cleared
+        final boolean convert;     // converting an older two-gate portals.json
+        int phase;                 // 0 evacuate, 1 wait, 2 removing world, 3 creating world, 4 finish
         long phaseStarted;
         final List<CompletableFuture<?>> futures = new ArrayList<>();
         final Map<String, Long> newSeeds = new HashMap<>();
         List<PortalState.Portal> old = List.of();
 
-        Reset(boolean worlds, boolean evacuate) {
+        Reset(boolean worlds, boolean evacuate, boolean newWeek, boolean convert) {
             this.worlds = worlds;
             this.evacuate = evacuate;
+            this.newWeek = newWeek;
+            this.convert = convert;
         }
     }
 
@@ -351,7 +410,7 @@ public final class PortalService {
                     r.old = new ArrayList<>(state.portals);
                 }
                 if (r.evacuate && r.worlds) {
-                    announce("The gates have closed. Everyone beyond them is being brought back to the Starter Lobby.");
+                    announce("The survival world is resetting. Everyone in it is being brought back to the Starter Lobby.");
                 }
                 evacuate(r, host);
                 r.phase = 1;
@@ -363,7 +422,7 @@ public final class PortalService {
                     return;
                 }
                 boolean empty = true;
-                for (String name : new String[]{WORLD_A, WORLD_B}) {
+                for (String name : RESET_WORLDS) {
                     World w = Universe.get().getWorld(name);
                     if (w != null && w.getPlayerCount() > 0) empty = false;
                 }
@@ -371,7 +430,7 @@ public final class PortalService {
                     if (now - r.phaseStarted > 5_000L) evacuate(r, host); // stragglers
                     return;
                 }
-                for (String name : new String[]{WORLD_A, WORLD_B}) {
+                for (String name : RESET_WORLDS) {
                     if (Universe.get().getWorld(name) == null) continue;
                     try {
                         CompletableFuture<Boolean> f = Universe.get().removeWorldAsync(name);
@@ -390,7 +449,7 @@ public final class PortalService {
                 if (!allDone(r) && now - r.phaseStarted < WORLD_OP_TIMEOUT_MS) return;
                 r.futures.clear();
                 World hostNow = host;
-                for (String name : new String[]{WORLD_A, WORLD_B}) {
+                for (String name : RESET_WORLDS) {
                     if (Universe.get().getWorld(name) != null) {
                         LOG.at(Level.SEVERE).log("[SkyIslands] " + name + " could not be unloaded; it is kept for another week.");
                         continue;
@@ -441,30 +500,31 @@ public final class PortalService {
         return true;
     }
 
-    /** Sends everyone in the portal worlds and on the old portal islands to the lobby; removes the lobby shortcuts. */
+    /**
+     * Sends everyone in the survival world (weekly reset) and anyone standing on an older portal island
+     * to the lobby. The gate on the Starter Lobby stays where it is.
+     */
     private static void evacuate(Reset r, World host) {
         if (r.worlds) {
-            for (String name : new String[]{WORLD_A, WORLD_B}) {
+            for (String name : RESET_WORLDS) {
                 World w = Universe.get().getWorld(name);
                 if (w == null || w.getPlayerCount() <= 0) continue;
                 postToWorld(w, () -> {
                     for (PlayerRef pr : new ArrayList<>(w.getPlayerRefs())) {
-                        World back = skyWorldFor(pr, null);   // the sky world they came from
-                        sendToLobby(pr, back != null ? back : host);
+                        World back = lobbyWorldFor(pr);   // the sky world they came from
+                        sendToLobby(pr, back != null ? back : host, LOBBY_MSG_RESET);
                     }
                 });
             }
         }
         List<IslandPlot> oldPlots = new ArrayList<>();
-        for (PortalState.Portal p : r.old) {
-            if (p.plotId != null) service.registry().findById(p.plotId).ifPresent(oldPlots::add);
+        for (IslandPlot plot : service.registry().allPlots()) {
+            if (isPortalIsland(plot)) oldPlots.add(plot);
         }
-        List<PortalState.Portal> shortcuts = new ArrayList<>();
-        for (PortalState.Portal p : r.old) {
-            if (p.shortcutBuilt) shortcuts.add(p);
-        }
-        // the other sky worlds: same evacuation of the old portal islands, and their shortcut copies go
-        for (World w : otherSkyWorlds(host)) {
+        if (oldPlots.isEmpty()) return;
+        List<World> worlds = new ArrayList<>(otherSkyWorlds(host));
+        worlds.add(host);
+        for (World w : worlds) {
             postToWorld(w, () -> {
                 for (PlayerRef pr : new ArrayList<>(w.getPlayerRefs())) {
                     Vector3d pos = positionOf(pr);
@@ -472,61 +532,24 @@ public final class PortalService {
                     for (IslandPlot plot : oldPlots) {
                         double rad = plot.islandWidth() / 2.0 + 40;
                         if (Math.hypot(pos.x - plot.centerWorldX(), pos.z - plot.centerWorldZ()) <= rad) {
-                            sendToLobby(pr, w);
+                            sendToLobby(pr, w, LOBBY_MSG_ISLAND_GONE);
                             break;
-                        }
-                    }
-                }
-                ChunkStore cs = w.getChunkStore();
-                String wn = w.getName().toLowerCase(Locale.ROOT);
-                for (PortalState.Portal p : r.old) {
-                    if (!p.shortcutIn(wn)) continue;
-                    if (PortalFrames.clear(cs, p.shortcutX, p.shortcutY, p.shortcutZ)) {
-                        synchronized (LOCK) {
-                            p.shortcutWorlds.remove(wn);
                         }
                     }
                 }
             });
         }
-        postToWorld(host, () -> {
-            if (!oldPlots.isEmpty()) {
-                for (PlayerRef pr : new ArrayList<>(host.getPlayerRefs())) {
-                    Vector3d pos = positionOf(pr);
-                    if (pos == null) continue;
-                    for (IslandPlot plot : oldPlots) {
-                        double rad = plot.islandWidth() / 2.0 + 40;
-                        if (Math.hypot(pos.x - plot.centerWorldX(), pos.z - plot.centerWorldZ()) <= rad) {
-                            sendToLobby(pr, host);
-                            break;
-                        }
-                    }
-                }
-            }
-            ChunkStore cs = host.getChunkStore();
-            for (PortalState.Portal p : shortcuts) {
-                if (PortalFrames.clear(cs, p.shortcutX, p.shortcutY, p.shortcutZ)) {
-                    synchronized (LOCK) {
-                        p.shortcutBuilt = false;
-                    }
-                }
-            }
-        });
     }
 
     private static void finishReset(Reset r, World host, long now) {
         IslandRegistry reg = service.registry();
-        for (PortalState.Portal p : r.old) {
-            if (p.plotId != null && p.shortcutBuilt) {
-                LOG.at(Level.WARNING).log("[SkyIslands] The lobby shortcut to the old " + p.gateName + " at "
-                        + p.shortcutX + ", " + p.shortcutY + ", " + p.shortcutZ + " could not be removed (chunk not loaded).");
-            }
-        }
-        // Remove every existing portal island: the old ones, plus any orphan left in islands.json when
-        // portals.json was deleted or edited by hand (blocks cleared; the registry entry goes when done).
+        // Remove every older portal island (blocks cleared in every sky world, then the registry entry goes).
+        // This is the same removal the weekly reset always used for its own portal islands; none are made now.
+        int removed = 0;
         for (IslandPlot plot : reg.allPlots()) {
             if (!isPortalIsland(plot) || IslandRegistry.DELETING.contains(plot.id())) continue;
             IslandRegistry.DELETING.add(plot.id());
+            removed++;
             com.skyislands.hub.WorldSetup.clearElsewhere(plot, host);   // its copies in the other sky worlds
             final String hostName = host.getName();
             service.builder().enqueueClear(host, plot, done -> {
@@ -536,151 +559,91 @@ public final class PortalService {
                 LOG.at(Level.INFO).log("[SkyIslands] Removed old portal island " + done.id());
             });
         }
-        List<PortalState.Portal> fresh = new ArrayList<>();
-        long week;
+        if (removed > 0) LOG.at(Level.INFO).log("[SkyIslands] Removing " + removed + " old portal island(s); there are no portal islands any more.");
+
+        PortalState.Portal prev = null;
+        List<PortalState.StaleGate> stale = new ArrayList<>();
+        String oldHost;
         synchronized (LOCK) {
-            week = state.weekIndex + 1;
+            oldHost = state.hostWorld != null ? state.hostWorld : host.getName();
         }
-        String firstCardinal = null;
-        for (String key : new String[]{"A", "B"}) {
-            String world = key.equals("A") ? WORLD_A : WORLD_B;
-            PortalState.Portal p = new PortalState.Portal();
-            p.key = key;
-            p.survivalWorld = world;
-            Long seed = r.newSeeds.get(world);
-            if (seed == null) {
-                PortalState.Portal prev = null;
-                for (PortalState.Portal o : r.old) if (o.key.equals(key)) prev = o;
-                if (prev != null && Universe.get().getWorld(world) != null) {
-                    // world kept: keep what we know about it
-                    seed = prev.seed;
-                    p.spawnKnown = prev.spawnKnown;
-                    p.spawnX = prev.spawnX;
-                    p.spawnY = prev.spawnY;
-                    p.spawnZ = prev.spawnZ;
-                    p.returnBuilt = prev.returnBuilt;
-                    p.returnX = prev.returnX;
-                    p.returnY = prev.returnY;
-                    p.returnZ = prev.returnZ;
-                } else {
-                    seed = ThreadLocalRandom.current().nextLong();
+        for (PortalState.Portal o : r.old) {
+            if (KEY.equalsIgnoreCase(o.key)) {
+                prev = o;
+                continue;
+            }
+            // older layout's second gate (B): take its lobby shortcut down wherever it was built
+            if (o.shortcutBuilt) stale.add(new PortalState.StaleGate(oldHost.toLowerCase(Locale.ROOT), o.shortcutX, o.shortcutY, o.shortcutZ));
+            if (o.shortcutWorlds != null) {
+                for (String wn : o.shortcutWorlds) {
+                    if (wn != null && !wn.equalsIgnoreCase(oldHost)) stale.add(new PortalState.StaleGate(wn, o.shortcutX, o.shortcutY, o.shortcutZ));
                 }
             }
-            p.seed = seed;
-            String cardinal = placeIsland(p, host, firstCardinal, week);
-            if (cardinal == null) {
-                LOG.at(Level.SEVERE).log("[SkyIslands] No free spot found for portal island " + key + "; will retry.");
-            } else if (firstCardinal == null) {
-                firstCardinal = cardinal;
-            }
-            fresh.add(p);
         }
+
+        PortalState.Portal p = new PortalState.Portal();
+        p.key = KEY;
+        p.gateName = GATE_NAME;
+        p.survivalWorld = WORLD_A;
+        Long seed = r.newSeeds.get(WORLD_A);
+        if (seed == null) {
+            if (prev != null && (!r.worlds || Universe.get().getWorld(WORLD_A) != null)) {
+                // world kept: keep what we know about it
+                seed = prev.seed;
+                p.spawnKnown = prev.spawnKnown;
+                p.spawnX = prev.spawnX;
+                p.spawnY = prev.spawnY;
+                p.spawnZ = prev.spawnZ;
+                p.returnBuilt = prev.returnBuilt;
+                p.returnX = prev.returnX;
+                p.returnY = prev.returnY;
+                p.returnZ = prev.returnZ;
+            } else {
+                seed = ThreadLocalRandom.current().nextLong();
+            }
+        }
+        p.seed = seed;
+        if (prev != null) {
+            // the gate on the Starter Lobby stays standing across resets (older files: the shortcut to A,
+            // which the same code put on the same spot)
+            p.shortcutBuilt = prev.shortcutBuilt;
+            p.shortcutX = prev.shortcutX;
+            p.shortcutY = prev.shortcutY;
+            p.shortcutZ = prev.shortcutZ;
+            p.shortcutWorlds = prev.shortcutWorlds;
+            if (!r.newWeek) {   // conversion: this week's first-in stays
+                p.found = prev.found;
+                p.finder = prev.finder;
+                p.finderUuid = prev.finderUuid;
+                p.foundAtMillis = prev.foundAtMillis;
+            }
+        }
+        long week;
         synchronized (LOCK) {
-            state.portals = fresh;
-            state.weekIndex = week;
+            if (r.newWeek) {
+                state.weekIndex = state.weekIndex + 1;
+                state.nextResetMillis = state.computeNextReset(now);
+            } else if (state.nextResetMillis <= 0) {
+                state.nextResetMillis = state.computeNextReset(now);
+            }
+            week = state.weekIndex;
+            state.portals = new ArrayList<>(List.of(p));
+            state.staleGates.addAll(stale);
             state.hostWorld = host.getName();
-            state.nextResetMillis = state.computeNextReset(now);
+            state.layout = PortalState.LAYOUT_LOBBY;
             state.save(file);
         }
         JOBS.clear();
-        LOG.at(Level.INFO).log("[SkyIslands] Portals week " + week + " set up; next reset " + formatTime(state.nextResetMillis) + ".");
-        if (r.worlds) {
-            announce("Two new gates have opened somewhere in the sky. The shrines of the Starter Lobby may know where.");
+        if (r.convert) {
+            LOG.at(Level.INFO).log("[SkyIslands] Converted portals.json to the single survival portal (week " + week
+                    + " and next reset kept). " + WORLD_B + " is no longer used; its folder, if any, is left on disk.");
+        } else {
+            LOG.at(Level.INFO).log("[SkyIslands] Survival portal week " + week + " set up.");
         }
-    }
-
-    // ------------------------------------------------------------------ placement
-
-    /**
-     * Claims a free map cell for portal p's island and queues its build. The island is
-     * minDistance..maxDistance blocks from the nearest other (non-portal) island, at a random spot.
-     * Returns the compass direction from the lobby ("N", "E", "S", "W"), or null if nothing fit.
-     */
-    @Nullable
-    private static String placeIsland(PortalState.Portal p, World host, @Nullable String avoidCardinal, long week) {
-        IslandRegistry reg = service.registry();
-        IslandPlot lobby = reg.starter();
-        List<IslandPlot> others = new ArrayList<>();
-        for (IslandPlot o : reg.allPlots()) {
-            if (!isPortalIsland(o) && !IslandRegistry.DELETING.contains(o.id())) others.add(o);
+        logSummary(state);
+        if (r.worlds && r.newWeek) {
+            announce("This week's survival world is open. Its gate stands on the Starter Lobby.");
         }
-        if (others.isEmpty()) others.add(lobby);
-        PortalState s = state;
-        Random rnd = ThreadLocalRandom.current();
-        int width = s.minWidth + 10 * rnd.nextInt(Math.max(0, (s.maxWidth - s.minWidth) / 10) + 1);
-        for (int pass = 0; pass < 3; pass++) {
-            int minD = pass == 0 ? s.minDistance : (pass == 1 ? s.minDistance * 2 / 3 : s.minDistance / 2);
-            int maxD = pass == 0 ? s.maxDistance : s.maxDistance * (pass + 1);
-            boolean avoid = avoidCardinal != null && pass < 2;
-            for (int tries = 0; tries < 2500; tries++) {
-                IslandPlot anchor = others.get(rnd.nextInt(others.size()));
-                double ang = rnd.nextDouble() * Math.PI * 2;
-                double d = minD + rnd.nextDouble() * (maxD - minD);
-                int cellX = (int) Math.round((anchor.centerWorldX() + Math.cos(ang) * d) / SkyGrid.PLACEMENT_STEP);
-                int cellZ = (int) Math.round((anchor.centerWorldZ() + Math.sin(ang) * d) / SkyGrid.PLACEMENT_STEP);
-                double cx = (double) cellX * SkyGrid.PLACEMENT_STEP;
-                double cz = (double) cellZ * SkyGrid.PLACEMENT_STEP;
-                double nearest = Double.MAX_VALUE;
-                for (IslandPlot o : others) {
-                    nearest = Math.min(nearest, Math.hypot(cx - o.centerWorldX(), cz - o.centerWorldZ()));
-                }
-                if (nearest < minD || nearest > maxD) continue;
-                String card = cardinal(cx - lobby.centerWorldX(), cz - lobby.centerWorldZ());
-                if (avoid && card.equals(avoidCardinal)) continue;
-                if (!reg.isCellFree(cellX, cellZ, width)) continue;
-
-                CuratedBiome biome = CuratedBiome.values()[rnd.nextInt(CuratedBiome.values().length)];
-                int topY = IslandSettings.ELEVATION_MIN
-                        + rnd.nextInt(Math.max(1, IslandSettings.ELEVATION_MAX - IslandSettings.ELEVATION_MIN + 1));
-                IslandSettings.Builder b = IslandSettings.defaults(width, biome, topY).toBuilder();
-                b.spawnClearing = IslandSettings.SpawnClearing.FLAT_30_BLOCK_PLAZA;
-                b.ruins = IslandSettings.Ruins.WEATHERED_PILLARS;
-                b.satelliteCount = rnd.nextInt(3);
-                b.treeDensity = 0.3;
-                b.mountainHeight = 0.0;
-                IslandSettings settings = b.build().normalized();
-                String gate = gateName(card);
-                String id = PLOT_PREFIX + p.key.toLowerCase(Locale.ROOT) + "-w" + week + "-"
-                        + Long.toString(System.currentTimeMillis(), 36);
-                IslandPlot plot = reg.createAndRegisterPlotAt(id, IslandPlot.SYSTEM_OWNER, gate, rnd.nextLong(),
-                        settings, cellX, cellZ);
-                if (plot == null) continue;
-                synchronized (LOCK) {
-                    p.plotId = plot.id();
-                    p.gateName = gate;
-                    p.biome = biome.name();
-                    p.x = plot.centerWorldX();
-                    p.y = plot.topElevationY();
-                    p.z = plot.centerWorldZ();
-                    p.frameBuilt = false;
-                }
-                service.builder().enqueue(host, plot, done -> {
-                    com.skyislands.hub.WorldSetup.markPresent(host, done.id());
-                    reg.replace(done.withBuilt(true));
-                });
-                LOG.at(Level.INFO).log("[SkyIslands] Portal island " + p.key + " (" + gate + ", " + biome + ", "
-                        + width + " wide) placed at " + plot.centerWorldX() + ", " + plot.centerWorldZ()
-                        + ", " + (int) nearest + " blocks from the nearest island.");
-                return card;
-            }
-        }
-        return null;
-    }
-
-    /** "N", "E", "S" or "W" for a direction (north is -Z, east is +X). */
-    static String cardinal(double dx, double dz) {
-        double bearing = Math.toDegrees(Math.atan2(dx, -dz));
-        if (bearing < 0) bearing += 360;
-        return new String[]{"N", "E", "S", "W"}[(int) Math.round(bearing / 90.0) % 4];
-    }
-
-    private static String gateName(String cardinal) {
-        return switch (cardinal) {
-            case "N" -> "Northern Gate";
-            case "E" -> "Eastern Gate";
-            case "S" -> "Southern Gate";
-            default -> "Western Gate";
-        };
     }
 
     // ------------------------------------------------------------------ upkeep (every 2 s)
@@ -690,45 +653,44 @@ public final class PortalService {
         synchronized (LOCK) {
             list = new ArrayList<>(state.portals);
         }
-        IslandRegistry reg = service.registry();
-        String firstCardinal = null;
         for (PortalState.Portal p : list) {
+            if (!KEY.equalsIgnoreCase(p.key)) continue;
             ensureWorld(p, host, now);
-            IslandPlot plot = p.plotId == null ? null : reg.findById(p.plotId).orElse(null);
-            if (plot == null) {
-                // never placed (no room last time) or removed by hand: place it again, at most once a minute
-                Long retry = PLACE_RETRY_AT.get(p.key);
-                if (retry != null && now < retry) continue;
-                PLACE_RETRY_AT.put(p.key, now + 60_000L);
-                String card = placeIsland(p, host, firstCardinal, state.weekIndex);
-                if (card != null) {
-                    firstCardinal = card;
-                    save();
-                }
-                continue;
-            }
-            if (firstCardinal == null) {
-                IslandPlot lobby = reg.starter();
-                firstCardinal = cardinal(plot.centerWorldX() - lobby.centerWorldX(), plot.centerWorldZ() - lobby.centerWorldZ());
-            }
-            if (!plot.built()) {
-                if (!service.builder().isQueued(plot.id())) {
-                    service.builder().enqueue(host, plot, done -> {
-                        com.skyislands.hub.WorldSetup.markPresent(host, done.id());
-                        reg.replace(done.withBuilt(true));
-                    });
-                }
-            } else if (!p.frameBuilt) {
-                buildGate(host, p, plot);
-            } else {
-                copyToOtherWorlds(host, p, plot);
-            }
+            if (!p.shortcutBuilt) buildShortcut(host, p);
+            else copyLobbyGate(host, p);
             World sw = Universe.get().getWorld(p.survivalWorld);
             if (sw != null) {
                 if (!p.spawnKnown) findSpawn(sw, p);
                 else if (!p.returnBuilt) buildReturnGate(sw, p);
             }
-            if (p.found && !p.shortcutBuilt && p.frameBuilt) buildShortcut(host, p);
+        }
+        clearStaleGates();
+    }
+
+    /** Takes down old gate frames (the older layout's lobby shortcut to B), retrying until their chunks load. */
+    private static void clearStaleGates() {
+        List<PortalState.StaleGate> list;
+        synchronized (LOCK) {
+            if (state.staleGates.isEmpty()) return;
+            list = new ArrayList<>(state.staleGates);
+        }
+        for (PortalState.StaleGate g : list) {
+            World w = Universe.get().getWorld(g.world);
+            if (w == null || !w.isAlive()) continue;   // that sky world is not loaded; kept for later
+            String job = "stale:" + g.world + ":" + g.x + ":" + g.y + ":" + g.z;
+            if (!claim(job)) continue;
+            if (!postToWorld(w, () -> {
+                try {
+                    if (!PortalFrames.clear(w.getChunkStore(), g.x, g.y, g.z)) return;   // not loaded yet
+                    synchronized (LOCK) {
+                        state.staleGates.remove(g);
+                    }
+                    save();
+                    LOG.at(Level.INFO).log("[SkyIslands] Took down the old gate frame at " + g.x + ", " + g.y + ", " + g.z + " in " + w.getName());
+                } finally {
+                    JOBS.remove(job);
+                }
+            })) JOBS.remove(job);
         }
     }
 
@@ -777,36 +739,6 @@ public final class PortalService {
                 LOG.at(Level.INFO).log("[SkyIslands] Portal world " + name + (loading ? " loaded." : " created."));
             }
         });
-    }
-
-    /** Gate on the portal island, 3 blocks north of the island's spawn point (on its plaza). */
-    private static void buildGate(World host, PortalState.Portal p, IslandPlot plot) {
-        String job = "frame:" + p.key;
-        if (!claim(job)) return;
-        if (!postToWorld(host, () -> {
-            try {
-                double[] sp = ShaperCache.get(plot).spawnPoint();
-                int cx = (int) Math.floor(sp[0]);
-                int cz = (int) Math.floor(sp[2]) - 3;
-                int hint = (int) Math.floor(sp[1]);
-                ChunkStore cs = host.getChunkStore();
-                int floor = PortalFrames.floorFor(cs, cx, cz, hint + 15, hint - 25);
-                if (floor == PortalFrames.UNLOADED) return;
-                if (floor == PortalFrames.NONE) floor = hint - 2;
-                if (!PortalFrames.build(cs, cx, floor, cz)) return;
-                if (!isCurrent(p)) return;
-                synchronized (LOCK) {
-                    p.x = cx;
-                    p.y = floor;
-                    p.z = cz;
-                    p.frameBuilt = true;
-                }
-                save();
-                LOG.at(Level.INFO).log("[SkyIslands] " + p.gateName + " (" + p.key + ") built at " + cx + ", " + floor + ", " + cz);
-            } finally {
-                JOBS.remove(job);
-            }
-        })) JOBS.remove(job);
     }
 
     private static void findSpawn(World sw, PortalState.Portal p) {
@@ -880,14 +812,17 @@ public final class PortalService {
         })) JOBS.remove(job);
     }
 
-    /** Shortcut gate on the Starter Lobby: A on the east side, B on the west side. */
+    /**
+     * The survival gate on the Starter Lobby, east of its centre (where the older layout put the shortcut
+     * to A, so an existing one is reused). Builds or repairs the frame there.
+     */
     private static void buildShortcut(World host, PortalState.Portal p) {
         String job = "shortcut:" + p.key;
         if (!claim(job)) return;
         if (!postToWorld(host, () -> {
             try {
                 IslandPlot lobby = service.registry().starter();
-                double ang = p.key.equals("A") ? 0.0 : Math.PI;
+                double ang = 0.0;   // east side
                 double rad = lobby.islandWidth() * 0.22;
                 int sx = lobby.centerWorldX() + (int) Math.round(Math.cos(ang) * rad);
                 int sz = lobby.centerWorldZ() + (int) Math.round(Math.sin(ang) * rad);
@@ -897,10 +832,7 @@ public final class PortalService {
                 if (floor == PortalFrames.UNLOADED) return;
                 if (floor == PortalFrames.NONE) floor = top;
                 if (!PortalFrames.build(cs, sx, floor, sz)) return;
-                if (!isCurrent(p)) {
-                    PortalFrames.clear(cs, sx, floor, sz);
-                    return;
-                }
+                if (!isCurrent(p)) return;   // replaced by a reset meanwhile; the new state rebuilds the same spot
                 synchronized (LOCK) {
                     p.shortcutX = sx;
                     p.shortcutY = floor;
@@ -908,7 +840,8 @@ public final class PortalService {
                     p.shortcutBuilt = true;
                 }
                 save();
-                LOG.at(Level.INFO).log("[SkyIslands] Lobby shortcut to the " + p.gateName + " built at " + sx + ", " + floor + ", " + sz);
+                LOG.at(Level.INFO).log("[SkyIslands] Survival gate built on the Starter Lobby at " + sx + ", " + floor + ", " + sz
+                        + " (leads to " + p.survivalWorld + ")");
             } finally {
                 JOBS.remove(job);
             }
@@ -926,75 +859,66 @@ public final class PortalService {
         return out;
     }
 
-    /**
-     * Every other sky world that holds this portal island (WorldSetup generated it there) gets the same
-     * gate at the same spot, and, once the gate was found, the same lobby shortcut.
-     */
-    private static void copyToOtherWorlds(World host, PortalState.Portal p, IslandPlot plot) {
+    /** Every other sky world that holds the Starter Lobby (WorldSetup generated it there) gets the same gate. */
+    private static void copyLobbyGate(World host, PortalState.Portal p) {
         String lobbyId = service.registry().starter().id();
         for (World w : otherSkyWorlds(host)) {
             String wn = w.getName();
-            if (!p.frameIn(wn) && com.skyislands.hub.WorldSetup.isPresent(wn, plot.id())) {
-                String job = "frame:" + p.key + ":" + wn.toLowerCase(Locale.ROOT);
-                if (claim(job) && !postToWorld(w, () -> {
-                    try {
-                        if (!PortalFrames.build(w.getChunkStore(), p.x, p.y, p.z) || !isCurrent(p)) return;
-                        synchronized (LOCK) {
-                            if (p.frameWorlds == null) p.frameWorlds = new java.util.HashSet<>();
-                            p.frameWorlds.add(wn.toLowerCase(Locale.ROOT));
-                        }
-                        save();
-                        LOG.at(Level.INFO).log("[SkyIslands] " + p.gateName + " (" + p.key + ") copied into " + wn + " at " + p.x + ", " + p.y + ", " + p.z);
-                    } finally {
-                        JOBS.remove(job);
+            if (!p.shortcutBuilt || p.shortcutIn(wn) || !com.skyislands.hub.WorldSetup.isPresent(wn, lobbyId)) continue;
+            String job = "shortcut:" + p.key + ":" + wn.toLowerCase(Locale.ROOT);
+            if (claim(job) && !postToWorld(w, () -> {
+                try {
+                    if (!PortalFrames.build(w.getChunkStore(), p.shortcutX, p.shortcutY, p.shortcutZ)) return;
+                    if (!isCurrent(p)) return;
+                    synchronized (LOCK) {
+                        if (p.shortcutWorlds == null) p.shortcutWorlds = new java.util.HashSet<>();
+                        p.shortcutWorlds.add(wn.toLowerCase(Locale.ROOT));
                     }
-                })) JOBS.remove(job);
-            }
-            if (p.found && p.shortcutBuilt && !p.shortcutIn(wn) && com.skyislands.hub.WorldSetup.isPresent(wn, lobbyId)) {
-                String job = "shortcut:" + p.key + ":" + wn.toLowerCase(Locale.ROOT);
-                if (claim(job) && !postToWorld(w, () -> {
-                    try {
-                        if (!PortalFrames.build(w.getChunkStore(), p.shortcutX, p.shortcutY, p.shortcutZ)) return;
-                        if (!isCurrent(p)) {
-                            PortalFrames.clear(w.getChunkStore(), p.shortcutX, p.shortcutY, p.shortcutZ);
-                            return;
-                        }
-                        synchronized (LOCK) {
-                            if (p.shortcutWorlds == null) p.shortcutWorlds = new java.util.HashSet<>();
-                            p.shortcutWorlds.add(wn.toLowerCase(Locale.ROOT));
-                        }
-                        save();
-                        LOG.at(Level.INFO).log("[SkyIslands] Lobby shortcut to the " + p.gateName + " copied into " + wn);
-                    } finally {
-                        JOBS.remove(job);
-                    }
-                })) JOBS.remove(job);
-            }
+                    save();
+                    LOG.at(Level.INFO).log("[SkyIslands] Survival gate copied into " + wn + " at " + p.shortcutX + ", " + p.shortcutY + ", " + p.shortcutZ);
+                } finally {
+                    JOBS.remove(job);
+                }
+            })) JOBS.remove(job);
         }
     }
 
-    /** True if players in this sky world can use portal p's gate there. */
-    private static boolean frameUsable(PortalState.Portal p, World w, boolean isHost) {
-        return p.frameBuilt && (isHost || p.frameIn(w.getName()));
-    }
-
+    /** True if players in this sky world can use the lobby gate there. */
     private static boolean shortcutUsable(PortalState.Portal p, World w, boolean isHost) {
         return p.shortcutBuilt && (isHost || p.shortcutIn(w.getName()));
     }
 
-    /** Sky world each player last left through a gate, so the way back leads to the same world. */
+    /** Sky world each player last left through the gate, so the way back leads to the same world. */
     private static final Map<UUID, String> ORIGIN = new ConcurrentHashMap<>();
 
-    /** The sky world to send this player to for portal p: the one they came from if it holds the island, else the host. */
+    /** True for a loaded sky world whose Starter Lobby is there (the host, or one WorldSetup filled). */
+    private static boolean holdsLobby(@Nullable World w) {
+        if (!IslandService.isSkyWorld(w) || !w.isAlive()) return false;
+        String h = state.hostWorld;
+        if (h != null && h.equalsIgnoreCase(w.getName())) return true;
+        try {
+            return com.skyislands.hub.WorldSetup.isPresent(w.getName(), service.registry().starter().id());
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * The sky world to bring this player back to: the one they are in if it holds the lobby, else the one
+     * they left through the gate, else the host.
+     */
     @Nullable
-    private static World skyWorldFor(PlayerRef pr, @Nullable PortalState.Portal p) {
+    private static World lobbyWorldFor(PlayerRef pr) {
+        try {
+            World cur = Universe.get().getWorld(pr.getWorldUuid());
+            if (holdsLobby(cur)) return cur;
+        } catch (RuntimeException ignored) {
+            // fall through
+        }
         String o = ORIGIN.get(pr.getUuid());
         if (o != null) {
             World w = Universe.get().getWorld(o);
-            if (IslandService.isSkyWorld(w) && w.isAlive()
-                    && (p == null || p.plotId == null || com.skyislands.hub.WorldSetup.isPresent(w.getName(), p.plotId))) {
-                return w;
-            }
+            if (holdsLobby(w)) return w;
         }
         return hostWorld();
     }
@@ -1015,16 +939,35 @@ public final class PortalService {
         synchronized (LOCK) {
             list = new ArrayList<>(state.portals);
         }
+        sendStraysHome(host);
+        list.removeIf(p -> !KEY.equalsIgnoreCase(p.key));
         if (list.isEmpty()) return;
         checkWorld(host, list, true);
         for (World w : otherSkyWorlds(host)) checkSkyWorld(w, list);
-        for (String name : new String[]{WORLD_A, WORLD_B}) {
-            World w = Universe.get().getWorld(name);
-            if (w != null) checkWorld(w, list, false);
-        }
+        World a = Universe.get().getWorld(WORLD_A);
+        if (a != null) checkWorld(a, list, false);
     }
 
-    /** A sky world other than the host: its copies of the gates and shortcuts. */
+    /** Anyone in the older layout's SkyPortal_B (if the server loaded it) is sent to the Starter Lobby. */
+    private static void sendStraysHome(World host) {
+        World b = Universe.get().getWorld(WORLD_B);
+        if (b == null || b.getPlayerCount() <= 0) return;
+        String job = "stray:" + WORLD_B;
+        if (!claim(job)) return;
+        if (!postToWorld(b, () -> {
+            try {
+                for (PlayerRef pr : new ArrayList<>(b.getPlayerRefs())) {
+                    World back = lobbyWorldFor(pr);
+                    sendToLobby(pr, back != null ? back : host, LOBBY_MSG_OLD_WORLD);
+                    LOG.at(Level.INFO).log("[SkyIslands] " + pr.getUsername() + " was in the old " + WORLD_B + "; sent to the Starter Lobby.");
+                }
+            } finally {
+                JOBS.remove(job);
+            }
+        })) JOBS.remove(job);
+    }
+
+    /** A sky world other than the host: its copy of the lobby gate. */
     private static void checkSkyWorld(World world, List<PortalState.Portal> list) {
         checkWorld(world, list, false, true);
     }
@@ -1052,21 +995,15 @@ public final class PortalService {
                     if (pos == null) continue;
                     for (PortalState.Portal p : list) {
                         if (sky) {
-                            if (frameUsable(p, world, isHost) && PortalFrames.inside(p.x, p.y, p.z, pos.x, pos.y, pos.z)) {
+                            if (shortcutUsable(p, world, isHost) && PortalFrames.inside(p.shortcutX, p.shortcutY, p.shortcutZ, pos.x, pos.y, pos.z)) {
                                 ORIGIN.put(pr.getUuid(), world.getName());
                                 enterGate(pr, p, now);
-                                break;
-                            }
-                            if (shortcutUsable(p, world, isHost) && PortalFrames.inside(p.shortcutX, p.shortcutY, p.shortcutZ, pos.x, pos.y, pos.z)) {
-                                COOLDOWN.put(pr.getUuid(), now + ENTRY_COOLDOWN_MS);
-                                ORIGIN.put(pr.getUuid(), world.getName());
-                                sendToPortalIsland(pr, p);
                                 break;
                             }
                         } else if (p.survivalWorld.equalsIgnoreCase(world.getName()) && p.returnBuilt
                                 && PortalFrames.inside(p.returnX, p.returnY, p.returnZ, pos.x, pos.y, pos.z)) {
                             COOLDOWN.put(pr.getUuid(), now + ENTRY_COOLDOWN_MS);
-                            sendToPortalIsland(pr, p);
+                            sendToLobbyGate(pr, p);
                             break;
                         }
                     }
@@ -1103,50 +1040,52 @@ public final class PortalService {
     }
 
     private static void discover(PlayerRef pr, PortalState.Portal p) {
-        String gate;
         synchronized (LOCK) {
             if (p.found || !isCurrent(p)) return;
             p.found = true;
             p.finder = pr.getUsername();
             p.finderUuid = pr.getUuid().toString();
             p.foundAtMillis = System.currentTimeMillis();
-            gate = p.gateName;
             state.save(file);
         }
-        announce(pr.getUsername() + " has found the " + gate + ".");
+        announce(pr.getUsername() + " is the first into this week's survival world.");
     }
 
-    private static void sendToPortalIsland(PlayerRef pr, PortalState.Portal p) {
-        World host = skyWorldFor(pr, p);
-        if (host == null || p.plotId == null) {
-            pr.sendMessage(Message.raw(PREFIX + "The way back is closed for now."));
+    /** Return gate: back to the gate on the Starter Lobby, in the sky world the player came from. */
+    private static void sendToLobbyGate(PlayerRef pr, PortalState.Portal p) {
+        World w = lobbyWorldFor(pr);
+        if (w == null) {
+            pr.sendMessage(Message.raw(PREFIX + "The way back is closed for now. Try /island lobby."));
             return;
         }
-        IslandService.teleport(pr, host, arrivalOf(p));
+        IslandService.teleport(pr, w, lobbyGateArrival(p));
     }
 
-    private static void sendToLobby(PlayerRef pr, World host) {
+    private static final String LOBBY_MSG_RESET = "The survival world has reset. You have been brought back to the Starter Lobby.";
+    private static final String LOBBY_MSG_ISLAND_GONE = "The old portal islands are gone. You have been brought to the Starter Lobby.";
+    private static final String LOBBY_MSG_OLD_WORLD = "That old survival world is closed. You have been brought to the Starter Lobby.";
+
+    private static void sendToLobby(PlayerRef pr, World host, String message) {
         try {
             COOLDOWN.put(pr.getUuid(), System.currentTimeMillis() + ENTRY_COOLDOWN_MS);
             double[] sp = ShaperCache.get(service.registry().starter()).spawnPoint();
             IslandService.teleport(pr, host, new Transform(sp[0], sp[1], sp[2]));
-            pr.sendMessage(Message.raw(PREFIX + "The gates have closed. You have been brought back to the Starter Lobby."));
+            pr.sendMessage(Message.raw(PREFIX + message));
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not send " + pr.getUsername() + " to the lobby");
         }
     }
 
-    /** Where players land on a portal island: 5 blocks south of the gate (the island spawn before it is built). */
-    private static Transform arrivalOf(PortalState.Portal p) {
-        if (p.frameBuilt) {
-            return new Transform(p.x + 0.5, p.y + 1.5, p.z + 5.5);
+    /**
+     * Where players land at the lobby gate: on the gate's own floor, just south of the opening (the frame
+     * build keeps that spot clear), outside the trigger box. The lobby spawn until the gate is built.
+     */
+    private static Transform lobbyGateArrival(PortalState.Portal p) {
+        if (p.shortcutBuilt) {
+            return new Transform(p.shortcutX + 0.5, p.shortcutY + 1.2, p.shortcutZ + 1.6);
         }
-        IslandPlot plot = p.plotId == null ? null : service.registry().findById(p.plotId).orElse(null);
-        if (plot != null) {
-            double[] sp = ShaperCache.get(plot).spawnPoint();
-            return new Transform(sp[0], sp[1], sp[2]);
-        }
-        return new Transform(p.x + 0.5, p.y + 3.0, p.z + 0.5);
+        double[] sp = ShaperCache.get(service.registry().starter()).spawnPoint();
+        return new Transform(sp[0], sp[1], sp[2]);
     }
 
     // ------------------------------------------------------------------ helpers
