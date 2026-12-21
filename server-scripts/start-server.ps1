@@ -12,6 +12,8 @@
       - Starts the server and waits for it to close.
       - If you typed "stop" and the server closed normally (exit code 0),
         the script ends.
+      - If the plugin's daily restart stopped it (it leaves restart.flag in the
+        server folder), the script starts it again after 5 seconds.
       - If the server crashed (any other exit code), it writes a line to
         <ServerDir>\logs\restarts.log, waits 10 seconds and starts it again.
         During those 10 seconds you can press Q to cancel the restart.
@@ -130,6 +132,15 @@ while ($true) {
     } catch {
         Write-RestartLog "Could not start java: $($_.Exception.Message)"
         exit 1
+    }
+
+    # Batch 11: the plugin's daily restart writes restart.flag before stopping. Start again right away.
+    $flag = Join-Path $ServerDir 'restart.flag'
+    if ($exitCode -eq 0 -and (Test-Path $flag)) {
+        Remove-Item $flag -Force -ErrorAction SilentlyContinue
+        Write-RestartLog 'Planned daily restart: starting the server again.'
+        Start-Sleep -Seconds 5
+        continue
     }
 
     # 0 = normal shutdown (you typed stop). We are done.

@@ -22,7 +22,7 @@ import java.util.Optional;
 
 /**
  * /island create | home | lobby | delete | copy | map | list | trust | invite | untrust | trusted | permissions
- * | visit | vote | top | bounties | turnin | bountytop | trade | waypoints
+ * | kick | ban | unban | bans | log | visit | vote | top | bounties | turnin | bountytop | trade | waypoints
  *
  * <p>Registered twice: as /island and as the short alias /i (same subcommands). Every subcommand must
  * be added in the constructor below so both copies get it.
@@ -45,7 +45,12 @@ public final class IslandCommand extends AbstractCommandCollection {
         addSubCommand(new Copy(service));
         addSubCommand(new MapCmd(service));
         addSubCommand(new ListCmd(service));
-        IslandProtectCommands.addTo(this, service);
+        // trust/invite/untrust/trusted with levels (build|containers) + the old /island permissions.
+        // Replaces IslandProtectCommands.addTo(this, service): don't call both (duplicate subcommands).
+        IslandTrustCommands.addTo(this, service);
+        IslandModCommands.addTo(this, service);   // kick, ban, unban, bans, log
+        IslandPartnerCommands.addTo(this, service); // partner requests, /island deny
+        IslandSocialCommands.addTo(this, service);  // batch 11: name, setvisit, visitors, info
         com.skyislands.economy.Bounties.addTo(this);
         VoteCommands.addTo(this, service);
         // Removed on purpose: /island glider (ShrineService.addTo) and /island board|leave (RideCommands.addTo).
@@ -153,8 +158,12 @@ public final class IslandCommand extends AbstractCommandCollection {
                 say(ctx, "No finished island found for " + who + ".");
                 return;
             }
-            say(ctx, "Flying you to " + plot.get().ownerName() + "'s island...");
-            service.teleportToIsland(player, plot.get());
+            String refused = com.skyislands.moderation.VisitGuard.refuseVisit(player, plot.get());
+            if (refused != null) {
+                ctx.sendMessage(Message.raw(refused));
+                return;
+            }
+            com.skyislands.social.Visits.go(service, player, plot.get(), plot.get().ownerName() + "'s island");
         }
     }
 

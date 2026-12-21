@@ -1,0 +1,101 @@
+package com.skyislands.social;
+
+import org.joml.Vector3d;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
+import com.skyislands.IslandService;
+import com.skyislands.grid.IslandPlot;
+import com.skyislands.protect.IslandProtection;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Batch 11, items 3, 11, 12: island chat (/ic) goes to everyone standing inside the island's protected
+ * square right now, visitors included; and normal chat lines get the speaker's rank and titles in front
+ * ("[Mod] [Raider] hello"). Party chat is left to the PartyPro mod.
+ */
+public final class Chat {
+
+    private static final Set<UUID> ISLAND_CHAT = ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, Long> NOWHERE_WARN = new ConcurrentHashMap<>();
+    private static volatile IslandProtection protection;
+
+    private Chat() {
+    }
+
+    static void install(@Nonnull IslandService service) {
+        protection = new IslandProtection(service.registry());
+    }
+
+    public static boolean toggleIslandChat(@Nonnull PlayerRef player) {
+        UUID id = player.getUuid();
+        if (ISLAND_CHAT.remove(id)) return false;
+        ISLAND_CHAT.add(id);
+        return true;
+    }
+
+    public static void forget(@Nonnull UUID id) {
+        ISLAND_CHAT.remove(id);
+        NOWHERE_WARN.remove(id);
+    }
+
+    /** Called by the chat filter: true if island chat took the message (the normal line is cancelled). */
+    public static boolean redirect(@Nonnull PlayerRef player, @Nonnull String text) {
+        if (!ISLAND_CHAT.contains(player.getUuid())) return false;
+        sendIslandChat(player, text);
+        return true;
+    }
+
+    /** The island whose protected square this player stands in (sky worlds only), or null. */
+    @Nullable
+    static IslandPlot islandUnder(@Nonnull PlayerRef player) {
+        IslandProtection p = protection;
+        if (p == null) return null;
+        try {
+            if (!IslandService.isSkyWorld(Universe.get().getWorld(player.getWorldUuid()))) return null;
+            Vector3d pos = player.getTransform().getPosition();
+            return p.plotAt((int) Math.floor(pos.x), (int) Math.floor(pos.z));
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    public static void sendIslandChat(@Nonnull PlayerRef player, @Nonnull String raw) {
+        String text = com.skyislands.moderation.ChatFilter.filter(raw.strip());
+        if (text.isEmpty()) return;
+        IslandPlot plot = islandUnder(player);
+        if (plot == null) {
+            Lang.say(player, "chat.island.nowhere");
+            return;
+        }
+        String label = Visits.labelOr(plot, plot.isStarter() ? "Starter Lobby" : plot.ownerName() + "'s island");
+        Message line = Message.raw("[" + label + "] " + prefix(player) + player.getUsername() + ": " + text).color("#b8f0c8");
+        int heard = 0;
+        try {
+            for (PlayerRef other : Universe.get().getPlayers()) {
+                if (!other.getWorldUuid().equals(player.getWorldUuid())) continue;
+                IslandPlot there = islandUnder(other);
+                if (there == null || !there.id().equals(plot.id())) continue;
+                other.sendMessage(line);
+                heard++;
+            }
+        } catch (RuntimeException ignored) {
+            // universe not ready
+        }
+        if (heard == 0) player.sendMessage(line);
+    }
+
+    /** "[Admin] [Raider] " etc. for the start of a chat line (empty for a Starter with no titles shown). */
+    @Nonnull
+    public static String prefix(@Nonnull PlayerRef player) {
+        String rank = Ranks.chatTag(player);
+        String titles = Achievements.chatPrefix(player);
+        return (rank.isEmpty() ? "" : "[" + rank + "] ") + titles;
+    }
+}

@@ -14,21 +14,37 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Who may change what. An island's claim is its whole square footprint (the 100-block tiles it was
- * placed on), grown by {@link #MARGIN_BLOCKS} on every side and then rounded out to whole 32-block
- * chunks, at every height. Inside it only the owner, trusted players and admins may build. Server
+ * Who may change what. An island's claim is a square around its real centre: half its width plus
+ * {@link #CLAIM_MARGIN} blocks on every side (the most its edge noise and trees reach), at every
+ * height, with no rounding. Inside it only the owner, trusted players and admins may build. Server
  * islands (Starter Lobby, trading island, portal islands: owner {@link IslandPlot#SYSTEM_OWNER}) are
- * admin-only. Outside every claim anyone may build (sky bridges).
+ * admin-only. Outside every claim only admins build (ProtectionConfig.buildOnlyInClaims), except in
+ * strips shared by partnered neighbours ({@link Partners}).
  */
 public final class IslandProtection {
 
-    /** Extra protected ring around the island's footprint (edge noise, trees, a little yard). */
+    /** Protected blocks past half the island's width on every side (= how far edge noise / trees reach). */
+    public static final int CLAIM_MARGIN = SkyGrid.EDGE_MARGIN;
+    /** Extra ring around the footprint for the old chunk-rounded box ({@link #chunkClaimBounds}). */
     public static final int MARGIN_BLOCKS = 32;
-    /** Claims are rounded out to whole chunks of this size (Hytale chunks are 32 x 32 columns). */
+    /** The old box is rounded out to whole chunks of this size (Hytale chunks are 32 x 32 columns). */
     public static final int CHUNK_BLOCKS = 32;
     /** Permission that bypasses all island protection. Operators ("*") have it too. */
     public static final String ADMIN_PERMISSION = "skyislands.admin";
     private static final long MESSAGE_COOLDOWN_MS = 3000;
+
+    /**
+     * A second opinion on block changes, used by the market for its stalls. Return null for "no
+     * opinion" (normal island rules apply), TRUE to allow, FALSE to refuse. Admins are always allowed
+     * and never asked. Called on the world thread for every block break / damage / place / use.
+     */
+    public interface BuildRule {
+        /** null = no opinion */
+        @Nullable Boolean canBuild(PlayerRef player, int x, int y, int z);
+    }
+
+    /** Set by the market (stalls on the market island); null = no market rule. */
+    public static volatile BuildRule MARKET_RULE = null;
 
     private final IslandRegistry registry;
     private final Map<UUID, Long> lastMessage = new ConcurrentHashMap<>();
@@ -43,11 +59,28 @@ public final class IslandProtection {
     }
 
     /**
-     * The claimed block rectangle of an island, inclusive: {minX, minZ, maxX, maxZ}. Square footprint
-     * (tiles) + margin, rounded out to chunk borders, so a claim always covers whole chunks.
+     * The protected block square of an island, inclusive: {minX, minZ, maxX, maxZ}. Island centre
+     * +- (width / 2 + {@link #CLAIM_MARGIN}), all heights, no chunk rounding. The map draws this exact
+     * square as the island's protected area.
      */
     @Nonnull
     public static int[] claimBounds(@Nonnull IslandPlot p) {
+        int half = Math.max(0, p.islandWidth()) / 2 + CLAIM_MARGIN;
+        int cx = p.centerWorldX(), cz = p.centerWorldZ();
+        return new int[]{cx - half, cz - half, cx + half, cz + half};
+    }
+
+    /** How many blocks the claim reaches past half the island's width. */
+    public static int claimMargin() {
+        return CLAIM_MARGIN;
+    }
+
+    /**
+     * The old, bigger box: square footprint (tiles) + {@link #MARGIN_BLOCKS}, rounded out to whole
+     * chunks, inclusive {minX, minZ, maxX, maxZ}. Only used to keep mobs off server islands.
+     */
+    @Nonnull
+    public static int[] chunkClaimBounds(@Nonnull IslandPlot p) {
         int span = Math.max(p.footprintTiles() * SkyGrid.TILE_SIZE, p.islandWidth());
         int half = span / 2;
         int cx = p.centerWorldX(), cz = p.centerWorldZ();
@@ -83,6 +116,22 @@ public final class IslandProtection {
         return best;
     }
 
+
+    /**
+     * The market's answer for this block, or null when it has no opinion (no rule set, or the player
+     * is an admin, who is always allowed). A rule that throws counts as no opinion.
+     */
+    @Nullable
+    public static Boolean marketDecision(@Nonnull PlayerRef player, int x, int y, int z) {
+        BuildRule rule = MARKET_RULE;
+        if (rule == null || isAdmin(player)) return null;
+        try {
+            return rule.canBuild(player, x, y, z);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     public static boolean isAdmin(@Nonnull PlayerRef player) {
         return player.hasPermission(ADMIN_PERMISSION) || player.hasPermission(SkyGrid.UNLIMITED_PERMISSION);
     }
@@ -104,21 +153,39 @@ public final class IslandProtection {
         return canBuild(player, plotAt(x, z));
     }
 
-    /** Sends "you can't do that here" at most once every 3 s per player. */
+    /** "the Starter Lobby", "the Trading Island", "Sam's island" or "someone else's island". */
+    @Nonnull
+    public static String whose(@Nonnull IslandPlot plot) {
+        if (plot.isStarter()) {
+            return IslandRegistry.STARTER_ID.equals(plot.id()) || plot.ownerName().isEmpty()
+                    ? "the Starter Lobby" : "the " + plot.ownerName();
+        }
+        return plot.ownerName().isEmpty() ? "someone else's island"
+                : com.skyislands.social.Visits.labelOr(plot, plot.ownerName() + "'s island");
+    }
+
+    /** "This is Sam's island" / "This is the Starter Lobby (server island)". */
+    @Nonnull
+    public static String protectedAreaText(@Nonnull IslandPlot plot) {
+        return "This is " + whose(plot) + (plot.isStarter() ? " (server island)" : "");
+    }
+
+    /**
+     * Sends "This is Sam's island: you can't break blocks here." at most once every 3 s per player.
+     * {@code what} is the action, e.g. "break blocks".
+     */
     public void deny(@Nonnull PlayerRef player, @Nonnull IslandPlot plot, @Nonnull String what) {
+        tell(player, protectedAreaText(plot) + ": you can't " + what + " here."
+                + (plot.isStarter() ? "" : " Ask the owner to /island trust you."));
+    }
+
+    /** Sends one "[Sky Islands] " line, sharing deny()'s 3-second throttle. */
+    public void tell(@Nonnull PlayerRef player, @Nonnull String text) {
         long now = System.currentTimeMillis();
         Long last = lastMessage.get(player.getUuid());
         if (last != null && now - last < MESSAGE_COOLDOWN_MS) return;
         lastMessage.put(player.getUuid(), now);
-        String whose;
-        if (plot.isStarter()) {
-            whose = IslandRegistry.STARTER_ID.equals(plot.id()) || plot.ownerName().isEmpty()
-                    ? "the Starter Lobby" : "the " + plot.ownerName();
-        } else {
-            whose = plot.ownerName().isEmpty() ? "someone else's island" : plot.ownerName() + "'s island";
-        }
-        player.sendMessage(Message.raw("[Sky Islands] You can't " + what + " on " + whose
-                + (plot.isStarter() ? " (server island)." : ". Ask the owner to /island trust you.")));
+        player.sendMessage(Message.raw("[Sky Islands] " + text));
     }
 
     /** Drop throttle state for a player (optional, e.g. on disconnect). */

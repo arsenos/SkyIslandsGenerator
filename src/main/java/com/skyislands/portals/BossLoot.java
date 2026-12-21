@@ -509,6 +509,7 @@ public final class BossLoot {
             save();
         }
         LOG.at(Level.INFO).log("[SkyIslands] Portal boss in " + name + " slain by " + killer + " at " + bx + ", " + by + ", " + bz);
+        if (killer != null) com.skyislands.social.Stats.bossBeaten(killer);   // batch 11: Portal Raider
         String gate = gateFor(name);
         PortalService.announce(killer + " has slain " + BOSS_NAME + (gate == null ? "" : " beyond the " + gate)
                 + ". Its hoard lies where it fell, and it is claimed for this week.");

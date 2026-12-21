@@ -1189,7 +1189,7 @@ public final class BalloonService {
             // stays inside spawn range of a player standing anywhere near the middle (was 35% of width: never spawned on big islands)
             double r = Math.clamp(one.islandWidth() * 0.35, 30.0, 130.0);
             List<Stop> ring = new ArrayList<>();
-            String label = one.isStarter() ? "the Starter Lobby" : one.ownerName() + "'s island";
+            String label = one.isStarter() ? "the Starter Lobby" : com.skyislands.social.Visits.labelOr(one, one.ownerName() + "'s island");
             // fly above the real terrain (mountains reach far above the island base, the balloons were inside them)
             int sky = surfaceTop(one, one.centerWorldX(), one.centerWorldZ(), r + 40);
             for (int i = 0; i < 6; i++) {
@@ -1235,7 +1235,7 @@ public final class BalloonService {
                 }
             }
             left.remove(best);
-            String label = best.ownerName() + "'s island";
+            String label = com.skyislands.social.Visits.labelOr(best, best.ownerName() + "'s island");
             stops.add(new Stop(best.centerWorldX(), surfaceTop(best, best.centerWorldX(), best.centerWorldZ(), 60) + h, best.centerWorldZ(), label));
             key.append('|').append(best.id()).append('@').append(best.topElevationY());
             names.append(" > ").append(best.ownerName());

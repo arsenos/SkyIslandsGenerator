@@ -39,7 +39,10 @@ public final class IslandFlags {
         // off by default since the public launch: only the owner and trusted players open doors
         VISITORS_CAN_OPEN_DOORS("visitorsCanOpenDoors", false, "Visitors can open doors"),
         VISITORS_CAN_USE_CONTAINERS("visitorsCanUseContainers", false, "Visitors can open chests and other containers"),
-        PVP("pvp", false, "Players can hurt each other on this island");
+        PVP("pvp", false, "Players can hurt each other on this island"),
+        VISITORS_CAN_USE_FURNITURE("visitorsCanUseFurniture", true, "Visitors can use lamps, switches and other furniture (seats always work)"),
+        VISITORS_CAN_PICK_UP("visitorsCanPickUp", false, "Visitors can pick up items dropped on this island"),
+        VISITS_OPEN("visitsOpen", true, "Anyone can /island visit (off: only players you trusted, at any level)");
 
         public final String key;
         public final boolean defaultValue;
@@ -61,6 +64,9 @@ public final class IslandFlags {
             return switch (t) {
                 case "doors", "door" -> VISITORS_CAN_OPEN_DOORS;
                 case "containers", "container", "chests", "chest" -> VISITORS_CAN_USE_CONTAINERS;
+                case "furniture", "decor", "decorations" -> VISITORS_CAN_USE_FURNITURE;
+                case "pickup", "pickups", "items", "drops" -> VISITORS_CAN_PICK_UP;
+                case "visits", "visit", "visitors", "open" -> VISITS_OPEN;
                 default -> null;
             };
         }

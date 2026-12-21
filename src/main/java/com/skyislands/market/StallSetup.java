@@ -1,0 +1,707 @@
+package com.skyislands.market;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.hypixel.hytale.component.Archetype;
+import com.hypixel.hytale.component.ArchetypeChunk;
+import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.component.ComponentRegistryProxy;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.component.query.Query;
+import com.hypixel.hytale.component.system.EntityEventSystem;
+import com.hypixel.hytale.logger.HytaleLogger;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.command.system.CommandContext;
+import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredArg;
+import com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes;
+import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
+import com.hypixel.hytale.server.core.command.system.basecommands.CommandBase;
+import com.hypixel.hytale.server.core.event.events.ecs.DamageBlockEvent;
+import com.hypixel.hytale.server.core.event.events.ecs.UseBlockEvent;
+import com.hypixel.hytale.server.core.plugin.JavaPlugin;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.skyislands.IslandService;
+import com.skyislands.grid.IslandPlot;
+import com.skyislands.portals.PortalFrames;
+import com.skyislands.protect.IslandProtection;
+import com.skyislands.util.FloatingText;
+import com.skyislands.worldgen.ShaperCache;
+import org.joml.Vector3d;
+import org.joml.Vector3i;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+
+/**
+ * Batch 12: market stalls set up by hand.
+ *
+ * <pre>
+ * /islandadmin stall select     then hit two blocks: the two opposite corners of the stall (blocks aren't broken)
+ * /islandadmin stall corner     use the block under your feet as the next corner instead
+ * /islandadmin stall create     saves the stall between the two corners and puts up its rent sign
+ * /islandadmin stall list       every hand-made stall, its area and renter
+ * /islandadmin stall delete &lt;n&gt; takes stall n down (its renter, if any, loses it; the number isn't reused)
+ * /islandadmin stall cancel     forget the corners picked so far
+ * </pre>
+ * The first stall made this way replaces the automatic stall grid (claimed grid stalls are released then).
+ * Players rent a stall by hitting or using its sign; /market claim still takes the nearest free one.
+ * Floating text over each sign says whether it's free. File: market-stalls.json.
+ */
+public final class StallSetup {
+
+    private static final HytaleLogger LOG = HytaleLogger.getLogger();
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Object LOCK = new Object();
+    static final int MIN_SIZE = 3, MAX_SIZE = 40;
+    private static final long CLICK_COOLDOWN_MS = 1500;
+    private static final long TICK_S = 5;
+    private static final double TEXT_RANGE = 64;
+    /** Sign blocks to try first; otherwise any block whose id has "Sign" in it; otherwise a wooden post. */
+    static final String[] SIGN_BLOCKS = {"Furniture_Village_Sign", "Furniture_Crude_Sign", "Deco_Sign",
+            "Furniture_Lumberjack_Sign", "Furniture_Human_Ruins_Sign", "Furniture_Tavern_Sign", "Wood_Sign"};
+    static final String[] POST_FALLBACK = {"Wood_Oak_Trunk", "Wood_Hardwood_Planks"};
+
+    /** One stall set up by hand (market-stalls.json). */
+    static final class Custom {
+        /** {minX, minZ, maxX, maxZ}, inclusive. */
+        int[] rect;
+        String world;
+        int floorY;
+        /** Rent sign block {x, y, z}. */
+        int[] sign;
+        boolean deleted;
+    }
+
+    static final class FileData {
+        String help = "Market stalls set up with /islandadmin stall. A stall's number is its place in this list (+1); "
+                + "deleted ones keep their place so numbers never change.";
+        List<Custom> stalls = new ArrayList<>();
+    }
+
+    /** Corners picked by an admin. */
+    private static final class Selection {
+        boolean listening;
+        String world;
+        final List<int[]> corners = new ArrayList<>();
+        long lastHit;
+        int[] lastBlock;
+    }
+
+    private static Path file;
+    private static FileData data = new FileData();
+    private static ScheduledExecutorService scheduler;
+    private static final Map<UUID, Selection> SELECTIONS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_CLICK = new ConcurrentHashMap<>();
+    private static final Map<Integer, FloatingText> TEXTS = new ConcurrentHashMap<>();
+    private static final Map<String, Boolean> BUSY = new ConcurrentHashMap<>();
+    private static volatile int signId = -2;
+
+    private StallSetup() {
+    }
+
+    // ------------------------------------------------------------------ lifecycle
+
+    public static void install(@Nonnull JavaPlugin plugin) {
+        stop();
+        file = plugin.getDataDirectory().resolve("market-stalls.json");
+        load();
+        ScheduledExecutorService s = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "SkyIslands-Stalls");
+            t.setDaemon(true);
+            return t;
+        });
+        scheduler = s;
+        s.scheduleWithFixedDelay(StallSetup::tickSafe, 15, TICK_S, TimeUnit.SECONDS);
+    }
+
+    public static void stop() {
+        ScheduledExecutorService s = scheduler;
+        scheduler = null;
+        if (s != null) s.shutdownNow();
+        Universe u = Universe.get();
+        List<Custom> all = all();
+        for (int i = 0; i < all.size(); i++) {
+            FloatingText t = TEXTS.remove(i);
+            Custom c = all.get(i);
+            if (t == null || u == null || c.world == null) continue;
+            World w = u.getWorld(c.world);
+            if (w == null) continue;
+            try {
+                w.execute(() -> t.despawn(w.getEntityStore().getStore()));
+            } catch (RuntimeException ignored) {
+                // shutting down
+            }
+        }
+        TEXTS.clear();
+        BUSY.clear();
+    }
+
+    /** Registers the corner-picking and rent-sign systems. Call once from the plugin's setup(). */
+    public static void registerSystems(@Nonnull ComponentRegistryProxy<EntityStore> registry) {
+        registry.registerSystem(new HitBlock());
+        registry.registerSystem(new UseSign());
+    }
+
+    private static void load() {
+        FileData d = null;
+        try {
+            if (file != null && Files.exists(file)) d = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), FileData.class);
+        } catch (Exception e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read market-stalls.json; no hand-made stalls loaded.");
+        }
+        if (d == null) d = new FileData();
+        if (d.stalls == null) d.stalls = new ArrayList<>();
+        for (Custom c : d.stalls) if (c != null && (c.rect == null || c.rect.length != 4)) c.deleted = true;
+        d.stalls.removeIf(java.util.Objects::isNull);
+        synchronized (LOCK) {
+            data = d;
+        }
+    }
+
+    private static void save() {
+        if (file == null) return;
+        String json;
+        synchronized (LOCK) {
+            json = GSON.toJson(data);
+        }
+        try {
+            Files.createDirectories(file.getParent());
+            Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+            Files.writeString(tmp, json, StandardCharsets.UTF_8);
+            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not save market-stalls.json");
+        }
+    }
+
+    /** Stall rectangles by index (null for deleted ones); empty when no stall was set up by hand. */
+    @Nonnull
+    static List<int[]> rects() {
+        List<int[]> out = new ArrayList<>();
+        synchronized (LOCK) {
+            boolean any = false;
+            for (Custom c : data.stalls) {
+                out.add(c.deleted ? null : c.rect.clone());
+                any |= !c.deleted;
+            }
+            // only deleted ones left: keep the numbering (the grid stays hand-made, with no free stall)
+            if (!any && out.isEmpty()) return List.of();
+        }
+        return out;
+    }
+
+    private static List<Custom> all() {
+        synchronized (LOCK) {
+            return new ArrayList<>(data.stalls);
+        }
+    }
+
+    // ------------------------------------------------------------------ sign block
+
+    /** The block used for rent signs (looked up once). */
+    static int signBlock() {
+        int id = signId;
+        if (id != -2) return id;
+        id = PortalFrames.blockIdByName(SIGN_BLOCKS);
+        if (id <= 0) {
+            String found = findBlockNamed("Sign");
+            if (found != null) {
+                id = PortalFrames.blockIdByName(new String[]{found});
+                LOG.at(Level.INFO).log("[SkyIslands] Market rent signs use block " + found + ".");
+            }
+        }
+        if (id <= 0) {
+            id = PortalFrames.blockIdByName(POST_FALLBACK);
+            LOG.at(Level.INFO).log("[SkyIslands] No sign block found on this server; market rent signs are wooden posts.");
+        }
+        signId = id;
+        return id;
+    }
+
+    /** First block id containing the word (reads the block list by reflection), or null. */
+    @Nullable
+    private static String findBlockNamed(String word) {
+        try {
+            Object map = BlockType.getAssetMap();
+            if (map == null) return null;
+            for (String mName : new String[]{"getAssetMap", "getAssets", "getMap"}) {
+                Method m;
+                try {
+                    m = map.getClass().getMethod(mName);
+                } catch (NoSuchMethodException e) {
+                    continue;
+                }
+                Object v = m.invoke(map);
+                if (v instanceof Map<?, ?> mm) {
+                    String best = null;
+                    for (Object k : mm.keySet()) {
+                        String n = String.valueOf(k);
+                        if (!n.contains(word) || n.contains("Hanging") || n.contains("Wall")) continue;
+                        if (best == null || n.length() < best.length()) best = n;
+                    }
+                    if (best != null) return best;
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Could not list block types");
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ create / delete
+
+    /** Admin picked a corner. Returns the message. */
+    static String addCorner(PlayerRef p, String world, int x, int y, int z) {
+        Selection s = SELECTIONS.computeIfAbsent(p.getUuid(), k -> new Selection());
+        synchronized (s) {
+            if (s.world != null && !s.world.equals(world)) s.corners.clear();
+            s.world = world;
+            if (s.corners.size() >= 2) s.corners.clear();
+            s.corners.add(new int[]{x, y, z});
+            if (s.corners.size() == 1) {
+                return "Corner 1 set at " + x + ", " + y + ", " + z + ". Now the opposite corner.";
+            }
+            s.listening = false;
+            int[] a = s.corners.get(0);
+            int w = Math.abs(a[0] - x) + 1, d = Math.abs(a[2] - z) + 1;
+            return "Corner 2 set at " + x + ", " + y + ", " + z + " (" + w + " x " + d + " blocks). "
+                    + "/islandadmin stall create saves the stall.";
+        }
+    }
+
+    /** /islandadmin stall create. World thread. Returns the message. */
+    static String create(PlayerRef player, World world) {
+        Selection s = SELECTIONS.get(player.getUuid());
+        int[] a, b;
+        if (s == null) return "Pick two corners first: /islandadmin stall select, then hit the two corner blocks.";
+        synchronized (s) {
+            if (s.corners.size() < 2 || !world.getName().equals(s.world)) {
+                return "Pick two corners first: /islandadmin stall select, then hit the two corner blocks.";
+            }
+            a = s.corners.get(0);
+            b = s.corners.get(1);
+        }
+        int minX = Math.min(a[0], b[0]), maxX = Math.max(a[0], b[0]);
+        int minZ = Math.min(a[2], b[2]), maxZ = Math.max(a[2], b[2]);
+        int w = maxX - minX + 1, d = maxZ - minZ + 1;
+        if (w < MIN_SIZE || d < MIN_SIZE || w > MAX_SIZE || d > MAX_SIZE) {
+            return "A stall must be " + MIN_SIZE + " to " + MAX_SIZE + " blocks on each side; this one is " + w + " x " + d + ".";
+        }
+        IslandPlot market = MarketService.plot();
+        if (market == null) return "The market island isn't placed yet.";
+        if (!IslandProtection.inClaim(market, minX, minZ) || !IslandProtection.inClaim(market, maxX, maxZ)
+                || !IslandProtection.inClaim(market, minX, maxZ) || !IslandProtection.inClaim(market, maxX, minZ)) {
+            return "Stalls go on the market island (/island trade); part of this area is outside it.";
+        }
+        List<Custom> existing = all();
+        for (int i = 0; i < existing.size(); i++) {
+            Custom c = existing.get(i);
+            if (c.deleted || !world.getName().equals(c.world)) continue;
+            if (minX <= c.rect[2] && maxX >= c.rect[0] && minZ <= c.rect[3] && maxZ >= c.rect[1]) {
+                return "That area overlaps stall #" + (i + 1) + ". Pick other corners, or /islandadmin stall delete " + (i + 1) + " first.";
+            }
+        }
+        int floor = Math.max(a[1], b[1]);
+        int[] sign = signSpot(world.getChunkStore(), minX, minZ, maxX, maxZ, floor);
+        if (sign == null) return "That spot isn't loaded yet. Try again in a moment.";
+        int id = signBlock();
+        if (id > 0) PortalFrames.setAt(world.getChunkStore(), sign[0], sign[1], sign[2], id);
+        Custom c = new Custom();
+        c.rect = new int[]{minX, minZ, maxX, maxZ};
+        c.world = world.getName();
+        c.floorY = floor;
+        c.sign = sign;
+        int number;
+        synchronized (LOCK) {
+            data.stalls.add(c);
+            number = data.stalls.size();
+        }
+        save();
+        synchronized (s) {
+            s.corners.clear();
+            s.listening = false;
+        }
+        MarketService.invalidateGrid();
+        LOG.at(Level.INFO).log("[SkyIslands] Market: stall #" + number + " set up by " + player.getUsername() + " at x "
+                + minX + " to " + maxX + ", z " + minZ + " to " + maxZ);
+        boolean first = existing.stream().noneMatch(x -> !x.deleted);
+        return "Stall #" + number + " saved (" + w + " x " + d + "), rent sign at " + sign[0] + ", " + sign[1] + ", " + sign[2] + "."
+                + (first ? " This is the first stall set up by hand, so the automatic stall grid is off from now on." : "")
+                + " Players rent it by clicking the sign.";
+    }
+
+    /**
+     * Where the rent sign goes: the middle of the stall's edge that faces the plaza centre, on the ground there.
+     * Null if not loaded.
+     */
+    @Nullable
+    private static int[] signSpot(ChunkStore cs, int minX, int minZ, int maxX, int maxZ, int floor) {
+        double ox = (minX + maxX) / 2.0, oz = (minZ + maxZ) / 2.0;
+        IslandPlot market = MarketService.plot();
+        if (market != null) {
+            try {
+                double[] sp = ShaperCache.get(market).spawnPoint();
+                ox = sp[0];
+                oz = sp[2];
+            } catch (RuntimeException ignored) {
+                // stall centre
+            }
+        }
+        double cx = (minX + maxX) / 2.0, cz = (minZ + maxZ) / 2.0;
+        double dx = ox - cx, dz = oz - cz;
+        int x, z;
+        if (Math.abs(dx) > Math.abs(dz)) {
+            x = dx > 0 ? maxX : minX;
+            z = (int) Math.floor(cz);
+        } else {
+            z = dz > 0 ? maxZ : minZ;
+            x = (int) Math.floor(cx);
+        }
+        if (!PortalFrames.ensureLoaded(cs, x - 1, floor - 6, z - 1, x + 1, floor + 8, z + 1)) return null;
+        int g = PortalFrames.groundY(cs, x, z, floor + 4, floor - 4);
+        if (g == PortalFrames.UNLOADED) return null;
+        int y = (g == PortalFrames.NONE ? floor : g) + 1;
+        return new int[]{x, y, z};
+    }
+
+    /** /islandadmin stall delete n. World thread. */
+    static String delete(World world, int number) {
+        int idx = number - 1;
+        Custom c;
+        synchronized (LOCK) {
+            if (idx < 0 || idx >= data.stalls.size() || data.stalls.get(idx).deleted) return "There's no stall #" + number + ".";
+            c = data.stalls.get(idx);
+        }
+        String renter = MarketService.ownerNameOf(idx);
+        if (renter != null) MarketService.release(number);
+        if (c.sign != null && world.getName().equals(c.world)) {
+            int cur = PortalFrames.blockAt(world.getChunkStore(), c.sign[0], c.sign[1], c.sign[2]);
+            if (cur > 0 && cur == signBlock()) PortalFrames.setAt(world.getChunkStore(), c.sign[0], c.sign[1], c.sign[2], 0);
+        }
+        FloatingText t = TEXTS.remove(idx);
+        if (t != null && world.getName().equals(c.world)) t.despawn(world.getEntityStore().getStore());
+        synchronized (LOCK) {
+            data.stalls.get(idx).deleted = true;
+        }
+        save();
+        MarketService.invalidateGrid();
+        return "Stall #" + number + " deleted" + (renter != null ? " (" + renter + " no longer rents it)" : "") + ".";
+    }
+
+    static List<String> list() {
+        List<String> out = new ArrayList<>();
+        List<Custom> all = all();
+        int live = 0;
+        for (int i = 0; i < all.size(); i++) {
+            Custom c = all.get(i);
+            if (c.deleted) continue;
+            live++;
+            String renter = MarketService.ownerNameOf(i);
+            out.add("#" + (i + 1) + ": x " + c.rect[0] + " to " + c.rect[2] + ", z " + c.rect[1] + " to " + c.rect[3]
+                    + " (" + (c.rect[2] - c.rect[0] + 1) + " x " + (c.rect[3] - c.rect[1] + 1) + "), "
+                    + (renter == null ? "free" : "rented by " + renter));
+        }
+        out.addFirst(live == 0 ? "No stalls set up by hand yet; the market uses its automatic grid. /islandadmin stall select starts one."
+                : live + " stall(s) set up by hand:");
+        return out;
+    }
+
+    // ------------------------------------------------------------------ rent sign
+
+    /** Index of the stall whose sign is at this block, or -1. */
+    static int signAt(String world, int x, int y, int z) {
+        synchronized (LOCK) {
+            for (int i = 0; i < data.stalls.size(); i++) {
+                Custom c = data.stalls.get(i);
+                if (c.deleted || c.sign == null || !world.equals(c.world)) continue;
+                if (c.sign[0] == x && c.sign[2] == z && Math.abs(c.sign[1] - y) <= 1) return i;
+            }
+        }
+        return -1;
+    }
+
+    /** A player clicked stall idx's sign. World thread. */
+    private static void clickSign(PlayerRef player, World world, int idx) {
+        long now = System.currentTimeMillis();
+        Long last = LAST_CLICK.get(player.getUuid());
+        if (last != null && now - last < CLICK_COOLDOWN_MS) return;
+        LAST_CLICK.put(player.getUuid(), now);
+        String owner = MarketService.ownerOf(idx);
+        String msg;
+        if (owner == null) {
+            msg = MarketService.claim(player, world, idx);
+        } else if (owner.equals(player.getUuid().toString())) {
+            msg = "This is your stall #" + (idx + 1) + ". Place a chest in it to sell from, then /market price <item> <price>. "
+                    + "/market unclaim gives it up.";
+        } else {
+            msg = "Stall #" + (idx + 1) + " is rented by " + MarketService.ownerNameOf(idx) + ". Stand at their chest and use it to shop.";
+        }
+        player.sendMessage(Message.raw(MarketService.PREFIX + msg));
+    }
+
+    /** Hit a block: an admin picking corners, or anyone hitting a rent sign (the block isn't damaged). */
+    static final class HitBlock extends EntityEventSystem<EntityStore, DamageBlockEvent> {
+        HitBlock() {
+            super(DamageBlockEvent.class);
+        }
+
+        @Override
+        public Query<EntityStore> getQuery() {
+            return Archetype.empty();
+        }
+
+        @Override
+        public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store,
+                           @Nonnull CommandBuffer<EntityStore> buffer, @Nonnull DamageBlockEvent event) {
+            Vector3i t = event.getTargetBlock();
+            if (t == null) return;
+            PlayerRef player = chunk.getComponent(index, PlayerRef.getComponentType());
+            if (player == null) return;
+            World world = store.getExternalData().getWorld();
+            if (world == null) return;
+            Selection s = SELECTIONS.get(player.getUuid());
+            if (s != null && s.listening) {
+                event.setCancelled(true);
+                long now = System.currentTimeMillis();
+                int[] blk = {t.x, t.y, t.z};
+                synchronized (s) {
+                    // holding the button repeats the hit: count each block once, with a short pause
+                    if (java.util.Arrays.equals(blk, s.lastBlock) || now - s.lastHit < 400) return;
+                    s.lastBlock = blk;
+                    s.lastHit = now;
+                }
+                player.sendMessage(Message.raw(MarketService.PREFIX + addCorner(player, world.getName(), t.x, t.y, t.z)));
+                return;
+            }
+            int idx = signAt(world.getName(), t.x, t.y, t.z);
+            if (idx < 0) return;
+            event.setCancelled(true);
+            clickSign(player, world, idx);
+        }
+    }
+
+    /** Use (F) a rent sign. Admins can still use it normally (e.g. to edit sign text). */
+    static final class UseSign extends EntityEventSystem<EntityStore, UseBlockEvent.Pre> {
+        UseSign() {
+            super(UseBlockEvent.Pre.class);
+        }
+
+        @Override
+        public Query<EntityStore> getQuery() {
+            return Archetype.empty();
+        }
+
+        @Override
+        public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store,
+                           @Nonnull CommandBuffer<EntityStore> buffer, @Nonnull UseBlockEvent.Pre event) {
+            Vector3i t = event.getTargetBlock();
+            if (t == null) return;
+            PlayerRef player = chunk.getComponent(index, PlayerRef.getComponentType());
+            if (player == null) return;
+            World world = store.getExternalData().getWorld();
+            if (world == null) return;
+            int idx = signAt(world.getName(), t.x, t.y, t.z);
+            if (idx < 0) return;
+            if (!IslandProtection.isAdmin(player)) event.setCancelled(true);
+            clickSign(player, world, idx);
+        }
+    }
+
+    // ------------------------------------------------------------------ sign text tick
+
+    private static void tickSafe() {
+        try {
+            tick();
+        } catch (Throwable t) {
+            LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Stall sign tick failed");
+        }
+    }
+
+    private static void tick() {
+        Universe u = Universe.get();
+        if (u == null) return;
+        List<Custom> all = all();
+        if (all.isEmpty()) return;
+        for (World w : u.getWorlds().values()) {
+            if (!IslandService.isSkyWorld(w) || !w.isAlive() || w.getPlayerCount() == 0) continue;
+            if (BUSY.putIfAbsent(w.getName(), Boolean.TRUE) != null) continue;
+            try {
+                w.execute(() -> {
+                    try {
+                        signTick(w, all);
+                    } finally {
+                        BUSY.remove(w.getName());
+                    }
+                });
+            } catch (RuntimeException e) {
+                BUSY.remove(w.getName());
+            }
+        }
+    }
+
+    /** World thread: floating "free / rented" text over each sign someone is near. */
+    private static void signTick(World w, List<Custom> all) {
+        Store<EntityStore> store = w.getEntityStore().getStore();
+        for (int i = 0; i < all.size(); i++) {
+            Custom c = all.get(i);
+            if (c.deleted || c.sign == null || !w.getName().equals(c.world)) continue;
+            if (!near(w, c.sign[0] + 0.5, c.sign[2] + 0.5)) continue;
+            String renter = MarketService.ownerNameOf(i);
+            List<String> lines = renter == null
+                    ? List.of("Stall #" + (i + 1) + " - free", "Click this sign to rent it")
+                    : List.of("Stall #" + (i + 1), renter + "'s stall");
+            FloatingText t = TEXTS.computeIfAbsent(i, k -> new FloatingText());
+            t.update(store, c.sign[0] + 0.5, c.sign[1] + 2.2, c.sign[2] + 0.5, 0, 1, 0.3, lines);
+        }
+    }
+
+    private static boolean near(World w, double x, double z) {
+        for (PlayerRef p : new ArrayList<PlayerRef>(w.getPlayerRefs())) {
+            try {
+                Vector3d v = p.getTransform().getPosition();
+                if (Math.hypot(v.x - x, v.z - z) <= TEXT_RANGE) return true;
+            } catch (RuntimeException ignored) {
+                // no position yet
+            }
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ commands
+
+    /** Adds "stall" to /islandadmin. */
+    public static void addToAdmin(@Nonnull AbstractCommandCollection admin) {
+        admin.addSubCommand(new StallCmd());
+    }
+
+    static void say(CommandContext ctx, String text) {
+        ctx.sendMessage(Message.raw(MarketService.PREFIX + text));
+    }
+
+    static final class StallCmd extends AbstractCommandCollection {
+        StallCmd() {
+            super("stall", "Set up market stalls by hand: select, corner, create, list, delete, cancel");
+            addSubCommand(new Select());
+            addSubCommand(new Corner());
+            addSubCommand(new Create());
+            addSubCommand(new ListCmd());
+            addSubCommand(new Delete());
+            addSubCommand(new Cancel());
+        }
+    }
+
+    static final class Select extends AbstractPlayerCommand {
+        Select() {
+            super("select", "Hit two blocks next: the opposite corners of a new stall");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            Selection s = SELECTIONS.computeIfAbsent(player.getUuid(), k -> new Selection());
+            synchronized (s) {
+                s.corners.clear();
+                s.listening = true;
+                s.world = world.getName();
+                s.lastBlock = null;
+            }
+            say(ctx, "Hit the first corner block of the stall, then the opposite corner (the blocks won't break). "
+                    + "Then /islandadmin stall create. /islandadmin stall cancel stops.");
+        }
+    }
+
+    static final class Corner extends AbstractPlayerCommand {
+        Corner() {
+            super("corner", "Use the block under your feet as the next stall corner");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            Vector3d pos = player.getTransform().getPosition();
+            say(ctx, addCorner(player, world.getName(), (int) Math.floor(pos.x), (int) Math.floor(pos.y) - 1, (int) Math.floor(pos.z)));
+        }
+    }
+
+    static final class Create extends AbstractPlayerCommand {
+        Create() {
+            super("create", "Save the stall between the two corners and put up its rent sign");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            world.execute(() -> {
+                try {
+                    player.sendMessage(Message.raw(MarketService.PREFIX + create(player, world)));
+                } catch (RuntimeException e) {
+                    LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] stall create failed");
+                    player.sendMessage(Message.raw(MarketService.PREFIX + "Could not create the stall: " + e.getMessage()));
+                }
+            });
+        }
+    }
+
+    static final class ListCmd extends CommandBase {
+        ListCmd() {
+            super("list", "List the market stalls set up by hand");
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            List<String> lines = list();
+            for (int i = 0; i < lines.size(); i++) ctx.sendMessage(Message.raw(i == 0 ? MarketService.PREFIX + lines.get(i) : lines.get(i)));
+        }
+    }
+
+    static final class Delete extends AbstractPlayerCommand {
+        private final RequiredArg<Integer> number;
+
+        Delete() {
+            super("delete", "Take a hand-made stall down (its renter loses it)");
+            number = withRequiredArg("number", "Stall number (see /islandadmin stall list)", ArgTypes.INTEGER);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            int n = ctx.get(number);
+            world.execute(() -> player.sendMessage(Message.raw(MarketService.PREFIX + delete(world, n))));
+        }
+    }
+
+    static final class Cancel extends AbstractPlayerCommand {
+        Cancel() {
+            super("cancel", "Forget the stall corners picked so far");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            SELECTIONS.remove(player.getUuid());
+            say(ctx, "Stall corners cleared.");
+        }
+    }
+}

@@ -23,6 +23,7 @@ import java.nio.file.Path;
  *   "bufferBlocksPerSide": 500,    // empty sky kept around every island
  *   "terrainV7SinceMillis": ...,   // filled in automatically: islands made after this get shore slopes
  *   "cavesV9SinceMillis": ...,     // filled in automatically: islands made after this get the batch 9 caves
+ *   "cavePoolsSinceMillis": ...,   // filled in automatically: islands made after this get batch 11 cave pools
  *   "autoIslandOnFirstJoin": false, // true = new players get a random island right away (old behaviour)
  *   "operatorAllowlist": ["YourName"], // ops lockdown: only these players get full rights from the op sync
  *   "tiers": [                     // rank tiers; a player gets the highest tier whose permission
@@ -49,7 +50,7 @@ public final class SkyConfig {
     public static volatile boolean AUTO_ISLAND_ON_FIRST_JOIN = false;
 
     /** Bumped when a release must change a setting in existing config files once (6: public launch, 7: half buffer). */
-    private static final int CONFIG_VERSION = 7;
+    private static final int CONFIG_VERSION = 8;
 
     private SkyConfig() {}
 
@@ -87,6 +88,8 @@ public final class SkyConfig {
         SkyGrid.TERRAIN_V7_SINCE_MILLIS = v7Since;
         long v9Caves = o.has("cavesV9SinceMillis") ? o.get("cavesV9SinceMillis").getAsLong() : System.currentTimeMillis();
         SkyGrid.CAVES_V9_SINCE_MILLIS = v9Caves;
+        long poolsSince = o.has("cavePoolsSinceMillis") ? o.get("cavePoolsSinceMillis").getAsLong() : System.currentTimeMillis();
+        SkyGrid.CAVE_POOLS_SINCE_MILLIS = poolsSince;
         IslandSettings.ELEVATION_MIN = elevMin;
         IslandSettings.ELEVATION_MAX = elevMax;
 
@@ -102,6 +105,13 @@ public final class SkyConfig {
         // older config.json. Existing islands don't move; new islands may be placed closer.
         if (version < 7) {
             buffer = Math.max(20, buffer / 2);
+        }
+        // Batch 11 (config version 8): the base rank is called Starter and makes islands up to 800 wide
+        // (Sam, Dec 21). Applied once; after that the value in config.json is respected.
+        if (version < 8) {
+            Tiers.Tier base = tierList.get(0);
+            String name = "default".equalsIgnoreCase(base.name()) ? "starter" : base.name();
+            tierList.set(0, new Tiers.Tier(name, 800, base.maxIslands()));
         }
         maxWidth = tierList.get(0).maxWidth();
         perPlayer = tierList.get(0).maxIslands();
@@ -129,6 +139,7 @@ public final class SkyConfig {
         out.addProperty("islandCreateCooldownSeconds", cooldown);
         out.addProperty("terrainV7SinceMillis", v7Since);
         out.addProperty("cavesV9SinceMillis", v9Caves);
+        out.addProperty("cavePoolsSinceMillis", poolsSince);
         out.addProperty("autoIslandOnFirstJoin", autoIsland);
         com.google.gson.JsonArray allowArr = new com.google.gson.JsonArray();
         allow.forEach(allowArr::add);
@@ -166,7 +177,8 @@ public final class SkyConfig {
             list.add(new Tiers.Tier("tier2", Math.max(legacyWidth, 650), 4));
             list.add(new Tiers.Tier("tier3", Math.max(legacyWidth, 800), 5));
             list.add(new Tiers.Tier("tier4", Math.max(legacyWidth, 1000), 8));
-        } else if (!"default".equals(list.get(0).name())) {
+        } else if (!"default".equals(list.get(0).name()) && !"starter".equals(list.get(0).name())) {
+            // the base rank is "starter" since batch 11 ("default" before)
             list.add(0, new Tiers.Tier("default", legacyWidth, legacyIslands));
         }
         return list;

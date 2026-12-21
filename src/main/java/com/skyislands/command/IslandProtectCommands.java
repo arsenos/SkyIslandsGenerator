@@ -29,7 +29,7 @@ import java.util.UUID;
 
 /**
  * /island trust &lt;player&gt; (or invite) | untrust &lt;player&gt; | trusted |
- * permissions | permissions &lt;setting&gt; &lt;on|off&gt;
+ * permissions | permissions &lt;setting&gt; &lt;on|off&gt; | border
  *
  * <p>Each acts on the island the sender is standing on if they own it (admins: any island they
  * stand on), otherwise on their island #1.
@@ -46,6 +46,7 @@ public final class IslandProtectCommands {
         island.addSubCommand(new Untrust(service));
         island.addSubCommand(new Trusted(service));
         island.addSubCommand(new Permissions(service));
+        island.addSubCommand(new Border(service));
     }
 
     // ------------------------------------------------------------------ shared
@@ -78,7 +79,7 @@ public final class IslandProtectCommands {
         List<IslandPlot> all = service.registry().findAllByOwner(plot.ownerUuid());
         int n = all.indexOf(plot) + 1;
         String who = plot.ownerName().isEmpty() ? "" : plot.ownerName() + "'s ";
-        return who + "island" + (n > 0 && all.size() > 1 ? " #" + n : "");
+        return com.skyislands.social.Visits.labelOr(plot, who + "island" + (n > 0 && all.size() > 1 ? " #" + n : ""));
     }
 
     @Nullable
@@ -227,6 +228,8 @@ public final class IslandProtectCommands {
             case VISITORS_CAN_OPEN_DOORS -> "doors";
             case VISITORS_CAN_USE_CONTAINERS -> "chests";
             case PVP -> "pvp";
+            case VISITORS_CAN_USE_FURNITURE -> "furniture";
+            case VISITORS_CAN_PICK_UP -> "pickup";
             default -> f.key; // a flag added later still shows up by its file key
         };
     }
@@ -307,6 +310,47 @@ public final class IslandProtectCommands {
             IslandFlags.get().set(plot.id(), f, on);
             IslandCommand.say(ctx, settingName(f) + " is now " + (on ? "ON" : "OFF") + " on " + label(service, plot)
                     + (on ? ". " + f.description + "." : "."));
+        }
+    }
+
+    // ------------------------------------------------------------------ border
+
+    /** /island border: where the protected square of the island you stand on (or your island #1) is. */
+    static final class Border extends AbstractPlayerCommand {
+        private final IslandService service;
+
+        Border(IslandService service) {
+            super("border", "Show where your island's protected area ends");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            IslandPlot plot = null;
+            try {
+                Vector3d pos = player.getTransform().getPosition();
+                plot = new IslandProtection(service.registry()).plotAt((int) Math.floor(pos.x), (int) Math.floor(pos.z));
+            } catch (RuntimeException ignored) {
+                // no position yet: fall back to the player's island #1
+            }
+            if (plot == null) {
+                List<IslandPlot> mine = service.registry().findAllByOwner(player.getUuid().toString());
+                if (mine.isEmpty()) {
+                    IslandCommand.say(ctx, "You're in open sky, and you don't own an island yet.");
+                    return;
+                }
+                plot = mine.get(0);
+            }
+            int[] b = IslandProtection.claimBounds(plot);
+            IslandCommand.say(ctx, "Protected area of " + label(service, plot) + ": x " + b[0] + " to " + b[2]
+                    + ", z " + b[1] + " to " + b[3] + " (" + (b[2] - b[0] + 1) + " x " + (b[3] - b[1] + 1)
+                    + " blocks, every height).");
+            com.skyislands.protect.ProtectionConfig cfg = com.skyislands.protect.ProtectionConfig.get();
+            if (cfg.buildOnlyInClaims()) {
+                IslandCommand.say(ctx, "Outside protected areas nobody but admins builds, except in a strip shared with a partner (/island partner).");
+            }
         }
     }
 }

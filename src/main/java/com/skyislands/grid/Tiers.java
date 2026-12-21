@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * Rank tiers that decide a player's maximum island width and island count. Loaded from
  * config.json by {@link SkyConfig}. A player's tier is the last tier in the list whose permission
- * node "skyislands.tier.&lt;name&gt;" they hold, otherwise the first tier ("default").
+ * node "skyislands.tier.&lt;name&gt;" they hold, otherwise the first tier ("starter", called "default" before batch 11).
  */
 public final class Tiers {
 
@@ -21,7 +21,7 @@ public final class Tiers {
     }
 
     private static volatile List<Tier> tiers = List.of(
-            new Tier("default", 500, 1),
+            new Tier("starter", 800, 1),
             new Tier("tier2", 650, 4),
             new Tier("tier3", 800, 5),
             new Tier("tier4", 1000, 8));

@@ -1,0 +1,42 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+$C.@PageOverlay {}
+
+// Batch 11: first thing after the arrival, pick English or French (also /lang).
+Group #Frame {
+  Anchor: (Width: 560, Height: 300);
+  Background: (Color: #c9a85a(0.75));
+  Padding: (Full: 1);
+
+  Group #Panel {
+    LayoutMode: Top;
+    Background: (Color: #0d1322(0.96));
+    Padding: (Full: 18, Top: 10);
+
+    Group #TitleBar {
+      LayoutMode: Center;
+      Anchor: (Height: 40);
+      Label { Text: "Language / Langue"; Style: $S.@TitleLabel; }
+    }
+
+    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 14); }
+
+    Label #Question {
+      Anchor: (Height: 60);
+      Style: (...$S.@HintWrapLabel, FontSize: 16, TextColor: #ece4d0);
+      Text: "Which language do you want for menus and messages? / Quelle langue veux-tu pour les menus et les messages?";
+    }
+
+    Group { FlexWeight: 1; }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 46, Top: 10);
+      Group { FlexWeight: 1; }
+      $S.@PrimaryButton #English { @Text = "English"; @Anchor = (Width: 200, Right: 16); }
+      $S.@PrimaryButton #French { @Text = "Français"; @Anchor = (Width: 200); }
+      Group { FlexWeight: 1; }
+    }
+  }
+}

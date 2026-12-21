@@ -10,6 +10,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.SystemGroup;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.EntityEventSystem;
+import com.hypixel.hytale.protocol.GameMode;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.event.events.ecs.BreakBlockEvent;
@@ -55,6 +56,9 @@ public final class ProtectionSystems {
         registry.registerSystem(new Pvp(protection));
         registry.registerSystem(new SoftLanding());
         registry.registerSystem(new EnvironmentDamageBlock(protection));
+        registry.registerSystem(new CreatureGuard(protection));
+        registry.registerSystem(new VisitorWatch(protection));
+        registerPickupGuard(registry, protection);
         try {
             if (com.hypixel.hytale.server.npc.components.NPCComponent.getComponentType() != null) {
                 registry.registerSystem(new NoMobsOnServerIslands(protection));
@@ -84,11 +88,187 @@ public final class ProtectionSystems {
         return chunk.getComponent(index, PlayerRef.getComponentType());
     }
 
-    /** Does this block keep items (chest, barrel, ...)? Checked via its block-entity template. */
+    /** True when the event happens in the sky world's main chunk grid (where islands live). */
+    static boolean inSkyGrid(CommandBuffer<EntityStore> buffer, @Nullable ChunkGrid grid) {
+        if (grid != null && !grid.isMainChunkGrid()) return false;
+        return IslandService.isSkyWorld(buffer.getExternalData().getWorld());
+    }
+
+    /**
+     * The shared rule for a player changing a block (break / damage / place / use). Returns true when
+     * the action must be cancelled; the player has been told why. Order: market rule (stalls), then
+     * the island claim, then the no-build ring in open sky.
+     */
+    static boolean blockDenied(IslandProtection protection, CommandBuffer<EntityStore> buffer,
+                               @Nullable ChunkGrid grid, @Nonnull PlayerRef player, @Nullable IslandPlot plot,
+                               @Nullable Vector3i pos, @Nonnull String what, boolean use) {
+        if (pos == null) return false;
+        if (!inSkyGrid(buffer, grid)) {
+            // batch 11: the survival world's spawn stays clear (nobody can wall it in)
+            if (!use && SurvivalSpawn.denied(buffer, player, pos)) {
+                protection.tell(player, "The survival world's spawn is protected: build at least "
+                        + com.skyislands.social.SocialConfig.get().survivalSpawnRadius + " blocks away from it.");
+                return true;
+            }
+            return false;
+        }
+        Boolean market = IslandProtection.marketDecision(player, pos.x, pos.y, pos.z);
+        if (market != null) {
+            if (market) return false;
+            if (plot != null) protection.deny(player, plot, what);
+            else protection.tell(player, "This market stall isn't yours: you can't " + what + " here.");
+            return true;
+        }
+        if (plot != null) {
+            if (IslandProtection.canBuild(player, plot)) return false;
+            if (!use) protection.deny(player, plot, what);
+            return !use; // uses are sorted out by UseBlock (doors, chests, ... have their own rules)
+        }
+        if (use) return false; // only building is limited outside claims
+        // Sam (batch 10): players only build inside a claim they own or are trusted on, or in a
+        // partner strip between two partnered islands. Open sky is admin-only (no floating blocks).
+        if (!ProtectionConfig.get().buildOnlyInClaims() || IslandProtection.isAdmin(player)) return false;
+        if (Partners.canBuildInStrip(player, pos.x, pos.z)) return false;
+        protection.tell(player, "You can only " + what + " on your own island (or one you're trusted on). "
+                + "Open sky stays clear; neighbours can share the gap with /island partner.");
+        return true;
+    }
+
+    /** The block type's id (e.g. "Furniture_Oak_Chest"), or "" if unknown. */
+    @Nonnull
+    static String blockId(@Nullable BlockType type) {
+        if (type == null) return "";
+        try {
+            String id = type.getId();
+            return id == null ? "" : id;
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
+    static boolean containsAny(@Nonnull String id, @Nonnull String[] words) {
+        for (String w : words) {
+            if (id.contains(w)) return true;
+        }
+        return false;
+    }
+
+    /** Ids of blocks that keep items even when the block-entity check can't tell (decoration mods). */
+    static final String[] CONTAINER_WORDS = {"Chest", "Barrel", "Crate", "Coffer", "Trunk", "Drawer", "Cabinet",
+            "Cupboard", "Wardrobe", "Dresser", "Storage", "Locker", "Basket"};
+    /** Seats: always usable by visitors. */
+    static final String[] SEAT_WORDS = {"Chair", "Stool", "Seat", "Sofa", "Couch", "Throne", "Pew"};
+    /** Furniture that toggles (lights, switches, ...): visitors use it only if the island's furniture flag is on. */
+    static final String[] TOGGLE_WORDS = {"Lamp", "Lantern", "Light", "Candle", "Chandelier", "Switch", "Lever",
+            "Button", "Curtain", "Blind", "Shutter", "Music", "Piano", "Radio", "Gramophone",
+            "Jukebox", "Faucet", "Sink", "Shower", "Trapdoor", "Hatch"};
+    /** Fluids a visitor must not scoop up or pour out inside someone else's claim. */
+    static final String[] FLUID_WORDS = {"Fluid_"}; // Fluid_Water, Fluid_Lava, ... (the game's own naming)
+
+    static boolean isSeat(@Nonnull String id) {
+        // "Bench_*" ids are crafting benches; a bench elsewhere in the id is something to sit on
+        return containsAny(id, SEAT_WORDS) || (id.contains("Bench") && !id.startsWith("Bench_"));
+    }
+
+    static boolean isSign(@Nonnull String id) {
+        return id.contains("Sign");
+    }
+
+    /** Block type id -> keeps items (cached: the reflection below runs once per block type). */
+    private static final java.util.Map<String, Boolean> CONTAINER_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile boolean componentScanWarned;
+
+    /**
+     * Does this block keep items (chest, barrel, a decoration mod's cupboard, ...)? True if its
+     * block-entity template has the server's item container component, or any component whose class
+     * name says container / inventory / storage, or its id has a storage word (and isn't a seat).
+     */
     static boolean isContainer(@Nullable BlockType type) {
         if (type == null) return false;
         Holder<ChunkStore> template = type.getBlockEntity();
-        return template != null && template.getComponent(ItemContainerBlock.getComponentType()) != null;
+        if (template != null && template.getComponent(ItemContainerBlock.getComponentType()) != null) return true;
+        String id = blockId(type);
+        if (id.isEmpty()) return template != null && hasContainerLikeComponent(template);
+        return CONTAINER_CACHE.computeIfAbsent(id, k ->
+                (template != null && hasContainerLikeComponent(template)) || (!isSeat(k) && containsAny(k, CONTAINER_WORDS)));
+    }
+
+    /** Looks through the template's components by reflection (no compile-time API for listing them). */
+    private static boolean hasContainerLikeComponent(@Nonnull Holder<ChunkStore> template) {
+        try {
+            java.lang.reflect.Method m = null;
+            for (String name : new String[]{"getComponents", "getAllComponents"}) {
+                try {
+                    m = template.getClass().getMethod(name);
+                    break;
+                } catch (NoSuchMethodException ignored) {
+                    // try the next name
+                }
+            }
+            if (m == null) {
+                warnScanOnce("no getComponents() on " + template.getClass().getName());
+                return false;
+            }
+            m.trySetAccessible();
+            Object all = m.invoke(template);
+            Iterable<?> items = all instanceof Object[] arr ? java.util.Arrays.asList(arr)
+                    : all instanceof Iterable<?> it ? it : null;
+            if (items == null) return false;
+            for (Object c : items) {
+                if (c == null) continue;
+                String n = c.getClass().getSimpleName();
+                if (n.contains("Container") || n.contains("Inventory") || n.contains("Storage")) return true;
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            warnScanOnce(e.toString());
+        }
+        return false;
+    }
+
+    private static void warnScanOnce(String why) {
+        if (componentScanWarned) return;
+        componentScanWarned = true;
+        LOG.at(Level.INFO).log("[SkyIslands] Container check: can't list block-entity components on this server ("
+                + why + "); decoration-mod storage is recognised by its name only (Chest, Barrel, Cabinet, ...).");
+    }
+
+    /** The exact id of the item in the player's active hand, or "" (reflection, cached). */
+    @Nonnull
+    static String heldItemId(@Nullable Player p) {
+        if (p == null) return "";
+        try {
+            Object inv = p.getInventory();
+            if (inv == null) return "";
+            java.lang.reflect.Method m = HELD_ITEM.computeIfAbsent(inv.getClass(), ProtectionSystems::findHeldItemMethod)
+                    .orElse(null);
+            if (m == null) return "";
+            Object stack = m.invoke(inv);
+            if (stack instanceof com.hypixel.hytale.server.core.inventory.ItemStack is && !is.isEmpty()) {
+                String id = is.getItemId();
+                return id == null ? "" : id;
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // no hand item info on this server version: buckets are judged by place events only
+        }
+        return "";
+    }
+
+    private static final java.util.Map<Class<?>, java.util.Optional<java.lang.reflect.Method>> HELD_ITEM =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static java.util.Optional<java.lang.reflect.Method> findHeldItemMethod(Class<?> c) {
+        for (String name : new String[]{"getItemInHand", "getActiveHotbarItem", "getActiveItem"}) {
+            try {
+                java.lang.reflect.Method m = c.getMethod(name);
+                m.trySetAccessible();
+                return java.util.Optional.of(m);
+            } catch (NoSuchMethodException ignored) {
+                // try the next name
+            }
+        }
+        LOG.at(Level.INFO).log("[SkyIslands] Bucket check: can't read the item in hand on this server version; "
+                + "buckets on other islands are stopped only where they fire a place-block event.");
+        return java.util.Optional.empty();
     }
 
     private abstract static class Base<E extends com.hypixel.hytale.component.system.EcsEvent>
@@ -123,9 +303,11 @@ public final class ProtectionSystems {
                 event.setCancelled(true); // mobs never break island blocks
                 return;
             }
-            if (plot != null && !IslandProtection.canBuild(player, plot)) {
+            if (player != null && blockDenied(protection, buffer, event.getChunkGrid(), player, plot,
+                    event.getTargetBlock(), "break blocks", false)) {
                 event.setCancelled(true);
-                protection.deny(player, plot, "break blocks");
+            } else if (player != null) {
+                com.skyislands.social.Stats.broken(player);
             }
         }
     }
@@ -146,9 +328,9 @@ public final class ProtectionSystems {
                 event.setCancelled(true); // mobs never damage island blocks
                 return;
             }
-            if (plot != null && !IslandProtection.canBuild(player, plot)) {
+            if (player != null && blockDenied(protection, buffer, event.getChunkGrid(), player, plot,
+                    event.getTargetBlock(), "break blocks", false)) {
                 event.setCancelled(true);
-                protection.deny(player, plot, "break blocks");
             }
         }
     }
@@ -168,16 +350,20 @@ public final class ProtectionSystems {
                 event.setCancelled(true); // mobs never place blocks on islands
                 return;
             }
-            if (plot != null && !IslandProtection.canBuild(player, plot)) {
+            if (player != null && blockDenied(protection, buffer, event.getChunkGrid(), player, plot,
+                    event.getTargetBlock(), "place blocks", false)) {
                 event.setCancelled(true);
-                protection.deny(player, plot, "place blocks");
+            } else if (player != null) {
+                com.skyislands.social.Stats.placed(player);   // batch 11: stats and builder achievements
             }
         }
     }
 
     /**
-     * The F-key "use" on a block. Doors and containers follow the island's flags; harvesting crops
-     * is members-only; anything else (benches, signs, ...) stays usable by visitors.
+     * The F-key "use" on a block. On someone else's island: doors and containers (any block that keeps
+     * items, decoration mods included) follow the island's flags; signs, crops, fluids and buckets are
+     * members-only; toggling furniture (lamps, switches, ...) follows the furniture flag; seats and
+     * everything else stay usable by visitors. The market rule (stalls) is asked first.
      */
     static final class UseBlock extends Base<UseBlockEvent.Pre> {
         UseBlock(IslandProtection p) {
@@ -190,22 +376,68 @@ public final class ProtectionSystems {
             if (event.isCancelled()) return;
             PlayerRef player = actor(chunk, index);
             if (player == null) return;
-            IslandPlot plot = protectedPlot(protection, buffer, event.getChunkGrid(), event.getTargetBlock());
-            if (plot == null || IslandProtection.canBuild(player, plot)) return;
+            Vector3i pos = event.getTargetBlock();
+            IslandPlot plot = protectedPlot(protection, buffer, event.getChunkGrid(), pos);
+            if (pos != null && IslandProtection.marketDecision(player, pos.x, pos.y, pos.z) != null) {
+                // the market decides inside its stalls (true = allowed, false = refused and told)
+                if (blockDenied(protection, buffer, event.getChunkGrid(), player, plot, pos, "use that", true)) {
+                    event.setCancelled(true);
+                }
+                return;
+            }
             BlockType type = event.getBlockType();
-            if (type == null) return;
+            if (plot == null) {
+                // a partner strip: only the two partners (and their build-trusted players) open its containers
+                if (pos != null && type != null && isContainer(type) && inSkyGrid(buffer, event.getChunkGrid())
+                        && !IslandProtection.isAdmin(player) && Partners.pairAt(pos.x, pos.z) != null
+                        && !Partners.canBuildInStrip(player, pos.x, pos.z)) {
+                    event.setCancelled(true);
+                    protection.tell(player, "That belongs to the island partners here: you can't open containers.");
+                }
+                return;
+            }
+            // owner picking chests for a chest-trusted player (/island trust <player> chest): opening a chest
+            // on their island gives or takes it instead of opening it
+            if (pos != null && type != null && isContainer(type)) {
+                com.skyislands.moderation.IslandTrust.Pick pick = com.skyislands.moderation.IslandTrust.picking(player.getUuid());
+                if (pick != null && pick.islandId().equals(plot.id())) {
+                    boolean given = com.skyislands.moderation.IslandTrust.toggleChest(plot.id(), pick.uuid(), pos.x, pos.y, pos.z);
+                    event.setCancelled(true);
+                    player.sendMessage(com.hypixel.hytale.server.core.Message.raw("[Sky Islands] " + pick.name()
+                            + (given ? " can now open this chest." : " can no longer open this chest.")
+                            + " Open more, or /island chest done."));
+                    return;
+                }
+            }
+            if (IslandProtection.canBuild(player, plot)) return;
+            String id = blockId(type);
             IslandFlags flags = IslandFlags.get();
             String what = null;
-            if (type.isDoor()) {
+            if (ProtectionConfig.get().blockBuckets()
+                    && heldItemId(chunk.getComponent(index, Player.getComponentType())).contains("Bucket")) {
+                what = "use buckets";
+            } else if (type == null) {
+                return;
+            } else if (type.isDoor()) {
                 if (plot.isStarter() || !flags.get(plot.id(), IslandFlags.Flag.VISITORS_CAN_OPEN_DOORS)) {
                     what = "open doors";
                 }
+            } else if (isSign(id)) {
+                what = "edit signs";
             } else if (isContainer(type)) {
+                if (pos != null && com.skyislands.moderation.IslandTrust.canUseChest(plot, player.getUuid().toString(), pos.x, pos.y, pos.z)) {
+                    return; // a chest the owner shared with this player
+                }
                 if (plot.isStarter() || !flags.get(plot.id(), IslandFlags.Flag.VISITORS_CAN_USE_CONTAINERS)) {
                     what = "open containers";
                 }
             } else if (type.getFarming() != null) {
                 what = "harvest crops";
+            } else if (containsAny(id, FLUID_WORDS)) {
+                what = "take fluids";
+            } else if (!isSeat(id) && containsAny(id, TOGGLE_WORDS)
+                    && !flags.get(plot.id(), IslandFlags.Flag.VISITORS_CAN_USE_FURNITURE)) {
+                what = "use furniture";
             }
             if (what != null) {
                 event.setCancelled(true);
@@ -371,7 +603,7 @@ public final class ProtectionSystems {
                 nextRefresh = now + REFRESH_MS;
                 java.util.List<int[]> z = new java.util.ArrayList<>(2);
                 for (String id : new String[]{com.skyislands.grid.IslandRegistry.STARTER_ID, TRADING_ID}) {
-                    protection.registry().findById(id).ifPresent(p -> z.add(IslandProtection.claimBounds(p)));
+                    protection.registry().findById(id).ifPresent(p -> z.add(IslandProtection.chunkClaimBounds(p)));
                 }
                 zones = z.toArray(new int[0][]);
             }
@@ -416,6 +648,351 @@ public final class ProtectionSystems {
             Ref<EntityStore> ref = chunk.getReferenceTo(index);
             if (ref != null && ref.isValid()) {
                 buffer.tryRemoveEntity(ref, com.hypixel.hytale.component.RemoveReason.REMOVE);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ creatures (plan items 1, 11, 13)
+
+    /**
+     * Visitors can't hurt creatures (animals, pets, mounts, villagers, any non-player entity) standing
+     * inside someone else's claim: melee and projectiles alike (Damage.EntitySource, like Pvp). A
+     * creature that attacked a player in the last {@value #HOSTILE_MS} ms may be fought back. Damage
+     * from mobs, pets and the environment is left alone.
+     */
+    static final class CreatureGuard extends DamageEventSystem {
+        static final long HOSTILE_MS = 15_000;
+        private final IslandProtection protection;
+        private final java.util.Map<Ref<EntityStore>, Long> hostile = new java.util.concurrent.ConcurrentHashMap<>();
+        private volatile long nextPrune;
+
+        CreatureGuard(IslandProtection protection) {
+            this.protection = protection;
+        }
+
+        @Override
+        public SystemGroup<EntityStore> getGroup() {
+            return DamageModule.get().getFilterDamageGroup();
+        }
+
+        @Override
+        public Query<EntityStore> getQuery() {
+            return TransformComponent.getComponentType();
+        }
+
+        @Override
+        public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store,
+                           @Nonnull CommandBuffer<EntityStore> buffer, @Nonnull Damage damage) {
+            if (damage.isCancelled()) return;
+            if (!(damage.getSource() instanceof Damage.EntitySource src)) return; // includes projectiles
+            Ref<EntityStore> attacker = src.getRef();
+            if (attacker == null || !attacker.isValid()) return;
+            boolean victimIsPlayer = chunk.getComponent(index, Player.getComponentType()) != null;
+            boolean attackerIsPlayer = buffer.getComponent(attacker, Player.getComponentType()) != null;
+            long now = System.currentTimeMillis();
+            if (victimIsPlayer) {
+                if (!attackerIsPlayer) { // remember mobs that attack players: anyone may fight them back
+                    hostile.put(attacker, now);
+                    prune(now);
+                }
+                return; // player victims: Pvp decides
+            }
+            if (!attackerIsPlayer || !ProtectionConfig.get().protectCreatures()) return;
+            if (!IslandService.isSkyWorld(buffer.getExternalData().getWorld())) return;
+            TransformComponent t = chunk.getComponent(index, TransformComponent.getComponentType());
+            if (t == null) return;
+            Vector3d pos = t.getPosition();
+            IslandPlot plot = protection.plotAt((int) Math.floor(pos.x), (int) Math.floor(pos.z));
+            if (plot == null) return;
+            PlayerRef who = buffer.getComponent(attacker, PlayerRef.getComponentType());
+            if (who == null || IslandProtection.canBuild(who, plot)) return;
+            Ref<EntityStore> victim = chunk.getReferenceTo(index);
+            Long last = victim == null ? null : hostile.get(victim);
+            if (last != null && now - last < HOSTILE_MS) return;
+            damage.setCancelled(true);
+            protection.deny(who, plot, "hurt creatures");
+        }
+
+        private void prune(long now) {
+            if (now < nextPrune) return;
+            nextPrune = now + HOSTILE_MS;
+            hostile.entrySet().removeIf(e -> now - e.getValue() > HOSTILE_MS || !e.getKey().isValid());
+        }
+    }
+
+    // ------------------------------------------------------------------ visitors: mounts and Creative (items 2, 3)
+
+    /**
+     * Once a second per player in the sky world:
+     * <ul>
+     *   <li>A visitor who gets on a creature or mount inside someone else's claim is taken off it
+     *       (riding your own mount in from outside is fine). The plugin's own rides are never touched.</li>
+     *   <li>A visitor in Creative inside someone else's claim is warned and, if this server version
+     *       lets a plugin do it, switched to Adventure (builder tools can skip the block events).</li>
+     * </ul>
+     */
+    static final class VisitorWatch extends com.hypixel.hytale.component.system.tick.EntityTickingSystem<EntityStore> {
+        private static final long CHECK_MS = 1000;
+
+        private final IslandProtection protection;
+        private final Query<EntityStore> query;
+        private final java.util.Map<java.util.UUID, Long> nextCheck = new java.util.concurrent.ConcurrentHashMap<>();
+        private final java.util.Map<java.util.UUID, Ref<EntityStore>> allowedMount = new java.util.concurrent.ConcurrentHashMap<>();
+        private final java.util.Set<java.util.UUID> creativeWarned = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        private volatile boolean mountsBroken;
+
+        // game mode, by reflection (no compile-time API): Player#getGameMode(), static Player.setGameMode(Ref, GameMode, store)
+        private static volatile boolean reflectionDone;
+        private static volatile java.lang.reflect.Method getGameMode;
+        private static volatile java.lang.reflect.Method setGameMode;
+
+        VisitorWatch(IslandProtection protection) {
+            this.protection = protection;
+            this.query = Query.and(Player.getComponentType(), TransformComponent.getComponentType());
+        }
+
+        @Override
+        public Query<EntityStore> getQuery() {
+            return query;
+        }
+
+        @Override
+        public boolean isParallel(int archetypeChunkSize, int taskCount) {
+            return false;
+        }
+
+        @Override
+        public void tick(float dt, int index, @Nonnull ArchetypeChunk<EntityStore> chunk,
+                         @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> buffer) {
+            PlayerRef player = actor(chunk, index);
+            if (player == null) return;
+            java.util.UUID id = player.getUuid();
+            long now = System.currentTimeMillis();
+            Long next = nextCheck.get(id);
+            if (next != null && now < next) return;
+            if (nextCheck.size() > 2000) nextCheck.clear(); // players who left; cheap to rebuild
+            nextCheck.put(id, now + CHECK_MS);
+            World world = store.getExternalData().getWorld();
+            if (!IslandService.isSkyWorld(world)) {
+                allowedMount.remove(id);
+                // creator tools are off for regular players in every world (Sam, batch 10)
+                if (ProtectionConfig.get().creativeCheck()) checkCreative(index, chunk, world, player, null, creativeNotAllowed(player));
+                return;
+            }
+            TransformComponent t = chunk.getComponent(index, TransformComponent.getComponentType());
+            if (t == null) return;
+            Vector3d pos = t.getPosition();
+            IslandPlot plot = protection.plotAt((int) Math.floor(pos.x), (int) Math.floor(pos.z));
+            boolean visitor = plot != null && !IslandProtection.canBuild(player, plot);
+            ProtectionConfig cfg = ProtectionConfig.get();
+            if (cfg.protectMounts() && !mountsBroken) checkMount(index, chunk, buffer, world, player, plot, visitor);
+            if (cfg.creativeCheck()) checkCreative(index, chunk, world, player, plot, creativeNotAllowed(player));
+        }
+
+        private void checkMount(int index, ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> buffer,
+                                World world, PlayerRef player, @Nullable IslandPlot plot, boolean visitor) {
+            java.util.UUID id = player.getUuid();
+            try {
+                com.hypixel.hytale.builtin.mounts.MountedComponent mc =
+                        chunk.getComponent(index, com.hypixel.hytale.builtin.mounts.MountedComponent.getComponentType());
+                Ref<EntityStore> mount = mc == null ? null : mc.getMountedToEntity();
+                if (mount == null || !mount.isValid() || com.skyislands.ride.RideService.isRiding(player)
+                        || isPluginEntity(buffer, mount)) {
+                    allowedMount.remove(id);
+                    return;
+                }
+                if (mount.equals(allowedMount.get(id))) return; // got on outside someone else's claim
+                if (!visitor || plot == null) {
+                    allowedMount.put(id, mount);
+                    return;
+                }
+                Ref<EntityStore> pref = chunk.getReferenceTo(index);
+                world.execute(() -> {
+                    try {
+                        if (pref == null || !pref.isValid()) return;
+                        Store<EntityStore> st = pref.getStore();
+                        com.hypixel.hytale.builtin.mounts.MountedComponent cur =
+                                st.getComponent(pref, com.hypixel.hytale.builtin.mounts.MountedComponent.getComponentType());
+                        if (cur != null && mount.equals(cur.getMountedToEntity())) {
+                            st.tryRemoveComponent(pref, com.hypixel.hytale.builtin.mounts.MountedComponent.getComponentType());
+                        }
+                    } catch (Throwable e) {
+                        LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Could not take a visitor off a creature");
+                    }
+                });
+                protection.deny(player, plot, "ride creatures");
+            } catch (LinkageError | RuntimeException e) {
+                mountsBroken = true;
+                LOG.at(Level.WARNING).log("[SkyIslands] Mount protection off: the mount system isn't available ("
+                        + e + "). Visitors can still ride creatures on other islands.");
+            }
+        }
+
+        /** The plugin's own NPCs (balloons, whales, pterodactyls, build-watch anchors): never touched. */
+        private static boolean isPluginEntity(CommandBuffer<EntityStore> buffer, Ref<EntityStore> ref) {
+            try {
+                if (buffer.getComponent(ref, com.hypixel.hytale.server.core.modules.entity.component.Invulnerable.getComponentType()) != null) {
+                    return true;
+                }
+                var npc = buffer.getComponent(ref, com.hypixel.hytale.server.npc.components.NPCComponent.getComponentType());
+                String role = npc == null ? null : npc.getRoleName();
+                return role != null && (role.startsWith("Sky_") || role.equals("Pterodactyl") || role.equals("Empty_Role"));
+            } catch (Throwable e) {
+                return true; // can't tell: leave it alone
+            }
+        }
+
+        /** Creative / creator tools are for admins and players given skyislands.creative only. */
+        private static boolean creativeNotAllowed(PlayerRef player) {
+            return !IslandProtection.isAdmin(player) && !player.hasPermission(ProtectionConfig.CREATIVE_PERMISSION);
+        }
+
+        private void checkCreative(int index, ArchetypeChunk<EntityStore> chunk, World world, PlayerRef player,
+                                   @Nullable IslandPlot plot, boolean notAllowed) {
+            java.util.UUID id = player.getUuid();
+            Player p = chunk.getComponent(index, Player.getComponentType());
+            if (!notAllowed || p == null || !isCreative(p)) {
+                creativeWarned.remove(id);
+                return;
+            }
+            boolean switchIt = ProtectionConfig.get().forceAdventureForVisitors() && setGameMode != null;
+            boolean first = creativeWarned.add(id);
+            if (first || switchIt) {
+                protection.tell(player, "Creative and the creator tools are for staff only on this server."
+                        + (switchIt ? " Switching you to Adventure." : " Please switch to Adventure."));
+            }
+            if (first) {
+                LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " is in Creative without permission"
+                        + (plot != null ? " on " + IslandProtection.whose(plot) : "") + ".");
+            }
+            if (switchIt) {
+                Ref<EntityStore> pref = chunk.getReferenceTo(index);
+                world.execute(() -> setAdventure(pref, player));
+            }
+        }
+
+        private static boolean isCreative(Player p) {
+            resolveGameMode();
+            java.lang.reflect.Method m = getGameMode;
+            if (m == null) return false;
+            try {
+                Object gm = m.invoke(p);
+                return gm != null && (gm == GameMode.Creative || "Creative".equals(gm.toString()));
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                getGameMode = null;
+                LOG.at(Level.WARNING).log("[SkyIslands] Creative check off: reading the game mode failed (" + e + ").");
+                return false;
+            }
+        }
+
+        private static synchronized void resolveGameMode() {
+            if (reflectionDone) return;
+            reflectionDone = true;
+            for (java.lang.reflect.Method m : Player.class.getMethods()) {
+                Class<?>[] pt = m.getParameterTypes();
+                if (m.getName().equals("getGameMode") && pt.length == 0) {
+                    m.trySetAccessible();
+                    getGameMode = m;
+                } else if (m.getName().equals("setGameMode") && pt.length == 3
+                        && java.lang.reflect.Modifier.isStatic(m.getModifiers())
+                        && pt[0].isAssignableFrom(Ref.class) && pt[1] == GameMode.class) {
+                    m.trySetAccessible();
+                    setGameMode = m;
+                }
+            }
+            if (getGameMode == null) {
+                LOG.at(Level.WARNING).log("[SkyIslands] Creative check off: this server version has no Player.getGameMode().");
+            } else {
+                LOG.at(Level.INFO).log("[SkyIslands] Creative check on; visitors in Creative on other islands are "
+                        + (setGameMode != null ? "switched to Adventure." : "warned (no game mode switch found on this server)."));
+            }
+        }
+
+        /** World thread. Static Player.setGameMode(ref, Adventure, store); disables itself on any failure. */
+        private static void setAdventure(@Nullable Ref<EntityStore> pref, PlayerRef player) {
+            java.lang.reflect.Method m = setGameMode;
+            if (m == null || pref == null || !pref.isValid()) return;
+            try {
+                Store<EntityStore> st = pref.getStore();
+                if (!m.getParameterTypes()[2].isInstance(st)) {
+                    throw new IllegalStateException("setGameMode wants a " + m.getParameterTypes()[2].getSimpleName());
+                }
+                Player p = st.getComponent(pref, Player.getComponentType());
+                if (p == null || !isCreative(p)) return;
+                m.invoke(null, pref, GameMode.Adventure, st);
+                LOG.at(Level.INFO).log("[SkyIslands] Switched " + player.getUsername() + " to Adventure (no Creative permission).");
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                setGameMode = null;
+                LOG.at(Level.WARNING).log("[SkyIslands] Can't switch game modes on this server version (" + e
+                        + "); visitors in Creative are only warned.");
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ dropped items (item 8)
+
+    /** The server's "pick up an item" ECS event; hooked by reflection so a missing class only turns this off. */
+    static final String PICKUP_EVENT = "com.hypixel.hytale.server.core.event.events.ecs.InteractivelyPickupItemEvent";
+
+    @SuppressWarnings("unchecked")
+    private static void registerPickupGuard(@Nonnull ComponentRegistryProxy<EntityStore> registry,
+                                            @Nonnull IslandProtection protection) {
+        try {
+            Class<?> c = Class.forName(PICKUP_EVENT);
+            if (!com.hypixel.hytale.component.system.EcsEvent.class.isAssignableFrom(c)) {
+                throw new IllegalStateException(c.getName() + " is not an ECS event");
+            }
+            java.lang.reflect.Method cancel = c.getMethod("setCancelled", boolean.class);
+            java.lang.reflect.Method cancelled = null;
+            try {
+                cancelled = c.getMethod("isCancelled");
+            } catch (NoSuchMethodException ignored) {
+                // optional
+            }
+            registry.registerSystem(new PickupGuard(
+                    (Class<com.hypixel.hytale.component.system.EcsEvent>) c, cancel, cancelled, protection));
+            LOG.at(Level.INFO).log("[SkyIslands] Pickup protection on (" + c.getSimpleName() + ").");
+        } catch (Throwable t) {
+            LOG.at(Level.WARNING).log("[SkyIslands] Pickup protection off: no usable item pickup event on this server ("
+                    + t + "). Visitors can pick up items on other islands.");
+        }
+    }
+
+    /**
+     * Visitors can't pick up items while standing inside someone else's claim, unless the island's
+     * "pickup" flag is on. Server islands are exempt (dropping items to trade on the lobby still works).
+     */
+    static final class PickupGuard extends Base<com.hypixel.hytale.component.system.EcsEvent> {
+        private final java.lang.reflect.Method cancel;
+        @Nullable
+        private final java.lang.reflect.Method cancelled;
+
+        PickupGuard(Class<com.hypixel.hytale.component.system.EcsEvent> type, java.lang.reflect.Method cancel,
+                    @Nullable java.lang.reflect.Method cancelled, IslandProtection p) {
+            super(type, p);
+            this.cancel = cancel;
+            this.cancelled = cancelled;
+        }
+
+        @Override
+        public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store,
+                           @Nonnull CommandBuffer<EntityStore> buffer,
+                           @Nonnull com.hypixel.hytale.component.system.EcsEvent event) {
+            try {
+                if (cancelled != null && Boolean.TRUE.equals(cancelled.invoke(event))) return;
+                PlayerRef player = actor(chunk, index);
+                if (player == null) return;
+                if (!IslandService.isSkyWorld(buffer.getExternalData().getWorld())) return;
+                TransformComponent t = chunk.getComponent(index, TransformComponent.getComponentType());
+                if (t == null) return;
+                Vector3d pos = t.getPosition();
+                IslandPlot plot = protection.plotAt((int) Math.floor(pos.x), (int) Math.floor(pos.z));
+                if (plot == null || plot.isStarter() || IslandProtection.canBuild(player, plot)) return;
+                if (IslandFlags.get().get(plot.id(), IslandFlags.Flag.VISITORS_CAN_PICK_UP)) return;
+                cancel.invoke(event, true);
+                protection.deny(player, plot, "pick up items");
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Pickup check failed");
             }
         }
     }

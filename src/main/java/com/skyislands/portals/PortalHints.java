@@ -1,15 +1,13 @@
 package com.skyislands.portals;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 /**
- * Cryptic shrine hints about this week's portals: a rough compass direction from the lobby island
- * (one of 8) and a phrase for the portal island's biome. Never coordinates. The wording is chosen
- * deterministically from the week and the shrine index, so a shrine says the same thing all week
- * and something different the next week.
+ * Shrine lines about the weekly survival portal, whose gate stands on the Starter Lobby. The wording is
+ * chosen deterministically from the week and the shrine index, so a shrine says the same thing all week
+ * and something different the next week. {@link #direction} is also used by BossLoot.
  */
 public final class PortalHints {
 
@@ -19,23 +17,18 @@ public final class PortalHints {
     private static final String[] DIRECTIONS = {
             "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"};
 
-    private static final String[] TEMPLATES = {
-            "The wind that passes this shrine carries word of a gate to the %s, %s. It rests on %s.",
-            "Look to the %s, %s. A gate stands there this week, on %s.",
-            "The wardens marked a passage to the %s, %s. They wrote that it lies on %s.",
-            "Something has opened to the %s, %s. Whoever finds it will stand on %s.",
-            "The stones here lean toward the %s. A gate waits there, %s, on %s.",
-            "Read the old marks: a door to the lost lands lies to the %s, %s, upon %s."};
+    private static final String[] OPEN_TEMPLATES = {
+            "The gate on the %s side of this island opens onto wild lands that are remade every week.",
+            "Walk to the %s side of this island. Its gate leads to lands no builder has touched, and they are new this week.",
+            "The wardens say the lands beyond the %s gate change each week. Something old waits there, and its hoard goes to the first who fells it.",
+            "Beyond the gate to the %s, the ground is real ground, deep with stone and ore. Bring back what you can before the week turns."};
 
     private static final String[] FOUND_TEMPLATES = {
-            "The %s has been opened this week. Its path now begins on this island.",
-            "The %s no longer hides. One who walked the sky found it, and a way to it now stands on this island.",
-            "Word has come that the %s was found. The lobby keeps a passage to it until the week turns."};
+            "%s was the first through the gate this week. The lands beyond still wait for the rest of you.",
+            "Word has come that %s crossed first this week. The gate on this island stays open until the week turns.",
+            "%s has already walked the lands beyond the gate this week. Whatever sleeps there may still be awake."};
 
-    /**
-     * A cryptic hint for one shrine, or null when no portal is active. lobbyWorld may be null; when
-     * given, portals hosted in that world are preferred.
-     */
+    /** A shrine line, or null when the survival portal is not set up. lobbyWorld is unused (kept for callers). */
     @Nullable
     public static String hintFor(int shrineIndex, @Nullable String lobbyWorld, double lobbyX, double lobbyZ) {
         List<PortalService.ActivePortal> all;
@@ -45,12 +38,7 @@ public final class PortalHints {
             return null;
         }
         if (all == null || all.isEmpty()) return null;
-        List<PortalService.ActivePortal> list = new ArrayList<>();
-        if (lobbyWorld != null) {
-            for (PortalService.ActivePortal p : all) if (lobbyWorld.equals(p.hostWorld())) list.add(p);
-        }
-        if (list.isEmpty()) list = new ArrayList<>(all);
-        list.sort((a, b) -> String.valueOf(a.key()).compareTo(String.valueOf(b.key())));
+        PortalService.ActivePortal p = all.get(0);
 
         long week;
         try {
@@ -59,19 +47,14 @@ public final class PortalHints {
             week = 0;
         }
         int idx = Math.floorMod(shrineIndex, 1_000_000);
-        // shrines alternate between the portals; which shrine speaks of which gate shifts each week
-        PortalService.ActivePortal p = list.get((int) Math.floorMod(idx + week, (long) list.size()));
         Random rnd = new Random(week * 1_000_003L + idx * 7_919L + 17L);
 
-        if (p.found()) {
-            String gate = p.gateName() == null || p.gateName().isBlank() ? "gate" : p.gateName();
-            return String.format(FOUND_TEMPLATES[rnd.nextInt(FOUND_TEMPLATES.length)], gate);
+        if (p.found() && p.finder() != null && !p.finder().isBlank() && rnd.nextBoolean()) {
+            return String.format(FOUND_TEMPLATES[rnd.nextInt(FOUND_TEMPLATES.length)], p.finder());
         }
         double dx = p.x() - lobbyX, dz = p.z() - lobbyZ;
-        String dir = direction(dx, dz);
-        String far = distancePhrase(Math.hypot(dx, dz), rnd);
-        String biome = biomePhrase(p.biome(), rnd);
-        return String.format(TEMPLATES[rnd.nextInt(TEMPLATES.length)], dir, far, biome);
+        String dir = Math.hypot(dx, dz) < 3 ? "east" : direction(dx, dz);   // not built yet: it goes on the east side
+        return String.format(OPEN_TEMPLATES[rnd.nextInt(OPEN_TEMPLATES.length)], dir);
     }
 
     /** One of 8 compass names for an x/z offset (north = -Z, east = +X). */

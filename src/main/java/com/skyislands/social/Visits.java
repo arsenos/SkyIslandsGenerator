@@ -1,0 +1,223 @@
+package com.skyislands.social;
+
+import com.hypixel.hytale.math.vector.Transform;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.skyislands.IslandService;
+import com.skyislands.grid.IslandPlot;
+import com.skyislands.protect.IslandProtection;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+/**
+ * Batch 11, items 1, 13, 15, 16, 20: visiting without asking (the owner gets a note), the visitor
+ * log with a "while you were away" line at login, the owner's landing spot for visitors, island
+ * names shown everywhere, and the island info card.
+ */
+public final class Visits {
+
+    static final int LOG_SIZE = 50;
+    private static final Pattern NAME_OK = Pattern.compile("[\\p{L}\\p{N} '\\-]{2,24}");
+    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.ROOT)
+            .withZone(ZoneId.systemDefault());
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.ROOT)
+            .withZone(ZoneId.systemDefault());
+
+    private Visits() {
+    }
+
+    // ------------------------------------------------------------------ names
+
+    /** The island's own name, or null if it has none. */
+    @Nullable
+    public static String nameOf(@Nullable IslandPlot plot) {
+        if (plot == null) return null;
+        SocialStore.IslandData d = SocialStore.islandIfKnown(plot.id());
+        return d == null || d.name.isBlank() ? null : d.name;
+    }
+
+    /** The island's name if it has one, else the given label (e.g. "Sam's island #2"). */
+    @Nonnull
+    public static String labelOr(@Nullable IslandPlot plot, @Nonnull String fallback) {
+        String n = nameOf(plot);
+        return n == null ? fallback : n;
+    }
+
+    /** True if the name is allowed: 2 to 24 letters, numbers, spaces, ' or -, and no filtered word. */
+    public static boolean nameAllowed(@Nonnull String name) {
+        String n = name.strip();
+        if (!NAME_OK.matcher(n).matches()) return false;
+        try {
+            return com.skyislands.moderation.ChatFilter.filter(n).equals(n);
+        } catch (RuntimeException e) {
+            return true;
+        }
+    }
+
+    public static void setName(@Nonnull IslandPlot plot, @Nullable String name) {
+        SocialStore.IslandData d = SocialStore.island(plot.id());
+        d.name = name == null ? "" : name.strip().replaceAll("\\s+", " ");
+        SocialStore.saveIslands();
+    }
+
+    // ------------------------------------------------------------------ visiting
+
+    /**
+     * Sends the visitor to the island (its landing spot if the owner set one), notes the visit and
+     * tells the owner. Call after VisitGuard has said yes. Any thread.
+     */
+    public static void go(@Nonnull IslandService service, @Nonnull PlayerRef visitor, @Nonnull IslandPlot plot,
+                          @Nonnull String fallbackLabel) {
+        String label = labelOr(plot, fallbackLabel);
+        Lang.say(visitor, "visit.flying", label);
+        double[] at = landingOf(plot);
+        World world = at == null ? null : IslandService.skyWorldFor(visitor);
+        if (at != null && world != null) {
+            IslandService.teleport(visitor, world, new Transform(at[0], at[1], at[2]));
+        } else {
+            service.teleportToIsland(visitor, plot);
+        }
+        record(service, visitor, plot, label);
+    }
+
+    private static void record(IslandService service, PlayerRef visitor, IslandPlot plot, String label) {
+        String uuid = visitor.getUuid().toString();
+        if (plot.isStarter() || IslandProtection.isMember(plot, uuid)) return;
+        long now = System.currentTimeMillis();
+        SocialStore.IslandData d = SocialStore.island(plot.id());
+        synchronized (d) {
+            d.visitors.add(0, now + "|" + uuid + "|" + visitor.getUsername());
+            while (d.visitors.size() > LOG_SIZE) d.visitors.remove(d.visitors.size() - 1);
+        }
+        SocialStore.saveIslands();
+        // visitor's stats
+        SocialStore.PlayerData v = SocialStore.player(uuid);
+        if (v.visitedIslands.add(plot.id())) {
+            v.islandsVisited = v.visitedIslands.size();
+            Achievements.check(visitor);
+        }
+        Checklist.tick(visitor, Checklist.VISIT);
+        SocialStore.savePlayers();
+        showCardOnArrival(visitor, plot, label);
+        // owner: a note now, or the "while you were away" line later
+        SocialStore.PlayerData o = SocialStore.player(plot.ownerUuid());
+        o.visitsReceived++;
+        PlayerRef owner = IslandService.onlinePlayer(plot.ownerUuid());
+        if (owner != null) {
+            owner.sendMessage(Message.raw(SocialStore.PREFIX + Lang.t(owner, "visit.notice", visitor.getUsername(), label))
+                    .color("#9fd3ff"));
+        } else {
+            o.awayVisits++;
+        }
+        SocialStore.savePlayers();
+    }
+
+    /** A vote for an island: counts for its owner's stats and the "while you were away" line. */
+    public static void onVote(@Nonnull IslandPlot plot) {
+        if (plot.isStarter()) return;
+        SocialStore.PlayerData o = SocialStore.player(plot.ownerUuid());
+        o.votesReceived++;
+        if (IslandService.onlinePlayer(plot.ownerUuid()) == null) o.awayVotes++;
+        SocialStore.savePlayers();
+    }
+
+    /** At login: the "while you were away" line, then reset it. */
+    public static void awaySummary(@Nonnull PlayerRef player) {
+        SocialStore.PlayerData d = SocialStore.playerIfKnown(player.getUuid().toString());
+        if (d == null || (d.awayVisits == 0 && d.awayVotes == 0)) return;
+        Lang.say(player, "visit.away", d.awayVisits, d.awayVotes);
+        d.awayVisits = 0;
+        d.awayVotes = 0;
+        SocialStore.savePlayers();
+    }
+
+    /** The visitor log lines, newest first (at most max). */
+    @Nonnull
+    public static List<String> log(@Nonnull IslandPlot plot, int max) {
+        List<String> out = new ArrayList<>();
+        SocialStore.IslandData d = SocialStore.islandIfKnown(plot.id());
+        if (d == null) return out;
+        synchronized (d) {
+            for (String row : d.visitors) {
+                if (out.size() >= max) break;
+                String[] p = row.split("\\|", 3);
+                if (p.length < 3) continue;
+                try {
+                    out.add(WHEN.format(Instant.ofEpochMilli(Long.parseLong(p[0]))) + "  " + p[2]);
+                } catch (NumberFormatException ignored) {
+                    // skip a damaged line
+                }
+            }
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ landing spot
+
+    @Nullable
+    public static double[] landingOf(@Nonnull IslandPlot plot) {
+        SocialStore.IslandData d = SocialStore.islandIfKnown(plot.id());
+        if (d == null || d.landing == null || d.landing.length < 3) return null;
+        // ignore a spot that is no longer inside the claim (island resized or remade)
+        if (!IslandProtection.inClaim(plot, (int) Math.floor(d.landing[0]), (int) Math.floor(d.landing[2]))) return null;
+        return d.landing;
+    }
+
+    public static void setLanding(@Nonnull IslandPlot plot, @Nullable double[] at) {
+        SocialStore.island(plot.id()).landing = at;
+        SocialStore.saveIslands();
+    }
+
+    // ------------------------------------------------------------------ info card
+
+    /** The info card as lines in the reader's language. Never includes the island's code. */
+    @Nonnull
+    public static List<String> infoCard(@Nonnull PlayerRef reader, @Nonnull IslandPlot plot, @Nonnull String fallbackLabel) {
+        List<String> out = new ArrayList<>();
+        out.add(Lang.t(reader, "info.head", labelOr(plot, fallbackLabel)));
+        if (!plot.isStarter()) out.add(Lang.t(reader, "info.owner", plot.ownerName().isEmpty() ? "?" : plot.ownerName()));
+        out.add(Lang.t(reader, "info.size", plot.islandWidth()));
+        if (plot.createdAtMillis() > 0) out.add(Lang.t(reader, "info.created", DAY.format(Instant.ofEpochMilli(plot.createdAtMillis()))));
+        out.add(Lang.t(reader, "info.preset", preset(plot)));
+        try {
+            out.add(Lang.t(reader, "info.votes", com.skyislands.vote.VoteService.votesFor(plot.id())));
+        } catch (RuntimeException ignored) {
+            // votes not loaded
+        }
+        boolean open = com.skyislands.protect.IslandFlags.get().get(plot.id(), com.skyislands.protect.IslandFlags.Flag.VISITS_OPEN);
+        out.add(Lang.t(reader, open ? "info.visitors.open" : "info.visitors.closed"));
+        if (!plot.isStarter()) out.add(Lang.t(reader, "info.code"));
+        return out;
+    }
+
+    private static String preset(IslandPlot plot) {
+        StringBuilder sb = new StringBuilder(pretty(plot.shapePreset().name())).append(", ")
+                .append(pretty(plot.primaryBiome().name()));
+        if (plot.secondaryBiome() != null && plot.secondaryBiome() != plot.primaryBiome()) {
+            sb.append(" + ").append(pretty(plot.secondaryBiome().name()));
+        }
+        if (!"NONE".equals(plot.hydrologyMode().name())) sb.append(", ").append(pretty(plot.hydrologyMode().name()));
+        return sb.toString();
+    }
+
+    static String pretty(String enumName) {
+        String s = enumName.toLowerCase(Locale.ROOT).replace('_', ' ');
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+
+    /** Sends the card when a visitor arrives on an island (not their own). */
+    public static void showCardOnArrival(@Nonnull PlayerRef reader, @Nonnull IslandPlot plot, @Nonnull String fallbackLabel) {
+        for (String line : infoCard(reader, plot, fallbackLabel)) {
+            reader.sendMessage(Message.raw("  " + line).color("#cfe3ff"));
+        }
+    }
+}

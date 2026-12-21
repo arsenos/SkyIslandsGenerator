@@ -21,6 +21,8 @@ import java.io.IOException;
  *                                         (number -1 resets to the default)
  * /islandadmin chestoffset [down back]  - show or set where the pterodactyl holds the starter chest
  * /islandadmin testdelivery             - a pterodactyl brings you a test chest (no chest is placed)
+ * /islandadmin pterohold                - freeze the test pterodactyl in the air, or show a still one in
+ *                                         front of you; run again to release / remove it
  */
 public final class IslandAdminCommand extends AbstractCommandCollection {
 
@@ -30,6 +32,9 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         addSubCommand(new MapInfo());
         addSubCommand(new ChestOffset());
         addSubCommand(new TestDelivery(service));
+        addSubCommand(new ChestFrame());
+        addSubCommand(new ChestDebug());
+        addSubCommand(new PteroHold());
         VoteCommands.addToAdmin(this, service);
         TierAdminCommands.addToAdmin(this, service);
         com.skyislands.lore.ShrineService.addToAdmin(this, service);
@@ -41,6 +46,12 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         com.skyislands.hub.HubService.addToAdmin(this, service);
         com.skyislands.moderation.ModerationCommands.addToAdmin(this);
         com.skyislands.economy.Bounties.addToAdmin(this);
+        addSubCommand(new com.skyislands.arrival.ArrivalAdminCommand());
+        addSubCommand(com.skyislands.market.MarketCommand.adminCommand());
+        addSubCommand(new UnstuckCommand.Admin(service));
+        addSubCommand(new com.skyislands.social.Ranks.RankCmd());
+        com.skyislands.lobby.BoardCommands.addToAdmin(this);          // batch 12: board, landing
+        com.skyislands.market.StallSetup.addToAdmin(this);            // batch 12: stall
     }
 
     /** /islandadmin mapinfo : what the server's in-game map offers (to wire the map redraw after builds). */
@@ -77,7 +88,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
             IslandCommand.say(ctx, "Chest is held " + o[0] + " blocks below and " + o[1]
                     + " blocks behind the pterodactyl (defaults " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_DOWN
                     + " and " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_BACK
-                    + "). Change it with /islandadmin chestoffset <down> <back>, then try /islandadmin testdelivery.");
+                    + "). Change it with /islandadmin chestoffset <down> <back>, then check it with /islandadmin pterohold or /islandadmin testdelivery.");
         }
     }
 
@@ -88,8 +99,8 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
 
         ChestOffsetSet() {
             super("Set where the pterodactyl holds the chest (blocks below, blocks behind; negative = above / in front)");
-            this.down = withRequiredArg("down", "blocks below the bird (default 0.8)", ArgTypes.DOUBLE);
-            this.back = withRequiredArg("back", "blocks behind the bird (default 1.0)", ArgTypes.DOUBLE);
+            this.down = withRequiredArg("down", "blocks below the bird, negative = above (default -0.55)", ArgTypes.DOUBLE);
+            this.back = withRequiredArg("back", "blocks behind the bird (default 0.85)", ArgTypes.DOUBLE);
         }
 
         @Override
@@ -97,36 +108,104 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
             com.skyislands.protect.ChestDelivery.setCarryOffset(ctx.get(down), ctx.get(back));
             double[] o = com.skyislands.protect.ChestDelivery.carryOffset();
             IslandCommand.say(ctx, "Chest will be held " + o[0] + " below and " + o[1]
-                    + " behind. This lasts until the server restarts. Try it with /islandadmin testdelivery.");
+                    + " behind. A frozen or held pterodactyl updates right away. This lasts until the server restarts.");
         }
     }
 
-    /** /islandadmin testdelivery : a pterodactyl brings the caller a test chest on their own island (none is placed). */
-    static final class TestDelivery extends CommandBase {
-        private final IslandService service;
+    /** /islandadmin chestframe <world|local|none> : how the carried chest's offset is applied (testing). */
+    static final class ChestFrame extends CommandBase {
+        private final RequiredArg<String> mode;
 
-        TestDelivery(IslandService service) {
-            super("testdelivery", "A pterodactyl flies a test chest to you on your island (no chest is placed)");
-            this.service = service;
+        ChestFrame() {
+            super("chestframe", "How the pterodactyl's chest offset is applied: world (default), local or none");
+            this.mode = withRequiredArg("mode", "world|local|none", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            String v = ctx.get(mode).trim().toUpperCase(java.util.Locale.ROOT);
+            try {
+                com.skyislands.protect.ChestDelivery.setFrame(com.skyislands.protect.ChestDelivery.Frame.valueOf(v));
+            } catch (IllegalArgumentException e) {
+                IslandCommand.say(ctx, "Use world, local or none.");
+                return;
+            }
+            IslandCommand.say(ctx, "Chest offset mode is now " + v.toLowerCase(java.util.Locale.ROOT)
+                    + " (until restart). Try it with /islandadmin testdelivery.");
+        }
+    }
+
+    /** /islandadmin chestdebug : prints the bird's heading, rotation and the chest offset during deliveries. */
+    static final class ChestDebug extends CommandBase {
+        ChestDebug() {
+            super("chestdebug", "Toggle chat lines with the pterodactyl's heading and the chest offset during deliveries");
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             if (!ctx.isPlayer()) {
-                IslandCommand.say(ctx, "Run this in game, as a player, standing on your island.");
+                IslandCommand.say(ctx, "Run this in game, as a player.");
                 return;
             }
-            com.hypixel.hytale.server.core.universe.world.World w = IslandService.currentSkyWorld();
-            if (w == null) {
-                IslandCommand.say(ctx, "The sky world isn't loaded.");
-                return;
-            }
-            var plots = service.registry().findAllByOwner(ctx.sender().getUuid().toString());
-            if (plots.isEmpty()) {
-                IslandCommand.say(ctx, "You don't own an island to test on.");
-                return;
-            }
-            IslandCommand.say(ctx, com.skyislands.protect.ChestDelivery.startTest(w, plots.get(0)));
+            boolean on = com.skyislands.protect.ChestDelivery.toggleDebug(ctx.sender().getUuid());
+            IslandCommand.say(ctx, on ? "Chest debug on: deliveries print two lines a second to you and the server log."
+                    : "Chest debug off.");
+        }
+    }
+
+    /** The player who ran the command and the world they are in (null pair parts if unknown). */
+    private static Object[] callerAndWorld(CommandContext ctx) {
+        if (!ctx.isPlayer()) {
+            IslandCommand.say(ctx, "Run this in game, as a player.");
+            return null;
+        }
+        PlayerRef player = com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(ctx.sender().getUuid());
+        if (player == null) {
+            IslandCommand.say(ctx, "Couldn't find you on the server.");
+            return null;
+        }
+        com.hypixel.hytale.server.core.universe.world.World w = null;
+        try {
+            java.util.UUID wid = player.getWorldUuid();
+            if (wid != null) w = com.hypixel.hytale.server.core.universe.Universe.get().getWorld(wid);
+        } catch (RuntimeException | LinkageError ignored) {
+            // fall back to the sky world
+        }
+        if (w == null) w = IslandService.currentSkyWorld();
+        if (w == null) {
+            IslandCommand.say(ctx, "Couldn't find the world you're in.");
+            return null;
+        }
+        return new Object[]{player, w};
+    }
+
+    /** /islandadmin testdelivery : a pterodactyl brings the caller a test chest where they stand (none is placed). */
+    static final class TestDelivery extends CommandBase {
+        TestDelivery(IslandService service) {
+            super("testdelivery", "A pterodactyl flies a test chest to where you stand (no chest is placed)");
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            Object[] pw = callerAndWorld(ctx);
+            if (pw == null) return;
+            IslandCommand.say(ctx, com.skyislands.protect.ChestDelivery.startTest(
+                    (com.hypixel.hytale.server.core.universe.world.World) pw[1], (PlayerRef) pw[0]));
+        }
+    }
+
+    /** /islandadmin pterohold : freeze the test pterodactyl, or show a still one in front of you; again to undo. */
+    static final class PteroHold extends CommandBase {
+        PteroHold() {
+            super("pterohold", "Freeze the test pterodactyl in the air (or show a still one in front of you); run again to release");
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            Object[] pw = callerAndWorld(ctx);
+            if (pw == null) return;
+            IslandCommand.say(ctx, com.skyislands.protect.ChestDelivery.toggleHold(
+                    (com.hypixel.hytale.server.core.universe.world.World) pw[1], (PlayerRef) pw[0]));
         }
     }
 

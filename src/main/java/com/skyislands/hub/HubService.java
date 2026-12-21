@@ -586,7 +586,7 @@ public final class HubService {
             for (int i = 0; i < Math.min(3, ranking.size()); i++) {
                 VoteService.Entry e = ranking.get(i);
                 IslandPlot p = e.plot();
-                out.add("#" + (i + 1) + " " + p.ownerName() + "'s island " + e.number() + " (" + e.votes()
+                out.add("#" + (i + 1) + " " + com.skyislands.social.Visits.labelOr(p, p.ownerName() + "'s island " + e.number()) + " (" + e.votes()
                         + (e.votes() == 1 ? " vote" : " votes") + "): " + where(from, p.centerWorldX(), p.centerWorldZ()));
             }
             if (ranking.isEmpty()) out.add("Top islands: no votes yet (/island vote)");

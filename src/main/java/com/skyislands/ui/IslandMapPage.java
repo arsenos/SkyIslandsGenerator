@@ -23,6 +23,7 @@ import com.skyislands.grid.IslandPlot;
 import com.skyislands.grid.IslandRegistry;
 import com.skyislands.grid.IslandSettings;
 import com.skyislands.grid.SkyGrid;
+import com.skyislands.protect.IslandProtection;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -39,6 +40,8 @@ import java.util.logging.Level;
  * <ul>
  *   <li>red = no-build zone: inside an existing island's own square (centre +- SkyGrid.reach) grown by the
  *       buffer. Nothing new may ever cover these squares, whatever its width.</li>
+ *   <li>slate blue = protected area: inside an island's claim, exactly {@link IslandProtection#claimBounds}
+ *       (only the owner, trusted players and admins build there). Always lies inside the red zone.</li>
  *   <li>teal = open sky outside every no-build zone.</li>
  * </ul>
  * The pick (bright square + its dim footprint) is drawn gold when an island of the chosen width fits there, and
@@ -84,9 +87,12 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     static final String C_CLASH = "#ff2f2f";
     static final String C_TRADING = "#d98a3a";
     static final String C_PORTAL = "#9a63d6";
+    /** Protected area: inside an island's claim (IslandProtection.claimBounds) but not the island itself. */
+    static final String C_PROTECTED = "#2f4170";
 
     private static final String[][] LEGEND = {
             {C_FREE, "Open sky"},
+            {C_PROTECTED, "Protected area (owner builds only)"},
             {C_BLOCKED, "No-build zone around islands"},
             {C_SELECTED, "Your pick (dim gold: its size)"},
             {C_BAD_PICK, "Red pick: too close, can't build"},
@@ -160,9 +166,11 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                 Math.clamp(SkyGrid.RANDOM_WIDTH_MIN, SkyGrid.MIN_ISLAND_WIDTH, IslandService.maxWidthFor(player)),
                 Math.clamp(SkyGrid.RANDOM_WIDTH_MAX, SkyGrid.MIN_ISLAND_WIDTH, IslandService.maxWidthFor(player)));
         show(store, ref, new IslandMapPage(service, player, s, null, null, false, null));
+        com.skyislands.social.Checklist.tick(player, com.skyislands.social.Checklist.MAP);   // batch 11
     }
 
-    static void show(Store<EntityStore> store, Ref<EntityStore> ref, InteractiveCustomUIPage<?> page) {
+    /** Opens any custom page for this player (also used by the market's shop page). */
+    public static void show(Store<EntityStore> store, Ref<EntityStore> ref, InteractiveCustomUIPage<?> page) {
         Player p = store.getComponent(ref, Player.getComponentType());
         if (p != null) {
             p.getPageManager().openCustomPage(ref, store, page);
@@ -701,6 +709,8 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         // No-build zones: each island's own square (centre +- reach) grown by the buffer, the same boxes the
         // placement check uses. A square is red when its centre is strictly inside one.
         boolean[] noBuild = noBuildZones(reg.allPlots());
+        // Protected areas: the exact claim rectangles the protection uses (same function, can't drift).
+        boolean[] protectedArea = protectedAreas(reg.allPlots());
 
         // The pick: real (tile-aligned) centre and the square a new island of this width would cover. Drawn red
         // when it touches a red square or the placement check refuses it.
@@ -732,6 +742,13 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                     if (islandMark[i] != null) mark = islandMark[i];
                 } else if (i == selIdx) {
                     color = badPick ? C_BAD_PICK : C_SELECTED;
+                } else if (protectedArea[i]) {
+                    // Priority: island > pick > clash "!" (applied below) > protected > no-build > pick footprint
+                    // > open sky. A claim always sits inside its island's no-build zone (claim = reach + 0..16,
+                    // zone = reach + buffer), so protected wins over red: red then reads as "nobody may start
+                    // a new island here" and slate as "and this part is someone's island land". Like red, it is
+                    // drawn over the dim footprint, and the clash "!" still shows on top of it.
+                    color = C_PROTECTED;
                 } else if (noBuild[i]) {
                     // drawn over the footprint so a blocked pick shows where it runs into the zone
                     color = C_BLOCKED;
@@ -798,6 +815,33 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                     if (Math.abs(squareX(c) - px) < zone) {
                         out[r * GRID + c] = true;
                     }
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Squares (index r * GRID + c) whose centre lies inside some island's claim rectangle, inclusive, exactly
+     * {@link IslandProtection#claimBounds}. Same islands the protection checks (current sky world only).
+     */
+    private boolean[] protectedAreas(List<IslandPlot> plots) {
+        boolean[] out = new boolean[GRID * GRID];
+        int zoom = zoom();
+        double viewReach = (HALF + 1) * (double) zoom;
+        for (IslandPlot p : plots) {
+            if (!com.skyislands.grid.Realms.current(p)) continue;
+            int[] b = IslandProtection.claimBounds(p);
+            if (b[2] < viewX - viewReach || b[0] > viewX + viewReach
+                    || b[3] < viewZ - viewReach || b[1] > viewZ + viewReach) continue;
+            int c0 = Math.max(0, colOf(b[0])), c1 = Math.min(GRID - 1, colOf(b[2]));
+            int r0 = Math.max(0, rowOf(b[1])), r1 = Math.min(GRID - 1, rowOf(b[3]));
+            for (int r = r0; r <= r1; r++) {
+                int wz = squareZ(r);
+                if (wz < b[1] || wz > b[3]) continue;
+                for (int c = c0; c <= c1; c++) {
+                    int wx = squareX(c);
+                    if (wx >= b[0] && wx <= b[2]) out[r * GRID + c] = true;
                 }
             }
         }
@@ -909,7 +953,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             int n = service.registry().findAllByOwner(me).indexOf(p) + 1;
             return n > 0 ? "your island #" + n : "your island";
         }
-        return (p.ownerName().isEmpty() ? "another player" : p.ownerName()) + "'s island";
+        return com.skyislands.social.Visits.labelOr(p, (p.ownerName().isEmpty() ? "another player" : p.ownerName()) + "'s island");
     }
 
     /** The island covering this point, if any (closest centre wins). */

@@ -1,0 +1,17 @@
+{
+  "version": "0.6.0",
+  "en": [
+    "New boards in the Starter Lobby: welcome, rules, quick start and commands, right where you land.",
+    "/rules now shows all the server rules.",
+    "A top islands board in the lobby shows this week's most voted islands.",
+    "Rent a market stall by clicking its sign on the market island.",
+    "Pick English or French with /lang. Name your island with /i name."
+  ],
+  "fr": [
+    "Nouveaux panneaux sur l'île de départ : bienvenue, règles, démarrage rapide et commandes, là où tu arrives.",
+    "/rules montre maintenant toutes les règles du serveur.",
+    "Un panneau des meilleures îles montre les îles les plus votées de la semaine.",
+    "Loue un kiosque au marché en cliquant sur son panneau, sur l'île du marché.",
+    "Choisis l'anglais ou le français avec /lang. Nomme ton île avec /i name."
+  ]
+}

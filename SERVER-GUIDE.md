@@ -1,4 +1,4 @@
-# Sky Islands: public server guide (batch 9b)
+# Sky Islands: public server guide (batch 12)
 
 This page explains what batch 6 changed, which settings you can edit, and what to do before
 opening the server to the public. The scripts and the port guide are in the `server-scripts` folder.
@@ -49,6 +49,200 @@ opening the server to the public. The scripts and the port guide are in the `ser
 All these files are in the plugin's data folder on the server (the same folder as `islands.json`
 and `config.json`, inside `mods`).
 
+## Batch 12 changes (0.6.0)
+
+**Landing circle.** A flat stone circle with a marble ring (radius 5) is built where players land at the
+Starter Lobby spawn, once per sky world, when someone is near. Build on it by hand. `/islandadmin landing`
+builds it again. Saving your finished build so the mod places it comes later.
+
+**Lobby boards.** Four boards go up 10 blocks north of the landing circle, facing it, left to right:
+welcome, rules, tutorial (quick start), commands. A fifth, "top", stands next to the waypoint board on the
+south side and lists this week's most voted islands (names and votes, refreshed every minute). Picture
+frames for the top islands are yours to place by hand (Custom Picture Frames mod). Each board is a wooden
+board with floating text; it grows taller when its text gets longer. Boards show one language for everyone.
+
+- Text lives in `lobby-boards.json` (title + lines per board; `""` is a gap line; `wrapWidth`, `topCount`).
+  Edit it by hand and run `/islandadmin board reload`, or change it in game:
+  - `/islandadmin board show <board>`: the text with line numbers
+  - `/islandadmin board set <board> <line> <text>` (`-` makes an empty gap line), `add <board> <text>`,
+    `insert <board> <line> <text>`, `remove <board> <line>`, `title <board> <text>`, `reset <board>`
+- `/islandadmin board spawn <board>`: a new copy 4 blocks in front of you, facing you (for testing).
+- `/islandadmin board delete <board>`: takes down the nearest copy of that board within 24 blocks
+  (`any` = nearest board of any kind). Spawn it again where you want it.
+- `/islandadmin board defaults`: takes down the default boards in this world and puts them up again.
+- `/islandadmin board list`: every board and where it stands (also in `lobby-boards-placed.json`).
+- Boards: welcome, rules, tutorial, commands, top. The board's block shape is in `lobby/BoardShape.java`,
+  so a design you build by hand can replace it later.
+
+**/rules.** Shows the full rules from the rules doc (server rules, feature rules, how punishments go),
+from `rules.txt`, or `rules-fr.txt` for players who picked French (both written the first time; an unedited
+old rules.txt is replaced). Lines starting with `##` are headings. There is nothing to accept anywhere.
+The Welcome page shows only the 13 server rules and points to /rules.
+
+**Market stalls set up by hand.** On the market island:
+1. `/islandadmin stall select`, then hit the two opposite corner blocks of the stall (they don't break).
+   Or stand on a corner and use `/islandadmin stall corner` twice.
+2. `/islandadmin stall create`: saves the stall and puts a rent sign on its edge facing the plaza, with
+   floating text "Stall #N - free / Click this sign to rent it".
+3. Players rent it by hitting or using the sign (one stall each, as before). `/market claim` still takes the
+   nearest free stall.
+- `/islandadmin stall list`, `/islandadmin stall delete <n>` (its renter loses it; numbers are never reused),
+  `/islandadmin stall cancel`.
+- The first stall made this way turns the automatic stall grid off (any claimed grid stalls are released).
+- Stalls are saved in `market-stalls.json`. Sizes from 3 to 40 blocks a side; they must be inside the market
+  island and must not overlap. If the server has no sign block, the rent sign is a wooden post (the log says
+  which block it used).
+
+## Batch 11 changes (0.5.0)
+
+This pull request also contains batch 10 (and 9c, 9d): merge only this one. Not tested in game yet.
+
+**Visits and islands**
+- Visiting needs no asking. The owner gets "X is visiting your island" when online, or a "while you
+  were away: N visits and N votes" line at their next login. Visitors see the island's info card.
+- `/island visitors` (last visits), `/island setvisit [clear]` (where visitors arrive, inside your
+  square), `/island name <name|clear>` (shown in the island list, map, balloon rides, votes and
+  messages), `/island info` (owner, size, created, style, votes, open or closed; never the copy code).
+- Closing an island (`/island permissions visitsOpen off`) still lets trusted players in, as Sam asked.
+  `/island kick` and `/island ban` stay.
+
+**Ranks, titles, stats**
+- Ranks: Starter (everyone, islands up to 800 wide: config.json's first tier is renamed "starter"
+  and set to 800 once), Moderator, Admin. `/islandadmin rank <player> <starter|moderator|admin>`.
+  Chat shows [Mod] / [Admin] in front of staff lines (Starters get no tag).
+- Achievements: First Flight, Sky Builder (1,000 blocks), Master Builder (10,000), Explorer (10
+  islands), Good Neighbour (partners), Portal Raider (first to a survival boss), Island of the Week,
+  Merchant (first sale), Regular (7-day login streak), Popular (25 visits). Each gives a title;
+  `/achievements`, `/title <title>` (up to 2 shown in front of your chat lines), `/title clear`.
+- `/stats [player]`: time played, islands visited, blocks placed, bosses, votes and visits received.
+- `/checklist`: 5 first steps for new players (create, map, visit, vote, portal), ticked automatically.
+  Players who had an island before batch 11 get it marked done.
+
+**Chat and players**
+- `/ic` switches island chat on or off (or `/ic <message>` for one line): heard by everyone standing
+  in the same island's square. Party chat is left to the PartyPro mod.
+- Languages: right after the arrival a page asks English or Français, then the Welcome page shows in
+  that language. `/lang`, `/lang en`, `/lang fr`. French rules: put them in rules-fr.txt next to
+  rules.txt (same format). Older messages are still English only.
+- AFK: "[AFK] Name" over the head after 5 minutes still, a warning at 14, disconnected at 15 (staff
+  are never disconnected). Moving or chatting clears it.
+- Chat tips every 15 minutes (15 tips, English and French, editable in social.json).
+- New players are welcomed in chat. After an update, players see a short "what's new" list once.
+- Daily login reward (daily-rewards.json: one row per streak day; the last row repeats).
+
+**Survival world**
+- Nobody but admins can build or break within 24 blocks of the survival world spawn.
+- Warnings 1 hour and 30 minutes before the weekly reset (plus the 10 and 1 minute ones), and a
+  "resets in 2 days 5 hours" line when players join.
+
+**Server**
+- Daily restart at 5:00 AM (social.json: dailyRestartHour/Minute), warnings 15, 5 and 1 minute
+  before. The plugin writes restart.flag and stops the server; start-server.bat starts it again.
+  Only works when the server runs from start-server.bat.
+- Discord up/down posts: paste a webhook URL in social.json `discordStatusWebhook` (keep it out of
+  GitHub).
+- Holiday snow on the Starter Lobby Dec 1 to Jan 7 (falling snow particles; the log says which
+  particle it found, or that none exists).
+- Border sparkles: owners see a few twinkles along the edge of their own square when near it.
+- Rollback now puts back the items of a broken chest. Block rotation is still not restored.
+- Cave pools: new islands get small water pools on cave floors (lava in volcanic islands). No ores.
+- Fire spreading can't be switched off from the plugin yet (Thursday list). Water and lava already
+  only go where the owner or build-trusted players pour them.
+
+**Settings files (plugin folder)**: social.json, player-data.json, island-social.json,
+daily-rewards.json, grief-log/chests.json, rules-fr.txt (optional).
+
+## Batch 10 changes (0.4.0)
+
+This one pull request also contains batch 9c and 9d, so PRs #6 and #7 can be closed after it's merged.
+Nothing here has been tested in game yet. "Test" lines say what to try.
+
+**Building and protection**
+- Players only build or break inside a claim they own or are trusted on. Open sky outside claims stays
+  clear for everyone but admins. Claims are tighter: island width / 2 + 16 blocks from the centre, and
+  `/island map` draws that square ("Protected area (owner builds only)"). `/island border` explains it.
+  Test: build just outside your square (refused), inside (works), as op anywhere (works).
+- Neighbour partners: `/island partner <player>` asks a neighbour; they answer with
+  `/island partner accept [player]` or `/island deny [player]`. Requests expire after 2 minutes. Once
+  accepted, the strip between the two squares is shared by both owners (and their build-trusted players).
+  Only islands that face each other with nothing in between qualify (not diagonal, gap up to 400 blocks).
+  `/island partner end <player>` ends it; builds in the strip stay but only admins can change them after.
+  `/island partner list`. Bridges between islands that aren't partners can't be built.
+- Creative and creator tools: staff only (op, `skyislands.admin`, or `skyislands.creative`). A regular
+  player in Creative is put back in Adventure. `allowedCreatorTools` in protection.json is a placeholder
+  list for later; it allows nothing yet.
+- Visitors can't hurt creatures, pets or mounts on someone's island, and can't ride other people's
+  mounts. Mod storage counts as a container, signs and buckets are members-only, projectiles from
+  visitors don't break blocks, display entities are protected.
+- New island switches in `/island permissions`: `visitorsCanUseFurniture` (on), `visitorsCanPickUp`
+  (off), `visitsOpen` (on; off = only trusted players can `/island visit`).
+- Flying machines and mounts can fly over other islands; protection only stops block changes.
+  `/unstuck` (60 s cooldown, not during a fight) takes you off a server ride and sends you to your own
+  island's spawn, or the Starter Lobby if you have none. Staff: `/islandadmin unstuck <player>`. It uses
+  island spawn points because they're known to be safe; your own vehicle stays where it was.
+- protection.json (plugin folder) switches: buildOnlyInClaims, protectCreatures, protectMounts,
+  creativeCheck, forceAdventureForVisitors, blockBuckets. Fire and lava spread can't be blocked yet.
+
+**Trust, visits, requests**
+- `/island trust <player> [build|visit|chest]`. build = everything; visit = can visit while your island
+  is closed; chest = only chests you pick. After `/island trust <player> chest`, open each chest you want
+  to share within 60 seconds (opening it toggles it), then `/island chest done`. `/island chest list`
+  shows your shared chests and who can open each. (A list window to pick chests wasn't possible: the
+  server can't list existing chests without scanning blocks, so opening them is the picker.)
+- `/island kick <player>`, `/island ban|unban <player>`, `/island bans`. Staff can't be kicked or banned.
+- Same request (visit, partner) to the same person 3 times in 1 minute: that sender's requests of that
+  kind to that person are stopped for 1 minute; the sender sees "wait N seconds". No visiting within
+  10 seconds of being hit by a player.
+- Mutes: not added in this batch. Please check tonight whether the Essentials mod is on the server and
+  has /mute; the plugin's older `/islandadmin mute` is still there.
+
+**Moderation**
+- Grief log: `/island log [page]` shows who broke or placed what on your island (7 days, in
+  grief-log/). Staff: `/islandadmin rollback <player> <minutes>` undoes their block edits (rotation and
+  chest contents are not restored).
+- `/report <player> <reason>` for everyone; staff use `/reports`, `/reports view|tp|close <id>`. Stored in
+  reports.json. A Discord webhook can be added later in reports-config.json (`discordWebhookUrl`); keep
+  that URL out of GitHub.
+- Ranks: player (default), moderator (`skyislands.moderator`), admin (`skyislands.admin` or op).
+
+**Market, portal, first join**
+- Market stalls on the trading island: 12x12 blocks, up to 32. `/market claim|unclaim|where|list`,
+  `/market chest|stock|price|unprice|shop|npc|earnings`; admin `/islandadmin market`. Sales keep going
+  while the owner is offline. Buying is off ("Buying opens soon") until the Orbis Horizon balance is
+  confirmed on Thursday.
+- One survival portal on the Starter Lobby (east side), world SkyPortal_A, resets Monday 00:00 UTC with
+  bosses. The old portal islands are removed once on start. The log shows "Survival portal on the
+  Starter Lobby ...".
+- First join: a flying boat brings the player over the Starter Lobby; they jump and land in the plaza
+  with no fall damage, then see the welcome and rules page, then the island prompt. `/skip` skips it,
+  `/welcome` reopens the page. Staff: `/islandadmin arrival test|page|status|reload` (arrival.json). The
+  third-person camera is a hook only until the camera API is checked Thursday.
+
+**Backups (all on this PC for now)**
+- Every 15 minutes: double-click `server-scripts\setup-frequent-backup.bat`. It copies the world gently
+  (lowest priority, one file at a time, only changed files) into C:\HytaleServerTest-QuickBackups,
+  keeping the last 3 hours (12 copies). `-Check` / `-Remove` work like the offsite one. To restore, see
+  the top of backup-frequent.ps1.
+- Every 6 hours: `setup-offsite-backup.bat`, press Enter to use C:\SkyIslandsBackups (14 zips kept).
+  A shared folder on another PC (`\\PCNAME\SkyIslandsBackups`) also works later; if it can't be
+  reached the run is skipped and noted in offsite-backup-log.txt next to the script.
+- The server's own hourly backup stays as it is.
+
+**Thursday checks (Claude Code on your PC)**: third-person camera API, Orbis Horizon balance for the
+market, asset ids for the flying boat, and whether the server has a built-in backup-frequency setting.
+
+## Batch 9d changes
+
+- **Version line:** the log now says `SkyIslandsGenerator 0.3.3 (batch 9d)`.
+- **`/islandadmin testdelivery` works wherever you stand:** before, it looked for ground only on the first island you own, so when you stood anywhere else the pterodactyl flew to that other island, out of sight. Now it flies to the ground just in front of you (or drops the chest in the air if there's none). You no longer need to own an island, and your chat tells you each step: coming in, done, or why it stopped.
+- **`/islandadmin pterohold` (ops):** while a test delivery is flying, it freezes the pterodactyl and the chest right where they are; run it again to let the flight carry on. With no test delivery out, a pterodactyl appears 5 blocks in front of you, side-on, holding the chest still; run it again to remove it. While it's frozen or held, `/islandadmin chestoffset <down> <back>` moves the chest right away, so you can tune it by eye. It's removed by itself after 5 minutes.
+
+## Batch 9c changes
+
+- **Version line:** `SkyIslandsGenerator 0.3.2 (batch 9c)`.
+- **Starter chest position, worked out from the pterodactyl's model:** in its flying poses the feet are about 1 block above the bird's centre and 0.85 behind it, so the chest now hangs there (`/islandadmin chestoffset -0.55 0.85` is the new default). The offset turned out to stay in world directions instead of turning with the bird, which is why earlier batches put it in front or beside the bird depending on where it flew. It's now worked out from the bird's heading and updated as it turns.
+- **Tuning and debug (ops):** `/islandadmin chestframe world|local|none` switches how the offset is applied (world is the default; local is the old way; none drops the attachment and only moves the chest). `/islandadmin chestdebug` toggles chat lines during deliveries with the bird's heading, its rotation and the chest offset. Use them with `/islandadmin testdelivery`. Settings reset on restart.
+
 ## Batch 9b changes
 
 - **Version line:** the log now says `SkyIslandsGenerator 0.3.1 (batch 9b)`.
@@ -65,7 +259,7 @@ and `config.json`, inside `mods`).
 - **Flying players get the delivery too:** being in flight mode up to 64 blocks above the plaza still counts as arrived, and the chest spot is found on the ground under you.
 - **Smooth balloon and whale rides:** the invisible floor under a basket or whale deck can only move a whole block at a time, so players standing on it were moved in steps (jumpy). Now, after you stand in the basket or on the deck for under a second, you're seated in it and the game carries you smoothly. Press the dismount key or use `/island leave` to step off; you can then walk around the deck and won't be seated again until you've been off it for 3 seconds.
 - **Caves like the survival world's:** new islands (made after the server first runs batch 9) get winding tunnels that narrow and widen, flatter chambers where they meet, and "Swiss cheese" is now a maze of passages instead of round holes. Older islands keep their cave shapes so nothing gets cut in half. All caves, old and new, now get decor in parts that haven't been generated yet: mushrooms, small crystals, stalagmites and loose rocks on the floor, stalactites on the ceiling, gravel and moss patches, and a few glowing pieces that light them a little. Ores stay out of sky islands on purpose (they're in the portal world). `config.json` gets a new `cavesV9SinceMillis` line on first start; leave it alone.
-- **Tuning the chest position (ops):** `/islandadmin chestoffset` shows where the chest is held. `/islandadmin chestoffset <down> <back>` changes it live (blocks below and behind the bird; negative numbers mean above or in front). `/islandadmin testdelivery` flies a test chest to you on your own island without placing a chest. The setting resets on restart, so send the numbers that look right and they'll become the default.
+- **Tuning the chest position (ops):** `/islandadmin chestoffset` shows where the chest is held. `/islandadmin chestoffset <down> <back>` changes it live (blocks below and behind the bird; negative numbers mean above or in front). `/islandadmin testdelivery` flies a test chest to where you stand without placing a chest, and `/islandadmin pterohold` freezes it (or shows a still one in front of you). The setting resets on restart, so send the numbers that look right and they'll become the default.
 
 ## Batch 8 changes
 

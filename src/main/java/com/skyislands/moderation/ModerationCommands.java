@@ -34,6 +34,7 @@ public final class ModerationCommands {
         admin.addSubCommand(new Unmute());
         admin.addSubCommand(new Mutes());
         admin.addSubCommand(new ReloadFilter());
+        admin.addSubCommand(new Rollback());
     }
 
     private static void say(CommandContext ctx, String text) {
@@ -119,6 +120,75 @@ public final class ModerationCommands {
         protected void executeSync(@Nonnull CommandContext ctx) {
             int n = ChatFilter.reloadWords();
             say(ctx, "Chat filter reloaded: " + n + " word(s)." + offNote());
+        }
+    }
+
+    static String senderName(CommandContext ctx) {
+        try {
+            if (ctx.isPlayer()) {
+                PlayerRef p = com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(ctx.sender().getUuid());
+                if (p != null) return p.getUsername();
+            }
+        } catch (RuntimeException ignored) {
+            // fall through
+        }
+        return "console";
+    }
+
+    static final class Rollback extends CommandBase {
+        private final RequiredArg<String> name;
+        private final RequiredArg<Integer> minutes;
+
+        Rollback() {
+            super("rollback", "Undo a player's block edits on islands from the last N minutes (grief log)");
+            this.name = withRequiredArg("player", "Player name (online, or seen in the grief log) or UUID", ArgTypes.STRING);
+            this.minutes = withRequiredArg("minutes", "How far back, in minutes (max " + GriefLog.KEEP_DAYS + " days)", ArgTypes.INTEGER);
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            String arg = ctx.get(name).trim();
+            int min = ctx.get(minutes);
+            if (min < 1 || min > GriefLog.KEEP_DAYS * 24 * 60) {
+                say(ctx, "Minutes must be from 1 to " + (GriefLog.KEEP_DAYS * 24 * 60) + ".");
+                return;
+            }
+            String uuid = null;
+            String shown = arg;
+            PlayerRef online = null;
+            try {
+                online = com.hypixel.hytale.server.core.universe.Universe.get()
+                        .getPlayerByUsername(arg, com.hypixel.hytale.server.core.NameMatching.EXACT_IGNORE_CASE);
+            } catch (RuntimeException ignored) {
+                // offline
+            }
+            if (online != null) {
+                uuid = online.getUuid().toString();
+                shown = online.getUsername();
+            }
+            if (uuid == null) uuid = GriefLog.uuidByName(arg);
+            if (uuid == null) uuid = ModIO.uuidOrNull(arg);
+            if (uuid == null) {
+                say(ctx, "No player called " + arg + " in the grief log (last " + GriefLog.KEEP_DAYS + " days).");
+                return;
+            }
+            String known = GriefLog.nameOfPlayer(uuid);
+            if (known != null) shown = known;
+            PlayerRef staff = null;
+            try {
+                if (ctx.isPlayer()) staff = com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(ctx.sender().getUuid());
+            } catch (RuntimeException ignored) {
+                // console
+            }
+            final PlayerRef to = staff;
+            final String who = shown;
+            ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + senderName(ctx) + " started a rollback of "
+                    + who + " (" + min + " min)");
+            GriefLog.rollback(uuid, min, line -> {
+                String text = "Rollback " + who + ": " + line;
+                if (to != null) to.sendMessage(Message.raw("[Sky Islands] " + text));
+                else ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + text);
+            });
         }
     }
 }

@@ -1,6 +1,6 @@
 # Server scripts (Windows)
 
-Two helper scripts for running the Sky Islands Hytale server on your own PC.
+Helper scripts for running the Sky Islands Hytale server on your own PC.
 Copy this whole `server-scripts` folder somewhere handy, for example
 `C:\HytaleServerTest\server-scripts`.
 
@@ -23,6 +23,14 @@ You can override them, e.g. `start-server.bat -Xmx 8G`.
 If typing `stop` ever makes the script restart the server anyway, just press Q
 during the 10-second countdown, and tell Claude so the script can be adjusted.
 
+## backup-frequent.ps1 - gentle quick backup every 15 minutes
+
+Double-click `setup-frequent-backup.bat` once. It registers **SkyIslands Quick Backup**, which runs
+`backup-frequent.ps1` every 15 minutes at the lowest priority, copying only files that changed, one at
+a time with a small pause (`-GapMs`), into `C:\HytaleServerTest-QuickBackups\slot-01 ... slot-12`
+(the last 3 hours; change with `-Slots`). Each slot has a `taken-at.txt`. Log:
+`quick-backup-log.txt` in that folder. `setup-frequent-backup.bat -Check` / `-Remove`.
+
 ## backup-offsite.ps1 - copy the world somewhere else
 
 The server's own hourly backups sit on the same disk as the server. If that disk dies,
@@ -34,10 +42,37 @@ or the PC is stolen or wiped, they are gone too. This script zips the world
 
 Run it by hand once to test (in PowerShell):
 
-    powershell -NoProfile -ExecutionPolicy Bypass -File C:\HytaleServerTest\server-scripts\backup-offsite.ps1 -Destination "D:\SkyIslandsBackups"
+    powershell -NoProfile -ExecutionPolicy Bypass -File C:\HytaleServerTest\server-scripts\backup-offsite.ps1 -Destination "C:\SkyIslandsBackups"
 
-The top of the script has step-by-step instructions to run it every 6 hours with
-Task Scheduler, plus a one-line `schtasks` command.
+### Run it every 6 hours automatically: setup-offsite-backup.bat
+
+Double-click `setup-offsite-backup.bat` and type the backup folder when asked
+(press Enter to use `C:\SkyIslandsBackups` on this PC; a shared folder on another PC such as
+`\\PCNAME\SkyIslandsBackups` also works, and a run is skipped and logged in
+`offsite-backup-log.txt` next to the script if that PC can't be reached).
+It then:
+
+1. registers a Task Scheduler job called **SkyIslands Offsite Backup** that runs
+   `backup-offsite.ps1` every 6 hours (and soon after the PC wakes if a run was missed),
+2. runs it once right away to test it, and shows the result (OK, OK with a few locked
+   files skipped, or FAILED),
+3. prints how to check or remove the job.
+
+Keep `setup-offsite-backup.bat`, `setup-offsite-backup.ps1` and `backup-offsite.ps1` in the
+same folder. Run it again any time to change the folder: it replaces the old job.
+
+    setup-offsite-backup.bat -Destination "D:\SkyIslandsBackups"   (no question asked)
+    setup-offsite-backup.bat -Check                                (last result, next run)
+    setup-offsite-backup.bat -Remove                               (delete the job; zips stay)
+
+Other options: `-ServerDir` (default `C:\HytaleServerTest`), `-Keep` (default 14 zips),
+`-EveryHours` (default 6), `-SkipTest` (register without the test run).
+
+The job runs while you are logged in to Windows, which a cloud folder needs to upload anyway.
+Each run adds a line to `backup-log.txt` in the backup folder.
+
+The top of `backup-offsite.ps1` also has the manual Task Scheduler steps, if you prefer to set
+it up by hand.
 
 ### Picking a destination
 

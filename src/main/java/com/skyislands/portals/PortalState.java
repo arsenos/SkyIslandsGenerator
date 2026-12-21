@@ -31,18 +31,14 @@ final class PortalState {
 
     // ------------------------------------------------------------------ settings (editable in the file)
 
-    /** Set false to switch the whole system off (no worlds, islands or resets). */
+    /** Set false to switch the whole system off (no world, gate or resets). */
     boolean enabled = true;
     /** Weekly reset day, e.g. "MONDAY". */
     String resetDay = "MONDAY";
     /** Weekly reset hour in UTC, 0-23. */
     int resetHourUtc = 0;
-    /** Portal islands are placed this far (blocks, centre to centre) from the nearest other island. */
-    int minDistance = 1500;
-    int maxDistance = 3000;
-    /** Portal island width range (rounded to 10). */
-    int minWidth = 60;
-    int maxWidth = 120;
+    // Older files also hold minDistance/maxDistance/minWidth/maxWidth (portal island placement). They are
+    // ignored when read and dropped at the next save: there are no portal islands any more.
 
     // ------------------------------------------------------------------ live state
 
@@ -50,18 +46,42 @@ final class PortalState {
     long weekIndex = 0;
     /** Epoch millis of the next weekly reset. */
     long nextResetMillis = 0;
-    /** The sky world that holds the portal islands (and the Starter Lobby the shortcuts go on). */
+    /** The sky world whose Starter Lobby holds the survival gate. */
     String hostWorld;
     List<Portal> portals = new ArrayList<>();
+    /**
+     * 0 = older file (two worlds, gates on portal islands); {@link #LAYOUT_LOBBY} = one survival world
+     * whose gate stands on the Starter Lobby. An older file is converted once at startup.
+     */
+    int layout = 0;
+    /** Old gate frames (the lobby shortcut to world B) still to be taken down; retried until done. */
+    List<StaleGate> staleGates = new ArrayList<>();
+
+    static final int LAYOUT_LOBBY = 2;
+
+    static final class StaleGate {
+        String world;            // lower-case sky world name
+        int x, y, z;
+
+        StaleGate() {
+        }
+
+        StaleGate(String world, int x, int y, int z) {
+            this.world = world;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+        }
+    }
 
     static final class Portal {
-        String key;              // "A" or "B"
-        String gateName;         // "Western Gate"
+        String key;              // "A" (older files also have "B")
+        String gateName;         // "Survival Gate"
         String survivalWorld;    // "SkyPortal_A"
         long seed;               // survival world seed for this week
-        String plotId;           // portal island in the registry (owner "system")
-        String biome;            // CuratedBiome name
-        // Portal frame on the portal island: centre column x/z, floor y. Valid once frameBuilt.
+        // Older layout only: the portal island and the gate on it. Always null / false now.
+        String plotId;
+        String biome;
         int x, y, z;
         boolean frameBuilt;
         // Survival world spawn (where players arrive) and the return portal next to it.
@@ -69,15 +89,16 @@ final class PortalState {
         double spawnX, spawnY, spawnZ;
         int returnX, returnY, returnZ;
         boolean returnBuilt;
-        // First finder this week and the shortcut portal on the Starter Lobby.
+        // First player into the survival world this week, and the gate on the Starter Lobby
+        // (shortcutX/Y/Z, kept under its old name so older files load; it stands at all times now).
         boolean found;
         String finder;
         String finderUuid;
         long foundAtMillis;
         int shortcutX, shortcutY, shortcutZ;
         boolean shortcutBuilt;
-        // Copies of the gate / lobby shortcut in the other sky worlds (same coordinates; frameBuilt and
-        // shortcutBuilt are for the host world). Lower-case world names; may be null in older files.
+        // Copies of the lobby gate in the other sky worlds (same coordinates; shortcutBuilt is for the
+        // host world). Lower-case world names; may be null in older files. frameWorlds: older layout only.
         java.util.Set<String> frameWorlds;
         java.util.Set<String> shortcutWorlds;
 
@@ -124,17 +145,21 @@ final class PortalState {
                 PortalState s = new Gson().fromJson(Files.readString(file, StandardCharsets.UTF_8), PortalState.class);
                 if (s != null) {
                     if (s.portals == null) s.portals = new ArrayList<>();
+                    s.portals.removeIf(java.util.Objects::isNull);
+                    for (Portal p : s.portals) {
+                        if (p.key == null) p.key = "?";
+                        if (p.survivalWorld == null) p.survivalWorld = "B".equalsIgnoreCase(p.key)
+                                ? PortalService.WORLD_B : PortalService.WORLD_A;
+                    }
+                    if (s.staleGates == null) s.staleGates = new ArrayList<>();
+                    s.staleGates.removeIf(g -> g == null || g.world == null);
                     if (s.resetDay == null) s.resetDay = "MONDAY";
-                    s.minWidth = Math.max(60, s.minWidth);
-                    s.maxWidth = Math.max(s.minWidth, s.maxWidth);
-                    s.minDistance = Math.max(500, s.minDistance);
-                    s.maxDistance = Math.max(s.minDistance + 100, s.maxDistance);
                     return s;
                 }
             }
         } catch (Exception e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read " + file
-                    + "; weekly portals start fresh (old file kept as portals.json.bad).");
+                    + "; the survival portal starts fresh (old file kept as portals.json.bad).");
             try {
                 Files.copy(file, file.resolveSibling(file.getFileName() + ".bad"), StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException ignored) {

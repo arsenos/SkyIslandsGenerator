@@ -145,7 +145,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
     }
 
     private static String displayName(IslandPlot p) {
-        return p.ownerName() + "'s island #" + Math.max(1, VoteService.numberOf(p));
+        return com.skyislands.social.Visits.labelOr(p, p.ownerName() + "'s island #" + Math.max(1, VoteService.numberOf(p)));
     }
 
     /** Same checks and service call as /island delete. Returns the status line to show. */
@@ -185,11 +185,17 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         else if (a.startsWith("visit:")) {
             IslandPlot p = service.registry().findById(a.substring(6)).orElse(null);
             if (p != null && p.built()) {
-                close();
-                service.teleportToIsland(player, p);
-                return;
+                String refused = com.skyislands.moderation.VisitGuard.refuseVisit(player, p);
+                if (refused != null) {
+                    status = refused.replace("[Sky Islands] ", "");
+                } else {
+                    close();
+                    com.skyislands.social.Visits.go(service, player, p, displayName(p));
+                    return;
+                }
+            } else {
+                status = "That island is gone.";
             }
-            status = "That island is gone.";
         } else if (a.startsWith("vote:")) {
             IslandPlot p = service.registry().findById(a.substring(5)).orElse(null);
             if (p == null) {
