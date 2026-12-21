@@ -1,0 +1,64 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+$C.@PageOverlay {}
+
+// Welcome page after the arrival (and /welcome): three short panels, then "Create my island".
+Group #Frame {
+  Anchor: (Width: 860, Height: 640);
+  Background: (Color: #c9a85a(0.75));
+  Padding: (Full: 1);
+
+  Group #Panel {
+    LayoutMode: Top;
+    Background: (Color: #0d1322(0.96));
+    Padding: (Full: 18, Top: 10);
+
+    Group #TitleBar {
+      LayoutMode: Center;
+      Anchor: (Height: 40);
+      Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
+      Label { Text: "Welcome to Sky Islands"; Style: $S.@TitleLabel; }
+      Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
+    }
+
+    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 10); }
+
+    Group {
+      LayoutMode: Left;
+      Anchor: (Height: 28);
+      Label #Heading { FlexWeight: 1; Style: $S.@SectionLabel; }
+      Label #StepLabel { Anchor: (Width: 80); Style: (...$S.@HintLabel, HorizontalAlignment: End); }
+    }
+    $S.@ThinRule { @Anchor = (Top: 4, Bottom: 10); }
+
+    Group #ContentArea {
+      FlexWeight: 1;
+      LayoutMode: TopScrolling;
+      ScrollbarStyle: $C.@DefaultScrollbarStyle;
+      Padding: (Left: 6, Right: 6);
+
+      Group #Rows { LayoutMode: Top; }
+    }
+
+    Label #StatusText {
+      Anchor: (Height: 24, Top: 4);
+      Style: (...$S.@StatusLabel, TextColor: #dcc07e);
+    }
+
+    $S.@ThinRule { @Anchor = (Top: 4); }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 42, Top: 10);
+
+      $S.@CancelButton #Back { @Text = "Back"; @Anchor = (Width: 140); }
+      Group { FlexWeight: 1; }
+      $S.@CancelButton #Later { @Text = "Later"; @Anchor = (Width: 140, Right: 12); }
+      $S.@PrimaryButton #Next { @Text = "Next"; @Anchor = (Width: 180); }
+      $S.@PrimaryButton #Create { @Text = "Create my island"; @Anchor = (Width: 240); }
+    }
+  }
+}
+
+$C.@BackButton {}
