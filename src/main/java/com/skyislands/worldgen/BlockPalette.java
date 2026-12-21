@@ -60,6 +60,9 @@ public final class BlockPalette {
         public final boolean lush;         // green biome: moss, overgrowth
         /** V4 looks: loose gravel on slopes, hanging rock drips, a second grass for patches, moss on rock. */
         public int gravel, drip, dripLarge, grassAlt, mossRock;
+        /** Cave decor (batch 9): floor pieces (mushrooms, small crystals, stalagmites, loose rocks) and glowing ones. */
+        public int[] caveFloor = new int[0];
+        public int caveGlow;
         /** V5 meadows: tall swaying grass and wildflowers (one colour per cluster). Empty = no meadows. */
         public int[] meadowGrass = new int[0], meadowFlowers = new int[0];
 
@@ -262,7 +265,46 @@ public final class BlockPalette {
                     rubbleStone, stone, mossyCobble, leaves, stoneOres, true);
         };
         lookExtras(d, biome, p);
+        caveExtras(d, biome);
         return d;
+    }
+
+    /**
+     * Cave decor, like the survival world's caves: mushrooms on damp floors, small crystals, stalagmites
+     * and loose rocks, plus a glowing piece (glow mushroom or crystal) that lights the cave a little.
+     * Names that don't exist on this server are skipped (id returns 0).
+     */
+    private static void caveExtras(Decor d, CuratedBiome biome) {
+        int brown = id("Plant_Crop_Mushroom_Cap_Brown", "Plant_Mushroom_Brown");
+        int red = id("Plant_Crop_Mushroom_Cap_Red");
+        int glowShroom = id("Plant_Crop_Mushroom_Glowing_Blue", "Plant_Crop_Mushroom_Glowing_Green");
+        int stalagmite = id("Rock_Stone_Stalagmite_Small", "Rock_Stone_Stalagmites_Small");
+        int blue = id("Rock_Crystal_Blue_Small");
+        int purple = id("Rock_Crystal_Purple_Small");
+        int redCrystal = id("Rock_Crystal_Red_Small");
+        int white = id("Rock_Crystal_White_Small", "Rock_Crystal_Blue_Small");
+        switch (biome) {
+            case DESERT_OASIS, SAVANNA_MESA -> {
+                d.caveFloor = pick(stalagmite, d.rubble, d.rubble, redCrystal);
+                d.caveGlow = or(redCrystal, blue);
+            }
+            case VOLCANIC_DEVASTATED -> {
+                d.caveFloor = pick(d.rubble, d.rubble, redCrystal);
+                d.caveGlow = or(redCrystal, glowShroom);
+            }
+            case FROZEN_TUNDRA -> {
+                d.caveFloor = pick(stalagmite, d.rubble, white, blue);
+                d.caveGlow = or(blue, white);
+            }
+            default -> {
+                d.caveFloor = pick(brown, brown, red, stalagmite, d.rubble, d.lush ? glowShroom : purple);
+                d.caveGlow = d.lush ? or(glowShroom, blue) : or(blue, glowShroom);
+            }
+        }
+    }
+
+    private static int[] pick(int... ids) {
+        return java.util.Arrays.stream(ids).filter(i -> i > 0).toArray();
     }
 
     private static void lookExtras(Decor d, CuratedBiome biome, BlockPalette p) {
