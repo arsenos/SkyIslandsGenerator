@@ -96,6 +96,8 @@ public final class BuildSpectator {
     /** Lowest lift above the island top. Wider islands get width * LIFT_PER_WIDTH. */
     private static final double MIN_LIFT = 60;
     private static final double LIFT_PER_WIDTH = 0.6;
+    /** Share of that height actually used: 0.5 = half as high above the island as batch 8/9. */
+    private static final double WATCH_HEIGHT_FACTOR = 0.5;
     /** Highest the player is held (below the world top, so their head stays inside the world). */
     private static final double MAX_WATCH_Y = SkyGrid.WORLD_MAX_Y - 6;
     /** Within this many blocks of the spot the teleport there has happened (and the chunk is loaded). */
@@ -303,18 +305,22 @@ public final class BuildSpectator {
 
     // ------------------------------------------------------------------ the hold
 
-    /** High above the island's centre: island top + max(60, width * 0.6), capped below the world top. */
+    /** Above the island's centre: half of (island top + max(60, width * 0.6)) above the plaza, below the world top. */
     @Nonnull
     static Vector3d watchSpot(@Nonnull IslandPlot plot) {
         double top = SkyGrid.MAX_ISLAND_TOP_Y + 8;
+        double ground = top;   // the island's own plaza height (its real top where the player lands)
         try {
             double[] sp = ShaperCache.get(plot).spawnPoint();
+            ground = sp[1];
             top = Math.max(top, sp[1]);
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.FINE).withCause(e).log("[SkyIslands] No spawn point for " + plot.id() + " yet");
         }
         double lift = Math.max(MIN_LIFT, plot.islandWidth() * LIFT_PER_WIDTH);
-        double y = Math.min(top + lift, MAX_WATCH_Y);
+        double high = Math.min(top + lift, MAX_WATCH_Y);
+        // Batch 9b (Sam: too high): half as far above the island as batch 8/9 held them.
+        double y = Math.min(ground + Math.max(0, high - ground) * WATCH_HEIGHT_FACTOR, MAX_WATCH_Y);
         return new Vector3d(plot.centerWorldX() + 0.5, y, plot.centerWorldZ() + 0.5);
     }
 

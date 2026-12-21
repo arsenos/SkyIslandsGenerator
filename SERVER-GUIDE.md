@@ -1,4 +1,4 @@
-# Sky Islands: public server guide (batch 9)
+# Sky Islands: public server guide (batch 9b)
 
 This page explains what batch 6 changed, which settings you can edit, and what to do before
 opening the server to the public. The scripts and the port guide are in the `server-scripts` folder.
@@ -48,6 +48,13 @@ opening the server to the public. The scripts and the port guide are in the `ser
 
 All these files are in the plugin's data folder on the server (the same folder as `islands.json`
 and `config.json`, inside `mods`).
+
+## Batch 9b changes
+
+- **Version line:** the log now says `SkyIslandsGenerator 0.3.1 (batch 9b)`.
+- **Spot picker shows exactly why a pick is refused:** the spacing rule is unchanged (square spacing, 100 blocks). When a pick is too close, every map square that covers any part of the overlap is marked bright red with "!", even when the overlap is only a few blocks at a corner.
+- **Starter chest:** batch 9 moved it the wrong way (further in front). It now hangs 1 block behind batch 7's spot. `/islandadmin chestoffset` still tunes it live; a positive "back" number now really moves it back.
+- **Watch it build:** you're held half as high above your island as before.
 
 ## Batch 9 changes
 

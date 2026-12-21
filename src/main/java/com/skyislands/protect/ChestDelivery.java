@@ -98,7 +98,8 @@ public final class ChestDelivery {
     // Batch 8 raised the chest to +0.95, which put it inside the bird's body, so it was hidden while
     // carried and only showed once dropped. Batch 9 goes back to batch 7's height (0.8 below the
     // origin), which Sam saw on the claws, and moves it 1 block back: batch 7 had it one chest length
-    // in front of the feet. The model faces +Z and its flying poses swing the pelvis and legs about
+    // in front of the feet. In the mount offset the bird's back is +Z (batch 9 used -Z and Sam saw the
+    // chest move further forward; fixed in batch 9b). Its flying poses swing the pelvis and legs about
     // 30 model units (~1 block) back, which matches. Both numbers can be changed live with
     // /islandadmin chestoffset <down> <back> and tried with /islandadmin testdelivery.
     /** Default drop of the chest below the bird's origin, in blocks (batch 7's value). */
@@ -401,7 +402,7 @@ public final class ChestDelivery {
             var type = MountedComponent.getComponentType();
             if (type == null) return;
             store.putComponent(item, type, MountedComponent.forEntity(bird, 1, CHEST_ANCHOR_NODE,
-                    new Vector3f(0f, (float) -carryDown, (float) -carryBack), MovementControllerType.Passenger));
+                    new Vector3f(0f, (float) -carryDown, (float) carryBack), MovementControllerType.Passenger));
             mounted = true;
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.INFO).log("[SkyIslands] Chest delivery: could not attach chest to bird (" + e + ")");
