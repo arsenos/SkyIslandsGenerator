@@ -1,0 +1,15 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 40, Bottom: 4);
+  Background: (Color: #161e33(0.85));
+  Padding: (Horizontal: 8);
+
+  Label #Name { Anchor: (Width: 292); Style: $S.@RowLabel; }
+  Label #Price { Anchor: (Width: 160); Style: $S.@ValueLabel; }
+  Label #Stock { Anchor: (Width: 100); Style: $S.@HintLabel; }
+  Group { FlexWeight: 1; }
+  $S.@SmallButton #Buy { @Text = "Buy 1"; @Anchor = (Width: 180, Top: 6); }
+}
