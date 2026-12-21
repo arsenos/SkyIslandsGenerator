@@ -102,6 +102,7 @@ public final class IslandService {
         IslandPlot plot = registry.createAndRegisterPlot(id, owner, player.getUsername(), clamped, chosen, seed);
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " claimed " + id + " at "
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " (" + clamped + " wide, " + chosen + ")");
+        limits.markIslandAction(owner);
         startBuild(world, plot, teleportWhenDone);
         return plot;
     }
@@ -128,6 +129,7 @@ public final class IslandService {
                 s.primaryBiome(), seed, s);
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " claimed " + id + " at "
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " with creator settings " + s);
+        limits.markIslandAction(owner);
         startBuild(world, plot, teleportWhenDone);
         return plot;
     }
@@ -152,6 +154,7 @@ public final class IslandService {
         }
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " picked " + id + " at "
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " on the map, settings " + s);
+        limits.markIslandAction(owner);
         startBuild(world, plot, teleportWhenDone);
         return plot;
     }
@@ -166,6 +169,7 @@ public final class IslandService {
         }
         com.skyislands.grid.IslandRegistry.DELETING.add(plot.id());
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " is deleting " + plot.id());
+        limits.markIslandAction(plot.ownerUuid());   // the creation cooldown also starts after a delete
         builder.enqueueClear(world, plot, done -> {
             registry.remove(done.id());
             com.skyislands.worldgen.ShaperCache.forget(done.id());
@@ -208,12 +212,45 @@ public final class IslandService {
         return SkyGrid.RANDOM_WIDTH_MIN + 10 * ThreadLocalRandom.current().nextInt(steps + 1);
     }
 
-    /** True if the player may claim one more island. */
+    /** True if the player may claim one more island now (island limit and creation cooldown). */
     public boolean canCreateAnother(@Nonnull PlayerRef player) {
+        return createBlockedReason(player) == null;
+    }
+
+    /**
+     * Why this player can't create an island right now (their rank's island limit, or the wait between
+     * creations), or null if they can. Players with the unlimited permission (ops) are never blocked.
+     */
+    @Nullable
+    public String createBlockedReason(@Nonnull PlayerRef player) {
         if (player.hasPermission(SkyGrid.UNLIMITED_PERMISSION)) {
-            return true;
+            return null;
         }
-        return registry.findAllByOwner(player.getUuid().toString()).size() < maxIslandsFor(player);
+        String uuid = player.getUuid().toString();
+        int owned = registry.findAllByOwner(uuid).size();
+        int max = maxIslandsFor(player);
+        if (owned >= max) {
+            if (max <= 0) return "Your rank can't own islands.";
+            return max == 1
+                    ? "You already have your island (1 per player). Use /island home to go there, or /island delete 1 to start over."
+                    : "You already have the maximum of " + max + " islands. Use /island home <number> to visit them.";
+        }
+        long left = limits.cooldownRemainingMillis(uuid, com.skyislands.grid.SkyConfig.createCooldownMillis());
+        if (left > 0) {
+            return "Please wait " + formatWait(left) + " before creating another island (there's a short wait "
+                    + "between island creations to keep the server smooth).";
+        }
+        return null;
+    }
+
+    /** "4 min 10 s", "35 s". */
+    @Nonnull
+    public static String formatWait(long millis) {
+        long sec = Math.max(1, (millis + 999) / 1000);
+        long min = sec / 60;
+        sec %= 60;
+        if (min >= 60) return (min / 60) + " h " + (min % 60) + " min";
+        return min > 0 ? min + " min" + (sec > 0 ? " " + sec + " s" : "") : sec + " s";
     }
 
     /** Queues a build for an island that was claimed but never finished (e.g. server restarted mid-build). */

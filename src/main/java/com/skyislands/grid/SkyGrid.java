@@ -46,6 +46,12 @@ public final class SkyGrid {
     public static final int MIN_ISLAND_BOTTOM_Y = 60;
     /** World height is fixed at 320 by the server; grass tops out near Y 119 (base 111 + hills), leaving 200+ blocks to build up. */
     public static final int WORLD_MAX_Y = 319;
+    /**
+     * Islands created from this time on get the V7 terrain (slopes beside water, no sheer walls). Set by
+     * SkyConfig from config.json "terrainV7SinceMillis", which is filled in the first time the server
+     * runs this version. Long.MAX_VALUE (no island gets it) until then, e.g. in the preview tools.
+     */
+    public static volatile long TERRAIN_V7_SINCE_MILLIS = Long.MAX_VALUE;
     /** Islands created before this time (2026-12-18 02:25 UTC) keep their original deep-underside shape. */
     public static final long LEGACY_SHAPE_CUTOFF_MILLIS = 1797560700_000L;
 

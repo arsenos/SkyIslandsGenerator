@@ -36,7 +36,8 @@ public final class IslandFlags {
 
     /** The flags an owner can switch, with their defaults. */
     public enum Flag {
-        VISITORS_CAN_OPEN_DOORS("visitorsCanOpenDoors", true, "Visitors can open doors"),
+        // off by default since the public launch: only the owner and trusted players open doors
+        VISITORS_CAN_OPEN_DOORS("visitorsCanOpenDoors", false, "Visitors can open doors"),
         VISITORS_CAN_USE_CONTAINERS("visitorsCanUseContainers", false, "Visitors can open chests and other containers"),
         PVP("pvp", false, "Players can hurt each other on this island");
 

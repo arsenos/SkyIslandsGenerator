@@ -28,7 +28,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * /island trust &lt;player&gt; | untrust &lt;player&gt; | trusted
+ * /island trust &lt;player&gt; (or invite) | untrust &lt;player&gt; | trusted
  *
  * <p>Each acts on the island the sender is standing on if they own it (admins: any island they
  * stand on), otherwise on their island #1.
@@ -41,6 +41,7 @@ public final class IslandProtectCommands {
     /** Adds all the subcommands to /island. Call from IslandCommand's constructor: addTo(this, service). */
     public static void addTo(@Nonnull AbstractCommand island, @Nonnull IslandService service) {
         island.addSubCommand(new Trust(service));
+        island.addSubCommand(new Trust(service, "invite", "Invite a friend to build on your island (same as /island trust)"));
         island.addSubCommand(new Untrust(service));
         island.addSubCommand(new Trusted(service));
     }
@@ -102,7 +103,11 @@ public final class IslandProtectCommands {
         private final RequiredArg<String> name;
 
         Trust(IslandService service) {
-            super("trust", "Let a player build on your island");
+            this(service, "trust", "Let a player build on your island");
+        }
+
+        Trust(IslandService service, String commandName, String description) {
+            super(commandName, description);
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
             this.name = withRequiredArg("player", "Name of an online player", ArgTypes.STRING);

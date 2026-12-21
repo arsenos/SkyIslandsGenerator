@@ -91,6 +91,8 @@ public final class BalloonService {
     // deckSpeed, stops bobbing and settles its basket floor onto the barrier floor within DECK_HOLD_RANGE
     private static final double DECK_ACTIVE_RANGE = 72.0;
     private static final double DECK_HOLD_RANGE = 32.0;
+    /** A player counts as aboard this long after they were last seen standing on the deck / in the basket. */
+    private static final long ABOARD_GRACE_MS = 1_500L;
     private static final double SPEED_RAMP_PER_S = 1.5;   // blocks/s per second: no sudden speed changes
     private static final double DECK_BRAKE_PER_S = 6.0;
     private static final double ALIGN_PER_S = 0.8;        // basket settling onto the floor takes ~1.2 s
@@ -441,10 +443,12 @@ public final class BalloonService {
             boolean present = b.ref != null && b.ref.isValid();
             // eased cruise speed: walking pace while a player is at the basket, 0 when stopped by an admin
             double target = b.test ? Math.min(b.speedOverride, speed) : speed;
-            // no slowdown when a player approaches or stands in the basket: full cruise speed always
-            // (the basket carries players along with it), so it never "forgets" to speed back up
+            // walking pace while a player approaches the basket, so they can climb in; once someone
+            // stands in the basket it eases back up to cruise speed (the basket carries them along)
+            boolean slow = b.deckHold && !b.aboard;
+            if (slow) target = Math.min(target, deckSpeed);
             if (Double.isNaN(b.curSpeed)) b.curSpeed = target;
-            double step = SPEED_RAMP_PER_S * dt;
+            double step = (slow && b.curSpeed > target ? DECK_BRAKE_PER_S : SPEED_RAMP_PER_S) * dt;
             b.curSpeed += Math.max(-step, Math.min(step, target - b.curSpeed));
             // do not fly the path "virtually" before the entity first exists: it used to creep into view
             // with nothing there, then could never spawn because a player was too close
@@ -528,6 +532,8 @@ public final class BalloonService {
                     b.ref = null;
                     b.deck.clear();
                     b.deckHold = false;
+                    b.aboard = false;
+                    b.aboardUntil = 0L;
                 }
                 // load the area ahead of time so the balloon exists while still out of sight, then drifts in
                 if (now - b.lastHoldAt >= KEEP_LOADED_MS) {
@@ -602,13 +608,20 @@ public final class BalloonService {
                 if (!seated) hold = true;
             }
         }
+        boolean aboard = false;
         try {
             b.deck.update(world, store, active, b.x, b.z, b.floorY, half);
-            if (!hold && active && b.deck.occupied(store)) hold = true;
+            // stays "aboard" for a moment after the last check, so one missed tick (a jump, a step
+            // between floor blocks) doesn't brake hard and then slowly speed up again
+            long nowMs = System.currentTimeMillis();
+            if (active && b.deck.occupied(store)) b.aboardUntil = nowMs + ABOARD_GRACE_MS;
+            aboard = nowMs < b.aboardUntil;
+            if (aboard) hold = true;
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Balloon basket floor update failed");
         }
         b.deckHold = hold;
+        b.aboard = aboard;
     }
 
     private static double legLength(Balloon b, Route route) {
@@ -769,6 +782,8 @@ public final class BalloonService {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not remove a balloon basket floor");
         }
         b.deckHold = false;
+        b.aboard = false;
+        b.aboardUntil = 0L;
         Ref<EntityStore> ref = b.ref;
         b.ref = null;
         if (ref == null) return;
@@ -1263,6 +1278,8 @@ public final class BalloonService {
         double align;                   // 0..1: basket floor settled onto the barrier floor
         int floorY;                     // barrier floor block height (its top is the basket floor)
         volatile boolean deckHold;      // a player (not seated) is near / in the basket
+        volatile boolean aboard;        // a player (not seated) stands in the basket: back to cruise speed
+        volatile long aboardUntil;      // epoch ms until which the mount counts as boarded
         long lastHoldAt;
         final BalloonDeck deck = new BalloonDeck();
     }

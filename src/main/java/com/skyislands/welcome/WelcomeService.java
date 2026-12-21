@@ -38,6 +38,7 @@ public final class WelcomeService {
     /** Item id, amount. Ids missing on this server are skipped. Verified in Assets.zip. */
     private static final Object[][] KIT = {
             {StarterChest.GLIDER_ID, 1},
+            {"Tool_Grappling_Hook", 1},   // skipped (and logged) if the server has no item with this id
             {"Food_Bread", 6},
             {"Plant_Fruit_Apple", 6},
             {"Furniture_Crude_Torch", 8},
@@ -74,7 +75,12 @@ public final class WelcomeService {
         rulesFile = dir.resolve("rules.txt");
         load();
         ensureRulesFile();
-        plugin.getCommandRegistry().registerCommand(new RulesCommand());
+        try {
+            plugin.getCommandRegistry().registerCommand(new RulesCommand());
+        } catch (RuntimeException e) {
+            // another plugin (e.g. EssentialsPlus) may already own /rules: keep theirs
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not register /rules (another plugin may have it).");
+        }
     }
 
     // ------------------------------------------------------------------ join
@@ -132,9 +138,10 @@ public final class WelcomeService {
                 "/island list - your islands (teleport home)",
                 "/island map - map of all islands in the sky",
                 "/island visit <player> - visit someone's island",
-                "/island trust <player> - let a friend build on your island",
+                "/island trust <player> - let a friend build on your island (or /island invite)",
+                "/island bounties - weekly goals with rewards",
                 "/rules - server rules. Please read them!",
-                kit ? "A glider and some food were put in your inventory. Have fun!" : "Have fun!",
+                kit ? "A glider, food and torches were put in your inventory. Have fun!" : "Have fun!",
         };
         for (int i = 0; i < lines.length; i++) {
             Message m = Message.raw(lines[i]);

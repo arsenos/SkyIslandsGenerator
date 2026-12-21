@@ -74,6 +74,9 @@ public class SkyIslandsPlugin extends JavaPlugin {
         service = new IslandService(registry, storage, builder, limits);
         registry.setChangeListener(service::save);
         service.save();
+        com.skyislands.welcome.WelcomeService.install(this);   // first-join welcome, starter kit, /rules
+        com.skyislands.moderation.ChatFilter.install(this);    // chat word filter, anti-spam, mutes
+        com.skyislands.economy.Bounties.install(this);         // weekly Sky Bounties
         com.skyislands.vote.VoteService.install(this, service);
         com.skyislands.lore.ShrineService.install(this, service);
         com.skyislands.events.SkyEvents.install(this, service);
