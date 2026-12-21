@@ -344,6 +344,17 @@ final class DeckPlatform {
         }
     }
 
+    /** Players (not seated through the ride service) standing on this floor. World thread. */
+    List<PlayerRef> standing(@Nonnull Store<EntityStore> store) {
+        List<PlayerRef> out = new ArrayList<>();
+        if (!has || world == null) return out;
+        for (PlayerRef p : new ArrayList<PlayerRef>(world.getPlayerRefs())) {
+            Vector3d pos = feet(store, p);
+            if (pos != null && standsOn(pos, ox, oy, oz, ex, ez) && !riding(p)) out.add(p);
+        }
+        return out;
+    }
+
     /** True if a player (not seated through /island board) stands on this floor. */
     boolean occupied(@Nonnull Store<EntityStore> store) {
         if (!has || world == null) return false;

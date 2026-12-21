@@ -237,6 +237,63 @@ public final class RideService {
         return true;
     }
 
+    // ---- smooth rides: players standing on a deck/basket are seated (game mount, drawn smoothly) ----
+    // The invisible deck blocks can only sit on whole block positions, so players standing on them were
+    // moved in steps (or pushed by velocity) every tick, which looked jumpy at cruise speed. A seated
+    // passenger is attached by the game's mount system instead, which the client draws smoothly.
+
+    /** Stand this long on a deck before being seated (lets players jump on and settle). */
+    private static final long AUTO_SEAT_AFTER_MS = 700L;
+    /** First time each player was seen standing on a deck, unseated. */
+    private static final Map<UUID, Long> STANDING_SINCE = new ConcurrentHashMap<>();
+    /** Players seated automatically. */
+    private static final Set<UUID> AUTO_SEATED = ConcurrentHashMap.newKeySet();
+    /** Players who stepped off, with when they last stood on a deck: not seated again until off decks this long. */
+    private static final Map<UUID, Long> STEPPED_OFF = new ConcurrentHashMap<>();
+    private static final long STEPPED_OFF_CLEAR_MS = 3_000L;
+
+    /**
+     * World thread. Seats every player in {@code standing} (unseated players on the vehicle's deck) after a
+     * short moment, unless they stepped off and haven't left the deck since. {@code lastStanding} is the
+     * caller's per-vehicle set of who stood there last tick (kept up to date here).
+     */
+    public static void autoSeat(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> vehicle,
+                                @Nonnull List<PlayerRef> standing, @Nonnull Vector3f offset,
+                                @Nonnull Set<UUID> lastStanding, @Nonnull String what) {
+        long nowMs = System.currentTimeMillis();
+        Set<UUID> here = new HashSet<>();
+        // seated automatically, no longer riding: they stepped off (dismount key or /island leave)
+        AUTO_SEATED.removeIf(id -> {
+            if (RIDERS.containsKey(id)) return false;
+            STEPPED_OFF.put(id, nowMs);
+            return true;
+        });
+        STEPPED_OFF.values().removeIf(t -> nowMs - t > STEPPED_OFF_CLEAR_MS);
+        for (PlayerRef p : standing) {
+            UUID id = p.getUuid();
+            here.add(id);
+            if (STEPPED_OFF.containsKey(id)) {
+                STEPPED_OFF.put(id, nowMs);   // still standing on a deck after stepping off: leave them be
+                continue;
+            }
+            long since = STANDING_SINCE.computeIfAbsent(id, k -> nowMs);
+            if (nowMs - since < AUTO_SEAT_AFTER_MS) continue;
+            if (board(p, vehicle, store, offset)) {
+                AUTO_SEATED.add(id);
+                STANDING_SINCE.remove(id);
+                p.sendMessage(Message.raw("[Sky Islands] You're riding the " + what
+                        + ". Use the dismount key or /island leave to step off."));
+            }
+        }
+        // players who left this deck: their standing timer starts over next time
+        lastStanding.removeIf(id -> {
+            if (here.contains(id)) return false;
+            STANDING_SINCE.remove(id);
+            return true;
+        });
+        lastStanding.addAll(here);
+    }
+
     /** Lets the player off where they are (they can open a glider). Safe from any thread. */
     public static void dismount(@Nonnull PlayerRef player) {
         Rider r = RIDERS.remove(player.getUuid());

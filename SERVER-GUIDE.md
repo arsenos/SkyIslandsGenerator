@@ -56,6 +56,7 @@ and `config.json`, inside `mods`).
 - **Closest free spot** now picks the spot on the map and asks "Would you like to watch it being built?" like Build here does.
 - **Starter chest carry:** batch 8 hung the chest inside the pterodactyl's body, so it was hidden until dropped. It is back at batch 7's height (0.8 below the bird) and 1 block further back, between the feet.
 - **Flying players get the delivery too:** being in flight mode up to 64 blocks above the plaza still counts as arrived, and the chest spot is found on the ground under you.
+- **Smooth balloon and whale rides:** the invisible floor under a basket or whale deck can only move a whole block at a time, so players standing on it were moved in steps (jumpy). Now, after you stand in the basket or on the deck for under a second, you're seated in it and the game carries you smoothly. Press the dismount key or use `/island leave` to step off; you can then walk around the deck and won't be seated again until you've been off it for 3 seconds.
 - **Tuning the chest position (ops):** `/islandadmin chestoffset` shows where the chest is held. `/islandadmin chestoffset <down> <back>` changes it live (blocks below and behind the bird; negative numbers mean above or in front). `/islandadmin testdelivery` flies a test chest to you on your own island without placing a chest. The setting resets on restart, so send the numbers that look right and they'll become the default.
 
 ## Batch 8 changes
