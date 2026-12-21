@@ -4,7 +4,7 @@ $S = "SkyStyle.ui";
 $C.@PageOverlay {}
 
 Group #Frame {
-  Anchor: (Width: 1020, Height: 860);
+  Anchor: (Width: 1020, Height: 884);
   Background: (Color: #c9a85a(0.75));
   Padding: (Full: 1);
 
@@ -131,7 +131,7 @@ Group #Frame {
         Label #Info {
           Anchor: (Height: 140, Top: 2);
           Style: (...$S.@HintWrapLabel, TextColor: #d8d0bc);
-          Text: "Click a teal square to pick where your island goes. Red is the no-build zone around islands. If your pick turns red, it is too close to another island and can't be built there.";
+          Text: "Click a teal square to pick where your island goes. Red is the no-build zone around islands; slate blue is land an island already protects. If your pick turns red, it is too close to another island and can't be built there.";
         }
 
         Group {
