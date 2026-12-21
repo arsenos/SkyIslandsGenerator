@@ -80,6 +80,8 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     /** The pick and its footprint when it is too close to another island (can't build there). */
     static final String C_BAD_PICK = "#e0524a";
     static final String C_BAD_FOOTPRINT = "#b8463f";
+    /** Where a refused pick's square really overlaps a no-build zone (even a sliver smaller than a map square). */
+    static final String C_CLASH = "#ff2f2f";
     static final String C_TRADING = "#d98a3a";
     static final String C_PORTAL = "#9a63d6";
 
@@ -88,6 +90,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             {C_BLOCKED, "No-build zone around islands"},
             {C_SELECTED, "Your pick (dim gold: its size)"},
             {C_BAD_PICK, "Red pick: too close, can't build"},
+            {C_CLASH, "! where the pick runs into a no-build zone"},
             {C_MINE, "Your islands, numbered"},
             {C_OTHER, "Other players' islands"},
             {C_LOBBY, "Starter lobby (L)"},
@@ -709,6 +712,10 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             az = IslandRegistry.alignedCenter(selZ, width);
         }
         boolean badPick = pickRefused(noBuild);
+        // Exactly where a refused pick overlaps: the overlap of its square (centre +- reach) with each no-build
+        // zone square (island centre +- reach + buffer), the same boxes the placement check compares. Every map
+        // square that covers any part of an overlap is marked, so even a corner overlap of a few blocks shows.
+        List<int[]> clash = badPick && selX != null ? clashRects(reg.allPlots(), ax, az, width) : List.of();
         int meIdx = meX != Integer.MIN_VALUE && inView(meX, meZ) ? rowOf(meZ) * GRID + colOf(meX) : -1;
 
         for (int r = 0; r < GRID; r++) {
@@ -733,6 +740,10 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                     color = badPick ? C_BAD_FOOTPRINT : C_FOOTPRINT;
                 } else {
                     color = C_FREE;
+                }
+                if (h == null && !clash.isEmpty() && !color.equals(C_OUTSIDE) && coversClash(wx, wz, clash)) {
+                    color = C_CLASH;
+                    mark = "!";
                 }
                 if (i == selIdx) {
                     mark = "X";
@@ -830,6 +841,33 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     private boolean pickRefused(boolean[] noBuild) {
         if (selX == null) return false;
         return !service.registry().isSpotFree(selX, selZ, settings.width()) || footprintHitsRed(noBuild);
+    }
+
+    /**
+     * The overlaps (minX, maxX, minZ, maxZ) between a pick's square (centre ax/az +- reach(width)) and each
+     * island's no-build square (its centre +- reach + buffer). Same boxes as IslandRegistry.footprintsClash.
+     */
+    private static List<int[]> clashRects(List<IslandPlot> plots, int ax, int az, int width) {
+        List<int[]> out = new java.util.ArrayList<>();
+        int ra = SkyGrid.reach(width);
+        int buffer = Math.max(0, SkyGrid.BUFFER_BLOCKS_PER_SIDE);
+        for (IslandPlot p : plots) {
+            int zb = SkyGrid.reach(p.islandWidth()) + buffer;
+            int bx = p.centerWorldX(), bz = p.centerWorldZ();
+            int minX = Math.max(ax - ra, bx - zb), maxX = Math.min(ax + ra, bx + zb);
+            int minZ = Math.max(az - ra, bz - zb), maxZ = Math.min(az + ra, bz + zb);
+            if (minX < maxX && minZ < maxZ) out.add(new int[]{minX, maxX, minZ, maxZ});
+        }
+        return out;
+    }
+
+    /** True if the map square centred on wx/wz covers any part of one of the overlaps. */
+    private boolean coversClash(int wx, int wz, List<int[]> clash) {
+        double h = zoom() / 2.0;
+        for (int[] r : clash) {
+            if (wx + h > r[0] && wx - h < r[1] && wz + h > r[2] && wz - h < r[3]) return true;
+        }
+        return false;
     }
 
     /** True if this world point is inside {@code p}'s no-build zone (its square grown by the buffer). */
