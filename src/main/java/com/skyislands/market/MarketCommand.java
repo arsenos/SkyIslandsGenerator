@@ -1,0 +1,283 @@
+package com.skyislands.market;
+
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.protocol.GameMode;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.command.system.CommandContext;
+import com.hypixel.hytale.server.core.command.system.arguments.system.OptionalArg;
+import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredArg;
+import com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes;
+import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
+import com.hypixel.hytale.server.core.command.system.basecommands.CommandBase;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+
+import javax.annotation.Nonnull;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * /market claim | unclaim | where | list | chest | stock | price | unprice | shop | npc | earnings, and the
+ * admin part (/islandadmin market status | release | reload) via {@link #adminCommand()}.
+ */
+public final class MarketCommand extends AbstractCommandCollection {
+
+    public MarketCommand() {
+        super("market", "Player market stalls on the market island");
+        setPermissionGroup(GameMode.Adventure);
+        addSubCommand(new Claim());
+        addSubCommand(new Unclaim());
+        addSubCommand(new Where());
+        addSubCommand(new ListCmd());
+        addSubCommand(new Chest());
+        addSubCommand(new Stock());
+        addSubCommand(new Price());
+        addSubCommand(new Unprice());
+        addSubCommand(new Shop());
+        addSubCommand(new Npc());
+        addSubCommand(new Earnings());
+    }
+
+    /** For /islandadmin: market status | release <stall number> | reload. */
+    @Nonnull
+    public static CommandBase adminCommand() {
+        return new Admin();
+    }
+
+    static void say(CommandContext ctx, String text) {
+        ctx.sendMessage(Message.raw(MarketService.PREFIX + text));
+    }
+
+    static void sayAll(CommandContext ctx, List<String> lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            ctx.sendMessage(Message.raw(i == 0 ? MarketService.PREFIX + lines.get(i) : lines.get(i)));
+        }
+    }
+
+    /** Base: players only; world-thread work happens in run(). */
+    abstract static class Sub extends AbstractPlayerCommand {
+        Sub(String name, String description) {
+            super(name, description);
+            setPermissionGroup(GameMode.Adventure);
+        }
+    }
+
+    static final class Claim extends Sub {
+        Claim() {
+            super("claim", "Claim the nearest free market stall (12 x 12, only you build there)");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            say(ctx, MarketService.claim(player, world));
+        }
+    }
+
+    static final class Unclaim extends Sub {
+        Unclaim() {
+            super("unclaim", "Give up your market stall (empty its chest first)");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            say(ctx, MarketService.unclaim(player, world));
+        }
+    }
+
+    static final class Where extends Sub {
+        Where() {
+            super("where", "Where your market stall is");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            sayAll(ctx, MarketService.whereText(player));
+        }
+    }
+
+    static final class ListCmd extends Sub {
+        ListCmd() {
+            super("list", "Every claimed stall on the market island");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            StallGrid g = MarketService.ensureGrid();
+            List<MarketService.Stall> all = MarketService.allStalls();
+            if (g == null) {
+                say(ctx, "The " + MarketService.ISLAND + " isn't ready yet. Try again in a minute.");
+                return;
+            }
+            ctx.sendMessage(Message.raw("=== Market island stalls (" + all.size() + " of " + g.count() + " taken) ===")
+                    .color("#ffd84a").bold(true));
+            if (all.isEmpty()) {
+                ctx.sendMessage(Message.raw("None yet. /market claim takes one."));
+                return;
+            }
+            double[] pos = MarketService.position(player);
+            int shown = 0;
+            for (MarketService.Stall s : all) {
+                if (shown++ >= 20) {
+                    ctx.sendMessage(Message.raw("... and " + (all.size() - 20) + " more."));
+                    break;
+                }
+                ctx.sendMessage(Message.raw("#" + (s.index + 1) + " " + s.ownerName + ": " + s.prices.size()
+                        + (s.prices.size() == 1 ? " offer" : " offers") + "  (" + MarketService.where(g, s.index, pos) + ")"));
+            }
+            ctx.sendMessage(Message.raw("Browse one: /market shop <number>. Get there: /island trade.").color("#7fd4ff"));
+        }
+    }
+
+    static final class Chest extends Sub {
+        Chest() {
+            super("chest", "Use the chest next to you (in your stall) as your stall chest");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            say(ctx, MarketService.setChest(player, world));
+        }
+    }
+
+    static final class Stock extends Sub {
+        Stock() {
+            super("stock", "What's in your stall chest and its prices");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            sayAll(ctx, MarketService.stockText(player, world));
+        }
+    }
+
+    static final class Price extends Sub {
+        private final RequiredArg<String> item;
+        private final RequiredArg<Integer> price;
+
+        Price() {
+            super("price", "Sell an item at your stall: /market price <number from /market stock, or item id> <price each>");
+            item = withRequiredArg("item", "A number from /market stock, or the item's id", ArgTypes.STRING);
+            price = withRequiredArg("price", "Price per item", ArgTypes.INTEGER);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            say(ctx, MarketService.setPrice(player, world, ctx.get(item), ctx.get(price)));
+        }
+    }
+
+    static final class Unprice extends Sub {
+        private final RequiredArg<String> item;
+
+        Unprice() {
+            super("unprice", "Stop selling an item at your stall");
+            item = withRequiredArg("item", "A number from /market stock, or the item's id", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            say(ctx, MarketService.removePrice(player, world, ctx.get(item)));
+        }
+    }
+
+    static final class Shop extends Sub {
+        private final OptionalArg<Integer> number;
+
+        Shop() {
+            super("shop", "Browse a stall: the one you stand at, or /market shop <number>");
+            number = withOptionalArg("number", "Stall number (see /market list)", ArgTypes.INTEGER);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            StallGrid g = MarketService.ensureGrid();
+            if (g == null) {
+                say(ctx, "The " + MarketService.ISLAND + " isn't ready yet. Try again in a minute.");
+                return;
+            }
+            int idx;
+            if (ctx.provided(number)) {
+                idx = ctx.get(number) - 1;
+                if (idx < 0 || idx >= g.count()) {
+                    say(ctx, "Stall numbers go from 1 to " + g.count() + ".");
+                    return;
+                }
+            } else {
+                idx = MarketService.stallNear(player);
+                if (idx < 0) {
+                    say(ctx, "Stand at a stall on the " + MarketService.ISLAND + ", or use /market shop <number> (see /market list).");
+                    return;
+                }
+            }
+            MarketShopPage.open(player, world, idx);
+        }
+    }
+
+    static final class Npc extends Sub {
+        Npc() {
+            super("npc", "Your stall keeper stands where you stand (in your stall)");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            say(ctx, MarketService.setNpcSpot(player));
+        }
+    }
+
+    static final class Earnings extends Sub {
+        Earnings() {
+            super("earnings", "Money your stall made while you were away");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            say(ctx, MarketService.earnings(player));
+        }
+    }
+
+    /** /islandadmin market <status|release|reload> [stall number] */
+    static final class Admin extends CommandBase {
+        private final RequiredArg<String> action;
+        private final OptionalArg<Integer> number;
+
+        Admin() {
+            super("market", "Player market: status | release <stall number> | reload (market-config.json)");
+            action = withRequiredArg("action", "status, release or reload", ArgTypes.STRING);
+            number = withOptionalArg("number", "Stall number for release", ArgTypes.INTEGER);
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            String a = ctx.get(action).trim().toLowerCase(Locale.ROOT);
+            switch (a) {
+                case "release" -> {
+                    if (!ctx.provided(number)) {
+                        say(ctx, "Usage: /islandadmin market release <stall number>");
+                        return;
+                    }
+                    say(ctx, MarketService.release(ctx.get(number)));
+                }
+                case "reload" -> {
+                    MarketService.reload();
+                    say(ctx, "market-config.json reloaded. Currency: " + MarketService.currency().id()
+                            + (MarketService.currency().enabled() ? " (buying on)." : " (buying off)."));
+                }
+                default -> sayAll(ctx, MarketService.status());
+            }
+        }
+    }
+}
