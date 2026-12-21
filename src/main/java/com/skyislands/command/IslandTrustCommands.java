@@ -28,7 +28,8 @@ import java.util.UUID;
  * Trust with levels (batch 10), replacing the trust/invite/untrust/trusted commands of
  * {@link IslandProtectCommands} (whose /island permissions is still used as is):
  *
- * /island trust &lt;player&gt; [build|containers]   (invite = same; default build, as before)
+ * /island trust &lt;player&gt; [build|visit|chest]  (invite = same; default build, as before)
+ * /island chest list | done                     (which chests chest-level players may open)
  * /island untrust &lt;player&gt;                     (removes either level)
  * /island trusted                               (lists both levels)
  *
@@ -47,6 +48,8 @@ public final class IslandTrustCommands {
         island.addSubCommand(new Untrust(service));
         island.addSubCommand(new Trusted(service));
         island.addSubCommand(new IslandProtectCommands.Permissions(service));
+        island.addSubCommand(new IslandProtectCommands.Border(service));
+        island.addSubCommand(new ChestCmd(service));
     }
 
     static void doTrust(IslandService service, CommandContext ctx, PlayerRef player, String name, IslandTrust.Level level) {
@@ -71,13 +74,13 @@ public final class IslandTrustCommands {
             return;
         }
         boolean isBuild = fresh.trustedPlayers().contains(tUuid);
-        boolean isContainers = IslandTrust.levelOf(fresh, tUuid) == IslandTrust.Level.CONTAINERS;
+        IslandTrust.Level now = IslandTrust.levelOf(fresh, tUuid);
         if (level == IslandTrust.Level.BUILD) {
             if (isBuild) {
                 IslandCommand.say(ctx, target.getUsername() + " can already build on " + where + ".");
                 return;
             }
-            if (isContainers) IslandTrust.removeContainers(fresh.id(), tUuid);
+            IslandTrust.removeContainers(fresh.id(), tUuid);
             Set<String> trusted = new HashSet<>(fresh.trustedPlayers());
             trusted.add(tUuid);
             service.registry().replace(fresh.withTrusted(trusted));
@@ -85,23 +88,31 @@ public final class IslandTrustCommands {
             IslandCommand.say(ctx, target.getUsername() + " can now build on " + where + ".");
             target.sendMessage(Message.raw("[Sky Islands] " + player.getUsername() + " trusted you on " + where
                     + ". You can build there now."));
-        } else {
-            if (isContainers) {
-                IslandCommand.say(ctx, target.getUsername() + " can already open chests and doors on " + where + ".");
+            return;
+        }
+        if (isBuild) {
+            Set<String> trusted = new HashSet<>(fresh.trustedPlayers());
+            trusted.remove(tUuid);
+            service.registry().replace(fresh.withTrusted(trusted));
+            IslandFlags.get().forgetTrustedName(fresh.id(), tUuid);
+        }
+        if (level == IslandTrust.Level.VISIT) {
+            if (now == IslandTrust.Level.VISIT) {
+                IslandCommand.say(ctx, target.getUsername() + " is already a visitor friend of " + where + ".");
                 return;
             }
-            if (isBuild) {
-                Set<String> trusted = new HashSet<>(fresh.trustedPlayers());
-                trusted.remove(tUuid);
-                service.registry().replace(fresh.withTrusted(trusted));
-                IslandFlags.get().forgetTrustedName(fresh.id(), tUuid);
-            }
-            IslandTrust.addContainers(fresh.id(), tUuid, target.getUsername());
-            IslandCommand.say(ctx, target.getUsername() + " can now open chests and doors on " + where
-                    + ", but not build" + (isBuild ? " any more." : "."));
-            target.sendMessage(Message.raw("[Sky Islands] " + player.getUsername() + " lets you open chests and doors on "
-                    + where + "."));
+            IslandTrust.addVisit(fresh.id(), tUuid, target.getUsername());
+            IslandCommand.say(ctx, target.getUsername() + " can now visit " + where + " even when it's closed to visitors"
+                    + (isBuild ? ", but can't build any more." : "."));
+            target.sendMessage(Message.raw("[Sky Islands] " + player.getUsername() + " added you as a visitor friend of " + where + "."));
+            return;
         }
+        // CHEST: pick which chests by opening them
+        IslandTrust.addChestPlayer(fresh.id(), tUuid, target.getUsername());
+        IslandTrust.startPicking(player.getUuid(), fresh.id(), tUuid, target.getUsername());
+        IslandCommand.say(ctx, "Now open each chest on " + where + " that " + target.getUsername()
+                + " may use (opening one again takes it back). You have " + (IslandTrust.PICK_MS / 1000)
+                + " seconds; /island chest done to finish. " + (isBuild ? "They can't build any more." : ""));
     }
 
     /** /island trust <player> (build) */
@@ -131,11 +142,11 @@ public final class IslandTrustCommands {
         private final RequiredArg<String> level;
 
         TrustLevel(IslandService service) {
-            super("Trust a player at a level: build (default) or containers (chests and doors only)");
+            super("Trust a player at a level: build (default), visit, or chest (only the chests you pick)");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
             this.name = withRequiredArg("player", "Name of an online player", ArgTypes.STRING);
-            this.level = withRequiredArg("level", "build or containers", ArgTypes.STRING);
+            this.level = withRequiredArg("level", "build, visit or chest", ArgTypes.STRING);
         }
 
         @Override
@@ -143,7 +154,7 @@ public final class IslandTrustCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandTrust.Level l = IslandTrust.Level.parse(ctx.get(level));
             if (l == null) {
-                IslandCommand.say(ctx, "Use build or containers, like /island trust " + ctx.get(name) + " containers.");
+                IslandCommand.say(ctx, "Use build, visit or chest, like /island trust " + ctx.get(name) + " chest.");
                 return;
             }
             doTrust(service, ctx, player, ctx.get(name), l);
@@ -222,9 +233,10 @@ public final class IslandTrustCommands {
             if (plot == null) return;
             IslandPlot fresh = service.registry().findById(plot.id()).orElse(plot);
             String where = IslandProtectCommands.label(service, fresh);
-            Map<String, String> containers = IslandTrust.containers(fresh.id());
-            if (fresh.trustedPlayers().isEmpty() && containers.isEmpty()) {
-                IslandCommand.say(ctx, "Nobody is trusted on " + where + ". Use /island trust <player> [build|containers].");
+            Map<String, String> visit = IslandTrust.visitPlayers(fresh.id());
+            Map<String, String> chest = IslandTrust.chestPlayers(fresh.id());
+            if (fresh.trustedPlayers().isEmpty() && visit.isEmpty() && chest.isEmpty()) {
+                IslandCommand.say(ctx, "Nobody is trusted on " + where + ". Use /island trust <player> [build|visit|chest].");
                 return;
             }
             if (!fresh.trustedPlayers().isEmpty()) {
@@ -235,9 +247,59 @@ public final class IslandTrustCommands {
                 }
                 IslandCommand.say(ctx, "Can build on " + where + ": " + sb);
             }
-            if (!containers.isEmpty()) {
-                IslandCommand.say(ctx, "Can open chests and doors on " + where + ": " + String.join(", ", containers.values()));
+            if (!chest.isEmpty()) {
+                StringBuilder sb = new StringBuilder();
+                chest.forEach((u, n) -> {
+                    if (!sb.isEmpty()) sb.append(", ");
+                    sb.append(n).append(" (").append(IslandTrust.chestsOf(fresh.id(), u).size()).append(" chests)");
+                });
+                IslandCommand.say(ctx, "Can open picked chests: " + sb + ". /island chest list shows which.");
             }
+            if (!visit.isEmpty()) {
+                IslandCommand.say(ctx, "Visitor friends: " + String.join(", ", visit.values()));
+            }
+        }
+    }
+
+    /** /island chest list | done : chests shared with chest-level players. */
+    static final class ChestCmd extends AbstractPlayerCommand {
+        private final IslandService service;
+        private final RequiredArg<String> action;
+
+        ChestCmd(IslandService service) {
+            super("chest", "Chests shared with chest-trusted players: list, or done to stop picking");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            this.action = withRequiredArg("action", "list or done", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            String a = ctx.get(action).trim().toLowerCase(java.util.Locale.ROOT);
+            if (a.equals("done")) {
+                IslandTrust.Pick p = IslandTrust.picking(player.getUuid());
+                IslandTrust.stopPicking(player.getUuid());
+                IslandCommand.say(ctx, p == null ? "You weren't picking chests." : "Done picking chests for " + p.name() + ".");
+                return;
+            }
+            IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
+            if (plot == null) return;
+            Map<String, String> chest = IslandTrust.chestPlayers(plot.id());
+            if (chest.isEmpty()) {
+                IslandCommand.say(ctx, "No chests are shared. Use /island trust <player> chest, then open the chests to share.");
+                return;
+            }
+            java.util.Map<String, java.util.List<String>> byChest = new java.util.TreeMap<>();
+            chest.forEach((u, n) -> {
+                for (String c : IslandTrust.chestsOf(plot.id(), u)) byChest.computeIfAbsent(c, k -> new java.util.ArrayList<>()).add(n);
+            });
+            if (byChest.isEmpty()) {
+                IslandCommand.say(ctx, String.join(", ", chest.values()) + " can't open any chest yet. Run /island trust <player> chest and open chests to share them.");
+                return;
+            }
+            IslandCommand.say(ctx, "Shared chests on " + IslandProtectCommands.label(service, plot) + ":");
+            byChest.forEach((c, names) -> IslandCommand.say(ctx, "Chest at " + c.replace(",", ", ") + ": " + String.join(", ", names)));
         }
     }
 }

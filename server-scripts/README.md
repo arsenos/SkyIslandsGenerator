@@ -23,6 +23,14 @@ You can override them, e.g. `start-server.bat -Xmx 8G`.
 If typing `stop` ever makes the script restart the server anyway, just press Q
 during the 10-second countdown, and tell Claude so the script can be adjusted.
 
+## backup-frequent.ps1 - gentle quick backup every 15 minutes
+
+Double-click `setup-frequent-backup.bat` once. It registers **SkyIslands Quick Backup**, which runs
+`backup-frequent.ps1` every 15 minutes at the lowest priority, copying only files that changed, one at
+a time with a small pause (`-GapMs`), into `C:\HytaleServerTest-QuickBackups\slot-01 ... slot-12`
+(the last 3 hours; change with `-Slots`). Each slot has a `taken-at.txt`. Log:
+`quick-backup-log.txt` in that folder. `setup-frequent-backup.bat -Check` / `-Remove`.
+
 ## backup-offsite.ps1 - copy the world somewhere else
 
 The server's own hourly backups sit on the same disk as the server. If that disk dies,
@@ -34,12 +42,14 @@ or the PC is stolen or wiped, they are gone too. This script zips the world
 
 Run it by hand once to test (in PowerShell):
 
-    powershell -NoProfile -ExecutionPolicy Bypass -File C:\HytaleServerTest\server-scripts\backup-offsite.ps1 -Destination "D:\SkyIslandsBackups"
+    powershell -NoProfile -ExecutionPolicy Bypass -File C:\HytaleServerTest\server-scripts\backup-offsite.ps1 -Destination "C:\SkyIslandsBackups"
 
 ### Run it every 6 hours automatically: setup-offsite-backup.bat
 
 Double-click `setup-offsite-backup.bat` and type the backup folder when asked
-(press Enter to accept the OneDrive / Google Drive folder it suggests, if it finds one).
+(press Enter to use `C:\SkyIslandsBackups` on this PC; a shared folder on another PC such as
+`\\PCNAME\SkyIslandsBackups` also works, and a run is skipped and logged in
+`offsite-backup-log.txt` next to the script if that PC can't be reached).
 It then:
 
 1. registers a Task Scheduler job called **SkyIslands Offsite Backup** that runs

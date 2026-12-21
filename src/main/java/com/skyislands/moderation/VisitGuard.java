@@ -12,18 +12,18 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Checks before a player is flown to someone else's island with /island visit (or the Visit button):
- * banned from that island, hit by another player in the last {@link #COMBAT_MS} ms (no escaping a
- * fight), and a {@link #COOLDOWN_MS} cooldown between visits. Admins skip all three.
+ * banned from that island, the island closed to visitors (only trusted players, any level, may come),
+ * hit by another player in the last {@link #COMBAT_MS} ms (no escaping a fight), and visit spam: the same
+ * island visited 3 times within a minute blocks visits there for a minute ({@link RequestLimiter}).
+ * Admins skip all of it.
  *
  * <p>Call {@link #refuseVisit} right before {@code service.teleportToIsland(player, target)}; if it
  * returns a message, send that and don't teleport.
  */
 public final class VisitGuard {
 
-    public static final long COOLDOWN_MS = 30_000;
     public static final long COMBAT_MS = 10_000;
 
-    private static final Map<UUID, Long> LAST_VISIT = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_PLAYER_HIT = new ConcurrentHashMap<>();
 
     private VisitGuard() {
@@ -42,17 +42,32 @@ public final class VisitGuard {
             String whose = target.ownerName().isEmpty() ? "that island" : target.ownerName() + "'s island";
             return ModIO.PREFIX + "You are banned from " + whose + ".";
         }
+        boolean member = com.skyislands.moderation.IslandTrust.canVisitClosed(target, uuid);
+        if (!member && !com.skyislands.protect.IslandFlags.get().get(target.id(),
+                com.skyislands.protect.IslandFlags.Flag.VISITS_OPEN)) {
+            String whose = target.ownerName().isEmpty() ? "That island" : target.ownerName() + "'s island";
+            return ModIO.PREFIX + whose + " is closed to visitors right now.";
+        }
         long now = System.currentTimeMillis();
         Long hit = LAST_PLAYER_HIT.get(id);
         if (hit != null && now - hit < COMBAT_MS) {
             return ModIO.PREFIX + "You can't fly away during a fight. Try again in " + secs(COMBAT_MS - (now - hit)) + ".";
         }
-        Long last = LAST_VISIT.get(id);
-        if (last != null && now - last < COOLDOWN_MS) {
-            return ModIO.PREFIX + "Please wait " + secs(COOLDOWN_MS - (now - last)) + " before visiting another island.";
+        if (!member) {
+            long wait = RequestLimiter.check(uuid, target.ownerUuid(), "visit");
+            if (wait > 0) {
+                return ModIO.PREFIX + "That's a lot of visits to the same island. Please wait " + RequestLimiter.seconds(wait) + ".";
+            }
         }
-        LAST_VISIT.put(id, now);
         return null;
+    }
+
+    /** Milliseconds left before this player counts as out of a fight (0 if not fighting). */
+    public static long combatLeftMs(@Nonnull UUID player) {
+        Long hit = LAST_PLAYER_HIT.get(player);
+        if (hit == null) return 0;
+        long left = COMBAT_MS - (System.currentTimeMillis() - hit);
+        return Math.max(0, left);
     }
 
     /** Called by the damage system when another player really hurt this player. */
@@ -62,7 +77,6 @@ public final class VisitGuard {
 
     /** Drop state for a player who left (optional). */
     public static void forget(@Nonnull UUID player) {
-        LAST_VISIT.remove(player);
         LAST_PLAYER_HIT.remove(player);
     }
 

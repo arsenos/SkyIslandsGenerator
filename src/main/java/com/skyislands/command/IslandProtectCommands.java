@@ -348,9 +348,8 @@ public final class IslandProtectCommands {
                     + ", z " + b[1] + " to " + b[3] + " (" + (b[2] - b[0] + 1) + " x " + (b[3] - b[1] + 1)
                     + " blocks, every height).");
             com.skyislands.protect.ProtectionConfig cfg = com.skyislands.protect.ProtectionConfig.get();
-            if (cfg.noBuildRing() > 0 && !plot.isStarter()) {
-                IslandCommand.say(ctx, "Around it is a " + cfg.noBuildRing() + "-block ring where only "
-                        + (cfg.ringMembersCanBuild() ? "the island's owner, trusted players and admins" : "admins") + " can build.");
+            if (cfg.buildOnlyInClaims()) {
+                IslandCommand.say(ctx, "Outside protected areas nobody but admins builds, except in a strip shared with a partner (/island partner).");
             }
         }
     }

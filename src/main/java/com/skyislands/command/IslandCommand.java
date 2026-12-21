@@ -49,6 +49,7 @@ public final class IslandCommand extends AbstractCommandCollection {
         // Replaces IslandProtectCommands.addTo(this, service): don't call both (duplicate subcommands).
         IslandTrustCommands.addTo(this, service);
         IslandModCommands.addTo(this, service);   // kick, ban, unban, bans, log
+        IslandPartnerCommands.addTo(this, service); // partner requests, /island deny
         com.skyislands.economy.Bounties.addTo(this);
         VoteCommands.addTo(this, service);
         // Removed on purpose: /island glider (ShrineService.addTo) and /island board|leave (RideCommands.addTo).

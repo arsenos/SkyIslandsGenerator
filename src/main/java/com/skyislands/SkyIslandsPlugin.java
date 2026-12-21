@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.3.3 (batch 9d)";
+    public static final String VERSION = "0.4.0 (batch 10)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -63,6 +63,8 @@ public class SkyIslandsPlugin extends JavaPlugin {
         } catch (Exception e) {
             throw new IllegalStateException("Could not read island-flags.json. Fix or move the file and restart.", e);
         }
+        com.skyislands.protect.ProtectionConfig.load(getDataDirectory().resolve("protection.json"));
+        com.skyislands.protect.Partners.load(getDataDirectory(), registry);
         com.skyislands.protect.ProtectionSystems.registerAll(getEntityStoreRegistry(),
                 new com.skyislands.protect.IslandProtection(registry));
 
@@ -84,9 +86,13 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.lore.ShrineService.install(this, service);
         com.skyislands.events.SkyEvents.install(this, service);
         com.skyislands.ride.RideService.install(this, service);
+        com.skyislands.arrival.ArrivalService.install(this, service);   // first-join flying-boat arrival + Welcome page
+        com.skyislands.moderation.Moderation.install(this, service);    // grief log, trust levels, bans, reports
         com.skyislands.whales.SkyWhales.install(this, service);
         com.skyislands.balloons.BalloonService.install(this, service);
         com.skyislands.hub.HubService.install(this, service);
+        com.skyislands.market.MarketService.install(this, service);     // player market stalls
+        com.skyislands.market.MarketService.registerSystems(getEntityStoreRegistry());
         com.skyislands.clouds.CloudService.install(this, service);
         com.skyislands.wind.WindService.install(this, service);
         com.skyislands.ambient.FireflyService.install(this, service);
@@ -116,6 +122,10 @@ public class SkyIslandsPlugin extends JavaPlugin {
         }
         getCommandRegistry().registerCommand(new CreateIslandCommand(service));
         getCommandRegistry().registerCommand(new IslandAdminCommand(service));
+        getCommandRegistry().registerCommand(new com.skyislands.market.MarketCommand());
+        getCommandRegistry().registerCommand(new com.skyislands.command.UnstuckCommand(service));
+        getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.Report());
+        getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.ReportsCmd());
         PlayerJoinListener joinListener = new PlayerJoinListener(service);
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, joinListener::onPlayerReady);
     }
@@ -137,6 +147,9 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.hub.HubService.stop();
         com.skyislands.portals.BossLoot.stop();
         com.skyislands.portals.PortalService.stop();
+        com.skyislands.market.MarketService.stop();
+        com.skyislands.moderation.Moderation.stop();
+        com.skyislands.arrival.ArrivalService.stop();
         com.skyislands.ride.RideService.stop();
         if (builder != null) {
             builder.shutdown();

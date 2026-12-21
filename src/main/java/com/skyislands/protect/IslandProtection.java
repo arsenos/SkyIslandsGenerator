@@ -18,15 +18,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@link #CLAIM_MARGIN} blocks on every side (the most its edge noise and trees reach), at every
  * height, with no rounding. Inside it only the owner, trusted players and admins may build. Server
  * islands (Starter Lobby, trading island, portal islands: owner {@link IslandPlot#SYSTEM_OWNER}) are
- * admin-only. Just outside a player island's claim is a no-build ring (see {@link ProtectionConfig});
- * beyond that anyone may build (sky bridges).
+ * admin-only. Outside every claim only admins build (ProtectionConfig.buildOnlyInClaims), except in
+ * strips shared by partnered neighbours ({@link Partners}).
  */
 public final class IslandProtection {
 
     /** Protected blocks past half the island's width on every side (= how far edge noise / trees reach). */
     public static final int CLAIM_MARGIN = SkyGrid.EDGE_MARGIN;
-    /** Default no-build ring outside player claims (the live value is ProtectionConfig.noBuildRing; 0 = off). */
-    public static final int NO_BUILD_RING = ProtectionConfig.NO_BUILD_RING;
     /** Extra ring around the footprint for the old chunk-rounded box ({@link #chunkClaimBounds}). */
     public static final int MARGIN_BLOCKS = 32;
     /** The old box is rounded out to whole chunks of this size (Hytale chunks are 32 x 32 columns). */
@@ -118,41 +116,6 @@ public final class IslandProtection {
         return best;
     }
 
-    /**
-     * Every player island whose no-build ring holds this column: outside its claim but within the
-     * ring size of it. Server islands have no ring. Empty when the ring is off.
-     */
-    @Nonnull
-    public java.util.List<IslandPlot> ringPlotsAt(int x, int z) {
-        int ring = ProtectionConfig.get().noBuildRing();
-        if (ring <= 0) return java.util.List.of();
-        java.util.List<IslandPlot> out = new java.util.ArrayList<>(1);
-        for (IslandPlot p : registry.allPlots()) {
-            if (p.isStarter() || !Realms.current(p)) continue;
-            int[] b = claimBounds(p);
-            if (x < b[0] - ring || x > b[2] + ring || z < b[1] - ring || z > b[3] + ring) continue;
-            if (x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3]) continue; // inside the claim itself
-            out.add(p);
-        }
-        return out;
-    }
-
-    /** The closest player island whose no-build ring holds this column, or null. */
-    @Nullable
-    public IslandPlot ringPlotAt(int x, int z) {
-        IslandPlot best = null;
-        long bestD2 = Long.MAX_VALUE;
-        for (IslandPlot p : ringPlotsAt(x, z)) {
-            long dx = x - p.centerWorldX();
-            long dz = z - p.centerWorldZ();
-            long d2 = dx * dx + dz * dz;
-            if (d2 < bestD2) {
-                best = p;
-                bestD2 = d2;
-            }
-        }
-        return best;
-    }
 
     /**
      * The market's answer for this block, or null when it has no opinion (no rule set, or the player

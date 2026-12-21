@@ -75,6 +75,11 @@ public final class VoteCommands {
                 return;
             }
         }
+        String refused = com.skyislands.moderation.VisitGuard.refuseVisit(player, target);
+        if (refused != null) {
+            player.sendMessage(com.hypixel.hytale.server.core.Message.raw(refused));
+            return;
+        }
         IslandCommand.say(ctx, "Flying you to " + target.ownerName() + "'s island...");
         service.teleportToIsland(player, target);
     }

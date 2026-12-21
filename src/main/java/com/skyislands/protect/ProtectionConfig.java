@@ -25,15 +25,18 @@ public final class ProtectionConfig {
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    /** Default width of the no-build ring just outside each player island's claim. 0 turns it off. */
-    public static final int NO_BUILD_RING = 16;
+    /** Permission that lets a non-admin player use Creative / the creator tools. Nobody has it by default. */
+    public static final String CREATIVE_PERMISSION = "skyislands.creative";
 
     private static volatile ProtectionConfig instance = new ProtectionConfig();
 
-    /** Blocks outside a player island's claim where only admins may build. 0 = off. */
-    private int noBuildRing = NO_BUILD_RING;
-    /** If true, the island's own owner/trusted players may also build in its ring (not where two rings overlap). */
-    private boolean ringMembersCanBuild = false;
+    /** Players may only build inside claims they own/are trusted on (and partner strips); open sky is admin-only. */
+    private boolean buildOnlyInClaims = true;
+    /**
+     * Creator tools that may be allowed later, one by one (tool item ids). Not enforced yet: the server's
+     * tool API isn't confirmed. Today Creative itself is off for anyone without skyislands.creative.
+     */
+    private java.util.List<String> allowedCreatorTools = new java.util.ArrayList<>();
     /** Visitors can't hurt animals, pets, mounts or other creatures inside someone else's claim. */
     private boolean protectCreatures = true;
     /** Visitors are taken off creatures/mounts that stand inside someone else's claim. */
@@ -59,8 +62,10 @@ public final class ProtectionConfig {
         try {
             if (Files.exists(file)) {
                 JsonObject o = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
-                c.noBuildRing = Math.max(0, Math.min(256, intOr(o, "noBuildRing", c.noBuildRing)));
-                c.ringMembersCanBuild = boolOr(o, "ringMembersCanBuild", c.ringMembersCanBuild);
+                c.buildOnlyInClaims = boolOr(o, "buildOnlyInClaims", c.buildOnlyInClaims);
+                if (o.has("allowedCreatorTools") && o.get("allowedCreatorTools").isJsonArray()) {
+                    for (var e : o.getAsJsonArray("allowedCreatorTools")) c.allowedCreatorTools.add(e.getAsString());
+                }
                 c.protectCreatures = boolOr(o, "protectCreatures", c.protectCreatures);
                 c.protectMounts = boolOr(o, "protectMounts", c.protectMounts);
                 c.creativeCheck = boolOr(o, "creativeCheck", c.creativeCheck);
@@ -76,8 +81,10 @@ public final class ProtectionConfig {
 
     private static void save(Path file, ProtectionConfig c) {
         JsonObject o = new JsonObject();
-        o.addProperty("noBuildRing", c.noBuildRing);
-        o.addProperty("ringMembersCanBuild", c.ringMembersCanBuild);
+        o.addProperty("buildOnlyInClaims", c.buildOnlyInClaims);
+        com.google.gson.JsonArray tools = new com.google.gson.JsonArray();
+        c.allowedCreatorTools.forEach(tools::add);
+        o.add("allowedCreatorTools", tools);
         o.addProperty("protectCreatures", c.protectCreatures);
         o.addProperty("protectMounts", c.protectMounts);
         o.addProperty("creativeCheck", c.creativeCheck);
@@ -110,12 +117,13 @@ public final class ProtectionConfig {
         }
     }
 
-    public int noBuildRing() {
-        return noBuildRing;
+    public boolean buildOnlyInClaims() {
+        return buildOnlyInClaims;
     }
 
-    public boolean ringMembersCanBuild() {
-        return ringMembersCanBuild;
+    @Nonnull
+    public java.util.List<String> allowedCreatorTools() {
+        return java.util.List.copyOf(allowedCreatorTools);
     }
 
     public boolean protectCreatures() {
@@ -141,7 +149,7 @@ public final class ProtectionConfig {
     /** One line for logs / admin info. */
     @Nonnull
     public String describe() {
-        return "noBuildRing=" + noBuildRing + ", ringMembersCanBuild=" + ringMembersCanBuild
+        return "buildOnlyInClaims=" + buildOnlyInClaims + ", allowedCreatorTools=" + allowedCreatorTools
                 + ", protectCreatures=" + protectCreatures + ", protectMounts=" + protectMounts
                 + ", creativeCheck=" + creativeCheck + ", forceAdventureForVisitors=" + forceAdventureForVisitors
                 + ", blockBuckets=" + blockBuckets;

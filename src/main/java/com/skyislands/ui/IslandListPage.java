@@ -185,11 +185,17 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         else if (a.startsWith("visit:")) {
             IslandPlot p = service.registry().findById(a.substring(6)).orElse(null);
             if (p != null && p.built()) {
-                close();
-                service.teleportToIsland(player, p);
-                return;
+                String refused = com.skyislands.moderation.VisitGuard.refuseVisit(player, p);
+                if (refused != null) {
+                    status = refused.replace("[Sky Islands] ", "");
+                } else {
+                    close();
+                    service.teleportToIsland(player, p);
+                    return;
+                }
+            } else {
+                status = "That island is gone.";
             }
-            status = "That island is gone.";
         } else if (a.startsWith("vote:")) {
             IslandPlot p = service.registry().findById(a.substring(5)).orElse(null);
             if (p == null) {

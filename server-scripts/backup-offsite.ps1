@@ -4,12 +4,16 @@
     so a dead disk or a broken PC does not take your world with it.
 
     Usage (from a PowerShell window):
+      .\backup-offsite.ps1                                                 (to C:\SkyIslandsBackups)
+      .\backup-offsite.ps1 -Destination '\\OTHER-PC\SkyIslandsBackups'      (later: a shared folder on another PC)
       .\backup-offsite.ps1 -Destination 'D:\SkyIslandsBackups'
       .\backup-offsite.ps1 -Destination "$env:USERPROFILE\OneDrive\SkyIslandsBackups" -Keep 30
 
     Settings:
       -ServerDir    server folder                     (default C:\HytaleServerTest)
-      -Destination  where the zips go                 (REQUIRED, no default)
+      -Destination  where the zips go                 (default C:\SkyIslandsBackups, on this PC,
+                                                       outside the server folder; a shared folder on
+                                                       another PC like \\OTHER-PC\SkyIslandsBackups also works)
       -Keep         how many dated zips to keep        (default 14; older ones are deleted)
 
     What goes into each zip (SkyIslands-yyyy-MM-dd_HHmm.zip):
@@ -24,6 +28,8 @@
       0 = backup made, nothing skipped
       2 = backup made, but some locked files were skipped (see summary / backup-log.txt)
       1 = backup failed
+      3 = skipped: the destination (second PC / USB drive) could not be reached.
+          Nothing was copied; a line is added to offsite-backup-log.txt next to this script.
 
     =====================================================================
     RUN IT AUTOMATICALLY EVERY 6 HOURS (Windows Task Scheduler)
@@ -59,8 +65,7 @@
 #>
 param(
     [string]$ServerDir = 'C:\HytaleServerTest',
-    [Parameter(Mandatory = $true)]
-    [string]$Destination,
+    [string]$Destination = 'C:\SkyIslandsBackups',
     [ValidateRange(1, 10000)]
     [int]$Keep = 14
 )
@@ -96,9 +101,24 @@ if (-not (Test-Path $universe)) {
 # The destination's drive must exist (for example, the USB drive is plugged in).
 $destFull = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination).TrimEnd('\')
 $destRoot = [System.IO.Path]::GetPathRoot($destFull)
-if (-not (Test-Path $destRoot)) {
-    Say "The destination drive $destRoot is not available. Is the USB drive plugged in?" Red
-    exit 1
+# A log next to this script too, because when the destination is unreachable we can't write there.
+function Write-LocalLog([string]$Text) {
+    try {
+        $line = '{0}  {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Text
+        Add-Content -Path (Join-Path $PSScriptRoot 'offsite-backup-log.txt') -Value $line -ErrorAction Stop
+    } catch { }
+}
+if (-not $destRoot -or -not (Test-Path $destRoot)) {
+    if ($destFull.StartsWith('\\')) {
+        Say "Can't reach the shared folder $destRoot." Yellow
+        Say "Is the second PC on and awake, and is the folder still shared? (SERVER-GUIDE: 'Offsite copy to your second PC')" Yellow
+        if ($destFull -like '\\OTHER-PC\*') { Say "OTHER-PC is a placeholder: use your second PC's real name." Yellow }
+    } else {
+        Say "The destination drive $destRoot is not available. Is the USB drive plugged in?" Yellow
+    }
+    Say "Skipped this backup; nothing was copied. The next scheduled run will try again." Yellow
+    Write-LocalLog "SKIPPED: $destRoot not reachable"
+    exit 3
 }
 
 # Refuse a destination inside the server folder: that is not a second place.
@@ -254,5 +274,6 @@ if ($skipped.Count -gt 0) {
 }
 Say '========================================================' Green
 
+Write-LocalLog ("OK: {0} to {1}" -f $zipName, $Destination)
 Write-BackupLog ("OK: {0} ({1} MB), skipped {2} file(s), kept {3}, deleted {4}" -f $zipName, $sizeMB, $skipped.Count, $keptCount, $removed)
 exit $exitCode

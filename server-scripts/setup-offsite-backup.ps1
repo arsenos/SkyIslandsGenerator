@@ -56,6 +56,7 @@ function Describe-Result([long]$Code) {
         0          { return 'OK: backup made, nothing skipped.' }
         2          { return 'OK: backup made, a few locked files were skipped (usually harmless).' }
         1          { return 'FAILED: see backup-log.txt in the destination folder.' }
+        3          { return 'SKIPPED: the second PC / drive could not be reached (see offsite-backup-log.txt next to the script).' }
         267009     { return 'Still running.' }
         267011     { return 'Has not run yet.' }
         default    { return "Unexpected result code $Code. Run backup-offsite.ps1 by hand to see the error." }
@@ -124,11 +125,10 @@ if (-not (Test-Path (Join-Path $ServerDir 'universe'))) {
 
 # --- 2. Ask for the destination if it wasn't given ----------------------------
 if ([string]::IsNullOrWhiteSpace($Destination)) {
-    Say 'Where should the backups go? Pick a place that is NOT the server''s disk:' Cyan
-    $suggest = $null
-    foreach ($cloud in @($env:OneDrive, $env:OneDriveConsumer, (Join-Path $env:USERPROFILE 'Google Drive'), 'G:\My Drive')) {
-        if ($cloud -and (Test-Path $cloud)) { $suggest = Join-Path $cloud 'SkyIslandsBackups'; break }
-    }
+    Say 'Where should the backups go? Anywhere outside the server folder:' Cyan
+    $suggest = 'C:\SkyIslandsBackups'
+    Say '  - a folder on this PC outside the server folder, for example C:\SkyIslandsBackups, or'
+    Say '  - a shared folder on another PC, for example \\OTHER-PC\SkyIslandsBackups, or'
     Say '  - a cloud-synced folder (OneDrive, Google Drive), or'
     Say '  - a USB drive or second drive, for example D:\SkyIslandsBackups'
     if ($suggest) { Say "  Press Enter to use: $suggest" }
@@ -144,7 +144,14 @@ if ([string]::IsNullOrWhiteSpace($Destination)) {
 $destFull = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination).TrimEnd('\')
 $destRoot = [System.IO.Path]::GetPathRoot($destFull)
 if (-not $destRoot -or -not (Test-Path $destRoot)) {
-    Say "The drive for $destFull is not available. Plug in the USB drive or pick another folder." Red
+    if ($destFull.StartsWith('\\')) {
+        Say "Can't reach $destRoot from this PC." Red
+        Say "On the second PC: share the folder (SERVER-GUIDE 'Offsite copy to your second PC')," Red
+        Say "then test it here: press Windows+R, paste $destRoot and press Enter. A folder should open." Red
+    } else {
+        Say "The drive for $destFull is not available. Plug in the USB drive or pick another folder." Red
+    }
+    Say 'Nothing was changed.' Red
     exit 1
 }
 if (($destFull + '\').StartsWith($ServerDir + '\', [System.StringComparison]::OrdinalIgnoreCase)) {

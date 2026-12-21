@@ -173,6 +173,13 @@ public final class IslandService {
         builder.enqueueClear(world, plot, done -> {
             registry.remove(done.id());
             com.skyislands.worldgen.ShaperCache.forget(done.id());
+            try {
+                // partnerships and chest/visit trust of a deleted island go with it
+                com.skyislands.protect.Partners.forgetIsland(done.id());
+                com.skyislands.moderation.IslandTrust.forgetIsland(done.id());
+            } catch (Throwable t) {
+                LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Could not clear partners/trust of " + done.id());
+            }
             LOG.at(Level.INFO).log("[SkyIslands] Deleted " + done.id());
         });
     }

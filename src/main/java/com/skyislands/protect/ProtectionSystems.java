@@ -115,18 +115,13 @@ public final class ProtectionSystems {
             if (!use) protection.deny(player, plot, what);
             return !use; // uses are sorted out by UseBlock (doors, chests, ... have their own rules)
         }
-        if (use) return false; // the no-build ring stops building only
-        java.util.List<IslandPlot> rings = protection.ringPlotsAt(pos.x, pos.z);
-        if (rings.isEmpty() || IslandProtection.isAdmin(player)) return false;
-        if (ProtectionConfig.get().ringMembersCanBuild()) {
-            String uuid = player.getUuid().toString();
-            boolean memberOfAll = true;
-            for (IslandPlot r : rings) memberOfAll &= IslandProtection.isMember(r, uuid);
-            if (memberOfAll) return false;
-        }
-        IslandPlot ring = protection.ringPlotAt(pos.x, pos.z);
-        protection.tell(player, "You can't " + what + " this close to " + IslandProtection.whose(ring != null ? ring : rings.get(0))
-                + ": nobody builds within " + ProtectionConfig.get().noBuildRing() + " blocks of an island's protected area.");
+        if (use) return false; // only building is limited outside claims
+        // Sam (batch 10): players only build inside a claim they own or are trusted on, or in a
+        // partner strip between two partnered islands. Open sky is admin-only (no floating blocks).
+        if (!ProtectionConfig.get().buildOnlyInClaims() || IslandProtection.isAdmin(player)) return false;
+        if (Partners.canBuildInStrip(player, pos.x, pos.z)) return false;
+        protection.tell(player, "You can only " + what + " on your own island (or one you're trusted on). "
+                + "Open sky stays clear; neighbours can share the gap with /island partner.");
         return true;
     }
 
@@ -377,8 +372,31 @@ public final class ProtectionSystems {
                 }
                 return;
             }
-            if (plot == null || IslandProtection.canBuild(player, plot)) return;
             BlockType type = event.getBlockType();
+            if (plot == null) {
+                // a partner strip: only the two partners (and their build-trusted players) open its containers
+                if (pos != null && type != null && isContainer(type) && inSkyGrid(buffer, event.getChunkGrid())
+                        && !IslandProtection.isAdmin(player) && Partners.pairAt(pos.x, pos.z) != null
+                        && !Partners.canBuildInStrip(player, pos.x, pos.z)) {
+                    event.setCancelled(true);
+                    protection.tell(player, "That belongs to the island partners here: you can't open containers.");
+                }
+                return;
+            }
+            // owner picking chests for a chest-trusted player (/island trust <player> chest): opening a chest
+            // on their island gives or takes it instead of opening it
+            if (pos != null && type != null && isContainer(type)) {
+                com.skyislands.moderation.IslandTrust.Pick pick = com.skyislands.moderation.IslandTrust.picking(player.getUuid());
+                if (pick != null && pick.islandId().equals(plot.id())) {
+                    boolean given = com.skyislands.moderation.IslandTrust.toggleChest(plot.id(), pick.uuid(), pos.x, pos.y, pos.z);
+                    event.setCancelled(true);
+                    player.sendMessage(com.hypixel.hytale.server.core.Message.raw("[Sky Islands] " + pick.name()
+                            + (given ? " can now open this chest." : " can no longer open this chest.")
+                            + " Open more, or /island chest done."));
+                    return;
+                }
+            }
+            if (IslandProtection.canBuild(player, plot)) return;
             String id = blockId(type);
             IslandFlags flags = IslandFlags.get();
             String what = null;
@@ -394,6 +412,9 @@ public final class ProtectionSystems {
             } else if (isSign(id)) {
                 what = "edit signs";
             } else if (isContainer(type)) {
+                if (pos != null && com.skyislands.moderation.IslandTrust.canUseChest(plot, player.getUuid().toString(), pos.x, pos.y, pos.z)) {
+                    return; // a chest the owner shared with this player
+                }
                 if (plot.isStarter() || !flags.get(plot.id(), IslandFlags.Flag.VISITORS_CAN_USE_CONTAINERS)) {
                     what = "open containers";
                 }
@@ -741,7 +762,8 @@ public final class ProtectionSystems {
             World world = store.getExternalData().getWorld();
             if (!IslandService.isSkyWorld(world)) {
                 allowedMount.remove(id);
-                creativeWarned.remove(id);
+                // creator tools are off for regular players in every world (Sam, batch 10)
+                if (ProtectionConfig.get().creativeCheck()) checkCreative(index, chunk, world, player, null, creativeNotAllowed(player));
                 return;
             }
             TransformComponent t = chunk.getComponent(index, TransformComponent.getComponentType());
@@ -751,7 +773,7 @@ public final class ProtectionSystems {
             boolean visitor = plot != null && !IslandProtection.canBuild(player, plot);
             ProtectionConfig cfg = ProtectionConfig.get();
             if (cfg.protectMounts() && !mountsBroken) checkMount(index, chunk, buffer, world, player, plot, visitor);
-            if (cfg.creativeCheck()) checkCreative(index, chunk, world, player, plot, visitor);
+            if (cfg.creativeCheck()) checkCreative(index, chunk, world, player, plot, creativeNotAllowed(player));
         }
 
         private void checkMount(int index, ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> buffer,
@@ -807,23 +829,28 @@ public final class ProtectionSystems {
             }
         }
 
+        /** Creative / creator tools are for admins and players given skyislands.creative only. */
+        private static boolean creativeNotAllowed(PlayerRef player) {
+            return !IslandProtection.isAdmin(player) && !player.hasPermission(ProtectionConfig.CREATIVE_PERMISSION);
+        }
+
         private void checkCreative(int index, ArchetypeChunk<EntityStore> chunk, World world, PlayerRef player,
-                                   @Nullable IslandPlot plot, boolean visitor) {
+                                   @Nullable IslandPlot plot, boolean notAllowed) {
             java.util.UUID id = player.getUuid();
             Player p = chunk.getComponent(index, Player.getComponentType());
-            if (!visitor || plot == null || p == null || !isCreative(p)) {
+            if (!notAllowed || p == null || !isCreative(p)) {
                 creativeWarned.remove(id);
                 return;
             }
             boolean switchIt = ProtectionConfig.get().forceAdventureForVisitors() && setGameMode != null;
             boolean first = creativeWarned.add(id);
             if (first || switchIt) {
-                protection.tell(player, IslandProtection.protectedAreaText(plot) + ": visitors can't use Creative here."
-                        + (switchIt ? " Switching you to Adventure." : " Please switch to Adventure while you're here."));
+                protection.tell(player, "Creative and the creator tools are for staff only on this server."
+                        + (switchIt ? " Switching you to Adventure." : " Please switch to Adventure."));
             }
             if (first) {
-                LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " is in Creative on "
-                        + IslandProtection.whose(plot) + " (not a member).");
+                LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " is in Creative without permission"
+                        + (plot != null ? " on " + IslandProtection.whose(plot) : "") + ".");
             }
             if (switchIt) {
                 Ref<EntityStore> pref = chunk.getReferenceTo(index);
@@ -880,7 +907,7 @@ public final class ProtectionSystems {
                 Player p = st.getComponent(pref, Player.getComponentType());
                 if (p == null || !isCreative(p)) return;
                 m.invoke(null, pref, GameMode.Adventure, st);
-                LOG.at(Level.INFO).log("[SkyIslands] Switched " + player.getUsername() + " to Adventure (visitor on another island).");
+                LOG.at(Level.INFO).log("[SkyIslands] Switched " + player.getUsername() + " to Adventure (no Creative permission).");
             } catch (ReflectiveOperationException | RuntimeException e) {
                 setGameMode = null;
                 LOG.at(Level.WARNING).log("[SkyIslands] Can't switch game modes on this server version (" + e

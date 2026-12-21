@@ -1,4 +1,4 @@
-# Sky Islands: public server guide (batch 9c)
+# Sky Islands: public server guide (batch 10)
 
 This page explains what batch 6 changed, which settings you can edit, and what to do before
 opening the server to the public. The scripts and the port guide are in the `server-scripts` folder.
@@ -48,6 +48,85 @@ opening the server to the public. The scripts and the port guide are in the `ser
 
 All these files are in the plugin's data folder on the server (the same folder as `islands.json`
 and `config.json`, inside `mods`).
+
+## Batch 10 changes (0.4.0)
+
+This one pull request also contains batch 9c and 9d, so PRs #6 and #7 can be closed after it's merged.
+Nothing here has been tested in game yet. "Test" lines say what to try.
+
+**Building and protection**
+- Players only build or break inside a claim they own or are trusted on. Open sky outside claims stays
+  clear for everyone but admins. Claims are tighter: island width / 2 + 16 blocks from the centre, and
+  `/island map` draws that square ("Protected area (owner builds only)"). `/island border` explains it.
+  Test: build just outside your square (refused), inside (works), as op anywhere (works).
+- Neighbour partners: `/island partner <player>` asks a neighbour; they answer with
+  `/island partner accept [player]` or `/island deny [player]`. Requests expire after 2 minutes. Once
+  accepted, the strip between the two squares is shared by both owners (and their build-trusted players).
+  Only islands that face each other with nothing in between qualify (not diagonal, gap up to 400 blocks).
+  `/island partner end <player>` ends it; builds in the strip stay but only admins can change them after.
+  `/island partner list`. Bridges between islands that aren't partners can't be built.
+- Creative and creator tools: staff only (op, `skyislands.admin`, or `skyislands.creative`). A regular
+  player in Creative is put back in Adventure. `allowedCreatorTools` in protection.json is a placeholder
+  list for later; it allows nothing yet.
+- Visitors can't hurt creatures, pets or mounts on someone's island, and can't ride other people's
+  mounts. Mod storage counts as a container, signs and buckets are members-only, projectiles from
+  visitors don't break blocks, display entities are protected.
+- New island switches in `/island permissions`: `visitorsCanUseFurniture` (on), `visitorsCanPickUp`
+  (off), `visitsOpen` (on; off = only trusted players can `/island visit`).
+- Flying machines and mounts can fly over other islands; protection only stops block changes.
+  `/unstuck` (60 s cooldown, not during a fight) takes you off a server ride and sends you to your own
+  island's spawn, or the Starter Lobby if you have none. Staff: `/islandadmin unstuck <player>`. It uses
+  island spawn points because they're known to be safe; your own vehicle stays where it was.
+- protection.json (plugin folder) switches: buildOnlyInClaims, protectCreatures, protectMounts,
+  creativeCheck, forceAdventureForVisitors, blockBuckets. Fire and lava spread can't be blocked yet.
+
+**Trust, visits, requests**
+- `/island trust <player> [build|visit|chest]`. build = everything; visit = can visit while your island
+  is closed; chest = only chests you pick. After `/island trust <player> chest`, open each chest you want
+  to share within 60 seconds (opening it toggles it), then `/island chest done`. `/island chest list`
+  shows your shared chests and who can open each. (A list window to pick chests wasn't possible: the
+  server can't list existing chests without scanning blocks, so opening them is the picker.)
+- `/island kick <player>`, `/island ban|unban <player>`, `/island bans`. Staff can't be kicked or banned.
+- Same request (visit, partner) to the same person 3 times in 1 minute: that sender's requests of that
+  kind to that person are stopped for 1 minute; the sender sees "wait N seconds". No visiting within
+  10 seconds of being hit by a player.
+- Mutes: not added in this batch. Please check tonight whether the Essentials mod is on the server and
+  has /mute; the plugin's older `/islandadmin mute` is still there.
+
+**Moderation**
+- Grief log: `/island log [page]` shows who broke or placed what on your island (7 days, in
+  grief-log/). Staff: `/islandadmin rollback <player> <minutes>` undoes their block edits (rotation and
+  chest contents are not restored).
+- `/report <player> <reason>` for everyone; staff use `/reports`, `/reports view|tp|close <id>`. Stored in
+  reports.json. A Discord webhook can be added later in reports-config.json (`discordWebhookUrl`); keep
+  that URL out of GitHub.
+- Ranks: player (default), moderator (`skyislands.moderator`), admin (`skyislands.admin` or op).
+
+**Market, portal, first join**
+- Market stalls on the trading island: 12x12 blocks, up to 32. `/market claim|unclaim|where|list`,
+  `/market chest|stock|price|unprice|shop|npc|earnings`; admin `/islandadmin market`. Sales keep going
+  while the owner is offline. Buying is off ("Buying opens soon") until the Orbis Horizon balance is
+  confirmed on Thursday.
+- One survival portal on the Starter Lobby (east side), world SkyPortal_A, resets Monday 00:00 UTC with
+  bosses. The old portal islands are removed once on start. The log shows "Survival portal on the
+  Starter Lobby ...".
+- First join: a flying boat brings the player over the Starter Lobby; they jump and land in the plaza
+  with no fall damage, then see the welcome and rules page, then the island prompt. `/skip` skips it,
+  `/welcome` reopens the page. Staff: `/islandadmin arrival test|page|status|reload` (arrival.json). The
+  third-person camera is a hook only until the camera API is checked Thursday.
+
+**Backups (all on this PC for now)**
+- Every 15 minutes: double-click `server-scripts\setup-frequent-backup.bat`. It copies the world gently
+  (lowest priority, one file at a time, only changed files) into C:\HytaleServerTest-QuickBackups,
+  keeping the last 3 hours (12 copies). `-Check` / `-Remove` work like the offsite one. To restore, see
+  the top of backup-frequent.ps1.
+- Every 6 hours: `setup-offsite-backup.bat`, press Enter to use C:\SkyIslandsBackups (14 zips kept).
+  A shared folder on another PC (`\\PCNAME\SkyIslandsBackups`) also works later; if it can't be
+  reached the run is skipped and noted in offsite-backup-log.txt next to the script.
+- The server's own hourly backup stays as it is.
+
+**Thursday checks (Claude Code on your PC)**: third-person camera API, Orbis Horizon balance for the
+market, asset ids for the flying boat, and whether the server has a built-in backup-frequency setting.
 
 ## Batch 9d changes
 
