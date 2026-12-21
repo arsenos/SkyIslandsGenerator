@@ -1,0 +1,34 @@
+$GroupRow = "TriggerVolumeBrowseGroupRow.ui";
+
+Button #Row {
+  LayoutMode: Left;
+  Anchor: (Height: 26);
+  Style: $GroupRow.@NormalRowStyle;
+  Padding: (Left: 8, Right: 4);
+
+  Group #Indent {
+    Anchor: (Width: 8);
+    Visible: false;
+  }
+
+  Group #ColorBar {
+    Anchor: (Width: 3, Right: 6);
+    Visible: false;
+  }
+
+  Group #TextColumn {
+    FlexWeight: 1;
+    LayoutMode: Top;
+
+    Label #Label {
+      Anchor: (Height: 18);
+      Style: (FontSize: 13, TextColor: #b7cedd, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+    }
+
+    Group #TagChips {
+      Anchor: (Top: 2);
+      LayoutMode: LeftWrap;
+      Visible: false;
+    }
+  }
+}

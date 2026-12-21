@@ -1,0 +1,35 @@
+$C = "../../Common.ui";
+
+// A boxed card in the side panel: one fork of the inspected stage, or one entry of the shared
+// context. Boxed so entries read as separate blocks instead of one run of rows.
+Group #Fork {
+  LayoutMode: Top;
+  Anchor: (Bottom: 8);
+  Background: (Color: #0c1420(0.5));
+  Padding: (Full: 6);
+
+  Group #Header {
+    LayoutMode: Left;
+    Anchor: (Height: 20);
+
+    Group #Rail {
+      Anchor: (Width: 3, Right: 6);
+      Background: (Color: #4274a5);
+    }
+
+    Label #Label {
+      FlexWeight: 1;
+      Style: (FontSize: 12, RenderBold: true, TextColor: #b7cedd, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+    }
+
+    Label #Badge {
+      Anchor: (Width: 120, Left: 6);
+      Style: (FontSize: 11, TextColor: #9aacbc, HorizontalAlignment: End, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+    }
+  }
+
+  Group #Items {
+    LayoutMode: Top;
+    Anchor: (Top: 3);
+  }
+}

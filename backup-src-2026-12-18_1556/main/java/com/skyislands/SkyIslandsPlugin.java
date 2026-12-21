@@ -1,0 +1,107 @@
+package com.skyislands;
+
+import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
+import com.hypixel.hytale.server.core.plugin.JavaPlugin;
+import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
+import com.hypixel.hytale.server.core.universe.world.worldgen.provider.IWorldGenProvider;
+import com.skyislands.build.IslandBuilder;
+import com.skyislands.command.CreateIslandCommand;
+import com.skyislands.command.IslandAdminCommand;
+import com.skyislands.command.IslandCommand;
+import com.skyislands.grid.IslandPlot;
+import com.skyislands.grid.IslandRegistry;
+import com.skyislands.grid.IslandRegistryHolder;
+import com.skyislands.grid.IslandStorage;
+import com.skyislands.grid.PlayerLimits;
+import com.skyislands.grid.SkyConfig;
+import com.skyislands.grid.SkyGrid;
+import com.skyislands.worldgen.SkyIslandsWorldGenProvider;
+
+import javax.annotation.Nonnull;
+import java.util.List;
+
+public class SkyIslandsPlugin extends JavaPlugin {
+
+    private IslandService service;
+    private IslandBuilder builder;
+
+    public SkyIslandsPlugin(@Nonnull JavaPluginInit init) {
+        super(init);
+    }
+
+    @Override
+    protected void setup() {
+        getLogger().atInfo().log("Loading SkyIslandsGenerator...");
+
+        // 0. Settings (config.json), before anything reads them.
+        try {
+            SkyConfig.load(getDataDirectory().resolve("config.json"));
+            getLogger().atInfo().log("Random island width " + SkyGrid.RANDOM_WIDTH_MIN + "-" + SkyGrid.RANDOM_WIDTH_MAX
+                    + ", max " + SkyGrid.MAX_PLAYER_ISLAND_WIDTH + ", " + SkyGrid.MAX_ISLANDS_PER_PLAYER + " islands per player");
+        } catch (Exception e) {
+            throw new IllegalStateException("Could not read config.json. Fix or move the file and restart.", e);
+        }
+
+        // 1. Load saved islands before any world (and so the generator) starts.
+        IslandRegistry registry = IslandRegistryHolder.get();
+        IslandStorage storage = new IslandStorage(getDataDirectory().resolve("islands.json"));
+        try {
+            List<IslandPlot> loaded = storage.load();
+            registry.loadAll(loaded);
+            getLogger().atInfo().log("Loaded " + loaded.size() + " islands from " + storage.file());
+        } catch (Exception e) {
+            // Don't start with an empty list: new islands could be placed on top of existing ones.
+            throw new IllegalStateException("Could not read " + storage.file() + ". Fix or move the file and restart.", e);
+        }
+        registry.ensureStarterPlot();
+        try {
+            com.skyislands.protect.IslandFlags.load(getDataDirectory().resolve("island-flags.json"));
+        } catch (Exception e) {
+            throw new IllegalStateException("Could not read island-flags.json. Fix or move the file and restart.", e);
+        }
+        com.skyislands.protect.ProtectionSystems.registerAll(getEntityStoreRegistry(),
+                new com.skyislands.protect.IslandProtection(registry));
+
+        PlayerLimits limits = new PlayerLimits(getDataDirectory().resolve("player-limits.json"));
+        try {
+            limits.load();
+        } catch (Exception e) {
+            throw new IllegalStateException("Could not read player-limits.json. Fix or move the file and restart.", e);
+        }
+
+        builder = new IslandBuilder();
+        service = new IslandService(registry, storage, builder, limits);
+        registry.setChangeListener(service::save);
+        service.save();
+
+        // 2. World generator, selectable in a world's config as "SkyIslands".
+        IWorldGenProvider.CODEC.register(
+                SkyIslandsWorldGenProvider.TYPE_ID,
+                SkyIslandsWorldGenProvider.class,
+                SkyIslandsWorldGenProvider.CODEC
+        );
+
+        // 3. Commands and events.
+        getCommandRegistry().registerCommand(new IslandCommand(service));
+        getCommandRegistry().registerCommand(new CreateIslandCommand(service));
+        getCommandRegistry().registerCommand(new IslandAdminCommand(service));
+        PlayerJoinListener joinListener = new PlayerJoinListener(service);
+        getEventRegistry().registerGlobal(PlayerReadyEvent.class, joinListener::onPlayerReady);
+    }
+
+    @Override
+    protected void start() {
+        builder.start();
+        getLogger().atInfo().log("SkyIslandsGenerator is running.");
+    }
+
+    @Override
+    protected void shutdown() {
+        if (builder != null) {
+            builder.shutdown();
+        }
+        if (service != null) {
+            service.save();
+        }
+    }
+}

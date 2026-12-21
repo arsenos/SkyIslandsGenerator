@@ -1,0 +1,70 @@
+$C = "../../Common.ui";
+
+@FieldLabelStyle = (...$C.@DefaultLabelStyle, FontSize: 13, RenderBold: true);
+
+Group {
+  LayoutMode: Top;
+  Anchor: (Bottom: 8);
+  Background: (Color: #000000(0.15));
+  Padding: (Full: 8);
+
+  Group {
+    LayoutMode: Left;
+    Anchor: (Bottom: 8);
+
+    Group {
+      LayoutMode: Top;
+      FlexWeight: 1;
+      Anchor: (Right: 4, Bottom: 8);
+
+      Label {
+        Anchor: (Bottom: 4);
+        Text: %server.customUI.blockSpawner.createSpawner.name;
+        Style: @FieldLabelStyle;
+        TooltipText: %server.customUI.blockSpawner.entry.blockType;
+        TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+      }
+
+      $C.@DropdownBox #Name {
+        @Anchor = (Left: 0);
+        ShowSearchInput: true;
+      }
+    }
+
+    $C.@CancelTextButton #RemoveButton {
+      @Text = %server.customUI.blockSpawner.entry.remove;
+      Anchor: (Width: 60, Height: 26, Top: 2);
+    }
+  }
+
+  Group {
+    LayoutMode: Top;
+    FlexWeight: 1;
+    Anchor: (Right: 4, Bottom: 8);
+
+    Label {
+      Anchor: (Bottom: 4);
+      Text: %server.customUI.blockSpawner.createSpawner.weight;
+      Style: @FieldLabelStyle;
+      TooltipText: %server.customUI.blockSpawner.entry.weight;
+      TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+    }
+
+    $C.@NumberField #Weight {
+      Format: (MaxDecimalPlaces: 3, Step: 1, Placeholder: "100");
+    }
+  }
+
+  Label {
+    Anchor: (Bottom: 4);
+    Text: %server.customUI.blockSpawner.createSpawner.droplist;
+    Style: @FieldLabelStyle;
+    TooltipText: %server.customUI.blockSpawner.entry.droplist;
+    TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+  }
+
+  $C.@DropdownBox #Droplist {
+    @Anchor = (Left: 0, Bottom: 8);
+    ShowSearchInput: true;
+  }
+}

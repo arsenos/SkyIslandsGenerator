@@ -1,0 +1,38 @@
+$Common = "../../Common.ui";
+$Intro = "../../Common/IntroModal.ui";
+
+$Intro.@IntroModal {
+  @Title = %server.customUI.abilityBenchIntro.title;
+  @ImageWidth = 465;
+  @ImageHeight = 359;
+
+  #ContentText {
+    $Intro.@BulletPoint {
+      @Top = 32;
+      @Text = %server.customUI.abilityBenchIntro.bullet1;
+    }
+
+    $Intro.@BulletPoint {
+      @Top = 20;
+      @Text = %server.customUI.abilityBenchIntro.bullet2;
+    }
+
+    $Intro.@BulletPoint {
+      @Top = 20;
+      @Text = %server.customUI.abilityBenchIntro.bullet3;
+    }
+  }
+
+  #ContentImage {
+    Group {
+      Background: "AbilityBenchIntro/ModalLattice.png";
+    }
+  }
+
+  #Body {
+    $Common.@TextButton #DiscoverRunesButton {
+      @Anchor = $Intro.@ButtonAnchor;
+      @Text = %server.customUI.abilityBenchIntro.discoverRunes;
+    }
+  }
+}

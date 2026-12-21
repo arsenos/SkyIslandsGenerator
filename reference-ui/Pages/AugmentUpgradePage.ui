@@ -1,0 +1,60 @@
+$C = "../Common.ui";
+
+@SatisfiedQuantityColor = #48d185;
+@UnsatisfiedQuantityColor = #d13b3b;
+
+$C.@PageOverlay {
+  LayoutMode: Middle;
+
+  $C.@RunicPanel {
+    #Header {
+      Label #Title {
+        Anchor: (Bottom: 16);
+        Style: $C.@RunicHeadlineStyle;
+      }
+
+      Label #State {
+        Anchor: (Bottom: 12);
+        Style: $C.@RunicTitleStyle;
+      }
+
+      Label #Description {
+        Style: $C.@RunicBodyStyle;
+      }
+    }
+
+    #Body {
+      Group #CostRow {
+        LayoutMode: Center;
+        Anchor: (Bottom: 24);
+
+        Group #CostList {
+          LayoutMode: Left;
+        }
+      }
+
+      Label #RepairedMessage {
+        Anchor: (Bottom: 24);
+        Style: $C.@RunicBodyStyle;
+        Visible: false;
+      }
+
+      Group {
+        LayoutMode: Center;
+        Anchor: (Bottom: 8);
+
+        $C.@TextButton #UpgradeButton {
+          @Anchor = (Width: 246);
+          Text: %server.customUI.augmentable.upgrade;
+        }
+      }
+
+      Label #PendingStatus {
+        Style: $C.@RunicBodyStyle;
+        Visible: false;
+      }
+    }
+  }
+}
+
+$C.@BackButton {}

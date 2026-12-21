@@ -1,0 +1,15 @@
+$C = "../../Common.ui";
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 22, Bottom: 4);
+
+  Group #Swatch {
+    Anchor: (Width: 16, Height: 16, Right: 8);
+    Background: (Color: #1b2433);
+  }
+
+  Label #Text {
+    Style: (FontSize: 13, TextColor: $C.@ColorDefaultLabel, VerticalAlignment: Center);
+  }
+}

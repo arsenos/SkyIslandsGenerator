@@ -1,0 +1,23 @@
+﻿Button {
+  Anchor: (Width: 24, Height: 24);
+  Padding: (Full: 2);
+  Background: (Color: #0b0f16);
+  Style: (
+    Hovered: (
+      Background: #ffffff(0.85),
+    ),
+    Pressed: (
+      Background: #f1c40f,
+    )
+  );
+
+  Group #Fill {
+    Anchor: (Full: 0);
+    Background: (Color: #1b2433);
+
+    Label #Mark {
+      Anchor: (Full: 0);
+      Style: (FontSize: 12, RenderBold: true, TextColor: #ffffff, HorizontalAlignment: Center, VerticalAlignment: Center);
+    }
+  }
+}

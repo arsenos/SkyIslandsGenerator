@@ -1,0 +1,61 @@
+{
+  "Model": "NPC/SkyIslands/Balloon/Sky_Balloon.blockymodel",
+  "Texture": "NPC/SkyIslands/Balloon/Sky_Balloon_Rainbow_Texture.png",
+  "EyeHeight": 0.4,
+  "HitBox": {
+    "Max": {
+      "X": 1.0,
+      "Y": 3.55,
+      "Z": 1.0
+    },
+    "Min": {
+      "X": -1.0,
+      "Y": 0.6,
+      "Z": -1.0
+    }
+  },
+  "MinScale": 12,
+  "MaxScale": 12,
+  "AnimationSets": {
+    "Idle": {
+      "Animations": [
+        {
+          "Animation": "NPC/SkyIslands/Balloon/Idle.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "Walk": {
+      "Animations": [
+        {
+          "Animation": "NPC/SkyIslands/Balloon/Idle.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "Fall": {
+      "Animations": [
+        {
+          "Animation": "NPC/SkyIslands/Balloon/Idle.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "FlyIdle": {
+      "Animations": [
+        {
+          "Animation": "NPC/SkyIslands/Balloon/Idle.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "Fly": {
+      "Animations": [
+        {
+          "Animation": "NPC/SkyIslands/Balloon/Idle.blockyanim",
+          "Looping": true
+        }
+      ]
+    }
+  }
+}

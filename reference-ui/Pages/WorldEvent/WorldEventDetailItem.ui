@@ -1,0 +1,37 @@
+$Sounds = "../../Sounds.ui";
+
+// A condition or action inside a fork card. The head is a button: its rail is colour coded like the
+// timeline, and clicking anywhere on it toggles the rich field view in #Fields. The label carries no
+// tooltip on purpose: a hit-testable label would swallow the click before the button sees it.
+@RowStyle = (
+  Default: (Background: (Color: #16273c(0))),
+  Hovered: (Background: (Color: #20344d(0.6))),
+  Pressed: (Background: (Color: #244060(0.5))),
+  Sounds: $Sounds.@ButtonsLight
+);
+
+Group #Item {
+  LayoutMode: Top;
+  Anchor: (Bottom: 2);
+
+  Button #Head {
+    LayoutMode: Left;
+    Anchor: (Height: 20);
+    Style: @RowStyle;
+
+    Group #Rail {
+      Anchor: (Width: 3, Right: 6);
+      Background: (Color: #4a5a6a);
+    }
+
+    Label #Label {
+      FlexWeight: 1;
+      Style: (FontSize: 12, TextColor: #b7cedd, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+    }
+  }
+
+  Group #Fields {
+    LayoutMode: Top;
+    Anchor: (Left: 9, Top: 1);
+  }
+}

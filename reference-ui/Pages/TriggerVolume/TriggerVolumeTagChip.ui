@@ -1,0 +1,11 @@
+@LabelStyle = (FontSize: 11, RenderBold: true, TextColor: #b7cedd, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 16, Right: 4, Bottom: 4);
+  Padding: (Horizontal: 5);
+
+  Label #ChipLabel {
+    Style: @LabelStyle;
+  }
+}

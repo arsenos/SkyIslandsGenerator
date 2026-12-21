@@ -1,0 +1,10 @@
+$C = "../Common.ui";
+
+Group {
+  Anchor: (Height: 40, Bottom: 8);
+
+  $C.@TextButton #OptionButton {
+    @Anchor = (Left: 0, Right: 0);
+    Text: %server.customUI.augmentable.optionLocked;
+  }
+}

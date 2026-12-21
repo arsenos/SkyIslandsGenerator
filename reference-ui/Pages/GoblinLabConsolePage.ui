@@ -1,0 +1,68 @@
+$C = "../Common.ui";
+
+@FilledQuantityColor = #48d185;
+@DefaultQuantityColor = #d13b3b;
+@CompletedLevelColor = #c38441;
+@ActiveLevelColor = #d1dae6;
+@LockedLevelColor = #77879d;
+
+$C.@PageOverlay {
+  LayoutMode: Middle;
+
+  $C.@RunicPanel {
+    #Header {
+      Label {
+        Anchor: (Bottom: 16);
+        Style: $C.@RunicTitleStyle;
+        Text: %server.customUI.goblinConsole.title;
+      }
+
+      Label #Status {
+        Anchor: (Bottom: 12);
+        Style: $C.@RunicHeadlineStyle;
+      }
+
+      Label {
+        Style: $C.@RunicBodyStyle;
+        Text: %server.customUI.goblinConsole.description;
+      }
+    }
+
+    #Body {
+      Group {
+        LayoutMode: Center;
+        Anchor: (Bottom: 22);
+
+        Group #LevelList {
+          LayoutMode: Left;
+        }
+      }
+
+      Group {
+        LayoutMode: Center;
+        Anchor: (Bottom: 24);
+
+        Group #CostList {
+          LayoutMode: Left;
+        }
+      }
+
+      Group {
+        LayoutMode: Center;
+        Anchor: (Bottom: 8);
+
+        $C.@TextButton #UpgradeButton {
+          @Anchor = (Width: 246);
+          Text: %server.customUI.goblinConsole.upgrade;
+        }
+      }
+
+      Label #PendingStatus {
+        Style: $C.@RunicBodyStyle;
+        Visible: false;
+      }
+    }
+  }
+}
+
+$C.@BackButton {}

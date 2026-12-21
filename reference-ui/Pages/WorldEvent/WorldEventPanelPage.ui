@@ -1,0 +1,200 @@
+$C = "../../Common.ui";
+$Sounds = "../../Sounds.ui";
+
+$C.@PageOverlay #MainPage {
+  LayoutMode: Middle;
+
+  $C.@DecoratedContainer {
+    // Height must leave room for the title bar and the decorations on a 1280x720 viewport.
+    Anchor: (Width: 1200, Height: 660);
+
+    #Title {
+      $C.@Title {
+        @Text = %server.customUI.worldEventPanel.title;
+      }
+    }
+
+    #Content {
+      LayoutMode: Top;
+      Padding: (Full: 12);
+
+      Group #Body {
+        FlexWeight: 1;
+        LayoutMode: Left;
+
+        Group #NavPane {
+          Anchor: (Width: 210);
+          LayoutMode: Top;
+          Padding: (Right: 8);
+
+          Group #NavList {
+            FlexWeight: 1;
+            LayoutMode: Top;
+          }
+
+          // Sized for five single-line rows. A long world name wraps, so the row keeps one line
+          // and elides instead of pushing the rest of the summary out of the box.
+          Group #Summary {
+            LayoutMode: Top;
+            Anchor: (Height: 120, Top: 8);
+            Background: (Color: #000000(0.15));
+            Padding: (Full: 8);
+          }
+        }
+
+        Group {
+          Anchor: (Width: 6, Left: 4, Right: 4);
+        }
+
+        Group #ContentPane {
+          FlexWeight: 1;
+          LayoutMode: Top;
+
+          Group #Header {
+            LayoutMode: Left;
+            Anchor: (Height: 30, Bottom: 4);
+
+            Label #PageTitle {
+              Anchor: (MaxWidth: 460);
+              Style: (FontSize: 18, RenderBold: true, TextColor: #d6e4ee, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+            }
+
+            Group {
+              FlexWeight: 1;
+            }
+
+            TextField #FilterField {
+              Anchor: (Width: 260, Height: 28);
+              Background: $C.@InputBoxBackground;
+              Style: (...$C.@DefaultInputFieldStyle, FontSize: 13, TextColor: #b7cedd);
+              Padding: (Horizontal: 6);
+              PlaceholderText: %server.customUI.worldEventPanel.filterPlaceholder;
+              PlaceholderStyle: $C.@DefaultInputFieldPlaceholderStyle;
+            }
+          }
+
+          Label #PageDescription {
+            Anchor: (Bottom: 8, Left: 2);
+            Style: (FontSize: 12, TextColor: #7f93a6, Wrap: true);
+          }
+
+          Group #Panes {
+            FlexWeight: 1;
+            LayoutMode: Left;
+
+            Group #ListContainer {
+              FlexWeight: 1;
+              LayoutMode: TopScrolling;
+              ScrollbarStyle: $C.@DefaultScrollbarStyle;
+              Background: (Color: #000000(0.15));
+              Padding: (Full: 4);
+            }
+
+            Group #SideSpacer {
+              Anchor: (Width: 8);
+              Visible: false;
+            }
+
+            Group #SideContainer {
+              Anchor: (Width: 440);
+              LayoutMode: TopScrolling;
+              ScrollbarStyle: $C.@DefaultScrollbarStyle;
+              Background: (Color: #000000(0.15));
+              Padding: (Full: 6);
+              Visible: false;
+            }
+          }
+        }
+      }
+
+      $C.@ContentSeparator {
+        @Anchor = (Top: 8, Bottom: 8);
+      }
+
+      Group #Footer {
+        LayoutMode: Left;
+
+        $C.@SecondaryTextButton #RefreshButton {
+          @Anchor = (Right: 4);
+          Text: %server.customUI.worldEventPanel.refresh;
+          FlexWeight: 1;
+        }
+
+        $C.@SecondaryTextButton #BackButton {
+          @Anchor = (Left: 4, Right: 4);
+          Text: %server.customUI.worldEventPanel.back;
+          Visible: false;
+          FlexWeight: 1;
+        }
+
+        $C.@SecondaryTextButton #ToggleButton {
+          @Text = "";
+          @Anchor = (Left: 4, Right: 4);
+          Visible: false;
+          FlexWeight: 1;
+        }
+
+        Group {
+          FlexWeight: 1;
+        }
+
+        $C.@CancelTextButton #ResetAllButton {
+          @Anchor = (Left: 4, Right: 4);
+          Text: %server.customUI.worldEventPanel.resetAll;
+          FlexWeight: 1;
+        }
+
+        $C.@SecondaryTextButton #CloseButton {
+          @Sounds = $Sounds.@ButtonsCancel;
+          @Anchor = (Left: 4);
+          Text: %server.customUI.worldEventPanel.close;
+          FlexWeight: 1;
+        }
+      }
+    }
+  }
+}
+
+$C.@PageOverlay #ConfirmPage {
+  LayoutMode: Middle;
+  Visible: false;
+
+  $C.@DecoratedContainer {
+    Anchor: (Width: 520);
+
+    #Title {
+      $C.@Title {
+        @Text = %server.customUI.worldEventPanel.confirm.title;
+      }
+    }
+
+    #Content {
+      LayoutMode: Top;
+      Padding: (Full: 16);
+
+      Label #ConfirmMessage {
+        Anchor: (Bottom: 16);
+        Style: (...$C.@DefaultLabelStyle, Wrap: true);
+      }
+
+      Group {
+        LayoutMode: Center;
+
+        $C.@CancelTextButton #ConfirmButton {
+          @Anchor = (Right: 4);
+          Text: %server.customUI.worldEventPanel.confirm.accept;
+          FlexWeight: 1;
+        }
+
+        $C.@SecondaryTextButton #CancelConfirmButton {
+          @Sounds = $Sounds.@ButtonsCancel;
+          @Anchor = (Left: 4);
+          Text: %server.customUI.cancel;
+          FlexWeight: 1;
+        }
+      }
+    }
+  }
+}
+
+$C.@BackButton {}

@@ -1,0 +1,21 @@
+$C = "../../Common.ui";
+
+@LabelStyle = (FontSize: 14, RenderBold: true, TextColor: #b7cedd, VerticalAlignment: Center);
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 26, Bottom: 2);
+
+  Label #TagLabel {
+    Style: @LabelStyle;
+    FlexWeight: 1;
+    Padding: (Horizontal: 8);
+  }
+
+  Group { Anchor: (Width: 4); }
+
+  $C.@SecondaryTextButton #RemoveButton {
+    @Text = "x";
+    Anchor: (Width: 24, Height: 24);
+  }
+}

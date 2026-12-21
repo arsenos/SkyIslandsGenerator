@@ -1,0 +1,65 @@
+package com.skyislands.grid;
+
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+
+import javax.annotation.Nonnull;
+import java.util.List;
+
+/**
+ * Rank tiers that decide a player's maximum island width and island count. Loaded from
+ * config.json by {@link SkyConfig}. A player's tier is the last tier in the list whose permission
+ * node "skyislands.tier.&lt;name&gt;" they hold, otherwise the first tier ("default").
+ */
+public final class Tiers {
+
+    public static final String PERMISSION_PREFIX = "skyislands.tier.";
+
+    public record Tier(String name, int maxWidth, int maxIslands) {
+        public String permission() {
+            return PERMISSION_PREFIX + name;
+        }
+    }
+
+    private static volatile List<Tier> tiers = List.of(
+            new Tier("default", 500, 1),
+            new Tier("tier2", 650, 4),
+            new Tier("tier3", 800, 5),
+            new Tier("tier4", 1000, 8));
+
+    private Tiers() {}
+
+    public static List<Tier> all() {
+        return tiers;
+    }
+
+    static void set(@Nonnull List<Tier> list) {
+        tiers = List.copyOf(list);
+    }
+
+    /** The default tier (first in the list). */
+    public static Tier defaultTier() {
+        return tiers.get(0);
+    }
+
+    /** The tier with this name (case-insensitive), or null. */
+    public static Tier byName(@Nonnull String name) {
+        for (Tier t : tiers) {
+            if (t.name().equalsIgnoreCase(name)) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    /** The highest tier the player holds the permission for, else the default tier. */
+    @Nonnull
+    public static Tier tierFor(@Nonnull PlayerRef player) {
+        List<Tier> list = tiers;
+        for (int i = list.size() - 1; i >= 1; i--) {
+            if (player.hasPermission(list.get(i).permission())) {
+                return list.get(i);
+            }
+        }
+        return list.get(0);
+    }
+}

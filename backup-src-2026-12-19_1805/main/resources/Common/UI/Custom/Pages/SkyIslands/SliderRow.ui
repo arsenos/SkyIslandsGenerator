@@ -1,0 +1,31 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 36, Bottom: 6);
+
+  Label #Label {
+    Anchor: (Width: 220, Left: 6, Right: 10);
+    Style: $S.@RowLabel;
+  }
+
+  $C.@FloatSlider #Input {
+    @Anchor = (Width: 300, Right: 12);
+    Style: $S.@GoldSliderStyle;
+    Value: 0.5;
+    Min: 0.0;
+    Max: 1.0;
+    Step: 0.01;
+  }
+
+  Label #ValueLabel {
+    Anchor: (Width: 140, Right: 12);
+    Style: $S.@ValueLabel;
+  }
+
+  $S.@SmallButton #Randomize {
+    @Text = "Randomize";
+    Anchor: (Width: 110, Height: 28);
+  }
+}

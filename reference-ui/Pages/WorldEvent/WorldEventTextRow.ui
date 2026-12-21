@@ -1,0 +1,4 @@
+Label #Text {
+  Anchor: (Bottom: 4, Left: 2);
+  Style: (FontSize: 13, TextColor: #8fa6ba, Wrap: true);
+}

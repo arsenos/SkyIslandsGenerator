@@ -1,0 +1,90 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 900, Height: 760);
+  Background: (Color: #c9a85a(0.75));
+  Padding: (Full: 1);
+
+  Group #Panel {
+    LayoutMode: Top;
+    Background: (Color: #0d1322(0.96));
+    Padding: (Full: 18, Top: 10);
+
+    Group #TitleBar {
+      LayoutMode: Center;
+      Anchor: (Height: 40);
+      Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
+      Label { Text: "Islands of the sky"; Style: $S.@TitleLabel; }
+      Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
+    }
+
+    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 8); }
+
+    Label #WeekLabel { Anchor: (Height: 22); Style: $S.@HintLabel; }
+    Label #WinnerLabel { Anchor: (Height: 22, Bottom: 6); Style: (...$S.@HintLabel, TextColor: #dcc07e); }
+
+    Group {
+      LayoutMode: Left;
+      Anchor: (Height: 24);
+      Label { Anchor: (Width: 300); Text: "Island"; Style: $S.@SectionLabel; }
+      Label { Anchor: (Width: 200); Text: "Biome / width"; Style: $S.@SectionLabel; }
+      Label { Anchor: (Width: 90); Text: "Votes"; Style: $S.@SectionLabel; }
+    }
+    $S.@ThinRule { @Anchor = (Top: 2, Bottom: 6); }
+
+    Group #Rows { LayoutMode: Top; FlexWeight: 1; }
+
+    Group #ConfirmBox {
+      LayoutMode: Top;
+      FlexWeight: 1;
+      Visible: false;
+
+      Group { FlexWeight: 1; }
+      Group {
+        Background: (Color: #c9a85a(0.75));
+        Padding: (Full: 1);
+        Anchor: (Height: 150);
+
+        Group {
+          LayoutMode: Top;
+          Background: (Color: #5a1d26(0.9));
+          Padding: (Full: 16);
+
+          Label #ConfirmText {
+            Anchor: (Height: 60);
+            Style: (...$S.@RowLabel, FontSize: 16, HorizontalAlignment: Center);
+          }
+          Group {
+            LayoutMode: Left;
+            Anchor: (Height: 44, Top: 8);
+            Group { FlexWeight: 1; }
+            $S.@CancelButton #ConfirmCancel { @Text = "Cancel"; @Anchor = (Width: 170, Right: 16); }
+            $S.@PrimaryButton #ConfirmDelete { @Text = "Delete"; @Anchor = (Width: 170); }
+            Group { FlexWeight: 1; }
+          }
+        }
+      }
+      Group { FlexWeight: 1; }
+    }
+
+    Label #StatusText {
+      Anchor: (Height: 24, Top: 4);
+      Style: (...$S.@StatusLabel, TextColor: #dcc07e);
+    }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 44, Top: 6);
+      $S.@CancelButton #Close { @Text = "Close"; @Anchor = (Width: 150); }
+      Group { FlexWeight: 1; }
+      $S.@SmallButton #Prev { @Text = "Previous"; @Anchor = (Width: 110, Right: 8, Top: 6); }
+      Label #PageLabel { Anchor: (Width: 120); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
+      $S.@SmallButton #Next { @Text = "Next"; @Anchor = (Width: 110, Left: 8, Top: 6); }
+    }
+  }
+}
+
+$C.@BackButton {}

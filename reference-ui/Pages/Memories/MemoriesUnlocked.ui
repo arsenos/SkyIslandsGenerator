@@ -1,0 +1,35 @@
+$Common = "../../Common.ui";
+$Intro = "../../Common/IntroModal.ui";
+
+$Intro.@IntroModal {
+  @Title = %server.memories.unlock.title;
+  @ImageWidth = 286;
+  @ImageHeight = 393;
+
+  #ContentText {
+    $Intro.@BulletPoint {
+      @Text = %server.memories.unlock.bullet1;
+    }
+
+    $Intro.@BulletPoint {
+      @Text = %server.memories.unlock.bullet2;
+    }
+
+    $Intro.@BulletPoint {
+      @Text = %server.memories.unlock.bullet3;
+    }
+  }
+
+  #ContentImage {
+    Group {
+      Background: "MemoriesUnlocked/ModalStatue.png";
+    }
+  }
+
+  #Body {
+    $Common.@TextButton #DiscoverMemoriesButton {
+      @Anchor = $Intro.@ButtonAnchor;
+      @Text = %server.memories.unlock.discoverMemories;
+    }
+  }
+}

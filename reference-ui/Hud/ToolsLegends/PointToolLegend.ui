@@ -1,0 +1,90 @@
+$LegendCommon = "ToolsLegendsCommon.ui";
+
+$LegendCommon.@Legend {
+  #Pages {
+    $LegendCommon.@Page #Page1Basics {
+      @Title = %client.builderTools.legend.PointTool.Page1.Title;
+
+      $LegendCommon.@RowLabel {
+        Text: %client.builderTools.legend.PointTool.Page1.Description;
+      }
+
+      $LegendCommon.@Separator {}
+
+      $LegendCommon.@RowLabel {
+        Text: %client.builderTools.legend.PointTool.Page1.Placing;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PrimaryItemAction";
+        @Description = %client.builderTools.legend.PointTool.Page1.PlaceClick;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "SecondaryItemAction";
+        @Description = %client.builderTools.legend.PointTool.Page1.Deselect;
+      }
+
+      $LegendCommon.@Separator {}
+
+      $LegendCommon.@RowLabel {
+        Text: %client.builderTools.legend.PointTool.Page1.MovingAndRotating;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PrimaryItemAction";
+        @Description = %client.builderTools.legend.PointTool.Page1.DragGizmo;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PointToggleRotate";
+        @Description = %client.builderTools.legend.PointTool.Page1.ToggleRotate;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PointFreeMoveMode";
+        @Description = %client.builderTools.legend.PointTool.Page1.FreeMove;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PointToggleShape";
+        @Description = %client.builderTools.legend.PointTool.Page1.ToggleShape;
+      }
+
+      $LegendCommon.@Separator {}
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PointOpenInspector";
+        @Description = %client.builderTools.legend.PointTool.Page1.OpenInspector;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PointDuplicate";
+        @Description = %client.builderTools.legend.PointTool.Page1.Duplicate;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PointDelete";
+        @Description = %client.builderTools.legend.PointTool.Page1.Delete;
+      }
+
+      $LegendCommon.@Separator {}
+
+      $LegendCommon.@RowLabel {
+        Text: %client.builderTools.legend.PointTool.Page1.MultiSelect;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PrimaryItemAction";
+        @InputBindingKeyPrefix = "SHIFT + ";
+        @Description = %client.builderTools.legend.PointTool.Page1.ShiftClickMultiSelect;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PrimaryItemAction";
+        @InputBindingKeyPrefix = "SHIFT + ";
+        @Description = %client.builderTools.legend.PointTool.Page1.ShiftClickSpawnAtFeet;
+      }
+    }
+  }
+}

@@ -1,0 +1,193 @@
+package com.skyislands.portals;
+
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.universe.world.SetBlockSettings;
+import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations;
+import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+
+/**
+ * Block-level helpers for the portal frames. Everything here runs on the owning world's thread.
+ * <p>
+ * A frame faces north/south: the opening is the 3x4 slot x-1..x+1, y+1..y+4 at z, where (x, y, z)
+ * is the centre of the glowing threshold (floor). Pillars stand at x-2 and x+2, the lintel at y+5,
+ * gold caps at y+6. The floor is a 5x3 platform at y.
+ */
+public final class PortalFrames {
+
+    static final String[] FRAME_BLOCKS = {"Rock_Basalt_Brick", "Rock_Volcanic_Brick", "Rock_Stone_Brick"};
+    static final String[] GLOW_BLOCKS = {"Rock_Crystal_Void_Block", "Rock_Crystal_Purple_Block", "Rock_Crystal_Blue_Block"};
+    static final String[] CAP_BLOCKS = {"Rock_Gold_Brick", "Rock_Marble_Brick"};
+
+    /** Load flag for getChunkSectionReferenceAtBlockAsync; 4 is what IslandBuilder uses (load or generate). */
+    private static final int LOAD_FLAGS = 4;
+    private static final int FLAGS = SetBlockSettings.NO_SEND_PARTICLES | SetBlockSettings.NO_SEND_AUDIO
+            | SetBlockSettings.NO_DROP_ITEMS;
+    public static final int UNLOADED = Integer.MIN_VALUE + 1;
+    public static final int NONE = Integer.MIN_VALUE;
+
+    private PortalFrames() {
+    }
+
+    public static int blockIdByName(String[] candidates) {
+        var map = BlockType.getAssetMap();
+        if (map == null) return -1;
+        for (String n : candidates) {
+            int i = map.getIndexOrDefault(n, -1);
+            if (i > 0) return i;
+        }
+        return -1;
+    }
+
+    /** True if the needed block ids exist on this server. */
+    static boolean blocksAvailable() {
+        return blockIdByName(FRAME_BLOCKS) > 0 && blockIdByName(GLOW_BLOCKS) > 0 && blockIdByName(CAP_BLOCKS) > 0;
+    }
+
+    /**
+     * True if every chunk section touching the box is loaded. Missing sections are requested
+     * (load or generate) so a later call can succeed.
+     */
+    public static boolean ensureLoaded(ChunkStore cs, int x0, int y0, int z0, int x1, int y1, int z1) {
+        boolean all = true;
+        y0 = Math.max(0, y0);
+        y1 = Math.min(319, y1);
+        for (int sx = x0 >> 5; sx <= x1 >> 5; sx++) {
+            for (int sz = z0 >> 5; sz <= z1 >> 5; sz++) {
+                for (int sy = y0 >> 5; sy <= y1 >> 5; sy++) {
+                    int bx = sx << 5, by = sy << 5, bz = sz << 5;
+                    Ref<ChunkStore> r = cs.getChunkSectionReferenceAtBlock(bx, by, bz);
+                    if (r == null || !r.isValid()) {
+                        all = false;
+                        try {
+                            cs.getChunkSectionReferenceAtBlockAsync(bx, by, bz, LOAD_FLAGS);
+                        } catch (RuntimeException ignored) {
+                            // retried on the next attempt
+                        }
+                    }
+                }
+            }
+        }
+        return all;
+    }
+
+    /** Block id at a position, or -1 if its section isn't loaded. */
+    public static int blockAt(ChunkStore cs, int x, int y, int z) {
+        if (y < 0 || y > 319) return 0;
+        Ref<ChunkStore> ref = cs.getChunkSectionReferenceAtBlock(x, y, z);
+        if (ref == null || !ref.isValid()) return -1;
+        BlockSection s = cs.getStore().getComponent(ref, BlockSection.getComponentType());
+        return s == null ? -1 : s.get(x, y, z);
+    }
+
+    public static boolean setAt(ChunkStore cs, int x, int y, int z, int id) {
+        if (y < 0 || y > 319) return true;
+        Ref<ChunkStore> ref = cs.getChunkSectionReferenceAtBlock(x, y, z);
+        if (ref == null || !ref.isValid()) return false;
+        BlockType type = id == 0 ? BlockType.EMPTY : BlockType.getAssetMap().getAsset(id);
+        if (type == null) return false;
+        return BlockOperations.setBlock(cs, ref, x, y, z, id, type, 0, 0, FLAGS);
+    }
+
+    /**
+     * Y of the highest real ground block in the column between fromY and toY (plants, leaves, logs
+     * and non-cube blocks are skipped). UNLOADED if a section isn't loaded, NONE if nothing found.
+     */
+    public static int groundY(ChunkStore cs, int x, int z, int fromY, int toY) {
+        var map = BlockType.getAssetMap();
+        for (int y = Math.min(319, fromY); y >= Math.max(0, toY); y--) {
+            int id = blockAt(cs, x, y, z);
+            if (id == -1) return UNLOADED;
+            if (id == 0) continue;
+            BlockType t = map.getAsset(id);
+            if (t == null || t.getId() == null) continue;
+            String n = t.getId();
+            if (n.startsWith("Plant_") || n.contains("Leaves") || n.startsWith("Wood_") || !t.isCubeDrawType()) continue;
+            return y;
+        }
+        return NONE;
+    }
+
+    /**
+     * Finds the floor level for a frame centred on (x, z): the highest ground under the 5x3 footprint,
+     * searched from fromY down to toY. UNLOADED / NONE as for groundY.
+     */
+    public static int floorFor(ChunkStore cs, int x, int z, int fromY, int toY) {
+        if (!ensureLoaded(cs, x - 2, toY, z - 1, x + 2, fromY + 8, z + 1)) return UNLOADED;
+        int best = NONE;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                int g = groundY(cs, x + dx, z + dz, fromY, toY);
+                if (g == UNLOADED) return UNLOADED;
+                if (g != NONE) best = Math.max(best, g);
+            }
+        }
+        return best;
+    }
+
+    /** Builds (or repairs) a frame with its floor at y. False if a section wasn't loaded; call again. */
+    static boolean build(ChunkStore cs, int x, int y, int z) {
+        int frame = blockIdByName(FRAME_BLOCKS);
+        int glow = blockIdByName(GLOW_BLOCKS);
+        int cap = blockIdByName(CAP_BLOCKS);
+        if (frame <= 0 || glow <= 0 || cap <= 0) return false;
+        if (!ensureLoaded(cs, x - 2, y - 3, z - 1, x + 2, y + 6, z + 1)) return false;
+        // Floor platform, with a short skirt underneath so it never floats on uneven ground.
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                boolean threshold = dz == 0 && Math.abs(dx) <= 1;
+                if (!setAt(cs, x + dx, y, z + dz, threshold ? glow : frame)) return false;
+                for (int dy = 1; dy <= 3; dy++) {
+                    int cur = blockAt(cs, x + dx, y - dy, z + dz);
+                    if (cur == -1) return false;
+                    if (cur != 0) break;
+                    if (!setAt(cs, x + dx, y - dy, z + dz, frame)) return false;
+                }
+            }
+        }
+        // Clear the slot and the approach on both sides.
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                for (int dy = 1; dy <= 4; dy++) {
+                    int cur = blockAt(cs, x + dx, y + dy, z + dz);
+                    if (cur == -1) return false;
+                    if (cur != 0 && !setAt(cs, x + dx, y + dy, z + dz, 0)) return false;
+                }
+            }
+        }
+        // Pillars, lintel, caps.
+        for (int side : new int[]{-2, 2}) {
+            for (int dy = 1; dy <= 4; dy++) {
+                if (!setAt(cs, x + side, y + dy, z, dy == 2 ? glow : frame)) return false;
+            }
+            if (!setAt(cs, x + side, y + 6, z, cap)) return false;
+        }
+        for (int dx = -2; dx <= 2; dx++) {
+            if (!setAt(cs, x + dx, y + 5, z, dx == 0 ? glow : frame)) return false;
+        }
+        return true;
+    }
+
+    /** Removes a frame above its floor and turns the glowing threshold into plain stone. False if not loaded. */
+    static boolean clear(ChunkStore cs, int x, int y, int z) {
+        int frame = blockIdByName(FRAME_BLOCKS);
+        if (!ensureLoaded(cs, x - 2, y, z - 1, x + 2, y + 6, z + 1)) return false;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = 1; dy <= 6; dy++) {
+                int cur = blockAt(cs, x + dx, y + dy, z);
+                if (cur == -1) return false;
+                if (cur != 0 && !setAt(cs, x + dx, y + dy, z, 0)) return false;
+            }
+            if (frame > 0 && Math.abs(dx) <= 1 && !setAt(cs, x + dx, y, z, frame)) return false;
+        }
+        return true;
+    }
+
+    /** True if a feet position is inside the frame's opening. */
+    static boolean inside(int x, int y, int z, double px, double py, double pz) {
+        return px >= x - 1 && px < x + 2
+                && pz >= z - 0.25 && pz < z + 1.25
+                && py >= y + 0.5 && py < y + 4.5;
+    }
+}

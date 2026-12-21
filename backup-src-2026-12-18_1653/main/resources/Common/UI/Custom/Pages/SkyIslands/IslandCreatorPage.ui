@@ -1,0 +1,64 @@
+$C = "../../Common.ui";
+
+$C.@PageOverlay {}
+
+$C.@DecoratedContainer {
+  Anchor: (Width: 900, Height: 820);
+
+  #Title {
+    Group {
+      LayoutMode: Center;
+      Anchor: (Full: 0);
+      $C.@Title { @Text = "Island creator"; }
+    }
+  }
+
+  #Content {
+    LayoutMode: Top;
+
+    Group #ContentArea {
+      FlexWeight: 1;
+      LayoutMode: TopScrolling;
+      ScrollbarStyle: $C.@DefaultScrollbarStyle;
+      Padding: (Left: 15, Right: 5);
+
+      Label #CopyInfo {
+        Anchor: (Height: 24, Bottom: 4);
+        Style: (FontSize: 14, TextColor: $C.@ColorDefault, VerticalAlignment: Center);
+        Visible: false;
+      }
+
+      Group #Rows { LayoutMode: Top; }
+    }
+
+    Label #StatusText {
+      Anchor: (Height: 24, Top: 6);
+      Style: (FontSize: 14, TextColor: $C.@ColorDefault, VerticalAlignment: Center);
+      Visible: false;
+    }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 44, Top: 8);
+
+      $C.@SecondaryTextButton #RandomizeAll {
+        @Text = "Randomize island";
+        Anchor: (Width: 230);
+      }
+
+      Group { FlexWeight: 1; }
+
+      $C.@CancelTextButton #Cancel {
+        @Text = "Cancel";
+        Anchor: (Width: 160, Right: 10);
+      }
+
+      $C.@TextButton #Create {
+        @Text = "Next: pick a spot";
+        Anchor: (Width: 230);
+      }
+    }
+  }
+}
+
+$C.@BackButton {}

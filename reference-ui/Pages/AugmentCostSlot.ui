@@ -1,0 +1,37 @@
+Group {
+  LayoutMode: Top;
+  Anchor: (Width: 72, Left: 2, Right: 2);
+
+  Group {
+    LayoutMode: Full;
+    Anchor: (Width: 72, Height: 72);
+
+    Group #SlotInvalid {
+      Anchor: (Full: 0);
+      Background: (TexturePath: "../Common/IngredientSlot.png", Border: 24);
+    }
+
+    Group #SlotValid {
+      Anchor: (Full: 0);
+      Background: (TexturePath: "../Common/IngredientSlotValid.png", Border: 24);
+      Visible: false;
+    }
+
+    ItemIcon #Item {
+      Anchor: (Full: 4);
+      ShowItemTooltip: true;
+    }
+  }
+
+  Label #Quantity {
+    Anchor: (Top: 10, Width: 72, Height: 22);
+    Style: (
+      FontSize: 15,
+      TextColor: #77879d,
+      HorizontalAlignment: Center,
+      VerticalAlignment: Center,
+      ShrinkTextToFit: true,
+      MinShrinkTextToFitFontSize: 12
+    );
+  }
+}

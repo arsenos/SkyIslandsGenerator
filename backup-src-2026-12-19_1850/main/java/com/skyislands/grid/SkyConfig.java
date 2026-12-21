@@ -1,0 +1,123 @@
+package com.skyislands.grid;
+
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import javax.annotation.Nonnull;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/**
+ * Server-owner settings in config.json (plugin data folder). Created with defaults on first run;
+ * edit it and restart the server to apply. Values outside sane bounds are clamped.
+ *
+ * {
+ *   "randomIslandWidthMin": 300,   // size picked when a player doesn't give a width
+ *   "randomIslandWidthMax": 700,
+ *   "maxPlayerIslandWidth": 800,   // biggest width /island create accepts
+ *   "maxIslandsPerPlayer": 3,      // default limit (admins can change per player)
+ *   "bufferBlocksPerSide": 500,    // empty sky kept around every island
+ *   "tiers": [                     // rank tiers; a player gets the highest tier whose permission
+ *     {"name":"default","maxWidth":600,"maxIslands":3},   // "skyislands.tier.<name>" they hold.
+ *     {"name":"tier2","maxWidth":1000,"maxIslands":4}     // The first entry is the default tier.
+ *   ]   // If missing, the default tier takes maxPlayerIslandWidth / maxIslandsPerPlayer (migration).
+ * }
+ */
+public final class SkyConfig {
+
+    private SkyConfig() {}
+
+    public static void load(@Nonnull Path file) throws IOException {
+        JsonObject o = Files.exists(file)
+                ? JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject()
+                : new JsonObject();
+
+        int maxWidth = clamp(get(o, "maxPlayerIslandWidth", SkyGrid.MAX_PLAYER_ISLAND_WIDTH),
+                SkyGrid.MIN_ISLAND_WIDTH, SkyGrid.MAX_NEW_ISLAND_WIDTH);
+        int rMin = clamp(get(o, "randomIslandWidthMin", SkyGrid.RANDOM_WIDTH_MIN), SkyGrid.MIN_ISLAND_WIDTH, maxWidth);
+        int rMax = clamp(get(o, "randomIslandWidthMax", SkyGrid.RANDOM_WIDTH_MAX), rMin, maxWidth);
+        int perPlayer = clamp(get(o, "maxIslandsPerPlayer", SkyGrid.MAX_ISLANDS_PER_PLAYER), 0, 1000);
+        int buffer = clamp(get(o, "bufferBlocksPerSide", SkyGrid.BUFFER_BLOCKS_PER_SIDE), 20, 5000);
+        // Top height of NEW islands. Sky left above = 319 - top; depth for the underside = top - 8.
+        int elevMin = clamp(get(o, "elevationMin", IslandSettings.ELEVATION_MIN),
+                IslandSettings.ELEVATION_HARD_MIN, IslandSettings.ELEVATION_HARD_MAX);
+        int elevMax = clamp(get(o, "elevationMax", IslandSettings.ELEVATION_MAX), elevMin, IslandSettings.ELEVATION_HARD_MAX);
+        int adminMax = clamp(get(o, "adminMaxWidth", SkyGrid.ADMIN_MAX_ISLAND_WIDTH), SkyGrid.MAX_NEW_ISLAND_WIDTH, SkyGrid.MAX_ISLAND_WIDTH);
+        SkyGrid.ADMIN_MAX_ISLAND_WIDTH = adminMax;
+        IslandSettings.ELEVATION_MIN = elevMin;
+        IslandSettings.ELEVATION_MAX = elevMax;
+
+        java.util.List<Tiers.Tier> tierList = readTiers(o, maxWidth, perPlayer);
+        maxWidth = tierList.get(0).maxWidth();
+        perPlayer = tierList.get(0).maxIslands();
+        rMin = clamp(rMin, SkyGrid.MIN_ISLAND_WIDTH, maxWidth);
+        rMax = clamp(rMax, rMin, maxWidth);
+        Tiers.set(tierList);
+
+        SkyGrid.MAX_PLAYER_ISLAND_WIDTH = maxWidth;
+        SkyGrid.RANDOM_WIDTH_MIN = rMin;
+        SkyGrid.RANDOM_WIDTH_MAX = rMax;
+        SkyGrid.MAX_ISLANDS_PER_PLAYER = perPlayer;
+        SkyGrid.BUFFER_BLOCKS_PER_SIDE = buffer;
+
+        // Write back so the file always lists every setting with its effective value.
+        JsonObject out = new JsonObject();
+        out.addProperty("randomIslandWidthMin", rMin);
+        out.addProperty("randomIslandWidthMax", rMax);
+        out.addProperty("maxPlayerIslandWidth", maxWidth);
+        out.addProperty("maxIslandsPerPlayer", perPlayer);
+        out.addProperty("bufferBlocksPerSide", buffer);
+        out.addProperty("adminMaxWidth", adminMax);
+        out.addProperty("elevationMin", elevMin);
+        out.addProperty("elevationMax", elevMax);
+        com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
+        for (Tiers.Tier tier : tierList) {
+            JsonObject jt = new JsonObject();
+            jt.addProperty("name", tier.name());
+            jt.addProperty("maxWidth", tier.maxWidth());
+            jt.addProperty("maxIslands", tier.maxIslands());
+            arr.add(jt);
+        }
+        out.add("tiers", arr);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(out), StandardCharsets.UTF_8);
+    }
+
+    private static java.util.List<Tiers.Tier> readTiers(JsonObject o, int legacyWidth, int legacyIslands) {
+        java.util.List<Tiers.Tier> list = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        if (o.has("tiers") && o.get("tiers").isJsonArray()) {
+            for (com.google.gson.JsonElement e : o.getAsJsonArray("tiers")) {
+                if (!e.isJsonObject()) continue;
+                JsonObject jt = e.getAsJsonObject();
+                String name = jt.has("name") ? jt.get("name").getAsString().trim().toLowerCase(java.util.Locale.ROOT) : "";
+                if (name.isEmpty() || !seen.add(name)) continue;
+                list.add(new Tiers.Tier(name,
+                        clamp(get(jt, "maxWidth", legacyWidth), SkyGrid.MIN_ISLAND_WIDTH, SkyGrid.MAX_NEW_ISLAND_WIDTH),
+                        clamp(get(jt, "maxIslands", legacyIslands), 0, 1000)));
+            }
+        }
+        if (list.isEmpty()) {
+            // Migration: no tiers yet. The old single settings become the default tier.
+            list.add(new Tiers.Tier("default", legacyWidth, legacyIslands));
+            list.add(new Tiers.Tier("tier2", Math.max(legacyWidth, 650), 4));
+            list.add(new Tiers.Tier("tier3", Math.max(legacyWidth, 800), 5));
+            list.add(new Tiers.Tier("tier4", Math.max(legacyWidth, 1000), 8));
+        } else if (!"default".equals(list.get(0).name())) {
+            list.add(0, new Tiers.Tier("default", legacyWidth, legacyIslands));
+        }
+        return list;
+    }
+
+    private static int get(JsonObject o, String key, int fallback) {
+        return o.has(key) ? o.get(key).getAsInt() : fallback;
+    }
+
+    private static int clamp(int v, int lo, int hi) {
+        return Math.max(lo, Math.min(hi, v));
+    }
+}
+

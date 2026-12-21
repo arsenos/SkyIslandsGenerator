@@ -1,0 +1,22 @@
+$C = "../Common.ui";
+
+$C.@PageOverlay {
+  LayoutMode: Middle;
+
+  $C.@RunicPanel {
+    #Header {
+      Label {
+        Style: $C.@RunicTitleStyle;
+        Text: %server.customUI.augmentable.offlineTitle;
+      }
+    }
+
+    #Body {
+      Label #Message {
+        Style: $C.@RunicBodyStyle;
+      }
+    }
+  }
+}
+
+$C.@BackButton {}

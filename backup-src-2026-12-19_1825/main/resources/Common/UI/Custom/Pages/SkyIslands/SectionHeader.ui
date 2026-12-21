@@ -1,0 +1,8 @@
+$S = "SkyStyle.ui";
+
+// The Java sets "#Rows[i].Text" on this element, so the root must stay a Label.
+Label {
+  Anchor: (Height: 34, Top: 14, Bottom: 8);
+  Padding: (Left: 6);
+  Style: $S.@SectionLabel;
+}

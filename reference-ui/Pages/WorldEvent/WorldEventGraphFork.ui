@@ -1,0 +1,40 @@
+$C = "../../Common.ui";
+
+// A fork of a stage: its completion progress, its condition and action rows, and the branch that
+// follows. Placed inline in a stage body when the stage has one fork, or inside a column of
+// #Branches when the stage splits. #Next carries no left inset, so a branch that continues does not
+// add indent per stage.
+Group #Fork {
+  LayoutMode: Top;
+
+  Group #Header {
+    LayoutMode: Left;
+    Anchor: (Height: 20);
+
+    Group #Rail {
+      Anchor: (Width: 3, Right: 6);
+      Background: (Color: #4274a5);
+    }
+
+    Label #Label {
+      FlexWeight: 1;
+      Style: (FontSize: 12, RenderBold: true, TextColor: #b7cedd, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+      TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+    }
+
+    Label #Badge {
+      Anchor: (Width: 70, Left: 6);
+      Style: (FontSize: 11, TextColor: #9aacbc, HorizontalAlignment: End, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+    }
+  }
+
+  Group #Items {
+    LayoutMode: Top;
+    Anchor: (Top: 2);
+  }
+
+  Group #Next {
+    LayoutMode: Top;
+    Anchor: (Top: 6);
+  }
+}

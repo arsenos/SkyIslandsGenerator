@@ -1,0 +1,94 @@
+$C = "../../Common.ui";
+
+@CellLabelStyle = (...$C.@DefaultLabelStyle, VerticalAlignment: Center, Wrap: true);
+
+Group {
+  LayoutMode: Top;
+  Anchor: (Bottom: 8);
+
+  Group {
+    LayoutMode: Left;
+    Anchor: (Height: 32, Bottom: 8);
+
+    Group #EventCell {
+      FlexWeight: 1;
+      LayoutMode: Left;
+      Padding: (Right: 6);
+
+      Label #Label {
+        Anchor: (Left: 6, Right: 10, Width: 90);
+        Style: @CellLabelStyle;
+        TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+      }
+
+      $C.@DropdownBox #Input {
+        @Anchor = (Left: 0, Right: 0, Height: 32);
+        FlexWeight: 1;
+        Style: DropdownBoxStyle(
+          ...$C.@DefaultDropdownBoxStyle,
+          EntryTooltipStyle: $C.@DefaultTextTooltipStyle,
+          PanelWidth: 240
+        );
+      }
+    }
+
+    Group #EntryCell {
+      FlexWeight: 1;
+      LayoutMode: Left;
+      Padding: (Left: 6);
+
+      Label #Label {
+        Anchor: (Left: 6, Right: 10, Width: 90);
+        Style: @CellLabelStyle;
+        TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+      }
+
+      $C.@NumberField #Input {
+        @Anchor = (Left: 0, Right: 0, Top: 0, Bottom: 0);
+        FlexWeight: 1;
+        Format: (MaxDecimalPlaces: 0, Step: 1, MinValue: 1, Placeholder: "1");
+      }
+    }
+  }
+
+  Group #SecondRow {
+    LayoutMode: Left;
+    Anchor: (Height: 32);
+
+    Group #DelayCell {
+      FlexWeight: 1;
+      LayoutMode: Left;
+      Padding: (Right: 6);
+
+      Label #Label {
+        Anchor: (Left: 6, Right: 10, Width: 90);
+        Style: @CellLabelStyle;
+        TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+      }
+
+      $C.@NumberField #Input {
+        @Anchor = (Left: 0, Right: 0, Top: 0, Bottom: 0);
+        FlexWeight: 1;
+        Format: (MaxDecimalPlaces: 2, Step: 1, Placeholder: "0.0");
+      }
+    }
+
+    Group #IntervalCell {
+      FlexWeight: 1;
+      LayoutMode: Left;
+      Padding: (Left: 6);
+
+      Label #Label {
+        Anchor: (Left: 6, Right: 10, Width: 90);
+        Style: @CellLabelStyle;
+        TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+      }
+
+      $C.@NumberField #Input {
+        @Anchor = (Left: 0, Right: 0, Top: 0, Bottom: 0);
+        FlexWeight: 1;
+        Format: (MaxDecimalPlaces: 2, Step: 1, Placeholder: "0.0");
+      }
+    }
+  }
+}

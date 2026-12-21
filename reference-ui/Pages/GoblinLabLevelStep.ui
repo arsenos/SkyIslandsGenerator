@@ -1,0 +1,65 @@
+Group {
+  LayoutMode: Left;
+
+  Group {
+    LayoutMode: Full;
+
+    Group #CurrentGlow {
+      Anchor: (Left: -16, Right: -16, Height: 29, Top: -1);
+      Background: (TexturePath: "../Common/RunicGlow.png");
+      Visible: false;
+    }
+
+    Group {
+      LayoutMode: Left;
+
+      Label #LevelLabel {
+        Anchor: (Right: 6);
+        Style: (
+          FontSize: 20,
+          FontName: "Secondary",
+          RenderBold: true,
+          RenderUppercase: true,
+          TextColor: #d1dae6,
+          HorizontalAlignment: Center,
+          VerticalAlignment: Center,
+          LetterSpacing: 0.2
+        );
+      }
+
+      Group {
+        LayoutMode: Full;
+        Anchor: (Width: 27, Height: 27);
+
+        Group #CheckChecked {
+          Anchor: (Full: 0);
+          Background: (TexturePath: "../Common/RunicCheckChecked.png");
+          Visible: false;
+        }
+
+        Group #CheckReady {
+          Anchor: (Full: 0);
+          Background: (TexturePath: "../Common/RunicCheckReady.png");
+          Visible: false;
+        }
+
+        Group #CheckEmpty {
+          Anchor: (Full: 0);
+          Background: (TexturePath: "../Common/RunicCheckEmpty.png");
+          Visible: false;
+        }
+
+        Group #CheckLocked {
+          Anchor: (Full: 0);
+          Background: (TexturePath: "../Common/RunicCheckLocked.png");
+          Visible: false;
+        }
+      }
+    }
+  }
+
+  Group #Arrow {
+    Anchor: (Width: 24, Height: 24, Left: 10, Right: 10);
+    Background: (TexturePath: "../Common/RunicArrow.png");
+  }
+}

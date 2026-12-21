@@ -1,0 +1,79 @@
+package com.skyislands;
+
+import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
+import com.hypixel.hytale.server.core.plugin.JavaPlugin;
+import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
+import com.hypixel.hytale.server.core.universe.world.worldgen.provider.IWorldGenProvider;
+import com.skyislands.build.IslandBuilder;
+import com.skyislands.command.CreateIslandCommand;
+import com.skyislands.command.IslandCommand;
+import com.skyislands.grid.IslandPlot;
+import com.skyislands.grid.IslandRegistry;
+import com.skyislands.grid.IslandRegistryHolder;
+import com.skyislands.grid.IslandStorage;
+import com.skyislands.worldgen.SkyIslandsWorldGenProvider;
+
+import javax.annotation.Nonnull;
+import java.util.List;
+
+public class SkyIslandsPlugin extends JavaPlugin {
+
+    private IslandService service;
+    private IslandBuilder builder;
+
+    public SkyIslandsPlugin(@Nonnull JavaPluginInit init) {
+        super(init);
+    }
+
+    @Override
+    protected void setup() {
+        getLogger().atInfo().log("Loading SkyIslandsGenerator...");
+
+        // 1. Load saved islands before any world (and so the generator) starts.
+        IslandRegistry registry = IslandRegistryHolder.get();
+        IslandStorage storage = new IslandStorage(getDataDirectory().resolve("islands.json"));
+        try {
+            List<IslandPlot> loaded = storage.load();
+            registry.loadAll(loaded);
+            getLogger().atInfo().log("Loaded " + loaded.size() + " islands from " + storage.file());
+        } catch (Exception e) {
+            // Don't start with an empty list: new islands could be placed on top of existing ones.
+            throw new IllegalStateException("Could not read " + storage.file() + ". Fix or move the file and restart.", e);
+        }
+        registry.ensureStarterPlot();
+
+        builder = new IslandBuilder();
+        service = new IslandService(registry, storage, builder);
+        registry.setChangeListener(service::save);
+        service.save();
+
+        // 2. World generator, selectable in a world's config as "SkyIslands".
+        IWorldGenProvider.CODEC.register(
+                SkyIslandsWorldGenProvider.TYPE_ID,
+                SkyIslandsWorldGenProvider.class,
+                SkyIslandsWorldGenProvider.CODEC
+        );
+
+        // 3. Commands and events.
+        getCommandRegistry().registerCommand(new IslandCommand(service));
+        getCommandRegistry().registerCommand(new CreateIslandCommand(service));
+        PlayerJoinListener joinListener = new PlayerJoinListener(service);
+        getEventRegistry().registerGlobal(PlayerReadyEvent.class, joinListener::onPlayerReady);
+    }
+
+    @Override
+    protected void start() {
+        builder.start();
+        getLogger().atInfo().log("SkyIslandsGenerator is running.");
+    }
+
+    @Override
+    protected void shutdown() {
+        if (builder != null) {
+            builder.shutdown();
+        }
+        if (service != null) {
+            service.save();
+        }
+    }
+}

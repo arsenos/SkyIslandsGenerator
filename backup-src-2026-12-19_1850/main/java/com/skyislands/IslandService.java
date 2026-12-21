@@ -1,0 +1,298 @@
+package com.skyislands;
+
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.logger.HytaleLogger;
+import com.hypixel.hytale.math.vector.Transform;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.modules.entity.teleport.Teleport;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.skyislands.build.IslandBuilder;
+import com.skyislands.grid.CuratedBiome;
+import com.skyislands.grid.IslandPlot;
+import com.skyislands.grid.IslandRegistry;
+import com.skyislands.grid.IslandStorage;
+import com.skyislands.grid.PlayerLimits;
+import com.skyislands.grid.SkyGrid;
+import com.skyislands.worldgen.IslandShaper;
+import com.skyislands.worldgen.SkyIslandsWorldGenProvider;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.io.IOException;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.logging.Level;
+
+/** The plugin's main logic: creating islands, building them, and moving players around. */
+public final class IslandService {
+
+    private static final HytaleLogger LOG = HytaleLogger.getLogger();
+
+    private final IslandRegistry registry;
+    private final IslandStorage storage;
+    private final IslandBuilder builder;
+    private final PlayerLimits limits;
+
+    public IslandService(@Nonnull IslandRegistry registry, @Nonnull IslandStorage storage,
+                         @Nonnull IslandBuilder builder, @Nonnull PlayerLimits limits) {
+        this.registry = registry;
+        this.storage = storage;
+        this.builder = builder;
+        this.limits = limits;
+    }
+
+    public PlayerLimits limits() {
+        return limits;
+    }
+
+    public IslandRegistry registry() {
+        return registry;
+    }
+
+    public IslandBuilder builder() {
+        return builder;
+    }
+
+    /** True if this world uses the SkyIslands generator (other worlds are left alone). */
+    public static boolean isSkyWorld(@Nullable World world) {
+        return world != null && world.getWorldConfig().getWorldGenProvider() instanceof SkyIslandsWorldGenProvider;
+    }
+
+    /** Realm of a sky world ("" = an old world, Realms.CURRENT = the new SkyIslands world), or null. */
+    @Nullable
+    public static String realmOf(@Nullable World world) {
+        if (world == null) return null;
+        return world.getWorldConfig().getWorldGenProvider() instanceof SkyIslandsWorldGenProvider p ? p.realm() : null;
+    }
+
+    /** The loaded sky world of the current realm (where everyone plays now), or null. */
+    @Nullable
+    public static World currentSkyWorld() {
+        for (World w : com.hypixel.hytale.server.core.universe.Universe.get().getWorlds().values()) {
+            if (com.skyislands.grid.Realms.CURRENT.equals(realmOf(w))) return w;
+        }
+        return null;
+    }
+
+    public void save() {
+        try {
+            storage.save(registry.allPlots());
+        } catch (IOException e) {
+            LOG.at(Level.SEVERE).withCause(e).log("[SkyIslands] Could not save " + storage.file());
+        }
+    }
+
+    /**
+     * Claims a spot for a new island for this player and starts building it.
+     * Callers check the per-player limit first (see {@link #canCreateAnother}).
+     */
+    @Nonnull
+    public IslandPlot createIsland(@Nonnull PlayerRef player, @Nonnull World world, int width,
+                                   @Nullable CuratedBiome biome, boolean teleportWhenDone) {
+        String owner = player.getUuid().toString();
+        CuratedBiome chosen = biome != null ? biome
+                : CuratedBiome.values()[ThreadLocalRandom.current().nextInt(CuratedBiome.values().length)];
+        long seed = ThreadLocalRandom.current().nextLong();
+        int clamped = Math.clamp(width, SkyGrid.MIN_ISLAND_WIDTH, maxWidthFor(player));
+        String id = "island-" + owner.substring(0, 8) + "-" + Long.toString(System.currentTimeMillis(), 36);
+        IslandPlot plot = registry.createAndRegisterPlot(id, owner, player.getUsername(), clamped, chosen, seed);
+        LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " claimed " + id + " at "
+                + plot.centerWorldX() + ", " + plot.centerWorldZ() + " (" + clamped + " wide, " + chosen + ")");
+        startBuild(world, plot, teleportWhenDone);
+        return plot;
+    }
+
+    /** Creates an island from the creator menu's settings. Width is capped like createIsland. */
+    @Nonnull
+    public IslandPlot createIsland(@Nonnull PlayerRef player, @Nonnull World world,
+                                   @Nonnull com.skyislands.grid.IslandSettings settings, boolean teleportWhenDone) {
+        return createIsland(player, world, settings, teleportWhenDone, null);
+    }
+
+    /** Same, with a fixed seed (copied from an island code) instead of a random one. */
+    @Nonnull
+    public IslandPlot createIsland(@Nonnull PlayerRef player, @Nonnull World world,
+                                   @Nonnull com.skyislands.grid.IslandSettings settings, boolean teleportWhenDone,
+                                   @Nullable Long fixedSeed) {
+        String owner = player.getUuid().toString();
+        com.skyislands.grid.IslandSettings.Builder b = settings.normalized().toBuilder();
+        b.width = Math.clamp(b.width, SkyGrid.MIN_ISLAND_WIDTH, maxWidthFor(player));
+        com.skyislands.grid.IslandSettings s = b.build();
+        long seed = fixedSeed != null ? fixedSeed : ThreadLocalRandom.current().nextLong();
+        String id = "island-" + owner.substring(0, 8) + "-" + Long.toString(System.currentTimeMillis(), 36);
+        IslandPlot plot = registry.createAndRegisterPlot(id, owner, player.getUsername(), s.width(),
+                s.primaryBiome(), seed, s);
+        LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " claimed " + id + " at "
+                + plot.centerWorldX() + ", " + plot.centerWorldZ() + " with creator settings " + s);
+        startBuild(world, plot, teleportWhenDone);
+        return plot;
+    }
+
+    /**
+     * Creates an island on the map cell the player picked (cell = SkyGrid.PLACEMENT_STEP blocks).
+     * Returns null if that spot was taken in the meantime.
+     */
+    @Nullable
+    public IslandPlot createIslandAt(@Nonnull PlayerRef player, @Nonnull World world,
+                                     @Nonnull com.skyislands.grid.IslandSettings settings, boolean teleportWhenDone,
+                                     @Nullable Long fixedSeed, int cellX, int cellZ) {
+        String owner = player.getUuid().toString();
+        com.skyislands.grid.IslandSettings.Builder b = settings.normalized().toBuilder();
+        b.width = Math.clamp(b.width, SkyGrid.MIN_ISLAND_WIDTH, maxWidthFor(player));
+        com.skyislands.grid.IslandSettings s = b.build();
+        long seed = fixedSeed != null ? fixedSeed : ThreadLocalRandom.current().nextLong();
+        String id = "island-" + owner.substring(0, 8) + "-" + Long.toString(System.currentTimeMillis(), 36);
+        IslandPlot plot = registry.createAndRegisterPlotAt(id, owner, player.getUsername(), seed, s, cellX, cellZ);
+        if (plot == null) {
+            return null;
+        }
+        LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " picked " + id + " at "
+                + plot.centerWorldX() + ", " + plot.centerWorldZ() + " on the map, settings " + s);
+        startBuild(world, plot, teleportWhenDone);
+        return plot;
+    }
+
+    /**
+     * Deletes one of the player's own islands: its blocks (and builds up to 48 above) are cleared,
+     * then it's removed from the registry. It stops counting towards their limit right away.
+     */
+    public void deleteIsland(@Nonnull PlayerRef player, @Nonnull World world, @Nonnull IslandPlot plot) {
+        if (!plot.ownerUuid().equals(player.getUuid().toString()) || plot.isStarter()) {
+            throw new IllegalArgumentException("not your island");
+        }
+        com.skyislands.grid.IslandRegistry.DELETING.add(plot.id());
+        LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " is deleting " + plot.id());
+        builder.enqueueClear(world, plot, done -> {
+            registry.remove(done.id());
+            com.skyislands.worldgen.ShaperCache.forget(done.id());
+            LOG.at(Level.INFO).log("[SkyIslands] Deleted " + done.id());
+        });
+    }
+
+    /** Admins (unlimited permission) may go up to the hard cap, for testing giant islands. */
+    public static int maxWidthFor(@Nonnull PlayerRef player) {
+        if (player.hasPermission(SkyGrid.UNLIMITED_PERMISSION)) {
+            return SkyGrid.ADMIN_MAX_ISLAND_WIDTH;
+        }
+        return Math.min(SkyGrid.MAX_NEW_ISLAND_WIDTH, com.skyislands.grid.Tiers.tierFor(player).maxWidth());
+    }
+
+    /** Name of the rank tier the player belongs to ("default", "tier2", ...). */
+    public static String tierNameFor(@Nonnull PlayerRef player) {
+        return com.skyislands.grid.Tiers.tierFor(player).name();
+    }
+
+    /** How many islands the player may own: admin override, else their tier (and skyislands.limit.N nodes may raise it). Integer.MAX_VALUE for unlimited. */
+    public int maxIslandsFor(@Nonnull PlayerRef player) {
+        if (player.hasPermission(SkyGrid.UNLIMITED_PERMISSION)) {
+            return Integer.MAX_VALUE;
+        }
+        String uuid = player.getUuid().toString();
+        int limit = limits.hasCustomLimit(uuid) ? limits.limitFor(uuid) : com.skyislands.grid.Tiers.tierFor(player).maxIslands();
+        for (int n = 50; n > limit; n--) {
+            if (player.hasPermission("skyislands.limit." + n)) {
+                limit = n;
+                break;
+            }
+        }
+        return limit;
+    }
+
+    /** A random island width for when the player didn't choose one. */
+    public static int randomWidth() {
+        int steps = (SkyGrid.RANDOM_WIDTH_MAX - SkyGrid.RANDOM_WIDTH_MIN) / 10;
+        return SkyGrid.RANDOM_WIDTH_MIN + 10 * ThreadLocalRandom.current().nextInt(steps + 1);
+    }
+
+    /** True if the player may claim one more island. */
+    public boolean canCreateAnother(@Nonnull PlayerRef player) {
+        if (player.hasPermission(SkyGrid.UNLIMITED_PERMISSION)) {
+            return true;
+        }
+        return registry.findAllByOwner(player.getUuid().toString()).size() < maxIslandsFor(player);
+    }
+
+    /** Queues a build for an island that was claimed but never finished (e.g. server restarted mid-build). */
+    public void resumeBuildIfNeeded(@Nonnull World world, @Nonnull IslandPlot plot, boolean teleportWhenDone) {
+        if (!plot.built() && !builder.isQueued(plot.id())) {
+            startBuild(world, plot, teleportWhenDone);
+        }
+    }
+
+    /** Runs the builder again over a built island (fills chunks that came out empty). Overwrites terrain blocks. */
+    public boolean rebuild(@Nonnull World world, @Nonnull IslandPlot plot) {
+        if (builder.isQueued(plot.id())) return false;
+        builder.enqueue(world, plot, done -> LOG.at(Level.INFO).log("[SkyIslands] Rebuilt " + done.id()));
+        return true;
+    }
+
+    private void startBuild(World world, IslandPlot plot, boolean teleportWhenDone) {
+        builder.enqueue(world, plot, done -> {
+            registry.replace(done.withBuilt(true));
+            try {
+                com.skyislands.protect.ChestDelivery.start(world, done); // pterodactyl drops it; falls back to direct placement
+            } catch (Throwable t) {
+                LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Starter chest failed for " + done.id());
+            }
+            if (teleportWhenDone) {
+                PlayerRef owner = onlinePlayer(done.ownerUuid());
+                if (owner != null) {
+                    teleportToIsland(owner, done);
+                }
+            }
+        });
+    }
+
+    @Nullable
+    public static PlayerRef onlinePlayer(@Nonnull String uuid) {
+        try {
+            return Universe.get().getPlayer(UUID.fromString(uuid));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** Sends the player to the island's spawn point. Safe to call from any thread. */
+    public void teleportToIsland(@Nonnull PlayerRef player, @Nonnull IslandPlot plot) {
+        World target = skyWorldFor(player);
+        if (target == null) {
+            player.sendMessage(Message.raw("[Sky Islands] Couldn't find the sky world."));
+            return;
+        }
+        double[] p = com.skyislands.worldgen.ShaperCache.get(plot).spawnPoint();
+        teleport(player, target, new Transform(p[0], p[1], p[2]));
+    }
+
+    public static void teleport(@Nonnull PlayerRef player, @Nonnull World targetWorld, @Nonnull Transform where) {
+        World current = Universe.get().getWorld(player.getWorldUuid());
+        World runOn = current != null ? current : targetWorld;
+        runOn.execute(() -> {
+            Ref<EntityStore> ref = player.getReference();
+            if (ref == null || !ref.isValid()) {
+                return;
+            }
+            Store<EntityStore> store = ref.getStore();
+            store.putComponent(ref, Teleport.getComponentType(), Teleport.createForPlayer(targetWorld, where));
+        });
+    }
+
+    /** The sky world: the player's current world if it's a sky world, else the first sky world found. */
+    @Nullable
+    public static World skyWorldFor(@Nonnull PlayerRef player) {
+        World current = Universe.get().getWorld(player.getWorldUuid());
+        if (isSkyWorld(current)) {
+            return current;
+        }
+        for (World w : Universe.get().getWorlds().values()) {
+            if (isSkyWorld(w)) {
+                return w;
+            }
+        }
+        return null;
+    }
+}
+

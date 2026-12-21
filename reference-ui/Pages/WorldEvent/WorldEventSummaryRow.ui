@@ -1,0 +1,4 @@
+Label #Text {
+  Anchor: (Height: 20);
+  Style: (FontSize: 13, TextColor: #8fa6ba, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+}

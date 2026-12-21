@@ -1,0 +1,22 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 22, Bottom: 4);
+
+  Group {
+    Anchor: (Width: 16, Height: 16, Right: 10, Top: 3);
+    Background: (Color: #c9a85a(0.6));
+    Padding: (Full: 1);
+
+    Group #Swatch {
+      Anchor: (Full: 0);
+      Background: (Color: #1b2433);
+    }
+  }
+
+  Label #Text {
+    Style: (...$S.@HintLabel, TextColor: #d8d0bc);
+  }
+}

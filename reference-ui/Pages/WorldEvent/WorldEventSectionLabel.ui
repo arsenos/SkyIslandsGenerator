@@ -1,0 +1,4 @@
+Label #Title {
+  Anchor: (Top: 10, Bottom: 4, Left: 2);
+  Style: (FontSize: 13, RenderUppercase: true, RenderBold: true, TextColor: #9aacbc, HorizontalAlignment: Start);
+}

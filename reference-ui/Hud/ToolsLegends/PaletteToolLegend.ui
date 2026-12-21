@@ -1,0 +1,63 @@
+$LegendCommon = "ToolsLegendsCommon.ui";
+
+$LegendCommon.@Legend {
+  #Pages {
+    $LegendCommon.@Page #Page1Basics {
+      @Title = %client.builderTools.legend.Palette.Page1.Title;
+
+      $LegendCommon.@RowLabel {
+        Text: %client.builderTools.legend.Palette.Page1.Description;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PaletteEditorOpen";
+        @Description = %client.builderTools.legend.Palette.Page1.OpenPaletteEditor;
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Palette.Page1.PaletteEditor.Title;
+        @Description = %client.builderTools.legend.Palette.Page1.PaletteEditor.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Palette.Page1.Usage.Title;
+        @Description = %client.builderTools.legend.Palette.Page1.Usage.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "OpenInventory";
+        @Description = %client.builderTools.legend.Palette.Page1.PaletteSettings;
+      }
+    }
+
+    $LegendCommon.@Page #Page2TipsAndTricks {
+      @Title = %client.builderTools.legend.Palette.Page2.Title;
+
+      $LegendCommon.@RowLabel {
+        Text: %client.builderTools.legend.Palette.Page2.Description;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@Separator {}
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Palette.Page2.BlockPicker.Title;
+        @Description = %client.builderTools.legend.Palette.Page2.BlockPicker.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Palette.Page2.Gradient.Title;
+        @Description = %client.builderTools.legend.Palette.Page2.Gradient.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 8);
+      }
+    }
+  }
+}

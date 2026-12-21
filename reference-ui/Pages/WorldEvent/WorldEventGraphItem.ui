@@ -1,0 +1,23 @@
+$C = "../../Common.ui";
+
+// A condition, action, or follow-on-stage link inside a fork column.
+Group #Item {
+  LayoutMode: Left;
+  Anchor: (Height: 20, Bottom: 2);
+
+  Group #Rail {
+    Anchor: (Width: 3, Right: 6);
+    Background: (Color: #4a5a6a);
+  }
+
+  Label #Label {
+    FlexWeight: 1;
+    Style: (FontSize: 12, TextColor: #b7cedd, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+    TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+  }
+
+  Label #Badge {
+    Anchor: (Width: 70, Left: 6);
+    Style: (FontSize: 11, TextColor: #7f93a6, HorizontalAlignment: End, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+  }
+}

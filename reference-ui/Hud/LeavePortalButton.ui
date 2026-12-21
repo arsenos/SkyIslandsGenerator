@@ -1,0 +1,13 @@
+$Custom = "../Common.ui";
+
+Button #LeavePortalButton {
+  Anchor: (Width: 300, Height: 44);
+  Style: $Custom.@SecondaryButtonStyle;
+  LayoutMode: CenterMiddle;
+  Padding: (Horizontal: 12);
+
+  Label {
+    Text: %server.map.leavePortal;
+    Style: $Custom.@SecondaryButtonLabelStyle;
+  }
+}

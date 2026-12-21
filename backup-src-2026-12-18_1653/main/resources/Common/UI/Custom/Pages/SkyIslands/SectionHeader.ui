@@ -1,0 +1,6 @@
+$C = "../../Common.ui";
+
+Label {
+  Anchor: (Height: 30, Top: 10, Bottom: 4);
+  Style: (RenderUppercase: true, RenderBold: true, FontSize: 16, TextColor: $C.@ColorDefault, VerticalAlignment: Center);
+}

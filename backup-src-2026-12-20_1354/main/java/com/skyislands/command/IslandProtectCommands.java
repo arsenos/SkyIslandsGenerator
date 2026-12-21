@@ -1,0 +1,214 @@
+package com.skyislands.command;
+
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.protocol.GameMode;
+import com.hypixel.hytale.server.core.NameMatching;
+import com.hypixel.hytale.server.core.command.system.AbstractCommand;
+import com.hypixel.hytale.server.core.command.system.CommandContext;
+import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredArg;
+import com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes;
+import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.skyislands.IslandService;
+import com.skyislands.grid.IslandPlot;
+import com.skyislands.protect.IslandFlags;
+import com.skyislands.protect.IslandProtection;
+import org.joml.Vector3d;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * /island trust &lt;player&gt; | untrust &lt;player&gt; | trusted
+ *
+ * <p>Each acts on the island the sender is standing on if they own it (admins: any island they
+ * stand on), otherwise on their island #1.
+ */
+public final class IslandProtectCommands {
+
+    private IslandProtectCommands() {
+    }
+
+    /** Adds all the subcommands to /island. Call from IslandCommand's constructor: addTo(this, service). */
+    public static void addTo(@Nonnull AbstractCommand island, @Nonnull IslandService service) {
+        island.addSubCommand(new Trust(service));
+        island.addSubCommand(new Untrust(service));
+        island.addSubCommand(new Trusted(service));
+    }
+
+    // ------------------------------------------------------------------ shared
+
+    /** The island this command should act on, or null (a message has been sent). */
+    @Nullable
+    static IslandPlot targetIsland(IslandService service, CommandContext ctx, PlayerRef player, boolean allowStarter) {
+        String uuid = player.getUuid().toString();
+        boolean admin = IslandProtection.isAdmin(player);
+        IslandPlot here = null;
+        try {
+            Vector3d pos = player.getTransform().getPosition();
+            here = new IslandProtection(service.registry()).plotAt((int) Math.floor(pos.x), (int) Math.floor(pos.z));
+        } catch (RuntimeException ignored) {
+            // no position yet: fall back to island #1
+        }
+        if (here != null && (here.ownerUuid().equals(uuid) || admin) && (allowStarter || !here.isStarter())) {
+            return here;
+        }
+        List<IslandPlot> mine = service.registry().findAllByOwner(uuid);
+        if (mine.isEmpty()) {
+            IslandCommand.say(ctx, "You don't own an island yet. Use /island create.");
+            return null;
+        }
+        return mine.get(0);
+    }
+
+    static String label(IslandService service, IslandPlot plot) {
+        if (plot.isStarter()) return "the Starter Lobby";
+        List<IslandPlot> all = service.registry().findAllByOwner(plot.ownerUuid());
+        int n = all.indexOf(plot) + 1;
+        String who = plot.ownerName().isEmpty() ? "" : plot.ownerName() + "'s ";
+        return who + "island" + (n > 0 && all.size() > 1 ? " #" + n : "");
+    }
+
+    @Nullable
+    static PlayerRef onlineByName(String name) {
+        try {
+            return Universe.get().getPlayerByUsername(name, NameMatching.EXACT_IGNORE_CASE);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    static String displayName(IslandPlot plot, String uuid) {
+        String n = IslandFlags.get().trustedName(plot.id(), uuid);
+        if (n != null) return n;
+        PlayerRef online = IslandService.onlinePlayer(uuid);
+        return online != null ? online.getUsername() : uuid;
+    }
+
+    // ------------------------------------------------------------------ trust / untrust / trusted
+
+    /** /island trust <player> */
+    static final class Trust extends AbstractPlayerCommand {
+        private final IslandService service;
+        private final RequiredArg<String> name;
+
+        Trust(IslandService service) {
+            super("trust", "Let a player build on your island");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            this.name = withRequiredArg("player", "Name of an online player", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            IslandPlot plot = targetIsland(service, ctx, player, false);
+            if (plot == null) return;
+            PlayerRef target = onlineByName(ctx.get(name));
+            if (target == null) {
+                IslandCommand.say(ctx, "No online player called " + ctx.get(name) + ". They need to be online to be trusted.");
+                return;
+            }
+            String tUuid = target.getUuid().toString();
+            if (tUuid.equals(plot.ownerUuid())) {
+                IslandCommand.say(ctx, "That's the island's owner already.");
+                return;
+            }
+            // Re-read the plot so we don't overwrite a change made since.
+            IslandPlot fresh = service.registry().findById(plot.id()).orElse(plot);
+            if (fresh.trustedPlayers().contains(tUuid)) {
+                IslandCommand.say(ctx, target.getUsername() + " is already trusted on " + label(service, fresh) + ".");
+                return;
+            }
+            Set<String> trusted = new HashSet<>(fresh.trustedPlayers());
+            trusted.add(tUuid);
+            service.registry().replace(fresh.withTrusted(trusted));
+            IslandFlags.get().rememberTrustedName(fresh.id(), tUuid, target.getUsername());
+            IslandCommand.say(ctx, target.getUsername() + " can now build on " + label(service, fresh) + ".");
+            target.sendMessage(com.hypixel.hytale.server.core.Message.raw("[Sky Islands] " + player.getUsername()
+                    + " trusted you on " + label(service, fresh) + ". You can build there now."));
+        }
+    }
+
+    /** /island untrust <player>  (works for offline players by their remembered name, or a UUID) */
+    static final class Untrust extends AbstractPlayerCommand {
+        private final IslandService service;
+        private final RequiredArg<String> name;
+
+        Untrust(IslandService service) {
+            super("untrust", "Stop a player from building on your island");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            this.name = withRequiredArg("player", "Player name (see /island trusted)", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            IslandPlot plot = targetIsland(service, ctx, player, false);
+            if (plot == null) return;
+            IslandPlot fresh = service.registry().findById(plot.id()).orElse(plot);
+            String arg = ctx.get(name).trim();
+            String tUuid = IslandFlags.get().findTrustedUuidByName(fresh.id(), arg);
+            if (tUuid == null) {
+                PlayerRef online = onlineByName(arg);
+                if (online != null) tUuid = online.getUuid().toString();
+            }
+            if (tUuid == null) {
+                try {
+                    tUuid = UUID.fromString(arg).toString();
+                } catch (IllegalArgumentException ignored) {
+                    // not a UUID
+                }
+            }
+            if (tUuid == null || !fresh.trustedPlayers().contains(tUuid)) {
+                IslandCommand.say(ctx, arg + " isn't trusted on " + label(service, fresh) + ". See /island trusted.");
+                return;
+            }
+            String shown = displayName(fresh, tUuid);
+            Set<String> trusted = new HashSet<>(fresh.trustedPlayers());
+            trusted.remove(tUuid);
+            service.registry().replace(fresh.withTrusted(trusted));
+            IslandFlags.get().forgetTrustedName(fresh.id(), tUuid);
+            IslandCommand.say(ctx, shown + " can no longer build on " + label(service, fresh) + ".");
+        }
+    }
+
+    /** /island trusted */
+    static final class Trusted extends AbstractPlayerCommand {
+        private final IslandService service;
+
+        Trusted(IslandService service) {
+            super("trusted", "List the players trusted on your island");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            IslandPlot plot = targetIsland(service, ctx, player, false);
+            if (plot == null) return;
+            IslandPlot fresh = service.registry().findById(plot.id()).orElse(plot);
+            if (fresh.trustedPlayers().isEmpty()) {
+                IslandCommand.say(ctx, "Nobody is trusted on " + label(service, fresh) + ". Use /island trust <player>.");
+                return;
+            }
+            StringBuilder sb = new StringBuilder();
+            for (String u : fresh.trustedPlayers().stream().sorted().toList()) {
+                if (!sb.isEmpty()) sb.append(", ");
+                sb.append(displayName(fresh, u));
+            }
+            IslandCommand.say(ctx, "Trusted on " + label(service, fresh) + ": " + sb);
+        }
+    }
+}

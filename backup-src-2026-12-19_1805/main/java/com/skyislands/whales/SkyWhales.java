@@ -1,0 +1,1101 @@
+package com.skyislands.whales;
+
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.hypixel.hytale.component.ArchetypeChunk;
+import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.RemoveReason;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.logger.HytaleLogger;
+import com.hypixel.hytale.math.util.ChunkUtil;
+import com.hypixel.hytale.math.vector.Rotation3f;
+import com.hypixel.hytale.server.core.HytaleServer;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.entity.Frozen;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.modules.entity.component.EntityScaleComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
+import com.hypixel.hytale.server.core.modules.entity.component.Invulnerable;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.plugin.JavaPlugin;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.NPCPlugin;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
+import com.skyislands.IslandService;
+import com.skyislands.grid.IslandPlot;
+import com.skyislands.ride.RideService;
+import org.joml.Vector3d;
+import org.joml.Vector3f;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiConsumer;
+import java.util.logging.Level;
+
+/**
+ * Sky whales: pods of two or three giant whales that rise over one horizon, cross the populated
+ * part of the sky in loose formation on one general heading (meandering a little), and vanish over
+ * the other horizon once nobody can see them any more. Then a new pod comes from another direction.
+ * <p>
+ * The whales are frozen NPCs (role Sky_Whale: no AI tick, no gravity) moved only by this class: one
+ * daemon scheduler posts a tick to each sky world's thread at most 5 times per second. Pods far
+ * away are simulated in memory ("dormant") and the entities appear once the chunk under a whale is
+ * loaded. Whales are invulnerable, keep their scaled hitbox, drop nothing and are never saved with
+ * the world (NonSerialized); stray Sky_Whale NPCs that this class does not track are removed by a
+ * sweep. Settings live in whales.json in the plugin data folder.
+ */
+public final class SkyWhales {
+
+    private static final HytaleLogger LOG = HytaleLogger.getLogger();
+    public static final String ROLE = "Sky_Whale";
+    private static final String PREFIX = "[Sky Islands] ";
+    private static final long TICK_MS = 200L;           // 5 updates per second, max
+    private static final long SWEEP_MS = 5_000L;
+    private static final long VISIBILITY_CHECK_MS = 3_000L;
+    private static final long RESPAWN_RETRY_MS = 5_000L;
+    private static final double AIM_SPREAD = 200.0;     // pods aim within this of the players' centroid
+    private static final double MIN_HEADING_GAP = Math.toRadians(60.0);
+    private static final double MAX_CLIMB_PER_S = 0.8;
+    private static final double BOB_AMPLITUDE = 2.5;
+    private static final double BOB_PERIOD_S = 26.0;
+    private static final double SWAY_AMPLITUDE = 3.0;
+    private static final double SAFETY_ABOVE_TOPS = 25.0;
+    private static final double RIDER_NEAR_WHALE = 40.0;
+    private static final int FALLBACK_VIEW_CHUNKS = 12;
+
+    private static IslandService service;
+    private static Path configFile;
+    private static volatile Config config = new Config();
+    private static ScheduledExecutorService scheduler;
+    private static volatile boolean paused;
+    private static final Map<String, WorldWhales> WORLDS = new ConcurrentHashMap<>();
+
+    private SkyWhales() {
+    }
+
+    // ------------------------------------------------------------------ lifecycle
+
+    public static void install(@Nonnull JavaPlugin plugin, @Nonnull IslandService islandService) {
+        stop();
+        service = islandService;
+        configFile = plugin.getDataDirectory().resolve("whales.json");
+        config = Config.load(configFile);
+        paused = false;
+        scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "SkyIslands-Whales");
+            t.setDaemon(true);
+            return t;
+        });
+        scheduler.scheduleWithFixedDelay(SkyWhales::tick, 3_000L, TICK_MS, TimeUnit.MILLISECONDS);
+        LOG.at(Level.INFO).log("[SkyIslands] Sky whales " + (config.enabled ? "enabled" : "disabled")
+                + " (" + config.pods + " pod(s) of " + config.podSizeMin + "-" + config.podSizeMax
+                + " per sky world, scale " + config.scale + ", speed " + config.speed + ").");
+    }
+
+    /** Plugin shutdown: stop the scheduler and remove every whale. */
+    public static void stop() {
+        ScheduledExecutorService s = scheduler;
+        scheduler = null;
+        if (s != null) s.shutdownNow();
+        for (WorldWhales ww : WORLDS.values()) {
+            try {
+                ww.world.execute(() -> despawnAll(ww, true));
+            } catch (RuntimeException ignored) {
+                // world already shutting down; whales are NonSerialized so they are not saved
+            }
+        }
+        WORLDS.clear();
+    }
+
+    // ------------------------------------------------------------------ admin API
+
+    /**
+     * Replaces the pods now in every sky world with players. For testing, the new pods start close
+     * (about 250 blocks out) instead of beyond the horizon.
+     */
+    @Nonnull
+    /** Live cruise speed change (blocks/s), saved to whales.json; applies to pods already in the sky. */
+    public static String setSpeed(double v) {
+        Config c = config;
+        c.speed = Math.max(0.5, Math.min(30.0, v));
+        if (configFile != null) c.save(configFile);
+        return "Sky whales now cruise at " + c.speed + " blocks/s (saved).";
+    }
+
+    public static String spawnNow() {
+        if (!config.enabled) return "Sky whales are disabled in whales.json.";
+        if (scheduler == null) return "The sky whale service is not running.";
+        paused = false;
+        int worlds = 0;
+        for (World w : Universe.get().getWorlds().values()) {
+            if (!IslandService.isSkyWorld(w) || w.getPlayerCount() <= 0) continue;
+            WorldWhales ww = WORLDS.computeIfAbsent(w.getName(), k -> new WorldWhales(w));
+            ww.world = w;
+            worlds++;
+            w.execute(() -> {
+                despawnAll(ww, true);
+                ww.spawnClose = true;
+            });
+        }
+        return worlds == 0 ? "No player is in a sky world."
+                : "Calling new sky whale pods in " + worlds + " world(s). They start about 250 blocks out.";
+    }
+
+    /** Removes all whales and pauses automatic spawning until the next spawn command or restart. */
+    @Nonnull
+    public static String clearNow() {
+        paused = true;
+        int n = 0;
+        for (WorldWhales ww : WORLDS.values()) {
+            n += ww.whaleCount();
+            try {
+                ww.world.execute(() -> despawnAll(ww, true));
+            } catch (RuntimeException ignored) {
+                // world gone
+            }
+        }
+        return "Removing " + n + " sky whale(s). Automatic spawning is paused until '/islandadmin whales spawn'.";
+    }
+
+    @Nonnull
+    public static List<String> status() {
+        List<String> out = new ArrayList<>();
+        Config c = config;
+        out.add("Sky whales: " + (c.enabled ? "enabled" : "disabled") + (paused ? ", paused" : "")
+                + ". " + c.pods + " pod(s) of " + c.podSizeMin + "-" + c.podSizeMax + " per world, scale " + c.scale
+                + ", speed " + c.speed + " blocks/s, height " + c.minY + "-" + c.maxY + ".");
+        if (WORLDS.isEmpty()) out.add("No sky world has whales.");
+        for (WorldWhales ww : WORLDS.values()) {
+            List<Pod> pods;
+            synchronized (ww.pods) {
+                pods = new ArrayList<>(ww.pods);
+            }
+            out.add(ww.world.getName() + ": " + pods.size() + " pod(s).");
+            for (Pod p : pods) {
+                int live = 0;
+                for (Whale wh : p.whales) {
+                    if (wh.ref != null && wh.ref.isValid()) live++;
+                }
+                String dist = Double.isNaN(p.nearestPlayer) ? "?" : String.valueOf((int) p.nearestPlayer);
+                out.add("  Pod #" + p.id + ": " + p.whales.size() + " whales heading " + compass(p.heading)
+                        + " at " + (int) p.x + ", " + (int) p.y + ", " + (int) p.z + "; " + dist
+                        + " blocks from the nearest player; " + (p.passed ? "leaving" : "approaching")
+                        + "; " + live + " visible, " + (p.whales.size() - live) + " dormant"
+                        + (p.ridden ? "; carrying riders" : "") + ".");
+            }
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ scheduler tick (scheduler thread)
+
+    private static void tick() {
+        try {
+            Config c = config;
+            Set<String> seen = new HashSet<>();
+            for (World w : Universe.get().getWorlds().values()) {
+                if (!IslandService.isSkyWorld(w)) continue;
+                boolean wanted = c.enabled && !paused && w.getPlayerCount() > 0;
+                WorldWhales existing = WORLDS.get(w.getName());
+                if (!wanted) {
+                    if (existing != null) {
+                        WORLDS.remove(w.getName());
+                        w.execute(() -> despawnAll(existing, true));
+                    }
+                    continue;
+                }
+                seen.add(w.getName());
+                WorldWhales ww = existing != null ? existing : new WorldWhales(w);
+                if (existing == null) WORLDS.put(w.getName(), ww);
+                ww.world = w;
+                if (!ww.pending.compareAndSet(false, true)) continue; // previous tick not run yet
+                w.execute(() -> {
+                    try {
+                        tickWorld(ww, c, System.currentTimeMillis());
+                    } catch (RuntimeException e) {
+                        LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Sky whale tick failed in " + ww.world.getName());
+                    } finally {
+                        ww.pending.set(false);
+                    }
+                });
+            }
+            for (String name : new ArrayList<>(WORLDS.keySet())) {
+                if (!seen.contains(name) && !Universe.get().getWorlds().containsKey(name)) WORLDS.remove(name);
+            }
+        } catch (RuntimeException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Sky whale scheduler tick failed");
+        }
+    }
+
+    // ------------------------------------------------------------------ world thread
+
+    /** A player position with that player's view distance in blocks. */
+    private record Viewer(PlayerRef ref, double x, double y, double z, double viewBlocks) {
+    }
+
+    private static void tickWorld(WorldWhales ww, Config c, long now) {
+        World world = ww.world;
+        Store<EntityStore> store = world.getEntityStore().getStore();
+        double dt = ww.lastTickAt == 0L ? TICK_MS / 1000.0 : Math.min(0.5, (now - ww.lastTickAt) / 1000.0);
+        ww.lastTickAt = now;
+        double tSec = now / 1000.0;
+
+        List<Viewer> viewers = viewers(world);
+        if (viewers.isEmpty()) return;
+        double speed = Math.max(0.5, Math.min(30.0, c.speed));
+
+        // admin "spawn": one pod close in front of the players right now
+        if (ww.spawnClose) {
+            addPod(ww, newPod(ww, viewers, c, true, null, Double.NaN), "called by an admin");
+        }
+        ww.spawnClose = false;
+        schedulePasses(ww, viewers, c, now, speed);
+
+        boolean checkVisibility = now - ww.lastVisibilityCheckAt >= VISIBILITY_CHECK_MS;
+        if (checkVisibility) ww.lastVisibilityCheckAt = now;
+
+        for (Pod p : new ArrayList<>(ww.pods)) {
+            // far from everyone (too small to make out): cruise faster so passes arrive within a minute or two
+            double sp = !Double.isNaN(p.nearestPlayer) && p.nearestPlayer > FAST_BEYOND ? speed * FAST_FACTOR : speed;
+            movePod(p, sp, dt, tSec, c);
+            for (Whale wh : p.whales) {
+                placeWhale(p, wh, tSec);
+                if (wh.ref == null || !wh.ref.isValid()) {
+                    if (wh.ref != null) {
+                        LOG.at(Level.INFO).log("[SkyIslands] Sky whale entity of pod #" + p.id + " went away "
+                                + (now - wh.spawnedAt) / 1000 + " s after spawning (chunk unloaded or removed by the engine), "
+                                + (int) nearestViewer(viewers, wh.x, wh.z) + " blocks from the nearest player, chunk loaded " + chunkLoaded(world, wh.x, wh.z));
+                        wh.nextSpawnTryAt = 0L;   // put it back right away if a player can still see the spot
+                        safeUnregister(wh.ref);
+                        wh.ref = null;
+                    }
+                    // Only make the entity where a player has the area loaded: spawning into an unloaded
+                    // chunk returns no ref ("non-spawned entity") and stores the whale in the chunk,
+                    // which piled up duplicates that all appeared at once later.
+                    // load the section first so the engine takes the spawn out at the edge of view (in the haze)
+                    if (nearAnyViewer(viewers, wh.x, wh.z, 1.0)) {
+                        com.skyislands.util.KeepLoaded.hold(wh, world, wh.x, wh.y, wh.z, Math.cos(p.heading) * 40, Math.sin(p.heading) * 40);
+                    }
+                    if (now >= wh.nextSpawnTryAt && nearAnyViewer(viewers, wh.x, wh.z, 0.92)
+                            && nearestViewer(viewers, wh.x, wh.z) >= MIN_SPAWN_DIST && chunkLoaded(world, wh.x, wh.z)) {
+                        wh.nextSpawnTryAt = now + RESPAWN_RETRY_MS;
+                        // the engine may hand back a new ref for the same NPC: adopt one near this slot before spawning another
+                        Ref<EntityStore> found = adoptNearby(store, ww, wh);
+                        if (found != null) {
+                            wh.ref = found;
+                            LOG.at(Level.INFO).log("[SkyIslands] Re-attached a sky whale of pod #" + p.id);
+                        } else {
+                            wh.ref = spawnWhale(store, wh, p.heading, (float) c.scale);
+                            wh.spawnedAt = now;
+                            if (wh.ref == null) {
+                                wh.nextSpawnTryAt = now + 30_000L;   // deferred by the engine: never double-spawn
+                                ww.deferred++;
+                            }
+                        }
+                    }
+                    continue;
+                }
+                applyTransform(store, wh, p.heading);
+                // keep the section under (and just ahead of) the whale ticking, or the engine unloads it
+                com.skyislands.util.KeepLoaded.hold(wh, world, wh.x, wh.y, wh.z, Math.cos(p.heading) * 40, Math.sin(p.heading) * 40);
+            }
+            if (checkVisibility && checkPod(ww, p, viewers, store, c, speed)) {
+                ww.pods.remove(p);
+                ww.lastHeadings.add(p.heading);
+                while (ww.lastHeadings.size() > 3) ww.lastHeadings.remove(0);
+                for (Whale wh : p.whales) removeWhale(store, wh);
+                LOG.at(Level.INFO).log("[SkyIslands] Sky whale pod #" + p.id + " left " + world.getName()
+                        + " over the horizon at " + (int) p.x + ", " + (int) p.z);
+            }
+        }
+
+        if (now - ww.lastSweepAt >= SWEEP_MS) {
+            ww.lastSweepAt = now;
+            sweepStrays(store, ww);
+        }
+    }
+
+    /** Players in this world with their positions and view distances (world thread). */
+    private static List<Viewer> viewers(World world) {
+        int serverMax = FALLBACK_VIEW_CHUNKS;
+        try {
+            int m = HytaleServer.get().getConfig().getMaxViewRadius();
+            if (m > 0) serverMax = m;
+        } catch (RuntimeException ignored) {
+            // keep fallback
+        }
+        List<Viewer> out = new ArrayList<>();
+        for (PlayerRef p : new ArrayList<PlayerRef>(world.getPlayerRefs())) {
+            try {
+                Vector3d v = p.getTransform().getPosition();
+                int chunks = serverMax;
+                try {
+                    Player pl = p.getComponent(Player.getComponentType());
+                    if (pl != null && pl.getViewRadius() > 0) chunks = Math.min(serverMax, pl.getViewRadius());
+                } catch (RuntimeException ignored) {
+                    // use the server maximum
+                }
+                out.add(new Viewer(p, v.x, v.y, v.z, Math.max(2, chunks) * (double) ChunkUtil.SIZE));
+            } catch (RuntimeException ignored) {
+                // no position yet
+            }
+        }
+        return out;
+    }
+
+    private static final double PASS_NEAR = 150.0;     // a pass crosses within this of the player
+    private static final double SHARE_NEAR = 300.0;    // a pod already flying this close (soon) counts as a pass
+    private static final double SHARE_AHEAD_S = 120.0;
+    private static final String[] SIDE_NAMES = {"north", "east", "south", "west"};
+    private static final double FAST_BEYOND = 550.0;
+    private static final double SPAWN_NEAR_MAX = 236.0;
+    /** Never make (or adopt) a whale closer than this to any player: they come in from the haze (Sam). */
+    private static final double MIN_SPAWN_DIST = 205.0;   // just inside where the engine drops entities (~245 blocks)
+    private static final double FAST_FACTOR = 4.0;
+    private static final double TELEPORT_JUMP = 600.0;
+
+    private static void addPod(WorldWhales ww, @Nullable Pod p, String why) {
+        if (p == null) return;
+        ww.pods.add(p);
+        LOG.at(Level.INFO).log("[SkyIslands] Sky whale pod #" + p.id + " (" + p.whales.size() + ") enters "
+                + ww.world.getName() + " heading " + compass(p.heading) + " from " + (int) p.x + ", " + (int) p.z
+                + " (" + why + ")");
+    }
+
+    /**
+     * Every player gets a pod passing over or near them about every passIntervalSec (+-30 s),
+     * from a different cardinal side each time (N, E, S, W in turn). A pod already flying near a
+     * player counts for them; a world never has more than maxPods.
+     */
+    private static void schedulePasses(WorldWhales ww, List<Viewer> viewers, Config c, long now, double speed) {
+        ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        long interval = Math.max(30, c.passIntervalSec) * 1000L;
+        Set<UUID> online = new HashSet<>();
+        for (Viewer v : viewers) {
+            UUID id;
+            try {
+                id = v.ref().getUuid();
+            } catch (RuntimeException e) {
+                continue;
+            }
+            online.add(id);
+            double[] last = ww.lastPos.put(id, new double[]{v.x, v.z});
+            if (last != null && Math.hypot(v.x - last[0], v.z - last[1]) > TELEPORT_JUMP) {
+                // teleported (island visit/create): the pod aimed at the old spot is useless, send a new one soon
+                ww.nextPassAt.put(id, now + 15_000L + rnd.nextLong(5_000L));
+                ww.firstPass.add(id);
+            }
+            Long due = ww.nextPassAt.get(id);
+            if (due == null) {   // just arrived: first pass soon
+                ww.nextPassAt.put(id, now + 15_000L + rnd.nextLong(5_000L));
+                ww.firstPass.add(id);   // first pod starts just outside spawn range so it shows up within seconds
+                ww.passSide.putIfAbsent(id, rnd.nextInt(4));
+                continue;
+            }
+            if (now < due) continue;
+            long next = now + interval + rnd.nextLong(-30_000L, 30_001L);
+            if (podComingNear(ww, v, speed)) {
+                ww.nextPassAt.put(id, next);
+                continue;
+            }
+            if (ww.pods.size() >= Math.max(1, c.maxPods)) {
+                ww.nextPassAt.put(id, now + 15_000L);   // sky full: try again shortly
+                continue;
+            }
+            int side = ww.passSide.getOrDefault(id, 0);
+            ww.passSide.put(id, (side + 1) % 4);
+            // from the N, E, S, W in turn (north = -Z); heading is the travel direction
+            double heading = Math.PI / 2 + side * (Math.PI / 2);
+            String name;
+            try {
+                name = v.ref().getUsername();
+            } catch (RuntimeException e) {
+                name = "a player";
+            }
+            Pod pod = newPod(ww, viewers, c, ww.firstPass.remove(id), v, heading);
+            ww.nextPassAt.put(id, next);
+            if (pod == null) continue;
+            // players lined up along this path share the pod: it counts as their pass too,
+            // and the pod only counts as "passed" once it is beyond the last of them
+            double fx = Math.cos(pod.baseHeading), fz = Math.sin(pod.baseHeading);
+            double farAlong = 0;
+            int shared = 0;
+            for (Viewer o : viewers) {
+                if (o == v) continue;
+                double dx = o.x - pod.aimX, dz = o.z - pod.aimZ;
+                if (Math.abs(dx * fz - dz * fx) > SHARE_NEAR) continue;
+                try {
+                    UUID oid = o.ref().getUuid();
+                    ww.nextPassAt.put(oid, next + rnd.nextLong(-10_000L, 10_001L));
+                    ww.passSide.merge(oid, 1, (a, b) -> (a + b) % 4);
+                    shared++;
+                } catch (RuntimeException ignored) {
+                    continue;
+                }
+                farAlong = Math.max(farAlong, dx * fx + dz * fz);
+            }
+            pod.aimX += fx * farAlong;
+            pod.aimZ += fz * farAlong;
+            addPod(ww, pod, "passing " + name + (shared > 0 ? " and " + shared + " lined-up player(s)" : "")
+                    + " from the " + SIDE_NAMES[side]);
+        }
+        ww.nextPassAt.keySet().retainAll(online);
+        ww.lastPos.keySet().retainAll(online);
+        ww.firstPass.retainAll(online);
+    }
+
+    private static boolean podComingNear(WorldWhales ww, Viewer v, double speed) {
+        synchronized (ww.pods) {
+            for (Pod p : ww.pods) {
+                double dx = v.x - p.x, dz = v.z - p.z;
+                if (Math.hypot(dx, dz) <= SHARE_NEAR) return true;
+                double fx = Math.cos(p.baseHeading), fz = Math.sin(p.baseHeading);
+                double along = dx * fx + dz * fz;
+                if (along < 0 || along / speed > SHARE_AHEAD_S) continue;
+                if (Math.abs(dx * fz - dz * fx) <= SHARE_NEAR) return true;
+            }
+        }
+        return false;
+    }
+
+    /** A new pod beyond everyone's view, heading across the target player (or the players' centre). */
+    @Nullable
+    private static Pod newPod(WorldWhales ww, List<Viewer> viewers, Config c, boolean close,
+                              @Nullable Viewer target, double fixedHeading) {
+        ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        double cx = 0, cz = 0;
+        if (target != null) {
+            cx = target.x;
+            cz = target.z;
+        } else {
+            for (Viewer v : viewers) {
+                cx += v.x;
+                cz += v.z;
+            }
+            cx /= viewers.size();
+            cz /= viewers.size();
+        }
+
+        // a heading clearly different from the pods in the sky and the last ones that left
+        List<Double> avoid = new ArrayList<>(ww.lastHeadings);
+        for (Pod p : ww.pods) avoid.add(p.baseHeading);
+        double heading = rnd.nextDouble(Math.PI * 2);
+        for (int tries = 0; tries < 24; tries++) {
+            boolean ok = true;
+            for (double a : avoid) {
+                if (Math.abs(angleDiff(heading, a)) < MIN_HEADING_GAP) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (ok) break;
+            heading = rnd.nextDouble(Math.PI * 2);
+        }
+        if (!Double.isNaN(fixedHeading)) heading = fixedHeading;
+        double fx = Math.cos(heading), fz = Math.sin(heading);
+        double ar = rnd.nextDouble(target != null ? PASS_NEAR : AIM_SPREAD), aa = rnd.nextDouble(Math.PI * 2);
+        double ax = cx + Math.cos(aa) * ar, az = cz + Math.sin(aa) * ar;
+
+        double d;
+        if (close) {
+            d = 250;
+        } else {
+            double margin = Math.max(0, c.viewMarginBlocks);
+            d = 200;
+            while (d < 8000) {
+                double sx = ax - fx * d, sz = az - fz * d;
+                boolean hidden = true;
+                for (Viewer v : viewers) {
+                    double dx = sx - v.x, dz = sz - v.z;
+                    if (Math.sqrt(dx * dx + dz * dz) <= v.viewBlocks + margin + 40 * sizeFactor(c.scale)) { // pod formation spread
+                        hidden = false;
+                        break;
+                    }
+                }
+                if (hidden) break;
+                d += 32;
+            }
+        }
+        double lo = Math.min(c.minY, c.maxY), hi = Math.max(c.minY, c.maxY);
+        Pod p = new Pod();
+        p.id = ++ww.podCounter;
+        p.x = ax - fx * d;
+        p.z = az - fz * d;
+        p.y = lo + (hi - lo) * (0.3 + 0.4 * rnd.nextDouble());
+        p.baseHeading = heading;
+        p.heading = heading;
+        p.aimX = ax;
+        p.aimZ = az;
+        p.meander1 = rnd.nextDouble(Math.PI * 2);
+        p.meander2 = rnd.nextDouble(Math.PI * 2);
+        p.altPhase = rnd.nextDouble(Math.PI * 2);
+        p.startSec = System.currentTimeMillis() / 1000.0;
+
+        int sizeLo = Math.max(1, Math.min(3, Math.min(c.podSizeMin, c.podSizeMax)));
+        int sizeHi = Math.max(1, Math.min(3, Math.max(c.podSizeMin, c.podSizeMax)));
+        int size = sizeLo + rnd.nextInt(sizeHi - sizeLo + 1);
+        boolean vee = rnd.nextBoolean();
+        for (int i = 0; i < size; i++) {
+            Whale wh = new Whale();
+            if (i == 0) {
+                wh.fwd = 0;
+                wh.side = 0;
+                wh.up = 0;
+            } else if (size == 2) {
+                // staggered pair
+                wh.fwd = -(25 + rnd.nextDouble(10));
+                wh.side = (rnd.nextBoolean() ? 1 : -1) * (25 + rnd.nextDouble(10));
+                wh.up = -6 + rnd.nextDouble(12);
+            } else if (vee) {
+                // V: both followers behind, one each side
+                wh.fwd = -(25 + rnd.nextDouble(10));
+                wh.side = (i == 1 ? -1 : 1) * (25 + rnd.nextDouble(10));
+                wh.up = (i == 1 ? 5 : -5) + rnd.nextDouble(4) - 2;
+            } else {
+                // staggered line
+                wh.fwd = -i * (28 + rnd.nextDouble(7));
+                wh.side = (i % 2 == 1 ? 1 : -1) * (12 + rnd.nextDouble(8));
+                wh.up = (i == 1 ? 4 : -4);
+            }
+            double k = sizeFactor(c.scale);
+            wh.fwd *= k;
+            wh.side *= k;
+            wh.up *= k;
+            wh.bobPhase = rnd.nextDouble(Math.PI * 2);
+            wh.swayPhase = rnd.nextDouble(Math.PI * 2);
+            p.whales.add(wh);
+        }
+        return p;
+    }
+
+    /** Pod centre: one general heading with a slow meander, gentle altitude drift within minY..maxY. */
+    private static void movePod(Pod p, double speed, double dt, double tSec, Config c) {
+        double t = tSec - p.startSec;
+        p.heading = p.baseHeading;   // dead straight along a cardinal axis (Sam)
+        p.x += Math.cos(p.heading) * speed * dt;
+        p.z += Math.sin(p.heading) * speed * dt;
+        double lo = Math.min(c.minY, c.maxY), hi = Math.max(c.minY, c.maxY);
+        double mid = (lo + hi) / 2.0, amp = (hi - lo) * 0.3;
+        double ty = mid + amp * Math.sin(2 * Math.PI * t / 200.0 + p.altPhase);
+        ty = Math.max(ty, p.floorY);
+        double dy = ty - p.y;
+        double maxClimb = MAX_CLIMB_PER_S * dt;
+        p.y += Math.max(-maxClimb, Math.min(maxClimb, dy));
+    }
+
+    /** Whale position from the pod centre and its formation slot, with its own bob and sway. */
+    private static void placeWhale(Pod p, Whale wh, double tSec) {
+        double fx = Math.cos(p.heading), fz = Math.sin(p.heading);
+        double rx = -fz, rz = fx;
+        double sway = SWAY_AMPLITUDE * Math.sin(2 * Math.PI * tSec / 37.0 + wh.swayPhase);
+        double bob = BOB_AMPLITUDE * Math.sin(2 * Math.PI * tSec / BOB_PERIOD_S + wh.bobPhase);
+        wh.x = p.x + fx * wh.fwd + rx * (wh.side + sway);
+        wh.z = p.z + fz * wh.fwd + rz * (wh.side + sway);
+        wh.y = p.y + wh.up + bob;
+    }
+
+    /**
+     * Every few seconds: updates distances, the island-top floor and rider handling. Returns true
+     * when the pod should vanish: it has passed the populated area and no player can see it.
+     */
+    private static boolean checkPod(WorldWhales ww, Pod p, List<Viewer> viewers, Store<EntityStore> store,
+                                    Config c, double speed) {
+        double margin = Math.max(0, c.viewMarginBlocks);
+        double fx = Math.cos(p.baseHeading), fz = Math.sin(p.baseHeading);
+        p.passed = (p.x - p.aimX) * fx + (p.z - p.aimZ) * fz > 0;
+
+        // riders (players riding through RideService close to one of this pod's whales)
+        boolean ridden = false;
+        for (Whale wh : p.whales) {
+            if (wh.ref != null && wh.ref.isValid() && safeHasRiders(wh.ref)) {
+                ridden = true;
+                break;
+            }
+        }
+        p.ridden = ridden;
+
+        boolean seen = false;
+        double nearest = Double.MAX_VALUE;
+        for (Viewer v : viewers) {
+            double dx = p.x - v.x, dz = p.z - v.z;
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            nearest = Math.min(nearest, dist);
+            if (dist <= v.viewBlocks + margin + 40) seen = true;
+        }
+        p.nearestPlayer = nearest;
+
+        // island tops nearby: never fly through an island; distance to the nearest island
+        double floor = Double.NEGATIVE_INFINITY;
+        double nearestIsland = Double.MAX_VALUE;
+        for (IslandPlot plot : service.registry().allPlots()) {
+            if (!plot.built() && !plot.isStarter()) continue;
+            double dx = p.x - plot.centerWorldX(), dz = p.z - plot.centerWorldZ();
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            nearestIsland = Math.min(nearestIsland, dist);
+            if (dist < plot.islandWidth() / 2.0 + 60) floor = Math.max(floor, plot.topElevationY() + SAFETY_ABOVE_TOPS * sizeFactor(config.scale));
+        }
+        p.floorY = floor;
+
+        if (ridden && nearestIsland != Double.MAX_VALUE) {
+            double cap = Math.max(200, c.maxDistanceFromIslands);
+            if (!p.warned && nearestIsland > cap - 20 * speed) {
+                p.warned = true;
+                warnRiders(ww.world, p, viewers);
+            }
+            if (nearestIsland > cap) {
+                // safe drop on the nearest island; the pod keeps flying without them
+                for (Whale wh : p.whales) {
+                    if (wh.ref == null) continue;
+                    try {
+                        RideService.dismountAll(wh.ref, store);
+                    } catch (RuntimeException | LinkageError e) {
+                        LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not set down sky whale riders");
+                    }
+                }
+            }
+        }
+        long now = System.currentTimeMillis();
+        // players teleported far away from where this pod was heading: let it go (once unseen) so a new one comes to them
+        double aimNearest = Double.MAX_VALUE;
+        for (Viewer v : viewers) aimNearest = Math.min(aimNearest, Math.hypot(p.aimX - v.x, p.aimZ - v.z));
+        boolean stale = aimNearest > 1200;
+        if (seen || !(p.passed || stale)) {
+            p.unseenSince = 0;
+            return false;
+        }
+        if (p.unseenSince == 0) {
+            p.unseenSince = now;
+            return false;
+        }
+        // gone only after 10 s in a row past the islands and out of everyone's view
+        return now - p.unseenSince >= 10_000;
+    }
+
+    private static void warnRiders(World world, Pod p, List<Viewer> viewers) {
+        Message m = Message.raw(PREFIX + "The whale is leaving the islands. You will be set down shortly.");
+        for (Viewer v : viewers) {
+            try {
+                if (!RideService.isRiding(v.ref)) continue;
+            } catch (RuntimeException | LinkageError e) {
+                return;
+            }
+            for (Whale wh : p.whales) {
+                double dx = v.x - wh.x, dy = v.y - wh.y, dz = v.z - wh.z;
+                if (dx * dx + dy * dy + dz * dz <= RIDER_NEAR_WHALE * RIDER_NEAR_WHALE) {
+                    try {
+                        v.ref.sendMessage(m);
+                    } catch (RuntimeException ignored) {
+                        // player leaving
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    @Nullable
+    /** 1.0 at the original scale 6 (about 20 blocks long); offsets and spacing grow with the whale. */
+    private static double sizeFactor(double scale) {
+        return Math.max(0.2, scale / 6.0);
+    }
+
+    private static Vector3f seatOffset(float scale) {
+        float k = (float) sizeFactor(scale);
+        return new Vector3f(0f, -3.15f * k, 0.75f * k);   // gondola is half size since the whales doubled
+    }
+
+    private static Ref<EntityStore> spawnWhale(Store<EntityStore> store, Whale wh, double heading, float scale) {
+        try {
+            Rotation3f rot = Rotation3f.lookAt(Math.cos(heading), 0.0, Math.sin(heading));
+            // Frozen / invulnerable / never saved / scale go on the entity BEFORE it is added, so a spawn
+            // the engine defers (no ref returned) still comes out frozen and unsaved instead of a
+            // free-roaming, spinning copy that is written into the chunk.
+            final float sc = scale;
+            var pair = NPCPlugin.get().spawnEntity(store, NPCPlugin.get().getIndex(ROLE), new Vector3d(wh.x, wh.y, wh.z), rot, null,
+                    (npc, holder, st) -> {
+                        holder.ensureComponent(Frozen.getComponentType());
+                        holder.ensureComponent(Invulnerable.getComponentType());
+                        holder.ensureComponent(EntityStore.REGISTRY.getNonSerializedComponentType());
+                        holder.putComponent(EntityScaleComponent.getComponentType(), new EntityScaleComponent(sc));
+                    }, null);
+            if (pair == null) return null;
+            Ref<EntityStore> ref = pair.first();
+            if (ref == null || !ref.isValid()) return null;
+            // no AI tick (no wandering, no gravity); this class moves it
+            store.ensureComponent(ref, Frozen.getComponentType());
+            store.ensureComponent(ref, Invulnerable.getComponentType());
+            // never written to the world save; a restart starts clean
+            store.ensureComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType());
+            // absolute scale; the hitbox follows (EntityScaleBoundingBoxSystem)
+            store.putComponent(ref, EntityScaleComponent.getComponentType(), new EntityScaleComponent(scale));
+            try {
+                RideService.registerVehicle("whale", ref, seatOffset(scale), 8.0 * sizeFactor(scale));
+            } catch (RuntimeException | LinkageError e) {
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not register sky whale as a vehicle");
+            }
+            return ref;
+        } catch (RuntimeException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not spawn sky whale (role " + ROLE + ")");
+            return null;
+        }
+    }
+
+    private static void applyTransform(Store<EntityStore> store, Whale wh, double heading) {
+        Ref<EntityStore> ref = wh.ref;
+        Rotation3f rot = Rotation3f.lookAt(Math.cos(heading), 0.0, Math.sin(heading));
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
+        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+        boolean moved = false;
+        if (npc != null) {
+            try {
+                npc.moveTo(ref, wh.x, wh.y, wh.z, store);
+                moved = true;
+            } catch (RuntimeException | AssertionError e) {
+                // fall back to the transform below
+            }
+        }
+        if (!moved && tc != null) tc.setPosition(new Vector3d(wh.x, wh.y, wh.z));
+        if (tc != null) tc.setRotation(rot);
+        HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
+        if (head != null) head.setRotation(rot);
+    }
+
+    private static void removeWhale(Store<EntityStore> store, Whale wh) {
+        com.skyislands.util.KeepLoaded.release(wh);
+        Ref<EntityStore> ref = wh.ref;
+        wh.ref = null;
+        if (ref == null) return;
+        try {
+            RideService.dismountAll(ref, store);
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not dismount riders from a sky whale");
+        }
+        safeUnregister(ref);
+        try {
+            if (ref.isValid()) store.removeEntity(ref, RemoveReason.REMOVE);
+        } catch (RuntimeException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not remove a sky whale");
+        }
+    }
+
+    private static void safeUnregister(Ref<EntityStore> ref) {
+        try {
+            RideService.unregisterVehicle(ref);
+        } catch (RuntimeException | LinkageError ignored) {
+            // ride service unavailable
+        }
+    }
+
+    private static boolean safeHasRiders(Ref<EntityStore> ref) {
+        try {
+            return RideService.hasRiders(ref);
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /** World thread. Removes this world's whales; with sweep also any untracked Sky_Whale NPC. */
+    private static void despawnAll(WorldWhales ww, boolean sweep) {
+        Store<EntityStore> store;
+        try {
+            store = ww.world.getEntityStore().getStore();
+        } catch (RuntimeException e) {
+            return;
+        }
+        synchronized (ww.pods) {
+            for (Pod p : ww.pods) {
+                for (Whale wh : p.whales) removeWhale(store, wh);
+            }
+            ww.pods.clear();
+        }
+        if (sweep) sweepStrays(store, ww);
+    }
+
+    /** Removes Sky_Whale NPCs that are not one of ours (leftovers from a crash or an older run). */
+    private static void sweepStrays(Store<EntityStore> store, WorldWhales ww) {
+        Set<Ref<EntityStore>> ours = new HashSet<>();
+        synchronized (ww.pods) {
+            for (Pod p : ww.pods) {
+                for (Whale wh : p.whales) {
+                    if (wh.ref != null) ours.add(wh.ref);
+                }
+            }
+        }
+        int[] removed = {0};
+        BiConsumer<ArchetypeChunk<EntityStore>, CommandBuffer<EntityStore>> visit = (chunk, buffer) -> {
+            for (int i = 0; i < chunk.size(); i++) {
+                NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
+                if (npc == null || !ROLE.equals(npc.getRoleName())) continue;
+                Ref<EntityStore> ref = chunk.getReferenceTo(i);
+                if (ref == null || ours.contains(ref)) continue;
+                TransformComponent tc = chunk.getComponent(i, TransformComponent.getComponentType());
+                if (tc != null && nearOurSlot(ww, tc.getPosition().x, tc.getPosition().z)) continue;
+                buffer.removeEntity(ref, RemoveReason.REMOVE);
+                removed[0]++;
+            }
+        };
+        try {
+            store.forEachChunk(NPCComponent.getComponentType(), visit);
+        } catch (RuntimeException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Sky whale sweep failed");
+        }
+        if (removed[0] > 0) {
+            LOG.at(Level.INFO).log("[SkyIslands] Removed " + removed[0] + " stray sky whale(s) in " + ww.world.getName());
+        }
+    }
+
+    private static final double ADOPT_RANGE = 80.0;
+
+    private static boolean nearOurSlot(WorldWhales ww, double x, double z) {
+        synchronized (ww.pods) {
+            for (Pod p : ww.pods) {
+                for (Whale wh : p.whales) {
+                    // only spare it for a slot that is still waiting for its entity
+                    if (wh.ref != null && wh.ref.isValid()) continue;
+                    double dx = wh.x - x, dz = wh.z - z;
+                    if (dx * dx + dz * dz <= ADOPT_RANGE * ADOPT_RANGE) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** An untracked Sky_Whale NPC within ADOPT_RANGE of this whale slot, or null. World thread. */
+    @Nullable
+    private static Ref<EntityStore> adoptNearby(Store<EntityStore> store, WorldWhales ww, Whale target) {
+        Set<Ref<EntityStore>> ours = new HashSet<>();
+        synchronized (ww.pods) {
+            for (Pod p : ww.pods) for (Whale wh : p.whales) if (wh.ref != null) ours.add(wh.ref);
+        }
+        @SuppressWarnings("unchecked") Ref<EntityStore>[] best = new Ref[1];
+        double[] bestD = {ADOPT_RANGE * ADOPT_RANGE};
+        BiConsumer<ArchetypeChunk<EntityStore>, CommandBuffer<EntityStore>> visit = (chunk, buffer) -> {
+            for (int i = 0; i < chunk.size(); i++) {
+                NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
+                if (npc == null || !ROLE.equals(npc.getRoleName())) continue;
+                Ref<EntityStore> ref = chunk.getReferenceTo(i);
+                if (ref == null || ours.contains(ref)) continue;
+                TransformComponent tc = chunk.getComponent(i, TransformComponent.getComponentType());
+                if (tc == null) continue;
+                double dx = tc.getPosition().x - target.x, dz = tc.getPosition().z - target.z;
+                double d = dx * dx + dz * dz;
+                if (d < bestD[0]) { bestD[0] = d; best[0] = ref; }
+            }
+        };
+        try {
+            store.forEachChunk(NPCComponent.getComponentType(), visit);
+        } catch (RuntimeException e) {
+            return null;
+        }
+        if (best[0] != null) {
+            try {
+                RideService.registerVehicle("whale", best[0], seatOffset((float) config.scale), 8.0 * sizeFactor((float) config.scale));
+            } catch (RuntimeException | LinkageError ignored) {
+                // ride service unavailable
+            }
+        }
+        return best[0];
+    }
+
+    private static double nearestViewer(List<Viewer> viewers, double x, double z) {
+        double best = Double.MAX_VALUE;
+        for (Viewer v : viewers) best = Math.min(best, Math.hypot(v.x - x, v.z - z));
+        return best;
+    }
+
+    private static boolean nearAnyViewer(List<Viewer> viewers, double x, double z, double frac) {
+        for (Viewer v : viewers) {
+            // capped: the engine only takes new entities in chunks close to a player; farther out it
+            // defers them ("non-spawned entity") and they reappear later, frozen in a clump
+            if (Math.hypot(x - v.x, z - v.z) <= Math.min(v.viewBlocks * frac, SPAWN_NEAR_MAX)) return true;
+        }
+        return false;
+    }
+
+    private static boolean chunkLoaded(World world, double x, double z) {
+        try {
+            Ref<?> ref = world.getChunkStore().getChunkReference(ChunkUtil.indexChunkFromBlock(x, z));
+            return ref != null && ref.isValid();
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static double angleDiff(double a, double b) {
+        return Math.atan2(Math.sin(a - b), Math.cos(a - b));
+    }
+
+    /** Compass name for a heading in x/z (assumes north = -Z, east = +X). */
+    static String compass(double heading) {
+        double dx = Math.cos(heading), dz = Math.sin(heading);
+        double bearing = Math.toDegrees(Math.atan2(dx, -dz));
+        if (bearing < 0) bearing += 360;
+        String[] names = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+        return names[(int) Math.round(bearing / 45.0) % 8];
+    }
+
+    // ------------------------------------------------------------------ state
+
+    private static final class WorldWhales {
+        volatile World world;
+        final List<Pod> pods = Collections.synchronizedList(new ArrayList<>());
+        final List<Double> lastHeadings = new ArrayList<>();
+        final AtomicBoolean pending = new AtomicBoolean();
+        volatile boolean spawnClose;
+        int podCounter;
+        long lastTickAt;
+        long lastSweepAt;
+        long lastVisibilityCheckAt;
+        int deferred;
+        final Map<UUID, Long> nextPassAt = new HashMap<>();
+        final Set<UUID> firstPass = new HashSet<>();
+        final Map<UUID, Integer> passSide = new HashMap<>();
+        final Map<UUID, double[]> lastPos = new HashMap<>();
+
+        WorldWhales(World world) {
+            this.world = world;
+        }
+
+        int whaleCount() {
+            int n = 0;
+            synchronized (pods) {
+                for (Pod p : pods) n += p.whales.size();
+            }
+            return n;
+        }
+    }
+
+    private static final class Pod {
+        int id;
+        volatile double x, y, z;
+        volatile double heading;
+        double baseHeading;
+        double aimX, aimZ;
+        double meander1, meander2, altPhase;
+        double startSec;
+        double floorY = Double.NEGATIVE_INFINITY;
+        volatile double nearestPlayer = Double.NaN;
+        volatile boolean passed;
+        volatile boolean ridden;
+        long unseenSince;   // 0 = seen at the last check
+        boolean warned;
+        final List<Whale> whales = new ArrayList<>();
+    }
+
+    private static final class Whale {
+        volatile Ref<EntityStore> ref;
+        volatile double x, y, z;
+        double fwd, side, up;   // formation slot relative to the pod centre (blocks)
+        double bobPhase, swayPhase;
+        long nextSpawnTryAt;
+        long spawnedAt;
+    }
+
+    // ------------------------------------------------------------------ config
+
+    static final class Config {
+        boolean enabled = true;
+        int pods = 1;
+        int podSizeMin = 2;
+        int podSizeMax = 3;
+        double scale = 12.0;   // about 40 blocks long
+        double speed = 3.5;
+        int minY = 190;
+        int maxY = 250;
+        int viewMarginBlocks = 64;
+        int maxDistanceFromIslands = 2500;
+        int passIntervalSec = 180;
+        int maxPods = 6;
+
+        static Config load(Path file) {
+            Config c = new Config();
+            try {
+                if (Files.exists(file)) {
+                    JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+                    c.enabled = b(root, "enabled", c.enabled);
+                    c.pods = Math.max(0, Math.min(2, i(root, "pods", c.pods)));
+                    c.podSizeMin = Math.max(1, Math.min(3, i(root, "podSizeMin", c.podSizeMin)));
+                    c.podSizeMax = Math.max(1, Math.min(3, i(root, "podSizeMax", c.podSizeMax)));
+                    c.scale = Math.max(0.5, Math.min(20.0, d(root, "scale", c.scale)));
+                    c.speed = Math.max(0.5, Math.min(30.0, d(root, "speed", c.speed)));
+                    c.minY = i(root, "minY", c.minY);
+                    c.maxY = i(root, "maxY", c.maxY);
+                    c.viewMarginBlocks = Math.max(0, i(root, "viewMarginBlocks", c.viewMarginBlocks));
+                    c.maxDistanceFromIslands = Math.max(200, i(root, "maxDistanceFromIslands", c.maxDistanceFromIslands));
+                    c.passIntervalSec = Math.max(30, i(root, "passIntervalSec", c.passIntervalSec));
+                    c.maxPods = Math.max(1, Math.min(20, i(root, "maxPods", c.maxPods)));
+                }
+            } catch (IOException | RuntimeException e) {
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read whales.json; using defaults");
+            }
+            c.save(file);
+            return c;
+        }
+
+        void save(Path file) {
+            JsonObject root = new JsonObject();
+            root.addProperty("enabled", enabled);
+            root.addProperty("pods", pods);
+            root.addProperty("podSizeMin", podSizeMin);
+            root.addProperty("podSizeMax", podSizeMax);
+            root.addProperty("scale", scale);
+            root.addProperty("speed", speed);
+            root.addProperty("minY", minY);
+            root.addProperty("maxY", maxY);
+            root.addProperty("viewMarginBlocks", viewMarginBlocks);
+            root.addProperty("maxDistanceFromIslands", maxDistanceFromIslands);
+            root.addProperty("passIntervalSec", passIntervalSec);
+            root.addProperty("maxPods", maxPods);
+            try {
+                Files.createDirectories(file.getParent());
+                Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+                Files.writeString(tmp, new GsonBuilder().setPrettyPrinting().create().toJson(root), StandardCharsets.UTF_8);
+                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException e) {
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not write whales.json");
+            }
+        }
+
+        private static int i(JsonObject p, String key, int def) {
+            JsonElement e = p.get(key);
+            return e != null && e.isJsonPrimitive() ? e.getAsInt() : def;
+        }
+
+        private static double d(JsonObject p, String key, double def) {
+            JsonElement e = p.get(key);
+            return e != null && e.isJsonPrimitive() ? e.getAsDouble() : def;
+        }
+
+        private static boolean b(JsonObject p, String key, boolean def) {
+            JsonElement e = p.get(key);
+            return e != null && e.isJsonPrimitive() ? e.getAsBoolean() : def;
+        }
+    }
+}

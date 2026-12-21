@@ -1,0 +1,18 @@
+{
+  "Model": "NPC/SkyIslands/Cloud/Sky_Cloud.blockymodel",
+  "Texture": "NPC/SkyIslands/Cloud/Sky_Cloud_Texture.png",
+  "EyeHeight": 0.1,
+  "HitBox": {
+    "Max": { "X": 0.35, "Y": 0.12, "Z": 0.35 },
+    "Min": { "X": -0.35, "Y": 0, "Z": -0.35 }
+  },
+  "MinScale": 64,
+  "MaxScale": 64,
+  "AnimationSets": {
+    "Idle": { "Animations": [ { "Animation": "NPC/SkyIslands/Cloud/Idle.blockyanim", "Looping": true } ] },
+    "Walk": { "Animations": [ { "Animation": "NPC/SkyIslands/Cloud/Idle.blockyanim", "Looping": true } ] },
+    "Fall": { "Animations": [ { "Animation": "NPC/SkyIslands/Cloud/Idle.blockyanim", "Looping": true } ] },
+    "FlyIdle": { "Animations": [ { "Animation": "NPC/SkyIslands/Cloud/Idle.blockyanim", "Looping": true } ] },
+    "Fly": { "Animations": [ { "Animation": "NPC/SkyIslands/Cloud/Idle.blockyanim", "Looping": true } ] }
+  }
+}

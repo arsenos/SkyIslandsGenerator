@@ -1,0 +1,21 @@
+{
+  "Type": "Variant",
+  "Reference": "Template_Birds_Passive",
+  "Modify": {
+    "Appearance": "Sky_Whale",
+    "FlockArray": [ "Sky_Whale" ],
+    "DropList": "Empty",
+    "MaxHealth": 100000,
+    "WanderRadius": 1,
+    "MinHeightOverGround": 40,
+    "MaxHeightOverGround": 90,
+    "IsMemory": false,
+    "NameTranslationKey": { "Compute": "NameTranslationKey" }
+  },
+  "Parameters": {
+    "NameTranslationKey": {
+      "Value": "server.npcRoles.Whale_Humpback.name",
+      "Description": "Translation key for NPC name display"
+    }
+  }
+}

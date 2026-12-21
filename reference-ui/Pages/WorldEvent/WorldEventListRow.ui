@@ -1,0 +1,70 @@
+$C = "../../Common.ui";
+$Sounds = "../../Sounds.ui";
+
+@NormalRowStyle = (
+  Default: (Background: (Color: #101925(0.55))),
+  Hovered: (Background: (Color: #132033(0.8))),
+  Pressed: (Background: (Color: #182a40(0.9))),
+  Sounds: $Sounds.@ButtonsLight
+);
+
+@SelectedRowStyle = (
+  Default: (Background: (Color: #4274a5)),
+  Hovered: (Background: (Color: #4274a5)),
+  Pressed: (Background: (Color: #4274a5)),
+  Sounds: $Sounds.@ButtonsLight
+);
+
+// Rows that bind no select action. Reads as a panel, not as a button.
+@StaticRowStyle = (
+  Default: (Background: (Color: #101925(0.55))),
+  Hovered: (Background: (Color: #101925(0.55))),
+  Pressed: (Background: (Color: #101925(0.55)))
+);
+
+Group #Row {
+  LayoutMode: Left;
+  Anchor: (Height: 42, Bottom: 3);
+
+  Button #SelectButton {
+    FlexWeight: 1;
+    LayoutMode: Left;
+    Style: @NormalRowStyle;
+    Padding: (Left: 8, Right: 8);
+
+    Group #StatusBar {
+      Anchor: (Width: 4, Right: 8);
+      Background: (Color: #4274a5);
+    }
+
+    Group #TextColumn {
+      FlexWeight: 1;
+      LayoutMode: Top;
+
+      Label #Label {
+        Anchor: (Height: 20);
+        Style: (FontSize: 14, RenderBold: true, TextColor: #d6e4ee, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+      }
+
+      Label #Sub {
+        Anchor: (Height: 16);
+        Style: (FontSize: 12, TextColor: #7f93a6, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+      }
+    }
+
+    Label #Badge {
+      Anchor: (Width: 150, Left: 8);
+      Style: (FontSize: 12, TextColor: #9aacbc, HorizontalAlignment: End, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 2);
+    }
+  }
+
+  $C.@SmallSecondaryTextButton #ActionA {
+    Anchor: (Width: 92, Height: 42, Left: 4);
+    Visible: false;
+  }
+
+  $C.@SmallSecondaryTextButton #ActionB {
+    Anchor: (Width: 92, Height: 42, Left: 4);
+    Visible: false;
+  }
+}

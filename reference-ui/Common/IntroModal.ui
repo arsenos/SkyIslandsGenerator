@@ -1,0 +1,80 @@
+@ModalHeight = 540;
+@ContentTop = 30;
+@ContentTextWidth = 500;
+@ImageGap = 40;
+@ButtonWidth = 300;
+@ButtonBottom = 2;
+@Scrim = #000000(0.70);
+
+@TitleStyle = (HorizontalAlignment: Start, FontName: "Secondary", TextColor: #b6cfee, FontSize: 28, RenderBold: true, RenderUppercase: true, Wrap: true);
+@BulletTextStyle = (HorizontalAlignment: Start, FontSize: 18, Wrap: true, TextColor: #778393);
+@ModalBackground = (TexturePath: "BackgroundModal.png", Border: 4);
+@ButtonAnchor = Anchor(Width: @ButtonWidth, Bottom: @ButtonBottom);
+
+@BulletPoint = Group {
+  @Top = 15;
+  Anchor: (Top: @Top);
+  LayoutMode: Left;
+
+  Group #BulletIcon {
+    Background: "BulletIcon.png";
+    Anchor: (Width: 8, Height: 8, Top: 8);
+  }
+
+  Label #TextLabel {
+    Anchor: (Left: 10);
+    Style: @BulletTextStyle;
+    Text: @Text;
+  }
+};
+
+@IntroModal = Group {
+  @Title = "";
+  @ImageWidth = 0;
+  @ImageHeight = 0;
+
+  SceneBlur {}
+
+  Group {
+    Background: @Scrim;
+  }
+
+  Group {
+    LayoutMode: Middle;
+
+    Group {
+      LayoutMode: Center;
+      Anchor: (Height: @ModalHeight);
+      Background: @ModalBackground;
+      Padding: (Vertical: 20);
+
+      Group #Body {
+        LayoutMode: Top;
+
+        Group #Content {
+          Anchor: (Top: @ContentTop);
+          LayoutMode: Left;
+
+          Group #ContentText {
+            Anchor: (Width: @ContentTextWidth);
+            LayoutMode: Middle;
+
+            Label #TitleLabel {
+              Style: @TitleStyle;
+              Text: @Title;
+            }
+          }
+
+          Group #ContentImage {
+            LayoutMode: Full;
+            Anchor: (Width: @ImageWidth, Height: @ImageHeight, Left: @ImageGap);
+          }
+        }
+
+        Group {
+          FlexWeight: 1;
+        }
+      }
+    }
+  }
+};

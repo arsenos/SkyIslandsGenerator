@@ -1,0 +1,180 @@
+// Shared look for every Sky Islands page: "celestial cathedral".
+// Deep midnight panels, restrained antique gold, ivory text. Import with $S = "SkyStyle.ui";
+$C = "../../Common.ui";
+
+// ---------------------------------------------------------------- palette
+@Gold = #c9a85a;
+@GoldBright = #dcc07e;
+@GoldDeep = #a3843f;
+@Ivory = #ece4d0;
+@Mist = #93a3bb;
+@Ink = #121827;
+@PanelColor = #0d1322(0.96);
+@PanelInset = #161e33(0.85);
+@FrameColor = #c9a85a(0.75);
+@RuleColor = #c9a85a(0.45);
+@CrimsonColor = #5a1d26;
+
+// ---------------------------------------------------------------- text
+@TitleLabel = LabelStyle(
+  FontName: "Secondary",
+  FontSize: 20,
+  TextColor: @Gold,
+  RenderUppercase: true,
+  RenderBold: true,
+  LetterSpacing: 3,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center
+);
+
+@SectionLabel = LabelStyle(
+  FontName: "Secondary",
+  FontSize: 15,
+  TextColor: @Gold,
+  RenderUppercase: true,
+  RenderBold: true,
+  LetterSpacing: 2,
+  VerticalAlignment: Center
+);
+
+@RowLabel = LabelStyle(FontSize: 14, TextColor: @Ivory, VerticalAlignment: Center);
+@ValueLabel = LabelStyle(FontSize: 14, TextColor: @GoldBright, RenderBold: true, VerticalAlignment: Center);
+@HintLabel = LabelStyle(FontSize: 13, TextColor: @Mist, VerticalAlignment: Center);
+@HintWrapLabel = LabelStyle(FontSize: 13, TextColor: @Mist, Wrap: true);
+@InfoTitleLabel = LabelStyle(FontName: "Secondary", FontSize: 16, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, TextColor: @Ivory, VerticalAlignment: Center);
+@StatusLabel = LabelStyle(FontSize: 14, TextColor: #d9898f, VerticalAlignment: Center);
+
+// ---------------------------------------------------------------- buttons
+@PrimaryButtonLabel = LabelStyle(
+  FontName: "Secondary",
+  FontSize: 15,
+  TextColor: @Ink,
+  RenderBold: true,
+  RenderUppercase: true,
+  LetterSpacing: 1,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center,
+  ShrinkTextToFit: true,
+  MinShrinkTextToFitFontSize: 11
+);
+@GoldButtonLabel = LabelStyle(...@PrimaryButtonLabel, TextColor: @Gold);
+@IvoryButtonLabel = LabelStyle(...@PrimaryButtonLabel, TextColor: @Ivory);
+@DisabledButtonLabel = LabelStyle(...@PrimaryButtonLabel, TextColor: #6b7180);
+@SmallButtonLabel = LabelStyle(...@GoldButtonLabel, FontSize: 12);
+@SmallDisabledButtonLabel = LabelStyle(...@DisabledButtonLabel, FontSize: 12);
+
+// Gold fill, dark text: the main action of a page.
+@PrimaryButtonStyle = TextButtonStyle(
+  Default: (Background: @Gold, LabelStyle: @PrimaryButtonLabel),
+  Hovered: (Background: @GoldBright, LabelStyle: @PrimaryButtonLabel),
+  Pressed: (Background: @GoldDeep, LabelStyle: @PrimaryButtonLabel),
+  Disabled: (Background: #2a2f3d, LabelStyle: @DisabledButtonLabel),
+  Sounds: $C.@ButtonSounds,
+);
+
+// Dark midnight with gold text (sits inside a 1px gold frame, see @GoldFrame).
+@SecondaryButtonStyle = TextButtonStyle(
+  Default: (Background: #141c30, LabelStyle: @GoldButtonLabel),
+  Hovered: (Background: #1f2a46, LabelStyle: @GoldButtonLabel),
+  Pressed: (Background: #0b111f, LabelStyle: @GoldButtonLabel),
+  Disabled: (Background: #1a1e28, LabelStyle: @DisabledButtonLabel),
+  Sounds: $C.@ButtonSounds,
+);
+
+// Muted dark crimson with ivory text: Cancel / Back.
+@CancelButtonStyle = TextButtonStyle(
+  Default: (Background: @CrimsonColor, LabelStyle: @IvoryButtonLabel),
+  Hovered: (Background: #6e2531, LabelStyle: @IvoryButtonLabel),
+  Pressed: (Background: #44151c, LabelStyle: @IvoryButtonLabel),
+  Disabled: (Background: #2a2f3d, LabelStyle: @DisabledButtonLabel),
+  Sounds: $C.@ButtonsCancel,
+);
+
+// Small dark button with gold text (Randomize, map arrows).
+@SmallButtonStyle = TextButtonStyle(
+  Default: (Background: #141c30, LabelStyle: @SmallButtonLabel),
+  Hovered: (Background: #24304f, LabelStyle: @SmallButtonLabel),
+  Pressed: (Background: #0b111f, LabelStyle: @SmallButtonLabel),
+  Disabled: (Background: #1a1e28, LabelStyle: @SmallDisabledButtonLabel),
+  Sounds: $C.@ButtonSounds,
+);
+
+@PrimaryButton = TextButton {
+  @Anchor = Anchor();
+  @Text = "";
+  Style: @PrimaryButtonStyle;
+  Anchor: (...@Anchor, Height: 40);
+  Padding: (Horizontal: 18);
+  Text: @Text;
+};
+
+@SecondaryButton = TextButton {
+  @Anchor = Anchor();
+  @Text = "";
+  Style: @SecondaryButtonStyle;
+  Anchor: (...@Anchor, Height: 38);
+  Padding: (Horizontal: 16);
+  Text: @Text;
+};
+
+@CancelButton = TextButton {
+  @Anchor = Anchor();
+  @Text = "";
+  Style: @CancelButtonStyle;
+  Anchor: (...@Anchor, Height: 40);
+  Padding: (Horizontal: 16);
+  Text: @Text;
+};
+
+@SmallButton = TextButton {
+  @Anchor = Anchor();
+  @Text = "";
+  Style: @SmallButtonStyle;
+  Anchor: (...@Anchor, Height: 28);
+  Padding: (Horizontal: 10);
+  Text: @Text;
+};
+
+// ---------------------------------------------------------------- slider
+@GoldSliderStyle = SliderStyle(
+  Background: (Color: #c9a85a(0.40)),
+  Handle: "GoldHandle.png",
+  HandleWidth: 16,
+  HandleHeight: 16
+);
+
+// ---------------------------------------------------------------- dropdown
+@DropdownLabel = LabelStyle(FontSize: 13, TextColor: @Ivory, RenderUppercase: true, VerticalAlignment: Center);
+@DropdownEntryLabel = LabelStyle(FontSize: 13, TextColor: #d8d0bc, RenderUppercase: true, VerticalAlignment: Center);
+
+@GoldDropdownStyle = DropdownBoxStyle(
+  ...$C.@DefaultDropdownBoxStyle,
+  DefaultBackground: (TexturePath: "SkyDropdown.png", Border: 4),
+  HoveredBackground: (TexturePath: "SkyDropdownHovered.png", Border: 4),
+  PressedBackground: (TexturePath: "SkyDropdownPressed.png", Border: 4),
+  DefaultArrowTexturePath: "SkyCaret.png",
+  HoveredArrowTexturePath: "SkyCaret.png",
+  PressedArrowTexturePath: "SkyCaret.png",
+  LabelStyle: @DropdownLabel,
+  EntryLabelStyle: @DropdownEntryLabel,
+  SelectedEntryLabelStyle: (...@DropdownEntryLabel, TextColor: @GoldBright, RenderBold: true),
+  PanelBackground: (TexturePath: "SkyDropdownPanel.png", Border: 4),
+  HoveredEntryBackground: (Color: #1f2a46),
+  PressedEntryBackground: (Color: #0b111f),
+  FocusOutlineColor: #c9a85a(0.6)
+);
+
+// ---------------------------------------------------------------- ornaments
+// A thin gold rule fading out at both ends, with a small diamond in the middle.
+@GoldRule = Group {
+  @Anchor = Anchor();
+  Anchor: (...@Anchor, Height: 7);
+  Background: "GoldRule.png";
+};
+
+// A plain 1px gold line.
+@ThinRule = Group {
+  @Anchor = Anchor();
+  Anchor: (...@Anchor, Height: 1);
+  Background: (Color: @RuleColor);
+};

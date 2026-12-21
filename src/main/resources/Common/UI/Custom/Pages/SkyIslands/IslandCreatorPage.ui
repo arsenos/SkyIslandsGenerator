@@ -1,0 +1,81 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+$C.@PageOverlay {}
+
+// 1px antique-gold frame around a deep midnight panel.
+Group #Frame {
+  Anchor: (Width: 900, Height: 820);
+  Background: (Color: #c9a85a(0.75));
+  Padding: (Full: 1);
+
+  Group #Panel {
+    LayoutMode: Top;
+    Background: (Color: #0d1322(0.96));
+    Padding: (Full: 18, Top: 10);
+
+    Group #TitleBar {
+      LayoutMode: Center;
+      Anchor: (Height: 40);
+
+      Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
+      Label { Text: "Island Creator"; Style: $S.@TitleLabel; }
+      Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
+    }
+
+    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 6); }
+
+    Group #ContentArea {
+      FlexWeight: 1;
+      LayoutMode: TopScrolling;
+      ScrollbarStyle: $C.@DefaultScrollbarStyle;
+      Padding: (Left: 10, Right: 5);
+
+      Label #CopyInfo {
+        Anchor: (Height: 24, Top: 6, Bottom: 4);
+        Style: $S.@HintLabel;
+        Visible: false;
+      }
+
+      Group #Rows { LayoutMode: Top; }
+    }
+
+    $S.@ThinRule { @Anchor = (Top: 8); }
+
+    Label #StatusText {
+      Anchor: (Height: 24, Top: 6);
+      Style: $S.@StatusLabel;
+      Visible: false;
+    }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 42, Top: 10);
+
+      Group {
+        Anchor: (Width: 232, Height: 40);
+        Background: (Color: #c9a85a(0.75));
+        Padding: (Full: 1);
+
+        $S.@SecondaryButton #RandomizeAll {
+          @Text = "Randomize island";
+          @Anchor = (Width: 230);
+        }
+      }
+
+      Group { FlexWeight: 1; }
+
+      $S.@CancelButton #Cancel {
+        @Text = "Cancel";
+        @Anchor = (Width: 160, Right: 12);
+      }
+
+      $S.@PrimaryButton #Create {
+        @Text = "Next: pick a spot";
+        @Anchor = (Width: 240);
+      }
+    }
+  }
+}
+
+$C.@BackButton {}

@@ -1,0 +1,40 @@
+$LegendCommon = "ToolsLegendsCommon.ui";
+
+$LegendCommon.@Legend {
+  #Pages {
+    $LegendCommon.@Page #Page1Basics {
+      @Title = %client.builderTools.legend.BlockSpawner.Page1.Title;
+
+      $LegendCommon.@RowLabel {
+        Text: %client.builderTools.legend.BlockSpawner.Page1.Description;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "BlockInteractAction";
+        @Description = %client.builderTools.legend.BlockSpawner.Page1.Interact;
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.BlockSpawner.Page1.Configuring.Title;
+        @Description = %client.builderTools.legend.BlockSpawner.Page1.Configuring.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.BlockSpawner.Page1.Editing.Title;
+        @Description = %client.builderTools.legend.BlockSpawner.Page1.Editing.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.BlockSpawner.Page1.AssetEditor.Title;
+        @Description = %client.builderTools.legend.BlockSpawner.Page1.AssetEditor.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 8);
+      }
+    }
+  }
+}

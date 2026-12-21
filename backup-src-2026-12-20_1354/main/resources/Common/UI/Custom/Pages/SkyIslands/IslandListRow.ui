@@ -1,0 +1,17 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 40, Bottom: 4);
+  Background: (Color: #161e33(0.85));
+  Padding: (Horizontal: 8);
+
+  Label #Name { Anchor: (Width: 292); Style: $S.@RowLabel; }
+  Label #Info { Anchor: (Width: 200); Style: $S.@HintLabel; }
+  Label #Votes { Anchor: (Width: 70); Style: $S.@ValueLabel; }
+  Group { FlexWeight: 1; }
+  $S.@SmallButton #Visit { @Text = "Visit"; @Anchor = (Width: 80, Right: 6, Top: 6); }
+  $S.@SmallButton #Vote { @Text = "Vote"; @Anchor = (Width: 80, Right: 6, Top: 6); }
+  $S.@SmallButton #Delete { @Text = "Delete"; @Anchor = (Width: 80, Top: 6); }
+}

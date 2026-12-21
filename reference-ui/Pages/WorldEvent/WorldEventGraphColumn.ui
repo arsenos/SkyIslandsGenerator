@@ -1,0 +1,7 @@
+// One branch of a stage that splits. Columns share the row width by flex weight, so more forks give
+// each column a narrower share and the row never scrolls sideways. The fork block goes inside.
+Group #Column {
+  FlexWeight: 1;
+  LayoutMode: Top;
+  Padding: (Horizontal: 3);
+}

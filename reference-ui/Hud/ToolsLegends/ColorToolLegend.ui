@@ -1,0 +1,211 @@
+$LegendCommon = "ToolsLegendsCommon.ui";
+
+$LegendCommon.@Legend {
+  #Pages {
+    $LegendCommon.@Page #Page1Basics {
+      @Title = %client.builderTools.legend.Color.Page1.Title;
+
+      $LegendCommon.@RowLabel {
+        Text: %client.builderTools.legend.Color.Page1.Description;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "ColorCycleMode";
+        @Description = %client.builderTools.legend.Color.Page1.CycleMode;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "ColorNextShape";
+        @Description = %client.builderTools.legend.Color.Page1.NextShape;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "ColorPreviousShape";
+        @Description = %client.builderTools.legend.Color.Page1.PrevShape;
+      }
+
+      $LegendCommon.@Separator {}
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page1.ColoringMode.Title;
+        @Description = %client.builderTools.legend.Color.Page1.ColoringMode.Description;
+        @Spacing = 6;
+        Padding: (Vertical: 4);
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page1.GradientMode.Title;
+        @Description = %client.builderTools.legend.Color.Page1.GradientMode.Description;
+        @Spacing = 6;
+        Padding: (Vertical: 4);
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page1.ShadingMode.Title;
+        @Description = %client.builderTools.legend.Color.Page1.ShadingMode.Description;
+        @Spacing = 6;
+        Padding: (Vertical: 4);
+      }
+
+    }
+
+    $LegendCommon.@Page #Page2GradientMode {
+      @Title = %client.builderTools.legend.Color.Page2.GradientModeTip.Title;
+
+      $LegendCommon.@RowLabel {
+        Text: %client.builderTools.legend.Color.Page2.GradientModeTip.Description;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PrimaryItemAction";
+        @Description = %client.builderTools.legend.Color.Page2.GradientModeTip.PaintArea;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "SecondaryItemAction";
+        @Description = %client.builderTools.legend.Color.Page2.GradientModeTip.Paint;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "ColorResetGradientLine";
+        @Description = %client.builderTools.legend.Color.Page2.GradientModeTip.ResetGuidingLine;
+      }
+
+      $LegendCommon.@Separator {}
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page2.GradientModeTip.HowToUse.Title;
+        @Description = %client.builderTools.legend.Color.Page2.GradientModeTip.HowToUse.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page2.GradientModeTip.Blend.Title;
+        @Description = %client.builderTools.legend.Color.Page2.GradientModeTip.Blend.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 8);
+      }
+
+    }
+
+    $LegendCommon.@Page #Page3ShadingMode {
+      @Title = %client.builderTools.legend.Color.Page3.ShadingModeTip.Title;
+
+      $LegendCommon.@RowLabel {
+        Text: %client.builderTools.legend.Color.Page3.ShadingModeTip.Description;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "SecondaryItemAction";
+        @Description = %client.builderTools.legend.Color.Page2.GradientModeTip.Paint;
+      }
+
+      $LegendCommon.@Separator {}
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page3.ShadingModeTip.Manual.Title;
+        @Description = %client.builderTools.legend.Color.Page3.ShadingModeTip.Manual.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 6);
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page3.ShadingModeTip.Auto.Title;
+        @Description = %client.builderTools.legend.Color.Page3.ShadingModeTip.Auto.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 6);
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page3.ShadingModeTip.Custom.Title;
+        @Description = %client.builderTools.legend.Color.Page3.ShadingModeTip.Custom.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 6);
+      }
+
+      $LegendCommon.@Separator {}
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page3.ShadingModeTip.Settings.Title;
+        @Description = %client.builderTools.legend.Color.Page3.ShadingModeTip.Settings.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 8);
+      }
+
+    }
+
+    $LegendCommon.@Page #Page4Settings {
+      @Title = %client.builderTools.legend.Color.Page3.ShadingModeTip.Title;
+
+      $LegendCommon.@RowLabel {
+        Text: %client.builderTools.legend.Color.Page3.ShadingModeTip.Description;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@Separator {}
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page4.ShadingModeTip.LightSource.Title;
+        @Description = %client.builderTools.legend.Color.Page4.ShadingModeTip.LightSource.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 6);
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page4.ShadingModeTip.Intensity.Title;
+        @Description = %client.builderTools.legend.Color.Page4.ShadingModeTip.Intensity.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 6);
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page4.ShadingModeTip.EdgeBlend.Title;
+        @Description = %client.builderTools.legend.Color.Page4.ShadingModeTip.EdgeBlend.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 6);
+      }
+
+    }
+
+    $LegendCommon.@Page #Page5ColoringMode {
+      @Title = %client.builderTools.legend.Color.Page5.ColoringModeTip.Title;
+
+      $LegendCommon.@RowLabel {
+        Text: %client.builderTools.legend.Color.Page5.ColoringModeTip.Description;
+        Padding: (Vertical: 8);
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "SecondaryItemAction";
+        @Description = %client.builderTools.legend.Color.Page2.GradientModeTip.Paint;
+      }
+
+      $LegendCommon.@HotkeyRow {
+        @InputBindingKey = "PickBlock";
+        @Description = %client.builderTools.legend.PaintBrush.Page1.SelectTargetMaterial;
+      }
+
+      $LegendCommon.@Separator {}
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page5.ColoringModeTip.Normal.Title;
+        @Description = %client.builderTools.legend.Color.Page5.ColoringModeTip.Normal.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 6);
+      }
+
+      $LegendCommon.@TitledRow {
+        @Name = %client.builderTools.legend.Color.Page5.ColoringModeTip.Auto.Title;
+        @Description = %client.builderTools.legend.Color.Page5.ColoringModeTip.Auto.Description;
+        @Spacing = 10;
+        Padding: (Vertical: 6);
+      }
+
+    }
+
+  }
+}

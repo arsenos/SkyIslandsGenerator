@@ -1,0 +1,51 @@
+$C = "../../Common.ui";
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Bottom: 6);
+
+  Label #Label {
+    Anchor: (Left: 6, Right: 4, Width: 130);
+    Style: (...$C.@DefaultLabelStyle, VerticalAlignment: Center, Wrap: true);
+    TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+  }
+
+  Label #XLabel {
+    Anchor: (Width: 14, Left: 0, Right: 2);
+    Style: (...$C.@DefaultLabelStyle, VerticalAlignment: Center);
+  }
+  DropdownBox #X {
+    Anchor: (Width: 110, Left: 0, Right: 6, Height: 32);
+    Style: DropdownBoxStyle(
+      ...$C.@DefaultDropdownBoxStyle,
+      EntryTooltipStyle: $C.@DefaultTextTooltipStyle,
+      PanelWidth: 110
+    );
+  }
+
+  Label #YLabel {
+    Anchor: (Width: 14, Left: 0, Right: 2);
+    Style: (...$C.@DefaultLabelStyle, VerticalAlignment: Center);
+  }
+  DropdownBox #Y {
+    Anchor: (Width: 110, Left: 0, Right: 6, Height: 32);
+    Style: DropdownBoxStyle(
+      ...$C.@DefaultDropdownBoxStyle,
+      EntryTooltipStyle: $C.@DefaultTextTooltipStyle,
+      PanelWidth: 110
+    );
+  }
+
+  Label #ZLabel {
+    Anchor: (Width: 14, Left: 0, Right: 2);
+    Style: (...$C.@DefaultLabelStyle, VerticalAlignment: Center);
+  }
+  DropdownBox #Z {
+    Anchor: (Width: 110, Left: 0, Right: 6, Height: 32);
+    Style: DropdownBoxStyle(
+      ...$C.@DefaultDropdownBoxStyle,
+      EntryTooltipStyle: $C.@DefaultTextTooltipStyle,
+      PanelWidth: 110
+    );
+  }
+}

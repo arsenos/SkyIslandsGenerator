@@ -1,0 +1,218 @@
+package com.skyislands.grid;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Random;
+
+/**
+ * Every island in the sky, plus the spiral placement that decides where a new one goes.
+ * Thread-safe. Calls the change listener (used to save to disk) after every change.
+ */
+public class IslandRegistry {
+
+    public static final String STARTER_ID = "starter-0-0";
+
+    private final List<IslandPlot> plots = new ArrayList<>();
+    private final int bufferBlocks;
+    @Nullable
+    private volatile Runnable changeListener;
+
+    public IslandRegistry() {
+        this(SkyGrid.BUFFER_BLOCKS_PER_SIDE);
+    }
+
+    public IslandRegistry(int bufferBlocks) {
+        this.bufferBlocks = Math.max(0, bufferBlocks);
+    }
+
+    public void setChangeListener(@Nullable Runnable listener) {
+        this.changeListener = listener;
+    }
+
+    private void changed() {
+        Runnable listener = changeListener;
+        if (listener != null) {
+            listener.run();
+        }
+    }
+
+    /** Replaces the whole content (used when loading from disk). Does not fire the listener. */
+    public synchronized void loadAll(@Nonnull Collection<IslandPlot> loaded) {
+        plots.clear();
+        plots.addAll(loaded);
+    }
+
+    public void register(@Nonnull IslandPlot plot) {
+        Objects.requireNonNull(plot, "plot");
+        synchronized (this) {
+            plots.add(plot);
+        }
+        changed();
+    }
+
+    public void replace(@Nonnull IslandPlot plot) {
+        synchronized (this) {
+            for (int i = 0; i < plots.size(); i++) {
+                if (plots.get(i).id().equals(plot.id())) {
+                    plots.set(i, plot);
+                    break;
+                }
+            }
+        }
+        changed();
+    }
+
+    @Nonnull
+    public synchronized List<IslandPlot> allPlots() {
+        return List.copyOf(plots);
+    }
+
+    @Nullable
+    public synchronized IslandPlot findPlotAtTile(int tileX, int tileZ) {
+        for (IslandPlot plot : plots) {
+            if (plot.containsTile(tileX, tileZ)) {
+                return plot;
+            }
+        }
+        return null;
+    }
+
+    @Nonnull
+    public synchronized Optional<IslandPlot> findById(@Nonnull String id) {
+        return plots.stream().filter(p -> p.id().equals(id)).findFirst();
+    }
+
+    @Nonnull
+    public synchronized Optional<IslandPlot> findByOwner(@Nonnull String ownerUuid) {
+        return plots.stream().filter(p -> p.ownerUuid().equals(ownerUuid)).findFirst();
+    }
+
+    /** All of a player's islands, oldest first (so island #1 is always their first one). */
+    @Nonnull
+    public synchronized List<IslandPlot> findAllByOwner(@Nonnull String ownerUuid) {
+        return plots.stream().filter(p -> p.ownerUuid().equals(ownerUuid))
+                .sorted(java.util.Comparator.comparingLong(IslandPlot::createdAtMillis)).toList();
+    }
+
+    @Nonnull
+    public synchronized Optional<IslandPlot> findByOwnerName(@Nonnull String name) {
+        return plots.stream()
+                .filter(p -> !p.isStarter() && p.ownerName().equalsIgnoreCase(name))
+                .findFirst();
+    }
+
+    @Nonnull
+    public synchronized IslandPlot starter() {
+        ensureStarterPlot();
+        return findById(STARTER_ID).orElseThrow();
+    }
+
+    public void ensureStarterPlot() {
+        synchronized (this) {
+            for (IslandPlot p : plots) {
+                if (p.id().equals(STARTER_ID)) {
+                    return;
+                }
+            }
+            int width = SkyGrid.DEFAULT_STARTER_WIDTH;
+            int footprintTiles = SkyGrid.footprintTilesForWidth(width);
+            int origin = -footprintTiles / 2;
+            plots.add(0, new IslandPlot(STARTER_ID, IslandPlot.SYSTEM_OWNER, "Starter Lobby",
+                    origin, origin, footprintTiles, width, SkyGrid.STARTER_ELEVATION_Y,
+                    20251218L, IslandShapePreset.ROUND, CuratedBiome.EMERALD_FOREST, null,
+                    HydrologyMode.NONE, null, true, System.currentTimeMillis()));
+        }
+        changed();
+    }
+
+    /**
+     * Finds the closest free spot to the lobby (spiralling outward one tile at a time) and claims it.
+     */
+    @Nonnull
+    public IslandPlot createAndRegisterPlot(
+            @Nonnull String id,
+            @Nonnull String ownerUuid,
+            @Nonnull String ownerName,
+            int requestedWidth,
+            @Nonnull CuratedBiome biome,
+            long seed
+    ) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(ownerUuid, "ownerUuid");
+        ensureStarterPlot();
+
+        IslandPlot plot;
+        synchronized (this) {
+            int width = Math.clamp(requestedWidth, SkyGrid.MIN_ISLAND_WIDTH, SkyGrid.MAX_ISLAND_WIDTH);
+            int footprintTiles = SkyGrid.footprintTilesForWidth(width);
+            int spanBlocks = footprintTiles * SkyGrid.TILE_SIZE;
+            int maxRing = SkyGrid.MAX_COORD / SkyGrid.TILE_SIZE;
+
+            int[] origin = null;
+            for (int ring = 0; ring <= maxRing && origin == null; ring++) {
+                origin = searchRing(ring, spanBlocks, width);
+            }
+            if (origin == null) {
+                throw new IllegalStateException("The sky is full: no room for a " + width + " block island");
+            }
+
+            // Vary the height a little so the skyline isn't perfectly flat.
+            int topY = SkyGrid.MIN_ISLAND_TOP_Y
+                    + new Random(seed).nextInt(SkyGrid.MAX_ISLAND_TOP_Y - SkyGrid.MIN_ISLAND_TOP_Y + 1);
+            plot = new IslandPlot(id, ownerUuid, ownerName, origin[0], origin[1], footprintTiles, width, topY,
+                    seed, IslandShapePreset.ROUND, biome, null, HydrologyMode.NONE, null, false,
+                    System.currentTimeMillis());
+            plots.add(plot);
+        }
+        changed();
+        return plot;
+    }
+
+    /** Checks every tile on one ring of the spiral. Returns {originTileX, originTileZ} or null. */
+    @Nullable
+    private int[] searchRing(int ring, int spanBlocks, int width) {
+        if (ring == 0) {
+            return tryCandidate(0, 0, spanBlocks, width);
+        }
+        for (int i = -ring; i < ring; i++) {
+            int[] r;
+            if ((r = tryCandidate(ring, i, spanBlocks, width)) != null) return r;      // east side
+            if ((r = tryCandidate(-i, ring, spanBlocks, width)) != null) return r;     // south side
+            if ((r = tryCandidate(-ring, -i, spanBlocks, width)) != null) return r;    // west side
+            if ((r = tryCandidate(i, -ring, spanBlocks, width)) != null) return r;     // north side
+        }
+        return null;
+    }
+
+    @Nullable
+    private int[] tryCandidate(int cellX, int cellZ, int spanBlocks, int width) {
+        int centerX = cellX * SkyGrid.TILE_SIZE;
+        int centerZ = cellZ * SkyGrid.TILE_SIZE;
+        int originX = Math.floorDiv(centerX - spanBlocks / 2, SkyGrid.TILE_SIZE);
+        int originZ = Math.floorDiv(centerZ - spanBlocks / 2, SkyGrid.TILE_SIZE);
+        int alignedX = SkyGrid.tileMinWorld(originX) + spanBlocks / 2;
+        int alignedZ = SkyGrid.tileMinWorld(originZ) + spanBlocks / 2;
+        if (Math.abs(alignedX) + spanBlocks / 2 > SkyGrid.MAX_COORD
+                || Math.abs(alignedZ) + spanBlocks / 2 > SkyGrid.MAX_COORD) {
+            return null;
+        }
+        return overlapsExistingWithBuffer(alignedX, alignedZ, width) ? null : new int[]{originX, originZ};
+    }
+
+    private boolean overlapsExistingWithBuffer(int centerX, int centerZ, int width) {
+        double radius = width / 2.0;
+        for (IslandPlot existing : plots) {
+            double required = radius + existing.islandWidth() / 2.0 + bufferBlocks;
+            double distance = Math.hypot(centerX - existing.centerWorldX(), centerZ - existing.centerWorldZ());
+            if (distance < required) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

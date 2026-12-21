@@ -1,0 +1,59 @@
+$C = "../../Common.ui";
+$Sounds = "../../Sounds.ui";
+
+// One boxed stage in the timeline. A linear chain appends the next stage as a sibling box, so the
+// boxes stack straight down with no growing indent. #Body holds a single fork inline; #Branches
+// holds one column per fork when a stage splits. The header is a button: clicking it shows the
+// stage details in the side panel.
+
+@HeaderStyle = (
+  Default: (Background: (Color: #16273c(0))),
+  Hovered: (Background: (Color: #20344d(0.7))),
+  Pressed: (Background: (Color: #244060(0.5))),
+  Sounds: $Sounds.@ButtonsLight
+);
+
+@SelectedHeaderStyle = (
+  Default: (Background: (Color: #2f5c82(0.55))),
+  Hovered: (Background: (Color: #366aa0(0.7))),
+  Pressed: (Background: (Color: #2f5c82(0.55))),
+  Sounds: $Sounds.@ButtonsLight
+);
+
+Group #Node {
+  LayoutMode: Top;
+  Anchor: (Bottom: 8);
+  Background: (Color: #16273c(0.55));
+  Padding: (Full: 6);
+
+  Button #Header {
+    LayoutMode: Left;
+    Anchor: (Height: 26);
+    Style: @HeaderStyle;
+
+    Group #Rail {
+      Anchor: (Width: 4, Right: 8);
+      Background: (Color: #4274a5);
+    }
+
+    Label #Label {
+      FlexWeight: 1;
+      Style: (FontSize: 14, RenderBold: true, TextColor: #d6e4ee, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+    }
+
+    Label #Badge {
+      Anchor: (Width: 120, Left: 8);
+      Style: (FontSize: 11, RenderUppercase: true, RenderBold: true, TextColor: #9aacbc, HorizontalAlignment: End, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+    }
+  }
+
+  Group #Body {
+    LayoutMode: Top;
+    Anchor: (Top: 4);
+  }
+
+  Group #Branches {
+    LayoutMode: Left;
+    Anchor: (Top: 4);
+  }
+}
