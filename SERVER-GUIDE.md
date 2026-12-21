@@ -1,4 +1,4 @@
-# Sky Islands: public server guide (batch 9b)
+# Sky Islands: public server guide (batch 9c)
 
 This page explains what batch 6 changed, which settings you can edit, and what to do before
 opening the server to the public. The scripts and the port guide are in the `server-scripts` folder.
@@ -48,6 +48,12 @@ opening the server to the public. The scripts and the port guide are in the `ser
 
 All these files are in the plugin's data folder on the server (the same folder as `islands.json`
 and `config.json`, inside `mods`).
+
+## Batch 9c changes
+
+- **Version line:** `SkyIslandsGenerator 0.3.2 (batch 9c)`.
+- **Starter chest position, worked out from the pterodactyl's model:** in its flying poses the feet are about 1 block above the bird's centre and 0.85 behind it, so the chest now hangs there (`/islandadmin chestoffset -0.55 0.85` is the new default). The offset turned out to stay in world directions instead of turning with the bird, which is why earlier batches put it in front or beside the bird depending on where it flew. It's now worked out from the bird's heading and updated as it turns.
+- **Tuning and debug (ops):** `/islandadmin chestframe world|local|none` switches how the offset is applied (world is the default; local is the old way; none drops the attachment and only moves the chest). `/islandadmin chestdebug` toggles chat lines during deliveries with the bird's heading, its rotation and the chest offset. Use them with `/islandadmin testdelivery`. Settings reset on restart.
 
 ## Batch 9b changes
 

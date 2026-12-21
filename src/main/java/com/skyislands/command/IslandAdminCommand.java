@@ -30,6 +30,8 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         addSubCommand(new MapInfo());
         addSubCommand(new ChestOffset());
         addSubCommand(new TestDelivery(service));
+        addSubCommand(new ChestFrame());
+        addSubCommand(new ChestDebug());
         VoteCommands.addToAdmin(this, service);
         TierAdminCommands.addToAdmin(this, service);
         com.skyislands.lore.ShrineService.addToAdmin(this, service);
@@ -88,8 +90,8 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
 
         ChestOffsetSet() {
             super("Set where the pterodactyl holds the chest (blocks below, blocks behind; negative = above / in front)");
-            this.down = withRequiredArg("down", "blocks below the bird (default 0.8)", ArgTypes.DOUBLE);
-            this.back = withRequiredArg("back", "blocks behind the bird (default 1.0)", ArgTypes.DOUBLE);
+            this.down = withRequiredArg("down", "blocks below the bird, negative = above (default -0.55)", ArgTypes.DOUBLE);
+            this.back = withRequiredArg("back", "blocks behind the bird (default 0.85)", ArgTypes.DOUBLE);
         }
 
         @Override
@@ -98,6 +100,47 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
             double[] o = com.skyislands.protect.ChestDelivery.carryOffset();
             IslandCommand.say(ctx, "Chest will be held " + o[0] + " below and " + o[1]
                     + " behind. This lasts until the server restarts. Try it with /islandadmin testdelivery.");
+        }
+    }
+
+    /** /islandadmin chestframe <world|local|none> : how the carried chest's offset is applied (testing). */
+    static final class ChestFrame extends CommandBase {
+        private final RequiredArg<String> mode;
+
+        ChestFrame() {
+            super("chestframe", "How the pterodactyl's chest offset is applied: world (default), local or none");
+            this.mode = withRequiredArg("mode", "world|local|none", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            String v = ctx.get(mode).trim().toUpperCase(java.util.Locale.ROOT);
+            try {
+                com.skyislands.protect.ChestDelivery.setFrame(com.skyislands.protect.ChestDelivery.Frame.valueOf(v));
+            } catch (IllegalArgumentException e) {
+                IslandCommand.say(ctx, "Use world, local or none.");
+                return;
+            }
+            IslandCommand.say(ctx, "Chest offset mode is now " + v.toLowerCase(java.util.Locale.ROOT)
+                    + " (until restart). Try it with /islandadmin testdelivery.");
+        }
+    }
+
+    /** /islandadmin chestdebug : prints the bird's heading, rotation and the chest offset during deliveries. */
+    static final class ChestDebug extends CommandBase {
+        ChestDebug() {
+            super("chestdebug", "Toggle chat lines with the pterodactyl's heading and the chest offset during deliveries");
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            if (!ctx.isPlayer()) {
+                IslandCommand.say(ctx, "Run this in game, as a player.");
+                return;
+            }
+            boolean on = com.skyislands.protect.ChestDelivery.toggleDebug(ctx.sender().getUuid());
+            IslandCommand.say(ctx, on ? "Chest debug on: deliveries print two lines a second to you and the server log."
+                    : "Chest debug off.");
         }
     }
 
