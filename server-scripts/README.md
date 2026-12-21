@@ -1,6 +1,6 @@
 # Server scripts (Windows)
 
-Two helper scripts for running the Sky Islands Hytale server on your own PC.
+Helper scripts for running the Sky Islands Hytale server on your own PC.
 Copy this whole `server-scripts` folder somewhere handy, for example
 `C:\HytaleServerTest\server-scripts`.
 
@@ -36,8 +36,33 @@ Run it by hand once to test (in PowerShell):
 
     powershell -NoProfile -ExecutionPolicy Bypass -File C:\HytaleServerTest\server-scripts\backup-offsite.ps1 -Destination "D:\SkyIslandsBackups"
 
-The top of the script has step-by-step instructions to run it every 6 hours with
-Task Scheduler, plus a one-line `schtasks` command.
+### Run it every 6 hours automatically: setup-offsite-backup.bat
+
+Double-click `setup-offsite-backup.bat` and type the backup folder when asked
+(press Enter to accept the OneDrive / Google Drive folder it suggests, if it finds one).
+It then:
+
+1. registers a Task Scheduler job called **SkyIslands Offsite Backup** that runs
+   `backup-offsite.ps1` every 6 hours (and soon after the PC wakes if a run was missed),
+2. runs it once right away to test it, and shows the result (OK, OK with a few locked
+   files skipped, or FAILED),
+3. prints how to check or remove the job.
+
+Keep `setup-offsite-backup.bat`, `setup-offsite-backup.ps1` and `backup-offsite.ps1` in the
+same folder. Run it again any time to change the folder: it replaces the old job.
+
+    setup-offsite-backup.bat -Destination "D:\SkyIslandsBackups"   (no question asked)
+    setup-offsite-backup.bat -Check                                (last result, next run)
+    setup-offsite-backup.bat -Remove                               (delete the job; zips stay)
+
+Other options: `-ServerDir` (default `C:\HytaleServerTest`), `-Keep` (default 14 zips),
+`-EveryHours` (default 6), `-SkipTest` (register without the test run).
+
+The job runs while you are logged in to Windows, which a cloud folder needs to upload anyway.
+Each run adds a line to `backup-log.txt` in the backup folder.
+
+The top of `backup-offsite.ps1` also has the manual Task Scheduler steps, if you prefer to set
+it up by hand.
 
 ### Picking a destination
 

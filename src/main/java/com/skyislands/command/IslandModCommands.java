@@ -1,0 +1,293 @@
+package com.skyislands.command;
+
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.protocol.GameMode;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.command.system.AbstractCommand;
+import com.hypixel.hytale.server.core.command.system.CommandContext;
+import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredArg;
+import com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes;
+import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.skyislands.IslandService;
+import com.skyislands.grid.IslandPlot;
+import com.skyislands.moderation.GriefLog;
+import com.skyislands.moderation.IslandBans;
+import com.skyislands.moderation.IslandTrust;
+import com.skyislands.moderation.Reports;
+import com.skyislands.protect.IslandFlags;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Island owners' moderation tools (batch 10):
+ *
+ * /island kick &lt;player&gt;    - send a visitor on your island to the Starter Lobby
+ * /island ban &lt;player&gt;     - kick them and keep them off your island (and out of /island visit)
+ * /island unban &lt;player&gt;
+ * /island bans
+ * /island log [page]       - who broke or placed what on your island (last 7 days)
+ *
+ * Each acts on the island you stand on if you own it (admins: any island they stand on), otherwise
+ * your island #1. Staff (moderators, admins) can't be kicked or banned by players.
+ */
+public final class IslandModCommands {
+
+    private static final int LOG_PAGE = 10;
+
+    private IslandModCommands() {
+    }
+
+    public static void addTo(@Nonnull AbstractCommand island, @Nonnull IslandService service) {
+        island.addSubCommand(new Kick(service));
+        island.addSubCommand(new Ban(service));
+        island.addSubCommand(new Unban(service));
+        island.addSubCommand(new Bans(service));
+        island.addSubCommand(new Log(service));
+    }
+
+    /** UUID for a name: online player, a name seen in the grief log or trusted list, or a UUID. */
+    @Nullable
+    static String resolve(IslandPlot plot, String name) {
+        PlayerRef online = IslandProtectCommands.onlineByName(name);
+        if (online != null) return online.getUuid().toString();
+        String u = IslandFlags.get().findTrustedUuidByName(plot.id(), name);
+        if (u == null) u = IslandTrust.findContainersUuidByName(plot.id(), name);
+        if (u == null) u = GriefLog.uuidByName(name);
+        if (u == null) {
+            try {
+                u = UUID.fromString(name).toString();
+            } catch (IllegalArgumentException ignored) {
+                // not a UUID
+            }
+        }
+        return u;
+    }
+
+    /** /island kick <player> */
+    static final class Kick extends AbstractPlayerCommand {
+        private final IslandService service;
+        private final RequiredArg<String> name;
+
+        Kick(IslandService service) {
+            super("kick", "Send a visitor on your island to the Starter Lobby");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            this.name = withRequiredArg("player", "Name of a player on your island", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
+            if (plot == null) return;
+            String where = IslandProtectCommands.label(service, plot);
+            PlayerRef target = IslandProtectCommands.onlineByName(ctx.get(name));
+            if (target == null) {
+                IslandCommand.say(ctx, "No online player called " + ctx.get(name) + ".");
+                return;
+            }
+            if (target.getUuid().equals(player.getUuid()) || target.getUuid().toString().equals(plot.ownerUuid())) {
+                IslandCommand.say(ctx, "You can't kick the island's owner.");
+                return;
+            }
+            if (Reports.isStaff(target)) {
+                IslandCommand.say(ctx, target.getUsername() + " is staff and can't be kicked. Use /report if there's a problem.");
+                return;
+            }
+            if (!IslandBans.isInside(target, plot)) {
+                IslandCommand.say(ctx, target.getUsername() + " isn't on " + where + ".");
+                return;
+            }
+            IslandBans.sendToLobby(target, player.getUsername() + " sent you off " + where + ".");
+            IslandCommand.say(ctx, target.getUsername() + " was sent to the Starter Lobby.");
+        }
+    }
+
+    /** /island ban <player> */
+    static final class Ban extends AbstractPlayerCommand {
+        private final IslandService service;
+        private final RequiredArg<String> name;
+
+        Ban(IslandService service) {
+            super("ban", "Keep a player off your island (they can't visit or stay)");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            this.name = withRequiredArg("player", "Player name (online, or a UUID)", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
+            if (plot == null) return;
+            IslandPlot fresh = service.registry().findById(plot.id()).orElse(plot);
+            String where = IslandProtectCommands.label(service, fresh);
+            String arg = ctx.get(name).trim();
+            String tUuid = resolve(fresh, arg);
+            if (tUuid == null) {
+                IslandCommand.say(ctx, "No player called " + arg + " found. They need to be online (or give their UUID).");
+                return;
+            }
+            if (tUuid.equals(player.getUuid().toString()) || tUuid.equals(fresh.ownerUuid())) {
+                IslandCommand.say(ctx, "You can't ban the island's owner.");
+                return;
+            }
+            PlayerRef online = IslandService.onlinePlayer(tUuid);
+            if (online != null && Reports.isStaff(online)) {
+                IslandCommand.say(ctx, online.getUsername() + " is staff and can't be banned. Use /report if there's a problem.");
+                return;
+            }
+            String shown = online != null ? online.getUsername() : arg;
+            if (IslandBans.isBanned(fresh, tUuid)) {
+                IslandCommand.say(ctx, shown + " is already banned from " + where + ".");
+                return;
+            }
+            // A banned player loses any trust on this island.
+            boolean hadTrust = false;
+            if (fresh.trustedPlayers().contains(tUuid)) {
+                Set<String> trusted = new HashSet<>(fresh.trustedPlayers());
+                trusted.remove(tUuid);
+                service.registry().replace(fresh.withTrusted(trusted));
+                IslandFlags.get().forgetTrustedName(fresh.id(), tUuid);
+                hadTrust = true;
+            }
+            hadTrust |= IslandTrust.removeContainers(fresh.id(), tUuid);
+            IslandBans.ban(fresh.id(), tUuid, shown);
+            IslandCommand.say(ctx, shown + " is banned from " + where + (hadTrust ? " (and no longer trusted)." : ".")
+                    + " Undo with /island unban " + shown + ".");
+            if (online != null) {
+                if (IslandBans.isInside(online, fresh)) {
+                    IslandBans.sendToLobby(online, "You are banned from " + where + ".");
+                } else {
+                    online.sendMessage(Message.raw("[Sky Islands] You are banned from " + where + "."));
+                }
+            }
+        }
+    }
+
+    /** /island unban <player> */
+    static final class Unban extends AbstractPlayerCommand {
+        private final IslandService service;
+        private final RequiredArg<String> name;
+
+        Unban(IslandService service) {
+            super("unban", "Let a banned player visit your island again");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            this.name = withRequiredArg("player", "Player name (see /island bans) or UUID", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
+            if (plot == null) return;
+            String where = IslandProtectCommands.label(service, plot);
+            String arg = ctx.get(name).trim();
+            String tUuid = IslandBans.findBannedUuidByName(plot.id(), arg);
+            if (tUuid == null) tUuid = resolve(plot, arg);
+            if (tUuid == null || !IslandBans.unban(plot.id(), tUuid)) {
+                IslandCommand.say(ctx, arg + " isn't banned from " + where + ". See /island bans.");
+                return;
+            }
+            IslandCommand.say(ctx, arg + " can visit " + where + " again.");
+        }
+    }
+
+    /** /island bans */
+    static final class Bans extends AbstractPlayerCommand {
+        private final IslandService service;
+
+        Bans(IslandService service) {
+            super("bans", "List the players banned from your island");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
+            if (plot == null) return;
+            String where = IslandProtectCommands.label(service, plot);
+            Map<String, String> bans = IslandBans.bans(plot.id());
+            IslandCommand.say(ctx, bans.isEmpty() ? "Nobody is banned from " + where + "."
+                    : "Banned from " + where + ": " + String.join(", ", bans.values()));
+        }
+    }
+
+    static void showLog(IslandService service, CommandContext ctx, PlayerRef player, int page) {
+        IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
+        if (plot == null) return;
+        String where = IslandProtectCommands.label(service, plot);
+        List<GriefLog.Entry> all = GriefLog.forIsland(plot.id());
+        if (all.isEmpty()) {
+            IslandCommand.say(ctx, "No block changes logged on " + where + " in the last " + GriefLog.KEEP_DAYS + " days.");
+            return;
+        }
+        int pages = (all.size() + LOG_PAGE - 1) / LOG_PAGE;
+        page = Math.clamp(page, 1, pages);
+        IslandCommand.say(ctx, "Block changes on " + where + ", newest first (page " + page + "/" + pages + "):");
+        for (int i = (page - 1) * LOG_PAGE; i < Math.min(all.size(), page * LOG_PAGE); i++) {
+            GriefLog.Entry e = all.get(i);
+            ctx.sendMessage(Message.raw("  " + ago(e.time()) + "  " + e.name() + " " + e.describe()
+                    + " at " + e.x() + " " + e.y() + " " + e.z()));
+        }
+        if (page < pages) IslandCommand.say(ctx, "More: /island log " + (page + 1) + ". Griefed? Use /report <player> <reason>.");
+    }
+
+    private static String ago(long t) {
+        long s = Math.max(0, (System.currentTimeMillis() - t) / 1000);
+        if (s < 60) return s + "s ago";
+        if (s < 3600) return (s / 60) + "m ago";
+        if (s < 86_400) return (s / 3600) + "h ago";
+        return (s / 86_400) + "d ago";
+    }
+
+    /** /island log */
+    static final class Log extends AbstractPlayerCommand {
+        private final IslandService service;
+
+        Log(IslandService service) {
+            super("log", "See who broke or placed blocks on your island (last 7 days)");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            addUsageVariant(new LogPage(service));
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            showLog(service, ctx, player, 1);
+        }
+    }
+
+    /** /island log <page> */
+    static final class LogPage extends AbstractPlayerCommand {
+        private final IslandService service;
+        private final RequiredArg<Integer> page;
+
+        LogPage(IslandService service) {
+            super("See a page of your island's block log");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            this.page = withRequiredArg("page", "Page number", ArgTypes.INTEGER);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            showLog(service, ctx, player, ctx.get(page));
+        }
+    }
+}

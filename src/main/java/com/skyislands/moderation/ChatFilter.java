@@ -34,7 +34,8 @@ import java.util.regex.Pattern;
 
 /**
  * Chat moderation for the public server: a word filter (chat-filter.txt), simple anti-spam and
- * mutes (muted.json, set with /islandadmin mute). All files live in the plugin data folder.
+ * mutes (muted.json, set with /islandadmin mute, with an optional reason; every mute and unmute is
+ * written to mute-log.txt). All files live in the plugin data folder.
  *
  * <p>The chat event is hooked by reflection on purpose: if the server's chat event ever changes
  * name, the plugin still loads (and logs that the filter is off) instead of failing to start.
@@ -75,10 +76,17 @@ public final class ChatFilter {
 
     private static Path wordsFile;
     private static Path mutesFile;
+    private static Path muteLogFile;
+    /** Newest last; the last MUTE_LOG_KEEP lines of mute-log.txt. */
+    private static final Deque<String> MUTE_LOG = new ArrayDeque<>();
+    private static final int MUTE_LOG_KEEP = 200;
+    private static final java.time.format.DateTimeFormatter LOG_TIME =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(java.time.ZoneId.systemDefault());
     private static volatile List<Pattern> patterns = List.of();
     /** uuid -> epoch millis when the mute ends (Long.MAX_VALUE = until unmuted). */
     private static final Map<String, Long> MUTES = new ConcurrentHashMap<>();
     private static final Map<String, String> MUTE_NAMES = new ConcurrentHashMap<>();
+    private static final Map<String, String> MUTE_REASONS = new ConcurrentHashMap<>();
     private static final Map<UUID, Deque<Long>> RECENT = new ConcurrentHashMap<>();
     private static final Map<UUID, Deque<Object[]>> RECENT_TEXT = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_WARN = new ConcurrentHashMap<>();
@@ -94,9 +102,11 @@ public final class ChatFilter {
         Path dir = plugin.getDataDirectory();
         wordsFile = dir.resolve("chat-filter.txt");
         mutesFile = dir.resolve("muted.json");
+        muteLogFile = dir.resolve("mute-log.txt");
         ensureWordsFile();
         reloadWords();
         loadMutes();
+        loadMuteLog();
         try {
             hook(plugin);
         } catch (Throwable t) {
@@ -188,11 +198,13 @@ public final class ChatFilter {
         if (until != null) {
             if (until > System.currentTimeMillis()) {
                 setCancelled.invoke(event, true);
-                warn(player, "You are muted" + (until == Long.MAX_VALUE ? "." : " for "
-                        + com.skyislands.IslandService.formatWait(until - System.currentTimeMillis()) + "."));
+                String why = MUTE_REASONS.getOrDefault(id.toString(), "");
+                warn(player, "You are muted" + (until == Long.MAX_VALUE ? "" : " for "
+                        + com.skyislands.IslandService.formatWait(until - System.currentTimeMillis()))
+                        + (why.isEmpty() ? "." : " (" + why + ")."));
                 return;
             }
-            unmute(id.toString());
+            unmute(id.toString(), "expired");
         }
 
         // 2. spam
@@ -321,18 +333,81 @@ public final class ChatFilter {
 
     /** Mutes a player for this many minutes (0 or less = until unmuted). */
     public static void mute(@Nonnull String uuid, @Nonnull String name, int minutes) {
+        mute(uuid, name, minutes, "", "");
+    }
+
+    /** Same, with a reason (shown to the player, may be empty) and who did it, for mute-log.txt. */
+    public static void mute(@Nonnull String uuid, @Nonnull String name, int minutes, @Nonnull String reason,
+                            @Nonnull String by) {
         long until = minutes <= 0 ? Long.MAX_VALUE : System.currentTimeMillis() + minutes * 60_000L;
         MUTES.put(uuid, until);
         MUTE_NAMES.put(uuid, name);
+        if (reason.isBlank()) MUTE_REASONS.remove(uuid);
+        else MUTE_REASONS.put(uuid, reason.strip());
         saveMutes();
+        logMute("MUTE " + name + " " + (minutes <= 0 ? "until unmuted" : minutes + " min")
+                + (by.isEmpty() ? "" : " by " + by) + (reason.isBlank() ? "" : " - " + reason.strip()));
     }
 
     /** Returns true if the player was muted. */
     public static boolean unmute(@Nonnull String uuid) {
+        return unmute(uuid, "");
+    }
+
+    /** Same; {@code by} is who unmuted (or "expired"), for mute-log.txt. */
+    public static boolean unmute(@Nonnull String uuid, @Nonnull String by) {
         boolean had = MUTES.remove(uuid) != null;
-        MUTE_NAMES.remove(uuid);
-        if (had) saveMutes();
+        String name = MUTE_NAMES.remove(uuid);
+        MUTE_REASONS.remove(uuid);
+        if (had) {
+            saveMutes();
+            logMute(("expired".equals(by) ? "EXPIRED " : "UNMUTE ") + (name != null ? name : uuid)
+                    + (by.isEmpty() || "expired".equals(by) ? "" : " by " + by));
+        }
         return had;
+    }
+
+    /** The reason a player is muted for, or "" (none / not muted). */
+    @Nonnull
+    public static String muteReason(@Nonnull String uuid) {
+        return MUTE_REASONS.getOrDefault(uuid, "");
+    }
+
+    /** The newest {@code max} lines of the mute log, newest first. */
+    @Nonnull
+    public static List<String> muteLog(int max) {
+        List<String> out = new ArrayList<>();
+        synchronized (MUTE_LOG) {
+            var it = MUTE_LOG.descendingIterator();
+            while (it.hasNext() && out.size() < max) out.add(it.next());
+        }
+        return out;
+    }
+
+    private static void logMute(String text) {
+        String line = LOG_TIME.format(java.time.Instant.now()) + "  " + text.replace('\n', ' ');
+        synchronized (MUTE_LOG) {
+            MUTE_LOG.addLast(line);
+            while (MUTE_LOG.size() > MUTE_LOG_KEEP) MUTE_LOG.pollFirst();
+        }
+        LOG.at(Level.INFO).log("[SkyIslands] " + text);
+        ModIO.appendLinesAsync(muteLogFile, List.of(line));
+    }
+
+    private static void loadMuteLog() {
+        synchronized (MUTE_LOG) {
+            MUTE_LOG.clear();
+            try {
+                if (muteLogFile == null || !Files.exists(muteLogFile)) return;
+                for (String l : Files.readAllLines(muteLogFile, StandardCharsets.UTF_8)) {
+                    if (l.isBlank()) continue;
+                    MUTE_LOG.addLast(l);
+                    if (MUTE_LOG.size() > MUTE_LOG_KEEP) MUTE_LOG.pollFirst();
+                }
+            } catch (IOException e) {
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read mute-log.txt");
+            }
+        }
     }
 
     /** uuid of a muted player by their remembered name (case-insensitive), or null. */
@@ -352,7 +427,8 @@ public final class ChatFilter {
         MUTES.forEach((u, until) -> {
             if (until <= now) return;
             out.add(MUTE_NAMES.getOrDefault(u, u) + (until == Long.MAX_VALUE ? " (until unmuted)"
-                    : " (" + com.skyislands.IslandService.formatWait(until - now) + " left)"));
+                    : " (" + com.skyislands.IslandService.formatWait(until - now) + " left)")
+                    + (MUTE_REASONS.containsKey(u) ? " - " + MUTE_REASONS.get(u) : ""));
         });
         return out;
     }
@@ -360,6 +436,7 @@ public final class ChatFilter {
     private static void loadMutes() {
         MUTES.clear();
         MUTE_NAMES.clear();
+        MUTE_REASONS.clear();
         try {
             if (!Files.exists(mutesFile)) return;
             JsonObject root = JsonParser.parseString(Files.readString(mutesFile, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -370,6 +447,9 @@ public final class ChatFilter {
                 if (until <= now) continue;
                 MUTES.put(e.getKey(), until);
                 if (m.has("name")) MUTE_NAMES.put(e.getKey(), m.get("name").getAsString());
+                if (m.has("reason") && !m.get("reason").getAsString().isBlank()) {
+                    MUTE_REASONS.put(e.getKey(), m.get("reason").getAsString());
+                }
             }
         } catch (Exception e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read muted.json; nobody is muted.");
@@ -384,6 +464,7 @@ public final class ChatFilter {
                 JsonObject m = new JsonObject();
                 m.addProperty("until", until);
                 m.addProperty("name", MUTE_NAMES.getOrDefault(u, ""));
+                if (MUTE_REASONS.containsKey(u)) m.addProperty("reason", MUTE_REASONS.get(u));
                 root.add(u, m);
             });
             Files.createDirectories(mutesFile.getParent());
