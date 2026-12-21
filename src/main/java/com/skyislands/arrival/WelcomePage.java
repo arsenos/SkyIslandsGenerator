@@ -81,7 +81,14 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
 
     // ------------------------------------------------------------------ content
 
-    private static String heading(int panel) {
+    private static String heading(int panel, String lang) {
+        if ("fr".equals(lang)) {
+            return switch (panel) {
+                case 0 -> "Ta propre île dans le ciel";
+                case 1 -> "Choses à faire";
+                default -> "Règles du serveur";
+            };
+        }
         return switch (panel) {
             case 0 -> "Your own island in the sky";
             case 1 -> "Things to do";
@@ -89,8 +96,32 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
         };
     }
 
-    private static List<String> lines(int panel) {
+    private static List<String> lines(int panel, String lang) {
         List<String> out = new ArrayList<>();
+        if ("fr".equals(lang)) {
+            switch (panel) {
+                case 0 -> {
+                    out.add("The Floating Isles est un monde d'îles flottantes bien au-dessus des nuages.");
+                    out.add("Crée ta propre île et regarde-la se construire. Elle est à toi : seuls toi et les amis "
+                            + "à qui tu fais confiance pouvez y construire.");
+                    out.add("Visite les îles des autres joueurs avec la carte des îles ou /island visit, et vote pour "
+                            + "ta préférée chaque semaine.");
+                    out.add("Tu es sur l'île de départ. /island lobby te ramène toujours ici.");
+                }
+                case 1 -> {
+                    out.add("Portail de survie hebdomadaire : un portail sur l'île de départ mène à un monde de survie "
+                            + "avec des boss. Il se réinitialise chaque semaine.");
+                    out.add("Marché des joueurs : sur l'île du marché, les joueurs tiennent leurs propres kiosques.");
+                    out.add("Monte des baleines célestes et des montgolfières, plane sur les vents et relève les "
+                            + "primes de la semaine (/island bounties).");
+                }
+                default -> {
+                    out.addAll(WelcomeService.rules("fr"));
+                    out.add("Briser les règles peut te valoir une expulsion ou un bannissement. /rules les montre de nouveau.");
+                }
+            }
+            return out;
+        }
         switch (panel) {
             case 0 -> {
                 out.add("Sky Islands is a world of floating islands high above the clouds.");
@@ -129,9 +160,10 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
         boolean last = panel == PANELS - 1;
         boolean canCreate = service.canCreateAnother(player);
         cmd.set("#StepLabel.Text", (panel + 1) + " / " + PANELS);
-        cmd.set("#Heading.Text", heading(panel));
+        String lang = com.skyislands.social.Lang.of(player);
+        cmd.set("#Heading.Text", heading(panel, lang));
         cmd.clear("#Rows");
-        List<String> rows = lines(panel);
+        List<String> rows = lines(panel, lang);
         for (int i = 0; i < rows.size(); i++) {
             cmd.append("#Rows", ROW_UI);
             cmd.set("#Rows[" + i + "] #Text.Text", rows.get(i));

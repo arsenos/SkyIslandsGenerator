@@ -58,6 +58,8 @@ public final class SkyGrid {
      * config.json "cavesV9SinceMillis", filled in the first time the server runs batch 9.
      */
     public static volatile long CAVES_V9_SINCE_MILLIS = Long.MAX_VALUE;
+    /** Batch 11: islands created from this time on get small water/lava pools in their caves. */
+    public static volatile long CAVE_POOLS_SINCE_MILLIS = Long.MAX_VALUE;
     /** Islands created before this time (2026-12-18 02:25 UTC) keep their original deep-underside shape. */
     public static final long LEGACY_SHAPE_CUTOFF_MILLIS = 1797560700_000L;
 

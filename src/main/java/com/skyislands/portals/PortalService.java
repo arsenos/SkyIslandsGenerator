@@ -139,6 +139,12 @@ public final class PortalService {
         return out;
     }
 
+    /** Batch 11: when the survival world next resets (epoch ms), or 0 if unknown/disabled. */
+    public static long nextResetMillis() {
+        PortalState s = state;
+        return s == null || !s.enabled ? 0L : s.nextResetMillis;
+    }
+
     /** Changes at each weekly reset (0 before the first setup). */
     public static long weekIndex() {
         return state.weekIndex;
@@ -341,9 +347,20 @@ public final class PortalService {
         }
     }
 
+    private static long warned60For, warned30For;
+
     private static void warnings(PortalState s, long now) {
         long next = s.nextResetMillis;
         long left = next - now;
+        // batch 11: earlier warnings too (an hour and half an hour before)
+        if (left <= 60 * 60_000L && left > 59 * 60_000L && warned60For != next) {
+            warned60For = next;
+            announce("The survival world resets in 1 hour. Bring back what you want to keep before then.");
+        }
+        if (left <= 30 * 60_000L && left > 29 * 60_000L && warned30For != next) {
+            warned30For = next;
+            announce("The survival world resets in 30 minutes.");
+        }
         if (left <= 10 * 60_000L && left > 60_000L && warned10For != next) {
             warned10For = next;
             long mins = Math.max(2, (left + 59_999L) / 60_000L);
@@ -1037,6 +1054,7 @@ public final class PortalService {
         }
         discover(pr, p);
         IslandService.teleport(pr, sw, new Transform(p.spawnX, p.spawnY, p.spawnZ));
+        com.skyislands.social.Checklist.tick(pr, com.skyislands.social.Checklist.PORTAL);
     }
 
     private static void discover(PlayerRef pr, PortalState.Portal p) {

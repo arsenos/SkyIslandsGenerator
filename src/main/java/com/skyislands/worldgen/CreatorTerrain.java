@@ -90,6 +90,8 @@ final class CreatorTerrain {
     /** V9 caves: second tunnel network (Swiss cheese), meander warp and tunnel width. */
     private final Noise tunC, tunD, caveWarpN, widthN;
     private final boolean cavesV9;
+    /** Batch 11: small water pools on cave floors (lava in volcanic islands). No ores, ever. */
+    private final boolean cavePools;
     private final Noise forestN;
     /** V2 secondary lobes: x, z, radius, depth fraction of the main depth. */
     private double[][] lobes = new double[0][];
@@ -281,6 +283,8 @@ final class CreatorTerrain {
         int floraId;
         int hangLo = 1, hangHi = 0, hangId, hangTip;
         int minY, maxY;
+        /** Batch 11: this column may hold a cave pool; cavePoolOnly = it had no other fluid before. */
+        boolean cavePool, cavePoolOnly;
         /** Cave air per block from maskLo up (built on first use, so every cave test is done once per block). */
         volatile boolean[] caveMask;
         volatile int maskLo;
@@ -374,6 +378,7 @@ final class CreatorTerrain {
         caveWarpN = new Noise(seed ^ 0x3A9EL);
         widthN = new Noise(seed ^ 0x3D7EL);
         cavesV9 = cavesV6 && plot.createdAtMillis() >= SkyGrid.CAVES_V9_SINCE_MILLIS;
+        cavePools = cavesV9 && plot.createdAtMillis() >= SkyGrid.CAVE_POOLS_SINCE_MILLIS;
         v2SpikeCell = Math.clamp(mainR * 0.16, 18.0, 90.0);
         v2SpikeRad = v2SpikeCell * (0.28 + 0.12 * spire);
         v2SpikeChance = 0.12 + 0.18 * spire;
@@ -728,7 +733,7 @@ final class CreatorTerrain {
             for (int x = ex0 - r; x <= ex0 + r; x++) {
                 for (int z = ez0 - r; z <= ez0 + r; z++) {
                     Col c = col(cache, x, z);
-                    if (c == null || c.fluidHi < c.fluidLo) continue;
+                    if (c == null || c.fluidHi < c.fluidLo || c.cavePoolOnly) continue;   // cave pools don't feed falls
                     for (int y = c.fluidLo; y <= c.fluidHi; y++) {
                         if (fluidAt(x + ox, y, z + oz, c) == 0) continue;
                         for (int[] d : ORTHO) {
@@ -1928,6 +1933,12 @@ final class CreatorTerrain {
                     c.caveLo = c.bottom + 3;
                     c.caves = c.caveHi > c.caveLo;
                 }
+                // batch 11: cave pools in patches; the fluid range covers the cave so fluidAt is asked there
+                if (cavePools && c.caves && fluid > 0 && poolPatch(x, z)) {
+                    if (c.fluidHi < c.fluidLo) { c.fluidLo = c.caveLo + 1; c.fluidHi = c.caveHi; c.cavePoolOnly = true; }
+                    else { c.fluidLo = Math.min(c.fluidLo, c.caveLo + 1); c.fluidHi = Math.max(c.fluidHi, c.caveHi); }
+                    c.cavePool = true;
+                }
             }
             boolean decorOk = (e == null || !e.noDecor) && !g.plaza && !g.wet && !underFluid;
             if (v5 && decorOk && !c.rocky && s.floraDensity() > 0 && spawnD > 2.5 && (c.top >= g.natural - 2 || g.shore)) {
@@ -2117,7 +2128,16 @@ final class CreatorTerrain {
 
     int fluidAt(int x, int y, int z, Col c) {
         if (fluid <= 0 || y < c.fluidLo || y > c.fluidHi) return 0;
-        return blockAt(x, y, z, c) == 0 ? fluid : 0;
+        if (c.cavePool && caveAt(x, y, z, c)) {
+            // one block deep, only where the cave floor is right below (rock under, air here)
+            return !caveAt(x, y - 1, z, c) && y - 1 >= c.bottom && blockAt(x, y, z, c) == 0 ? fluid : 0;
+        }
+        return blockAt(x, y, z, c) == 0 && !c.cavePoolOnly ? fluid : 0;
+    }
+
+    /** Batch 11: about 1 in 6 cave columns, in clusters, hold a pool. */
+    private boolean poolPatch(int x, int z) {
+        return caveN.fbm(x / 14.0 + 71.3, z / 14.0 - 23.9, 2) > 0.64;
     }
 
     private boolean cave(int x, int y, int z) {

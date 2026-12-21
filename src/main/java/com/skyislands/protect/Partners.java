@@ -190,6 +190,13 @@ public final class Partners {
         if (arePartners(a, b)) return;
         PAIRS.add(new Pair(a, b, System.currentTimeMillis()));
         save();
+        // batch 11: Good Neighbour for both owners (a and b are island ids)
+        for (String id : new String[]{a, b}) {
+            IslandRegistry r = registry;
+            if (r == null) continue;
+            r.allPlots().stream().filter(p -> p.id().equals(id)).findFirst().ifPresent(p ->
+                    com.skyislands.social.Achievements.grant(p.ownerUuid(), com.skyislands.social.Achievements.GOOD_NEIGHBOUR));
+        }
     }
 
     public static boolean remove(@Nonnull String a, @Nonnull String b) {

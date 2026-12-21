@@ -80,8 +80,7 @@ public final class VoteCommands {
             player.sendMessage(com.hypixel.hytale.server.core.Message.raw(refused));
             return;
         }
-        IslandCommand.say(ctx, "Flying you to " + target.ownerName() + "'s island...");
-        service.teleportToIsland(player, target);
+        com.skyislands.social.Visits.go(service, player, target, target.ownerName() + "'s island");
     }
 
     /** /island visit &lt;player&gt; */
@@ -176,7 +175,7 @@ public final class VoteCommands {
                 return;
             }
             int n = VoteService.numberOf(plot);
-            String desc = plot.ownerName() + "'s island #" + Math.max(1, n);
+            String desc = com.skyislands.social.Visits.labelOr(plot, plot.ownerName() + "'s island #" + Math.max(1, n));
             IslandCommand.say(ctx, (previous != null && !previous.equals(plot.id()) ? "Your vote this week has moved to " : "You voted for ")
                     + desc + ". It now has " + VoteService.votesFor(plot.id()) + " vote(s). Week " + VoteService.week() + ".");
         }
@@ -203,7 +202,7 @@ public final class VoteCommands {
             }
             for (int i = 0; i < Math.min(5, ranked.size()); i++) {
                 VoteService.Entry e = ranked.get(i);
-                IslandCommand.say(ctx, (i + 1) + ". " + e.plot().ownerName() + ", island #" + Math.max(1, e.number())
+                IslandCommand.say(ctx, (i + 1) + ". " + com.skyislands.social.Visits.labelOr(e.plot(), e.plot().ownerName() + ", island #" + Math.max(1, e.number()))
                         + " - " + e.votes() + " vote" + (e.votes() == 1 ? "" : "s"));
             }
             String uuid = player.getUuid().toString();
@@ -212,7 +211,7 @@ public final class VoteCommands {
                 IslandCommand.say(ctx, "You have not voted this week.");
             } else {
                 String text = service.registry().findById(votedId)
-                        .map(p -> p.ownerName() + "'s island #" + Math.max(1, VoteService.numberOf(p)))
+                        .map(p -> com.skyislands.social.Visits.labelOr(p, p.ownerName() + "'s island #" + Math.max(1, VoteService.numberOf(p))))
                         .orElse("an island that no longer exists");
                 IslandCommand.say(ctx, "Your vote this week: " + text + ".");
             }

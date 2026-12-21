@@ -109,10 +109,13 @@ public final class VoteService {
         if (plot.ownerUuid().equals(voterUuid)) {
             return "You cannot vote for your own island.";
         }
+        String before;
         synchronized (LOCK) {
-            votes.put(voterUuid, plot.id());
+            before = votes.put(voterUuid, plot.id());
             save();
         }
+        if (!plot.id().equals(before)) com.skyislands.social.Visits.onVote(plot);   // batch 11: stats, "while you were away"
+        com.skyislands.social.Checklist.tick(voterUuid, com.skyislands.social.Checklist.VOTE);
         return null;
     }
 
@@ -203,10 +206,12 @@ public final class VoteService {
         }
         if (winner != null) {
             broadcast("[Sky Islands] The weekly vote for " + closed + " is closed. The most beautiful island is "
-                    + winner.plot().ownerName() + "'s island #" + Math.max(1, winner.number()) + ", with "
+                    + com.skyislands.social.Visits.labelOr(winner.plot(), winner.plot().ownerName() + "'s island #" + Math.max(1, winner.number())) + ", with "
                     + winner.votes() + " vote" + (winner.votes() == 1 ? "" : "s") + ". Voting for the new week is open: /island vote.");
             try {
                 Trophy.place(winner.plot());
+                com.skyislands.social.Achievements.grant(winner.plot().ownerUuid(),
+                        com.skyislands.social.Achievements.ISLAND_OF_THE_WEEK);   // batch 11
             } catch (RuntimeException | LinkageError e) {
                 log("Could not place the vote trophy: " + e);
             }

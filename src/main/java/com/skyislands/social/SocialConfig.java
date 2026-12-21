@@ -1,0 +1,109 @@
+package com.skyislands.social;
+
+import com.google.gson.JsonParser;
+
+import javax.annotation.Nonnull;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Level;
+
+/**
+ * Batch 11 settings, in social.json in the plugin data folder (written with these defaults on first
+ * start; edit and restart the server). Every feature can be switched off here.
+ */
+public final class SocialConfig {
+
+    public boolean welcomeNewPlayers = true;
+
+    public boolean afkEnabled = true;
+    public int afkTagMinutes = 5;
+    /** 0 = never disconnect. */
+    public int afkKickMinutes = 15;
+
+    public boolean tipsEnabled = true;
+    public int tipMinutes = 15;
+    public List<String> tipsEn = new ArrayList<>(List.of(
+            "Stuck in the sky? /unstuck sends you home.",
+            "Share just one chest: /island trust <player> chest",
+            "/island map shows your protected square.",
+            "Vote for an island you like with /island vote; /island top shows this week's best.",
+            "Neighbours can share the gap between their islands with /island partner.",
+            "Tell staff about a problem with /report <player> <what happened>.",
+            "The survival portal is on the east side of the Starter Lobby. It resets every Monday.",
+            "Sell while you're offline: /market claim gets you a stall on the trading island.",
+            "/island log shows who changed blocks on your island.",
+            "Close your island to visitors with /island permissions visitsOpen off (trusted players still get in).",
+            "Give your island a name with /island name <name>.",
+            "Choose where visitors arrive with /island setvisit.",
+            "Show up to 2 titles in chat with /title. /achievements shows how to earn them.",
+            "Talk only to the people on this island with /ic.",
+            "Français? Tape /lang fr."));
+    public List<String> tipsFr = new ArrayList<>(List.of(
+            "Coincé dans le ciel? /unstuck te ramène chez toi.",
+            "Partage un seul coffre : /island trust <joueur> chest",
+            "/island map montre ton carré protégé.",
+            "Vote pour une île que tu aimes avec /island vote; /island top montre les meilleures de la semaine.",
+            "Des voisins peuvent partager l'espace entre leurs îles avec /island partner.",
+            "Signale un problème au personnel avec /report <joueur> <ce qui s'est passé>.",
+            "Le portail de survie est du côté est de l'île de départ. Il se réinitialise chaque lundi.",
+            "Vends même hors ligne : /market claim te donne un kiosque sur l'île du marché.",
+            "/island log montre qui a changé des blocs sur ton île.",
+            "Ferme ton île aux visiteurs avec /island permissions visitsOpen off (les joueurs de confiance entrent quand même).",
+            "Donne un nom à ton île avec /island name <nom>.",
+            "Choisis où arrivent les visiteurs avec /island setvisit.",
+            "Affiche jusqu'à 2 titres dans le chat avec /title. /achievements explique comment les gagner.",
+            "Parle seulement aux gens sur cette île avec /ic.",
+            "English? Type /lang en."));
+
+    public boolean dailyRestartEnabled = true;
+    /** Server-local hour (0-23) of the daily restart. */
+    public int dailyRestartHour = 5;
+    public int dailyRestartMinute = 0;
+
+    /** Discord webhook for "server is up / down" posts; empty = off. Keep it out of GitHub. */
+    public String discordStatusWebhook = "";
+
+    public boolean borderSparkles = true;
+
+    public boolean holidaySnow = true;
+    /** Month-day range (inclusive, may wrap over New Year) when snow falls on the Starter Lobby. */
+    public String snowFrom = "12-01";
+    public String snowTo = "01-07";
+
+    /** Blocks around the survival world's spawn where only admins can build or break. */
+    public int survivalSpawnRadius = 24;
+
+    public boolean whatsNewOnJoin = true;
+
+    private static volatile SocialConfig current = new SocialConfig();
+
+    @Nonnull
+    public static SocialConfig get() {
+        return current;
+    }
+
+    public static void load(@Nonnull Path file) {
+        SocialConfig c = new SocialConfig();
+        try {
+            if (Files.exists(file)) {
+                SocialConfig read = SocialStore.GSON.fromJson(
+                        JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)), SocialConfig.class);
+                if (read != null) c = read;
+            }
+            if (c.tipsEn == null) c.tipsEn = new SocialConfig().tipsEn;
+            if (c.tipsFr == null) c.tipsFr = new SocialConfig().tipsFr;
+            if (c.discordStatusWebhook == null) c.discordStatusWebhook = "";
+            c.afkTagMinutes = Math.max(1, c.afkTagMinutes);
+            c.tipMinutes = Math.max(1, c.tipMinutes);
+            c.dailyRestartHour = Math.floorMod(c.dailyRestartHour, 24);
+            c.dailyRestartMinute = Math.floorMod(c.dailyRestartMinute, 60);
+            Files.writeString(file, SocialStore.GSON.toJson(c), StandardCharsets.UTF_8);   // adds new keys
+        } catch (Exception e) {
+            SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read social.json; using the defaults.");
+        }
+        current = c;
+    }
+}

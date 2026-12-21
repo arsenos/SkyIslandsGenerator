@@ -1,0 +1,199 @@
+package com.skyislands.social;
+
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.protocol.GameMode;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.command.system.CommandContext;
+import com.hypixel.hytale.server.core.command.system.arguments.system.OptionalArg;
+import com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes;
+import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+
+import javax.annotation.Nonnull;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/** Batch 11: /title, /achievements, /stats, /checklist, /ic (island chat). */
+public final class PlayerCommands {
+
+    private PlayerCommands() {
+    }
+
+    private static void line(PlayerRef p, String text, String color) {
+        p.sendMessage(Message.raw(text).color(color));
+    }
+
+    /** /title, /title <title>, /title clear */
+    public static final class Title extends AbstractPlayerCommand {
+        private final OptionalArg<String> which;
+
+        public Title() {
+            super("title", "Show up to 2 of your titles in chat / Afficher jusqu'à 2 de tes titres");
+            setPermissionGroup(GameMode.Adventure);
+            this.which = withOptionalArg("title", "A title you earned, or clear", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
+            String lang = Lang.of(player);
+            List<String> earned = Achievements.earnedTitles(d, lang);
+            if (earned.isEmpty()) {
+                Lang.say(player, "title.none");
+                return;
+            }
+            if (!ctx.provided(which)) {
+                Lang.say(player, "title.shown", Achievements.chatPrefix(player).isBlank() ? "-" : Achievements.chatPrefix(player).strip());
+                line(player, "  " + String.join(", ", earned), "#e8d6a0");
+                return;
+            }
+            String arg = ctx.get(which).strip();
+            if (arg.equalsIgnoreCase("clear") || arg.equalsIgnoreCase("none") || arg.equalsIgnoreCase("aucun")) {
+                d.shownTitles.clear();
+                SocialStore.savePlayers();
+                Lang.say(player, "title.cleared");
+                return;
+            }
+            Achievements.Achievement a = Achievements.byTitle(d, arg);
+            if (a == null) {
+                Lang.say(player, "title.unknown", String.join(", ", earned));
+                return;
+            }
+            if (d.shownTitles.contains(a.id())) {
+                d.shownTitles.remove(a.id());   // typing a shown title again hides it
+            } else if (d.shownTitles.size() >= 2) {
+                Lang.say(player, "title.max");
+                return;
+            } else {
+                d.shownTitles.add(a.id());
+            }
+            SocialStore.savePlayers();
+            String shown = Achievements.chatPrefix(player).strip();
+            Lang.say(player, "title.shown", shown.isEmpty() ? "-" : shown);
+        }
+    }
+
+    /** /achievements */
+    public static final class AchievementsCmd extends AbstractPlayerCommand {
+        public AchievementsCmd() {
+            super("achievements", "Your achievements / Tes succès");
+            setPermissionGroup(GameMode.Adventure);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
+            String lang = Lang.of(player);
+            line(player, SocialStore.PREFIX + (Lang.FR.equals(lang) ? "Succès (" : "Achievements (")
+                    + d.achievements.size() + "/" + Achievements.ALL.size() + "):", "#ffd27f");
+            for (Achievements.Achievement a : Achievements.ALL.values()) {
+                boolean got = d.achievements.contains(a.id());
+                line(player, "  " + (got ? "[x] " : "[ ] ") + a.name(lang) + " - " + a.how(lang)
+                        + (got ? "  (" + (Lang.FR.equals(lang) ? "titre" : "title") + ": " + a.title(lang) + ")" : ""),
+                        got ? "#e8d6a0" : "#9aa3b0");
+            }
+        }
+    }
+
+    /** /stats [player] */
+    public static final class Stats extends AbstractPlayerCommand {
+        private final OptionalArg<String> who;
+
+        public Stats() {
+            super("stats", "Player stats / Statistiques du joueur");
+            setPermissionGroup(GameMode.Adventure);
+            this.who = withOptionalArg("player", "Player name (default: you)", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            String uuid = player.getUuid().toString();
+            String name = player.getUsername();
+            if (ctx.provided(who)) {
+                String wanted = ctx.get(who).strip();
+                uuid = null;
+                for (Map.Entry<String, SocialStore.PlayerData> e : SocialStore.players().entrySet()) {
+                    if (e.getValue().name.equalsIgnoreCase(wanted)) {
+                        uuid = e.getKey();
+                        name = e.getValue().name;
+                        break;
+                    }
+                }
+                if (uuid == null) {
+                    line(player, SocialStore.PREFIX + (Lang.FR.equals(Lang.of(player)) ? "Joueur inconnu : " : "Unknown player: ") + wanted, "#ff9c9c");
+                    return;
+                }
+            }
+            Stats.send(player, uuid, name);
+        }
+
+        static void send(PlayerRef reader, String uuid, String name) {
+            SocialStore.PlayerData d = SocialStore.player(uuid);
+            boolean fr = Lang.FR.equals(Lang.of(reader));
+            long hours = d.playedMillis / 3_600_000L;
+            long mins = (d.playedMillis / 60_000L) % 60;
+            line(reader, SocialStore.PREFIX + Lang.t(reader, "stats.head", name), "#9fd3ff");
+            line(reader, "  " + (fr ? "Temps de jeu : " : "Time played: ") + hours + " h " + mins + " min", "#ece4d0");
+            line(reader, "  " + (fr ? "Îles visitées : " : "Islands visited: ") + d.islandsVisited, "#ece4d0");
+            line(reader, "  " + (fr ? "Blocs posés : " : "Blocks placed: ") + d.blocksPlaced, "#ece4d0");
+            line(reader, "  " + (fr ? "Boss battus : " : "Bosses beaten: ") + d.bossesBeaten, "#ece4d0");
+            line(reader, "  " + (fr ? "Votes reçus : " : "Votes received: ") + d.votesReceived, "#ece4d0");
+            line(reader, "  " + (fr ? "Visites reçues : " : "Visits received: ") + d.visitsReceived, "#ece4d0");
+            line(reader, "  " + (fr ? "Succès : " : "Achievements: ") + d.achievements.size() + "/" + Achievements.ALL.size()
+                    + (d.streak > 1 ? "   " + (fr ? "Série : " : "Login streak: ") + d.streak : ""), "#ece4d0");
+        }
+    }
+
+    /** /checklist */
+    public static final class ChecklistCmd extends AbstractPlayerCommand {
+        public ChecklistCmd() {
+            super("checklist", "Your first steps / Tes premiers pas");
+            setPermissionGroup(GameMode.Adventure);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            Checklist.show(player);
+        }
+    }
+
+    /** /ic: island chat on or off (or /ic <message> to send one line). */
+    public static final class IslandChatCmd extends AbstractPlayerCommand {
+        private final OptionalArg<String> text;
+
+        public IslandChatCmd() {
+            super("ic", "Island chat: talk to everyone on this island / Chat d'île");
+            setPermissionGroup(GameMode.Adventure);
+            this.text = withOptionalArg("message", "One message (leave out to switch island chat on or off)", ArgTypes.STRING);
+            com.skyislands.moderation.CommandText.allowExtraWords(this);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            if (ctx.provided(text)) {
+                Chat.sendIslandChat(player, com.skyislands.moderation.CommandText.rest(ctx, "ic", 0, ctx.get(text)));
+                return;
+            }
+            boolean on = Chat.toggleIslandChat(player);
+            Lang.say(player, on ? "chat.island.on" : "chat.island.off");
+        }
+    }
+
+    static String lower(String s) {
+        return s.toLowerCase(Locale.ROOT);
+    }
+
+    static Universe universe() {
+        return Universe.get();
+    }
+}

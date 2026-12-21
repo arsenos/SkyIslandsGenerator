@@ -200,6 +200,29 @@ public final class WelcomeService {
 
     /** Rule lines from rules.txt (comments and blank lines dropped); defaults if unreadable. */
     public static List<String> rules() {
+        return rules("en");
+    }
+
+    /**
+     * Batch 11: rules in a language. French reads rules-fr.txt (same folder, same format) when it
+     * exists and has rules, otherwise the English rules.txt.
+     */
+    public static List<String> rules(String lang) {
+        if ("fr".equals(lang) && rulesFile != null) {
+            Path fr = rulesFile.resolveSibling("rules-fr.txt");
+            List<String> out = new ArrayList<>();
+            try {
+                if (Files.exists(fr)) {
+                    for (String l : Files.readAllLines(fr, StandardCharsets.UTF_8)) {
+                        String s = l.strip();
+                        if (!s.isEmpty() && !s.startsWith("#")) out.add(s);
+                    }
+                }
+            } catch (IOException e) {
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read rules-fr.txt; showing the English rules.");
+            }
+            if (!out.isEmpty()) return out;
+        }
         List<String> out = new ArrayList<>();
         try {
             if (rulesFile != null && Files.exists(rulesFile)) {

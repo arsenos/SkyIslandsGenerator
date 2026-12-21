@@ -934,7 +934,7 @@ public final class ArrivalService {
             try {
                 World w = Universe.get().getWorld(p.getWorldUuid());
                 if (w == null) return;
-                w.execute(() -> WelcomePage.open(service, p));
+                w.execute(() -> com.skyislands.social.LanguagePage.openAfterArrival(service, p));
             } catch (RuntimeException | LinkageError e) {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the Welcome page");
             }

@@ -50,6 +50,7 @@ public final class IslandCommand extends AbstractCommandCollection {
         IslandTrustCommands.addTo(this, service);
         IslandModCommands.addTo(this, service);   // kick, ban, unban, bans, log
         IslandPartnerCommands.addTo(this, service); // partner requests, /island deny
+        IslandSocialCommands.addTo(this, service);  // batch 11: name, setvisit, visitors, info
         com.skyislands.economy.Bounties.addTo(this);
         VoteCommands.addTo(this, service);
         // Removed on purpose: /island glider (ShrineService.addTo) and /island board|leave (RideCommands.addTo).
@@ -162,8 +163,7 @@ public final class IslandCommand extends AbstractCommandCollection {
                 ctx.sendMessage(Message.raw(refused));
                 return;
             }
-            say(ctx, "Flying you to " + plot.get().ownerName() + "'s island...");
-            service.teleportToIsland(player, plot.get());
+            com.skyislands.social.Visits.go(service, player, plot.get(), plot.get().ownerName() + "'s island");
         }
     }
 

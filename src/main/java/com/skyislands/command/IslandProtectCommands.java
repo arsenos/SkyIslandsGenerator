@@ -79,7 +79,7 @@ public final class IslandProtectCommands {
         List<IslandPlot> all = service.registry().findAllByOwner(plot.ownerUuid());
         int n = all.indexOf(plot) + 1;
         String who = plot.ownerName().isEmpty() ? "" : plot.ownerName() + "'s ";
-        return who + "island" + (n > 0 && all.size() > 1 ? " #" + n : "");
+        return com.skyislands.social.Visits.labelOr(plot, who + "island" + (n > 0 && all.size() > 1 ? " #" + n : ""));
     }
 
     @Nullable

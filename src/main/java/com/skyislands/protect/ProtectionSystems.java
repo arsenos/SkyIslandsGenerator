@@ -102,7 +102,16 @@ public final class ProtectionSystems {
     static boolean blockDenied(IslandProtection protection, CommandBuffer<EntityStore> buffer,
                                @Nullable ChunkGrid grid, @Nonnull PlayerRef player, @Nullable IslandPlot plot,
                                @Nullable Vector3i pos, @Nonnull String what, boolean use) {
-        if (pos == null || !inSkyGrid(buffer, grid)) return false;
+        if (pos == null) return false;
+        if (!inSkyGrid(buffer, grid)) {
+            // batch 11: the survival world's spawn stays clear (nobody can wall it in)
+            if (!use && SurvivalSpawn.denied(buffer, player, pos)) {
+                protection.tell(player, "The survival world's spawn is protected: build at least "
+                        + com.skyislands.social.SocialConfig.get().survivalSpawnRadius + " blocks away from it.");
+                return true;
+            }
+            return false;
+        }
         Boolean market = IslandProtection.marketDecision(player, pos.x, pos.y, pos.z);
         if (market != null) {
             if (market) return false;
@@ -297,6 +306,8 @@ public final class ProtectionSystems {
             if (player != null && blockDenied(protection, buffer, event.getChunkGrid(), player, plot,
                     event.getTargetBlock(), "break blocks", false)) {
                 event.setCancelled(true);
+            } else if (player != null) {
+                com.skyislands.social.Stats.broken(player);
             }
         }
     }
@@ -342,6 +353,8 @@ public final class ProtectionSystems {
             if (player != null && blockDenied(protection, buffer, event.getChunkGrid(), player, plot,
                     event.getTargetBlock(), "place blocks", false)) {
                 event.setCancelled(true);
+            } else if (player != null) {
+                com.skyislands.social.Stats.placed(player);   // batch 11: stats and builder achievements
             }
         }
     }

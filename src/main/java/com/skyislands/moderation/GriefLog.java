@@ -91,6 +91,7 @@ public final class GriefLog {
     // ------------------------------------------------------------------ setup
 
     static synchronized void install(@Nonnull Path dataDir, @Nonnull IslandRegistry registry) {
+        ChestSnapshots.load(dataDir.resolve("grief-log").resolve("chests.json"));
         dir = dataDir.resolve("grief-log");
         protection = new IslandProtection(registry);
         LOGS.clear();
@@ -234,6 +235,16 @@ public final class GriefLog {
         if (beforeId < 0) return;
         Entry e = new Entry(System.currentTimeMillis(), player.getUuid().toString(), player.getUsername(), action,
                 nameOf(beforeId), "", x, y, z, world.getName());
+        // batch 11: a container about to be broken: keep what's inside, so a rollback can put it back
+        try {
+            if (com.skyislands.market.ChestAccess.isContainerAt(world, x, y, z)) {
+                var box = com.skyislands.market.ChestAccess.container(world, x, y, z);
+                java.util.Map<String, Integer> items = box == null ? null : com.skyislands.market.ChestAccess.contents(box);
+                if (items != null && !items.isEmpty()) ChestSnapshots.put(world.getName(), x, y, z, e.time(), items);
+            }
+        } catch (RuntimeException | LinkageError ex) {
+            ModIO.LOG.at(Level.FINE).withCause(ex).log("[SkyIslands] Chest snapshot failed");
+        }
         PENDING.add(new Pending(world, plot.id(), e, beforeId));
     }
 
@@ -402,8 +413,8 @@ public final class GriefLog {
     /**
      * Puts back this player's edits from the last {@code minutes} minutes, newest first, where the block
      * is still what they left. Runs on the sky world's thread in small steps; {@code report} gets
-     * progress lines (called from background threads). Containers' contents and block rotation are not
-     * restored.
+     * progress lines (called from background threads). Since batch 11 a broken container gets its items
+     * back (ChestSnapshots); block rotation is still not restored.
      */
     static void rollback(@Nonnull String uuid, int minutes, @Nonnull Consumer<String> report) {
         World world = IslandService.currentSkyWorld();
@@ -460,8 +471,15 @@ public final class GriefLog {
                         counts[1]++;
                         continue;
                     }
-                    if (PortalFrames.setAt(cs, e.x(), e.y(), e.z(), before)) counts[0]++;
-                    else counts[2]++;
+                    if (PortalFrames.setAt(cs, e.x(), e.y(), e.z(), before)) {
+                        counts[0]++;
+                        // batch 11: a container that was broken gets its items back (a moment later, once it exists)
+                        var items = ChestSnapshots.take(world.getName(), e.x(), e.y(), e.z(), e.time());
+                        if (items != null) t.schedule(() -> world.execute(() ->
+                                ChestSnapshots.refill(world, e.x(), e.y(), e.z(), items)), 500, TimeUnit.MILLISECONDS);
+                    } else {
+                        counts[2]++;
+                    }
                 } catch (RuntimeException ex) {
                     counts[3]++;
                 }

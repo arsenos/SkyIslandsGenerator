@@ -1,0 +1,425 @@
+package com.skyislands.social;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.hypixel.hytale.protocol.Direction;
+import com.hypixel.hytale.protocol.Position;
+import com.hypixel.hytale.protocol.packets.world.SpawnParticleSystem;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.type.particle.config.ParticleSystem;
+import com.hypixel.hytale.server.core.plugin.JavaPlugin;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.skyislands.IslandService;
+import com.skyislands.grid.IslandPlot;
+import com.skyislands.protect.IslandProtection;
+import org.joml.Vector3d;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.io.InputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.MonthDay;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+
+/**
+ * Batch 11's timers and join steps in one place: play time, AFK, chat tips (item 18), border sparkles
+ * (5), Starter Lobby snow (19), the daily restart (23), Discord up/down posts (8), the welcome line for
+ * new players (24), the daily reward (10), "what's new" (17), the survival reset line (6), the
+ * "while you were away" line (15) and the checklist reminder (21).
+ */
+public final class SocialService {
+
+    private static final long TICK_MS = 2_000L;
+    private static final String SPARKLE = "SkyIslands_Fireflies";
+    private static final String[] SNOW_SYSTEMS = {"Snow_Light", "Snow", "Snow_Heavy", "Weather_Snow", "Snowfall"};
+    /** Marker the start script looks for: a planned restart (exit code 0) is followed by a new start. */
+    public static final String RESTART_FLAG = "restart.flag";
+
+    private static IslandService service;
+    private static IslandProtection protection;
+    private static ScheduledExecutorService scheduler;
+    private static long ticks;
+    private static int tipIndex;
+    private static long lastTipAt;
+    private static long restartAt;
+    private static final Set<Long> RESTART_WARNED = new HashSet<>();
+    private static volatile boolean restarting;
+    private static String snowSystem;
+    private static boolean snowChecked;
+    private static String whatsNewVersion = "";
+    private static List<String> whatsNewEn = List.of();
+    private static List<String> whatsNewFr = List.of();
+    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
+
+    private SocialService() {
+    }
+
+    // ------------------------------------------------------------------ lifecycle
+
+    public static synchronized void install(@Nonnull JavaPlugin plugin, @Nonnull IslandService islandService) {
+        stop();
+        service = islandService;
+        protection = new IslandProtection(islandService.registry());
+        Path dir = plugin.getDataDirectory();
+        SocialStore.load(dir);
+        SocialConfig.load(dir.resolve("social.json"));
+        DailyReward.load(dir);
+        Chat.install(islandService);
+        loadWhatsNew();
+        restartAt = nextRestart(System.currentTimeMillis());
+        lastTipAt = System.currentTimeMillis();
+        try {
+            Files.deleteIfExists(Path.of(RESTART_FLAG));   // a planned restart just happened
+        } catch (Exception ignored) {
+            // not our folder
+        }
+        scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "SkyIslands-Social");
+            t.setDaemon(true);
+            return t;
+        });
+        scheduler.scheduleWithFixedDelay(SocialService::tickSafe, 10_000L, TICK_MS, TimeUnit.MILLISECONDS);
+        SocialConfig c = SocialConfig.get();
+        SocialStore.LOG.at(Level.INFO).log("[SkyIslands] Batch 11 social features on: AFK " + (c.afkEnabled ? c.afkTagMinutes + "/" + c.afkKickMinutes + " min" : "off")
+                + ", tips " + (c.tipsEnabled ? "every " + c.tipMinutes + " min" : "off")
+                + ", daily restart " + (c.dailyRestartEnabled ? String.format("%02d:%02d", c.dailyRestartHour, c.dailyRestartMinute) : "off")
+                + ", Discord status " + (c.discordStatusWebhook.isBlank() ? "off (no webhook in social.json)" : "on") + ".");
+        postStatus(true);
+    }
+
+    public static synchronized void stop() {
+        ScheduledExecutorService s = scheduler;
+        scheduler = null;
+        if (s != null) {
+            s.shutdownNow();
+            postStatus(false);
+        }
+        SocialStore.stop();
+    }
+
+    // ------------------------------------------------------------------ join
+
+    /**
+     * World thread, from the join listener (sky worlds). firstJoin = first time on the server;
+     * hasIsland = they own an island.
+     */
+    public static void onJoin(@Nonnull PlayerRef player, boolean firstJoin, boolean hasIsland) {
+        try {
+            String uuid = player.getUuid().toString();
+            SocialStore.PlayerData d = SocialStore.player(uuid);
+            boolean known = d.firstSeen > 0;
+            if (!known) d.firstSeen = System.currentTimeMillis();
+            d.name = player.getUsername();
+            d.lastSeen = System.currentTimeMillis();
+            if (!known && !firstJoin && hasIsland) {
+                // played before batch 11: no checklist nagging, no "what's new" for old news
+                Checklist.markDoneQuietly(uuid);
+            }
+            if (hasIsland) Checklist.tick(player, Checklist.CREATE);
+            SocialStore.savePlayers();
+
+            if (firstJoin && SocialConfig.get().welcomeNewPlayers) {
+                for (PlayerRef other : Universe.get().getPlayers()) {
+                    if (other.getUuid().equals(player.getUuid())) continue;
+                    other.sendMessage(Message.raw(SocialStore.PREFIX + Lang.t(other, "welcome.new", player.getUsername())).color("#ffd27f"));
+                }
+            }
+            if (!firstJoin) {
+                Visits.awaySummary(player);
+                whatsNew(player, d);
+                resetLine(player);
+                if (!Checklist.finished(player) && hasIsland) Checklist.show(player);
+            } else {
+                d.lastWhatsNew = whatsNewVersion;   // new players don't need old news
+                SocialStore.savePlayers();
+            }
+            DailyReward.onJoin(player);
+            Achievements.check(player);
+            Afk.activity(player);
+        } catch (RuntimeException e) {
+            SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Join extras failed for " + player.getUsername());
+        }
+    }
+
+    private static void resetLine(PlayerRef player) {
+        long next = com.skyislands.portals.PortalService.nextResetMillis();
+        long left = next - System.currentTimeMillis();
+        if (next <= 0 || left <= 0) return;
+        Lang.say(player, "reset.left", duration(left, Lang.of(player)));
+    }
+
+    /** "2 days 5 hours" / "2 jours 5 heures", or minutes when under an hour. */
+    static String duration(long ms, String lang) {
+        boolean fr = Lang.FR.equals(lang);
+        long mins = Math.max(1, ms / 60_000L);
+        long days = mins / 1440, hours = (mins % 1440) / 60, m = mins % 60;
+        if (days > 0) return days + (fr ? (days == 1 ? " jour " : " jours ") : (days == 1 ? " day " : " days "))
+                + hours + (fr ? (hours == 1 ? " heure" : " heures") : (hours == 1 ? " hour" : " hours"));
+        if (hours > 0) return hours + (fr ? " h " : " h ") + m + " min";
+        return m + " min";
+    }
+
+    // ------------------------------------------------------------------ what's new
+
+    private static void loadWhatsNew() {
+        try (InputStream in = SocialService.class.getResourceAsStream("/whatsnew.json")) {
+            if (in == null) return;
+            JsonObject o = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+            whatsNewVersion = o.get("version").getAsString();
+            List<String> en = new ArrayList<>(), fr = new ArrayList<>();
+            o.getAsJsonArray("en").forEach(e -> en.add(e.getAsString()));
+            o.getAsJsonArray("fr").forEach(e -> fr.add(e.getAsString()));
+            whatsNewEn = en;
+            whatsNewFr = fr;
+        } catch (Exception e) {
+            SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read whatsnew.json from the plugin jar.");
+        }
+    }
+
+    private static void whatsNew(PlayerRef player, SocialStore.PlayerData d) {
+        if (!SocialConfig.get().whatsNewOnJoin || whatsNewVersion.isEmpty() || whatsNewVersion.equals(d.lastWhatsNew)) return;
+        String lang = Lang.of(player);
+        player.sendMessage(Message.raw(SocialStore.PREFIX + Lang.text(lang, "news.head", whatsNewVersion)).color("#ffd27f"));
+        for (String line : Lang.FR.equals(lang) ? whatsNewFr : whatsNewEn) {
+            player.sendMessage(Message.raw("  - " + line).color("#ece4d0"));
+        }
+        d.lastWhatsNew = whatsNewVersion;
+        SocialStore.savePlayers();
+    }
+
+    // ------------------------------------------------------------------ tick
+
+    private static void tickSafe() {
+        try {
+            tick();
+        } catch (Throwable t) {
+            SocialStore.LOG.at(Level.FINE).withCause(t).log("[SkyIslands] Social tick failed");
+        }
+    }
+
+    private static void tick() {
+        ticks++;
+        SocialConfig c = SocialConfig.get();
+        List<PlayerRef> online = new ArrayList<>(Universe.get().getPlayers());
+        long now = System.currentTimeMillis();
+        // play time and AFK every 2 s
+        Set<UUID> here = new HashSet<>();
+        for (PlayerRef p : online) {
+            here.add(p.getUuid());
+            if (Afk.isAfk(p.getUuid())) continue;
+            SocialStore.PlayerData d = SocialStore.player(p.getUuid().toString());
+            d.playedMillis += TICK_MS;
+        }
+        if (ticks % 30 == 0) SocialStore.savePlayers();   // play time once a minute
+        Afk.tick(c);
+        // tips
+        if (c.tipsEnabled && !online.isEmpty() && now - lastTipAt >= c.tipMinutes * 60_000L) {
+            lastTipAt = now;
+            int i = tipIndex++;
+            for (PlayerRef p : online) {
+                List<String> tips = Lang.FR.equals(Lang.of(p)) ? c.tipsFr : c.tipsEn;
+                if (tips.isEmpty()) continue;
+                p.sendMessage(Message.raw((Lang.FR.equals(Lang.of(p)) ? "[Astuce] " : "[Tip] ") + tips.get(i % tips.size())).color("#9fb4c8"));
+            }
+        }
+        // sparkles and snow
+        if (c.borderSparkles) sparkles(online);
+        if (c.holidaySnow && ticks % 2 == 0 && inSnowSeason(c)) snow(online);
+        // daily restart
+        if (c.dailyRestartEnabled) restartTimer(now);
+    }
+
+    // ------------------------------------------------------------------ border sparkles (item 5)
+
+    /** A few twinkles along the edge of the owner's own protected square, only for the owner, only when near it. */
+    private static void sparkles(List<PlayerRef> online) {
+        if (ParticleSystem.getAssetMap().getAsset(SPARKLE) == null) return;
+        ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        for (PlayerRef p : online) {
+            IslandPlot plot = Chat.islandUnder(p);
+            if (plot == null || plot.isStarter() || !IslandProtection.isMember(plot, p.getUuid().toString())) continue;
+            Vector3d pos;
+            try {
+                pos = p.getTransform().getPosition();
+            } catch (RuntimeException e) {
+                continue;
+            }
+            int[] b = IslandProtection.claimBounds(plot);
+            // nearest point on each of the 4 edges; only edges within 24 blocks get a sparkle
+            for (int edge = 0; edge < 4; edge++) {
+                double ex, ez;
+                switch (edge) {
+                    case 0 -> { ex = b[0]; ez = clamp(pos.z, b[1], b[3]); }
+                    case 1 -> { ex = b[2] + 1; ez = clamp(pos.z, b[1], b[3]); }
+                    case 2 -> { ez = b[1]; ex = clamp(pos.x, b[0], b[2]); }
+                    default -> { ez = b[3] + 1; ex = clamp(pos.x, b[0], b[2]); }
+                }
+                double dx = ex - pos.x, dz = ez - pos.z;
+                if (dx * dx + dz * dz > 24 * 24) continue;
+                double along = rnd.nextDouble(-8, 8);
+                double x = edge < 2 ? ex : ex + along;
+                double z = edge < 2 ? ez + along : ez;
+                double y = pos.y + rnd.nextDouble(0.5, 3.0);
+                sendParticle(SPARKLE, x, y, z, 0.6f, List.of(p));
+            }
+        }
+    }
+
+    private static double clamp(double v, double lo, double hi) {
+        return Math.max(lo, Math.min(hi, v));
+    }
+
+    private static void sendParticle(String system, double x, double y, double z, float scale, List<PlayerRef> to) {
+        SpawnParticleSystem pkt = new SpawnParticleSystem(system, null, new Position(x, y, z),
+                new Direction(0f, 0f, 0f), scale, null, 2.5f);
+        for (PlayerRef p : to) {
+            try {
+                p.getPacketHandler().writeNoCache(pkt);
+            } catch (RuntimeException ignored) {
+                // left mid-tick
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ snow (item 19)
+
+    static boolean inSnowSeason(SocialConfig c) {
+        try {
+            MonthDay from = MonthDay.parse("--" + c.snowFrom), to = MonthDay.parse("--" + c.snowTo);
+            MonthDay today = MonthDay.from(LocalDate.now());
+            return from.isBefore(to) || from.equals(to)
+                    ? !today.isBefore(from) && !today.isAfter(to)
+                    : !today.isBefore(from) || !today.isAfter(to);   // wraps over New Year
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Falling snow around players standing on the Starter Lobby. */
+    private static void snow(List<PlayerRef> online) {
+        if (!snowChecked) {
+            snowChecked = true;
+            for (String s : SNOW_SYSTEMS) {
+                if (ParticleSystem.getAssetMap().getAsset(s) != null) {
+                    snowSystem = s;
+                    break;
+                }
+            }
+            SocialStore.LOG.at(Level.INFO).log(snowSystem == null
+                    ? "[SkyIslands] Holiday snow: no snow particle found on this server (tried " + String.join(", ", SNOW_SYSTEMS) + "); snow is off."
+                    : "[SkyIslands] Holiday snow on the Starter Lobby, using particle " + snowSystem + ".");
+        }
+        if (snowSystem == null) return;
+        ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        for (PlayerRef p : online) {
+            IslandPlot plot = Chat.islandUnder(p);
+            if (plot == null || !plot.isStarter()) continue;
+            Vector3d pos;
+            try {
+                pos = p.getTransform().getPosition();
+            } catch (RuntimeException e) {
+                continue;
+            }
+            for (int i = 0; i < 3; i++) {
+                sendParticle(snowSystem, pos.x + rnd.nextDouble(-12, 12), pos.y + 12, pos.z + rnd.nextDouble(-12, 12), 1f, List.of(p));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ daily restart (item 23)
+
+    private static long nextRestart(long now) {
+        SocialConfig c = SocialConfig.get();
+        LocalDateTime t = LocalDate.now().atTime(c.dailyRestartHour, c.dailyRestartMinute);
+        long at = t.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        if (at <= now + 20 * 60_000L) at += 86_400_000L;   // never within 20 min of starting up
+        return at;
+    }
+
+    private static void restartTimer(long now) {
+        if (restarting || restartAt <= 0) return;
+        long left = restartAt - now;
+        for (long mins : new long[]{15, 5, 1}) {
+            if (left <= mins * 60_000L && left > (mins - 1) * 60_000L - 2_000L && RESTART_WARNED.add(mins)) {
+                for (PlayerRef p : Universe.get().getPlayers()) {
+                    p.sendMessage(Message.raw(SocialStore.PREFIX + Lang.t(p, "restart.warn", duration(mins * 60_000L, Lang.of(p))))
+                            .color("#ffb38a"));
+                }
+            }
+        }
+        if (left > 0) return;
+        restarting = true;
+        SocialStore.LOG.at(Level.INFO).log("[SkyIslands] Daily restart: saving and stopping; the start script starts the server again.");
+        try {
+            Files.writeString(Path.of(RESTART_FLAG), "planned daily restart " + LocalDateTime.now());
+        } catch (Exception e) {
+            SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not write " + RESTART_FLAG
+                    + "; the server will stop but the start script may not start it again.");
+        }
+        try {
+            var cm = com.hypixel.hytale.server.core.command.system.CommandManager.get();
+            cm.handleCommand(com.hypixel.hytale.server.core.console.ConsoleSender.INSTANCE, "stop");
+        } catch (Throwable t) {
+            restarting = false;
+            restartAt = nextRestart(System.currentTimeMillis());
+            SocialStore.LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Daily restart failed to stop the server.");
+        }
+    }
+
+    /** For /islandadmin restart status. */
+    public static String restartStatus() {
+        SocialConfig c = SocialConfig.get();
+        if (!c.dailyRestartEnabled) return "Daily restart is off (social.json).";
+        return "Next daily restart in " + duration(restartAt - System.currentTimeMillis(), Lang.EN) + ".";
+    }
+
+    // ------------------------------------------------------------------ Discord status (item 8)
+
+    private static void postStatus(boolean up) {
+        String url = SocialConfig.get().discordStatusWebhook;
+        if (url == null || url.isBlank() || !url.startsWith("https://")) return;
+        String text = up ? ":green_circle: The Floating Isles is online. Come play!"
+                : ":red_circle: The Floating Isles is going offline (restart or maintenance).";
+        JsonObject body = new JsonObject();
+        body.addProperty("content", text);
+        HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(4))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8))
+                .build();
+        try {
+            if (up) {
+                HTTP.sendAsync(req, HttpResponse.BodyHandlers.discarding());
+            } else {
+                HTTP.send(req, HttpResponse.BodyHandlers.discarding());   // shutting down: wait (max 4 s)
+            }
+        } catch (Exception e) {
+            SocialStore.LOG.at(Level.INFO).withCause(e).log("[SkyIslands] Discord status post failed.");
+        }
+    }
+
+    @Nullable
+    static IslandService service() {
+        return service;
+    }
+}

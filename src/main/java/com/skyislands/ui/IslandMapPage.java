@@ -166,6 +166,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                 Math.clamp(SkyGrid.RANDOM_WIDTH_MIN, SkyGrid.MIN_ISLAND_WIDTH, IslandService.maxWidthFor(player)),
                 Math.clamp(SkyGrid.RANDOM_WIDTH_MAX, SkyGrid.MIN_ISLAND_WIDTH, IslandService.maxWidthFor(player)));
         show(store, ref, new IslandMapPage(service, player, s, null, null, false, null));
+        com.skyislands.social.Checklist.tick(player, com.skyislands.social.Checklist.MAP);   // batch 11
     }
 
     /** Opens any custom page for this player (also used by the market's shop page). */
@@ -952,7 +953,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             int n = service.registry().findAllByOwner(me).indexOf(p) + 1;
             return n > 0 ? "your island #" + n : "your island";
         }
-        return (p.ownerName().isEmpty() ? "another player" : p.ownerName()) + "'s island";
+        return com.skyislands.social.Visits.labelOr(p, (p.ownerName().isEmpty() ? "another player" : p.ownerName()) + "'s island");
     }
 
     /** The island covering this point, if any (closest centre wins). */

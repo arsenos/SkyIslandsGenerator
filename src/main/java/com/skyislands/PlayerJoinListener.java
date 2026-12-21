@@ -97,6 +97,8 @@ public final class PlayerJoinListener {
             com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
                     .log("[SkyIslands] Arrival failed for " + player.getUsername());
         }
+        // Batch 11: welcome line to others, daily reward, what's new, survival reset, visits while away.
+        com.skyislands.social.SocialService.onJoin(player, firstJoin, existing.isPresent());
         if (existing.isEmpty()) {
             // Public server: new players start in the Starter Lobby and design their island with
             // /island create (1 island per player). The old "random island on first join" is a config option.

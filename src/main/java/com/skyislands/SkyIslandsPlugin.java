@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.4.0 (batch 10)";
+    public static final String VERSION = "0.5.0 (batch 11)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -87,6 +87,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.events.SkyEvents.install(this, service);
         com.skyislands.ride.RideService.install(this, service);
         com.skyislands.arrival.ArrivalService.install(this, service);   // first-join flying-boat arrival + Welcome page
+        com.skyislands.social.SocialService.install(this, service);    // batch 11: languages, stats, AFK, tips, restart...
         com.skyislands.moderation.Moderation.install(this, service);    // grief log, trust levels, bans, reports
         com.skyislands.whales.SkyWhales.install(this, service);
         com.skyislands.balloons.BalloonService.install(this, service);
@@ -124,6 +125,12 @@ public class SkyIslandsPlugin extends JavaPlugin {
         getCommandRegistry().registerCommand(new IslandAdminCommand(service));
         getCommandRegistry().registerCommand(new com.skyislands.market.MarketCommand());
         getCommandRegistry().registerCommand(new com.skyislands.command.UnstuckCommand(service));
+        getCommandRegistry().registerCommand(new com.skyislands.social.LangCommand());
+        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.Title());
+        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.AchievementsCmd());
+        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.Stats());
+        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.ChecklistCmd());
+        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.IslandChatCmd());
         getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.Report());
         getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.ReportsCmd());
         PlayerJoinListener joinListener = new PlayerJoinListener(service);
@@ -148,6 +155,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.portals.BossLoot.stop();
         com.skyislands.portals.PortalService.stop();
         com.skyislands.market.MarketService.stop();
+        com.skyislands.social.SocialService.stop();
         com.skyislands.moderation.Moderation.stop();
         com.skyislands.arrival.ArrivalService.stop();
         com.skyislands.ride.RideService.stop();

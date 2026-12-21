@@ -949,6 +949,7 @@ public final class MarketService {
             owner.sendMessage(Message.raw(PREFIX + "Stall sale: " + line + (paid ? "" : " (kept for you: /market earnings)")).color("#9cff9c"));
         }
         LOG.at(Level.INFO).log("[SkyIslands] Market sale at stall #" + (index + 1) + ": " + line);
+        com.skyislands.social.Stats.marketSale(s.owner);   // batch 11: Merchant achievement
         return "Bought 1 " + pretty(item) + " for " + currency.format(price) + ".";
     }
 

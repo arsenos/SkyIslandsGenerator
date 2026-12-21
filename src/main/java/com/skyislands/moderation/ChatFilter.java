@@ -204,13 +204,21 @@ public final class ChatFilter {
 
         // 3. words
         String clean = filter(text);
-        if (!clean.equals(text)) {
-            if (setContent != null) {
-                setContent.invoke(event, clean);
-            } else {
-                setCancelled.invoke(event, true);
-                warn(player, "Please keep chat friendly. See /rules.");
-            }
+        if (!clean.equals(text) && setContent == null) {
+            setCancelled.invoke(event, true);
+            warn(player, "Please keep chat friendly. See /rules.");
+            return;
+        }
+
+        // 4. batch 11: AFK ends on chat; island chat takes the message; rank and titles in front of it
+        com.skyislands.social.Afk.activity(player);
+        if (com.skyislands.social.Chat.redirect(player, clean)) {
+            setCancelled.invoke(event, true);
+            return;
+        }
+        String prefix = com.skyislands.social.Chat.prefix(player);
+        if (setContent != null && (!prefix.isEmpty() || !clean.equals(text))) {
+            setContent.invoke(event, prefix + clean);
         }
     }
 

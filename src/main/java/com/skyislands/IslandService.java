@@ -176,6 +176,7 @@ public final class IslandService {
             try {
                 // partnerships and chest/visit trust of a deleted island go with it
                 com.skyislands.protect.Partners.forgetIsland(done.id());
+                com.skyislands.social.SocialStore.forgetIsland(done.id());
                 com.skyislands.moderation.IslandTrust.forgetIsland(done.id());
             } catch (Throwable t) {
                 LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Could not clear partners/trust of " + done.id());
@@ -291,6 +292,8 @@ public final class IslandService {
             }
             try {
                 com.skyislands.protect.ChestDelivery.start(world, done); // pterodactyl drops it; falls back to direct placement
+                com.skyislands.social.Achievements.grant(done.ownerUuid(), com.skyislands.social.Achievements.FIRST_FLIGHT);
+                com.skyislands.social.Checklist.tick(done.ownerUuid(), com.skyislands.social.Checklist.CREATE);
             } catch (Throwable t) {
                 LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Starter chest failed for " + done.id());
             }

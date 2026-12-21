@@ -160,7 +160,8 @@ public final class IslandProtection {
             return IslandRegistry.STARTER_ID.equals(plot.id()) || plot.ownerName().isEmpty()
                     ? "the Starter Lobby" : "the " + plot.ownerName();
         }
-        return plot.ownerName().isEmpty() ? "someone else's island" : plot.ownerName() + "'s island";
+        return plot.ownerName().isEmpty() ? "someone else's island"
+                : com.skyislands.social.Visits.labelOr(plot, plot.ownerName() + "'s island");
     }
 
     /** "This is Sam's island" / "This is the Starter Lobby (server island)". */

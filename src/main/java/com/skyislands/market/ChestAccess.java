@@ -24,7 +24,7 @@ import java.util.logging.Level;
  * looked up at runtime (countItemStacks, removeItemStack, ItemStack quantity), the same way Bounties takes
  * turn-in items, so a renamed method only switches the feature off with one log line.
  */
-final class ChestAccess {
+public final class ChestAccess {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static volatile boolean warnedRead, warnedQty;
@@ -40,7 +40,7 @@ final class ChestAccess {
     }
 
     /** True if the block at (x, y, z) is a container block. False if not, or not loaded. */
-    static boolean isContainerAt(@Nonnull World world, int x, int y, int z) {
+    public static boolean isContainerAt(@Nonnull World world, int x, int y, int z) {
         int id = PortalFrames.blockAt(world.getChunkStore(), x, y, z);
         if (id <= 0) return false;
         BlockType t = BlockType.getAssetMap().getAsset(id);
@@ -49,7 +49,7 @@ final class ChestAccess {
 
     /** The item container of the block at (x, y, z), or null (no container there, or not loaded). */
     @Nullable
-    static SimpleItemContainer container(@Nonnull World world, int x, int y, int z) {
+    public static SimpleItemContainer container(@Nonnull World world, int x, int y, int z) {
         try {
             ItemContainerBlock box = BlockModule.getComponent(ItemContainerBlock.getComponentType(), world, x, y, z);
             return box == null ? null : box.getItemContainer();
@@ -58,7 +58,7 @@ final class ChestAccess {
         }
     }
 
-    static void markDirty(@Nonnull World world, int x, int y, int z) {
+    public static void markDirty(@Nonnull World world, int x, int y, int z) {
         try {
             BlockModule.BlockStateInfo info = BlockModule.getComponent(BlockModule.BlockStateInfo.getComponentType(), world, x, y, z);
             if (info != null) info.markNeedsSaving();
@@ -69,7 +69,7 @@ final class ChestAccess {
 
     /** Item id -> total amount in the container. Null if the contents can't be read on this server. */
     @Nullable
-    static Map<String, Integer> contents(@Nonnull Object container) {
+    public static Map<String, Integer> contents(@Nonnull Object container) {
         Method count = null;
         for (Method m : container.getClass().getMethods()) {
             if (m.getName().equals("countItemStacks") && m.getParameterCount() == 1
@@ -137,7 +137,7 @@ final class ChestAccess {
     }
 
     /** Puts a stack back into a stall chest (after a failed sale). True if it all went in. */
-    static boolean put(@Nonnull SimpleItemContainer container, @Nonnull ItemStack stack) {
+    public static boolean put(@Nonnull SimpleItemContainer container, @Nonnull ItemStack stack) {
         try {
             var tx = container.addItemStack(stack);
             return tx != null && tx.succeeded();

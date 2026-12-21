@@ -1,4 +1,4 @@
-# Sky Islands: public server guide (batch 10)
+# Sky Islands: public server guide (batch 11)
 
 This page explains what batch 6 changed, which settings you can edit, and what to do before
 opening the server to the public. The scripts and the port guide are in the `server-scripts` folder.
@@ -48,6 +48,65 @@ opening the server to the public. The scripts and the port guide are in the `ser
 
 All these files are in the plugin's data folder on the server (the same folder as `islands.json`
 and `config.json`, inside `mods`).
+
+## Batch 11 changes (0.5.0)
+
+This pull request also contains batch 10 (and 9c, 9d): merge only this one. Not tested in game yet.
+
+**Visits and islands**
+- Visiting needs no asking. The owner gets "X is visiting your island" when online, or a "while you
+  were away: N visits and N votes" line at their next login. Visitors see the island's info card.
+- `/island visitors` (last visits), `/island setvisit [clear]` (where visitors arrive, inside your
+  square), `/island name <name|clear>` (shown in the island list, map, balloon rides, votes and
+  messages), `/island info` (owner, size, created, style, votes, open or closed; never the copy code).
+- Closing an island (`/island permissions visitsOpen off`) still lets trusted players in, as Sam asked.
+  `/island kick` and `/island ban` stay.
+
+**Ranks, titles, stats**
+- Ranks: Starter (everyone, islands up to 800 wide: config.json's first tier is renamed "starter"
+  and set to 800 once), Moderator, Admin. `/islandadmin rank <player> <starter|moderator|admin>`.
+  Chat shows [Mod] / [Admin] in front of staff lines (Starters get no tag).
+- Achievements: First Flight, Sky Builder (1,000 blocks), Master Builder (10,000), Explorer (10
+  islands), Good Neighbour (partners), Portal Raider (first to a survival boss), Island of the Week,
+  Merchant (first sale), Regular (7-day login streak), Popular (25 visits). Each gives a title;
+  `/achievements`, `/title <title>` (up to 2 shown in front of your chat lines), `/title clear`.
+- `/stats [player]`: time played, islands visited, blocks placed, bosses, votes and visits received.
+- `/checklist`: 5 first steps for new players (create, map, visit, vote, portal), ticked automatically.
+  Players who had an island before batch 11 get it marked done.
+
+**Chat and players**
+- `/ic` switches island chat on or off (or `/ic <message>` for one line): heard by everyone standing
+  in the same island's square. Party chat is left to the PartyPro mod.
+- Languages: right after the arrival a page asks English or Français, then the Welcome page shows in
+  that language. `/lang`, `/lang en`, `/lang fr`. French rules: put them in rules-fr.txt next to
+  rules.txt (same format). Older messages are still English only.
+- AFK: "[AFK] Name" over the head after 5 minutes still, a warning at 14, disconnected at 15 (staff
+  are never disconnected). Moving or chatting clears it.
+- Chat tips every 15 minutes (15 tips, English and French, editable in social.json).
+- New players are welcomed in chat. After an update, players see a short "what's new" list once.
+- Daily login reward (daily-rewards.json: one row per streak day; the last row repeats).
+
+**Survival world**
+- Nobody but admins can build or break within 24 blocks of the survival world spawn.
+- Warnings 1 hour and 30 minutes before the weekly reset (plus the 10 and 1 minute ones), and a
+  "resets in 2 days 5 hours" line when players join.
+
+**Server**
+- Daily restart at 5:00 AM (social.json: dailyRestartHour/Minute), warnings 15, 5 and 1 minute
+  before. The plugin writes restart.flag and stops the server; start-server.bat starts it again.
+  Only works when the server runs from start-server.bat.
+- Discord up/down posts: paste a webhook URL in social.json `discordStatusWebhook` (keep it out of
+  GitHub).
+- Holiday snow on the Starter Lobby Dec 1 to Jan 7 (falling snow particles; the log says which
+  particle it found, or that none exists).
+- Border sparkles: owners see a few twinkles along the edge of their own square when near it.
+- Rollback now puts back the items of a broken chest. Block rotation is still not restored.
+- Cave pools: new islands get small water pools on cave floors (lava in volcanic islands). No ores.
+- Fire spreading can't be switched off from the plugin yet (Thursday list). Water and lava already
+  only go where the owner or build-trusted players pour them.
+
+**Settings files (plugin folder)**: social.json, player-data.json, island-social.json,
+daily-rewards.json, grief-log/chests.json, rules-fr.txt (optional).
 
 ## Batch 10 changes (0.4.0)
 
