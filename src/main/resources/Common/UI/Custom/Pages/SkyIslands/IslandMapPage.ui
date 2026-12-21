@@ -160,20 +160,53 @@ Group #Frame {
 
       Group { FlexWeight: 1; }
 
-      Group {
-        Background: (Color: #c9a85a(0.75));
-        Padding: (Full: 1);
-        Anchor: (Width: 240, Height: 40, Right: 10);
+      // Two button sets in the same place: the normal ones, and the "watch it build?" answer
+      // (shown after Build here). Only one is visible at a time.
+      Group #FooterRight {
+        Anchor: (Width: 470, Height: 40);
 
-        $S.@SecondaryButton #AutoPlace {
-          @Text = "Closest free spot";
-          @Anchor = (Width: 238);
+        Group #BuildButtons {
+          LayoutMode: Left;
+          Anchor: (Full: 0);
+
+          Group #AutoPlaceBox {
+            Background: (Color: #c9a85a(0.75));
+            Padding: (Full: 1);
+            Anchor: (Width: 240, Height: 40, Right: 10);
+
+            $S.@SecondaryButton #AutoPlace {
+              @Text = "Closest free spot";
+              @Anchor = (Width: 238);
+            }
+          }
+
+          $S.@PrimaryButton #Build {
+            @Text = "Build here";
+            @Anchor = (Width: 220);
+          }
         }
-      }
 
-      $S.@PrimaryButton #Build {
-        @Text = "Build here";
-        @Anchor = (Width: 220);
+        Group #WatchButtons {
+          LayoutMode: Left;
+          Anchor: (Full: 0);
+          Visible: false;
+
+          Group {
+            Background: (Color: #c9a85a(0.75));
+            Padding: (Full: 1);
+            Anchor: (Width: 240, Height: 40, Right: 10);
+
+            $S.@SecondaryButton #WatchNo {
+              @Text = "No, just build it";
+              @Anchor = (Width: 238);
+            }
+          }
+
+          $S.@PrimaryButton #WatchYes {
+            @Text = "Yes, watch it build";
+            @Anchor = (Width: 220);
+          }
+        }
       }
     }
   }

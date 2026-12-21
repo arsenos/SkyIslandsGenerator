@@ -35,7 +35,8 @@ Group {
       Value: 0.5;
       Min: 0.0;
       Max: 1.0;
-      Step: 0.01;
+      // 1000 positions: fine enough to land on every 10-block width (the server rounds the value)
+      Step: 0.001;
     }
 
     Label #ValueLabel {

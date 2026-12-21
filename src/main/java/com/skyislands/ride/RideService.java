@@ -87,6 +87,11 @@ public final class RideService {
     /** Call once from SkyIslandsPlugin.setup()/start(). */
     public static synchronized void install(@Nonnull JavaPlugin plugin, @Nonnull IslandService islandService) {
         service = islandService;
+        try {
+            com.skyislands.build.BuildSpectator.install(plugin, islandService);   // "watch it build" holds
+        } catch (Throwable t) {
+            LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Watch-it-build could not start");
+        }
         if (ticker != null) return;
         ticker = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "SkyIslands-Rides");
@@ -99,6 +104,11 @@ public final class RideService {
 
     /** Call from SkyIslandsPlugin shutdown: everyone steps off where they are. */
     public static synchronized void stop() {
+        try {
+            com.skyislands.build.BuildSpectator.stop();   // set down anyone watching an island being built
+        } catch (Throwable t) {
+            LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Could not stop watch-it-build");
+        }
         if (ticker != null) {
             ticker.shutdownNow();
             ticker = null;
@@ -168,6 +178,20 @@ public final class RideService {
     /** True if the player is riding something through this service. */
     public static boolean isRiding(@Nonnull PlayerRef player) {
         return RIDERS.containsKey(player.getUuid());
+    }
+
+    /**
+     * True if the player is seated on this vehicle right now: the mount component still points at it, or
+     * they ride it in follow mode. World thread.
+     */
+    public static boolean isSeatedOn(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> vehicle) {
+        Rider r = RIDERS.get(player.getUuid());
+        if (r == null || !r.vehicle().equals(vehicle)) return false;
+        if (r.follow()) return true;
+        Ref<EntityStore> pref = player.getReference();
+        if (pref == null || !pref.isValid()) return false;
+        MountedComponent mc = pref.getStore().getComponent(pref, MountedComponent.getComponentType());
+        return mc != null && vehicle.equals(mc.getMountedToEntity());
     }
 
     // ------------------------------------------------------------------ boarding
@@ -324,6 +348,8 @@ public final class RideService {
             PlayerRef p = Universe.get().getPlayer(r.playerUuid());
             if (p == null) continue;
             removeMount(p, r);
+            // watching an island being built: BuildSpectator puts them back on a new anchor
+            if (com.skyislands.build.BuildSpectator.isWatching(r.playerUuid())) continue;
             landOnNearestIsland(p);
         }
     }
@@ -414,7 +440,9 @@ public final class RideService {
             if (mc == null || !r.vehicle().equals(mc.getMountedToEntity())) {
                 // They used the dismount key (or something else took them off).
                 RIDERS.remove(r.playerUuid());
-                p.sendMessage(Message.raw("[Sky Islands] You have stepped off. Open your glider to descend gently."));
+                if (!com.skyislands.build.BuildSpectator.isWatching(r.playerUuid())) {   // watchers are seated again
+                    p.sendMessage(Message.raw("[Sky Islands] You have stepped off. Open your glider to descend gently."));
+                }
             }
         }
     }
