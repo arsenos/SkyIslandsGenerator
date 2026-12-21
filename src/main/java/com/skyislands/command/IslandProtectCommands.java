@@ -28,7 +28,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * /island trust &lt;player&gt; (or invite) | untrust &lt;player&gt; | trusted
+ * /island trust &lt;player&gt; (or invite) | untrust &lt;player&gt; | trusted |
+ * permissions | permissions &lt;setting&gt; &lt;on|off&gt;
  *
  * <p>Each acts on the island the sender is standing on if they own it (admins: any island they
  * stand on), otherwise on their island #1.
@@ -44,6 +45,7 @@ public final class IslandProtectCommands {
         island.addSubCommand(new Trust(service, "invite", "Invite a friend to build on your island (same as /island trust)"));
         island.addSubCommand(new Untrust(service));
         island.addSubCommand(new Trusted(service));
+        island.addSubCommand(new Permissions(service));
     }
 
     // ------------------------------------------------------------------ shared
@@ -214,6 +216,97 @@ public final class IslandProtectCommands {
                 sb.append(displayName(fresh, u));
             }
             IslandCommand.say(ctx, "Trusted on " + label(service, fresh) + ": " + sb);
+        }
+    }
+
+    // ------------------------------------------------------------------ permissions
+
+    /** The short name players type for a setting (each one is accepted by IslandFlags.Flag.parse). */
+    static String settingName(IslandFlags.Flag f) {
+        return switch (f) {
+            case VISITORS_CAN_OPEN_DOORS -> "doors";
+            case VISITORS_CAN_USE_CONTAINERS -> "chests";
+            case PVP -> "pvp";
+            default -> f.key; // a flag added later still shows up by its file key
+        };
+    }
+
+    static String settingList() {
+        StringBuilder sb = new StringBuilder();
+        for (IslandFlags.Flag f : IslandFlags.Flag.values()) {
+            if (!sb.isEmpty()) sb.append(", ");
+            sb.append(settingName(f));
+        }
+        return sb.toString();
+    }
+
+    static void showPermissions(IslandService service, CommandContext ctx, IslandPlot plot) {
+        IslandCommand.say(ctx, "What visitors can do on " + label(service, plot) + ":");
+        for (IslandFlags.Flag f : IslandFlags.Flag.values()) {
+            boolean on = IslandFlags.get().get(plot.id(), f);
+            IslandCommand.say(ctx, "  " + settingName(f) + ": " + (on ? "ON" : "OFF") + "  - " + f.description);
+        }
+        IslandCommand.say(ctx, "Change one with /island permissions <" + settingList().replace(", ", "|")
+                + "> <on|off>. Trusted players can always open doors and chests.");
+    }
+
+    /** /island permissions  (shows the settings; the usage variant below changes one) */
+    static final class Permissions extends AbstractPlayerCommand {
+        private final IslandService service;
+
+        Permissions(IslandService service) {
+            super("permissions", "See or change what visitors can do on your island");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            addUsageVariant(new PermissionsSet(service));
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            IslandPlot plot = targetIsland(service, ctx, player, false);
+            if (plot != null) showPermissions(service, ctx, plot);
+        }
+    }
+
+    /** /island permissions <setting> <on|off> */
+    static final class PermissionsSet extends AbstractPlayerCommand {
+        private final IslandService service;
+        private final RequiredArg<String> setting;
+        private final RequiredArg<String> value;
+
+        PermissionsSet(IslandService service) {
+            super("Turn one of your island's visitor settings on or off");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            this.setting = withRequiredArg("setting", "One of: " + settingList(), ArgTypes.STRING);
+            this.value = withRequiredArg("value", "on or off", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            IslandFlags.Flag f = IslandFlags.Flag.parse(ctx.get(setting));
+            if (f == null) {
+                IslandCommand.say(ctx, "There's no setting called " + ctx.get(setting) + ". Pick one of: " + settingList() + ".");
+                return;
+            }
+            Boolean on = switch (ctx.get(value).trim().toLowerCase(Locale.ROOT)) {
+                case "on", "true", "yes", "allow", "1" -> Boolean.TRUE;
+                case "off", "false", "no", "deny", "0" -> Boolean.FALSE;
+                default -> null;
+            };
+            if (on == null) {
+                IslandCommand.say(ctx, "Use on or off, like /island permissions " + settingName(f) + " on.");
+                return;
+            }
+            // Only owners (and admins) get here with an island: targetIsland never returns
+            // someone else's island to a non-admin, and never the Starter Lobby.
+            IslandPlot plot = targetIsland(service, ctx, player, false);
+            if (plot == null) return;
+            IslandFlags.get().set(plot.id(), f, on);
+            IslandCommand.say(ctx, settingName(f) + " is now " + (on ? "ON" : "OFF") + " on " + label(service, plot)
+                    + (on ? ". " + f.description + "." : "."));
         }
     }
 }

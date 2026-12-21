@@ -4,26 +4,57 @@ $S = "SkyStyle.ui";
 // Same columns as SliderRow.ui: label 220, control, value column, then Randomize.
 // The game's dropdown is always 330 wide (slider + gap = 312, + value column 152 = 464),
 // so the spacer is 464 - 330 - 12 - 12 = 110 wide to put Randomize in the same column.
+// Like SliderRow.ui, the root stacks the row and its hidden help box (see there).
 Group {
-  LayoutMode: Left;
-  Anchor: (Height: 36, Bottom: 6);
-
-  Label #Label {
-    Anchor: (Width: 220, Left: 6, Right: 10);
-    Style: $S.@RowLabel;
-  }
-
-  $C.@DropdownBox #Input {
-    @Anchor = (Right: 12);
-    Style: $S.@GoldDropdownStyle;
-  }
+  LayoutMode: Top;
+  Anchor: (Bottom: 6);
 
   Group {
-    Anchor: (Width: 110, Right: 12);
+    LayoutMode: Left;
+    Anchor: (Height: 36);
+
+    // Names column (220 wide): the name, then the "?" right after it.
+    Group {
+      LayoutMode: Left;
+      Anchor: (Width: 220, Left: 6, Right: 10);
+
+      Label #Label {
+        Style: $S.@RowLabel;
+      }
+
+      $S.@SmallButton #Help {
+        @Text = "?";
+        Anchor: (Width: 22, Height: 22, Left: 6, Top: 7);
+        Padding: (Full: 0);
+        Visible: false;
+      }
+    }
+
+    $C.@DropdownBox #Input {
+      @Anchor = (Right: 12);
+      Style: $S.@GoldDropdownStyle;
+    }
+
+    Group {
+      Anchor: (Width: 110, Right: 12);
+    }
+
+    $S.@SmallButton #Randomize {
+      @Text = "Randomize";
+      Anchor: (Width: 110, Height: 28);
+    }
   }
 
-  $S.@SmallButton #Randomize {
-    @Text = "Randomize";
-    Anchor: (Width: 110, Height: 28);
+  // What the option does: shown under the name when "?" is clicked. Kept inside the names column.
+  Group #HelpBox {
+    LayoutMode: Top;
+    Anchor: (Width: 220, Left: 6, Top: 2);
+    Background: (Color: #161e33(0.85));
+    Padding: (Full: 6);
+    Visible: false;
+
+    Label #HelpText {
+      Style: $S.@HintWrapLabel;
+    }
   }
 }

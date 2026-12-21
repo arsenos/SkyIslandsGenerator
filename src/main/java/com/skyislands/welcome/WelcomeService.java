@@ -139,7 +139,9 @@ public final class WelcomeService {
                 "/island map - map of all islands in the sky",
                 "/island visit <player> - visit someone's island",
                 "/island trust <player> - let a friend build on your island (or /island invite)",
+                "/island permissions - choose what visitors can do on your island",
                 "/island bounties - weekly goals with rewards",
+                "Tip: /i is short for /island (e.g. /i home)",
                 "/rules - server rules. Please read them!",
                 kit ? "A glider, food and torches were put in your inventory. Have fun!" : "Have fun!",
         };

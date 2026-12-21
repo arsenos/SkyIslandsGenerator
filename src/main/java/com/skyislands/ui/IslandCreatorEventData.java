@@ -23,7 +23,7 @@ public final class IslandCreatorEventData {
                     .append(new KeyedCodec<>(KEY_CHOICE, Codec.STRING), (d, v) -> d.choice = v, d -> d.choice).add()
                     .build();
 
-    /** "tab:N", "rand:FIELD", "randAll", "create", "cancel". */
+    /** "tab:N", "rand:FIELD", "help:FIELD" (the row's "?" button), "randAll", "create", "cancel". */
     String action;
     /** IslandSettings.Field name, sent with slider/dropdown ValueChanged events. */
     String field;

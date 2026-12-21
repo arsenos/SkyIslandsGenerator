@@ -25,6 +25,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
     public IslandAdminCommand(@Nonnull IslandService service) {
         super("islandadmin", "Sky Islands admin tools");
         addSubCommand(new Limit(service));
+        addSubCommand(new MapInfo());
         VoteCommands.addToAdmin(this, service);
         TierAdminCommands.addToAdmin(this, service);
         com.skyislands.lore.ShrineService.addToAdmin(this, service);
@@ -36,6 +37,27 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         com.skyislands.hub.HubService.addToAdmin(this, service);
         com.skyislands.moderation.ModerationCommands.addToAdmin(this);
         com.skyislands.economy.Bounties.addToAdmin(this);
+    }
+
+    /** /islandadmin mapinfo : what the server's in-game map offers (to wire the map redraw after builds). */
+    static final class MapInfo extends CommandBase {
+        MapInfo() {
+            super("mapinfo", "Show the in-game map's server methods (for fixing islands that show late on the map)");
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            com.hypixel.hytale.server.core.universe.world.World w = IslandService.currentSkyWorld();
+            if (w == null) {
+                IslandCommand.say(ctx, "The sky world isn't loaded.");
+                return;
+            }
+            for (String line : com.skyislands.util.MapRefresh.describe(w)) {
+                IslandCommand.say(ctx, line);
+                com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.INFO).log("[SkyIslands] mapinfo: " + line);
+            }
+            IslandCommand.say(ctx, "Also written to the server log. Copy it from there.");
+        }
     }
 
     static final class Limit extends CommandBase {

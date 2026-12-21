@@ -14,8 +14,8 @@ opening the server to the public. The scripts and the port guide are in the `ser
   squeezed into the top of the world (about y 250 to 310) instead of going above it.
 - **Balloon basket.** The wicker walls are much lower (about 1 block above the floor, was about 3.4),
   so they no longer hide the view. The invisible safety rim is 1 block too.
-- **Whales and balloons.** They still slow down while you come close, so you can land on them, and
-  now speed back up to normal once you stand on the deck or in the basket.
+- **Whales and balloons.** They slow down only while they pass above your head (so you can grapple
+  up to them), and speed back up to normal once you stand on the deck or in the basket.
 - **Island limit.** Base-rank players own 1 island (applied once to your existing config.json; you
   can raise it later). There's a 10-minute wait between creating islands, and after deleting one.
   Ops are not limited. Ranks for later: the `tiers` list in config.json and `/islandadmin tier`.
@@ -28,7 +28,10 @@ opening the server to the public. The scripts and the port guide are in the `ser
 - **Grief protection.** Inside someone's island claim, other players can't break or place blocks,
   open chests or (new) open doors, unless the owner trusts them. Friends: `/island trust <name>`
   or `/island invite <name>`; remove with `/island untrust <name>`; list with `/island trusted`.
-  Owners can still let visitors open doors with their island flags.
+  Owners choose what visitors may do on their island with `/island permissions` (doors, chests and
+  pvp, all off by default). Example: `/island permissions doors on`.
+- **`/i` shortcut.** Every `/island` command also works as `/i`, e.g. `/i home`, `/i create`,
+  `/i permissions`.
 - **Server-wide caps** so many players don't overload the server: at most 24 whales, 12 balloons
   and 120 clouds in total, on top of the per-player limits.
 - **Chat moderation.** Word filter (`chat-filter.txt`), anti-spam (more than 5 messages in 8 seconds,
@@ -45,6 +48,17 @@ opening the server to the public. The scripts and the port guide are in the `ser
 
 All these files are in the plugin's data folder on the server (the same folder as `islands.json`
 and `config.json`, inside `mods`).
+
+## Batch 7 changes
+
+- **Islands can sit closer:** the open sky kept between islands is half what it was (applied once
+  to config.json, `bufferBlocksPerSide`). Existing islands don't move.
+- **Spot picker colours:** red is now the real no-build zone around islands, teal is where your
+  island's centre can go, and slate grey is open sky that's too tight for the width you picked.
+- **"?" help** next to every option in the island creator: click it to see what the option does.
+- **In-game map (M):** after an island is built the plugin asks the map to redraw, if the server
+  offers a way to. If new islands still show late on the map, run `/islandadmin mapinfo` and send
+  the lines it writes to the server log.
 
 ## Settings in config.json
 

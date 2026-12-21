@@ -123,6 +123,9 @@ public final class SkyWhales {
     private static final double DECK_HOLD_RANGE = 32.0;
     /** A player counts as aboard this long after they were last seen standing on the deck / in the basket. */
     private static final long ABOARD_GRACE_MS = 1_500L;
+    /** "Above your head": horizontally within the deck's half width plus this, and at most OVERHEAD_BELOW blocks under it. */
+    private static final double OVERHEAD_MARGIN = 6.0;
+    private static final double OVERHEAD_BELOW = 48.0;
     private static final double DECK_BRAKE_PER_S = 8.0;    // blocks/s per second when slowing for the deck
     private static final double BOB_AMPLITUDE = 2.5;
     private static final double BOB_PERIOD_S = 26.0;
@@ -496,7 +499,9 @@ public final class SkyWhales {
             double h = Math.hypot(v.x - wh.x, v.z - wh.z);
             double dy = v.y - top;
             if (h <= DECK_ACTIVE_RANGE && Math.abs(dy) <= DECK_ACTIVE_RANGE) active = true;
-            if (h <= DECK_HOLD_RANGE + half && dy >= -DECK_HOLD_RANGE && dy <= DECK_HOLD_RANGE) {
+            // slow down only while the deck is above the player's head: the player stands (or flies)
+            // under it, no higher than the deck, at most OVERHEAD_BELOW blocks below it
+            if (h <= half + OVERHEAD_MARGIN && dy <= 1.0 && dy >= -OVERHEAD_BELOW) {
                 boolean seated;
                 try {
                     seated = RideService.isRiding(v.ref());

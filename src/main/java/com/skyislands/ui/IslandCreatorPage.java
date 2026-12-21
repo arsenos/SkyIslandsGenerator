@@ -28,6 +28,7 @@ import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -38,6 +39,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * bindings never change. Sliders are all 0..1 FloatSliders and the server maps them to the real range
  * (so we never need to change a slider's Min/Max from the server); the real value is shown in a label.
  * State lives here on the server ({@link #settings}).
+ *
+ * Every row has a "?" button right after its name. Clicking it shows that row's #HelpBox (text from
+ * {@link #HELP}) under the name; clicking it again, or another row's "?", hides it (one open at a time).
  */
 public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreatorEventData> {
 
@@ -86,6 +90,38 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             new Control(Field.RUINS, 3, Kind.DROPDOWN, "Ruins"),
             new Control(Field.SPAWN_CLEARING, 3, Kind.DROPDOWN, "Spawn area"));
 
+    /**
+     * The "?" text of each control, keyed by the control's field. Plain English for players: what it does
+     * and what low/high (or each choice) looks like. Shown in the names column, so keep it short.
+     */
+    static final Map<Field, String> HELP = Map.ofEntries(
+            // Shape & Scale
+            Map.entry(Field.WIDTH, "How wide the island is, in blocks. Low makes a small island, high a huge one."),
+            Map.entry(Field.SHAPE, "The island's outline seen from above: round, a crescent moon, a cluster of small islets, or cut by deep canyons."),
+            Map.entry(Field.EDGE_JAGGEDNESS, "How ragged the coastline is. Low gives smooth rounded edges, high gives rough, broken edges."),
+            Map.entry(Field.TOP_ELEVATION, "How high in the sky the island's ground sits. Low is closer to the clouds, high is closer to the top of the world."),
+            Map.entry(Field.UNDERSIDE_SPIRE_DEPTH, "The rocky spikes hanging under the island. Low gives short, thin spikes, high gives long, thick ones."),
+            Map.entry(Field.MOUNTAIN_HEIGHT, "Big mountains on top of the island. Low gives none, high gives tall, steep peaks."),
+            Map.entry(Field.SATELLITES, "Small floating islands around the main one. Low gives none or a few, high gives up to 16."),
+            // Terrain & Underground
+            Map.entry(Field.ROUGHNESS, "How hilly the ground is. Low is gentle and smooth, high is bumpy with steep hills and ridges."),
+            Map.entry(Field.TERRACING, "Turns slopes into flat steps. Low keeps natural slopes, high makes clear stair-like terraces."),
+            Map.entry(Field.ARCHWAYS, "Natural stone arches floating near the island: none, a few, or many."),
+            Map.entry(Field.CAVES, "Caves inside the island: none, a few big caverns, or Swiss cheese (full of tunnels)."),
+            Map.entry(Field.UNDERSIDE_HOLES, "When on, caves break through the bottom, so you can see holes from below. Off keeps the underside closed."),
+            // Biomes & Nature
+            Map.entry(Field.PRIMARY_BIOME, "The island's main biome: its ground blocks, trees and plants. Volcanic uses lava instead of water."),
+            Map.entry(Field.SECONDARY_BIOME, "An optional second biome mixed into the main one. None keeps one biome everywhere."),
+            Map.entry(Field.BLEND_PATTERN, "Where the second biome goes: on the peaks, around the outer ring, in patches, or on one half."),
+            Map.entry(Field.TREE_DENSITY, "How many trees grow. Low gives a few scattered trees, high gives a thick forest."),
+            Map.entry(Field.FLORA_DENSITY, "How much grass and flowers cover the ground. Low is mostly bare, high is lush."),
+            Map.entry(Field.HANGING_FLORA, "Plants dangling under the island: none, a few vines, or lush roots and spores."),
+            // Surface
+            Map.entry(Field.HYDROLOGY, "Water on the island (lava on volcanic islands): none, ponds, a river, a lake in the middle, or sea on one edge."),
+            Map.entry(Field.BOULDER_DENSITY, "How many big rocks lie on the ground. Low gives almost none, high gives lots."),
+            Map.entry(Field.RUINS, "Old structures on the island: none, weathered pillars, or overgrown ruins."),
+            Map.entry(Field.SPAWN_CLEARING, "Where you arrive. Natural keeps the terrain as is, the plaza flattens a 30-block area to build on."));
+
     private final IslandService service;
     private final int minWidth;
     private final int maxWidth;
@@ -96,6 +132,8 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     private String copiedCode;
     /** Map square picked before designing (from /island map); the map opens on it. */
     private int[] presetCell;
+    /** Control whose "?" help is open (null = none). Only one at a time. */
+    private Field openHelp;
 
     public IslandCreatorPage(@Nonnull IslandService service, @Nonnull PlayerRef player) {
         super(player, CustomPageLifetime.CanDismiss, IslandCreatorEventData.CODEC);
@@ -143,6 +181,7 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
+        openHelp = null; // every #HelpBox starts hidden
 
         // One single scrolling page: a header per section, then its rows.
         cmd.clear("#Rows");
@@ -173,6 +212,13 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
                                 .append(IslandCreatorEventData.KEY_CHOICE, row + " #Input.Value"), false);
             }
             cmd.set(row + " #Label.Text", c.label());
+            String help = HELP.get(c.field());
+            if (help != null) {
+                cmd.set(row + " #HelpText.Text", help);
+                cmd.set(row + " #Help.Visible", true);
+                events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Help",
+                        EventData.of(IslandCreatorEventData.KEY_ACTION, "help:" + c.field().name()), false);
+            }
             events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Randomize",
                     EventData.of(IslandCreatorEventData.KEY_ACTION, "rand:" + c.field().name()), false);
             pushValue(cmd, c);
@@ -203,7 +249,9 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         if (action == null) {
             return;
         }
-        if (action.startsWith("rand:")) {
+        if (action.startsWith("help:")) {
+            toggleHelp(parseField(action.substring(5)));
+        } else if (action.startsWith("rand:")) {
             Field f = parseField(action.substring(5));
             if (f != null) {
                 IslandSettings before = settings;
@@ -294,6 +342,28 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         copiedCode = code;
         presetCell = cell;
         return this;
+    }
+
+    /** "?" clicked: open that control's help, or close it if it was the open one. Any other open help closes. */
+    private void toggleHelp(Field f) {
+        Control c = f == null ? null : control(f);
+        if (c == null || !HELP.containsKey(f)) {
+            return;
+        }
+        UICommandBuilder cmd = new UICommandBuilder();
+        if (openHelp != null) {
+            Control open = control(openHelp);
+            if (open != null) {
+                cmd.set(rowSelector(open) + " #HelpBox.Visible", false);
+            }
+        }
+        if (f == openHelp) {
+            openHelp = null;
+        } else {
+            openHelp = f;
+            cmd.set(rowSelector(c) + " #HelpBox.Visible", true);
+        }
+        sendUpdate(cmd, false);
     }
 
     private static String limitText(IslandService service, PlayerRef player) {
