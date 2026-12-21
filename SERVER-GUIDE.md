@@ -1,0 +1,100 @@
+# Sky Islands: public server guide (batch 6)
+
+This page explains what batch 6 changed, which settings you can edit, and what to do before
+opening the server to the public. The scripts and the port guide are in the `server-scripts` folder.
+
+## What changed in batch 6
+
+- **No more sheer walls by lakes.** Ground beside ponds, the lagoon, rivers, the half ocean and
+  around the spawn plaza now slopes up from the water instead of standing as a cut wall. This only
+  applies to islands created after the first start of this version (older islands keep their shape,
+  so their unbuilt chunks don't get seams). Make a new island to see it.
+- **Clouds higher.** The lowest clouds are 150 blocks higher (player + 235) and spread over the next
+  200 blocks. The world is only 320 blocks tall, so when you stand on an island the clouds are
+  squeezed into the top of the world (about y 250 to 310) instead of going above it.
+- **Balloon basket.** The wicker walls are much lower (about 1 block above the floor, was about 3.4),
+  so they no longer hide the view. The invisible safety rim is 1 block too.
+- **Whales and balloons.** They still slow down while you come close, so you can land on them, and
+  now speed back up to normal once you stand on the deck or in the basket.
+- **Island limit.** Base-rank players own 1 island (applied once to your existing config.json; you
+  can raise it later). There's a 10-minute wait between creating islands, and after deleting one.
+  Ops are not limited. Ranks for later: the `tiers` list in config.json and `/islandadmin tier`.
+- **New players start in the Starter Lobby** and design their island with `/island create`. They
+  are no longer given a random island on first join (that would use up their 1 island). To bring
+  the old behaviour back, set `"autoIslandOnFirstJoin": true`.
+- **Welcome and starter kit.** First join: a title and a short welcome in chat explaining
+  `/island create`, `/rules` and the other commands, plus a one-time kit (glider, grappling hook if
+  the server has one, bread, apples, torches). Players who already had an island get no kit.
+- **Grief protection.** Inside someone's island claim, other players can't break or place blocks,
+  open chests or (new) open doors, unless the owner trusts them. Friends: `/island trust <name>`
+  or `/island invite <name>`; remove with `/island untrust <name>`; list with `/island trusted`.
+  Owners can still let visitors open doors with their island flags.
+- **Server-wide caps** so many players don't overload the server: at most 24 whales, 12 balloons
+  and 120 clouds in total, on top of the per-player limits.
+- **Chat moderation.** Word filter (`chat-filter.txt`), anti-spam (more than 5 messages in 8 seconds,
+  or the same message 3 times in 30 seconds, is blocked) and mutes. Admin commands:
+  - `/islandadmin mute <player> [minutes]` (no minutes = until unmuted)
+  - `/islandadmin unmute <player>`, `/islandadmin mutes`
+  - `/islandadmin chatfilter` reloads `chat-filter.txt` after you edit it
+- **Rules.** `/rules` shows `rules.txt`. Edit it any time; changes show the next time someone runs it.
+- **Sky Bounties (something to do after building).** Every Monday three delivery bounties are
+  posted (easy, medium, hard), mostly metal bars from the portal worlds' ores. Players type
+  `/island bounties` to see them, `/island turnin` to hand in the items, and get a reward item plus
+  Sky Renown points. `/island bountytop` shows the ranking. Edit `bounty-pool.json` to change items,
+  amounts and rewards. `/islandadmin bountyreset` posts new bounties right away.
+
+All these files are in the plugin's data folder on the server (the same folder as `islands.json`
+and `config.json`, inside `mods`).
+
+## Settings in config.json
+
+New lines (the file fills itself in on the first start):
+
+| Setting | What it does |
+|---|---|
+| `islandCreateCooldownSeconds` | Wait between island creations and after a delete (600 = 10 min) |
+| `tiers` | Rank list; `default` is the base rank (maxIslands 1) |
+| `autoIslandOnFirstJoin` | `false`: new players start in the lobby (recommended) |
+| `operatorAllowlist` | Ops lockdown, see below |
+| `terrainV7SinceMillis` | Set automatically. Don't change it |
+| `configVersion` | Set automatically. Don't change it |
+
+Restart the server after editing config.json.
+
+## Ops lockdown (do this before opening)
+
+Ops get every permission: no island limit, 1500-wide islands, and they bypass every protection.
+Only you should be op.
+
+1. Check who is op: they are listed in `permissions.json` in the server folder. Remove anyone else in the server console with `op remove <name>` (type `/help op` if that name differs on your version).
+2. In config.json, put your own name (or UUID) in the allowlist:
+   `"operatorAllowlist": ["YourHytaleName"],`
+   With this set, the plugin's op sync gives full rights only to you, even if someone else ends up
+   on the op list by mistake (it logs a warning when that happens).
+3. If you use LuckPerms and someone was op before, also run `lp user <name> parent remove operator`.
+4. Never give out `skyislands.unlimited` or `skyislands.admin` to normal players.
+
+## Kick and ban
+
+Use the server's own kick and ban commands or EssentialsPlus's (type `/help` in the console to see
+which you have). Give your moderators only the EssentialsPlus moderation permissions they need
+(mute, kick, tempban), not op. If EssentialsPlus has its own `/rules`, the plugin keeps theirs.
+
+## Performance
+
+- **View distance:** the official Hytale server manual recommends a maximum of 12 chunks (384
+  blocks) for public servers. Set the view distance in the server's own config.json to 12.
+- **Memory:** `start-server.bat` gives Java 6 GB (`-Xmx6G`). Change it in `start-server.ps1` if
+  your PC has less than 16 GB of RAM.
+- **Lag test before opening:** ask 3 to 5 friends to join at once. Have everyone run
+  `/island create` within a minute, fly near whales and balloons, and walk around new islands.
+  Watch the server console for "can't keep up" or tick warnings, and Task Manager for CPU and RAM.
+  If it lags, lower the view distance first, then the island width in the `tiers` list.
+
+## Crash restarts, backups, ports
+
+See `server-scripts/README.md`:
+- `start-server.bat` starts the server and restarts it automatically after a crash.
+- `backup-offsite.ps1` zips the world and plugin data to a USB drive, a second disk or a
+  OneDrive / Google Drive folder, keeping the last 14 copies. Schedule it every 6 hours.
+- `PORT-FORWARDING.md` explains how to open UDP port 5520 on your router and Windows Firewall.

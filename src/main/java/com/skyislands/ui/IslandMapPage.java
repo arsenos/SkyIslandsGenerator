@@ -435,9 +435,9 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             showStatus("Islands can only be created in the sky world.");
             return false;
         }
-        if (!service.canCreateAnother(playerRef)) {
-            showStatus("You already have the maximum of " + service.limits().limitFor(playerRef.getUuid().toString())
-                    + " islands.");
+        String blocked = service.createBlockedReason(playerRef);
+        if (blocked != null) {
+            showStatus(blocked);
             return false;
         }
         return true;

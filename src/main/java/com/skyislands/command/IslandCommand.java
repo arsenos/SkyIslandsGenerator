@@ -35,6 +35,7 @@ public final class IslandCommand extends AbstractCommandCollection {
         addSubCommand(new MapCmd(service));
         addSubCommand(new ListCmd(service));
         IslandProtectCommands.addTo(this, service);
+        com.skyislands.economy.Bounties.addTo(this);
         VoteCommands.addTo(this, service);
         // Removed on purpose: /island glider (ShrineService.addTo) and /island board|leave (RideCommands.addTo).
         // Rides are boarded physically with the grappling hook.
@@ -248,7 +249,8 @@ public final class IslandCommand extends AbstractCommandCollection {
                 say(ctx, "You can only delete your own island.");
                 return;
             }
-            say(ctx, "Deleting island #" + n + ". When it's gone, use /island create to make a new one.");
+            say(ctx, "Deleting island #" + n + ". When it's gone, use /island create to make a new one"
+                    + " (after a short wait: " + IslandService.formatWait(com.skyislands.grid.SkyConfig.createCooldownMillis()) + ").");
         }
     }
 

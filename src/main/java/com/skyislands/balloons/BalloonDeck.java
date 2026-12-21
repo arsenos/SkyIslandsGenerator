@@ -34,7 +34,7 @@ import java.util.logging.Level;
 /**
  * The walkable basket of a hot-air balloon. The basket is only part of the balloon's model, which
  * has no collision for players, so invisible Barrier blocks are kept where the basket is while a
- * player is around: a floor under the basket floor and a 2-block wall ring where the wicker walls are.
+ * player is around: a floor under the basket floor and a 1-block rim ring where the (low) wicker walls are.
  * <p>
  * Same approach as the sky whale deck: blocks sit on whole positions, so the basket steps one block
  * at a time while the balloon drifts, and players standing in it are moved by the same whole-block
@@ -52,7 +52,7 @@ final class BalloonDeck {
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static final long SAVE_EVERY_MS = 2_000L;
     private static final long RETRY_MS = 1_000L;
-    /** Barrier rim height above the floor: 1 block, a low rim that keeps the view open (was 2, hid the view). */
+    /** Barrier rim height above the floor: 1 block, matching the lowered wicker walls (model walls 6 units, were 18). */
     static final int WALL_HEIGHT = 1;
 
     // ---------------------------------------------------------------- persistence (all worlds)

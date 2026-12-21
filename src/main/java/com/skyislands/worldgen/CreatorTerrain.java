@@ -75,6 +75,16 @@ final class CreatorTerrain {
      */
     static final long CAVES_V6_CUTOFF_MILLIS = 1797789800000L;   // 2026-12-20 17:58 UTC
     private final boolean cavesV6;
+    /**
+     * Islands from here on: V7 shores. Ground beside lakes, ponds, the lagoon, rivers, the half ocean
+     * and around the spawn plaza rises in a slope from the water's edge instead of standing as a sheer
+     * cut wall (Sam, batch 6). The start time is written to config.json the first time the server runs
+     * this code (SkyGrid.TERRAIN_V7_SINCE_MILLIS), so islands made before keep their old shape (their
+     * chunks are generated lazily, so a change would leave seams).
+     */
+    private final boolean shoresV7;
+    /** V7: how far from the water's edge (blocks) the shore slope limits the ground. */
+    private static final double SHORE_REACH = 64.0;
     private final boolean holes;
     private final Noise tunA, tunB, cavernN, mouthN;
     private final Noise forestN;
@@ -228,6 +238,8 @@ final class CreatorTerrain {
         boolean plaza;
         boolean ravine;
         boolean sand;
+        /** V7: lowered into a shore slope (keeps grass, flowers and trees like natural ground). */
+        boolean shore;
         int surfaceOverride;
         int caveCeil = Integer.MAX_VALUE;
         int wetFloor = Integer.MAX_VALUE;   // wet columns must be solid at least down to here
@@ -345,6 +357,7 @@ final class CreatorTerrain {
         v5 = plot.createdAtMillis() >= LOOKS_V5_CUTOFF_MILLIS;
         forestN = new Noise(seed ^ 0xF0E57L);
         cavesV6 = plot.createdAtMillis() >= CAVES_V6_CUTOFF_MILLIS;
+        shoresV7 = plot.createdAtMillis() >= SkyGrid.TERRAIN_V7_SINCE_MILLIS;
         holes = settings.undersideHoles();
         tunA = new Noise(seed ^ 0x70A1L);
         tunB = new Noise(seed ^ 0x70B2L);
@@ -1468,6 +1481,15 @@ final class CreatorTerrain {
         for (Pond p : ponds) applyPond(x, z, g, p);
         if (river != null) applyRiver(x, z, g, river);
         if (ocean != null) applyOcean(x, z, g, ocean);
+        // V7: dry ground near water slopes up from the shore (no sheer walls around carved lakes).
+        // Wet columns (water, beds and banks) are never lowered, so nothing can leak.
+        if (shoresV7 && !g.wet) {
+            int cap = shoreCap(x, z);
+            if (cap < g.top) {
+                g.top = Math.max(cap, FLOOR_Y + 3);
+                g.shore = true;
+            }
+        }
 
         double spawnD = Math.hypot(x - spawnX, z - spawnZ);
         if (ravinesActive && !g.wet) {
@@ -1496,11 +1518,66 @@ final class CreatorTerrain {
                 g.top = (int) Math.round(plazaY + (g.top - plazaY) * k);
             }
         }
+        // V7: the ground around the plaza blends into it over a wider slope (no wall at the plaza edge).
+        if (shoresV7 && plazaActive && !g.wet && !g.plaza && spawnD > plazaR && spawnD < plazaR + SHORE_REACH) {
+            int rise = (int) shoreRise(spawnD - plazaR);
+            int blended = Math.clamp(g.top, plazaY - rise, plazaY + rise);
+            if (blended < g.top) g.shore = true;
+            g.top = blended;
+        }
         int bottom = underside(x, z, natural, g);
         if (g.plaza) bottom = Math.min(bottom, plazaY - 6);
         if (g.wet) bottom = Math.min(bottom, g.wetFloor);
         g.bottom = Math.max(FLOOR_Y, Math.min(bottom, g.top - 2));
         return g;
+    }
+
+    /**
+     * V7: how high dry ground may stand above the water at e blocks from the water's edge: gentle near
+     * the shore (about 1 up per block), steeper further out, so tall hills still rise behind a lake.
+     */
+    private static double shoreRise(double e) {
+        e = Math.max(0.0, e);
+        return 0.75 * e + 0.02 * e * e;
+    }
+
+    /** V7: the highest the ground may be at (x, z) given every nearby water body (Integer.MAX_VALUE: no limit). */
+    private int shoreCap(int x, int z) {
+        double cap = Double.MAX_VALUE;
+        for (Pond p : ponds) {
+            double dx = x - p.x, dz = z - p.z;
+            double box = p.r * 1.2 + 4 + SHORE_REACH;
+            if (Math.abs(dx) > box || Math.abs(dz) > box) continue;
+            double d = Math.sqrt(dx * dx + dz * dz);
+            double rr = p.r;
+            if (p.noisy && d > 0.5) rr *= 0.85 + 0.3 * shoreN.fbm(dx / d * 3 + 11, dz / d * 3 - 7, 2);
+            double e = d - rr;
+            if (e >= 0 && e < SHORE_REACH) cap = Math.min(cap, p.level + 1 + shoreRise(e));
+        }
+        River r = river;
+        if (r != null) {
+            double dx = x - r.ox, dz = z - r.oz;
+            double sv = dx * r.ux + dz * r.uz;
+            if (sv >= r.sNeg && sv <= r.sPos) {
+                double ph = sv * r.k + r.phase;
+                double lat = dx * r.vx + dz * r.vz - r.off - r.amp * Math.sin(ph);
+                double slope = r.amp * r.k * Math.cos(ph);
+                double dist = Math.abs(lat) / Math.sqrt(1 + slope * slope);
+                double hw = r.halfW * (0.85 + 0.3 * shoreN.value(sv / 23.0, 5.5));
+                double e = dist - hw;
+                if (e >= 0 && e < SHORE_REACH) cap = Math.min(cap, r.level + 1 + shoreRise(e));
+            }
+        }
+        Ocean o = ocean;
+        if (o != null) {
+            double dx = x - cx, dz = z - cz;
+            double a = dx * o.ux + dz * o.uz;
+            double b = dx * o.vx + dz * o.vz;
+            double shore = o.off + (shoreN.fbm(b / 40.0, 3.3, 3) - 0.5) * mainR * 0.16;
+            double e = shore - a;
+            if (e >= 0 && e < SHORE_REACH) cap = Math.min(cap, o.level + 1 + shoreRise(e));
+        }
+        return cap == Double.MAX_VALUE ? Integer.MAX_VALUE : (int) Math.floor(cap);
     }
 
     private void applyPond(int x, int z, Ground g, Pond p) {
@@ -1517,6 +1594,8 @@ final class CreatorTerrain {
             g.wet = true;
         } else if (d < rr + 3) {
             g.top = Math.max(g.top, p.level + 1);
+            // V7: the bank itself follows the shore slope too (still at least level + 1, so it holds the water)
+            if (shoresV7) g.top = Math.max(p.level + 1, Math.min(g.top, p.level + 1 + (int) shoreRise(d - rr)));
             g.wet = true;
         } else {
             return;
@@ -1576,6 +1655,8 @@ final class CreatorTerrain {
             g.wetFloor = Math.min(g.wetFloor, o.level - 6);
         } else if (a > shore - 4) {
             g.top = Math.max(g.top, o.level + 1);
+            // V7: the shore band follows the slope too (still at least level + 1, so it holds the water)
+            if (shoresV7) g.top = Math.max(o.level + 1, Math.min(g.top, o.level + 1 + (int) shoreRise(shore - a)));
             g.wet = true;
             if (g.top <= o.level + 2) g.sand = true;
             g.caveCeil = Math.min(g.caveCeil, o.level - 9);
@@ -1614,7 +1695,7 @@ final class CreatorTerrain {
         if (extras.containsKey(key(tx, tz))) return Feat.NONE;
         for (double[] r : ruinSites) if (Math.hypot(r[0] - tx, r[1] - tz) < r[2] + 3) return Feat.NONE;
         Ground g = eval(tx, tz);
-        if (!g.land || g.wet || g.plaza || g.ravine || g.t < 0.12 || g.top < g.natural - 2) return Feat.NONE;
+        if (!g.land || g.wet || g.plaza || g.ravine || g.t < 0.12 || (g.top < g.natural - 2 && !g.shore)) return Feat.NONE;
         double roll = Noise.random01(seed ^ 0x7EE, cellX, cellZ);
         double tc = treeChance(g.pal);
         if (v4) tc = Math.min(0.95, tc * forestMask(tx, tz));
@@ -1658,7 +1739,7 @@ final class CreatorTerrain {
     private void looksV4(int x, int z, Ground g, Col c, boolean underFluid) {
         BlockPalette.Decor dc = g.pal.decor;
         if (g.toEdge < 7) c.dirtDepth = Math.min(c.dirtDepth, 1 + (int) (g.toEdge / 2.5));
-        if (g.surfaceOverride > 0 || g.sand || underFluid || g.plaza || c.top < g.natural - 1) return;
+        if (g.surfaceOverride > 0 || g.sand || underFluid || g.plaza || (c.top < g.natural - 1 && !g.shore)) return;
         double slope = 0;
         int[][] nb = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int[] d : nb) {
@@ -1838,10 +1919,10 @@ final class CreatorTerrain {
                 }
             }
             boolean decorOk = (e == null || !e.noDecor) && !g.plaza && !g.wet && !underFluid;
-            if (v5 && decorOk && !c.rocky && s.floraDensity() > 0 && spawnD > 2.5 && c.top >= g.natural - 2) {
+            if (v5 && decorOk && !c.rocky && s.floraDensity() > 0 && spawnD > 2.5 && (c.top >= g.natural - 2 || g.shore)) {
                 c.floraId = meadowV5(x, z, g, c, dc);
             }
-            if (c.floraId <= 0 && decorOk && !c.rocky && s.floraDensity() > 0 && dc.flora.length > 0 && spawnD > 2.5 && c.top >= g.natural - 2) {
+            if (c.floraId <= 0 && decorOk && !c.rocky && s.floraDensity() > 0 && dc.flora.length > 0 && spawnD > 2.5 && (c.top >= g.natural - 2 || g.shore)) {
                 double patch = floraN.fbm(x / 18.0, z / 18.0, 2);
                 double p = s.floraDensity() * 0.5 * (0.4 + patch);
                 if (Noise.random01(seed ^ 0xF10, x, z) < p) {

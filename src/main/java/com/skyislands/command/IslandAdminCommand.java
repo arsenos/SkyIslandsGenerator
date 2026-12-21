@@ -34,6 +34,8 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         LightAdminCommands.addToAdmin(this, service);
         BalloonAdminCommands.addToAdmin(this, service);
         com.skyislands.hub.HubService.addToAdmin(this, service);
+        com.skyislands.moderation.ModerationCommands.addToAdmin(this);
+        com.skyislands.economy.Bounties.addToAdmin(this);
     }
 
     static final class Limit extends CommandBase {

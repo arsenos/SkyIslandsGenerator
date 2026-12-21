@@ -21,6 +21,9 @@ import java.nio.file.Path;
  *   "maxIslandsPerPlayer": 1,      // default limit (admins can change per player)
  *   "islandCreateCooldownSeconds": 600, // wait between island creations / after a delete (ops exempt)
  *   "bufferBlocksPerSide": 500,    // empty sky kept around every island
+ *   "terrainV7SinceMillis": ...,   // filled in automatically: islands made after this get shore slopes
+ *   "autoIslandOnFirstJoin": false, // true = new players get a random island right away (old behaviour)
+ *   "operatorAllowlist": ["YourName"], // ops lockdown: only these players get full rights from the op sync
  *   "tiers": [                     // rank tiers; a player gets the highest tier whose permission
  *     {"name":"default","maxWidth":600,"maxIslands":3},   // "skyislands.tier.<name>" they hold.
  *     {"name":"tier2","maxWidth":1000,"maxIslands":4}     // The first entry is the default tier.
@@ -35,6 +38,17 @@ public final class SkyConfig {
     public static long createCooldownMillis() {
         return CREATE_COOLDOWN_SECONDS * 1000L;
     }
+
+    /**
+     * Ops lockdown: if not empty, only these players (UUIDs or usernames, lower case) get full operator
+     * rights from the plugin's op sync, even if someone else ends up on the server's op list.
+     */
+    public static volatile java.util.Set<String> OPERATOR_ALLOWLIST = java.util.Set.of();
+    /** New players get a random island built on their first join (old behaviour) instead of starting in the lobby. */
+    public static volatile boolean AUTO_ISLAND_ON_FIRST_JOIN = false;
+
+    /** Bumped when a release must change a setting in existing config files once (6: public launch). */
+    private static final int CONFIG_VERSION = 6;
 
     private SkyConfig() {}
 
@@ -57,10 +71,30 @@ public final class SkyConfig {
         int elevMax = clamp(get(o, "elevationMax", IslandSettings.ELEVATION_MAX), elevMin, IslandSettings.ELEVATION_HARD_MAX);
         int adminMax = clamp(get(o, "adminMaxWidth", SkyGrid.ADMIN_MAX_ISLAND_WIDTH), SkyGrid.MAX_NEW_ISLAND_WIDTH, SkyGrid.MAX_ISLAND_WIDTH);
         SkyGrid.ADMIN_MAX_ISLAND_WIDTH = adminMax;
+        // V7 terrain (shore slopes) for islands created from the first start of this version on.
+        java.util.Set<String> allow = new java.util.LinkedHashSet<>();
+        if (o.has("operatorAllowlist") && o.get("operatorAllowlist").isJsonArray()) {
+            for (com.google.gson.JsonElement e : o.getAsJsonArray("operatorAllowlist")) {
+                String v = e.getAsString().trim().toLowerCase(java.util.Locale.ROOT);
+                if (!v.isEmpty()) allow.add(v);
+            }
+        }
+        OPERATOR_ALLOWLIST = java.util.Set.copyOf(allow);
+        boolean autoIsland = o.has("autoIslandOnFirstJoin") && o.get("autoIslandOnFirstJoin").getAsBoolean();
+        AUTO_ISLAND_ON_FIRST_JOIN = autoIsland;
+        long v7Since = o.has("terrainV7SinceMillis") ? o.get("terrainV7SinceMillis").getAsLong() : System.currentTimeMillis();
+        SkyGrid.TERRAIN_V7_SINCE_MILLIS = v7Since;
         IslandSettings.ELEVATION_MIN = elevMin;
         IslandSettings.ELEVATION_MAX = elevMax;
 
         java.util.List<Tiers.Tier> tierList = readTiers(o, maxWidth, perPlayer);
+        // Public launch (config version 6): base-rank players own 1 island. Applied once to an older
+        // config.json; after that the value in the file is respected, so it can be raised again later.
+        int version = o.has("configVersion") ? o.get("configVersion").getAsInt() : 0;
+        if (version < CONFIG_VERSION) {
+            Tiers.Tier base = tierList.get(0);
+            tierList.set(0, new Tiers.Tier(base.name(), base.maxWidth(), 1));
+        }
         maxWidth = tierList.get(0).maxWidth();
         perPlayer = tierList.get(0).maxIslands();
         rMin = clamp(rMin, SkyGrid.MIN_ISLAND_WIDTH, maxWidth);
@@ -75,6 +109,7 @@ public final class SkyConfig {
 
         // Write back so the file always lists every setting with its effective value.
         JsonObject out = new JsonObject();
+        out.addProperty("configVersion", Math.max(version, CONFIG_VERSION));
         out.addProperty("randomIslandWidthMin", rMin);
         out.addProperty("randomIslandWidthMax", rMax);
         out.addProperty("maxPlayerIslandWidth", maxWidth);
@@ -84,6 +119,11 @@ public final class SkyConfig {
         out.addProperty("elevationMin", elevMin);
         out.addProperty("elevationMax", elevMax);
         out.addProperty("islandCreateCooldownSeconds", cooldown);
+        out.addProperty("terrainV7SinceMillis", v7Since);
+        out.addProperty("autoIslandOnFirstJoin", autoIsland);
+        com.google.gson.JsonArray allowArr = new com.google.gson.JsonArray();
+        allow.forEach(allowArr::add);
+        out.add("operatorAllowlist", allowArr);
         com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
         for (Tiers.Tier tier : tierList) {
             JsonObject jt = new JsonObject();

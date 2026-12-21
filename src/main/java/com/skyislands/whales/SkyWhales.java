@@ -121,6 +121,8 @@ public final class SkyWhales {
     // slows to deckSpeed and stops bobbing while a player (not seated) is within DECK_HOLD_RANGE
     private static final double DECK_ACTIVE_RANGE = 72.0;
     private static final double DECK_HOLD_RANGE = 32.0;
+    /** A player counts as aboard this long after they were last seen standing on the deck / in the basket. */
+    private static final long ABOARD_GRACE_MS = 1_500L;
     private static final double DECK_BRAKE_PER_S = 8.0;    // blocks/s per second when slowing for the deck
     private static final double BOB_AMPLITUDE = 2.5;
     private static final double BOB_PERIOD_S = 26.0;
@@ -160,7 +162,7 @@ public final class SkyWhales {
                 + " (single whales, at most " + perPlayerCap(config)
                 + " per player in a sky world (shared by nearby players), server-wide cap min(" + perPlayerCap(config)
                 + " x players, " + MAX_SERVER_TOTAL + "), scale " + config.scale + ", speed " + config.speed
-                + ", no slowdown at the deck).");
+                + ", deck speed " + config.deckSpeed + " while a player approaches, cruise speed once aboard).");
     }
 
     /** Plugin shutdown: stop the scheduler and remove every whale. */
@@ -361,17 +363,19 @@ public final class SkyWhales {
                 p.lastAvoidAt = now;
                 computeAvoid(p, Math.max(speed, Double.isNaN(p.curSpeed) ? speed : p.curSpeed), c);
             }
-            // a player near the deck (not seated): walking pace, so they can land on it and stand on it
-            boolean hold = false;
+            // a player near the deck (not seated): walking pace, so they can land on it. Once someone
+            // stands on the deck the whale eases back up to cruise speed (the deck carries them by velocity).
+            boolean hold = false, aboard = false;
             for (Whale wh : p.whales) {
                 if (wh.deckHold && !hold) p.deckAlign = wh.y - p.y + deckTopOffset((float) c.scale);
                 hold |= wh.deckHold;
+                aboard |= wh.aboard;
             }
             p.deckHold = hold;
-            // no slowdown for a player near or on the deck: full cruise speed always (the deck carries
-            // standing players by velocity), so the whale never stays slow after they board
+            boolean slow = hold && !aboard;
+            if (slow) target = Math.min(target, Math.max(0.0, Math.min(speed, c.deckSpeed)));
             if (Double.isNaN(p.curSpeed)) p.curSpeed = target;
-            double step = SPEED_RAMP_PER_S * dt;
+            double step = (slow && p.curSpeed > target ? DECK_BRAKE_PER_S : SPEED_RAMP_PER_S) * dt;
             p.curSpeed += Math.max(-step, Math.min(step, target - p.curSpeed));
             movePod(p, p.curSpeed, dt, tSec, c);
             for (Whale wh : p.whales) {
@@ -403,6 +407,8 @@ public final class SkyWhales {
                         wh.ref = null;
                         wh.deck.clear();
                         wh.deckHold = false;
+                        wh.aboard = false;
+                        wh.aboardUntil = 0L;
                     }
                     // Only make the entity where a player has the area loaded: spawning into an unloaded
                     // chunk returns no ref ("non-spawned entity") and stores the whale in the chunk,
@@ -500,13 +506,20 @@ public final class SkyWhales {
                 if (!seated) hold = true;
             }
         }
+        boolean aboard = false;
         try {
             wh.deck.update(world, store, active, wh.x, top, wh.z, half, wh.vx, wh.vz, velocityCarry);
-            if (!hold && active && wh.deck.occupied(store)) hold = true;
+            // stays "aboard" for a moment after the last check, so one missed tick (a jump, a step
+            // between floor blocks) doesn't brake hard and then slowly speed up again
+            long nowMs = System.currentTimeMillis();
+            if (active && wh.deck.occupied(store)) wh.aboardUntil = nowMs + ABOARD_GRACE_MS;
+            aboard = nowMs < wh.aboardUntil;
+            if (aboard) hold = true;
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Sky whale deck floor update failed");
         }
         wh.deckHold = hold;
+        wh.aboard = aboard;
     }
 
     /** Height of the deck's walking surface above the whale's origin, in blocks (negative: below). */
@@ -1095,6 +1108,8 @@ public final class SkyWhales {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not remove a sky whale deck floor");
         }
         wh.deckHold = false;
+        wh.aboard = false;
+        wh.aboardUntil = 0L;
         Ref<EntityStore> ref = wh.ref;
         wh.ref = null;
         if (ref == null) return;
@@ -1430,6 +1445,8 @@ public final class SkyWhales {
         double ownSec;   // bob/sway clock; stands still while the deck is held
         boolean everSpawned;   // shown once: a lost entity is put back at once, wherever it is
         volatile boolean deckHold;
+        volatile boolean aboard;        // a player (not seated) stands on the deck: back to cruise speed
+        volatile long aboardUntil;      // epoch ms until which the mount counts as boarded
         double vx, vz;          // horizontal velocity over the last tick (blocks/s)
         boolean hasPrev;
         final DeckPlatform deck = new DeckPlatform();

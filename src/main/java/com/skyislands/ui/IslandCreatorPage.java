@@ -297,8 +297,8 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     }
 
     private static String limitText(IslandService service, PlayerRef player) {
-        return "You already have the maximum of " + service.limits().limitFor(player.getUuid().toString())
-                + " islands. Use /island home <number> to visit them, or ask an admin for more.";
+        String reason = service.createBlockedReason(player);
+        return reason != null ? reason : "You can't create another island right now.";
     }
 
     // ------------------------------------------------------------------ UI helpers
