@@ -72,11 +72,30 @@ public final class PlayerJoinListener {
         String uuid = player.getUuid().toString();
         Optional<IslandPlot> existing = service.registry().findByOwner(uuid);
         // Welcome (first join) or a short reminder, and the one-time starter kit for new players.
+        // New players without an island arrive on the flying boat (arrival.json) and get the Welcome page.
+        boolean firstJoin = false;
+        boolean arrival = false;
         try {
-            com.skyislands.welcome.WelcomeService.onJoin(player, player.getReference(), world, existing.isEmpty());
+            firstJoin = com.skyislands.welcome.WelcomeService.isFirstJoin(player);
+            arrival = firstJoin && existing.isEmpty() && !com.skyislands.grid.SkyConfig.AUTO_ISLAND_ON_FIRST_JOIN
+                    && com.skyislands.arrival.ArrivalService.enabledForFirstJoin();
+        } catch (RuntimeException | LinkageError e) {
+            com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
+                    .log("[SkyIslands] Arrival check failed for " + player.getUsername());
+        }
+        try {
+            com.skyislands.welcome.WelcomeService.onJoin(player, player.getReference(), world, existing.isEmpty(), arrival);
         } catch (RuntimeException e) {
             com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
                     .log("[SkyIslands] Welcome message / starter kit failed for " + player.getUsername());
+        }
+        // Arrival ride (first join, no island), or plaza + Welcome page after a ride cut short by a disconnect.
+        try {
+            com.skyislands.arrival.ArrivalService.onJoin(player, world,
+                    firstJoin && !com.skyislands.grid.SkyConfig.AUTO_ISLAND_ON_FIRST_JOIN, existing.isPresent());
+        } catch (RuntimeException | LinkageError e) {
+            com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
+                    .log("[SkyIslands] Arrival failed for " + player.getUsername());
         }
         if (existing.isEmpty()) {
             // Public server: new players start in the Starter Lobby and design their island with

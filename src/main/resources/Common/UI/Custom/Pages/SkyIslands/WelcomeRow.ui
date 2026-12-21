@@ -1,0 +1,15 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// One paragraph of the Welcome page (wraps onto a second line when long).
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 52, Bottom: 6);
+  Background: (Color: #161e33(0.85));
+  Padding: (Horizontal: 12, Vertical: 6);
+
+  Label #Text {
+    FlexWeight: 1;
+    Style: (...$S.@HintWrapLabel, FontSize: 15, TextColor: #ece4d0);
+  }
+}

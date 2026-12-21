@@ -91,6 +91,20 @@ public final class WelcomeService {
      */
     public static boolean onJoin(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, World world,
                                  boolean kitEligible) {
+        return onJoin(player, ref, world, kitEligible, false);
+    }
+
+    /** True if this player has never joined before (not in welcome.json yet). */
+    public static synchronized boolean isFirstJoin(@Nonnull PlayerRef player) {
+        return !WELCOMED.contains(player.getUuid().toString());
+    }
+
+    /**
+     * Same; with arrivalTakesOver the first-join title and the long chat welcome are left out, because the
+     * arrival ride (com.skyislands.arrival) shows its own titles and then the Welcome page.
+     */
+    public static boolean onJoin(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, World world,
+                                 boolean kitEligible, boolean arrivalTakesOver) {
         String uuid = player.getUuid().toString();
         boolean first;
         synchronized (WelcomeService.class) {
@@ -108,7 +122,10 @@ public final class WelcomeService {
                 needKit = false;
             }
         }
-        if (first) {
+        if (first && arrivalTakesOver) {
+            player.sendMessage(Message.raw("[Sky Islands] Welcome! Your boat to the Starter Lobby is on its way."
+                    + (needKit ? " A glider, food and torches are in your inventory." : "")).color("#ffd84a"));
+        } else if (first) {
             sendWelcome(player, needKit);
         } else {
             player.sendMessage(Message.raw("[Sky Islands] Welcome back! /island create, /island list, /island map, /rules")
@@ -182,7 +199,7 @@ public final class WelcomeService {
     // ------------------------------------------------------------------ rules
 
     /** Rule lines from rules.txt (comments and blank lines dropped); defaults if unreadable. */
-    static List<String> rules() {
+    public static List<String> rules() {
         List<String> out = new ArrayList<>();
         try {
             if (rulesFile != null && Files.exists(rulesFile)) {

@@ -1,0 +1,185 @@
+package com.skyislands.arrival;
+
+import com.hypixel.hytale.codec.Codec;
+import com.hypixel.hytale.codec.KeyedCodec;
+import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.logger.HytaleLogger;
+import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
+import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
+import com.hypixel.hytale.server.core.ui.builder.EventData;
+import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.skyislands.IslandService;
+import com.skyislands.welcome.WelcomeService;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Level;
+
+/**
+ * The Welcome page after the arrival (and /welcome): three short panels (what the server is, things to
+ * do, the rules from rules.txt), then "Create my island", which opens the island creator exactly like
+ * /island create.
+ */
+public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data> {
+
+    private static final HytaleLogger LOG = HytaleLogger.getLogger();
+    static final String PAGE_UI = "Pages/SkyIslands/WelcomePage.ui";
+    static final String ROW_UI = "Pages/SkyIslands/WelcomeRow.ui";
+    private static final int PANELS = 3;
+
+    /** What the client sends back. */
+    public static final class Data {
+        static final String KEY_ACTION = "Action";
+        public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
+                .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
+                .build();
+        /** "next", "back", "create", "later". */
+        String action;
+
+        public Data() {
+        }
+    }
+
+    private final IslandService service;
+    private final PlayerRef player;
+    private int panel;
+    private String status = "";
+
+    private WelcomePage(@Nonnull IslandService service, @Nonnull PlayerRef player) {
+        super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
+        this.service = service;
+        this.player = player;
+    }
+
+    /** World thread. Opens the page (falls back to a chat line if the page can't be shown). */
+    public static void open(@Nullable IslandService service, @Nonnull PlayerRef player) {
+        if (service == null) return;
+        try {
+            Ref<EntityStore> ref = player.getReference();
+            if (ref == null || !ref.isValid()) return;
+            Store<EntityStore> store = ref.getStore();
+            Player p = store.getComponent(ref, Player.getComponentType());
+            if (p == null) return;
+            p.getPageManager().openCustomPage(ref, store, new WelcomePage(service, player));
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the Welcome page for " + player.getUsername());
+            player.sendMessage(Message.raw(ArrivalService.PREFIX + "Welcome! Read the rules with /rules, then type "
+                    + "/island create to make your island."));
+        }
+    }
+
+    // ------------------------------------------------------------------ content
+
+    private static String heading(int panel) {
+        return switch (panel) {
+            case 0 -> "Your own island in the sky";
+            case 1 -> "Things to do";
+            default -> "Server rules";
+        };
+    }
+
+    private static List<String> lines(int panel) {
+        List<String> out = new ArrayList<>();
+        switch (panel) {
+            case 0 -> {
+                out.add("Sky Islands is a world of floating islands high above the clouds.");
+                out.add("Design your own island and watch it being built. It's yours: only you and the friends you "
+                        + "trust can build on it.");
+                out.add("Visit other players' islands from the island map or with /island visit, and vote for your "
+                        + "favourite each week.");
+                out.add("You're standing on the Starter Lobby. /island lobby always brings you back here.");
+            }
+            case 1 -> {
+                out.add("Weekly survival portal: a portal on the Starter Lobby leads to a survival world with bosses. "
+                        + "It resets every week.");
+                out.add("Player market: on the market island, players run their own stalls and trade with each other.");
+                out.add("Ride sky whales and hot-air balloons, glide on the winds and take on the weekly bounties "
+                        + "(/island bounties).");
+            }
+            default -> {
+                out.addAll(WelcomeService.rules());
+                out.add("Breaking the rules can get you kicked or banned. /rules shows them again.");
+            }
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ build
+
+    @Override
+    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+                      @Nonnull Store<EntityStore> store) {
+        cmd.append(PAGE_UI);
+        fill(cmd, events);
+    }
+
+    private void fill(UICommandBuilder cmd, UIEventBuilder events) {
+        panel = Math.clamp(panel, 0, PANELS - 1);
+        boolean last = panel == PANELS - 1;
+        boolean canCreate = service.canCreateAnother(player);
+        cmd.set("#StepLabel.Text", (panel + 1) + " / " + PANELS);
+        cmd.set("#Heading.Text", heading(panel));
+        cmd.clear("#Rows");
+        List<String> rows = lines(panel);
+        for (int i = 0; i < rows.size(); i++) {
+            cmd.append("#Rows", ROW_UI);
+            cmd.set("#Rows[" + i + "] #Text.Text", rows.get(i));
+        }
+        cmd.set("#Back.Visible", panel > 0);
+        cmd.set("#Next.Visible", !last);
+        cmd.set("#Create.Visible", last && canCreate);
+        cmd.set("#Later.Visible", last);
+        cmd.set("#StatusText.Text", status);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Back",
+                new EventData().append(Data.KEY_ACTION, "back"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Next",
+                new EventData().append(Data.KEY_ACTION, "next"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Create",
+                new EventData().append(Data.KEY_ACTION, "create"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Later",
+                new EventData().append(Data.KEY_ACTION, "later"), false);
+    }
+
+    @Override
+    public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
+        String a = data.action == null ? "" : data.action;
+        switch (a) {
+            case "later" -> {
+                close();
+                player.sendMessage(Message.raw(ArrivalService.PREFIX + "Whenever you're ready, type /island create "
+                        + "to make your island. /welcome shows this again."));
+                return;
+            }
+            case "create" -> {
+                World world = store.getExternalData().getWorld();
+                if (!service.canCreateAnother(player)) {
+                    status = "You can't create another island right now. /island list shows yours.";
+                    break;
+                }
+                // same call as /island create (it opens the creator in place of this page)
+                com.skyislands.ui.IslandCreatorPage.open(service, player, ref, store, world);
+                return;
+            }
+            case "next" -> panel++;
+            case "back" -> panel--;
+            default -> {
+                return;
+            }
+        }
+        UICommandBuilder cmd = new UICommandBuilder();
+        UIEventBuilder events = new UIEventBuilder();
+        fill(cmd, events);
+        sendUpdate(cmd, events, false);
+    }
+}

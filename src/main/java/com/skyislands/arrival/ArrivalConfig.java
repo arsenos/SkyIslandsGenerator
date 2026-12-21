@@ -1,0 +1,101 @@
+package com.skyislands.arrival;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.hypixel.hytale.logger.HytaleLogger;
+
+import javax.annotation.Nonnull;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.logging.Level;
+
+/**
+ * arrival.json in the plugin data folder: the first-join flying-boat arrival. Missing keys keep their
+ * defaults and are written back, so the file always lists every setting.
+ */
+public final class ArrivalConfig {
+
+    private static final HytaleLogger LOG = HytaleLogger.getLogger();
+
+    /** false = new players go straight to the plaza and the Welcome page (no boat ride). */
+    public boolean enabled = true;
+    /** Length of the boat ride, in seconds (clamped 6-60). */
+    public double durationSeconds = 18;
+    /** How high above the Starter Lobby plaza the boat stops before the player jumps, in blocks (5-60). */
+    public double height = 20;
+
+    /** NPC role of the boat. If it's missing on the server the arrival falls back to plaza + Welcome page. */
+    public String boatRole = "Sky_Boat";
+    /** Absolute entity scale of the boat (the model is drawn at 6: ~10 blocks long). */
+    public double boatScale = 6;
+    /** How far out the ride starts, in blocks from the plaza (40-400). */
+    public double startDistance = 170;
+    /** How much higher than the stop point the ride starts, in blocks. */
+    public double startExtraHeight = 30;
+    /** How wide the ride swings sideways (0 = straight line, 0.35 = a gentle curve). */
+    public double sweep = 0.35;
+
+    /** Push when jumping off: up and forward, in blocks per second. */
+    public double jumpUp = 6;
+    public double jumpForward = 1.5;
+    /** Fall damage is cancelled until the player lands or this many seconds pass after the jump. */
+    public double noFallSeconds = 15;
+
+    /** Particle and sound at the landing ("bam"). Ids already used by the mod; "" = none. */
+    public String landingParticle = "Wind";
+    public double landingParticleScale = 1.5;
+    public String landingSound = "SFX_Global_Weather_Thunder";
+    public double landingSoundVolume = 0.5;
+
+    /** Delay before the Welcome page opens after landing (or after a fallback teleport), in ms. */
+    public long pageDelayMs = 900;
+
+    long durationMs() {
+        return (long) (Math.clamp(durationSeconds, 6.0, 60.0) * 1000.0);
+    }
+
+    double heightClamped() {
+        return Math.clamp(height, 5.0, 60.0);
+    }
+
+    double startDistanceClamped() {
+        return Math.clamp(startDistance, 40.0, 400.0);
+    }
+
+    float scaleClamped() {
+        return (float) Math.clamp(boatScale, 0.5, 40.0);
+    }
+
+    long noFallMs() {
+        return (long) (Math.clamp(noFallSeconds, 2.0, 60.0) * 1000.0);
+    }
+
+    /** Reads the file (or the defaults) and writes it back with every key. Call off the world thread. */
+    @Nonnull
+    static ArrivalConfig load(@Nonnull Path file) {
+        ArrivalConfig c = null;
+        try {
+            if (Files.exists(file)) {
+                c = new Gson().fromJson(Files.readString(file, StandardCharsets.UTF_8), ArrivalConfig.class);
+            }
+        } catch (Exception e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read " + file.getFileName() + "; using the defaults.");
+        }
+        if (c == null) c = new ArrivalConfig();
+        if (c.boatRole == null) c.boatRole = "Sky_Boat";
+        if (c.landingParticle == null) c.landingParticle = "";
+        if (c.landingSound == null) c.landingSound = "";
+        try {
+            Files.createDirectories(file.getParent());
+            Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+            Files.writeString(tmp, new GsonBuilder().setPrettyPrinting().create().toJson(c), StandardCharsets.UTF_8);
+            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not write " + file.getFileName());
+        }
+        return c;
+    }
+}
