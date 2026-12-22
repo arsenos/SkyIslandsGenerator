@@ -195,8 +195,12 @@ public class IslandRegistry {
             int spanBlocks = footprintTiles * SkyGrid.TILE_SIZE;
             int maxRing = SkyGrid.MAX_COORD / SkyGrid.PLACEMENT_STEP;
 
+            // Pull #14 (item 13): a tight clockwise spiral from the lobby on the 100-block tile grid (the old rings on
+            // the 500-block grid left big gaps between islands)
             int[] origin = null;
-            for (int ring = 0; ring <= maxRing && origin == null; ring++) {
+            int[] spot = closestFreeSpotLocked(width);
+            if (spot != null) origin = tryCandidateAtBlock(spot[0], spot[1], spanBlocks, width, plots);
+            for (int ring = 0; ring <= maxRing && origin == null; ring++) {   // fallback: the old search
                 origin = searchRing(ring, spanBlocks, width);
             }
             if (origin == null) {
@@ -222,6 +226,54 @@ public class IslandRegistry {
         }
         changed();
         return plot;
+    }
+
+    /**
+     * Pull #14 (item 13): the free spot for a {@code width}-wide island found first on a clockwise square spiral
+     * (east, south, west, north, legs 1, 1, 2, 2, 3, 3...) from the Starter Lobby's centre, in 100-block steps, so
+     * islands pack close around spawn with only the normal gap between them. Returns the island's centre in
+     * blocks, or null when nothing fits within the search.
+     */
+    @Nullable
+    public synchronized int[] closestFreeSpot(int width) {
+        return closestFreeSpotLocked(width);
+    }
+
+    private static final int SPIRAL_MAX_STEPS = 400 * 400;
+
+    @Nullable
+    private int[] closestFreeSpotLocked(int width) {
+        width = Math.clamp(width, SkyGrid.MIN_ISLAND_WIDTH, SkyGrid.ADMIN_MAX_ISLAND_WIDTH);
+        int spanBlocks = SkyGrid.footprintTilesForWidth(width) * SkyGrid.TILE_SIZE;
+        int cx = 0, cz = 0;
+        for (IslandPlot p : plots) {
+            if (STARTER_ID.equals(p.id())) {
+                cx = p.centerWorldX();
+                cz = p.centerWorldZ();
+                break;
+            }
+        }
+        int step = SkyGrid.TILE_SIZE;
+        int[][] dirs = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};   // east, south, west, north = clockwise seen from above
+        int x = 0, z = 0, d = 0, leg = 1, done = 0;
+        for (int steps = 0; steps < SPIRAL_MAX_STEPS; ) {
+            for (int twice = 0; twice < 2; twice++) {
+                for (int k = 0; k < leg; k++) {
+                    int bx = cx + x * step, bz = cz + z * step;
+                    if (Math.abs(bx) > SkyGrid.MAX_COORD && Math.abs(bz) > SkyGrid.MAX_COORD) return null;
+                    if (tryCandidateAtBlock(bx, bz, spanBlocks, width, plots) != null) {
+                        return new int[]{alignedCenter(bx, width), alignedCenter(bz, width)};
+                    }
+                    x += dirs[d][0];
+                    z += dirs[d][1];
+                    steps++;
+                }
+                d = (d + 1) % 4;
+            }
+            leg++;
+            done++;
+        }
+        return null;
     }
 
     /** True if a {@code width}-wide island may be placed centred on map cell (cellX, cellZ) (cell = PLACEMENT_STEP). */

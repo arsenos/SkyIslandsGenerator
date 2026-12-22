@@ -414,13 +414,14 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     private void onAuto(Ref<EntityStore> ref, Store<EntityStore> store) {
         World world = store.getExternalData().getWorld();
         if (!checkCanCreate(world)) return;
-        int[] cell = closestFreeCell(settings.width());
-        if (cell == null) {
+        // Pull #14 (item 13): the same tight clockwise spiral from the lobby as /island create
+        int[] spot = service.registry().closestFreeSpot(settings.width());
+        if (spot == null) {
             showStatus("The sky is full: no room for a " + settings.width() + "-block island.");
             return;
         }
-        selX = cell[0] * SkyGrid.PLACEMENT_STEP;
-        selZ = cell[1] * SkyGrid.PLACEMENT_STEP;
+        selX = spot[0];
+        selZ = spot[1];
         viewX = clampView(snapTo(selX, zoom()));
         viewZ = clampView(snapTo(selZ, zoom()));
         UICommandBuilder cmd = new UICommandBuilder();

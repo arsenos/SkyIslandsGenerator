@@ -73,15 +73,26 @@ public final class SocialConfig {
     public String snowFrom = "12-01";
     public String snowTo = "01-07";
 
-    /** Blocks around the survival world's spawn where only admins can build or break. */
-    public int survivalSpawnRadius = 24;
+    /**
+     * Blocks around the survival world's spawn where only admins can build or break (Pull #14: 63, so the protected
+     * circle is about 125 blocks across, as Sam asked). Torches stand around its edge.
+     */
+    public int survivalSpawnRadius = 63;
+    /** Pull #14 (item 19): torches on posts around the edge of the protected spawn circle, this many blocks apart (0 = none). */
+    public int survivalSpawnTorchSpacing = 8;
+    /** Pull #14: version of the last default change applied to this file (14 = spawn circle 24 -> 63). */
+    public int version;
 
     public boolean whatsNewOnJoin = true;
+    /** Pull #14 (item 4): English and French general chats ([EN] / [FR]); false = the server's single chat. */
+    public boolean languageChats = true;
     /**
      * Batch 13 (item 35): permissions every player gets on join (Starter, so Moderator and Admin too), for other
      * mods' basic player commands. EssentialsPlus leaves /tpa and /tpaccept to operators by default.
      */
     public List<String> basicPermissions = new ArrayList<>(List.of("essentialsplus.tpa", "essentialsplus.tpaaccept"));
+    /** Pull #14 (item 11): the server's permission group every player is in (the Starter rank). */
+    public String starterGroup = "Default";
 
     private static volatile SocialConfig current = new SocialConfig();
 
@@ -97,6 +108,11 @@ public final class SocialConfig {
                 SocialConfig read = SocialStore.GSON.fromJson(
                         JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)), SocialConfig.class);
                 if (read != null) c = read;
+            }
+            if (c.version < 14) {
+                // Pull #14 (item 19): the bigger spawn circle, unless the radius was set by hand
+                if (c.survivalSpawnRadius == 24) c.survivalSpawnRadius = 63;
+                c.version = 14;
             }
             if (c.tipsEn == null) c.tipsEn = new SocialConfig().tipsEn;
             if (c.basicPermissions == null) c.basicPermissions = new SocialConfig().basicPermissions;

@@ -69,7 +69,7 @@ public final class LobbyBoards {
 
     public static final String WELCOME = "welcome", RULES = "rules", TUTORIAL = "tutorial", COMMANDS = "commands", TOP = "top";
     /** Board names, in their order on the lobby (left to right seen from the landing circle), then top. */
-    /** Batch 13 (item 22): a French copy of each board, on the south side of the landing circle. */
+    /** Batch 13 (item 22): a French copy of each board (Pull #14: on the west side of the landing circle). */
     public static final String FR = "-fr";
     public static final List<String> NAMES = List.of(WELCOME, RULES, TUTORIAL, COMMANDS, TOP,
             WELCOME + FR, RULES + FR, TUTORIAL + FR, COMMANDS + FR, TOP + FR);
@@ -412,7 +412,9 @@ public final class LobbyBoards {
         List<String> out = new ArrayList<>();
         if (t == null) return out;
         // batch 13: each side says which language it is and where the other one is
-        out.add(french ? "[ Français ]  English boards: north side" : "[ English ]  Panneaux en français : côté sud");
+        // Pull #14 (item 16): the first line only in the board's own language (Sam read the old mixed line as the
+        // titles being swapped)
+        out.add(french ? "[ Français ]  Panneaux en anglais : côté nord" : "[ English ]  French boards: west side");
         out.add("");
         if (t.title != null && !t.title.isBlank()) {
             out.add("~ " + (auto ? com.skyislands.social.Fr.toFrench(t.title.strip()) : t.title.strip()) + " ~");
@@ -566,21 +568,23 @@ public final class LobbyBoards {
      * stands next to the waypoint board on the south side, facing north.
      */
     private static int[] defaultSpot(String board) {
+        // Pull #14 (item 16): spread out (12 blocks apart instead of 8, boards are 7 wide), one side each: English
+        // row north of the landing circle, French row west, both top-island boards east, the waypoint board south,
+        // so nothing stands in front of another board
         return switch (board) {
-            case WELCOME -> new int[]{-12, -10, 0, 1};
-            case RULES -> new int[]{-4, -10, 0, 1};
-            case TUTORIAL -> new int[]{4, -10, 0, 1};
-            case COMMANDS -> new int[]{12, -10, 0, 1};
-            case TOP -> new int[]{12, 7, 0, -1};
-            // batch 13 (item 22): the French copies stand on the south side, facing the circle, in reading order for
-            // someone facing them (so x goes down), clear of the top board at (12, 7); the French top board stands
-            // beside the English one
-            case WELCOME + FR -> new int[]{4, 12, 0, -1};
-            case RULES + FR -> new int[]{-4, 12, 0, -1};
-            case TUTORIAL + FR -> new int[]{-12, 12, 0, -1};
-            case COMMANDS + FR -> new int[]{-20, 12, 0, -1};
-            case TOP + FR -> new int[]{20, 7, 0, -1};
-            default -> new int[]{12, 7, 0, -1};
+            case WELCOME -> new int[]{-18, -14, 0, 1};
+            case RULES -> new int[]{-6, -14, 0, 1};
+            case TUTORIAL -> new int[]{6, -14, 0, 1};
+            case COMMANDS -> new int[]{18, -14, 0, 1};
+            // French row on the west side facing east (the waypoint board keeps the south side), in reading order
+            // for someone facing them (z goes down)
+            case WELCOME + FR -> new int[]{-16, 18, 1, 0};
+            case RULES + FR -> new int[]{-16, 6, 1, 0};
+            case TUTORIAL + FR -> new int[]{-16, -6, 1, 0};
+            case COMMANDS + FR -> new int[]{-16, -18, 1, 0};
+            case TOP -> new int[]{26, -6, -1, 0};
+            case TOP + FR -> new int[]{26, 6, -1, 0};
+            default -> new int[]{26, -6, -1, 0};
         };
     }
 

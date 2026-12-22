@@ -126,13 +126,24 @@ public final class PortalFrames {
         return best;
     }
 
+    /** Pull #14 (item 9): why the last build() returned false, for the log and /islandadmin portals status. */
+    static volatile String problem = "";
+
     /** Builds (or repairs) a frame with its floor at y. False if a section wasn't loaded; call again. */
     static boolean build(ChunkStore cs, int x, int y, int z) {
         int frame = blockIdByName(FRAME_BLOCKS);
         int glow = blockIdByName(GLOW_BLOCKS);
         int cap = blockIdByName(CAP_BLOCKS);
-        if (frame <= 0 || glow <= 0 || cap <= 0) return false;
-        if (!ensureLoaded(cs, x - 2, y - 3, z - 1, x + 2, y + 6, z + 1)) return false;
+        if (frame <= 0 || glow <= 0 || cap <= 0) {
+            problem = "a block type is missing on this server (" + (frame <= 0 ? "frame " : "") + (glow <= 0 ? "glow " : "")
+                    + (cap <= 0 ? "cap " : "") + "block)";
+            return false;
+        }
+        if (!ensureLoaded(cs, x - 2, y - 3, z - 1, x + 2, y + 6, z + 1)) {
+            problem = "the spot " + x + ", " + y + ", " + z + " isn't loaded yet (asked for it)";
+            return false;
+        }
+        problem = "a block couldn't be placed at " + x + ", " + y + ", " + z;
         // Floor platform, with a short skirt underneath so it never floats on uneven ground.
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
@@ -159,12 +170,13 @@ public final class PortalFrames {
         // Pillars, lintel, caps.
         for (int side : new int[]{-2, 2}) {
             for (int dy = 1; dy <= 4; dy++) {
-                if (!setAt(cs, x + side, y + dy, z, dy == 2 ? glow : frame)) return false;
+                // Pull #14: more glow lining the opening, so the gate looks lit
+                if (!setAt(cs, x + side, y + dy, z, dy == 2 || dy == 3 ? glow : frame)) return false;
             }
             if (!setAt(cs, x + side, y + 6, z, cap)) return false;
         }
         for (int dx = -2; dx <= 2; dx++) {
-            if (!setAt(cs, x + dx, y + 5, z, dx == 0 ? glow : frame)) return false;
+            if (!setAt(cs, x + dx, y + 5, z, Math.abs(dx) <= 1 ? glow : frame)) return false;
         }
         return true;
     }

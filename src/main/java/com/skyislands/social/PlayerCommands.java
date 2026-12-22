@@ -185,6 +185,40 @@ public final class PlayerCommands {
         }
     }
 
+    /** Pull #14 (item 4): /chat shows which language chats you hear; /chat en off, /chat fr on, ... */
+    public static final class LanguageChatCmd extends AbstractPlayerCommand {
+
+        public LanguageChatCmd(String name) {
+            super(name, "English and French chats: /chat en off, /chat fr on / Chats anglais et français");
+            setPermissionGroup(GameMode.Adventure);
+            com.skyislands.command.MultiWord.addTo(this, "Turn a chat on or off: en or fr, then on or off", "words", 2,
+                    (ctx, store, ref, player, world, text) -> change(player, text));
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            player.sendMessage(Fr.raw(player, "[Sky Islands] " + ChatChannels.status(player.getUuid())));
+        }
+
+        private static void change(PlayerRef player, String text) {
+            String[] w = text.strip().split("\\s+");
+            String ch = w.length >= 1 ? ChatChannels.channelOf(w[0]) : null;
+            Boolean on = null;
+            if (w.length >= 2) {
+                String v = lower(w[1]);
+                if (v.equals("on") || v.equals("oui") || v.equals("yes")) on = true;
+                if (v.equals("off") || v.equals("non") || v.equals("no")) on = false;
+            }
+            if (ch == null || on == null) {
+                player.sendMessage(Fr.raw(player, "[Sky Islands] Use /chat en on, /chat en off, /chat fr on or /chat fr off."));
+                return;
+            }
+            ChatChannels.set(player.getUuid(), ch, on);
+            player.sendMessage(Fr.raw(player, "[Sky Islands] " + ChatChannels.status(player.getUuid())));
+        }
+    }
+
     static String lower(String s) {
         return s.toLowerCase(Locale.ROOT);
     }

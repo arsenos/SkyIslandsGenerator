@@ -106,7 +106,8 @@ public final class ChestDelivery {
     // batch 9's -Z ended up "in front" for a bird flying north and 9b's +Z beside a bird flying east.
     // So the offset is now worked out from the bird's heading and refreshed whenever the bird turns.
     /** Default drop of the chest below the bird's origin, in blocks (negative = above it). */
-    public static final double DEFAULT_CARRY_DOWN = -0.55;
+    // Pull #14 (item 18): lower, so the chest hangs under the bird (Sam saw it held against the bird's chest at -0.55)
+    public static final double DEFAULT_CARRY_DOWN = 0.5;
     /** Default shift of the chest behind the bird's origin, along its heading, in blocks. */
     // batch 13 (item 14): no shift along the heading by default, so the chest hangs right under the bird
     // (Sam saw it off to the side with the old 0.85)

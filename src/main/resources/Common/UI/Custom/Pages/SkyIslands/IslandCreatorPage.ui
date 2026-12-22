@@ -25,15 +25,22 @@ Group #Frame {
 
     $S.@GoldRule { @Anchor = (Top: 4, Bottom: 6); }
 
+    // Pull #14 (item 8): the hint on two full lines, the state on its own, space before the button
     Group #PvpRow {
       LayoutMode: Left;
-      Anchor: (Height: 40, Bottom: 6);
+      Anchor: (Height: 54, Bottom: 6);
       Background: (Color: #161e33(0.85));
       Padding: (Horizontal: 10);
-      Label { Anchor: (Width: 220); Text: "PvP on this island"; Style: $S.@RowLabel; }
-      Label { FlexWeight: 1; Text: "Can players hurt each other here? You can change it later in /i permissions."; Style: $S.@HintLabel; }
-      Label #PvpValue { Anchor: (Width: 60); Text: "OFF"; Style: $S.@ValueLabel; }
-      $S.@SmallButton #Pvp { @Text = "Turn PvP on"; @Anchor = (Width: 150, Top: 6); }
+      Label #PvpLabel { Anchor: (Width: 200); Text: "PvP on this island"; Style: $S.@RowLabel; }
+      Group {
+        FlexWeight: 1;
+        LayoutMode: Top;
+        Padding: (Top: 6);
+        Label #PvpHint1 { Anchor: (Height: 20); Text: "Can players hurt each other here?"; Style: $S.@HintLabel; }
+        Label #PvpHint2 { Anchor: (Height: 20); Text: "You can change it later in /i permissions."; Style: $S.@HintLabel; }
+      }
+      Label #PvpValue { Anchor: (Width: 70, Right: 16); Text: "(OFF)"; Style: $S.@ValueLabel; }
+      $S.@SmallButton #Pvp { @Text = "Turn PvP on"; @Anchor = (Width: 150, Top: 13); }
     }
 
     Group #ContentArea {

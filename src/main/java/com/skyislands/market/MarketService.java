@@ -1181,7 +1181,10 @@ public final class MarketService {
                 if (gy == PortalFrames.UNLOADED) continue;
                 y = (gy == PortalFrames.NONE ? hint : gy) + 1;
             }
-            Ref<EntityStore> spawned = spawnKeeper(store, new Vector3d(x, y, z), s.ownerName + "'s Stall #" + (s.index + 1));
+            // Pull #14 (item 2): hand-made stalls already say "Stall #3: Poluxa" over their sign, so their keeper
+            // gets no second name plate
+            Ref<EntityStore> spawned = spawnKeeper(store, new Vector3d(x, y, z),
+                    StallSetup.rects().isEmpty() ? s.ownerName + "'s Stall #" + (s.index + 1) : null);
             if (spawned != null) {
                 NPCS.put(s.index, spawned);
                 NPC_KEY.put(s.index, key(s));
@@ -1220,7 +1223,7 @@ public final class MarketService {
 
     /** Frozen, invulnerable, never-saved keeper with a name plate (like the trading island's merchants). */
     @Nullable
-    private static Ref<EntityStore> spawnKeeper(Store<EntityStore> store, Vector3d pos, String name) {
+    private static Ref<EntityStore> spawnKeeper(Store<EntityStore> store, Vector3d pos, @Nullable String name) {
         String role = keeperRole();
         if (role == null) return null;
         NPCPlugin npc = NPCPlugin.get();
@@ -1230,7 +1233,7 @@ public final class MarketService {
                         holder.ensureComponent(Frozen.getComponentType());
                         holder.ensureComponent(Invulnerable.getComponentType());
                         holder.ensureComponent(EntityStore.REGISTRY.getNonSerializedComponentType());
-                        holder.putComponent(Nameplate.getComponentType(), new Nameplate(name));
+                        if (name != null) holder.putComponent(Nameplate.getComponentType(), new Nameplate(name));
                     }, null);
             if (pair == null) return null;
             Ref<EntityStore> ref = pair.first();
@@ -1238,7 +1241,7 @@ public final class MarketService {
             store.ensureComponent(ref, Frozen.getComponentType());
             store.ensureComponent(ref, Invulnerable.getComponentType());
             store.ensureComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType());
-            store.putComponent(ref, Nameplate.getComponentType(), new Nameplate(name));
+            if (name != null) store.putComponent(ref, Nameplate.getComponentType(), new Nameplate(name));
             return ref;
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Market: could not spawn a stall keeper (" + role + ")");

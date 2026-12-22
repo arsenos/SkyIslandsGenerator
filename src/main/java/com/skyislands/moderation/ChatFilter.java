@@ -246,6 +246,13 @@ public final class ChatFilter {
             setCancelled.invoke(event, true);
             return;
         }
+        // Pull #14 (items 4 and 17): English and French chats. The mod sends each reader their own line (titles in
+        // their language) and cancels the server's line.
+        if (com.skyislands.social.ChatChannels.enabled()) {
+            setCancelled.invoke(event, true);
+            com.skyislands.social.ChatChannels.send(player, clean);
+            return;
+        }
         String prefix = com.skyislands.social.Chat.prefix(player);
         if (setContent != null && (!prefix.isEmpty() || !clean.equals(text))) {
             setContent.invoke(event, prefix + clean);

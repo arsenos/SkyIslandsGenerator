@@ -407,7 +407,10 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     }
 
     private void pushPvp(UICommandBuilder cmd) {
-        cmd.set("#PvpValue.Text", pvp ? "ON" : "OFF");
+        cmd.set("#PvpValue.Text", pvp ? "(ON)" : "(OFF)");
+        cmd.set("#PvpLabel.Text", com.skyislands.social.Fr.text(playerRef, "PvP on this island"));
+        cmd.set("#PvpHint1.Text", com.skyislands.social.Fr.text(playerRef, "Can players hurt each other here?"));
+        cmd.set("#PvpHint2.Text", com.skyislands.social.Fr.text(playerRef, "You can change it later in /i permissions."));
         cmd.set("#Pvp.Text", com.skyislands.social.Fr.text(playerRef, pvp ? "Turn PvP off" : "Turn PvP on"));
     }
 

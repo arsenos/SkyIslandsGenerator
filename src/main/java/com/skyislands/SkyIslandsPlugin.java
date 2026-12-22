@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.7.0 (batch 13)";
+    public static final String VERSION = "0.8.0 (Pull #14)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -136,6 +136,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.Stats());
         getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.ChecklistCmd());
         getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.IslandChatCmd());
+        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // Pull #14
         getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.Report());
         getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.ReportsCmd());
         PlayerJoinListener joinListener = new PlayerJoinListener(service);
@@ -145,11 +146,13 @@ public class SkyIslandsPlugin extends JavaPlugin {
     @Override
     protected void start() {
         builder.start();
+        com.skyislands.worldgen.IslandWorldMaker.install();   // Pull #14 (item 20): no island world? make one
         getLogger().atInfo().log("SkyIslandsGenerator " + VERSION + " is running.");
     }
 
     @Override
     protected void shutdown() {
+        com.skyislands.worldgen.IslandWorldMaker.stop();
         com.skyislands.vote.VoteService.stop();
         com.skyislands.lore.ShrineService.stop();
         com.skyislands.events.SkyEvents.stop();
