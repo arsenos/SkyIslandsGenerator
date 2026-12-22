@@ -1,0 +1,114 @@
+{
+  "RenderMode": "BlendAdd",
+  "EmitOffset": {
+    "X": {
+      "Min": -1.1,
+      "Max": 1.1
+    },
+    "Y": {
+      "Min": -1.6,
+      "Max": 1.6
+    },
+    "Z": {
+      "Min": -0.04,
+      "Max": 0.04
+    }
+  },
+  "ParticleRotationInfluence": "Billboard",
+  "LinearFiltering": true,
+  "LightInfluence": 0,
+  "MaxConcurrentParticles": 40,
+  "ParticleLifeSpan": {
+    "Min": 2.4,
+    "Max": 3.2
+  },
+  "ParticleRotateWithSpawner": false,
+  "TrailSpawnerPositionMultiplier": 1,
+  "TrailSpawnerRotationMultiplier": 1,
+  "SpawnRate": {
+    "Min": 12.0,
+    "Max": 15.0
+  },
+  "InitialVelocity": {
+    "Yaw": {
+      "Min": 0.0,
+      "Max": 360.0
+    },
+    "Pitch": {
+      "Min": -5.0,
+      "Max": 5.0
+    },
+    "Speed": {
+      "Min": 0.0,
+      "Max": 0.03
+    }
+  },
+  "Attractors": [
+    {
+      "Position": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "RadialAxis": {
+        "X": 0,
+        "Y": 0,
+        "Z": 1
+      },
+      "RadialAcceleration": 0.0,
+      "RadialTangentAcceleration": 0.25,
+      "DampingMultiplier": {
+        "X": 0.9,
+        "Y": 0.9,
+        "Z": 0.5
+      },
+      "RadialTangentImpulse": 0.08,
+      "RadialImpulse": 0.0
+    }
+  ],
+  "Particle": {
+    "Texture": "Particles/Textures/SkyIslands/PortalGlow.png",
+    "FrameSize": {
+      "Width": 64,
+      "Height": 64
+    },
+    "ScaleRatioConstraint": "OneToOne",
+    "Animation": {
+      "0": {
+        "Scale": {
+          "X": {
+            "Min": 1,
+            "Max": 1
+          },
+          "Y": {
+            "Min": 1,
+            "Max": 1
+          }
+        },
+        "Opacity": 0
+      },
+      "25": {
+        "Opacity": 0.38
+      },
+      "75": {
+        "Opacity": 0.38
+      },
+      "100": {
+        "Opacity": 0
+      }
+    },
+    "InitialAnimationFrame": {
+      "Scale": {
+        "X": {
+          "Min": 2.2,
+          "Max": 2.8
+        },
+        "Y": {
+          "Min": 2.2,
+          "Max": 2.8
+        }
+      },
+      "Opacity": 0.0
+    }
+  }
+}

@@ -1,6 +1,9 @@
 {
   "Spawners": [
     {
+      "SpawnerId": "SkyIslands_PortalSheet_Local"
+    },
+    {
       "SpawnerId": "SkyIslands_PortalSwirl_Local"
     }
   ],

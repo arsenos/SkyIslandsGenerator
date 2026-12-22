@@ -235,9 +235,18 @@ public final class IslandBuilder {
 
     /** One 32x32 chunk column slice, vertically limited to one 32-tall section. loadOnly = just make
      *  sure it's generated (the world generator draws the island there). */
-    private record Section(int x0, int y0, int z0, boolean loadOnly, int vx, int vy, int vz, int lo, int hi) {
+    private record Section(int x0, int y0, int z0, boolean loadOnly, int vx, int vy, int vz, int lo, int hi, boolean fluidOnly) {
         Section(int x0, int y0, int z0, boolean loadOnly) {
-            this(x0, y0, z0, loadOnly, 0, Integer.MIN_VALUE, 0, 0, 0);
+            this(x0, y0, z0, loadOnly, 0, Integer.MIN_VALUE, 0, 0, 0, false);
+        }
+
+        Section(int x0, int y0, int z0, boolean loadOnly, int vx, int vy, int vz, int lo, int hi) {
+            this(x0, y0, z0, loadOnly, vx, vy, vz, lo, hi, false);
+        }
+
+        /** Pull #15 (item 5): a section that only gets its water and lava wiped (around and under a deleted island). */
+        static Section fluidSweep(int x0, int y0, int z0) {
+            return new Section(x0, y0, z0, false, 0, Integer.MIN_VALUE, 0, 0, 0, true);
         }
 
         boolean verify() { return vy != Integer.MIN_VALUE; }
@@ -268,6 +277,9 @@ public final class IslandBuilder {
         final BlockType[] typeCache = new BlockType[1 << 16];
         final LongOpenHashSet tinted = new LongOpenHashSet();
         boolean tintWarned;
+        boolean fluidWarned;
+        int fluidsWiped;
+        boolean fluidLogged;
 
         Job(World world, IslandPlot plot, Consumer<IslandPlot> onDone, boolean clear) {
             this.clear = clear;
@@ -342,6 +354,36 @@ public final class IslandBuilder {
                 }
             }
             if (clear) {
+                // Pull #15 (item 5): water and lava that flowed off the island (waterfalls, lava falls) sit
+                // outside the island's own columns and below it, where the block clear never reached, and they
+                // poured over the next island built there. Wipe every bit of fluid in the island's chunks, one
+                // chunk further out on each side, from the bottom of the world to the top of the cleared space.
+                java.util.HashSet<Section> have = new java.util.HashSet<>(list);
+                int top = Integer.MIN_VALUE;
+                for (int cx = cx0; cx <= cx1; cx++) {
+                    for (int cz = cz0; cz <= cz1; cz++) {
+                        for (int lx = 0; lx < 32; lx += 4) {
+                            for (int lz = 0; lz < 32; lz += 4) {
+                                IslandShaper.Column c = shaper.column(cx * 32 + lx, cz * 32 + lz);
+                                if (c != null) top = Math.max(top, c.maxY);
+                            }
+                        }
+                    }
+                }
+                top = top == Integer.MIN_VALUE ? 319 : Math.min(319, top + CLEAR_ABOVE);
+                int sweeps = 0;
+                for (int cx = cx0 - 1; cx <= cx1 + 1; cx++) {
+                    for (int cz = cz0 - 1; cz <= cz1 + 1; cz++) {
+                        if (existing != null && !existing.contains(ChunkUtil.indexChunk(cx, cz))) continue;
+                        for (int sy = 0; sy <= top >> 5; sy++) {
+                            if (have.contains(new Section(cx * 32, sy * 32, cz * 32, false))) continue;
+                            list.add(Section.fluidSweep(cx * 32, sy * 32, cz * 32));
+                            sweeps++;
+                        }
+                    }
+                }
+                LOG.at(Level.INFO).log("[SkyIslands] " + plot.id() + ": deleting " + (list.size() - sweeps)
+                        + " island section(s) and wiping water/lava in " + sweeps + " more around and under it");
                 sections = list;
                 notifyOwner("Deleting your island...");
                 return;
@@ -368,7 +410,12 @@ public final class IslandBuilder {
                 staleLogged = true;
                 LOG.at(Level.INFO).log("[SkyIslands] " + plot.id() + ": filled " + staleColumns + " old empty chunk column(s) live");
             }
-            return sections != null && sectionIndex >= sections.size();
+            boolean done = sections != null && sectionIndex >= sections.size();
+            if (done && fluidsWiped > 0 && !fluidLogged) {
+                fluidLogged = true;
+                LOG.at(Level.INFO).log("[SkyIslands] " + plot.id() + ": removed " + fluidsWiped + " block(s) of old water/lava");
+            }
+            return done;
         }
 
         /** Runs on the world thread. */
@@ -421,8 +468,18 @@ public final class IslandBuilder {
                     }
                 } else if (s.loadOnly) {
                     cursor = 32 * 32; // generated (and drawn by the world generator) by loading it
-                } else if (!clear && cursor == 0 && tinted.add(ChunkUtil.indexChunk(s.x0 >> 5, s.z0 >> 5))) {
-                    tintChunk(chunkStore, s);
+                } else if (s.fluidOnly) {
+                    fluidsWiped += wipeAllFluids(chunkStore, s);
+                    cursor = 32 * 32;
+                } else {
+                    if (cursor == 0) {
+                        // Pull #15 (item 5): no old water or lava left in this section, before a delete clears it
+                        // or a build fills it (water left by an island deleted before this fix).
+                        fluidsWiped += wipeAllFluids(chunkStore, s);
+                    }
+                    if (!clear && cursor == 0 && tinted.add(ChunkUtil.indexChunk(s.x0 >> 5, s.z0 >> 5))) {
+                        tintChunk(chunkStore, s);
+                    }
                 }
                 // Look the section's components up once (BlockOperations.setBlock(store, ref, ...) does these
                 // 4 lookups for every single block), then call the overload that takes them directly.
@@ -523,6 +580,41 @@ public final class IslandBuilder {
                     tintWarned = true;
                     LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Could not set grass colour on a live chunk");
                 }
+            }
+        }
+
+        /** Pull #15 (item 5): removes every water/lava cell in the current section. Returns how many. */
+        private int wipeAllFluids(ChunkStore chunkStore, Section s) {
+            try {
+                var store = chunkStore.getStore();
+                var fsec = store.getComponent(ref,
+                        com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection.getComponentType());
+                if (fsec == null) return 0;
+                var bsec = store.getComponent(ref,
+                        com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection.getComponentType());
+                var csec = store.getComponent(ref,
+                        com.hypixel.hytale.server.core.universe.world.chunk.section.ChunkSection.getComponentType());
+                int n = 0;
+                for (int ly = 0; ly < 32; ly++) {
+                    for (int lz = 0; lz < 32; lz++) {
+                        for (int lx = 0; lx < 32; lx++) {
+                            int x = s.x0 + lx, y = s.y0 + ly, z = s.z0 + lz;   // world coordinates, as placeFluids uses
+                            if (fsec.getFluidId(x, y, z) == 0) continue;
+                            fsec.setFluid(x, y, z, 0, (byte) 0);
+                            if (csec != null && bsec != null) {
+                                BlockOperations.updateBlockArea(chunkStore, csec, bsec, x, y, z);
+                            }
+                            n++;
+                        }
+                    }
+                }
+                return n;
+            } catch (Throwable t) {
+                if (!fluidWarned) {
+                    fluidWarned = true;
+                    LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Could not wipe water/lava in a section of " + plot.id());
+                }
+                return 0;
             }
         }
 

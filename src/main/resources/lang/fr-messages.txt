@@ -282,3 +282,4 @@ You can change it later in /i permissions. => Tu pourras le changer plus tard da
 English chat {}, French chat {}. Turn one off with /chat en off or /chat fr off (and back on with on). => Chat anglais : {}, chat français : {}. Pour en couper un : /chat en off ou /chat fr off (et on pour le remettre).
 Use /chat en on, /chat en off, /chat fr on or /chat fr off. => Utilise /chat en on, /chat en off, /chat fr on ou /chat fr off.
 Use reset, up, down, left, right, forward or back. => Utilise reset, up, down, left, right, forward ou back.
+Closest free spot picked: {}, {}. Press Build here to build it there, or pick another square. => Place libre la plus proche choisie : {}, {}. Appuie sur Construire ici pour bâtir là, ou choisis une autre case.
