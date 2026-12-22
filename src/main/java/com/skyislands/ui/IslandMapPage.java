@@ -424,12 +424,19 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         selZ = spot[1];
         viewX = clampView(snapTo(selX, zoom()));
         viewZ = clampView(snapTo(selZ, zoom()));
+        // Pull #15 (item 4): only pick the spot and show it. The Closest free spot button stays on screen (it used
+        // to jump straight to the "watch it build?" question, which hides it), so the player can look, click it
+        // again, or press Build here.
         UICommandBuilder cmd = new UICommandBuilder();
+        if (askingWatch) endWatchQuestion(cmd);
         pushCells(cmd);
         pushInfo(cmd);
-        cmd.set("#StatusText.Visible", false);
+        cmd.set("#StatusText.Text", com.skyislands.social.Fr.text(playerRef, "Closest free spot picked: " + selX + ", " + selZ
+                + ". Press Build here to build it there, or pick another square."));
+        cmd.set("#StatusText.Visible", true);
         sendUpdate(cmd, false);
-        onBuild(ref, store);
+        LOG.at(Level.INFO).log("[SkyIslands] Closest free spot for " + playerRef.getUsername() + " (width " + settings.width()
+                + "): " + selX + ", " + selZ);
     }
 
     /**

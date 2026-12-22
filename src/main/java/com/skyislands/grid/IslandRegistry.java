@@ -255,14 +255,26 @@ public class IslandRegistry {
         }
         int step = SkyGrid.TILE_SIZE;
         int[][] dirs = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};   // east, south, west, north = clockwise seen from above
-        int x = 0, z = 0, d = 0, leg = 1, done = 0;
+        int x = 0, z = 0, d = 0, leg = 1;
+        // Pull #15 (item 4): the spiral alone could take a far corner of one ring before a closer spot on the next
+        // ring ("sometimes it's in the wrong spot"). Now the spiral keeps going until no spot left on it can be
+        // closer, and the closest free spot wins (a tie goes to the one the clockwise spiral reached first).
+        int[] best = null;
+        double bestD = Double.MAX_VALUE;
         for (int steps = 0; steps < SPIRAL_MAX_STEPS; ) {
             for (int twice = 0; twice < 2; twice++) {
                 for (int k = 0; k < leg; k++) {
+                    int ring = Math.max(Math.abs(x), Math.abs(z));
+                    if (best != null && (double) (ring - 1) * step > bestD) return best;
                     int bx = cx + x * step, bz = cz + z * step;
-                    if (Math.abs(bx) > SkyGrid.MAX_COORD && Math.abs(bz) > SkyGrid.MAX_COORD) return null;
+                    if (Math.abs(bx) > SkyGrid.MAX_COORD && Math.abs(bz) > SkyGrid.MAX_COORD) return best;
                     if (tryCandidateAtBlock(bx, bz, spanBlocks, width, plots) != null) {
-                        return new int[]{alignedCenter(bx, width), alignedCenter(bz, width)};
+                        int ax = alignedCenter(bx, width), az = alignedCenter(bz, width);
+                        double dist = Math.hypot(ax - cx, az - cz);
+                        if (dist < bestD - 0.5) {
+                            best = new int[]{ax, az};
+                            bestD = dist;
+                        }
                     }
                     x += dirs[d][0];
                     z += dirs[d][1];
@@ -271,9 +283,8 @@ public class IslandRegistry {
                 d = (d + 1) % 4;
             }
             leg++;
-            done++;
         }
-        return null;
+        return best;
     }
 
     /** True if a {@code width}-wide island may be placed centred on map cell (cellX, cellZ) (cell = PLACEMENT_STEP). */
