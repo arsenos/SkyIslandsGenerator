@@ -431,21 +431,41 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         onBuild(ref, store);
     }
 
-    /** The cell (in PLACEMENT_STEP units) the auto-placer would pick: rings outward from the lobby, same order. */
+    /**
+     * Batch 13 (item 5): the free cell (in PLACEMENT_STEP units) nearest to the Starter Lobby by real distance.
+     * Rings go outward from the lobby; once a ring is farther than the best spot found, the search stops, so a
+     * spot on a ring's corner never wins over a closer one on the next ring's side.
+     */
     @Nullable
     private int[] closestFreeCell(int width) {
         IslandRegistry reg = service.registry();
-        int maxRing = SkyGrid.MAX_COORD / SkyGrid.PLACEMENT_STEP;
-        if (reg.isCellFree(0, 0, width)) return new int[]{0, 0};
-        for (int ring = 1; ring <= maxRing; ring++) {
-            for (int i = -ring; i < ring; i++) {
-                if (reg.isCellFree(ring, i, width)) return new int[]{ring, i};      // east side
-                if (reg.isCellFree(-i, ring, width)) return new int[]{-i, ring};    // south side
-                if (reg.isCellFree(-ring, -i, width)) return new int[]{-ring, -i};  // west side
-                if (reg.isCellFree(i, -ring, width)) return new int[]{i, -ring};    // north side
+        int step = SkyGrid.PLACEMENT_STEP;
+        int cx = 0, cz = 0;
+        IslandPlot lobby = reg.findById(com.skyislands.grid.IslandRegistry.STARTER_ID).orElse(null);
+        if (lobby != null) {
+            cx = Math.round((float) lobby.centerWorldX() / step);
+            cz = Math.round((float) lobby.centerWorldZ() / step);
+        }
+        int maxRing = 2 * SkyGrid.MAX_COORD / step;
+        int[] best = null;
+        long bestD = Long.MAX_VALUE;
+        for (int ring = 0; ring <= maxRing; ring++) {
+            if (best != null && (long) ring * ring > bestD) break;   // every cell on this ring is farther
+            for (int dx = -ring; dx <= ring; dx++) {
+                for (int dz = -ring; dz <= ring; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
+                    long d = (long) dx * dx + (long) dz * dz;
+                    if (d >= bestD) continue;
+                    int x = cx + dx, z = cz + dz;
+                    if (Math.abs(x) * step > SkyGrid.MAX_COORD || Math.abs(z) * step > SkyGrid.MAX_COORD) continue;
+                    if (reg.isCellFree(x, z, width)) {
+                        best = new int[]{x, z};
+                        bestD = d;
+                    }
+                }
             }
         }
-        return null;
+        return best;
     }
 
     private void onBuild(Ref<EntityStore> ref, Store<EntityStore> store) {
