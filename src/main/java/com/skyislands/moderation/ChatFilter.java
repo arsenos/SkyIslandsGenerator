@@ -244,12 +244,14 @@ public final class ChatFilter {
         com.skyislands.social.Afk.activity(player);
         if (com.skyislands.social.Chat.redirect(player, clean)) {
             setCancelled.invoke(event, true);
+            noReaders(event);   // Pull #15 (item 23)
             return;
         }
         // Pull #14 (items 4 and 17): English and French chats. The mod sends each reader their own line (titles in
         // their language) and cancels the server's line.
         if (com.skyislands.social.ChatChannels.enabled()) {
             setCancelled.invoke(event, true);
+            noReaders(event);   // Pull #15 (item 23)
             com.skyislands.social.ChatChannels.send(player, clean);
             return;
         }
@@ -262,6 +264,46 @@ public final class ChatFilter {
         // sender's English titles to everyone.
         String prefixFr = com.skyislands.social.Chat.prefix(player, com.skyislands.social.Lang.FR);
         if (!prefix.isEmpty() && !prefix.equals(prefixFr)) wrapFormatter(event, prefix, prefixFr);
+    }
+
+    private static volatile boolean readersLogged;
+
+    /**
+     * Pull #15 (item 23): Sam still saw a second, untagged copy of each line (the server's or EssentialsPlus's general
+     * chat) next to the [EN] / [FR] one. Cancelling the event isn't enough for a chat mod that sends the line anyway,
+     * so the line's list of readers is emptied too: whoever still sends it sends it to nobody. Unconfirmed: if the
+     * copy still shows, it comes from EssentialsPlus's own chat setting (Thursday list).
+     */
+    private static void noReaders(Object event) {
+        String how = null;
+        try {
+            Method get = findMethod(event.getClass(), "getTargets", 0);
+            if (get == null) get = findMethod(event.getClass(), "getRecipients", 0);
+            Object t = get == null ? null : get.invoke(event);
+            if (t instanceof java.util.Collection<?> col) {
+                try {
+                    col.clear();
+                    how = "emptied";
+                } catch (UnsupportedOperationException e) {
+                    // fixed list: replace it below
+                }
+            }
+            if (how == null) {
+                Method set = findMethod(event.getClass(), "setTargets", 1);
+                if (set == null) set = findMethod(event.getClass(), "setRecipients", 1);
+                if (set != null && set.getParameterTypes()[0].isAssignableFrom(java.util.ArrayList.class)) {
+                    set.invoke(event, new java.util.ArrayList<>());
+                    how = "replaced";
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            how = "failed (" + e + ")";
+        }
+        if (!readersLogged) {
+            readersLogged = true;
+            LOG.at(Level.INFO).log("[SkyIslands] Chat: the server's own copy of each line is cancelled; its reader list "
+                    + (how == null ? "couldn't be found on this server" : how) + ".");
+        }
     }
 
     @Nullable

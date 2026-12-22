@@ -585,6 +585,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         }
         LOG.at(Level.INFO).log("[SkyIslands] " + playerRef.getUsername() + " picked " + id + " at "
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " on the map, settings " + s);
+        service.markIslandCreated(owner);   // Pull #15 (item 24): the creation wait starts here too
         service.resumeBuildIfNeeded(world, plot, true);
         return plot;
     }

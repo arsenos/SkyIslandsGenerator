@@ -263,6 +263,14 @@ public final class IslandService {
         return SkyGrid.RANDOM_WIDTH_MIN + 10 * ThreadLocalRandom.current().nextInt(steps + 1);
     }
 
+    /**
+     * Pull #15 (item 24): starts the 10-minute creation wait. The island map (the usual way islands are made) claimed
+     * its spot itself and never started the wait, so Poluxa could delete and build again at once.
+     */
+    public void markIslandCreated(@Nonnull String ownerUuid) {
+        limits.markIslandAction(ownerUuid);
+    }
+
     /** True if the player may claim one more island now (island limit and creation cooldown). */
     public boolean canCreateAnother(@Nonnull PlayerRef player) {
         return createBlockedReason(player) == null;
