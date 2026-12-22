@@ -51,7 +51,11 @@ public final class SocialService {
 
     private static final long TICK_MS = 2_000L;
     /** Batch 13: a bigger, brighter twinkle made for the border (the old firefly specks were too small to see). */
-    private static final String[] SPARKLES = {"SkyIslands_Sparkle", "SkyIslands_Fireflies"};
+    // Pull #15 (item 16): Sam saw no border sparkles after Pull #14. Unconfirmed cause (no console line yet): the
+    // Pull #14 twinkle was tiny (0.2 to 0.3 of a block), one every 2 s per edge, pale green and added onto the
+    // bright daytime sky, so it didn't show. SkyIslands_Border is a warm gold glow about three times bigger.
+    private static final String[] SPARKLES = {"SkyIslands_Border", "SkyIslands_Sparkle", "SkyIslands_Fireflies"};
+    private static final Set<UUID> SPARKLE_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static volatile String sparkle;
     private static volatile boolean sparkleChecked;
     private static volatile long sparkleNextLook;
@@ -131,6 +135,7 @@ public final class SocialService {
      */
     public static void onJoin(@Nonnull PlayerRef player, boolean firstJoin, boolean hasIsland) {
         try {
+            Afk.joined(player.getUuid());   // Pull #15 (item 9): idle timer starts fresh on every join
             String uuid = player.getUuid().toString();
             SocialStore.PlayerData d = SocialStore.player(uuid);
             boolean known = d.firstSeen > 0;
@@ -307,12 +312,16 @@ public final class SocialService {
                 }
                 double dx = ex - pos.x, dz = ez - pos.z;
                 if (dx * dx + dz * dz > 32 * 32) continue;
-                for (int k = 0; k < 1; k++) {   // Pull #14: one twinkle per edge (Sam: too much and too bright)
-                    double along = rnd.nextDouble(-10, 10);
+                if (SPARKLE_LOGGED.add(p.getUuid())) {
+                    SocialStore.LOG.at(Level.INFO).log("[SkyIslands] Border sparkles (" + sparkleId + ") showing for " + p.getUsername()
+                            + " at the edge of " + plot.id() + ", " + (int) Math.sqrt(dx * dx + dz * dz) + " blocks away.");
+                }
+                for (int k = 0; k < 2; k++) {   // Pull #15: two soft glows per edge, closer to the player (Pull #14: one)
+                    double along = rnd.nextDouble(-6, 6);
                     double x = edge < 2 ? ex : ex + along;
                     double z = edge < 2 ? ez + along : ez;
-                    double y = pos.y + rnd.nextDouble(0.0, 2.5);
-                    sendParticle(sparkleId, x, y, z, 0.8f, List.of(p));
+                    double y = pos.y + rnd.nextDouble(0.3, 2.0);
+                    sendParticle(sparkleId, x, y, z, 1.0f, List.of(p));
                 }
             }
         }

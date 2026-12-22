@@ -233,8 +233,30 @@ final class MarketBuilder {
 
     // ------------------------------------------------------------------ waypoint board
 
-    /** Board stands this many blocks south (+Z) of the lobby spawn, facing it. */
-    static final int BOARD_OFFSET = 7;
+    /** Board stands this many blocks south (+Z) of the lobby spawn, facing it (Pull #15 item 2: 5 further out). */
+    static final int BOARD_OFFSET = 12;
+
+    /**
+     * Pull #15 (item 2): takes down a waypoint board built by an older version ({x, floorY, z}): its posts,
+     * planks and lanterns above the floor. False if the chunks aren't loaded.
+     */
+    static boolean clearBoard(ChunkStore cs, int[] pos) {
+        int bx = pos[0], f = pos[1], bz = pos[2];
+        if (!PortalFrames.ensureLoaded(cs, bx - 4, f - 2, bz - 2, bx + 4, f + 8, bz + 1)) return false;
+        java.util.Set<Integer> ours = new java.util.HashSet<>();
+        for (String[] names : new String[][]{POST, PLANKS, LANTERN}) {
+            for (String n : names) {
+                int i = id(new String[]{n});
+                if (i > 0) ours.add(i);
+            }
+        }
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int y = f + 1; y <= f + 6; y++) {
+                if (ours.contains(PortalFrames.blockAt(cs, bx + dx, y, bz))) PortalFrames.setAt(cs, bx + dx, y, bz, 0);
+            }
+        }
+        return true;
+    }
 
     /** Builds the board near the lobby spawn. Returns {x, floorY, z} or null if not loaded yet. */
     @Nullable

@@ -33,7 +33,17 @@ public final class Afk {
     private static final Set<UUID> TAGGED = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> WARNED = ConcurrentHashMap.newKeySet();
 
+    /** Pull #15 (item 9): who was online at the last tick, so someone who just came back starts with a fresh timer. */
+    private static volatile Set<UUID> online = Set.of();
+    /** Time while a player is still loading in that never counts as idle. */
+    private static final long JOIN_GRACE_MS = 60_000L;
+
     private Afk() {
+    }
+
+    /** Pull #15 (item 9): a player joined: start their idle timer from now (plus loading time). */
+    public static void joined(@Nonnull UUID id) {
+        forget(id);
     }
 
     /** Chat or any action: the player is back. */
@@ -61,6 +71,19 @@ public final class Afk {
         long now = System.currentTimeMillis();
         long tagAfter = c.afkTagMinutes * 60_000L;
         long kickAfter = c.afkKickMinutes * 60_000L;
+        Set<UUID> was = online;
+        Set<UUID> now_ = new java.util.HashSet<>();
+        for (PlayerRef p : Universe.get().getPlayers()) now_.add(p.getUuid());
+        // Pull #15 (item 9): Poluxa was kicked as she came back: her last-moved time from before she left was kept,
+        // and she logged back in at the same spot, so she read as idle for ages. Anyone not online at the last
+        // tick starts fresh, and timers of players who left are dropped.
+        LAST.keySet().retainAll(now_);
+        TAGGED.retainAll(now_);
+        WARNED.retainAll(now_);
+        for (UUID id : now_) {
+            if (!was.contains(id)) LAST.remove(id);
+        }
+        online = now_;
         for (PlayerRef p : Universe.get().getPlayers()) {
             UUID id = p.getUuid();
             Vector3d pos;
@@ -70,12 +93,16 @@ public final class Afk {
                 continue;
             }
             Seen s = LAST.get(id);
-            if (s == null || Math.abs(s.x - pos.x) > 0.3 || Math.abs(s.y - pos.y) > 0.3 || Math.abs(s.z - pos.z) > 0.3) {
-                LAST.put(id, new Seen(pos.x, pos.y, pos.z, now));
-                if (s != null) activity(p);
+            if (s == null) {
+                LAST.put(id, new Seen(pos.x, pos.y, pos.z, now + JOIN_GRACE_MS));   // loading in doesn't count
                 continue;
             }
-            long idle = now - s.since;
+            if (Math.abs(s.x - pos.x) > 0.3 || Math.abs(s.y - pos.y) > 0.3 || Math.abs(s.z - pos.z) > 0.3) {
+                LAST.put(id, new Seen(pos.x, pos.y, pos.z, now));
+                activity(p);
+                continue;
+            }
+            long idle = Math.max(0L, now - s.since);
             if (idle >= tagAfter && TAGGED.add(id)) setNameplate(p, "[AFK] " + p.getUsername());
             boolean staff = IslandProtection.isAdmin(p) || p.hasPermission(com.skyislands.moderation.Moderation.MODERATOR_PERMISSION);
             if (staff || kickAfter <= 0) continue;

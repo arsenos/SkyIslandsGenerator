@@ -1,17 +1,17 @@
 {
-  "version": "0.8.0",
+  "version": "0.9.0",
   "en": [
-    "Two general chats: [EN] and [FR]. You hear both; turn one off with /chat en off or /chat fr off.",
-    "/i help lists every island command. The All islands tab in /i list ranks every island together, yours included.",
-    "The survival gate glows and swirls, and torches mark the protected area around the survival spawn.",
-    "New islands go in a tight spiral around the lobby. Deleting the island you stand on takes you to the lobby.",
-    "Visitors can't pick up items, place water or lava, or scoop up water on your island."
+    "The island creator, the island map, /i list and market stalls are in French for French players.",
+    "Market stalls get a hardwood floor. Once you rent one, a post with a picture frame takes the place of the rent sign: upload your own picture on it.",
+    "The survival gate has a sky-blue glow, and the return gate stands on the ground next to the survival spawn.",
+    "Deleting an island also removes its water and lava, so nothing pours over the next island built there.",
+    "Every player gets the /tpa permissions, and /i help lists every command."
   ],
   "fr": [
-    "Deux chats généraux : [EN] et [FR]. Tu entends les deux ; coupe-en un avec /chat en off ou /chat fr off.",
-    "/i help liste toutes les commandes d'île. L'onglet Toutes les îles de /i list classe toutes les îles ensemble, les tiennes comprises.",
-    "Le portail de survie brille et tourbillonne, et des torches marquent la zone protégée autour du point d'apparition de survie.",
-    "Les nouvelles îles se placent en spirale serrée autour du lobby. Supprimer l'île où tu te trouves te ramène au lobby.",
-    "Les visiteurs ne peuvent pas ramasser d'objets, poser de l'eau ou de la lave, ni prendre de l'eau sur ton île."
+    "Le créateur d'île, la carte des îles, /i list et les étals du marché sont en français pour les joueurs francophones.",
+    "Les étals du marché ont un plancher en bois franc. Quand tu en loues un, un poteau avec un cadre photo remplace le panneau de location : mets-y ta propre image.",
+    "Le portail de survie a une lueur bleu ciel, et le portail de retour se trouve au sol à côté du point d'apparition de survie.",
+    "Supprimer une île enlève aussi son eau et sa lave, pour que rien ne coule sur la prochaine île construite là.",
+    "/tpa fonctionne pour tout le monde, et /i help liste toutes les commandes."
   ]
 }

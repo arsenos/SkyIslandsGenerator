@@ -612,7 +612,8 @@ public final class MarketService {
         }
         saveAsync();
         LOG.at(Level.INFO).log("[SkyIslands] Market: " + player.getUsername() + " claimed stall #" + (chosen + 1));
-        if (cfg.cornerPosts) placeCornerPosts(world, g, chosen);
+        // Pull #15 (item 10): no corner posts any more (Sam: renters build walls one block in and decorate the
+        // outer edge). The cornerPosts setting in market.json is ignored.
         return "You claimed stall #" + (chosen + 1) + " on the " + ISLAND + ": " + where(g, chosen, pos)
                 + ". Only you can build there. Place a chest in it to sell from, then /market price <item> <price>.";
     }

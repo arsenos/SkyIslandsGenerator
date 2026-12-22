@@ -62,6 +62,7 @@ public final class WelcomeService {
             "11. Respect staff: follow staff instructions; disagree through an appeal, not in public chat.",
             "12. Use /report: report problems in game or on Discord; false reports are punished too.",
             "13. Appropriate names: no offensive, impersonating or staff-like names.",
+            "14. Picture frames: no nudity, sexual content, gore or graphic violence, hate symbols, private photos of real people, ads or junk images. The image is removed with a warning; after that, upload rights are taken away or it's a ban.",
             "## Rules for our server's features",
             "Partners: building in the gap between two islands needs both owners to agree with /i partner.",
             "Trust levels: only give visit, build or chest trust to people you trust. If someone abuses it, staff can step in case by case.",
@@ -96,6 +97,7 @@ public final class WelcomeService {
             "11. Respecte l'équipe : suis les consignes de l'équipe; pour contester, fais un appel, pas dans le chat public.",
             "12. Utilise /report : signale les problèmes en jeu ou sur Discord; les faux signalements sont punis aussi.",
             "13. Noms convenables : pas de noms offensants, d'usurpation ou qui imitent l'équipe.",
+            "14. Cadres photo : pas de nudité, de contenu sexuel, de gore ou de violence graphique, de symboles haineux, de photos privées de vraies personnes, de pubs ni d'images inutiles. L'image est retirée avec un avertissement; ensuite, le droit d'envoyer des images est retiré, ou c'est le bannissement.",
             "## Règles des fonctions du serveur",
             "Partenaires : construire dans l'espace entre deux îles demande l'accord des deux propriétaires avec /i partner.",
             "Niveaux de confiance : donne la confiance visite, construction ou coffre seulement à des gens de confiance. En cas d'abus, l'équipe peut intervenir au cas par cas.",
@@ -352,9 +354,40 @@ public final class WelcomeService {
             }
             Path fr = rulesFile.resolveSibling("rules-fr.txt");
             if (!Files.exists(fr)) Files.write(fr, List.of(DEFAULT_RULES_FR), StandardCharsets.UTF_8);
+            // Pull #15 (item 13): the picture frame rule goes into files written by older versions too
+            addRuleLine(rulesFile, "14. Picture frames", "13.", DEFAULT_RULES);
+            addRuleLine(fr, "14. Cadres photo", "13.", DEFAULT_RULES_FR);
         } catch (IOException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not create rules.txt / rules-fr.txt");
         }
+    }
+
+    /**
+     * Pull #15 (item 13): adds the default line starting with {@code key} after the line starting with
+     * {@code after} (or after the last numbered server rule) when the file has no line with that start yet.
+     */
+    private static void addRuleLine(Path file, String key, String after, String[] defaults) throws IOException {
+        if (!Files.exists(file)) return;
+        String line = null;
+        for (String d : defaults) if (d.startsWith(key)) line = d;
+        if (line == null) return;
+        List<String> cur = new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8));
+        String keyLow = key.toLowerCase(java.util.Locale.ROOT);
+        String word = keyLow.substring(keyLow.indexOf(' ') + 1);   // "picture frames" / "cadres photo"
+        for (String l : cur) if (l.toLowerCase(java.util.Locale.ROOT).contains(word)) return;
+        int at = -1;
+        for (int i = 0; i < cur.size(); i++) if (cur.get(i).strip().startsWith(after)) at = i;
+        if (at < 0) {
+            for (int i = 0; i < cur.size(); i++) {
+                String s = cur.get(i).strip();
+                if (s.startsWith("##") && at >= 0) break;
+                if (!s.isEmpty() && Character.isDigit(s.charAt(0))) at = i;
+            }
+        }
+        if (at < 0) cur.add(line);
+        else cur.add(at + 1, line);
+        Files.write(file, cur, StandardCharsets.UTF_8);
+        LOG.at(Level.INFO).log("[SkyIslands] Added the picture frame rule to " + file.getFileName());
     }
 
     // ------------------------------------------------------------------ persistence

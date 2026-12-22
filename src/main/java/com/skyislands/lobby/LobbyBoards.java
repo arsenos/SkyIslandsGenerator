@@ -94,7 +94,7 @@ public final class LobbyBoards {
 
     /** lobby-boards.json */
     static final class Config {
-        int configVersion = 1;
+        int configVersion = 2;
         String help = "Board texts for the Starter Lobby. Each line is wrapped to wrapWidth characters on the board; "
                 + "an empty line \"\" leaves a gap. Change text in game with /islandadmin board, or edit here and run "
                 + "/islandadmin board reload. The top board's island list is filled in by the mod (topCount islands).";
@@ -126,6 +126,8 @@ public final class LobbyBoards {
         List<String> autoPlaced = new ArrayList<>();
         /** Worlds where the landing circle was built. */
         List<String> landing = new ArrayList<>();
+        /** Pull #15 (item 2): worlds where the default boards were moved to the new spots. */
+        List<String> layout15 = new ArrayList<>();
     }
 
     private static IslandService service;
@@ -205,6 +207,7 @@ public final class LobbyBoards {
                 "4. No spam or advertising.",
                 "5. Keep it family friendly.",
                 "6. Trade honestly.",
+                "7. No nudity, gore or hate in picture frames.",
                 "",
                 "See something wrong? Use /report.",
                 "Full rules: /rules"));
@@ -248,8 +251,68 @@ public final class LobbyBoards {
                 "/rules: full rules"));
         c.boards.put(TOP, new BoardText("Top islands this week",
                 "Vote for your favourite with /i vote"));
-        // French copies: empty = the English text translated by the mod (fill one in to write your own)
-        for (String n : List.of(WELCOME, RULES, TUTORIAL, COMMANDS, TOP)) c.boards.put(n + FR, new BoardText("", new String[0]));
+        // Pull #15 (item 3): the French boards have their own full French text (the old empty copies relied on
+        // the chat translations, which had no lines for the board texts, so they showed English)
+        c.boards.put(WELCOME + FR, new BoardText("Bienvenue à The Floating Isles !",
+                "Invoque ton île. Bâtis ton héritage. Vis ton histoire.",
+                "",
+                "Tu as été invoqué ici depuis un autre monde, et tu n'es pas venu les mains vides. Tu as apporté "
+                        + "ta culture, tes histoires et un morceau de ta terre natale, qui flotte maintenant parmi les îles.",
+                "",
+                "Cette terre est à toi. Construis tout ce que tu peux imaginer et vis ta propre histoire.",
+                "",
+                "Nouveau ici ? Lis le panneau du tutoriel à côté de celui-ci."));
+        c.boards.put(RULES + FR, new BoardText("Règles du serveur",
+                "1. Sois gentil avec tout le monde.",
+                "2. Pas de grief ni de vol.",
+                "3. Pas de triche, de hack ni d'abus de bogues.",
+                "4. Pas de spam ni de publicité.",
+                "5. Reste convenable pour tous.",
+                "6. Échange honnêtement.",
+                "7. Pas de nudité, de gore ni de haine dans les cadres photo.",
+                "",
+                "Un problème ? Utilise /report.",
+                "Toutes les règles : /rules"));
+        c.boards.put(TUTORIAL + FR, new BoardText("Pour bien commencer",
+                "1. Tape /i create pour invoquer ton île. Façonne-la avec les curseurs.",
+                "2. Tape /i home à tout moment pour y retourner.",
+                "3. Construis librement à l'intérieur de la bordure de ton île.",
+                "4. Utilise /i trust pour laisser tes amis construire avec toi.",
+                "5. Utilise /i list pour trouver des îles à visiter.",
+                "6. Prends le portail de survie pour l'aventure. Ce monde se réinitialise chaque semaine.",
+                "",
+                "Se déplacer : monte sur les baleines et les montgolfières entre les îles. Attrapes-en une avec un "
+                        + "grappin, ou paie un voyage à une station de montgolfières.",
+                "",
+                "Le marché : loue un kiosque sur l'île du marché en cliquant sur son panneau, puis vends tes objets, "
+                        + "même hors ligne. Achète aux kiosques des autres joueurs avec tes pièces.",
+                "",
+                "Perdu ? Tape /checklist pour ta prochaine étape."));
+        c.boards.put(COMMANDS + FR, new BoardText("Commandes utiles",
+                "/help : toute l'aide, commence ici",
+                "/i ouvre le menu de ton île (tu peux aussi taper /island)",
+                "",
+                "- Ton île -",
+                "/i create : crée ton île",
+                "/i home : va sur ton île",
+                "/i list : vois toutes les îles",
+                "/i name : nomme ton île",
+                "/i trust : laisse tes amis visiter, construire ou ouvrir les coffres",
+                "/i partner : partage l'espace avec un voisin",
+                "/i visitors : vois qui est passé",
+                "",
+                "- Communauté -",
+                "/i vote et /i top : les plus belles îles",
+                "/ic : chat de l'île",
+                "/stats, /achievements, /title",
+                "",
+                "- Aide -",
+                "/unstuck : retour en lieu sûr",
+                "/checklist : tes premiers pas",
+                "/report : signale un problème à l'équipe",
+                "/rules : toutes les règles"));
+        c.boards.put(TOP + FR, new BoardText("Meilleures îles de la semaine",
+                "Vote pour ta préférée avec /i vote"));
         return c;
     }
 
@@ -279,6 +342,19 @@ public final class LobbyBoards {
                 if (t.title == null) t.title = "";
             }
         }
+        if (c.configVersion < 2) {
+            // Pull #15 (items 3 and 13): French boards left empty by older versions get their French text, and the
+            // rules boards get the picture frame line
+            for (String n : List.of(WELCOME, RULES, TUTORIAL, COMMANDS, TOP)) {
+                BoardText f = c.boards.get(n + FR);
+                boolean empty = f == null || ((f.title == null || f.title.isBlank()) && (f.lines == null || f.lines.isEmpty()));
+                if (empty) c.boards.put(n + FR, d.boards.get(n + FR));
+            }
+            addPictureLine(c.boards.get(RULES), "picture", "7. No nudity, gore or hate in picture frames.");
+            addPictureLine(c.boards.get(RULES + FR), "cadres", "7. Pas de nudité, de gore ni de haine dans les cadres photo.");
+            c.configVersion = 2;
+            write = true;
+        }
         if (c.wrapWidth < 16) c.wrapWidth = 40;
         if (c.topCount < 1) c.topCount = 5;
         c.help = d.help;
@@ -286,6 +362,19 @@ public final class LobbyBoards {
             config = c;
         }
         if (write) saveConfig();
+    }
+
+    /** Pull #15 (item 13): puts the line after the last numbered rule when no line mentions the word yet. */
+    private static void addPictureLine(@Nullable BoardText t, String word, String line) {
+        if (t == null || t.lines == null) return;
+        int at = -1;
+        for (int i = 0; i < t.lines.size(); i++) {
+            String l = t.lines.get(i);
+            if (l.toLowerCase(Locale.ROOT).contains(word)) return;
+            if (!l.isBlank() && Character.isDigit(l.strip().charAt(0))) at = i;
+        }
+        if (at < 0) t.lines.add(line);
+        else t.lines.add(at + 1, line);
     }
 
     static void saveConfig() {
@@ -307,6 +396,7 @@ public final class LobbyBoards {
         if (s.placed == null) s.placed = new ArrayList<>();
         if (s.autoPlaced == null) s.autoPlaced = new ArrayList<>();
         if (s.landing == null) s.landing = new ArrayList<>();
+        if (s.layout15 == null) s.layout15 = new ArrayList<>();
         s.placed.removeIf(p -> p == null || p.board == null || p.world == null);
         for (Placed p : s.placed) s.nextId = Math.max(s.nextId, p.id + 1);
         synchronized (LOCK) {
@@ -421,7 +511,7 @@ public final class LobbyBoards {
             out.add("");
         }
         if (TOP.equals(base)) {
-            out.addAll(topIslands(topCount, width));
+            out.addAll(french ? topIslandsFr(topIslands(topCount, width)) : topIslands(topCount, width));
             out.add("");
         }
         for (String line : t.lines) {
@@ -429,6 +519,16 @@ public final class LobbyBoards {
         }
         // no blank line at the very end
         while (!out.isEmpty() && out.getLast().isEmpty()) out.removeLast();
+        return out;
+    }
+
+    /** Pull #15 (item 3): the top board's island lines in French. */
+    private static List<String> topIslandsFr(List<String> en) {
+        List<String> out = new ArrayList<>();
+        for (String l : en) {
+            if (l.equals("No votes yet this week.")) out.add("Aucun vote cette semaine pour l'instant.");
+            else out.add(l.replaceFirst("^(\\d+\\. )(.+)'s island( \\(.*)?$", "$1L'île de $2$3"));
+        }
         return out;
     }
 
@@ -568,24 +668,55 @@ public final class LobbyBoards {
      * stands next to the waypoint board on the south side, facing north.
      */
     private static int[] defaultSpot(String board) {
-        // Pull #14 (item 16): spread out (12 blocks apart instead of 8, boards are 7 wide), one side each: English
-        // row north of the landing circle, French row west, both top-island boards east, the waypoint board south,
-        // so nothing stands in front of another board
+        // Pull #15 (item 2): the rows touched at the corners. Both text rows now stand 24 blocks out from the
+        // landing circle, boards 9 blocks apart (centre to centre; boards are 7 wide), so the English row (north)
+        // and the French row (west) no longer meet. Both top-island boards stay where Pull #14 put them (east).
         return switch (board) {
-            case WELCOME -> new int[]{-18, -14, 0, 1};
-            case RULES -> new int[]{-6, -14, 0, 1};
-            case TUTORIAL -> new int[]{6, -14, 0, 1};
-            case COMMANDS -> new int[]{18, -14, 0, 1};
+            case WELCOME -> new int[]{-14, -24, 0, 1};
+            case RULES -> new int[]{-5, -24, 0, 1};
+            case TUTORIAL -> new int[]{4, -24, 0, 1};
+            case COMMANDS -> new int[]{13, -24, 0, 1};
             // French row on the west side facing east (the waypoint board keeps the south side), in reading order
             // for someone facing them (z goes down)
-            case WELCOME + FR -> new int[]{-16, 18, 1, 0};
-            case RULES + FR -> new int[]{-16, 6, 1, 0};
-            case TUTORIAL + FR -> new int[]{-16, -6, 1, 0};
-            case COMMANDS + FR -> new int[]{-16, -18, 1, 0};
+            case WELCOME + FR -> new int[]{-24, 13, 1, 0};
+            case RULES + FR -> new int[]{-24, 4, 1, 0};
+            case TUTORIAL + FR -> new int[]{-24, -5, 1, 0};
+            case COMMANDS + FR -> new int[]{-24, -14, 1, 0};
             case TOP -> new int[]{26, -6, -1, 0};
             case TOP + FR -> new int[]{26, 6, -1, 0};
             default -> new int[]{26, -6, -1, 0};
         };
+    }
+
+    /**
+     * Pull #15 (item 2): World thread. Moves the default text boards that still stand at an older spot to their
+     * new spot (the top-island boards are left alone). True when every one is where it should be.
+     */
+    private static boolean relayout(World w, double[] sp) {
+        int sx = (int) Math.floor(sp[0]), sy = (int) Math.floor(sp[1]), sz = (int) Math.floor(sp[2]);
+        boolean all = true;
+        int moved = 0;
+        for (Placed p : placedIn(w.getName())) {
+            if (!p.auto || TOP.equals(baseOf(p.board))) continue;
+            int[] d = defaultSpot(p.board);
+            int nx = sx + d[0], nz = sz + d[1];
+            if (p.x == nx && p.z == nz && p.fx == d[2] && p.fz == d[3]) continue;
+            if (!remove(w, p)) {
+                all = false;   // old spot not loaded yet: try again later
+                continue;
+            }
+            if (place(w, p.board, nx, sy, nz, d[2], d[3], true) == null) {
+                all = false;   // autoPlace puts it up once the new spot is loaded
+                synchronized (LOCK) {
+                    state.autoPlaced.remove(w.getName());
+                    state.autoPlaced.remove(w.getName() + "|fr");
+                }
+            } else {
+                moved++;
+            }
+        }
+        if (moved > 0) LOG.at(Level.INFO).log("[SkyIslands] Lobby boards: moved " + moved + " board(s) to the Pull #15 spots in " + w.getName());
+        return all;
     }
 
     // ------------------------------------------------------------------ tick
@@ -642,6 +773,17 @@ public final class LobbyBoards {
             boolean frOnly;
             synchronized (LOCK) {
                 frOnly = state.autoPlaced.contains(name);
+            }
+            boolean laidOut;
+            synchronized (LOCK) {
+                laidOut = state.layout15.contains(name);
+            }
+            if (!laidOut && relayout(w, sp)) {
+                synchronized (LOCK) {
+                    if (!state.layout15.contains(name)) state.layout15.add(name);
+                    auto = state.autoPlaced.contains(name) && state.autoPlaced.contains(name + "|fr");
+                }
+                saveState();
             }
             if (!auto && autoPlace(w, sp, frOnly)) {
                 synchronized (LOCK) {

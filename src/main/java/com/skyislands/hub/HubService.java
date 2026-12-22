@@ -437,6 +437,19 @@ public final class HubService {
         synchronized (LOCK) {
             pos = state.board.get(name);
         }
+        if (pos != null && pos[0] == (int) Math.floor(sp[0]) && pos[2] != (int) Math.floor(sp[2]) + MarketBuilder.BOARD_OFFSET
+                && pos[2] - (int) Math.floor(sp[2]) < MarketBuilder.BOARD_OFFSET) {
+            // Pull #15 (item 2): a board from an older version stands closer in: take it down and build it 5 further out
+            if (!MarketBuilder.clearBoard(w.getChunkStore(), pos)) return null;
+            WaypointBoard old = BOARDS.remove(name);
+            if (old != null) old.despawn(w.getEntityStore().getStore());
+            synchronized (LOCK) {
+                state.board.remove(name);
+            }
+            save();
+            LOG.at(Level.INFO).log("[SkyIslands] Waypoint board moved further out (old spot " + pos[0] + ", " + pos[1] + ", " + pos[2] + ") in " + name);
+            pos = null;
+        }
         if (pos != null) return pos;
         int[] built = MarketBuilder.buildBoard(w.getChunkStore(), sp);
         if (built == null) return null;

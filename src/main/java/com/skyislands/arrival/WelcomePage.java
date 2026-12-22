@@ -152,6 +152,9 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
+        // Pull #15 (item 21): title and buttons in French for French players
+        com.skyislands.social.Fr.ui(cmd, player, "#PageTitle.Text", "Welcome to Sky Islands", "#Back.Text", "Back",
+                "#Later.Text", "Later", "#Next.Text", "Next", "#Create.Text", "Create my island");
         fill(cmd, events);
     }
 
@@ -172,7 +175,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
         cmd.set("#Next.Visible", !last);
         cmd.set("#Create.Visible", last && canCreate);
         cmd.set("#Later.Visible", last);
-        cmd.set("#StatusText.Text", status);
+        cmd.set("#StatusText.Text", com.skyislands.social.Fr.text(player, status));
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Back",
                 new EventData().append(Data.KEY_ACTION, "back"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Next",

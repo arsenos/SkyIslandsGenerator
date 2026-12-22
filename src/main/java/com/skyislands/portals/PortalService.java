@@ -181,6 +181,16 @@ public final class PortalService {
         PortalState loaded = PortalState.load(file);
         synchronized (LOCK) {
             state = loaded;
+            // Pull #15 (item 7): a return gate built before this pull may sit on top of the spawn ruin. Take it
+            // down and build it again at the players' standing level beside the spawn.
+            for (PortalState.Portal p : state.portals) {
+                if (p.returnBuilt && p.returnGateVersion < RETURN_GATE_VERSION && p.survivalWorld != null) {
+                    state.staleGates.add(new PortalState.StaleGate(p.survivalWorld.toLowerCase(Locale.ROOT), p.returnX, p.returnY, p.returnZ));
+                    p.returnBuilt = false;
+                    LOG.at(Level.INFO).log("[SkyIslands] Return gate at " + p.returnX + ", " + p.returnY + ", " + p.returnZ
+                            + " in " + p.survivalWorld + " will be moved beside the spawn, at ground level.");
+                }
+            }
             state.save(file); // writes the settings block on first run
         }
         installedAt = System.currentTimeMillis();
@@ -844,22 +854,45 @@ public final class PortalService {
         })) JOBS.remove(job);
     }
 
-    /** Return gate 6 blocks east of the survival world's spawn. */
+    static final int RETURN_GATE_VERSION = 15;
+
+    /**
+     * Return gate beside the survival world's spawn. Pull #15 (item 7): it used to take the highest block 6 east
+     * of the spawn, which put it on the roof of the spawn ruin. Now it looks for a clear, flat, open-sky spot on
+     * the ground at the players' standing level, closest to the spawn first (5 to 16 blocks out); if none is
+     * found it uses 6 east of the spawn, still at standing level, and says so in the log.
+     */
     private static void buildReturnGate(World sw, PortalState.Portal p) {
         String job = "return:" + p.key;
         if (!claim(job)) return;
         if (!postToWorld(sw, () -> {
             try {
-                int rx = (int) Math.floor(p.spawnX) + 6;
-                int rz = (int) Math.floor(p.spawnZ);
-                int hint = (int) Math.floor(p.spawnY);
+                int sx = (int) Math.floor(p.spawnX);
+                int sz = (int) Math.floor(p.spawnZ);
+                int feet = (int) Math.floor(p.spawnY);
                 ChunkStore cs = sw.getChunkStore();
-                int floor = PortalFrames.floorFor(cs, rx, rz, hint + 30, hint - 40);
-                if (floor == PortalFrames.UNLOADED) {
-                    waiting("return gate", "the spot " + rx + ", " + rz + " in " + sw.getName() + " isn't loaded yet (asked for it)");
+                if (!PortalFrames.ensureLoaded(cs, sx - 18, feet - 12, sz - 18, sx + 18, feet + 12, sz + 18)) {
+                    waiting("return gate", "the area around the spawn in " + sw.getName() + " isn't loaded yet (asked for it)");
                     return;
                 }
-                if (floor == PortalFrames.NONE) floor = hint - 1;
+                int[] spot = returnGateSpot(cs, sx, sz, feet);
+                int rx, rz, floor;
+                if (spot != null) {
+                    rx = spot[0];
+                    floor = spot[1];
+                    rz = spot[2];
+                } else {
+                    rx = sx + 6;
+                    rz = sz;
+                    floor = PortalFrames.floorFor(cs, rx, rz, feet + 1, feet - 12);   // standing level, never a roof
+                    if (floor == PortalFrames.UNLOADED) {
+                        waiting("return gate", "the spot " + rx + ", " + rz + " in " + sw.getName() + " isn't loaded yet (asked for it)");
+                        return;
+                    }
+                    if (floor == PortalFrames.NONE) floor = feet - 1;
+                    LOG.at(Level.INFO).log("[SkyIslands] No clear open spot found near the " + sw.getName()
+                            + " spawn for the return gate; using 6 blocks east of it at ground level.");
+                }
                 if (!PortalFrames.build(cs, rx, floor, rz)) {
                     waiting("return gate", PortalFrames.problem);
                     return;
@@ -870,14 +903,70 @@ public final class PortalService {
                     p.returnY = floor;
                     p.returnZ = rz;
                     p.returnBuilt = true;
+                    p.returnGateVersion = RETURN_GATE_VERSION;
                     WAITING.remove("return gate");
                 }
                 save();
-                LOG.at(Level.INFO).log("[SkyIslands] Return gate in " + sw.getName() + " built at " + rx + ", " + floor + ", " + rz);
+                LOG.at(Level.INFO).log("[SkyIslands] Return gate in " + sw.getName() + " built at " + rx + ", " + floor + ", " + rz
+                        + " (spawn " + sx + ", " + feet + ", " + sz + ")");
             } finally {
                 JOBS.remove(job);
             }
         })) JOBS.remove(job);
+    }
+
+    /**
+     * Pull #15 (item 7): the closest spot near the spawn where a gate fits on open ground: the 5x3 footprint
+     * is flat (1 block of difference at most), within a few blocks of the spawn's standing level, and has
+     * open sky over it (no roof, wall or tree in the 7 blocks above). {x, floorY, z} or null.
+     */
+    private static boolean isPlant(int id) {
+        try {
+            var t = com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType.getAssetMap().getAsset(id);
+            return t != null && t.getId() != null && t.getId().startsWith("Plant_");
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    @Nullable
+    private static int[] returnGateSpot(ChunkStore cs, int sx, int sz, int feet) {
+        for (int r = 5; r <= 16; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;   // ring by ring, closest first
+                    int x = sx + dx, z = sz + dz;
+                    int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+                    boolean ok = true;
+                    for (int fx = -2; fx <= 2 && ok; fx++) {
+                        for (int fz = -1; fz <= 1 && ok; fz++) {
+                            int g = PortalFrames.groundY(cs, x + fx, z + fz, feet + 3, feet - 6);
+                            if (g == PortalFrames.UNLOADED || g == PortalFrames.NONE) {
+                                ok = false;
+                                break;
+                            }
+                            lo = Math.min(lo, g);
+                            hi = Math.max(hi, g);
+                        }
+                    }
+                    if (!ok || hi - lo > 1) continue;
+                    // open sky: nothing solid in the 7 blocks above the floor over the whole footprint
+                    for (int fx = -2; fx <= 2 && ok; fx++) {
+                        for (int fz = -1; fz <= 1 && ok; fz++) {
+                            for (int dy = 1; dy <= 7; dy++) {
+                                int id = PortalFrames.blockAt(cs, x + fx, hi + dy, z + fz);
+                                if (id != 0 && !isPlant(id)) {   // grass and flowers are fine (the build clears them)
+                                    ok = false;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (ok) return new int[]{x, hi, z};
+                }
+            }
+        }
+        return null;
     }
 
     /**
@@ -1107,7 +1196,10 @@ public final class PortalService {
     // ------------------------------------------------------------------ Pull #14: lit gates
 
     /** Swirl in the opening of each built gate, so it looks lit (Sam: "add a swirl and glow to the portal"). */
-    private static final String[] SWIRLS = {"SkyIslands_PortalSwirl", "SkyIslands_Sparkle"};
+    // Pull #15 (item 6): sky-blue see-through fill with a slow swirl; no green sparkle fallback any more (Sam: "the
+    // sparkles look awful"). If the fill particle is missing the gate just shows no fill, and the log says so.
+    private static final String[] SWIRLS = {"SkyIslands_PortalSwirl"};
+    private static volatile boolean swirlMissingLogged;
     private static final long SWIRL_MS = 1_200L;
     private static final double SWIRL_SEEN = 64.0;
     private static volatile long lastSwirl, swirlNextLook;
@@ -1127,6 +1219,10 @@ public final class PortalService {
                 } catch (RuntimeException ignored) {
                     // asset map not ready
                 }
+            }
+            if (swirl == null && !swirlMissingLogged) {
+                swirlMissingLogged = true;
+                LOG.at(Level.WARNING).log("[SkyIslands] Survival gate fill particle SkyIslands_PortalSwirl isn't loaded yet; gates show no fill until it is.");
             }
         }
         return swirl;
@@ -1161,7 +1257,8 @@ public final class PortalService {
         try {
             if (w.getPlayerCount() <= 0) return;
             var pkt = new com.hypixel.hytale.protocol.packets.world.SpawnParticleSystem(sys, null,
-                    new com.hypixel.hytale.protocol.Position(x + 0.5, y + 1.0, z + 0.5),
+                    // Pull #15 (item 6): centre of the 3x4 opening (x-1..x+1, y+1..y+4), so the fill sits in the middle of the frame
+                    new com.hypixel.hytale.protocol.Position(x + 0.5, y + 3.0, z + 0.5),
                     new com.hypixel.hytale.protocol.Direction(0f, 0f, 0f), 1.0f, null, 3f);
             for (PlayerRef pr : new ArrayList<>(w.getPlayerRefs())) {
                 Vector3d pos = positionOf(pr);

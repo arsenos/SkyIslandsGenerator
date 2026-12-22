@@ -18,7 +18,7 @@ Group #Frame {
       LayoutMode: Center;
       Anchor: (Height: 40);
       Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
-      Label { Text: "Welcome to Sky Islands"; Style: $S.@TitleLabel; }
+      Label #PageTitle { Text: "Welcome to Sky Islands"; Style: $S.@TitleLabel; }
       Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
     }
 

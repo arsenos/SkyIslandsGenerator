@@ -71,11 +71,14 @@ public final class IslandCommand extends AbstractCommandCollection {
             "=== Island commands (/i or /island) ===",
             "Your island: /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors",
             "Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i waypoints, /i unstuck, /i welcome",
-            "Friends: /i trust, /i untrust, /i trusted, /i chest, /i permissions, /i border",
+            "Friends: /i trust (or /i invite), /i untrust, /i trusted, /i chest, /i permissions, /i border",
             "Neighbours: /i partner (see /i partner help)",
             "Keeping order: /i kick, /i ban, /i unban, /i bans, /i log",
             "Votes and bounties: /i vote, /i top, /i bounties, /i turnin, /i bountytop",
-            "Other: /i rules, /i lang, /i copy, /i chat (English and French chats), /ic (island chat), /report",
+            // Pull #15 (item 19): every player command the mod registers is listed now
+            "Market stalls: /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings",
+            "You: /title, /achievements, /stats, /checklist",
+            "Other: /i rules, /i lang, /i copy, /i chat (English and French chats), /ic (island chat), /report, /skip (during the arrival ride), /i help",
     };
 
     static final class Help extends com.hypixel.hytale.server.core.command.system.basecommands.CommandBase {

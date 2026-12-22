@@ -2,32 +2,32 @@
   "RenderMode": "BlendAdd",
   "EmitOffset": {
     "X": {
-      "Min": -1.4,
-      "Max": 1.4
+      "Min": -1.2,
+      "Max": 1.2
     },
     "Y": {
-      "Min": 0.0,
-      "Max": 3.8
+      "Min": -1.7,
+      "Max": 1.7
     },
     "Z": {
-      "Min": -0.15,
-      "Max": 0.15
+      "Min": -0.05,
+      "Max": 0.05
     }
   },
   "ParticleRotationInfluence": "Billboard",
   "LinearFiltering": true,
   "LightInfluence": 0,
-  "MaxConcurrentParticles": 45,
+  "MaxConcurrentParticles": 30,
   "ParticleLifeSpan": {
-    "Min": 1.2,
-    "Max": 2.0
+    "Min": 1.8,
+    "Max": 2.6
   },
   "ParticleRotateWithSpawner": false,
   "TrailSpawnerPositionMultiplier": 1,
   "TrailSpawnerRotationMultiplier": 1,
   "SpawnRate": {
-    "Min": 28.0,
-    "Max": 36.0
+    "Min": 10.0,
+    "Max": 14.0
   },
   "InitialVelocity": {
     "Yaw": {
@@ -35,19 +35,19 @@
       "Max": 360.0
     },
     "Pitch": {
-      "Min": -10.0,
-      "Max": 10.0
+      "Min": -5.0,
+      "Max": 5.0
     },
     "Speed": {
-      "Min": 0.05,
-      "Max": 0.15
+      "Min": 0.02,
+      "Max": 0.06
     }
   },
   "Attractors": [
     {
       "Position": {
         "X": 0,
-        "Y": 2,
+        "Y": 0,
         "Z": 0
       },
       "RadialAxis": {
@@ -55,19 +55,19 @@
         "Y": 0,
         "Z": 1
       },
-      "RadialAcceleration": -0.4,
-      "RadialTangentAcceleration": 1.6,
+      "RadialAcceleration": -0.15,
+      "RadialTangentAcceleration": 0.7,
       "DampingMultiplier": {
         "X": 0.92,
         "Y": 0.92,
-        "Z": 0.6
+        "Z": 0.5
       },
-      "RadialTangentImpulse": 0.4,
-      "RadialImpulse": -0.1
+      "RadialTangentImpulse": 0.2,
+      "RadialImpulse": -0.05
     }
   ],
   "Particle": {
-    "Texture": "Particles/Textures/Weather/Firefly.png",
+    "Texture": "Particles/Textures/SkyIslands/PortalMote.png",
     "FrameSize": {
       "Width": 32,
       "Height": 32
@@ -87,83 +87,28 @@
         },
         "Opacity": 0
       },
-      "10": {
-        "FrameIndex": {
-          "Min": 1,
-          "Max": 1
-        },
-        "Opacity": 1.0
+      "25": {
+        "Opacity": 0.8
       },
-      "20": {
-        "FrameIndex": {
-          "Min": 0,
-          "Max": 0
-        }
-      },
-      "30": {
-        "FrameIndex": {
-          "Min": 1,
-          "Max": 1
-        }
-      },
-      "40": {
-        "FrameIndex": {
-          "Min": 0,
-          "Max": 0
-        }
-      },
-      "50": {
-        "FrameIndex": {
-          "Min": 1,
-          "Max": 1
-        },
-        "Opacity": 1.0
-      },
-      "60": {
-        "FrameIndex": {
-          "Min": 0,
-          "Max": 0
-        }
-      },
-      "70": {
-        "FrameIndex": {
-          "Min": 1,
-          "Max": 1
-        },
-        "Opacity": 1.0
-      },
-      "80": {
-        "FrameIndex": {
-          "Min": 0,
-          "Max": 0
-        }
-      },
-      "90": {
-        "FrameIndex": {
-          "Min": 1,
-          "Max": 1
-        }
+      "75": {
+        "Opacity": 0.8
       },
       "100": {
-        "FrameIndex": {
-          "Min": 0,
-          "Max": 0
-        },
         "Opacity": 0
       }
     },
     "InitialAnimationFrame": {
       "Scale": {
         "X": {
-          "Min": 0.45,
-          "Max": 0.7
+          "Min": 0.25,
+          "Max": 0.4
         },
         "Y": {
-          "Min": 0.45,
-          "Max": 0.7
+          "Min": 0.25,
+          "Max": 0.4
         }
       },
-      "Opacity": 1.0
+      "Opacity": 0.0
     }
   }
 }

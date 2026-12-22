@@ -89,6 +89,8 @@ final class PortalState {
         double spawnX, spawnY, spawnZ;
         int returnX, returnY, returnZ;
         boolean returnBuilt;
+        /** Pull #15 (item 7): 15 once the return gate is built at standing level beside the spawn (older ones sat on a roof). */
+        int returnGateVersion;
         // First player into the survival world this week, and the gate on the Starter Lobby
         // (shortcutX/Y/Z, kept under its old name so older files load; it stands at all times now).
         boolean found;
