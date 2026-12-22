@@ -57,7 +57,11 @@ public final class ProtectionConfig {
     }
 
     /** Reads protection.json (writes it with the defaults if missing). Errors are logged, defaults kept. */
+    /** Folder of protection.json (batch 13: creative-kept.txt sits next to it). */
+    static volatile Path dir;
+
     public static void load(@Nonnull Path file) {
+        dir = file.getParent();
         ProtectionConfig c = new ProtectionConfig();
         try {
             if (Files.exists(file)) {
