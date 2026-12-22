@@ -87,6 +87,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
             super("chestoffset", "Show where the pterodactyl holds the starter chest (below, behind, to its right)");
             addUsageVariant(new ChestOffsetSet());
             addUsageVariant(new ChestOffsetSet3());
+            addUsageVariant(new ChestOffsetStep());   // Pull #14 (item 18): reset, up, down, left, right, forward, back
         }
 
         @Override
@@ -95,8 +96,52 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
             IslandCommand.say(ctx, "Chest is held " + o[0] + " blocks below, " + o[1] + " blocks behind and " + o[2]
                     + " blocks to the right of the pterodactyl (defaults " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_DOWN
                     + ", " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_BACK + ", " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_SIDE
-                    + "). Change it with /islandadmin chestoffset <down> <back> <right> (negative = above, in front, left), "
+                    + "). Move it with /islandadmin chestoffset up|down|left|right|forward|back, put it back with "
+                    + "/islandadmin chestoffset reset, or set it with /islandadmin chestoffset <down> <back> <right> (negative = above, in front, left), "
                     + "then check it with /islandadmin pterohold or /islandadmin testdelivery.");
+        }
+    }
+
+    /**
+     * Pull #14 (item 18): /islandadmin chestoffset reset (back to the default) or one step of 0.25 block:
+     * up, down, left, right, forward, back. Sam's numbers made it worse with no way back.
+     */
+    static final class ChestOffsetStep extends CommandBase {
+        private static final double STEP = 0.25;
+        private final RequiredArg<String> what;
+
+        ChestOffsetStep() {
+            super("Reset the chest spot, or move it one step: reset | up | down | left | right | forward | back");
+            this.what = withRequiredArg("what", "reset, up, down, left, right, forward or back", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            double[] o = com.skyislands.protect.ChestDelivery.carryOffset();
+            double down = o[0], back = o[1], side = o[2];
+            switch (ctx.get(what).strip().toLowerCase(java.util.Locale.ROOT)) {
+                case "reset" -> {
+                    down = com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_DOWN;
+                    back = com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_BACK;
+                    side = com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_SIDE;
+                }
+                case "up" -> down -= STEP;
+                case "down" -> down += STEP;
+                case "left" -> side -= STEP;
+                case "right" -> side += STEP;
+                case "forward", "front" -> back -= STEP;
+                case "back", "backward" -> back += STEP;
+                default -> {
+                    IslandCommand.say(ctx, "Use reset, up, down, left, right, forward or back.");
+                    return;
+                }
+            }
+            com.skyislands.protect.ChestDelivery.setCarryOffset(round(down), round(back), round(side));
+            told(ctx);
+        }
+
+        private static double round(double v) {
+            return Math.round(v * 100.0) / 100.0;
         }
     }
 

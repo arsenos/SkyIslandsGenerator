@@ -242,7 +242,7 @@ public final class StallSetup {
 
     /** First block id containing the word (reads the block list by reflection), or null. */
     @Nullable
-    private static String findBlockNamed(String word) {
+    public static String findBlockNamed(String word) {
         try {
             Object map = BlockType.getAssetMap();
             if (map == null) return null;
@@ -588,11 +588,23 @@ public final class StallSetup {
             if (c.deleted || c.sign == null || !w.getName().equals(c.world)) continue;
             if (!near(w, c.sign[0] + 0.5, c.sign[2] + 0.5)) continue;
             String renter = MarketService.ownerNameOf(i);
-            List<String> lines = renter == null
-                    ? List.of("Stall #" + (i + 1) + " - free", "Click this sign to rent it")
-                    : List.of("Stall #" + (i + 1), renter + "'s stall");
+            // Pull #14 (item 2): one line, high above the sign and a step out toward the walkway (away from the
+            // stall), so the sign's boards don't hide it
+            List<String> lines = List.of(renter == null
+                    ? "Stall #" + (i + 1) + ": free, click the sign to rent it"
+                    : "Stall #" + (i + 1) + ": " + renter);
+            double ox = 0, oz = 0;
+            if (c.rect != null) {
+                double cx = (c.rect[0] + c.rect[2] + 1) / 2.0, cz = (c.rect[1] + c.rect[3] + 1) / 2.0;
+                double dx = c.sign[0] + 0.5 - cx, dz = c.sign[2] + 0.5 - cz;
+                double len = Math.hypot(dx, dz);
+                if (len > 0.01) {
+                    ox = dx / len * 0.8;
+                    oz = dz / len * 0.8;
+                }
+            }
             FloatingText t = TEXTS.computeIfAbsent(i, k -> new FloatingText());
-            t.update(store, c.sign[0] + 0.5, c.sign[1] + 2.2, c.sign[2] + 0.5, 0, 1, 0.3, lines);
+            t.update(store, c.sign[0] + 0.5 + ox, c.sign[1] + 2.9, c.sign[2] + 0.5 + oz, 0, 1, 0.3, lines);
         }
     }
 

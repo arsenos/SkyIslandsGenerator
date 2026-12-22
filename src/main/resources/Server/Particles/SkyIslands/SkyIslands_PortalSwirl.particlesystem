@@ -1,0 +1,11 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "SkyIslands_PortalSwirl_Local"
+    }
+  ],
+  "LifeSpan": 2.5,
+  "CullDistance": 96,
+  "BoundingRadius": 4,
+  "IsImportant": true
+}

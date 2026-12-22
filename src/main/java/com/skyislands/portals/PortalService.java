@@ -153,7 +153,9 @@ public final class PortalService {
     /** Server-wide chat line in the house style. Safe from any thread. */
     public static void announce(@Nonnull String text) {
         try {
-            Universe.get().sendMessage(com.skyislands.social.Fr.raw(get(), PREFIX + text).color(ANNOUNCE_COLOR));
+            // each player gets the line in their own language
+            for (com.hypixel.hytale.server.core.universe.PlayerRef p : Universe.get().getPlayers())
+                p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + text).color(ANNOUNCE_COLOR));
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Announcement failed: " + text);
         }
@@ -253,6 +255,9 @@ public final class PortalService {
                         + ", seed " + p.seed + (p.returnBuilt ? ", return gate at " + p.returnX + ", " + p.returnY + ", " + p.returnZ
                         : ", return gate pending") + ".");
                 out.add(p.found ? "First in this week: " + p.finder + "." : "Nobody has gone in yet this week.");
+                // Pull #14 (item 9): what a gate that isn't built yet is waiting on
+                WAITING.forEach((gate, why) -> out.add("The " + gate + " is waiting: " + why + "."));
+                if (!p.spawnKnown && sw != null) out.add("The return gate waits for the survival world's spawn to be found.");
             }
             if (!s.staleGates.isEmpty()) {
                 out.add(s.staleGates.size() + " old gate frame(s) still to take down (waiting for their chunks to load).");
@@ -342,6 +347,7 @@ public final class PortalService {
                 }
             }
             detect(host, now);
+            gateEffects(host, now);
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Portal tick failed");
         }
@@ -680,6 +686,7 @@ public final class PortalService {
             if (sw != null) {
                 if (!p.spawnKnown) findSpawn(sw, p);
                 else if (!p.returnBuilt) buildReturnGate(sw, p);
+                if (p.spawnKnown) SpawnTorches.upkeep(sw, state.weekIndex, p.spawnX, p.spawnY, p.spawnZ);   // Pull #14 (item 19)
             }
         }
         clearStaleGates();
@@ -848,15 +855,22 @@ public final class PortalService {
                 int hint = (int) Math.floor(p.spawnY);
                 ChunkStore cs = sw.getChunkStore();
                 int floor = PortalFrames.floorFor(cs, rx, rz, hint + 30, hint - 40);
-                if (floor == PortalFrames.UNLOADED) return;
+                if (floor == PortalFrames.UNLOADED) {
+                    waiting("return gate", "the spot " + rx + ", " + rz + " in " + sw.getName() + " isn't loaded yet (asked for it)");
+                    return;
+                }
                 if (floor == PortalFrames.NONE) floor = hint - 1;
-                if (!PortalFrames.build(cs, rx, floor, rz)) return;
+                if (!PortalFrames.build(cs, rx, floor, rz)) {
+                    waiting("return gate", PortalFrames.problem);
+                    return;
+                }
                 if (!isCurrent(p)) return;
                 synchronized (LOCK) {
                     p.returnX = rx;
                     p.returnY = floor;
                     p.returnZ = rz;
                     p.returnBuilt = true;
+                    WAITING.remove("return gate");
                 }
                 save();
                 LOG.at(Level.INFO).log("[SkyIslands] Return gate in " + sw.getName() + " built at " + rx + ", " + floor + ", " + rz);
@@ -883,15 +897,22 @@ public final class PortalService {
                 int top = lobby.topElevationY();
                 ChunkStore cs = host.getChunkStore();
                 int floor = PortalFrames.floorFor(cs, sx, sz, top + 30, top - 30);
-                if (floor == PortalFrames.UNLOADED) return;
+                if (floor == PortalFrames.UNLOADED) {
+                    waiting("lobby gate", "the spot " + sx + ", " + sz + " isn't loaded yet (asked for it)");
+                    return;
+                }
                 if (floor == PortalFrames.NONE) floor = top;
-                if (!PortalFrames.build(cs, sx, floor, sz)) return;
+                if (!PortalFrames.build(cs, sx, floor, sz)) {
+                    waiting("lobby gate", PortalFrames.problem);
+                    return;
+                }
                 if (!isCurrent(p)) return;   // replaced by a reset meanwhile; the new state rebuilds the same spot
                 synchronized (LOCK) {
                     p.shortcutX = sx;
                     p.shortcutY = floor;
                     p.shortcutZ = sz;
                     p.shortcutBuilt = true;
+                    WAITING.remove("lobby gate");
                 }
                 save();
                 LOG.at(Level.INFO).log("[SkyIslands] Survival gate built on the Starter Lobby at " + sx + ", " + floor + ", " + sz
@@ -1068,6 +1089,94 @@ public final class PortalService {
                 CHECK_PENDING.remove(key);
             }
         })) CHECK_PENDING.remove(key);
+    }
+
+    /** Pull #14 (item 9): what each gate is waiting on, logged at most once a minute per gate, shown in status. */
+    private static final java.util.Map<String, String> WAITING = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, Long> WAIT_LOGGED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static void waiting(String gate, String why) {
+        WAITING.put(gate, why);
+        long now = System.currentTimeMillis();
+        Long last = WAIT_LOGGED.get(gate);
+        if (last != null && now - last < 60_000L) return;
+        WAIT_LOGGED.put(gate, now);
+        LOG.at(Level.INFO).log("[SkyIslands] Survival " + gate + " not built yet: " + why + ". Trying again in a few seconds.");
+    }
+
+    // ------------------------------------------------------------------ Pull #14: lit gates
+
+    /** Swirl in the opening of each built gate, so it looks lit (Sam: "add a swirl and glow to the portal"). */
+    private static final String[] SWIRLS = {"SkyIslands_PortalSwirl", "SkyIslands_Sparkle"};
+    private static final long SWIRL_MS = 1_200L;
+    private static final double SWIRL_SEEN = 64.0;
+    private static volatile long lastSwirl, swirlNextLook;
+    private static volatile String swirl;
+
+    @Nullable
+    private static String swirlSystem(long now) {
+        if (swirl == null && now >= swirlNextLook) {   // looks again every minute (our pack can load after us)
+            swirlNextLook = now + 60_000L;
+            for (String n : SWIRLS) {
+                try {
+                    if (com.hypixel.hytale.server.core.asset.type.particle.config.ParticleSystem.getAssetMap().getAsset(n) != null) {
+                        swirl = n;
+                        LOG.at(Level.INFO).log("[SkyIslands] Survival gates swirl with particle " + n + ".");
+                        break;
+                    }
+                } catch (RuntimeException ignored) {
+                    // asset map not ready
+                }
+            }
+        }
+        return swirl;
+    }
+
+    private static void gateEffects(World host, long now) {
+        if (now - lastSwirl < SWIRL_MS) return;
+        lastSwirl = now;
+        String sys = swirlSystem(now);
+        if (sys == null) return;
+        List<PortalState.Portal> list;
+        synchronized (LOCK) {
+            list = new ArrayList<>(state.portals);
+        }
+        for (PortalState.Portal p : list) {
+            if (!KEY.equalsIgnoreCase(p.key)) continue;
+            if (p.shortcutBuilt) {
+                swirlAt(host, sys, p.shortcutX, p.shortcutY, p.shortcutZ);
+                for (World w : otherSkyWorlds(host)) {
+                    if (p.shortcutIn(w.getName())) swirlAt(w, sys, p.shortcutX, p.shortcutY, p.shortcutZ);
+                }
+            }
+            if (p.returnBuilt) {
+                World sw = Universe.get().getWorld(p.survivalWorld);
+                if (sw != null) swirlAt(sw, sys, p.returnX, p.returnY, p.returnZ);
+            }
+        }
+    }
+
+    /** The swirl, sent to the players of that world who are close enough to see the gate. */
+    private static void swirlAt(World w, String sys, int x, int y, int z) {
+        try {
+            if (w.getPlayerCount() <= 0) return;
+            var pkt = new com.hypixel.hytale.protocol.packets.world.SpawnParticleSystem(sys, null,
+                    new com.hypixel.hytale.protocol.Position(x + 0.5, y + 1.0, z + 0.5),
+                    new com.hypixel.hytale.protocol.Direction(0f, 0f, 0f), 1.0f, null, 3f);
+            for (PlayerRef pr : new ArrayList<>(w.getPlayerRefs())) {
+                Vector3d pos = positionOf(pr);
+                if (pos == null) continue;
+                double dx = pos.x - x, dy = pos.y - y, dz = pos.z - z;
+                if (dx * dx + dy * dy + dz * dz > SWIRL_SEEN * SWIRL_SEEN) continue;
+                try {
+                    pr.getPacketHandler().writeNoCache(pkt);
+                } catch (RuntimeException ignored) {
+                    // left mid-tick
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // world going away
+        }
     }
 
     /** Claims a world-thread job name; a claim older than a minute counts as lost (world gone) and is replaced. */

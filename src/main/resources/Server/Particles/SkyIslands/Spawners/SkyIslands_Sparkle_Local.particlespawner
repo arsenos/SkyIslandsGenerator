@@ -17,7 +17,7 @@
   "ParticleRotationInfluence": "Billboard",
   "LinearFiltering": true,
   "LightInfluence": 0,
-  "MaxConcurrentParticles": 14,
+  "MaxConcurrentParticles": 5,
   "ParticleLifeSpan": {
     "Min": 1.5,
     "Max": 2.5
@@ -26,8 +26,8 @@
   "TrailSpawnerPositionMultiplier": 1,
   "TrailSpawnerRotationMultiplier": 1,
   "SpawnRate": {
-    "Min": 6.0,
-    "Max": 9.0
+    "Min": 2.0,
+    "Max": 3.0
   },
   "InitialVelocity": {
     "Yaw": {
@@ -92,7 +92,7 @@
           "Min": 1,
           "Max": 1
         },
-        "Opacity": 0.9
+        "Opacity": 0.59
       },
       "20": {
         "FrameIndex": {
@@ -117,7 +117,7 @@
           "Min": 1,
           "Max": 1
         },
-        "Opacity": 0.8
+        "Opacity": 0.52
       },
       "60": {
         "FrameIndex": {
@@ -130,7 +130,7 @@
           "Min": 1,
           "Max": 1
         },
-        "Opacity": 0.5
+        "Opacity": 0.33
       },
       "80": {
         "FrameIndex": {
@@ -155,15 +155,15 @@
     "InitialAnimationFrame": {
       "Scale": {
         "X": {
-          "Min": 0.35,
-          "Max": 0.5
+          "Min": 0.2,
+          "Max": 0.3
         },
         "Y": {
-          "Min": 0.35,
-          "Max": 0.5
+          "Min": 0.2,
+          "Max": 0.3
         }
       },
-      "Opacity": 1.0
+      "Opacity": 0.7
     }
   }
 }

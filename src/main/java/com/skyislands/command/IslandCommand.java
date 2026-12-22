@@ -62,6 +62,31 @@ public final class IslandCommand extends AbstractCommandCollection {
         addSubCommand(new com.skyislands.social.LangCommand());
         addSubCommand(new UnstuckCommand(service));
         addSubCommand(new com.skyislands.arrival.WelcomeCommand(service));
+        addSubCommand(new Help());   // Pull #14 (item 6): /i help and /island help
+    }
+
+    /** Pull #14 (item 6): every /i command a player can use, grouped, in the player's language. */
+    static final String[] HELP_LINES = {
+            "=== Island commands (/i or /island) ===",
+            "Your island: /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors",
+            "Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i waypoints, /i unstuck, /i welcome",
+            "Friends: /i trust, /i untrust, /i trusted, /i chest, /i permissions, /i border",
+            "Neighbours: /i partner (see /i partner help)",
+            "Keeping order: /i kick, /i ban, /i unban, /i bans, /i log",
+            "Votes and bounties: /i vote, /i top, /i bounties, /i turnin, /i bountytop",
+            "Other: /i rules, /i lang, /i copy, /ic (island chat), /report",
+    };
+
+    static final class Help extends com.hypixel.hytale.server.core.command.system.basecommands.CommandBase {
+        Help() {
+            super("help", "Every island command, grouped");
+            setPermissionGroup(GameMode.Adventure);
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            for (String line : HELP_LINES) ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, line));
+        }
     }
 
     static void say(CommandContext ctx, String text) {
@@ -275,8 +300,7 @@ public final class IslandCommand extends AbstractCommandCollection {
                 say(ctx, "You can only delete your own island.");
                 return;
             }
-            say(ctx, "Deleting island #" + n + ". When it's gone, use /island create to make a new one"
-                    + " (after a short wait: " + IslandService.formatWait(com.skyislands.grid.SkyConfig.createCooldownMillis()) + ").");
+            say(ctx, "Deleting island #" + n + ". When it's gone, use /island create to make a new one.");
         }
     }
 

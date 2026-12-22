@@ -188,6 +188,7 @@ public final class IslandService {
         com.skyislands.grid.IslandRegistry.DELETING.add(plot.id());
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " is deleting " + plot.id());
         // batch 13 (item 37): deleting no longer restarts the creation cooldown; it counts from the last creation only
+        sendEveryoneOff(world, plot);   // Pull #14 (item 7)
         builder.enqueueClear(world, plot, done -> {
             registry.remove(done.id());
             com.skyislands.worldgen.ShaperCache.forget(done.id());
@@ -201,6 +202,30 @@ public final class IslandService {
             }
             LOG.at(Level.INFO).log("[SkyIslands] Deleted " + done.id());
         });
+    }
+
+    /**
+     * Pull #14 (item 7): everyone standing on an island that is being deleted (owner, visitors, trusted) goes to the
+     * Starter Lobby first, so nobody falls when the island goes.
+     */
+    private void sendEveryoneOff(@Nonnull World world, @Nonnull IslandPlot plot) {
+        try {
+            int[] b = com.skyislands.protect.IslandProtection.claimBounds(plot);
+            IslandPlot lobby = registry.starter();
+            for (PlayerRef p : new java.util.ArrayList<>(world.getPlayerRefs())) {
+                try {
+                    var pos = p.getTransform().getPosition();
+                    int x = (int) Math.floor(pos.x), z = (int) Math.floor(pos.z);
+                    if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue;
+                    teleportToIsland(p, lobby);
+                    p.sendMessage(com.skyislands.social.Fr.raw(p, "[Sky Islands] The island you were on is being deleted. You're back in the Starter Lobby."));
+                } catch (RuntimeException ignored) {
+                    // left mid-check
+                }
+            }
+        } catch (RuntimeException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not move players off " + plot.id());
+        }
     }
 
     /** Admins (unlimited permission) may go up to the hard cap, for testing giant islands. */

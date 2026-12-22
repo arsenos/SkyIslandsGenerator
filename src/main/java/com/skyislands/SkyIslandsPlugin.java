@@ -145,11 +145,13 @@ public class SkyIslandsPlugin extends JavaPlugin {
     @Override
     protected void start() {
         builder.start();
+        com.skyislands.worldgen.IslandWorldMaker.install();   // Pull #14 (item 20): no island world? make one
         getLogger().atInfo().log("SkyIslandsGenerator " + VERSION + " is running.");
     }
 
     @Override
     protected void shutdown() {
+        com.skyislands.worldgen.IslandWorldMaker.stop();
         com.skyislands.vote.VoteService.stop();
         com.skyislands.lore.ShrineService.stop();
         com.skyislands.events.SkyEvents.stop();

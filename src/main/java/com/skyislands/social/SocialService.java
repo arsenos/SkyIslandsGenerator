@@ -54,6 +54,8 @@ public final class SocialService {
     private static final String[] SPARKLES = {"SkyIslands_Sparkle", "SkyIslands_Fireflies"};
     private static volatile String sparkle;
     private static volatile boolean sparkleChecked;
+    private static volatile long sparkleNextLook;
+    private static volatile long snowNextLook;
     private static final String[] SNOW_SYSTEMS = {"Snow_Light", "Snow", "Snow_Heavy", "Weather_Snow", "Snowfall"};
     /** Marker the start script looks for: a planned restart (exit code 0) is followed by a new start. */
     public static final String RESTART_FLAG = "restart.flag";
@@ -259,7 +261,12 @@ public final class SocialService {
     /** A few twinkles along the edge of the owner's own protected square, only for the owner, only when near it. */
     @javax.annotation.Nullable
     static String sparkleSystem() {
-        if (!sparkleChecked) {
+        // Pull #14 (item 3): the first look ran before our asset pack was ready and gave up for good; now it
+        // looks again every minute until the particle is there, and logs only the first miss and the find
+        long nowMs = System.currentTimeMillis();
+        if (sparkle == null && nowMs >= sparkleNextLook) {
+            sparkleNextLook = nowMs + 60_000L;
+            boolean first = !sparkleChecked;
             sparkleChecked = true;
             for (String s : SPARKLES) {
                 if (ParticleSystem.getAssetMap().getAsset(s) != null) {
@@ -267,8 +274,8 @@ public final class SocialService {
                     break;
                 }
             }
-            SocialStore.LOG.at(Level.INFO).log(sparkle == null
-                    ? "[SkyIslands] Border sparkles: no sparkle particle loaded (tried " + String.join(", ", SPARKLES) + "); sparkles are off."
+            if (sparkle != null || first) SocialStore.LOG.at(Level.INFO).log(sparkle == null
+                    ? "[SkyIslands] Border sparkles: no sparkle particle loaded yet (tried " + String.join(", ", SPARKLES) + "); looking again every minute."
                     : "[SkyIslands] Border sparkles use particle " + sparkle + ".");
         }
         return sparkle;
@@ -299,12 +306,12 @@ public final class SocialService {
                 }
                 double dx = ex - pos.x, dz = ez - pos.z;
                 if (dx * dx + dz * dz > 32 * 32) continue;
-                for (int k = 0; k < 2; k++) {
+                for (int k = 0; k < 1; k++) {   // Pull #14: one twinkle per edge (Sam: too much and too bright)
                     double along = rnd.nextDouble(-10, 10);
                     double x = edge < 2 ? ex : ex + along;
                     double z = edge < 2 ? ez + along : ez;
                     double y = pos.y + rnd.nextDouble(0.0, 2.5);
-                    sendParticle(sparkleId, x, y, z, 1.2f, List.of(p));
+                    sendParticle(sparkleId, x, y, z, 0.8f, List.of(p));
                 }
             }
         }
@@ -352,12 +359,12 @@ public final class SocialService {
                 int w = b[2] + 1 - b[0], d = b[3] + 1 - b[1];
                 double step = Math.max(3, (2.0 * (w + d)) / 160.0);   // at most ~160 sparkles a second
                 for (double a = 0; a <= w; a += step) {
-                    sendParticle(sys, b[0] + a, y, b[1], 1.5f, List.of(p));
-                    sendParticle(sys, b[0] + a, y, b[3] + 1, 1.5f, List.of(p));
+                    sendParticle(sys, b[0] + a, y, b[1], 1.0f, List.of(p));
+                    sendParticle(sys, b[0] + a, y, b[3] + 1, 1.0f, List.of(p));
                 }
                 for (double a = 0; a <= d; a += step) {
-                    sendParticle(sys, b[0], y, b[1] + a, 1.5f, List.of(p));
-                    sendParticle(sys, b[2] + 1, y, b[1] + a, 1.5f, List.of(p));
+                    sendParticle(sys, b[0], y, b[1] + a, 1.0f, List.of(p));
+                    sendParticle(sys, b[2] + 1, y, b[1] + a, 1.0f, List.of(p));
                 }
             } catch (RuntimeException e) {
                 ex.shutdown();
@@ -393,7 +400,10 @@ public final class SocialService {
 
     /** Falling snow around players standing on the Starter Lobby. */
     private static void snow(List<PlayerRef> online) {
-        if (!snowChecked) {
+        long nowMs = System.currentTimeMillis();
+        if (snowSystem == null && nowMs >= snowNextLook) {   // Pull #14: keep looking, like the sparkles
+            snowNextLook = nowMs + 60_000L;
+            boolean first = !snowChecked;
             snowChecked = true;
             for (String s : SNOW_SYSTEMS) {
                 if (ParticleSystem.getAssetMap().getAsset(s) != null) {
@@ -401,7 +411,7 @@ public final class SocialService {
                     break;
                 }
             }
-            SocialStore.LOG.at(Level.INFO).log(snowSystem == null
+            if (snowSystem != null || first) SocialStore.LOG.at(Level.INFO).log(snowSystem == null
                     ? "[SkyIslands] Holiday snow: no snow particle found on this server (tried " + String.join(", ", SNOW_SYSTEMS) + "); snow is off."
                     : "[SkyIslands] Holiday snow on the Starter Lobby, using particle " + snowSystem + ".");
         }

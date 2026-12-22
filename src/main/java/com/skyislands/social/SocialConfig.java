@@ -73,8 +73,15 @@ public final class SocialConfig {
     public String snowFrom = "12-01";
     public String snowTo = "01-07";
 
-    /** Blocks around the survival world's spawn where only admins can build or break. */
-    public int survivalSpawnRadius = 24;
+    /**
+     * Blocks around the survival world's spawn where only admins can build or break (Pull #14: 63, so the protected
+     * circle is about 125 blocks across, as Sam asked). Torches stand around its edge.
+     */
+    public int survivalSpawnRadius = 63;
+    /** Pull #14 (item 19): torches on posts around the edge of the protected spawn circle, this many blocks apart (0 = none). */
+    public int survivalSpawnTorchSpacing = 8;
+    /** Pull #14: version of the last default change applied to this file (14 = spawn circle 24 -> 63). */
+    public int version;
 
     public boolean whatsNewOnJoin = true;
     /**
@@ -97,6 +104,11 @@ public final class SocialConfig {
                 SocialConfig read = SocialStore.GSON.fromJson(
                         JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)), SocialConfig.class);
                 if (read != null) c = read;
+            }
+            if (c.version < 14) {
+                // Pull #14 (item 19): the bigger spawn circle, unless the radius was set by hand
+                if (c.survivalSpawnRadius == 24) c.survivalSpawnRadius = 63;
+                c.version = 14;
             }
             if (c.tipsEn == null) c.tipsEn = new SocialConfig().tipsEn;
             if (c.basicPermissions == null) c.basicPermissions = new SocialConfig().basicPermissions;
