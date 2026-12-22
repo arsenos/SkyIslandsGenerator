@@ -118,14 +118,34 @@ public final class IslandTrustCommands {
     /** /island trust <player> (build) */
     static final class Trust extends AbstractPlayerCommand {
         private final IslandService service;
-        private final RequiredArg<String> name;
 
         Trust(IslandService service, String commandName, String description) {
             super(commandName, description);
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.name = withRequiredArg("player", "Name of an online player", ArgTypes.STRING);
+            addUsageVariant(new TrustName(service));
             addUsageVariant(new TrustLevel(service));
+        }
+
+        /** Batch 13 (item 29): /island trust with no name opens the trust menu. */
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
+            if (plot != null) IslandSettingsPage.open(service, player, ref, store, plot, true);
+        }
+    }
+
+    /** /island trust <player> (build) */
+    static final class TrustName extends AbstractPlayerCommand {
+        private final IslandService service;
+        private final RequiredArg<String> name;
+
+        TrustName(IslandService service) {
+            super("Let an online player build on your island");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            this.name = withRequiredArg("player", "Name of an online player", ArgTypes.STRING);
         }
 
         @Override
@@ -232,6 +252,7 @@ public final class IslandTrustCommands {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
             IslandPlot fresh = service.registry().findById(plot.id()).orElse(plot);
+            IslandSettingsPage.open(service, player, ref, store, fresh, true);   // batch 13 (item 29): the menu, plus the text below
             String where = IslandProtectCommands.label(service, fresh);
             Map<String, String> visit = IslandTrust.visitPlayers(fresh.id());
             Map<String, String> chest = IslandTrust.chestPlayers(fresh.id());

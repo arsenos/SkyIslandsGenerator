@@ -325,17 +325,13 @@ public final class SocialService {
     }
 
     /**
-     * Batch 13 (item 34): /island border. Sparkles along the whole edge of the island the player owns or is
-     * trusted on, at their height, once a second for 10 seconds. Returns null when shown, else the reason.
+     * Batch 13 (item 34): /island border. Sparkles along the whole edge of the island's protected area, at the
+     * player's height, once a second for 10 seconds. Returns null when shown, else the reason.
      */
     @javax.annotation.Nullable
-    public static String showBorder(@Nonnull PlayerRef p) {
+    public static String showBorder(@Nonnull PlayerRef p, @Nonnull IslandPlot plot) {
         String sys = sparkleSystem();
         if (sys == null) return "Border sparkles aren't available on this server.";
-        IslandPlot plot = Chat.islandUnder(p);
-        if (plot == null || plot.isStarter() || !IslandProtection.isMember(plot, p.getUuid().toString())) {
-            return "Stand on your island (or one you're trusted on) to see its border.";
-        }
         int[] b = IslandProtection.claimBounds(plot);
         final IslandPlot shown = plot;
         java.util.concurrent.ScheduledExecutorService ex = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
