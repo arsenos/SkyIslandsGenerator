@@ -1,4 +1,4 @@
-# Sky Islands: public server guide (batch 12)
+# Sky Islands: public server guide (batch 13)
 
 This page explains what batch 6 changed, which settings you can edit, and what to do before
 opening the server to the public. The scripts and the port guide are in the `server-scripts` folder.
@@ -48,6 +48,48 @@ opening the server to the public. The scripts and the port guide are in the `ser
 
 All these files are in the plugin's data folder on the server (the same folder as `islands.json`
 and `config.json`, inside `mods`).
+
+## Batch 13 changes (0.7.0)
+
+Fixes from the Dec 21 test (the full list is batch13.md in the project notes).
+
+- **Island world found by itself**: new players, rollback, the market, the survival gate and the landing
+  circle now use the island world even when its config.json has no `"Realm": "v2"` (e.g. IslandTest1). A
+  first join in another world sends the player to the island world.
+- **Survival gate**: checked every 30 s on the Starter Lobby; if the world was remade and the gate is
+  missing, it's built again.
+- **Commands**: `/i market` (no more `/i trade`), `/i partner deny <player>` (no more `/i deny`),
+  `/i partner help`, `/i rules`, `/i lang`, `/i unstuck`, `/i welcome` (all in `/i help`). EssentialsPlus
+  still answers plain `/rules`, `/unstuck` and another mod answers `/lang`: add those to EssentialsPlus's
+  disabled-commands list (and the other mod's config) if you want ours on the short names.
+- **Free text with spaces**: `/i name My Sky Garden`, `/ic hello all`, `/report Bob griefed my farm`,
+  `/islandadmin board title|set|add|insert` all take spaces, no `--name=` needed.
+- **French**: every player message goes through `fr-messages.txt` (in the plugin folder; edit it to fix or
+  add a line). French copies of the lobby boards stand on the south side of the landing circle (empty
+  French boards in lobby-boards.json = the English text translated). Chat titles show in each reader's
+  language, and the language picker is written in both languages.
+- **Operators decide Creative**: a player an operator puts in Creative while online keeps it (saved in
+  `creative-kept.txt`; remove a line to lock them again). Players switching themselves are still stopped.
+- **Market stalls**: `/islandadmin stall select` catches Creative's instant break; rent signs answer
+  clicks before the island protection. New signs are Lumberjack signs (existing signs stay until you
+  delete and create the stall again).
+- **Visitors**: can't pick up items lying on someone else's island (also by walking over them), and new
+  water or lava blocks a visitor places on someone else's island are removed within a second (backup until
+  the game's own fluid event is found; not tested live yet).
+- **Menus**: `/i permissions` and `/i trust` (with no name) open menus; `/i list` has tabs, sorting and
+  page numbers; the island creator starts with a PvP choice (off by default).
+- **Particles**: bigger border sparkles (`SkyIslands_Sparkle`), `/i border` shows the whole edge for 10 s,
+  more snow on the lobby. `/islandadmin particle <name>` plays any particle next to you, to see what shows.
+- **Other**: What's new on every login, `/i log` oldest first (newest at the bottom), deleting an island
+  no longer restarts the creation cooldown, `/islandadmin chestoffset <down> <back> <right>` (saved in
+  `chest-offset.txt`, chest under the bird by default), arrival boat 4x bigger (arrival.json `boatScale`
+  24), AFK kick shows a reason, closest free spot measured by real distance from the lobby.
+- **World events**: `world-events.json` runs `/worldevent cancel` for the island world every 60 s (goblin
+  raids). If the console shows an error for it, change the `command` template there.
+- **Basic permissions**: every player gets `basicPermissions` from social.json on join (default
+  `essentialsplus.tpa`, `essentialsplus.tpaaccept`); add more names there.
+- **Backups**: quick backup keeps 48 copies (12 hours; run `setup-frequent-backup.bat` again if you set it
+  up before), and it tidies `C:\HytaleBackups\auto` (last 24 h + one a day for 7 days).
 
 ## Batch 12 changes (0.6.0)
 

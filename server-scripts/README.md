@@ -27,9 +27,15 @@ during the 10-second countdown, and tell Claude so the script can be adjusted.
 
 Double-click `setup-frequent-backup.bat` once. It registers **SkyIslands Quick Backup**, which runs
 `backup-frequent.ps1` every 15 minutes at the lowest priority, copying only files that changed, one at
-a time with a small pause (`-GapMs`), into `C:\HytaleServerTest-QuickBackups\slot-01 ... slot-12`
-(the last 3 hours; change with `-Slots`). Each slot has a `taken-at.txt`. Log:
+a time with a small pause (`-GapMs`), into `C:\HytaleServerTest-QuickBackups\slot-01 ... slot-48`
+(the last 12 hours; change with `-Slots`). Each slot has a `taken-at.txt`. Log:
 `quick-backup-log.txt` in that folder. `setup-frequent-backup.bat -Check` / `-Remove`.
+If you set it up before batch 13 (12 slots), run `setup-frequent-backup.bat` again to get 48.
+
+At the end of each run it also runs `cleanup-auto-backups.ps1`, which tidies the server's own hourly
+backups in `C:\HytaleBackups\auto`: it keeps every zip from the last 24 hours plus the newest one of
+each day for the 7 days before, and deletes the rest (only .zip files in that folder). Try
+`cleanup-auto-backups.ps1 -WhatIf` first to see what it would delete.
 
 ## backup-offsite.ps1 - copy the world somewhere else
 
