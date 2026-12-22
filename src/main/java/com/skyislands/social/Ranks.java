@@ -12,6 +12,7 @@ import com.skyislands.protect.IslandProtection;
 
 import javax.annotation.Nonnull;
 import java.util.Locale;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -24,6 +25,28 @@ import java.util.UUID;
 public final class Ranks {
 
     private Ranks() {
+    }
+
+    /** Batch 13 (item 35): adds social.json's basicPermissions to the player (once per join; adding twice is harmless). */
+    public static void grantBasics(@Nonnull PlayerRef p) {
+        List<String> list = SocialConfig.get().basicPermissions;
+        if (list == null || list.isEmpty()) return;
+        Set<String> missing = new java.util.LinkedHashSet<>();
+        for (String perm : list) {
+            if (perm == null || perm.isBlank()) continue;
+            try {
+                if (!p.hasPermission(perm.strip())) missing.add(perm.strip());
+            } catch (RuntimeException e) {
+                missing.add(perm.strip());
+            }
+        }
+        if (missing.isEmpty()) return;
+        try {
+            PermissionsModule.get().addUserPermission(p.getUuid(), missing);
+            SocialStore.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] Gave " + p.getUsername() + " basic permissions: " + String.join(", ", missing));
+        } catch (Throwable t) {
+            SocialStore.LOG.at(java.util.logging.Level.WARNING).log("[SkyIslands] Could not give basic permissions to " + p.getUsername() + ": " + t);
+        }
     }
 
     @Nonnull

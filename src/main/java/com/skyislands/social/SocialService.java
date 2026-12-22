@@ -156,6 +156,7 @@ public final class SocialService {
                 d.lastWhatsNew = whatsNewVersion;   // new players don't need old news
                 SocialStore.savePlayers();
             }
+            Ranks.grantBasics(player);   // batch 13 (item 35)
             DailyReward.onJoin(player);
             Achievements.check(player);
             Afk.activity(player);
