@@ -1,0 +1,11 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "SkyIslands_Border_Local"
+    }
+  ],
+  "LifeSpan": 2.5,
+  "CullDistance": 64,
+  "BoundingRadius": 3,
+  "IsImportant": true
+}

@@ -1094,7 +1094,6 @@ public final class ProtectionSystems {
     static final class ItemShield extends com.hypixel.hytale.component.system.tick.EntityTickingSystem<EntityStore> {
         // Pull #14 (item 14): a wider reach and a faster check; with Sam standing beside Poluxa the items stayed open
         private static final double VISITOR_R = 8.0;
-        private static final double BUILDER_R = 3.5;
         private static final long ITEM_CHECK_MS = 50;
         private static final long STALE_MS = 3000;
 
@@ -1161,21 +1160,19 @@ public final class ProtectionSystems {
             IslandPlot plot = protection.plotAt((int) Math.floor(pos.x), (int) Math.floor(pos.z));
             if (plot != null && !plot.isStarter() && !"hub-trading".equals(plot.id())
                     && !IslandFlags.get().get(plot.id(), IslandFlags.Flag.VISITORS_CAN_PICK_UP)) {
-                boolean visitorNear = false, builderNear = false;
+                double visitorD2 = Double.MAX_VALUE, builderD2 = Double.MAX_VALUE;
                 for (Seen s : PLAYERS.values()) {
                     if (now - s.at() > STALE_MS || !world.getName().equals(s.world())) continue;
                     double dx = s.x() - pos.x, dy = s.y() - pos.y, dz = s.z() - pos.z;
                     double d2 = dx * dx + dy * dy + dz * dz;
-                    if (d2 > Math.max(VISITOR_R, BUILDER_R) * Math.max(VISITOR_R, BUILDER_R)) continue;
-                    if (IslandProtection.canBuild(s.player(), plot)) {
-                        if (d2 <= BUILDER_R * BUILDER_R) builderNear = true;
-                    } else if (d2 <= VISITOR_R * VISITOR_R) {
-                        visitorNear = true;
-                    }
+                    if (d2 > VISITOR_R * VISITOR_R) continue;
+                    if (IslandProtection.canBuild(s.player(), plot)) builderD2 = Math.min(builderD2, d2);
+                    else visitorD2 = Math.min(visitorD2, d2);
                 }
-                // Pull #14: shielded whenever a visitor is close, even with the owner next to it (the owner can still
-                // pick it up with the pickup key, which the pickup event lets builders do)
-                shield = visitorNear;
+                // Pull #15 (item 17): the no-pickup mark stopped Sam too (the game can't tell who picks it up). It's on
+                // while a visitor is close, and comes off as soon as the owner, a trusted player or staff is closer to
+                // the item than every visitor, so they can pick it up (walking over it or with the key).
+                shield = visitorD2 != Double.MAX_VALUE && !(builderD2 < visitorD2);
             }
             boolean has = SHIELDED.contains(ref);
             if (shield == has) return;
@@ -1325,6 +1322,21 @@ public final class ProtectionSystems {
                             int full = com.skyislands.worldgen.BlockPalette.fluidLevel(fid);
                             boolean source = level < 0 || full <= 0 || level >= full;
                             if (fresh || base.contains(k)) {
+                                // Pull #15 (item 18): a visitor scooped a pool's source and the water around flowed
+                                // straight back in, so the spot held flowing water, not nothing, and the old check
+                                // took that as normal. A remembered source that is now only flowing water is put back.
+                                Integer was = fresh ? null : kinds.get(k);
+                                if (was != null && !source) {
+                                    if (builderNear(world, plot, x, y, z)) {
+                                        kinds.remove(k);
+                                        continue;
+                                    }
+                                    int wfid = was >> 8, wlevel = was & 0xFF;
+                                    Object lv = pt[4] == byte.class ? (Object) (byte) wlevel : (Object) wlevel;
+                                    setFluid.invoke(sec, x & 31, y & 31, z & 31, wfid, lv);
+                                    restored++;
+                                    continue;
+                                }
                                 base.add(k);
                                 if (source) kinds.put(k, (fid << 8) | ((full > 0 ? full : Math.max(level, 0)) & 0xFF));
                                 else kinds.remove(k);
