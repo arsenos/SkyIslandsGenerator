@@ -120,6 +120,7 @@ public final class IslandService {
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " (" + clamped + " wide, " + chosen + ")");
         limits.markIslandAction(owner);
         startBuild(world, plot, teleportWhenDone);
+        com.skyislands.ui.IslandCreatorPage.applyPendingPvp(player, plot);   // batch 13 (item 33)
         return plot;
     }
 
@@ -147,6 +148,7 @@ public final class IslandService {
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " with creator settings " + s);
         limits.markIslandAction(owner);
         startBuild(world, plot, teleportWhenDone);
+        com.skyislands.ui.IslandCreatorPage.applyPendingPvp(player, plot);   // batch 13 (item 33)
         return plot;
     }
 

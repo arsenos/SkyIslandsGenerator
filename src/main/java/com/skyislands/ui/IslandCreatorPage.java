@@ -122,6 +122,17 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             Map.entry(Field.RUINS, "Old structures on the island: none, weathered pillars, or overgrown ruins."),
             Map.entry(Field.SPAWN_CLEARING, "Where you arrive. Natural keeps the terrain as is, the plaza flattens a 30-block area to build on."));
 
+    /** Batch 13 (item 33): PvP picked on this page, applied to the island when it's created. Off by default. */
+    private boolean pvp;
+    private static final Map<java.util.UUID, Boolean> PENDING_PVP = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Called by IslandService right after a new island is registered: sets its PvP flag from the menu. */
+    public static void applyPendingPvp(@Nonnull PlayerRef player, @javax.annotation.Nullable IslandPlot plot) {
+        Boolean on = PENDING_PVP.remove(player.getUuid());
+        if (plot == null) return;
+        com.skyislands.protect.IslandFlags.get().set(plot.id(), com.skyislands.protect.IslandFlags.Flag.PVP, Boolean.TRUE.equals(on));
+    }
+
     private final IslandService service;
     private final int minWidth;
     private final int maxWidth;
@@ -225,6 +236,9 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         }
         pushCopyInfo(cmd);
 
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Pvp",
+                EventData.of(IslandCreatorEventData.KEY_ACTION, "pvp"), false);
+        pushPvp(cmd);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#RandomizeAll",
                 EventData.of(IslandCreatorEventData.KEY_ACTION, "randAll"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Create",
@@ -273,6 +287,11 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
                 pushValue(cmd, c);
             }
             clearStatus(cmd);
+            sendUpdate(cmd, false);
+        } else if (action.equals("pvp")) {
+            pvp = !pvp;
+            UICommandBuilder cmd = new UICommandBuilder();
+            pushPvp(cmd);
             sendUpdate(cmd, false);
         } else if (action.equals("create")) {
             onCreate(ref, store);
@@ -328,6 +347,7 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             return;
         }
         // Next step: the map, where the player picks the spot (and can still change the width).
+        PENDING_PVP.put(playerRef.getUuid(), pvp);
         created = true;
         IslandMapPage.show(store, ref, new IslandMapPage(service, playerRef, settings, chosenSeed, copiedCode,
                 true, presetCell));
@@ -384,6 +404,11 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         chosenSeed = source.seed();
         copiedCode = com.skyislands.grid.IslandCodes.of(source);
         return this;
+    }
+
+    private void pushPvp(UICommandBuilder cmd) {
+        cmd.set("#PvpValue.Text", pvp ? "ON" : "OFF");
+        cmd.set("#Pvp.Text", com.skyislands.social.Fr.text(playerRef, pvp ? "Turn PvP off" : "Turn PvP on"));
     }
 
     private void pushCopyInfo(UICommandBuilder cmd) {

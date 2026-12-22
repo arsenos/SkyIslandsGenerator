@@ -25,6 +25,17 @@ Group #Frame {
 
     $S.@GoldRule { @Anchor = (Top: 4, Bottom: 6); }
 
+    Group #PvpRow {
+      LayoutMode: Left;
+      Anchor: (Height: 40, Bottom: 6);
+      Background: (Color: #161e33(0.85));
+      Padding: (Horizontal: 10);
+      Label { Anchor: (Width: 220); Text: "PvP on this island"; Style: $S.@RowLabel; }
+      Label { FlexWeight: 1; Text: "Can players hurt each other here? You can change it later in /i permissions."; Style: $S.@HintLabel; }
+      Label #PvpValue { Anchor: (Width: 60); Text: "OFF"; Style: $S.@ValueLabel; }
+      $S.@SmallButton #Pvp { @Text = "Turn PvP on"; @Anchor = (Width: 150, Top: 6); }
+    }
+
     Group #ContentArea {
       FlexWeight: 1;
       LayoutMode: TopScrolling;
