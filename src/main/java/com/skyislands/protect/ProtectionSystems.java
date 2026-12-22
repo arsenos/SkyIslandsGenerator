@@ -262,7 +262,7 @@ public final class ProtectionSystems {
             new java.util.concurrent.ConcurrentHashMap<>();
 
     private static java.util.Optional<java.lang.reflect.Method> findHeldItemMethod(Class<?> c) {
-        for (String name : new String[]{"getItemInHand", "getActiveHotbarItem", "getActiveItem"}) {
+        for (String name : new String[]{"getItemInHand", "getActiveHotbarItem", "getActiveItem", "getHeldItem", "getItemInMainHand", "getMainHandItem"}) {   // Pull #15 (item 18): more names tried
             try {
                 java.lang.reflect.Method m = c.getMethod(name);
                 m.trySetAccessible();

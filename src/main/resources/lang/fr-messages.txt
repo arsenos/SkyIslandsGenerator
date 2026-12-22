@@ -270,11 +270,13 @@ Stand on your island (or one you're trusted on) to see its border. => Tiens-toi 
 === Island commands (/i or /island) === => === Commandes d'île (/i ou /island) ===
 Your island: /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors => Ton île : /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors
 Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i waypoints, /i unstuck, /i welcome => Se déplacer : /i lobby, /i visit, /i list, /i map, /i market, /i waypoints, /i unstuck, /i welcome
-Friends: /i trust, /i untrust, /i trusted, /i chest, /i permissions, /i border => Amis : /i trust, /i untrust, /i trusted, /i chest, /i permissions, /i border
+Friends: /i trust (or /i invite), /i untrust, /i trusted, /i chest, /i permissions, /i border => Amis : /i trust (ou /i invite), /i untrust, /i trusted, /i chest, /i permissions, /i border
 Neighbours: /i partner (see /i partner help) => Voisins : /i partner (voir /i partner help)
 Keeping order: /i kick, /i ban, /i unban, /i bans, /i log => Garder l'ordre : /i kick, /i ban, /i unban, /i bans, /i log
 Votes and bounties: /i vote, /i top, /i bounties, /i turnin, /i bountytop => Votes et primes : /i vote, /i top, /i bounties, /i turnin, /i bountytop
-Other: /i rules, /i lang, /i copy, /i chat (English and French chats), /ic (island chat), /report => Autres : /i rules, /i lang, /i copy, /i chat (chats anglais et français), /ic (chat de l'île), /report
+Market stalls: /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings => Étals du marché : /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings
+You: /title, /achievements, /stats, /checklist => Toi : /title, /achievements, /stats, /checklist
+Other: /i rules, /i lang, /i copy, /i chat (English and French chats), /ic (island chat), /report, /skip (during the arrival ride), /i help => Autres : /i rules, /i lang, /i copy, /i chat (chats anglais et français), /ic (chat de l'île), /report, /skip (pendant le voyage d'arrivée), /i help
 The island you were on is being deleted. You're back in the Starter Lobby. => L'île où tu étais est en train d'être supprimée. Te revoilà sur l'île de départ.
 PvP on this island => PvP sur cette île
 Can players hurt each other here? => Les joueurs peuvent-ils se blesser ici ?
