@@ -1092,9 +1092,10 @@ public final class ProtectionSystems {
      * are left alone. Only marks this system added are taken off (delivery chests keep theirs).
      */
     static final class ItemShield extends com.hypixel.hytale.component.system.tick.EntityTickingSystem<EntityStore> {
-        private static final double VISITOR_R = 3.5;
+        // Pull #14 (item 14): a wider reach and a faster check; with Sam standing beside Poluxa the items stayed open
+        private static final double VISITOR_R = 8.0;
         private static final double BUILDER_R = 3.5;
-        private static final long ITEM_CHECK_MS = 250;
+        private static final long ITEM_CHECK_MS = 50;
         private static final long STALE_MS = 3000;
 
         record Seen(PlayerRef player, String world, double x, double y, double z, long at) {
@@ -1172,7 +1173,9 @@ public final class ProtectionSystems {
                         visitorNear = true;
                     }
                 }
-                shield = visitorNear && !builderNear;
+                // Pull #14: shielded whenever a visitor is close, even with the owner next to it (the owner can still
+                // pick it up with the pickup key, which the pickup event lets builders do)
+                shield = visitorNear;
             }
             boolean has = SHIELDED.contains(ref);
             if (shield == has) return;
@@ -1252,6 +1255,8 @@ public final class ProtectionSystems {
             if (!visitor || plot == null || plot.isStarter() || world == null) {
                 BASELINE.remove(id);
                 BASE_PLOT.remove(id);
+                KINDS.remove(id);
+                REMOVED_SOURCES.remove(id);
                 return;
             }
             if (!reflect()) return;
@@ -1260,18 +1265,32 @@ public final class ProtectionSystems {
             world.execute(() -> scan(world, player, plot, px, py, pz, fresh, protection));
         }
 
+        /**
+         * Pull #14 (item 15): the fluid near a visitor when they came close is remembered with its kind and level.
+         * New fluid they place is removed, and now also the water that already flowed out of it (new flowing water
+         * within 8 blocks of a source removed in the last 20 s). A remembered source that disappears (scooped up with
+         * a bucket) is put back right away, unless someone who may build there is close.
+         */
+        private static final java.util.Map<java.util.UUID, java.util.List<int[]>> REMOVED_SOURCES = new java.util.concurrent.ConcurrentHashMap<>();
+        private static final java.util.Map<java.util.UUID, java.util.Map<Long, Integer>> KINDS = new java.util.concurrent.ConcurrentHashMap<>();
+
         private static void scan(World world, PlayerRef player, IslandPlot plot, int px, int py, int pz, boolean fresh,
                                  IslandProtection protection) {
             try {
                 java.util.UUID id = player.getUuid();
                 java.util.Set<Long> base = fresh ? new java.util.HashSet<>() : BASELINE.get(id);
-                if (base == null) {
+                java.util.Map<Long, Integer> kinds = fresh ? new java.util.HashMap<>() : KINDS.get(id);
+                if (base == null || kinds == null) {
                     base = new java.util.HashSet<>();
+                    kinds = new java.util.HashMap<>();
                     fresh = true;
                 }
+                long nowMs = System.currentTimeMillis();
+                java.util.List<int[]> recent = REMOVED_SOURCES.computeIfAbsent(id, k -> new java.util.concurrent.CopyOnWriteArrayList<>());
+                recent.removeIf(r -> nowMs / 1000L - r[3] > 20);
                 com.hypixel.hytale.server.core.universe.world.storage.ChunkStore cs = world.getChunkStore();
                 Store<com.hypixel.hytale.server.core.universe.world.storage.ChunkStore> st = cs.getStore();
-                int removed = 0;
+                int removed = 0, restored = 0;
                 for (int x = px - R; x <= px + R; x++) {
                     for (int z = pz - R; z <= pz + R; z++) {
                         IslandPlot here = protection.plotAt(x, z);
@@ -1284,31 +1303,67 @@ public final class ProtectionSystems {
                                     com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection.getComponentType());
                             if (sec == null) continue;
                             int fid = ((Number) getId.invoke(sec, x & 31, y & 31, z & 31)).intValue();
-                            if (fid <= 0) continue;
                             long k = key(x, y, z);
-                            if (fresh || base.contains(k)) {
-                                base.add(k);
+                            Class<?>[] pt = setFluid.getParameterTypes();
+                            if (fid <= 0) {
+                                // was there a source here a moment ago? (scooped with a bucket): put it back
+                                Integer was = fresh ? null : kinds.get(k);
+                                if (was != null && base.contains(k)) {
+                                    if (builderNear(world, plot, x, y, z)) {
+                                        base.remove(k);
+                                        kinds.remove(k);
+                                        continue;
+                                    }
+                                    int wfid = was >> 8, wlevel = was & 0xFF;
+                                    Object lv = pt[4] == byte.class ? (Object) (byte) wlevel : (Object) wlevel;
+                                    setFluid.invoke(sec, x & 31, y & 31, z & 31, wfid, lv);
+                                    restored++;
+                                }
                                 continue;
                             }
                             int level = getLevel == null ? -1 : ((Number) getLevel.invoke(sec, x & 31, y & 31, z & 31)).intValue();
                             int full = com.skyislands.worldgen.BlockPalette.fluidLevel(fid);
-                            if (level >= 0 && full > 0 && level < full) continue;   // flowing water, not a placed block
+                            boolean source = level < 0 || full <= 0 || level >= full;
+                            if (fresh || base.contains(k)) {
+                                base.add(k);
+                                if (source) kinds.put(k, (fid << 8) | ((full > 0 ? full : Math.max(level, 0)) & 0xFF));
+                                else kinds.remove(k);
+                                continue;
+                            }
+                            if (!source) {
+                                // new flowing water: only the flow from a source removed here recently
+                                boolean fromRemoved = false;
+                                for (int[] r : recent) {
+                                    int ddx = r[0] - x, ddy = r[1] - y, ddz = r[2] - z;
+                                    if (ddx * ddx + ddy * ddy + ddz * ddz <= 64) {
+                                        fromRemoved = true;
+                                        break;
+                                    }
+                                }
+                                if (!fromRemoved) continue;
+                            }
                             if (builderNear(world, plot, x, y, z)) {
                                 base.add(k);
                                 continue;
                             }
-                            Class<?>[] pt = setFluid.getParameterTypes();
                             Object zeroLevel = pt[4] == byte.class ? (Object) (byte) 0 : (Object) 0;
                             setFluid.invoke(sec, x & 31, y & 31, z & 31, 0, zeroLevel);
+                            if (source) recent.add(new int[]{x, y, z, (int) (nowMs / 1000L)});
                             removed++;
                         }
                     }
                 }
                 BASELINE.put(id, base);
+                KINDS.put(id, kinds);
                 if (removed > 0) {
                     protection.deny(player, plot, "place water or lava");
                     LOG.at(Level.INFO).log("[SkyIslands] Removed " + removed + " fluid block(s) placed by visitor "
                             + player.getUsername() + " on " + IslandProtection.whose(plot) + ".");
+                }
+                if (restored > 0) {
+                    protection.deny(player, plot, "take water or lava");
+                    LOG.at(Level.INFO).log("[SkyIslands] Put back " + restored + " fluid block(s) visitor "
+                            + player.getUsername() + " scooped up on " + IslandProtection.whose(plot) + ".");
                 }
             } catch (ReflectiveOperationException | RuntimeException e) {
                 LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Fluid sweep failed");
