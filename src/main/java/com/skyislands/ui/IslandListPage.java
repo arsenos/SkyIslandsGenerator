@@ -98,6 +98,10 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
+        // Pull #15 (item 21): French for French players
+        com.skyislands.social.Fr.ui(cmd, player, "#PageTitle.Text", "Islands of the sky", "#ColIsland.Text", "Island",
+                "#ColBiome.Text", "Biome / width", "#ColVotes.Text", "Votes", "#ConfirmCancel.Text", "Cancel",
+                "#ConfirmDelete.Text", "Delete", "#Close.Text", "Close");
         fill(cmd, events);
     }
 
@@ -107,15 +111,21 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         page = Math.clamp(page, 0, pages - 1);
         String me = String.valueOf(player.getUuid());
         String mine = VoteService.votedPlotId(me);
-        cmd.set("#WeekLabel.Text", "Vote week " + VoteService.week() + ": one vote per player, change it any time. "
+        boolean fr = com.skyislands.social.Fr.isFrench(player);
+        cmd.set("#WeekLabel.Text", fr
+                ? "Semaine de vote " + VoteService.week() + " : un vote par joueur, modifiable à tout moment. "
+                + all.size() + (allTab ? " île(s) en tout." : mineTab ? " de tes îles." : " île(s) d'autres joueurs.")
+                : "Vote week " + VoteService.week() + ": one vote per player, change it any time. "
                 + all.size() + (allTab ? " island(s) in all." : mineTab ? " of your islands." : " island(s) by other players."));
         String last = VoteService.lastWinnerText();
-        cmd.set("#WinnerLabel.Text", last == null ? "No winner yet: the first trophy goes to this week's favourite." : "Trophy: " + last);
+        cmd.set("#WinnerLabel.Text", last == null
+                ? (fr ? "Pas encore de gagnant : le premier trophée ira à la favorite de cette semaine." : "No winner yet: the first trophy goes to this week's favourite.")
+                : (fr ? "Trophée : " : "Trophy: ") + last);
         cmd.set("#PageLabel.Text", "Page " + (page + 1) + " / " + pages);
-        cmd.set("#TabMine.Text", (!allTab && mineTab ? "> " : "") + "Your islands");
-        cmd.set("#TabOthers.Text", (!allTab && !mineTab ? "> " : "") + "Other players' islands");
-        cmd.set("#TabAll.Text", (allTab ? "> " : "") + "All islands");
-        cmd.set("#Sort.Text", alphabetical ? "Sort: A to Z" : "Sort: most votes");
+        cmd.set("#TabMine.Text", (!allTab && mineTab ? "> " : "") + (fr ? "Tes îles" : "Your islands"));
+        cmd.set("#TabOthers.Text", (!allTab && !mineTab ? "> " : "") + (fr ? "Îles des autres joueurs" : "Other players' islands"));
+        cmd.set("#TabAll.Text", (allTab ? "> " : "") + (fr ? "Toutes les îles" : "All islands"));
+        cmd.set("#Sort.Text", alphabetical ? (fr ? "Tri : A à Z" : "Sort: A to Z") : (fr ? "Tri : plus de votes" : "Sort: most votes"));
         // numbered page buttons: up to 5 around the current page, the arrows move one page
         int first = Math.max(0, Math.min(page - 2, pages - 5));
         for (int b = 0; b < 5; b++) {
@@ -137,7 +147,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
                 new EventData().append(Data.KEY_ACTION, "tab:all"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Sort",
                 new EventData().append(Data.KEY_ACTION, "sort"), false);
-        cmd.set("#StatusText.Text", status);
+        cmd.set("#StatusText.Text", com.skyislands.social.Fr.text(player, status));
         cmd.clear("#Rows");
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Close",
                 new EventData().append(Data.KEY_ACTION, "close"), false);
@@ -157,7 +167,8 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         cmd.set("#Rows.Visible", confirming == null);
         cmd.set("#Footer.Visible", confirming == null);
         if (confirming != null) {
-            cmd.set("#ConfirmText.Text", "Really delete " + displayName(confirming) + "? This cannot be undone.");
+            cmd.set("#ConfirmText.Text", fr ? "Vraiment supprimer " + com.skyislands.social.Fr.text(player, displayName(confirming)) + " ? C'est définitif."
+                    : "Really delete " + displayName(confirming) + "? This cannot be undone.");
         }
 
         int from = page * PER_PAGE;
@@ -170,8 +181,10 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
             boolean votedHere = p.id().equals(mine);
             // Pull #14: on the All islands tab, the rank in front and your own islands marked
             String rank = allTab && !alphabetical ? "#" + (from + i + 1) + "  " : "";
-            cmd.set(row + " #Name.Text", rank + displayName(p) + (allTab && own ? "  (yours)" : "") + (votedHere ? "  (your vote)" : ""));
-            cmd.set(row + " #Info.Text", nice(p.primaryBiome()) + ", " + p.islandWidth() + " wide");
+            cmd.set(row + " #Name.Text", rank + com.skyislands.social.Fr.text(player, displayName(p)) + (allTab && own ? (fr ? "  (à toi)" : "  (yours)") : "")
+                    + (votedHere ? (fr ? "  (ton vote)" : "  (your vote)") : ""));
+            cmd.set(row + " #Info.Text", com.skyislands.social.Fr.text(player, nice(p.primaryBiome())) + ", " + p.islandWidth() + (fr ? " de large" : " wide"));
+            com.skyislands.social.Fr.ui(cmd, player, row + " #Visit.Text", "Visit", row + " #Vote.Text", "Vote", row + " #Delete.Text", "Delete");
             cmd.set(row + " #Votes.Text", String.valueOf(votes));
             cmd.set(row + " #Vote.Visible", !own && !votedHere);
             events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Visit",

@@ -71,6 +71,12 @@ public final class Fr {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read the built-in French messages");
         }
         if (builtIn != null) parse(builtIn);
+        // Pull #15 (item 21): French for the menus (island creator, map, list, market stall...). Built in only.
+        try (InputStream in = Fr.class.getResourceAsStream("/lang/fr-ui.txt")) {
+            if (in != null) parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read the built-in French menu texts");
+        }
         Path file = plugin.getDataDirectory().resolve("fr-messages.txt");
         try {
             if (Files.exists(file)) {
@@ -137,6 +143,19 @@ public final class Fr {
         PlayerRef p = reader instanceof PlayerRef pr ? pr : reader instanceof CommandContext c ? senderOf(c) : null;
         if (!isFrench(p)) return english;
         return toFrench(english);
+    }
+
+    /**
+     * Pull #15 (item 21): for a French reader, sets each menu text written in the page's .ui file in English
+     * ("#Selector.Text", "English", "#Other.Text", "English"...) to its French. English readers keep the .ui text.
+     */
+    public static void ui(@Nonnull com.hypixel.hytale.server.core.ui.builder.UICommandBuilder cmd, @Nullable Object reader,
+                          @Nonnull String... selectorAndEnglish) {
+        PlayerRef p = reader instanceof PlayerRef pr ? pr : reader instanceof CommandContext c ? senderOf(c) : null;
+        if (!isFrench(p)) return;
+        for (int i = 0; i + 1 < selectorAndEnglish.length; i += 2) {
+            cmd.set(selectorAndEnglish[i], toFrench(selectorAndEnglish[i + 1]));
+        }
     }
 
     /** Message.raw in the reader's language. */

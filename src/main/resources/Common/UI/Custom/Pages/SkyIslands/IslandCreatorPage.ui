@@ -19,7 +19,7 @@ Group #Frame {
       Anchor: (Height: 40);
 
       Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
-      Label { Text: "Island Creator"; Style: $S.@TitleLabel; }
+      Label #PageTitle { Text: "Island Creator"; Style: $S.@TitleLabel; }
       Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
     }
 

@@ -97,7 +97,8 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         bind(events, "#TabTrust", "tab:trust");
         cmd.set("#TabPerms.Text", (trustTab ? "" : "> ") + fr(player, "Visitor permissions"));
         cmd.set("#TabTrust.Text", (trustTab ? "> " : "") + fr(player, "Trusted players"));
-        cmd.set("#StatusText.Text", status);
+        cmd.set("#StatusText.Text", fr(player, status));
+        com.skyislands.social.Fr.ui(cmd, player, "#Close.Text", "Close");   // Pull #15 (item 21)
         cmd.clear("#Rows");
         IslandPlot plot = plot();
         if (plot == null) {

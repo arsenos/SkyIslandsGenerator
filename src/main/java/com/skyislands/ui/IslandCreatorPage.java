@@ -193,6 +193,9 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
         openHelp = null; // every #HelpBox starts hidden
+        // Pull #15 (item 21): the whole creator in French for French players
+        com.skyislands.social.Fr.ui(cmd, playerRef, "#PageTitle.Text", "Island Creator",
+                "#RandomizeAll.Text", "Randomize island", "#Cancel.Text", "Cancel", "#Create.Text", "Next: pick a spot");
 
         // One single scrolling page: a header per section, then its rows.
         cmd.clear("#Rows");
@@ -201,7 +204,7 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             if (c.tab() != lastTab) {
                 lastTab = c.tab();
                 cmd.append("#Rows", SECTION_UI);
-                cmd.set("#Rows[" + headerIndex(lastTab) + "].Text", TAB_TITLES[lastTab]);
+                cmd.set("#Rows[" + headerIndex(lastTab) + "].Text", t(TAB_TITLES[lastTab]));
             }
             String container = "#Rows";
             String row = rowSelector(c);
@@ -222,10 +225,11 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
                         new EventData().append(IslandCreatorEventData.KEY_FIELD, c.field().name())
                                 .append(IslandCreatorEventData.KEY_CHOICE, row + " #Input.Value"), false);
             }
-            cmd.set(row + " #Label.Text", c.label());
+            cmd.set(row + " #Label.Text", t(c.label()));
+            com.skyislands.social.Fr.ui(cmd, playerRef, row + " #Randomize.Text", "Randomize");
             String help = HELP.get(c.field());
             if (help != null) {
-                cmd.set(row + " #HelpText.Text", help);
+                cmd.set(row + " #HelpText.Text", t(help));
                 cmd.set(row + " #Help.Visible", true);
                 events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Help",
                         EventData.of(IslandCreatorEventData.KEY_ACTION, "help:" + c.field().name()), false);
@@ -407,7 +411,7 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     }
 
     private void pushPvp(UICommandBuilder cmd) {
-        cmd.set("#PvpValue.Text", pvp ? "(ON)" : "(OFF)");
+        cmd.set("#PvpValue.Text", t(pvp ? "(ON)" : "(OFF)"));
         cmd.set("#PvpLabel.Text", com.skyislands.social.Fr.text(playerRef, "PvP on this island"));
         cmd.set("#PvpHint1.Text", com.skyislands.social.Fr.text(playerRef, "Can players hurt each other here?"));
         cmd.set("#PvpHint2.Text", com.skyislands.social.Fr.text(playerRef, "You can change it later in /i permissions."));
@@ -416,7 +420,7 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
 
     private void pushCopyInfo(UICommandBuilder cmd) {
         if (copiedCode != null) {
-            cmd.set("#CopyInfo.Text", "Copying island " + copiedCode + ". Changing a setting makes it a new island.");
+            cmd.set("#CopyInfo.Text", t("Copying island " + copiedCode + ". Changing a setting makes it a new island."));
         }
         cmd.set("#CopyInfo.Visible", copiedCode != null);
     }
@@ -429,9 +433,14 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         pushCopyInfo(cmd);
     }
 
+    /** Pull #15 (item 21): the text in the player's language. */
+    private String t(String english) {
+        return com.skyislands.social.Fr.text(playerRef, english);
+    }
+
     private void showStatus(String text) {
         UICommandBuilder cmd = new UICommandBuilder();
-        cmd.set("#StatusText.Text", text);
+        cmd.set("#StatusText.Text", t(text));
         cmd.set("#StatusText.Style.TextColor", "#d9898f");
         cmd.set("#StatusText.Visible", true);
         sendUpdate(cmd, false);
@@ -571,10 +580,10 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
 
     private String valueText(Field f) {
         return switch (f) {
-            case WIDTH -> settings.width() + " / " + maxWidth + " max";
+            case WIDTH -> t(settings.width() + " / " + maxWidth + " max");
             case TOP_ELEVATION -> "Y " + settings.topElevationY();
-            case SATELLITES -> settings.satelliteCount() == 0 ? "None" : String.valueOf(settings.satelliteCount());
-            case MOUNTAIN_HEIGHT -> settings.mountainHeight() <= 0 ? "None" : Math.round(settings.mountainHeight() * 100) + "%";
+            case SATELLITES -> settings.satelliteCount() == 0 ? t("None") : String.valueOf(settings.satelliteCount());
+            case MOUNTAIN_HEIGHT -> settings.mountainHeight() <= 0 ? t("None") : Math.round(settings.mountainHeight() * 100) + "%";
             default -> Math.round(numeric(settings, f) * 100) + "%";
         };
     }
@@ -626,7 +635,7 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         }
     }
 
-    private static List<DropdownEntryInfo> entriesFor(Field f) {
+    private List<DropdownEntryInfo> entriesFor(Field f) {
         List<DropdownEntryInfo> list = new ArrayList<>();
         switch (f) {
             case SHAPE -> {
@@ -689,12 +698,12 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         return list;
     }
 
-    private static void add(List<DropdownEntryInfo> list, Enum<?> value, String text) {
+    private void add(List<DropdownEntryInfo> list, Enum<?> value, String text) {
         list.add(entry(value.name(), text));
     }
 
-    private static DropdownEntryInfo entry(String value, String text) {
-        return new DropdownEntryInfo(LocalizableString.fromString(text), value);
+    private DropdownEntryInfo entry(String value, String text) {
+        return new DropdownEntryInfo(LocalizableString.fromString(t(text)), value);   // Pull #15 (item 21)
     }
 
     private static String biomeName(CuratedBiome b) {

@@ -17,7 +17,7 @@ Group #Frame {
       LayoutMode: Center;
       Anchor: (Height: 40);
       Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
-      Label { Text: "Islands of the sky"; Style: $S.@TitleLabel; }
+      Label #PageTitle { Text: "Islands of the sky"; Style: $S.@TitleLabel; }
       Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
     }
 
@@ -39,9 +39,9 @@ Group #Frame {
     Group {
       LayoutMode: Left;
       Anchor: (Height: 24);
-      Label { Anchor: (Width: 300); Text: "Island"; Style: $S.@SectionLabel; }
-      Label { Anchor: (Width: 200); Text: "Biome / width"; Style: $S.@SectionLabel; }
-      Label { Anchor: (Width: 90); Text: "Votes"; Style: $S.@SectionLabel; }
+      Label #ColIsland { Anchor: (Width: 300); Text: "Island"; Style: $S.@SectionLabel; }
+      Label #ColBiome { Anchor: (Width: 200); Text: "Biome / width"; Style: $S.@SectionLabel; }
+      Label #ColVotes { Anchor: (Width: 90); Text: "Votes"; Style: $S.@SectionLabel; }
     }
     $S.@ThinRule { @Anchor = (Top: 2, Bottom: 6); }
 

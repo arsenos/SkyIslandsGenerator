@@ -28,9 +28,9 @@ Group #Frame {
     Group {
       LayoutMode: Left;
       Anchor: (Height: 24);
-      Label { Anchor: (Width: 300); Text: "Item"; Style: $S.@SectionLabel; }
-      Label { Anchor: (Width: 160); Text: "Price each"; Style: $S.@SectionLabel; }
-      Label { Anchor: (Width: 100); Text: "In stock"; Style: $S.@SectionLabel; }
+      Label #ColItem { Anchor: (Width: 300); Text: "Item"; Style: $S.@SectionLabel; }
+      Label #ColPrice { Anchor: (Width: 160); Text: "Price each"; Style: $S.@SectionLabel; }
+      Label #ColStock { Anchor: (Width: 100); Text: "In stock"; Style: $S.@SectionLabel; }
     }
     $S.@ThinRule { @Anchor = (Top: 2, Bottom: 6); }
 

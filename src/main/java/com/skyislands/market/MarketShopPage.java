@@ -104,21 +104,31 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
         int pages = Math.max(1, (all.size() + PER_PAGE - 1) / PER_PAGE);
         page = Math.clamp(page, 0, pages - 1);
 
-        cmd.set("#ShopTitle.Text", s == null ? "Free stall #" + (stallIndex + 1) : s.ownerName + "'s stall #" + (stallIndex + 1));
+        // Pull #15 (item 21): French for French players
+        boolean fr = com.skyislands.social.Fr.isFrench(player);
+        com.skyislands.social.Fr.ui(cmd, player, "#ColItem.Text", "Item", "#ColPrice.Text", "Price each", "#ColStock.Text", "In stock",
+                "#Close.Text", "Close", "#Prev.Text", "Previous", "#Next.Text", "Next");
+        cmd.set("#ShopTitle.Text", s == null ? (fr ? "Étal libre n°" : "Free stall #") + (stallIndex + 1)
+                : fr ? "Étal n°" + (stallIndex + 1) + " de " + s.ownerName : s.ownerName + "'s stall #" + (stallIndex + 1));
         String hint;
-        if (s == null) hint = "Nobody sells here right now. /market claim gets you a stall of your own.";
-        else if (own) hint = "This is your stall. Stock your stall chest; set prices with /market price (/market stock lists the chest).";
-        else if (!cur.enabled()) hint = "Buying opens soon. Prices are shown so you can plan.";
+        if (s == null) hint = fr ? "Personne ne vend ici pour l'instant. /market claim te donne ton propre étal."
+                : "Nobody sells here right now. /market claim gets you a stall of your own.";
+        else if (own) hint = fr ? "C'est ton étal. Remplis ton coffre d'étal ; fixe les prix avec /market price (/market stock liste le coffre)."
+                : "This is your stall. Stock your stall chest; set prices with /market price (/market stock lists the chest).";
+        else if (!cur.enabled()) hint = fr ? "Les achats ouvrent bientôt. Les prix sont affichés pour que tu puisses prévoir."
+                : "Buying opens soon. Prices are shown so you can plan.";
         else {
             long bal = cur.balance(player.getUuid());
-            hint = "Prices are per item. Sales are open even when the owner is away." + (bal >= 0 ? "  Your balance: " + cur.format(bal) + "." : "");
+            hint = fr ? "Prix à l'unité. Les ventes restent ouvertes même quand le vendeur est absent." + (bal >= 0 ? "  Ton solde : " + cur.format(bal) + "." : "")
+                    : "Prices are per item. Sales are open even when the owner is away." + (bal >= 0 ? "  Your balance: " + cur.format(bal) + "." : "");
         }
         cmd.set("#ShopHint.Text", hint);
         cmd.set("#PageLabel.Text", "Page " + (page + 1) + " / " + pages);
-        cmd.set("#StatusText.Text", status);
+        cmd.set("#StatusText.Text", com.skyislands.social.Fr.text(player, status));
         cmd.set("#EmptyText.Visible", all.isEmpty());
-        cmd.set("#EmptyText.Text", s == null ? "" : own ? "You have no offers yet: /market price <item> <price>."
-                : "This stall has nothing for sale yet.");
+        cmd.set("#EmptyText.Text", s == null ? "" : own
+                ? (fr ? "Tu n'as encore rien en vente : /market price <objet> <prix>." : "You have no offers yet: /market price <item> <price>.")
+                : (fr ? "Cet étal n'a encore rien à vendre." : "This stall has nothing for sale yet."));
         cmd.clear("#Rows");
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Close",
                 new EventData().append(Data.KEY_ACTION, "close"), false);
@@ -134,10 +144,11 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
             cmd.append("#Rows", ROW_UI);
             cmd.set(row + " #Name.Text", MarketService.pretty(o.item));
             cmd.set(row + " #Price.Text", cur.format(o.price));
-            cmd.set(row + " #Stock.Text", o.stock < 0 ? "?" : o.stock == 0 ? "Sold out" : String.valueOf(o.stock));
+            cmd.set(row + " #Stock.Text", o.stock < 0 ? "?" : o.stock == 0 ? (fr ? "Épuisé" : "Sold out") : String.valueOf(o.stock));
             boolean canBuy = !own && cur.enabled() && o.stock != 0;
             cmd.set(row + " #Buy.Visible", !own);
-            cmd.set(row + " #Buy.Text", cur.enabled() ? (o.stock == 0 ? "Sold out" : "Buy 1") : "Buying opens soon");
+            cmd.set(row + " #Buy.Text", cur.enabled() ? (o.stock == 0 ? (fr ? "Épuisé" : "Sold out") : (fr ? "Acheter 1" : "Buy 1"))
+                    : (fr ? "Achats bientôt" : "Buying opens soon"));
             cmd.set(row + " #Buy.Disabled", !canBuy);
             if (canBuy) {
                 events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Buy",

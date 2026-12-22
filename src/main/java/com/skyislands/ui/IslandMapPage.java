@@ -187,12 +187,19 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             viewZ = clampView(snapTo(meZ, zoom()));
         }
         cmd.append(PAGE_UI);
+        // Pull #15 (item 21): the map page in French for French players
+        com.skyislands.social.Fr.ui(cmd, playerRef, "#PageTitle.Text", "Choose your island's spot",
+                "#ZoomIn.Text", "Zoom in", "#ZoomOut.Text", "Zoom out", "#PanNorth.Text", "North", "#PanSouth.Text", "South",
+                "#PanWest.Text", "W", "#PanEast.Text", "E", "#LegendTitle.Text", "Legend", "#PickTitle.Text", "Your pick",
+                "#CenterMe.Text", "Centre on me", "#CenterLobby.Text", "Centre on lobby", "#AutoPlace.Text", "Closest free spot",
+                "#WatchNo.Text", "No, just build it", "#WatchYes.Text", "Yes, watch it build");
 
         // Width slider (re-uses the creator's slider row).
         cmd.clear("#WidthRow");
         cmd.append("#WidthRow", IslandCreatorPage.SLIDER_ROW_UI);
         String w = "#WidthRow[0]";
-        cmd.set(w + " #Label.Text", "Island width");
+        cmd.set(w + " #Label.Text", t("Island width"));
+        com.skyislands.social.Fr.ui(cmd, playerRef, w + " #Randomize.Text", "Randomize");
         events.addEventBinding(CustomUIEventBindingType.ValueChanged, w + " #Input",
                 new EventData().append(IslandMapEventData.KEY_ACTION, "width")
                         .append(IslandMapEventData.KEY_NUM, w + " #Input.Value"), false);
@@ -209,7 +216,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         for (int i = 0; i < LEGEND.length; i++) {
             cmd.append("#Legend", LEGEND_UI);
             cmd.setObject("#Legend[" + i + "] #Swatch.Background", patch(LEGEND[i][0]));
-            cmd.set("#Legend[" + i + "] #Text.Text", LEGEND[i][1]);
+            cmd.set("#Legend[" + i + "] #Text.Text", t(LEGEND[i][1]));
         }
 
         // The grid: GRID rows, each with GRID squares.
@@ -242,8 +249,8 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         bind(events, "#WatchNo", "watchNo");
 
         cmd.set("#AutoPlaceBox.Visible", fromCreator);
-        cmd.set("#Back.Text", fromCreator ? "Back to creator" : "Close");
-        cmd.set("#Build.Text", fromCreator ? "Build here" : "Design island here");
+        cmd.set("#Back.Text", t(fromCreator ? "Back to creator" : "Close"));
+        cmd.set("#Build.Text", t(fromCreator ? "Build here" : "Design island here"));
         pushInfo(cmd);
     }
 
@@ -504,15 +511,19 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     private void askWatch() {
         askingWatch = true;
         UICommandBuilder cmd = new UICommandBuilder();
-        cmd.set("#InfoTitle.Text", "Watch it being built?");
-        cmd.set("#Info.Text", "Yes: you float high above this spot while it's built. You can't move, but you can "
+        cmd.set("#InfoTitle.Text", L("Watch it being built?", "La regarder se construire ?"));
+        cmd.set("#Info.Text", L("Yes: you float high above this spot while it's built. You can't move, but you can "
                 + "look around and watch your island appear. You're set down on it when it's done (/island lobby "
                 + "stops watching). No: it's built as usual and you're teleported there when it's ready. "
-                + "Click another square or press Back to change the spot.");
+                + "Click another square or press Back to change the spot.",
+                "Oui : tu flottes haut au-dessus de cet endroit pendant la construction. Tu ne peux pas bouger, mais tu "
+                + "peux regarder autour de toi et voir ton île apparaître. Tu es déposé dessus quand elle est prête "
+                + "(/island lobby arrête de regarder). Non : elle est construite comme d'habitude et tu es téléporté "
+                + "quand elle est prête. Clique une autre case ou appuie sur Retour pour changer d'endroit."));
         cmd.set("#BuildButtons.Visible", false);
         cmd.set("#WatchButtons.Visible", true);
-        cmd.set("#Back.Text", "Back to the map");
-        cmd.set("#StatusText.Text", "Would you like to watch the island being built?");
+        cmd.set("#Back.Text", L("Back to the map", "Retour à la carte"));
+        cmd.set("#StatusText.Text", L("Would you like to watch the island being built?", "Veux-tu regarder l'île se construire ?"));
         cmd.set("#StatusText.Visible", true);
         sendUpdate(cmd, false);
     }
@@ -522,7 +533,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         askingWatch = false;
         cmd.set("#WatchButtons.Visible", false);
         cmd.set("#BuildButtons.Visible", true);
-        cmd.set("#Back.Text", fromCreator ? "Back to creator" : "Close");
+        cmd.set("#Back.Text", t(fromCreator ? "Back to creator" : "Close"));
         cmd.set("#StatusText.Visible", false);
         pushInfo(cmd);
     }
@@ -544,7 +555,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             endWatchQuestion(cmd);
             pushCells(cmd);
             pushInfo(cmd);
-            cmd.set("#StatusText.Text", problem != null ? problem : "Someone just took that spot. Pick another one.");
+            cmd.set("#StatusText.Text", t(problem != null ? problem : "Someone just took that spot. Pick another one."));
             cmd.set("#StatusText.Visible", true);
             sendUpdate(cmd, false);
             return;
@@ -613,7 +624,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
 
     private void showStatus(String text) {
         UICommandBuilder cmd = new UICommandBuilder();
-        cmd.set("#StatusText.Text", text);
+        cmd.set("#StatusText.Text", t(text));
         cmd.set("#StatusText.Visible", true);
         sendUpdate(cmd, false);
     }
@@ -814,8 +825,9 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                 }
             }
         }
-        cmd.set("#ViewLabel.Text", "Map centre " + viewX + ", " + viewZ + "  (north is up)");
-        cmd.set("#ScaleLabel.Text", "1 square = " + zoom + " blocks");
+        cmd.set("#ViewLabel.Text", L("Map centre " + viewX + ", " + viewZ + "  (north is up)",
+                "Centre de la carte " + viewX + ", " + viewZ + "  (le nord est en haut)"));
+        cmd.set("#ScaleLabel.Text", L("1 square = " + zoom + " blocks", "1 case = " + zoom + " blocs"));
         cmd.set("#ZoomIn.Disabled", zoomIdx == 0);
         cmd.set("#ZoomOut.Disabled", zoomIdx == ZOOMS.length - 1);
     }
@@ -973,15 +985,16 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
 
     /** "the starter lobby", "Southern Gate (portal island)", "your island #2", "Bob's island". */
     private String describe(IslandPlot p) {
-        if (isPortal(p)) return p.ownerName() + " (portal island)";
-        if (isTrading(p)) return "the market island";
-        if (p.isStarter()) return "the starter lobby";
+        if (isPortal(p)) return p.ownerName() + L(" (portal island)", " (île du portail)");
+        if (isTrading(p)) return L("the market island", "l'île du marché");
+        if (p.isStarter()) return L("the starter lobby", "l'île de départ");
         String me = playerRef.getUuid().toString();
         if (p.ownerUuid().equals(me)) {
             int n = service.registry().findAllByOwner(me).indexOf(p) + 1;
-            return n > 0 ? "your island #" + n : "your island";
+            return n > 0 ? L("your island #" + n, "ton île n°" + n) : L("your island", "ton île");
         }
-        return com.skyislands.social.Visits.labelOr(p, (p.ownerName().isEmpty() ? "another player" : p.ownerName()) + "'s island");
+        String who = p.ownerName().isEmpty() ? L("another player", "un autre joueur") : p.ownerName();
+        return com.skyislands.social.Visits.labelOr(p, L(who + "'s island", "l'île de " + who));
     }
 
     /** The island covering this point, if any (closest centre wins). */
@@ -1004,65 +1017,80 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         boolean canBuild = false;
         String title;
         String info;
+        int buf = SkyGrid.BUFFER_BLOCKS_PER_SIDE;
         if (selX == null) {
-            title = "No spot picked yet";
-            info = "Click a teal square to pick where your island goes (change its width above). Red is the "
-                    + "no-build zone: islands always keep at least " + SkyGrid.BUFFER_BLOCKS_PER_SIDE
+            title = L("No spot picked yet", "Aucun endroit choisi");
+            info = L("Click a teal square to pick where your island goes (change its width above). Red is the "
+                    + "no-build zone: islands always keep at least " + buf
                     + " blocks of open sky between their edges. If your pick turns red, it's too close to "
-                    + "another island: move it or make it narrower.";
+                    + "another island: move it or make it narrower.",
+                    "Clique une case turquoise pour choisir où va ton île (change sa largeur au-dessus). Le rouge est "
+                    + "la zone interdite : les îles gardent toujours au moins " + buf + " blocs de ciel libre entre "
+                    + "leurs bords. Si ton choix devient rouge, il est trop près d'une autre île : déplace-le ou "
+                    + "rends l'île plus étroite.");
         } else {
             int width = settings.width();
             int ax = IslandRegistry.alignedCenter(selX, width), az = IslandRegistry.alignedCenter(selZ, width);
-            title = "Spot " + ax + ", " + az;
+            title = L("Spot ", "Endroit ") + ax + ", " + az;
+            String tooClose = L("Too close to another island", "Trop près d'une autre île");
+            String spot = L("Spot ", "L'endroit ") + ax + ", " + az;
             IslandRegistry reg = service.registry();
             IslandPlot hit = plotAt(reg.allPlots(), selX, selZ);
             boolean refused = pickRefused(noBuildZones(reg.allPlots()));
             if (Math.abs(selX) > SkyGrid.MAX_COORD || Math.abs(selZ) > SkyGrid.MAX_COORD) {
-                info = "That's past the edge of the sky.";
+                info = L("That's past the edge of the sky.", "C'est au-delà du bord du ciel.");
             } else if (hit != null && hit.isStarter()) {
                 String d = describe(hit);
-                title = "Too close to another island";
-                info = "Spot " + ax + ", " + az + " is on " + d + ". Pick another spot.";
+                title = tooClose;
+                info = L(spot + " is on " + d + ". Pick another spot.", spot + " est sur " + d + ". Choisis un autre endroit.");
             } else if (hit != null) {
                 String d = describe(hit);
-                title = "Too close to another island";
-                info = "Spot " + ax + ", " + az + " is on " + d + ": " + hit.islandWidth() + " blocks wide, code "
-                        + IslandCodes.of(hit) + ". Pick another spot.";
+                title = tooClose;
+                info = L(spot + " is on " + d + ": " + hit.islandWidth() + " blocks wide, code " + IslandCodes.of(hit)
+                        + ". Pick another spot.", spot + " est sur " + d + " : " + hit.islandWidth() + " blocs de large, code "
+                        + IslandCodes.of(hit) + ". Choisis un autre endroit.");
             } else if (!refused) {
                 canBuild = true;
                 int dist = (int) Math.round(Math.hypot(ax, az));
-                info = "Free! A " + width + "-block-wide island fits here (dim gold squares show its size). "
-                        + dist + " blocks from the lobby. Press \"" + (fromCreator ? "Build here" : "Design island here")
-                        + "\".";
+                info = L("Free! A " + width + "-block-wide island fits here (dim gold squares show its size). "
+                        + dist + " blocks from the lobby. Press \"" + (fromCreator ? "Build here" : "Design island here") + "\".",
+                        "Libre ! Une île de " + width + " blocs de large tient ici (les cases dorées pâles montrent sa taille). "
+                        + dist + " blocs de l'île de départ. Appuie sur « " + (fromCreator ? "Construire ici" : "Dessiner l'île ici") + " ».");
             } else {
                 IslandPlot blocker = reg.blockerAt(selX, selZ, width);
                 if (blocker == null && reg.isSpotFree(selX, selZ, width)) {
                     // the placement check passes but the drawn footprint touches red: refuse to match the map
-                    title = "Too close to another island";
-                    info = "Spot " + ax + ", " + az + ": the red outline runs into a no-build zone. "
-                            + "Move the pick or make the island narrower.";
+                    title = tooClose;
+                    info = L(spot + ": the red outline runs into a no-build zone. Move the pick or make the island narrower.",
+                            spot + " : le contour rouge touche une zone interdite. Déplace ton choix ou rends l'île plus étroite.");
                 } else if (blocker == null) {
-                    info = "Too close to the edge of the sky for a " + width + "-block island. Pick another spot.";
+                    info = L("Too close to the edge of the sky for a " + width + "-block island. Pick another spot.",
+                            "Trop près du bord du ciel pour une île de " + width + " blocs. Choisis un autre endroit.");
                 } else {
-                    title = "Too close to another island";
+                    title = tooClose;
                     int gap = Math.max(Math.abs(ax - blocker.centerWorldX()), Math.abs(az - blocker.centerWorldZ()))
                             - SkyGrid.reach(width) - SkyGrid.reach(blocker.islandWidth());
-                    String where = describe(blocker) + " at " + blocker.centerWorldX() + ", " + blocker.centerWorldZ();
-                    String gapText = (gap <= 0 ? "no gap (they would overlap)" : "only " + gap + " blocks")
-                            + " between their edges; " + SkyGrid.BUFFER_BLOCKS_PER_SIDE + " are needed.";
+                    String where = describe(blocker) + L(" at ", " en ") + blocker.centerWorldX() + ", " + blocker.centerWorldZ();
+                    String gapText = L((gap <= 0 ? "no gap (they would overlap)" : "only " + gap + " blocks")
+                                    + " between their edges; " + buf + " are needed.",
+                            (gap <= 0 ? "aucun espace (elles se chevaucheraient)" : "seulement " + gap + " blocs")
+                                    + " entre leurs bords ; il en faut " + buf + ".");
                     if (inNoBuildZone(blocker, selX, selZ)) {
-                        info = "Spot " + ax + ", " + az + " is in the no-build zone around " + where + ": a "
-                                + width + "-block island here would leave " + gapText + " Pick another spot.";
+                        info = L(spot + " is in the no-build zone around " + where + ": a " + width
+                                        + "-block island here would leave " + gapText + " Pick another spot.",
+                                spot + " est dans la zone interdite autour de " + where + " : une île de " + width
+                                        + " blocs ici laisserait " + gapText + " Choisis un autre endroit.");
                     } else {
-                        info = "Spot " + ax + ", " + az + ": a " + width + "-block island here would reach toward "
-                                + where + " and leave " + gapText
-                                + " Make it narrower with the slider, or move the pick.";
+                        info = L(spot + ": a " + width + "-block island here would reach toward " + where + " and leave "
+                                        + gapText + " Make it narrower with the slider, or move the pick.",
+                                spot + " : une île de " + width + " blocs ici s'approcherait de " + where + " et laisserait "
+                                        + gapText + " Rends-la plus étroite avec le curseur, ou déplace ton choix.");
                     }
                 }
             }
         }
         if (copiedCode != null) {
-            info += " Copying island " + copiedCode + ".";
+            info += L(" Copying island " + copiedCode + ".", " Copie de l'île " + copiedCode + ".");
         }
         cmd.set("#InfoTitle.Text", title);
         cmd.set("#Info.Text", info);
@@ -1095,5 +1123,18 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
 
     private String widthText() {
         return settings.width() + " / " + maxWidth + " max";
+    }
+
+    /** Pull #15 (item 21): French for French players. */
+    private boolean fr() {
+        return com.skyislands.social.Fr.isFrench(playerRef);
+    }
+
+    private String L(String en, String fr) {
+        return fr() ? fr : en;
+    }
+
+    private String t(String english) {
+        return com.skyislands.social.Fr.text(playerRef, english);
     }
 }

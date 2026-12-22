@@ -18,7 +18,7 @@ Group #Frame {
       Anchor: (Height: 40);
 
       Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
-      Label { Text: "Choose your island's spot"; Style: $S.@TitleLabel; }
+      Label #PageTitle { Text: "Choose your island's spot"; Style: $S.@TitleLabel; }
       Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
     }
 
@@ -106,7 +106,7 @@ Group #Frame {
           Style: $S.@HintLabel;
         }
 
-        Label {
+        Label #LegendTitle {
           Anchor: (Height: 24);
           Text: "Legend";
           Style: $S.@SectionLabel;
@@ -115,7 +115,7 @@ Group #Frame {
 
         Group #Legend { LayoutMode: Top; Anchor: (Bottom: 10); }
 
-        Label {
+        Label #PickTitle {
           Anchor: (Height: 24, Top: 4);
           Text: "Your pick";
           Style: $S.@SectionLabel;
