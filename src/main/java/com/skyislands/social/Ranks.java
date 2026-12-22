@@ -27,10 +27,93 @@ public final class Ranks {
     private Ranks() {
     }
 
+    /**
+     * Pull #14 (item 11): Sam wants the Starter rank to have the basic permissions, not each player. Starter is the
+     * server's default permission group (everyone is in it), so the permissions go to that group once
+     * (social.json starterGroup, default "Default"). The server's permission code isn't in our build, so the group
+     * method is looked up by name: if this server has none, players get them one by one as in batch 13 (and the
+     * Thursday list checks the server files).
+     * @return true if the group has them now
+     */
+    private static volatile Boolean groupDone;
+
+    static boolean grantToGroup() {
+        Boolean done = groupDone;
+        if (done != null) return done;
+        List<String> list = SocialConfig.get().basicPermissions;
+        String group = SocialConfig.get().starterGroup;
+        if (list == null || list.isEmpty() || group == null || group.isBlank()) {
+            groupDone = false;
+            return false;
+        }
+        Set<String> perms = new java.util.LinkedHashSet<>();
+        for (String perm : list) if (perm != null && !perm.isBlank()) perms.add(perm.strip());
+        Object module = PermissionsModule.get();
+        for (String name : new String[]{"addGroupPermission", "addGroupPermissions", "addPermissionToGroup"}) {
+            for (java.lang.reflect.Method m : module.getClass().getMethods()) {
+                if (!m.getName().equals(name) || m.getParameterCount() != 2 || m.getParameterTypes()[0] != String.class) continue;
+                try {
+                    Class<?> second = m.getParameterTypes()[1];
+                    if (second.isAssignableFrom(Set.class) || second.isAssignableFrom(java.util.LinkedHashSet.class)) {
+                        m.invoke(module, group.strip(), perms);
+                    } else if (second == String.class) {
+                        for (String perm : perms) m.invoke(module, group.strip(), perm);
+                    } else {
+                        continue;
+                    }
+                    SocialStore.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] The " + group.strip()
+                            + " group (Starter rank) has the basic permissions: " + String.join(", ", perms));
+                    groupDone = true;
+                    return true;
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    SocialStore.LOG.at(java.util.logging.Level.WARNING).log("[SkyIslands] Could not give the " + group.strip()
+                            + " group its basic permissions: " + e);
+                }
+            }
+        }
+        SocialStore.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] This server has no way for the mod to give a group"
+                + " permissions; each player gets the basic permissions instead.");
+        groupDone = false;
+        return false;
+    }
+
+    /** Takes back the basic permissions batch 13 gave this player one by one (the group has them now). */
+    private static void takeBackPersonal(@Nonnull PlayerRef p, Set<String> perms) {
+        try {
+            Object module = PermissionsModule.get();
+            for (java.lang.reflect.Method m : module.getClass().getMethods()) {
+                if (!m.getName().equals("removeUserPermission") || m.getParameterCount() != 2) continue;
+                if (m.getParameterTypes()[0] != UUID.class || !m.getParameterTypes()[1].isAssignableFrom(Set.class)) continue;
+                m.invoke(module, p.getUuid(), perms);
+                return;
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // nothing to take back, or no way to: harmless, the group has them anyway
+        }
+    }
+
     /** Batch 13 (item 35): adds social.json's basicPermissions to the player (once per join; adding twice is harmless). */
     public static void grantBasics(@Nonnull PlayerRef p) {
         List<String> list = SocialConfig.get().basicPermissions;
         if (list == null || list.isEmpty()) return;
+        if (grantToGroup()) {   // Pull #14 (item 11)
+            Set<String> perms = new java.util.LinkedHashSet<>();
+            for (String perm : list) if (perm != null && !perm.isBlank()) perms.add(perm.strip());
+            takeBackPersonal(p, perms);
+            boolean has = true;
+            for (String perm : perms) {
+                try {
+                    if (!p.hasPermission(perm)) has = false;
+                } catch (RuntimeException e) {
+                    has = false;
+                }
+            }
+            if (has) return;
+            // the player isn't in that group after all (wrong group name?): give them back one by one
+            SocialStore.LOG.at(java.util.logging.Level.WARNING).log("[SkyIslands] " + p.getUsername() + " doesn't get the basic"
+                    + " permissions from the " + SocialConfig.get().starterGroup + " group; check starterGroup in social.json."
+                    + " Giving them to the player directly.");
+        }
         Set<String> missing = new java.util.LinkedHashSet<>();
         for (String perm : list) {
             if (perm == null || perm.isBlank()) continue;

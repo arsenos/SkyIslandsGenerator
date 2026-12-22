@@ -52,6 +52,8 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
     private String status = "";
     /** Batch 13 (item 23): the two tabs (your islands / other players' islands) and the sort order. */
     private boolean mineTab;
+    /** Pull #14 (item 12): a third tab, every island ranked together, yours included and marked. */
+    private boolean allTab;
     private boolean alphabetical;
     /** Island id waiting for the player to confirm its deletion, or null. */
     private String pendingDelete;
@@ -74,7 +76,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         for (IslandPlot p : service.registry().allPlots()) {
             if (p.isStarter() || !p.built() || com.skyislands.grid.IslandRegistry.DELETING.contains(p.id()) || com.skyislands.grid.Realms.shared(p) || !com.skyislands.grid.Realms.current(p)) continue;
             boolean own = p.ownerUuid().equals(String.valueOf(player.getUuid()));
-            if (own != mineTab) continue;
+            if (!allTab && own != mineTab) continue;
             out.add(p);
         }
         Comparator<IslandPlot> byName = Comparator.comparing((IslandPlot p) -> displayName(p).toLowerCase(Locale.ROOT));
@@ -106,12 +108,13 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         String me = String.valueOf(player.getUuid());
         String mine = VoteService.votedPlotId(me);
         cmd.set("#WeekLabel.Text", "Vote week " + VoteService.week() + ": one vote per player, change it any time. "
-                + all.size() + (mineTab ? " of your islands." : " island(s) by other players."));
+                + all.size() + (allTab ? " island(s) in all." : mineTab ? " of your islands." : " island(s) by other players."));
         String last = VoteService.lastWinnerText();
         cmd.set("#WinnerLabel.Text", last == null ? "No winner yet: the first trophy goes to this week's favourite." : "Trophy: " + last);
         cmd.set("#PageLabel.Text", "Page " + (page + 1) + " / " + pages);
-        cmd.set("#TabMine.Text", (mineTab ? "> " : "") + "Your islands");
-        cmd.set("#TabOthers.Text", (mineTab ? "" : "> ") + "Other players' islands");
+        cmd.set("#TabMine.Text", (!allTab && mineTab ? "> " : "") + "Your islands");
+        cmd.set("#TabOthers.Text", (!allTab && !mineTab ? "> " : "") + "Other players' islands");
+        cmd.set("#TabAll.Text", (allTab ? "> " : "") + "All islands");
         cmd.set("#Sort.Text", alphabetical ? "Sort: A to Z" : "Sort: most votes");
         // numbered page buttons: up to 5 around the current page, the arrows move one page
         int first = Math.max(0, Math.min(page - 2, pages - 5));
@@ -130,6 +133,8 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
                 new EventData().append(Data.KEY_ACTION, "tab:mine"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#TabOthers",
                 new EventData().append(Data.KEY_ACTION, "tab:others"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#TabAll",
+                new EventData().append(Data.KEY_ACTION, "tab:all"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Sort",
                 new EventData().append(Data.KEY_ACTION, "sort"), false);
         cmd.set("#StatusText.Text", status);
@@ -163,7 +168,9 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
             int votes = VoteService.votesFor(p.id());
             boolean own = p.ownerUuid().equals(me);
             boolean votedHere = p.id().equals(mine);
-            cmd.set(row + " #Name.Text", displayName(p) + (votedHere ? "  (your vote)" : ""));
+            // Pull #14: on the All islands tab, the rank in front and your own islands marked
+            String rank = allTab && !alphabetical ? "#" + (from + i + 1) + "  " : "";
+            cmd.set(row + " #Name.Text", rank + displayName(p) + (allTab && own ? "  (yours)" : "") + (votedHere ? "  (your vote)" : ""));
             cmd.set(row + " #Info.Text", nice(p.primaryBiome()) + ", " + p.islandWidth() + " wide");
             cmd.set(row + " #Votes.Text", String.valueOf(votes));
             cmd.set(row + " #Vote.Visible", !own && !votedHere);
@@ -215,7 +222,8 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
             String id = pendingDelete;
             pendingDelete = null;
             status = id == null ? "" : deleteNow(store, id);
-        } else if (a.equals("tab:mine") || a.equals("tab:others")) {
+        } else if (a.equals("tab:mine") || a.equals("tab:others") || a.equals("tab:all")) {
+            allTab = a.equals("tab:all");
             mineTab = a.equals("tab:mine");
             page = 0;
             status = "";

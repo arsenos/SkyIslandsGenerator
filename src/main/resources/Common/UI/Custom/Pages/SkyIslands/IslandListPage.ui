@@ -30,7 +30,8 @@ Group #Frame {
       LayoutMode: Left;
       Anchor: (Height: 34, Bottom: 8);
       $S.@SmallButton #TabMine { @Text = "Your islands"; @Anchor = (Width: 190, Right: 8); }
-      $S.@SmallButton #TabOthers { @Text = "Other players' islands"; @Anchor = (Width: 240); }
+      $S.@SmallButton #TabOthers { @Text = "Other players' islands"; @Anchor = (Width: 240, Right: 8); }
+      $S.@SmallButton #TabAll { @Text = "All islands"; @Anchor = (Width: 160); }
       Group { FlexWeight: 1; }
       $S.@SmallButton #Sort { @Text = "Sort: most votes"; @Anchor = (Width: 210); }
     }

@@ -91,6 +91,8 @@ public final class SocialConfig {
      * mods' basic player commands. EssentialsPlus leaves /tpa and /tpaccept to operators by default.
      */
     public List<String> basicPermissions = new ArrayList<>(List.of("essentialsplus.tpa", "essentialsplus.tpaaccept"));
+    /** Pull #14 (item 11): the server's permission group every player is in (the Starter rank). */
+    public String starterGroup = "Default";
 
     private static volatile SocialConfig current = new SocialConfig();
 
