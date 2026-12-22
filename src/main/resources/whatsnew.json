@@ -1,17 +1,17 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "en": [
-    "/i market takes you to the market island (it replaces /i trade).",
-    "/i permissions and /i trust now open menus: switch visitor settings on or off, trust players with one click.",
-    "/i list has two tabs, your islands and other players' islands, sorted by votes or A to Z.",
-    "Pick PvP on or off when you create an island. /i border shows your island's edge with sparkles.",
-    "Island names can have spaces: /i name My Sky Garden. French players get French messages and French lobby boards."
+    "Two general chats: [EN] and [FR]. You hear both; turn one off with /chat en off or /chat fr off.",
+    "/i help lists every island command. The All islands tab in /i list ranks every island together, yours included.",
+    "The survival gate glows and swirls, and torches mark the protected area around the survival spawn.",
+    "New islands go in a tight spiral around the lobby. Deleting the island you stand on takes you to the lobby.",
+    "Visitors can't pick up items, place water or lava, or scoop up water on your island."
   ],
   "fr": [
-    "/i market t'amène à l'île du marché (remplace /i trade).",
-    "/i permissions et /i trust ouvrent maintenant des menus : active ou désactive les réglages des visiteurs, donne ta confiance en un clic.",
-    "/i list a deux onglets, tes îles et les îles des autres joueurs, triées par votes ou de A à Z.",
-    "Choisis le PvP activé ou non en créant ton île. /i border montre la bordure de ton île avec des étincelles.",
-    "Les noms d'île peuvent avoir des espaces : /i name Mon Jardin Céleste. Les joueurs francophones ont les messages et les panneaux du lobby en français."
+    "Deux chats généraux : [EN] et [FR]. Tu entends les deux ; coupe-en un avec /chat en off ou /chat fr off.",
+    "/i help liste toutes les commandes d'île. L'onglet Toutes les îles de /i list classe toutes les îles ensemble, les tiennes comprises.",
+    "Le portail de survie brille et tourbillonne, et des torches marquent la zone protégée autour du point d'apparition de survie.",
+    "Les nouvelles îles se placent en spirale serrée autour du lobby. Supprimer l'île où tu te trouves te ramène au lobby.",
+    "Les visiteurs ne peuvent pas ramasser d'objets, poser de l'eau ou de la lave, ni prendre de l'eau sur ton île."
   ]
 }

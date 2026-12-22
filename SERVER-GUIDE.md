@@ -49,6 +49,47 @@ opening the server to the public. The scripts and the port guide are in the `ser
 All these files are in the plugin's data folder on the server (the same folder as `islands.json`
 and `config.json`, inside `mods`).
 
+## Pull #14 changes (0.8.0)
+
+Fixes from the batch 13 test (Dec 21) and Sam's new asks. From now on each code drop is called "Pull #N", same
+number as its pull request.
+
+- **English and French chats**: a normal chat line goes to the chat of the speaker's language, tagged `[EN]` or
+  `[FR]`. Everyone hears both until they type `/chat en off` or `/chat fr off` (`/chat` shows what they hear,
+  `/i chat` does the same if another mod owns `/chat`). Saved in `chat-channels.json`. The mod sends each
+  reader their own line (titles in their language) and cancels the server's line, so EssentialsPlus's chat
+  format isn't used. `languageChats: false` in social.json goes back to one chat.
+- **`/i help`** (and `/island help`) lists every island command, grouped, in the player's language.
+- **Survival gate**: glows more and swirls (`SkyIslands_PortalSwirl` particle) so it looks lit, and the return
+  gate in the survival world looks the same. If a gate can't be built, the console says why once a minute and
+  `/islandadmin portals status` shows it.
+- **Survival spawn**: the protected circle is 63 blocks out (about 125 across; `survivalSpawnRadius` in
+  social.json), with torches on posts around its edge every 8 blocks (`survivalSpawnTorchSpacing`, 0 = none).
+- **No island world? One is made**: 45 s after start-up, if no island world is loaded, the mod loads the
+  `SkyIslands` world folder or makes a new `SkyIslands` world (Sky Islands generator, Adventure). Wiping the
+  world files is enough to start fresh.
+- **Island delete**: everyone standing on an island being deleted goes to the Starter Lobby first.
+- **New islands**: placed on a tight clockwise spiral from the lobby, checked every 100 blocks (was every 500,
+  which left big gaps). The map's "Closest free spot" uses the same spiral.
+- **`/i list`**: a third tab, All islands, ranks every island together with your own marked.
+- **Island creator**: the PvP row has its hint on two lines and shows (ON) or (OFF).
+- **Visitors**: items on someone's island can't be picked up whenever a visitor is within 8 blocks, even with the
+  owner beside them (the owner can use the pickup key). Water a visitor places is removed with the water that
+  already flowed out of it, and water a visitor scoops up with a bucket is put back.
+- **Lobby boards** (new worlds, or after deleting lobby-boards-placed.json): 12 blocks apart, one side each:
+  English north, French west, top islands east, waypoint board south. Each board's first line is in its own
+  language only.
+- **Border sparkles**: the mod looks for the particle every minute until it's loaded (it used to look once, too
+  early, and give up). Smaller, dimmer and fewer.
+- **Basic permissions**: given to the server's default permission group (`starterGroup` in social.json,
+  "Default") once, instead of each player, when the server allows it; otherwise each player as before.
+- **Arrival boat**: back to normal size (arrival.json `boatScale` 6).
+- **Market stalls**: one line high above the sign, a step toward the walkway ("Stall #3: Poluxa" or "Stall #3:
+  free, click the sign to rent it"); keepers of hand-made stalls have no second name plate.
+- **Chest offset**: `/islandadmin chestoffset reset`, or one step of 0.25 with `up`, `down`, `left`, `right`,
+  `forward`, `back`. The default hangs the chest lower, under the bird.
+- **Creation cooldown**: unchanged. Staff with the unlimited-islands permission (operators) skip it on purpose.
+
 ## Batch 13 changes (0.7.0)
 
 Fixes from the Dec 21 test (the full list is batch13.md in the project notes).
