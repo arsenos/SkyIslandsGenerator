@@ -200,7 +200,8 @@ public final class SocialService {
     }
 
     private static void whatsNew(PlayerRef player, SocialStore.PlayerData d) {
-        if (!SocialConfig.get().whatsNewOnJoin || whatsNewVersion.isEmpty() || whatsNewVersion.equals(d.lastWhatsNew)) return;
+        // batch 13 (item 7): shown on every login (Sam), not once per version
+        if (!SocialConfig.get().whatsNewOnJoin || whatsNewVersion.isEmpty()) return;
         String lang = Lang.of(player);
         player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + Lang.text(lang, "news.head", whatsNewVersion)).color("#ffd27f"));
         for (String line : Lang.FR.equals(lang) ? whatsNewFr : whatsNewEn) {

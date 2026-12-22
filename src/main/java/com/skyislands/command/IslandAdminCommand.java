@@ -84,17 +84,19 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
     /** /islandadmin chestoffset [down back] : where the delivery pterodactyl holds the chest, live (not saved). */
     static final class ChestOffset extends CommandBase {
         ChestOffset() {
-            super("chestoffset", "Show where the pterodactyl holds the starter chest (blocks below and behind it)");
+            super("chestoffset", "Show where the pterodactyl holds the starter chest (below, behind, to its right)");
             addUsageVariant(new ChestOffsetSet());
+            addUsageVariant(new ChestOffsetSet3());
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             double[] o = com.skyislands.protect.ChestDelivery.carryOffset();
-            IslandCommand.say(ctx, "Chest is held " + o[0] + " blocks below and " + o[1]
-                    + " blocks behind the pterodactyl (defaults " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_DOWN
-                    + " and " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_BACK
-                    + "). Change it with /islandadmin chestoffset <down> <back>, then check it with /islandadmin pterohold or /islandadmin testdelivery.");
+            IslandCommand.say(ctx, "Chest is held " + o[0] + " blocks below, " + o[1] + " blocks behind and " + o[2]
+                    + " blocks to the right of the pterodactyl (defaults " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_DOWN
+                    + ", " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_BACK + ", " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_SIDE
+                    + "). Change it with /islandadmin chestoffset <down> <back> <right> (negative = above, in front, left), "
+                    + "then check it with /islandadmin pterohold or /islandadmin testdelivery.");
         }
     }
 
@@ -111,10 +113,35 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            com.skyislands.protect.ChestDelivery.setCarryOffset(ctx.get(down), ctx.get(back));
-            double[] o = com.skyislands.protect.ChestDelivery.carryOffset();
-            IslandCommand.say(ctx, "Chest will be held " + o[0] + " below and " + o[1]
-                    + " behind. A frozen or held pterodactyl updates right away. This lasts until the server restarts.");
+            double side = com.skyislands.protect.ChestDelivery.carryOffset()[2];
+            com.skyislands.protect.ChestDelivery.setCarryOffset(ctx.get(down), ctx.get(back), side);
+            told(ctx);
+        }
+    }
+
+    static void told(CommandContext ctx) {
+        double[] o = com.skyislands.protect.ChestDelivery.carryOffset();
+        IslandCommand.say(ctx, "Chest will be held " + o[0] + " below, " + o[1] + " behind and " + o[2]
+                + " to the right. A frozen or held pterodactyl updates right away. Saved, so it stays after a restart.");
+    }
+
+    /** Batch 13 (item 14): /islandadmin chestoffset <down> <back> <right> */
+    static final class ChestOffsetSet3 extends CommandBase {
+        private final RequiredArg<Double> down;
+        private final RequiredArg<Double> back;
+        private final RequiredArg<Double> side;
+
+        ChestOffsetSet3() {
+            super("Set where the pterodactyl holds the chest: below, behind, to its right (negative = above, in front, left)");
+            this.down = withRequiredArg("down", "blocks below the bird, negative = above", ArgTypes.DOUBLE);
+            this.back = withRequiredArg("back", "blocks behind the bird, negative = in front", ArgTypes.DOUBLE);
+            this.side = withRequiredArg("right", "blocks to the bird's right, negative = left", ArgTypes.DOUBLE);
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            com.skyislands.protect.ChestDelivery.setCarryOffset(ctx.get(down), ctx.get(back), ctx.get(side));
+            told(ctx);
         }
     }
 

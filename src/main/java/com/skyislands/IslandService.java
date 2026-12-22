@@ -187,7 +187,7 @@ public final class IslandService {
         }
         com.skyislands.grid.IslandRegistry.DELETING.add(plot.id());
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " is deleting " + plot.id());
-        limits.markIslandAction(plot.ownerUuid());   // the creation cooldown also starts after a delete
+        // batch 13 (item 37): deleting no longer restarts the creation cooldown; it counts from the last creation only
         builder.enqueueClear(world, plot, done -> {
             registry.remove(done.id());
             com.skyislands.worldgen.ShaperCache.forget(done.id());

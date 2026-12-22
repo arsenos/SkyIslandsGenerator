@@ -108,9 +108,15 @@ public final class ChestDelivery {
     /** Default drop of the chest below the bird's origin, in blocks (negative = above it). */
     public static final double DEFAULT_CARRY_DOWN = -0.55;
     /** Default shift of the chest behind the bird's origin, along its heading, in blocks. */
-    public static final double DEFAULT_CARRY_BACK = 0.85;
+    // batch 13 (item 14): no shift along the heading by default, so the chest hangs right under the bird
+    // (Sam saw it off to the side with the old 0.85)
+    public static final double DEFAULT_CARRY_BACK = 0.0;
+    public static final double DEFAULT_CARRY_SIDE = 0.0;
     private static volatile double carryDown = DEFAULT_CARRY_DOWN;
     private static volatile double carryBack = DEFAULT_CARRY_BACK;
+    /** Batch 13: blocks to the bird's right (negative = left). */
+    private static volatile double carrySide = DEFAULT_CARRY_SIDE;
+    private static volatile boolean offsetLoaded;
     /**
      * How the mount offset is given: WORLD = heading-relative offset turned into world axes and refreshed
      * when the bird turns (default, matches what Sam saw), LOCAL = fixed in the bird's own axes (model -Z =
@@ -179,7 +185,7 @@ public final class ChestDelivery {
     private Vector3d holdPos;
     private double[] holdFace = {1, 0};
     /** Carry offset the chest was last mounted with (re-mounted when /islandadmin chestoffset changes it). */
-    private double mountedDown = Double.NaN, mountedBack = Double.NaN;
+    private double mountedDown = Double.NaN, mountedBack = Double.NaN, mountedSide = Double.NaN;
 
     private ChestDelivery(World world, IslandPlot plot, UUID tester) {
         this.world = world;
@@ -653,6 +659,7 @@ public final class ChestDelivery {
                     mountOffset(fx, fz), MovementControllerType.Passenger));
             mountedDown = carryDown;
             mountedBack = carryBack;
+            mountedSide = carrySide;
             mounted = true;
             mountFx = fx;
             mountFz = fz;
@@ -670,8 +677,11 @@ public final class ChestDelivery {
             fz = 1;
             l = 1;
         }
-        if (frame == Frame.LOCAL) return new Vector3f(0f, (float) -carryDown, (float) -carryBack);
-        return new Vector3f((float) (-fx / l * carryBack), (float) -carryDown, (float) (-fz / l * carryBack));
+        loadOffset();
+        if (frame == Frame.LOCAL) return new Vector3f((float) carrySide, (float) -carryDown, (float) -carryBack);
+        double rx = -fz / l, rz = fx / l;   // the bird's right, from its heading
+        return new Vector3f((float) (-fx / l * carryBack + rx * carrySide), (float) -carryDown,
+                (float) (-fz / l * carryBack + rz * carrySide));
     }
 
     /** WORLD frame: re-sends the offset when the bird has turned; plus the debug line if asked for. */
@@ -770,30 +780,63 @@ public final class ChestDelivery {
 
     private void carry(Store<EntityStore> store, Vector3d birdPos, double fx, double fz) {
         // /islandadmin chestoffset changed the offset since the chest was attached: attach it again.
-        if (mounted && (carryDown != mountedDown || carryBack != mountedBack)) mountItem(store, fx, fz);
+        if (mounted && (carryDown != mountedDown || carryBack != mountedBack || carrySide != mountedSide)) mountItem(store, fx, fz);
         setPos(store, item, carryPos(birdPos, fx, fz));
     }
 
     /** Where the carried chest item goes for a bird at birdPos heading (fx, fz): under it, a bit behind. */
     private static Vector3d carryPos(Vector3d birdPos, double fx, double fz) {
         double l = Math.sqrt(fx * fx + fz * fz);
-        double back = carryBack, ox = 0, oz = 0;
-        if (back != 0 && l > 1e-6) {
-            ox = -fx / l * back;
-            oz = -fz / l * back;
+        loadOffset();
+        double back = carryBack, side = carrySide, ox = 0, oz = 0;
+        if ((back != 0 || side != 0) && l > 1e-6) {
+            ox = -fx / l * back + (-fz / l) * side;
+            oz = -fz / l * back + (fx / l) * side;
         }
         return new Vector3d(birdPos.x + ox, birdPos.y - carryDown, birdPos.z + oz);
     }
 
-    /** Current carry offset (down, back) in blocks. */
+    /** Current carry offset (down, back, side) in blocks. */
     public static double[] carryOffset() {
-        return new double[]{carryDown, carryBack};
+        loadOffset();
+        return new double[]{carryDown, carryBack, carrySide};
     }
 
-    /** Sets the carry offset for the next deliveries (not saved; back to the defaults on restart). */
-    public static void setCarryOffset(double down, double back) {
+    /** Sets the carry offset (batch 13: saved in chest-offset.txt, so it survives a restart). */
+    public static void setCarryOffset(double down, double back, double side) {
+        loadOffset();
         carryDown = Math.clamp(down, -4.0, 4.0);
         carryBack = Math.clamp(back, -4.0, 4.0);
+        carrySide = Math.clamp(side, -4.0, 4.0);
+        java.nio.file.Path f = offsetFile();
+        if (f == null) return;
+        try {
+            java.nio.file.Files.writeString(f, carryDown + " " + carryBack + " " + carrySide + "\n");
+        } catch (java.io.IOException | RuntimeException e) {
+            LOG.at(Level.WARNING).log("[SkyIslands] Could not save chest-offset.txt: " + e);
+        }
+    }
+
+    @javax.annotation.Nullable
+    private static java.nio.file.Path offsetFile() {
+        java.nio.file.Path d = ProtectionConfig.dir;
+        return d == null ? null : d.resolve("chest-offset.txt");
+    }
+
+    private static void loadOffset() {
+        if (offsetLoaded) return;
+        java.nio.file.Path f = offsetFile();
+        if (f == null) return;
+        offsetLoaded = true;
+        try {
+            if (!java.nio.file.Files.exists(f)) return;
+            String[] p = java.nio.file.Files.readString(f).trim().split("\\s+");
+            carryDown = Double.parseDouble(p[0]);
+            carryBack = Double.parseDouble(p[1]);
+            if (p.length > 2) carrySide = Double.parseDouble(p[2]);
+        } catch (java.io.IOException | RuntimeException e) {
+            LOG.at(Level.WARNING).log("[SkyIslands] Could not read chest-offset.txt: " + e);
+        }
     }
 
     /**
