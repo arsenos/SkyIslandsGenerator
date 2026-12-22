@@ -115,9 +115,13 @@ public final class Achievements {
     /** "[Sky Builder] [Raider] " for chat, in the reader-independent English/French of the speaker. */
     @Nonnull
     public static String chatPrefix(@Nonnull PlayerRef player) {
+        return chatPrefix(player, Lang.of(player));
+    }
+
+    /** Batch 13 (item 9): the player's shown titles in the reader's language. */
+    public static String chatPrefix(@Nonnull PlayerRef player, @Nonnull String lang) {
         SocialStore.PlayerData d = SocialStore.playerIfKnown(player.getUuid().toString());
         if (d == null || d.shownTitles.isEmpty()) return "";
-        String lang = Lang.of(player);
         StringBuilder sb = new StringBuilder();
         for (String id : d.shownTitles) {
             Achievement a = ALL.get(id);
