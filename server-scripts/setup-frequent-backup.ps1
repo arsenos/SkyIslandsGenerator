@@ -6,7 +6,7 @@
     Settings (all optional):
       -ServerDir      server folder                      (default C:\HytaleServerTest)
       -Destination    where the slot folders go          (default C:\HytaleServerTest-QuickBackups)
-      -Slots          how many copies to keep            (default 12 = last 3 hours)
+      -Slots          how many copies to keep            (default 48 = last 12 hours)
       -EveryMinutes   minutes between runs               (default 15)
       -GapMs          throttle, see backup-frequent.ps1  (default 2)
       -Check          only show the job's last result and next run
@@ -18,7 +18,7 @@ param(
     [string]$ServerDir = 'C:\HytaleServerTest',
     [string]$Destination,
     [ValidateRange(2, 200)]
-    [int]$Slots = 12,
+    [int]$Slots = 48,
     [ValidateRange(5, 120)]
     [int]$EveryMinutes = 15,
     [ValidateRange(0, 1000)]

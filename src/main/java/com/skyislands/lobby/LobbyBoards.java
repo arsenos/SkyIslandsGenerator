@@ -69,7 +69,14 @@ public final class LobbyBoards {
 
     public static final String WELCOME = "welcome", RULES = "rules", TUTORIAL = "tutorial", COMMANDS = "commands", TOP = "top";
     /** Board names, in their order on the lobby (left to right seen from the landing circle), then top. */
-    public static final List<String> NAMES = List.of(WELCOME, RULES, TUTORIAL, COMMANDS, TOP);
+    /** Batch 13 (item 22): a French copy of each board, on the south side of the landing circle. */
+    public static final String FR = "-fr";
+    public static final List<String> NAMES = List.of(WELCOME, RULES, TUTORIAL, COMMANDS, TOP,
+            WELCOME + FR, RULES + FR, TUTORIAL + FR, COMMANDS + FR, TOP + FR);
+
+    static String baseOf(String board) {
+        return board != null && board.endsWith(FR) ? board.substring(0, board.length() - FR.length()) : board;
+    }
 
     /** One board's text (lobby-boards.json). */
     static final class BoardText {
@@ -241,6 +248,8 @@ public final class LobbyBoards {
                 "/rules: full rules"));
         c.boards.put(TOP, new BoardText("Top islands this week",
                 "Vote for your favourite with /i vote"));
+        // French copies: empty = the English text translated by the mod (fill one in to write your own)
+        for (String n : List.of(WELCOME, RULES, TUTORIAL, COMMANDS, TOP)) c.boards.put(n + FR, new BoardText("", new String[0]));
         return c;
     }
 
@@ -337,6 +346,10 @@ public final class LobbyBoards {
         if (typed == null) return null;
         String t = typed.strip().toLowerCase(Locale.ROOT);
         if (NAMES.contains(t)) return t;
+        if (t.endsWith(FR) || t.endsWith("-french")) {
+            String b = boardName(t.substring(0, t.lastIndexOf('-')));
+            return b == null || b.endsWith(FR) ? null : b + FR;
+        }
         return switch (t) {
             case "tut", "quickstart", "quick", "start", "tuto" -> TUTORIAL;
             case "cmd", "cmds", "command" -> COMMANDS;
@@ -368,7 +381,7 @@ public final class LobbyBoards {
             edit.accept(t);
         }
         saveConfig();
-        if (TOP.equals(board)) topAt = 0;
+        if (TOP.equals(baseOf(board))) topAt = 0;
     }
 
     static void resetText(String board) {
@@ -383,24 +396,35 @@ public final class LobbyBoards {
 
     /** The lines shown on a board (title, then the wrapped text; the top board gets its island list). */
     static List<String> displayLines(String board) {
-        BoardText t;
+        String base = baseOf(board);
+        boolean french = !base.equals(board);
+        BoardText t, en;
         int width, topCount;
         synchronized (LOCK) {
             t = config.boards.get(board);
+            en = config.boards.get(base);
             width = config.wrapWidth;
             topCount = config.topCount;
         }
+        // a French board with no text of its own shows the English text, translated
+        boolean auto = french && (t == null || ((t.title == null || t.title.isBlank()) && (t.lines == null || t.lines.isEmpty())));
+        if (auto) t = en;
         List<String> out = new ArrayList<>();
         if (t == null) return out;
+        // batch 13: each side says which language it is and where the other one is
+        out.add(french ? "[ Français ]  English boards: north side" : "[ English ]  Panneaux en français : côté sud");
+        out.add("");
         if (t.title != null && !t.title.isBlank()) {
-            out.add("~ " + t.title.strip() + " ~");
+            out.add("~ " + (auto ? com.skyislands.social.Fr.toFrench(t.title.strip()) : t.title.strip()) + " ~");
             out.add("");
         }
-        if (TOP.equals(board)) {
+        if (TOP.equals(base)) {
             out.addAll(topIslands(topCount, width));
             out.add("");
         }
-        for (String line : t.lines) out.addAll(FloatingText.wrap(line, width));
+        for (String line : t.lines) {
+            out.addAll(FloatingText.wrap(auto && !line.isBlank() ? com.skyislands.social.Fr.toFrench(line) : line, width));
+        }
         // no blank line at the very end
         while (!out.isEmpty() && out.getLast().isEmpty()) out.removeLast();
         return out;
@@ -547,6 +571,15 @@ public final class LobbyBoards {
             case RULES -> new int[]{-4, -10, 0, 1};
             case TUTORIAL -> new int[]{4, -10, 0, 1};
             case COMMANDS -> new int[]{12, -10, 0, 1};
+            case TOP -> new int[]{12, 7, 0, -1};
+            // batch 13 (item 22): the French copies stand on the south side, facing the circle, in reading order for
+            // someone facing them (so x goes down), clear of the top board at (12, 7); the French top board stands
+            // beside the English one
+            case WELCOME + FR -> new int[]{4, 12, 0, -1};
+            case RULES + FR -> new int[]{-4, 12, 0, -1};
+            case TUTORIAL + FR -> new int[]{-12, 12, 0, -1};
+            case COMMANDS + FR -> new int[]{-20, 12, 0, -1};
+            case TOP + FR -> new int[]{20, 7, 0, -1};
             default -> new int[]{12, 7, 0, -1};
         };
     }
@@ -592,7 +625,8 @@ public final class LobbyBoards {
             boolean landed, auto;
             synchronized (LOCK) {
                 landed = state.landing.contains(name);
-                auto = state.autoPlaced.contains(name);
+                // batch 13: "<world>|fr" = the French copies went up too (worlds made before batch 13 get only those)
+                auto = state.autoPlaced.contains(name) && state.autoPlaced.contains(name + "|fr");
             }
             if (!landed && BoardShape.buildLanding(w.getChunkStore(), sp)) {
                 synchronized (LOCK) {
@@ -601,9 +635,14 @@ public final class LobbyBoards {
                 saveState();
                 LOG.at(Level.INFO).log("[SkyIslands] Landing circle built at the lobby spawn in " + name);
             }
-            if (!auto && autoPlace(w, sp)) {
+            boolean frOnly;
+            synchronized (LOCK) {
+                frOnly = state.autoPlaced.contains(name);
+            }
+            if (!auto && autoPlace(w, sp, frOnly)) {
                 synchronized (LOCK) {
                     if (!state.autoPlaced.contains(name)) state.autoPlaced.add(name);
+                    if (!state.autoPlaced.contains(name + "|fr")) state.autoPlaced.add(name + "|fr");
                 }
                 saveState();
                 LOG.at(Level.INFO).log("[SkyIslands] Lobby boards put up in " + name);
@@ -633,11 +672,12 @@ public final class LobbyBoards {
     }
 
     /** World thread. Puts up every default board that isn't standing yet. True when all stand. */
-    private static boolean autoPlace(World w, double[] sp) {
+    private static boolean autoPlace(World w, double[] sp, boolean frOnly) {
         int sx = (int) Math.floor(sp[0]), sy = (int) Math.floor(sp[1]), sz = (int) Math.floor(sp[2]);
         List<Placed> here = placedIn(w.getName());
         boolean all = true;
         for (String board : NAMES) {
+            if (frOnly && !board.endsWith(FR)) continue;   // English boards an admin removed stay removed
             boolean has = false;
             for (Placed p : here) {
                 if (p.auto && p.board.equals(board)) {

@@ -33,7 +33,7 @@ public final class SocialConfig {
             "Neighbours can share the gap between their islands with /island partner.",
             "Tell staff about a problem with /report <player> <what happened>.",
             "The survival portal is on the east side of the Starter Lobby. It resets every Monday.",
-            "Sell while you're offline: /market claim gets you a stall on the trading island.",
+            "Sell while you're offline: /market claim gets you a stall on the market island.",
             "/island log shows who changed blocks on your island.",
             "Close your island to visitors with /island permissions visitsOpen off (trusted players still get in).",
             "Give your island a name with /island name <name>.",
@@ -77,6 +77,11 @@ public final class SocialConfig {
     public int survivalSpawnRadius = 24;
 
     public boolean whatsNewOnJoin = true;
+    /**
+     * Batch 13 (item 35): permissions every player gets on join (Starter, so Moderator and Admin too), for other
+     * mods' basic player commands. EssentialsPlus leaves /tpa and /tpaccept to operators by default.
+     */
+    public List<String> basicPermissions = new ArrayList<>(List.of("essentialsplus.tpa", "essentialsplus.tpaaccept"));
 
     private static volatile SocialConfig current = new SocialConfig();
 
@@ -94,6 +99,7 @@ public final class SocialConfig {
                 if (read != null) c = read;
             }
             if (c.tipsEn == null) c.tipsEn = new SocialConfig().tipsEn;
+            if (c.basicPermissions == null) c.basicPermissions = new SocialConfig().basicPermissions;
             if (c.tipsFr == null) c.tipsFr = new SocialConfig().tipsFr;
             if (c.discordStatusWebhook == null) c.discordStatusWebhook = "";
             c.afkTagMinutes = Math.max(1, c.afkTagMinutes);

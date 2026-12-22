@@ -79,8 +79,8 @@ public final class StallSetup {
     private static final long TICK_S = 5;
     private static final double TEXT_RANGE = 64;
     /** Sign blocks to try first; otherwise any block whose id has "Sign" in it; otherwise a wooden post. */
-    static final String[] SIGN_BLOCKS = {"Furniture_Village_Sign", "Furniture_Crude_Sign", "Deco_Sign",
-            "Furniture_Lumberjack_Sign", "Furniture_Human_Ruins_Sign", "Furniture_Tavern_Sign", "Wood_Sign"};
+    static final String[] SIGN_BLOCKS = {"Furniture_Lumberjack_Sign", "Furniture_Village_Sign",
+            "Furniture_Crude_Sign", "Deco_Sign", "Furniture_Human_Ruins_Sign", "Furniture_Tavern_Sign", "Wood_Sign"};
     static final String[] POST_FALLBACK = {"Wood_Oak_Trunk", "Wood_Hardwood_Planks"};
 
     /** One stall set up by hand (market-stalls.json). */
@@ -160,8 +160,8 @@ public final class StallSetup {
 
     /** Registers the corner-picking and rent-sign systems. Call once from the plugin's setup(). */
     public static void registerSystems(@Nonnull ComponentRegistryProxy<EntityStore> registry) {
-        registry.registerSystem(new HitBlock());
-        registry.registerSystem(new UseSign());
+        // batch 13: the island protection calls intercept() first in its own block handlers, so these two
+        // stay out (registering them too would answer every click twice)
     }
 
     private static void load() {
@@ -313,7 +313,7 @@ public final class StallSetup {
         if (market == null) return "The market island isn't placed yet.";
         if (!IslandProtection.inClaim(market, minX, minZ) || !IslandProtection.inClaim(market, maxX, maxZ)
                 || !IslandProtection.inClaim(market, minX, maxZ) || !IslandProtection.inClaim(market, maxX, minZ)) {
-            return "Stalls go on the market island (/island trade); part of this area is outside it.";
+            return "Stalls go on the market island (/i market); part of this area is outside it.";
         }
         List<Custom> existing = all();
         for (int i = 0; i < existing.size(); i++) {
@@ -432,14 +432,53 @@ public final class StallSetup {
 
     /** Index of the stall whose sign is at this block, or -1. */
     static int signAt(String world, int x, int y, int z) {
+        // batch 13: the exact block first, then the nearest sign within one block (signs can sit a block off
+        // where the floor was uneven, and the post below or the top of a tall sign counts too)
+        int best = -1;
+        int bestD = Integer.MAX_VALUE;
         synchronized (LOCK) {
             for (int i = 0; i < data.stalls.size(); i++) {
                 Custom c = data.stalls.get(i);
                 if (c.deleted || c.sign == null || !world.equals(c.world)) continue;
-                if (c.sign[0] == x && c.sign[2] == z && Math.abs(c.sign[1] - y) <= 1) return i;
+                int dx = Math.abs(c.sign[0] - x), dy = Math.abs(c.sign[1] - y), dz = Math.abs(c.sign[2] - z);
+                if (dx > 1 || dz > 1 || dy > 2) continue;
+                int d = dx * 4 + dz * 4 + dy;
+                if (d < bestD) {
+                    bestD = d;
+                    best = i;
+                }
             }
         }
-        return -1;
+        return best;
+    }
+
+    /**
+     * Batch 13 (item 18): called first by the island protection's block handlers, so stall corner picking
+     * and rent signs work before any "you can't break blocks here" check. {@code use} = the F key (else a hit
+     * or a break, Creative's instant break included). Returns true when the event was handled here and must be
+     * cancelled (an admin using a sign with F is let through, to edit it).
+     */
+    public static boolean intercept(@Nonnull PlayerRef player, @Nonnull World world, @Nullable Vector3i t, boolean use) {
+        if (t == null) return false;
+        if (!use) {
+            Selection s = SELECTIONS.get(player.getUuid());
+            if (s != null && s.listening) {
+                long now = System.currentTimeMillis();
+                int[] blk = {t.x, t.y, t.z};
+                synchronized (s) {
+                    // holding the button repeats the hit (and a Creative break also sends a hit): count each block once
+                    if (java.util.Arrays.equals(blk, s.lastBlock) || now - s.lastHit < 400) return true;
+                    s.lastBlock = blk;
+                    s.lastHit = now;
+                }
+                player.sendMessage(com.skyislands.social.Fr.raw(player, MarketService.PREFIX + addCorner(player, world.getName(), t.x, t.y, t.z)));
+                return true;
+            }
+        }
+        int idx = signAt(world.getName(), t.x, t.y, t.z);
+        if (idx < 0) return false;
+        clickSign(player, world, idx);
+        return !use || !IslandProtection.isAdmin(player);
     }
 
     /** A player clicked stall idx's sign. World thread. */
@@ -458,7 +497,7 @@ public final class StallSetup {
         } else {
             msg = "Stall #" + (idx + 1) + " is rented by " + MarketService.ownerNameOf(idx) + ". Stand at their chest and use it to shop.";
         }
-        player.sendMessage(Message.raw(MarketService.PREFIX + msg));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, MarketService.PREFIX + msg));
     }
 
     /** Hit a block: an admin picking corners, or anyone hitting a rent sign (the block isn't damaged). */
@@ -481,24 +520,7 @@ public final class StallSetup {
             if (player == null) return;
             World world = store.getExternalData().getWorld();
             if (world == null) return;
-            Selection s = SELECTIONS.get(player.getUuid());
-            if (s != null && s.listening) {
-                event.setCancelled(true);
-                long now = System.currentTimeMillis();
-                int[] blk = {t.x, t.y, t.z};
-                synchronized (s) {
-                    // holding the button repeats the hit: count each block once, with a short pause
-                    if (java.util.Arrays.equals(blk, s.lastBlock) || now - s.lastHit < 400) return;
-                    s.lastBlock = blk;
-                    s.lastHit = now;
-                }
-                player.sendMessage(Message.raw(MarketService.PREFIX + addCorner(player, world.getName(), t.x, t.y, t.z)));
-                return;
-            }
-            int idx = signAt(world.getName(), t.x, t.y, t.z);
-            if (idx < 0) return;
-            event.setCancelled(true);
-            clickSign(player, world, idx);
+            if (intercept(player, world, t, false)) event.setCancelled(true);
         }
     }
 
@@ -522,10 +544,7 @@ public final class StallSetup {
             if (player == null) return;
             World world = store.getExternalData().getWorld();
             if (world == null) return;
-            int idx = signAt(world.getName(), t.x, t.y, t.z);
-            if (idx < 0) return;
-            if (!IslandProtection.isAdmin(player)) event.setCancelled(true);
-            clickSign(player, world, idx);
+            if (intercept(player, world, t, true)) event.setCancelled(true);
         }
     }
 
@@ -597,7 +616,7 @@ public final class StallSetup {
     }
 
     static void say(CommandContext ctx, String text) {
-        ctx.sendMessage(Message.raw(MarketService.PREFIX + text));
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, MarketService.PREFIX + text));
     }
 
     static final class StallCmd extends AbstractCommandCollection {
@@ -655,10 +674,10 @@ public final class StallSetup {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             world.execute(() -> {
                 try {
-                    player.sendMessage(Message.raw(MarketService.PREFIX + create(player, world)));
+                    player.sendMessage(com.skyislands.social.Fr.raw(player, MarketService.PREFIX + create(player, world)));
                 } catch (RuntimeException e) {
                     LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] stall create failed");
-                    player.sendMessage(Message.raw(MarketService.PREFIX + "Could not create the stall: " + e.getMessage()));
+                    player.sendMessage(com.skyislands.social.Fr.raw(player, MarketService.PREFIX + "Could not create the stall: " + e.getMessage()));
                 }
             });
         }
@@ -672,7 +691,7 @@ public final class StallSetup {
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             List<String> lines = list();
-            for (int i = 0; i < lines.size(); i++) ctx.sendMessage(Message.raw(i == 0 ? MarketService.PREFIX + lines.get(i) : lines.get(i)));
+            for (int i = 0; i < lines.size(); i++) ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, i == 0 ? MarketService.PREFIX + lines.get(i) : lines.get(i)));
         }
     }
 
@@ -688,7 +707,7 @@ public final class StallSetup {
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             int n = ctx.get(number);
-            world.execute(() -> player.sendMessage(Message.raw(MarketService.PREFIX + delete(world, n))));
+            world.execute(() -> player.sendMessage(com.skyislands.social.Fr.raw(player, MarketService.PREFIX + delete(world, n))));
         }
     }
 

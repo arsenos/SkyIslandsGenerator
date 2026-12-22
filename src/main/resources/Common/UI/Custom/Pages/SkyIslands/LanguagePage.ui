@@ -5,7 +5,7 @@ $C.@PageOverlay {}
 
 // Batch 11: first thing after the arrival, pick English or French (also /lang).
 Group #Frame {
-  Anchor: (Width: 560, Height: 300);
+  Anchor: (Width: 620, Height: 320);
   Background: (Color: #c9a85a(0.75));
   Padding: (Full: 1);
 
@@ -17,15 +17,21 @@ Group #Frame {
     Group #TitleBar {
       LayoutMode: Center;
       Anchor: (Height: 40);
-      Label { Text: "Language / Langue"; Style: $S.@TitleLabel; }
+      Label { Text: "Language  |  Langue"; Style: $S.@TitleLabel; }
     }
 
     $S.@GoldRule { @Anchor = (Top: 4, Bottom: 14); }
 
+    // batch 13 (item 43): both languages at once, one line each, nothing guessed
     Label #Question {
-      Anchor: (Height: 60);
-      Style: (...$S.@HintWrapLabel, FontSize: 16, TextColor: #ece4d0);
-      Text: "Which language do you want for menus and messages? / Quelle langue veux-tu pour les menus et les messages?";
+      Anchor: (Height: 44);
+      Style: (...$S.@HintWrapLabel, FontSize: 16, TextColor: #ece4d0, HorizontalAlignment: Center);
+      Text: "English: which language do you want for menus and messages?";
+    }
+    Label #QuestionFr {
+      Anchor: (Height: 44, Top: 4);
+      Style: (...$S.@HintWrapLabel, FontSize: 16, TextColor: #ece4d0, HorizontalAlignment: Center);
+      Text: "Français : quelle langue veux-tu pour les menus et les messages ?";
     }
 
     Group { FlexWeight: 1; }

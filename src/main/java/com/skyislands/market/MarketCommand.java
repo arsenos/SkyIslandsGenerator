@@ -48,12 +48,12 @@ public final class MarketCommand extends AbstractCommandCollection {
     }
 
     static void say(CommandContext ctx, String text) {
-        ctx.sendMessage(Message.raw(MarketService.PREFIX + text));
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, MarketService.PREFIX + text));
     }
 
     static void sayAll(CommandContext ctx, List<String> lines) {
         for (int i = 0; i < lines.size(); i++) {
-            ctx.sendMessage(Message.raw(i == 0 ? MarketService.PREFIX + lines.get(i) : lines.get(i)));
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, i == 0 ? MarketService.PREFIX + lines.get(i) : lines.get(i)));
         }
     }
 
@@ -115,23 +115,23 @@ public final class MarketCommand extends AbstractCommandCollection {
                 say(ctx, "The " + MarketService.ISLAND + " isn't ready yet. Try again in a minute.");
                 return;
             }
-            ctx.sendMessage(Message.raw("=== Market island stalls (" + all.size() + " of " + g.count() + " taken) ===")
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "=== Market island stalls (" + all.size() + " of " + g.count() + " taken) ===")
                     .color("#ffd84a").bold(true));
             if (all.isEmpty()) {
-                ctx.sendMessage(Message.raw("None yet. /market claim takes one."));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "None yet. /market claim takes one."));
                 return;
             }
             double[] pos = MarketService.position(player);
             int shown = 0;
             for (MarketService.Stall s : all) {
                 if (shown++ >= 20) {
-                    ctx.sendMessage(Message.raw("... and " + (all.size() - 20) + " more."));
+                    ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "... and " + (all.size() - 20) + " more."));
                     break;
                 }
-                ctx.sendMessage(Message.raw("#" + (s.index + 1) + " " + s.ownerName + ": " + s.prices.size()
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "#" + (s.index + 1) + " " + s.ownerName + ": " + s.prices.size()
                         + (s.prices.size() == 1 ? " offer" : " offers") + "  (" + MarketService.where(g, s.index, pos) + ")"));
             }
-            ctx.sendMessage(Message.raw("Browse one: /market shop <number>. Get there: /island trade.").color("#7fd4ff"));
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "Browse one: /market shop <number>. Get there: /i market.").color("#7fd4ff"));
         }
     }
 

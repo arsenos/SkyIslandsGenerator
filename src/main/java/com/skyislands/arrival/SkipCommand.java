@@ -23,6 +23,6 @@ public final class SkipCommand extends AbstractPlayerCommand {
     @Override
     protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-        ctx.sendMessage(Message.raw(ArrivalService.PREFIX + ArrivalService.skip(player)));
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, ArrivalService.PREFIX + ArrivalService.skip(player)));
     }
 }

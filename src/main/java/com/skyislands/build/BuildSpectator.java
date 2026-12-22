@@ -263,7 +263,7 @@ public final class BuildSpectator {
         }
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " is watching " + plot.id() + " being built from "
                 + (int) spot.x + ", " + (int) spot.y + ", " + (int) spot.z);
-        player.sendMessage(Message.raw(PREFIX + "You're floating high above your island so you can watch it being built. "
+        player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "You're floating high above your island so you can watch it being built. "
                 + "Look around freely; you'll be set down on it when it's done. Use /island lobby to stop watching."));
         return true;
     }
@@ -297,7 +297,7 @@ public final class BuildSpectator {
         Watch w = WATCHES.remove(player.getUuid());
         if (w == null) return;
         if (!w.finished) {
-            player.sendMessage(Message.raw(PREFIX + "You stopped watching your island being built. "
+            player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "You stopped watching your island being built. "
                     + "You'll be taken there when it's done."));
         }
         onWorld(w.world, () -> endWatch(w, player, true));
@@ -409,7 +409,7 @@ public final class BuildSpectator {
                     // an admin teleport or similar moved them: let go where they are
                     WATCHES.remove(w.player, w);
                     endWatch(w, p, true);
-                    p.sendMessage(Message.raw(PREFIX + "You stopped watching your island being built. "
+                    p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "You stopped watching your island being built. "
                             + "You'll be taken there when it's done."));
                     return;
                 }
@@ -433,7 +433,7 @@ public final class BuildSpectator {
                 // dismount key (or something else took them off): back on at once
                 if (now >= w.nextHint) {
                     w.nextHint = now + 15_000L;
-                    p.sendMessage(Message.raw(PREFIX + "Hold tight, your island is still being built. "
+                    p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Hold tight, your island is still being built. "
                             + "Use /island lobby to stop watching."));
                 }
                 boardOrFallBack(w, p, store);
@@ -525,7 +525,7 @@ public final class BuildSpectator {
     private static void finish(Watch w, PlayerRef p, @Nullable IslandPlot target, @Nullable String message) {
         WATCHES.remove(w.player, w);
         endWatch(w, p, true);
-        if (message != null) p.sendMessage(Message.raw(PREFIX + message));
+        if (message != null) p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + message));
         setDown(w, p, target);
     }
 
@@ -610,7 +610,7 @@ public final class BuildSpectator {
             GRACE.put(player.getUuid(), System.currentTimeMillis() + GRACE_MS + 5_000L);
             Optional<IslandPlot> plot = findPlot(plotId);
             if (plot.isPresent() && plot.get().built()) {
-                player.sendMessage(Message.raw(PREFIX + "Your island was built while you were away. Setting you down on it."));
+                player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "Your island was built while you were away. Setting you down on it."));
                 s.teleportToIsland(player, plot.get());
                 return;
             }
@@ -619,7 +619,7 @@ public final class BuildSpectator {
             if (plot.isPresent()) {
                 World sky = IslandService.skyWorldFor(player);
                 if (sky != null) s.resumeBuildIfNeeded(sky, plot.get(), true);
-                player.sendMessage(Message.raw(PREFIX + "Your island is still being built. You're set down in the lobby "
+                player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "Your island is still being built. You're set down in the lobby "
                         + "and will be taken there when it's done."));
             }
         } catch (RuntimeException e) {

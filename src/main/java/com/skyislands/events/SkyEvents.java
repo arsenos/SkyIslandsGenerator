@@ -229,10 +229,9 @@ public final class SkyEvents {
     // ------------------------------------------------------------------ chat
 
     private static void announce(String text) {
-        Message m = Message.raw(PREFIX + text);
         for (PlayerRef p : Universe.get().getPlayers()) {
             try {
-                p.sendMessage(m);
+                p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + text));
             } catch (RuntimeException ignored) {
                 // player leaving
             }

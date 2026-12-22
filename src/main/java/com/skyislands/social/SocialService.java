@@ -50,7 +50,10 @@ import java.util.logging.Level;
 public final class SocialService {
 
     private static final long TICK_MS = 2_000L;
-    private static final String SPARKLE = "SkyIslands_Fireflies";
+    /** Batch 13: a bigger, brighter twinkle made for the border (the old firefly specks were too small to see). */
+    private static final String[] SPARKLES = {"SkyIslands_Sparkle", "SkyIslands_Fireflies"};
+    private static volatile String sparkle;
+    private static volatile boolean sparkleChecked;
     private static final String[] SNOW_SYSTEMS = {"Snow_Light", "Snow", "Snow_Heavy", "Weather_Snow", "Snowfall"};
     /** Marker the start script looks for: a planned restart (exit code 0) is followed by a new start. */
     public static final String RESTART_FLAG = "restart.flag";
@@ -141,7 +144,7 @@ public final class SocialService {
             if (firstJoin && SocialConfig.get().welcomeNewPlayers) {
                 for (PlayerRef other : Universe.get().getPlayers()) {
                     if (other.getUuid().equals(player.getUuid())) continue;
-                    other.sendMessage(Message.raw(SocialStore.PREFIX + Lang.t(other, "welcome.new", player.getUsername())).color("#ffd27f"));
+                    other.sendMessage(com.skyislands.social.Fr.raw(other, SocialStore.PREFIX + Lang.t(other, "welcome.new", player.getUsername())).color("#ffd27f"));
                 }
             }
             if (!firstJoin) {
@@ -153,6 +156,7 @@ public final class SocialService {
                 d.lastWhatsNew = whatsNewVersion;   // new players don't need old news
                 SocialStore.savePlayers();
             }
+            Ranks.grantBasics(player);   // batch 13 (item 35)
             DailyReward.onJoin(player);
             Achievements.check(player);
             Afk.activity(player);
@@ -197,11 +201,12 @@ public final class SocialService {
     }
 
     private static void whatsNew(PlayerRef player, SocialStore.PlayerData d) {
-        if (!SocialConfig.get().whatsNewOnJoin || whatsNewVersion.isEmpty() || whatsNewVersion.equals(d.lastWhatsNew)) return;
+        // batch 13 (item 7): shown on every login (Sam), not once per version
+        if (!SocialConfig.get().whatsNewOnJoin || whatsNewVersion.isEmpty()) return;
         String lang = Lang.of(player);
-        player.sendMessage(Message.raw(SocialStore.PREFIX + Lang.text(lang, "news.head", whatsNewVersion)).color("#ffd27f"));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + Lang.text(lang, "news.head", whatsNewVersion)).color("#ffd27f"));
         for (String line : Lang.FR.equals(lang) ? whatsNewFr : whatsNewEn) {
-            player.sendMessage(Message.raw("  - " + line).color("#ece4d0"));
+            player.sendMessage(com.skyislands.social.Fr.raw(player, "  - " + line).color("#ece4d0"));
         }
         d.lastWhatsNew = whatsNewVersion;
         SocialStore.savePlayers();
@@ -239,7 +244,7 @@ public final class SocialService {
             for (PlayerRef p : online) {
                 List<String> tips = Lang.FR.equals(Lang.of(p)) ? c.tipsFr : c.tipsEn;
                 if (tips.isEmpty()) continue;
-                p.sendMessage(Message.raw((Lang.FR.equals(Lang.of(p)) ? "[Astuce] " : "[Tip] ") + tips.get(i % tips.size())).color("#9fb4c8"));
+                p.sendMessage(com.skyislands.social.Fr.raw(p, (Lang.FR.equals(Lang.of(p)) ? "[Astuce] " : "[Tip] ") + tips.get(i % tips.size())).color("#9fb4c8"));
             }
         }
         // sparkles and snow
@@ -252,8 +257,26 @@ public final class SocialService {
     // ------------------------------------------------------------------ border sparkles (item 5)
 
     /** A few twinkles along the edge of the owner's own protected square, only for the owner, only when near it. */
+    @javax.annotation.Nullable
+    static String sparkleSystem() {
+        if (!sparkleChecked) {
+            sparkleChecked = true;
+            for (String s : SPARKLES) {
+                if (ParticleSystem.getAssetMap().getAsset(s) != null) {
+                    sparkle = s;
+                    break;
+                }
+            }
+            SocialStore.LOG.at(Level.INFO).log(sparkle == null
+                    ? "[SkyIslands] Border sparkles: no sparkle particle loaded (tried " + String.join(", ", SPARKLES) + "); sparkles are off."
+                    : "[SkyIslands] Border sparkles use particle " + sparkle + ".");
+        }
+        return sparkle;
+    }
+
     private static void sparkles(List<PlayerRef> online) {
-        if (ParticleSystem.getAssetMap().getAsset(SPARKLE) == null) return;
+        String sparkleId = sparkleSystem();
+        if (sparkleId == null) return;
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         for (PlayerRef p : online) {
             IslandPlot plot = Chat.islandUnder(p);
@@ -275,12 +298,14 @@ public final class SocialService {
                     default -> { ez = b[3] + 1; ex = clamp(pos.x, b[0], b[2]); }
                 }
                 double dx = ex - pos.x, dz = ez - pos.z;
-                if (dx * dx + dz * dz > 24 * 24) continue;
-                double along = rnd.nextDouble(-8, 8);
-                double x = edge < 2 ? ex : ex + along;
-                double z = edge < 2 ? ez + along : ez;
-                double y = pos.y + rnd.nextDouble(0.5, 3.0);
-                sendParticle(SPARKLE, x, y, z, 0.6f, List.of(p));
+                if (dx * dx + dz * dz > 32 * 32) continue;
+                for (int k = 0; k < 2; k++) {
+                    double along = rnd.nextDouble(-10, 10);
+                    double x = edge < 2 ? ex : ex + along;
+                    double z = edge < 2 ? ez + along : ez;
+                    double y = pos.y + rnd.nextDouble(0.0, 2.5);
+                    sendParticle(sparkleId, x, y, z, 1.2f, List.of(p));
+                }
             }
         }
     }
@@ -291,7 +316,7 @@ public final class SocialService {
 
     private static void sendParticle(String system, double x, double y, double z, float scale, List<PlayerRef> to) {
         SpawnParticleSystem pkt = new SpawnParticleSystem(system, null, new Position(x, y, z),
-                new Direction(0f, 0f, 0f), scale, null, 2.5f);
+                new Direction(0f, 0f, 0f), scale, null, 3f);
         for (PlayerRef p : to) {
             try {
                 p.getPacketHandler().writeNoCache(pkt);
@@ -299,6 +324,57 @@ public final class SocialService {
                 // left mid-tick
             }
         }
+    }
+
+    /**
+     * Batch 13 (item 34): /island border. Sparkles along the whole edge of the island's protected area, at the
+     * player's height, once a second for 10 seconds. Returns null when shown, else the reason.
+     */
+    @javax.annotation.Nullable
+    public static String showBorder(@Nonnull PlayerRef p, @Nonnull IslandPlot plot) {
+        String sys = sparkleSystem();
+        if (sys == null) return "Border sparkles aren't available on this server.";
+        int[] b = IslandProtection.claimBounds(plot);
+        final IslandPlot shown = plot;
+        java.util.concurrent.ScheduledExecutorService ex = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "SkyIslands-Border");
+            t.setDaemon(true);
+            return t;
+        });
+        int[] left = {10};
+        ex.scheduleAtFixedRate(() -> {
+            try {
+                if (left[0]-- <= 0) {
+                    ex.shutdown();
+                    return;
+                }
+                double y = p.getTransform().getPosition().y + 0.5;
+                int w = b[2] + 1 - b[0], d = b[3] + 1 - b[1];
+                double step = Math.max(3, (2.0 * (w + d)) / 160.0);   // at most ~160 sparkles a second
+                for (double a = 0; a <= w; a += step) {
+                    sendParticle(sys, b[0] + a, y, b[1], 1.5f, List.of(p));
+                    sendParticle(sys, b[0] + a, y, b[3] + 1, 1.5f, List.of(p));
+                }
+                for (double a = 0; a <= d; a += step) {
+                    sendParticle(sys, b[0], y, b[1] + a, 1.5f, List.of(p));
+                    sendParticle(sys, b[2] + 1, y, b[1] + a, 1.5f, List.of(p));
+                }
+            } catch (RuntimeException e) {
+                ex.shutdown();
+            }
+        }, 0, 1, java.util.concurrent.TimeUnit.SECONDS);
+        return null;
+    }
+
+    /** Batch 13: staff test, /islandadmin particle <name>: plays any particle system in front of them. */
+    @javax.annotation.Nullable
+    public static String testParticle(@Nonnull PlayerRef p, @Nonnull String name) {
+        if (ParticleSystem.getAssetMap().getAsset(name) == null) return "No particle system named " + name + " on this server.";
+        Vector3d pos = p.getTransform().getPosition();
+        for (int i = 0; i < 5; i++) {
+            sendParticle(name, pos.x + 2, pos.y + 1 + i * 0.5, pos.z, 1.5f, List.of(p));
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ snow (item 19)
@@ -340,8 +416,10 @@ public final class SocialService {
             } catch (RuntimeException e) {
                 continue;
             }
-            for (int i = 0; i < 3; i++) {
-                sendParticle(snowSystem, pos.x + rnd.nextDouble(-12, 12), pos.y + 12, pos.z + rnd.nextDouble(-12, 12), 1f, List.of(p));
+            // batch 13: more snow, spread wider and closer above the player (3 small systems were never seen)
+            for (int i = 0; i < 10; i++) {
+                sendParticle(snowSystem, pos.x + rnd.nextDouble(-16, 16), pos.y + rnd.nextDouble(5, 10),
+                        pos.z + rnd.nextDouble(-16, 16), 2f, List.of(p));
             }
         }
     }
@@ -362,7 +440,7 @@ public final class SocialService {
         for (long mins : new long[]{15, 5, 1}) {
             if (left <= mins * 60_000L && left > (mins - 1) * 60_000L - 2_000L && RESTART_WARNED.add(mins)) {
                 for (PlayerRef p : Universe.get().getPlayers()) {
-                    p.sendMessage(Message.raw(SocialStore.PREFIX + Lang.t(p, "restart.warn", duration(mins * 60_000L, Lang.of(p))))
+                    p.sendMessage(com.skyislands.social.Fr.raw(p, SocialStore.PREFIX + Lang.t(p, "restart.warn", duration(mins * 60_000L, Lang.of(p))))
                             .color("#ffb38a"));
                 }
             }

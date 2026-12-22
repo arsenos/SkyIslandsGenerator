@@ -281,8 +281,8 @@ public final class RideService {
             if (board(p, vehicle, store, offset)) {
                 AUTO_SEATED.add(id);
                 STANDING_SINCE.remove(id);
-                p.sendMessage(Message.raw("[Sky Islands] You're riding the " + what
-                        + ". Use the dismount key or /island leave to step off."));
+                p.sendMessage(com.skyislands.social.Fr.raw(p, "[Sky Islands] You're riding the " + what
+                        + ". Press F to step off."));
             }
         }
         // players who left this deck: their standing timer starts over next time
@@ -429,10 +429,10 @@ public final class RideService {
                 }
             }
             if (best != null) {
-                player.sendMessage(Message.raw("[Sky Islands] Your ride has gone. You are set down safely on the nearest island."));
+                player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Your ride has gone. You are set down safely on the nearest island."));
                 s.teleportToIsland(player, best);
             } else {
-                player.sendMessage(Message.raw("[Sky Islands] Your ride has gone. Open your glider."));
+                player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Your ride has gone. Open your glider."));
             }
         } catch (Throwable t) {
             LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Could not land " + player.getUsername());
@@ -498,7 +498,7 @@ public final class RideService {
                 // They used the dismount key (or something else took them off).
                 RIDERS.remove(r.playerUuid());
                 if (!com.skyislands.build.BuildSpectator.isWatching(r.playerUuid())) {   // watchers are seated again
-                    p.sendMessage(Message.raw("[Sky Islands] You have stepped off. Open your glider to descend gently."));
+                    p.sendMessage(com.skyislands.social.Fr.raw(p, "[Sky Islands] You have stepped off. Open your glider to descend gently."));
                 }
             }
         }

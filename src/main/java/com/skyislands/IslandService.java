@@ -72,10 +72,26 @@ public final class IslandService {
     /** The loaded sky world of the current realm (where everyone plays now), or null. */
     @Nullable
     public static World currentSkyWorld() {
+        World any = null;
+        int best = -1;
         for (World w : com.hypixel.hytale.server.core.universe.Universe.get().getWorlds().values()) {
             if (com.skyislands.grid.Realms.CURRENT.equals(realmOf(w))) return w;
+            // batch 13 (items 20, 39): a world made with the SkyIslands generator but without "Realm": "v2"
+            // (a fresh world such as IslandTest1) is used when it's the island world there is
+            if (isSkyWorld(w)) {
+                int n;
+                try {
+                    n = w.getPlayerCount();
+                } catch (RuntimeException e) {
+                    n = 0;
+                }
+                if (n > best) {
+                    best = n;
+                    any = w;
+                }
+            }
         }
-        return null;
+        return any;
     }
 
     public void save() {
@@ -104,6 +120,7 @@ public final class IslandService {
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " (" + clamped + " wide, " + chosen + ")");
         limits.markIslandAction(owner);
         startBuild(world, plot, teleportWhenDone);
+        com.skyislands.ui.IslandCreatorPage.applyPendingPvp(player, plot);   // batch 13 (item 33)
         return plot;
     }
 
@@ -131,6 +148,7 @@ public final class IslandService {
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " with creator settings " + s);
         limits.markIslandAction(owner);
         startBuild(world, plot, teleportWhenDone);
+        com.skyislands.ui.IslandCreatorPage.applyPendingPvp(player, plot);   // batch 13 (item 33)
         return plot;
     }
 
@@ -169,7 +187,7 @@ public final class IslandService {
         }
         com.skyislands.grid.IslandRegistry.DELETING.add(plot.id());
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " is deleting " + plot.id());
-        limits.markIslandAction(plot.ownerUuid());   // the creation cooldown also starts after a delete
+        // batch 13 (item 37): deleting no longer restarts the creation cooldown; it counts from the last creation only
         builder.enqueueClear(world, plot, done -> {
             registry.remove(done.id());
             com.skyislands.worldgen.ShaperCache.forget(done.id());
@@ -328,7 +346,7 @@ public final class IslandService {
     public void teleportToIsland(@Nonnull PlayerRef player, @Nonnull IslandPlot plot) {
         World target = skyWorldFor(player);
         if (target == null) {
-            player.sendMessage(Message.raw("[Sky Islands] Couldn't find the sky world."));
+            player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Couldn't find the sky world."));
             return;
         }
         double[] p = com.skyislands.worldgen.ShaperCache.get(plot).spawnPoint();

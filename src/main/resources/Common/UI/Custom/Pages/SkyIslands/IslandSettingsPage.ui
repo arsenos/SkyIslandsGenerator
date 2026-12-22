@@ -1,0 +1,53 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 900, Height: 700);
+  Background: (Color: #c9a85a(0.75));
+  Padding: (Full: 1);
+
+  Group #Panel {
+    LayoutMode: Top;
+    Background: (Color: #0d1322(0.96));
+    Padding: (Full: 18, Top: 10);
+
+    Group #TitleBar {
+      LayoutMode: Center;
+      Anchor: (Height: 40);
+      Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
+      Label #Title { Text: "Island settings"; Style: $S.@TitleLabel; }
+      Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
+    }
+
+    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 8); }
+
+    Group #Tabs {
+      LayoutMode: Left;
+      Anchor: (Height: 34, Bottom: 8);
+      $S.@SmallButton #TabPerms { @Text = "Visitor permissions"; @Anchor = (Width: 230, Right: 8); }
+      $S.@SmallButton #TabTrust { @Text = "Trusted players"; @Anchor = (Width: 230); }
+      Group { FlexWeight: 1; }
+    }
+
+    Label #Hint { Anchor: (Height: 22, Bottom: 6); Style: $S.@HintLabel; }
+    $S.@ThinRule { @Anchor = (Top: 2, Bottom: 6); }
+
+    Group #Rows { LayoutMode: Top; FlexWeight: 1; }
+
+    Label #StatusText {
+      Anchor: (Height: 24, Top: 4);
+      Style: (...$S.@StatusLabel, TextColor: #dcc07e);
+    }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 44, Top: 6);
+      $S.@CancelButton #Close { @Text = "Close"; @Anchor = (Width: 150); }
+      Group { FlexWeight: 1; }
+    }
+  }
+}
+
+$C.@BackButton {}

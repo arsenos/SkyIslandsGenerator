@@ -44,14 +44,14 @@ public final class IslandSocialCommands {
 
     static final class Name extends AbstractPlayerCommand {
         private final IslandService service;
-        private final OptionalArg<String> name;
 
         Name(IslandService service) {
-            super("name", "Name your island, or /island name clear");
+            super("name", "Name your island: /island name <name> (spaces are fine), or /island name clear");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.name = withOptionalArg("name", "The new name (2-24 characters)", ArgTypes.STRING);
-            com.skyislands.moderation.CommandText.allowExtraWords(this);
+            // batch 13 (item 26): "/i name First Island Test" works, no --name= needed
+            MultiWord.addTo(this, "Name your island (spaces are fine; clear removes the name)", "name", 8,
+                    (ctx, store, ref, player, world, text) -> setName(service, ctx, player, text));
         }
 
         @Override
@@ -59,12 +59,13 @@ public final class IslandSocialCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
-            if (!ctx.provided(name)) {
-                String n = Visits.nameOf(plot);
-                IslandCommand.say(ctx, n == null ? "Your island has no name yet: /island name <name>." : "Your island is called " + n + ".");
-                return;
-            }
-            String text = com.skyislands.moderation.CommandText.rest(ctx, "name", 0, ctx.get(name)).strip();
+            String n = Visits.nameOf(plot);
+            IslandCommand.say(ctx, n == null ? "Your island has no name yet: /island name <name>." : "Your island is called " + n + ".");
+        }
+
+        private static void setName(IslandService service, CommandContext ctx, PlayerRef player, String text) {
+            IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
+            if (plot == null) return;
             if (text.equalsIgnoreCase("clear") || text.equalsIgnoreCase("none")) {
                 Visits.setName(plot, null);
                 Lang.say(player, "name.cleared");
@@ -88,6 +89,14 @@ public final class IslandSocialCommands {
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
             this.clear = withOptionalArg("clear", "clear: back to the island spawn", ArgTypes.STRING);
+            // batch 13: "/i setvisit clear" works without --clear
+            MultiWord.addTo(this, "Visitors arrive at the island spawn again: /island setvisit clear", "clear", 1,
+                    (ctx, store, ref, player, world, text) -> {
+                        IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
+                        if (plot == null) return;
+                        Visits.setLanding(plot, null);
+                        Lang.say(player, "visit.landing.reset", IslandProtectCommands.label(service, plot));
+                    });
         }
 
         @Override
@@ -137,7 +146,7 @@ public final class IslandSocialCommands {
                 return;
             }
             Lang.say(player, "visit.log.head", label);
-            for (String r : rows) player.sendMessage(Message.raw("  " + r).color("#cfe3ff"));
+            for (String r : rows) player.sendMessage(com.skyislands.social.Fr.raw(player, "  " + r).color("#cfe3ff"));
         }
     }
 
@@ -169,7 +178,7 @@ public final class IslandSocialCommands {
             }
             String fallback = plot.isStarter() ? "the Starter Lobby" : IslandProtectCommands.label(service, plot);
             for (String line : Visits.infoCard(player, plot, fallback)) {
-                player.sendMessage(Message.raw(line.toLowerCase(Locale.ROOT).startsWith("island") || line.startsWith("Île")
+                player.sendMessage(com.skyislands.social.Fr.raw(player, line.toLowerCase(Locale.ROOT).startsWith("island") || line.startsWith("Île")
                         ? "[Sky Islands] " + line : "  " + line).color("#cfe3ff"));
             }
         }

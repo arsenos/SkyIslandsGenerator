@@ -169,7 +169,7 @@ public final class IslandModCommands {
                 if (IslandBans.isInside(online, fresh)) {
                     IslandBans.sendToLobby(online, "You are banned from " + where + ".");
                 } else {
-                    online.sendMessage(Message.raw("[Sky Islands] You are banned from " + where + "."));
+                    online.sendMessage(com.skyislands.social.Fr.raw(online, "[Sky Islands] You are banned from " + where + "."));
                 }
             }
         }
@@ -237,13 +237,15 @@ public final class IslandModCommands {
         }
         int pages = (all.size() + LOG_PAGE - 1) / LOG_PAGE;
         page = Math.clamp(page, 1, pages);
-        IslandCommand.say(ctx, "Block changes on " + where + ", newest first (page " + page + "/" + pages + "):");
-        for (int i = (page - 1) * LOG_PAGE; i < Math.min(all.size(), page * LOG_PAGE); i++) {
+        // batch 13 (item 38): chat reads top to bottom, so each page lists oldest first and the newest change last;
+        // page 1 is still the most recent changes
+        IslandCommand.say(ctx, "Block changes on " + where + ", oldest first, newest at the bottom (page " + page + "/" + pages + "):");
+        for (int i = Math.min(all.size(), page * LOG_PAGE) - 1; i >= (page - 1) * LOG_PAGE; i--) {
             GriefLog.Entry e = all.get(i);
-            ctx.sendMessage(Message.raw("  " + ago(e.time()) + "  " + e.name() + " " + e.describe()
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "  " + ago(e.time()) + "  " + e.name() + " " + e.describe()
                     + " at " + e.x() + " " + e.y() + " " + e.z()));
         }
-        if (page < pages) IslandCommand.say(ctx, "More: /island log " + (page + 1) + ". Griefed? Use /report <player> <reason>.");
+        if (page < pages) IslandCommand.say(ctx, "Older changes: /island log " + (page + 1) + ". Griefed? Use /report <player> <reason>.");
     }
 
     private static String ago(long t) {

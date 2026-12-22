@@ -102,22 +102,38 @@ public final class Afk {
         }
     }
 
-    /** Disconnects with a reason: the connection's own disconnect if reachable, else the server's kick command. */
+    /**
+     * Disconnects with a reason: the connection's own disconnect if reachable (with a String or a Message),
+     * else the server's kick command. Batch 13 (item 44): the kick command took the reason as extra words,
+     * which this server ignores ("No reason specified"), so it now passes it as --reason="...".
+     */
     private static void disconnect(PlayerRef p, String reason) {
         try {
             Method gh = p.getClass().getMethod("getPacketHandler");
             Object handler = gh.invoke(p);
             if (handler != null) {
-                Method d = handler.getClass().getMethod("disconnect", String.class);
-                d.invoke(handler, reason);
-                return;
+                for (Method d : handler.getClass().getMethods()) {
+                    if (!d.getName().equals("disconnect") || d.getParameterCount() != 1) continue;
+                    Class<?> t = d.getParameterTypes()[0];
+                    if (t == String.class) {
+                        d.invoke(handler, reason);
+                        return;
+                    }
+                    if (t == com.hypixel.hytale.server.core.Message.class) {
+                        d.invoke(handler, com.hypixel.hytale.server.core.Message.raw(reason));
+                        return;
+                    }
+                }
             }
         } catch (ReflectiveOperationException | RuntimeException ignored) {
             // fall back to the command
         }
         try {
             var cm = com.hypixel.hytale.server.core.command.system.CommandManager.get();
-            cm.handleCommand(com.hypixel.hytale.server.core.console.ConsoleSender.INSTANCE, "kick " + p.getUsername() + " " + reason);
+            String safe = reason.replace("\"", "'");
+            cm.handleCommand(com.hypixel.hytale.server.core.console.ConsoleSender.INSTANCE,
+                    "kick " + p.getUsername() + " --reason=\"" + safe + "\"");
+            SocialStore.LOG.at(Level.INFO).log("[SkyIslands] AFK: " + p.getUsername() + " disconnected after being inactive (kick command).");
         } catch (Throwable t) {
             SocialStore.LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Could not disconnect AFK player " + p.getUsername());
         }

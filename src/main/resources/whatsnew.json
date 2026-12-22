@@ -1,17 +1,17 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "en": [
-    "New boards in the Starter Lobby: welcome, rules, quick start and commands, right where you land.",
-    "/rules now shows all the server rules.",
-    "A top islands board in the lobby shows this week's most voted islands.",
-    "Rent a market stall by clicking its sign on the market island.",
-    "Pick English or French with /lang. Name your island with /i name."
+    "/i market takes you to the market island (it replaces /i trade).",
+    "/i permissions and /i trust now open menus: switch visitor settings on or off, trust players with one click.",
+    "/i list has two tabs, your islands and other players' islands, sorted by votes or A to Z.",
+    "Pick PvP on or off when you create an island. /i border shows your island's edge with sparkles.",
+    "Island names can have spaces: /i name My Sky Garden. French players get French messages and French lobby boards."
   ],
   "fr": [
-    "Nouveaux panneaux sur l'île de départ : bienvenue, règles, démarrage rapide et commandes, là où tu arrives.",
-    "/rules montre maintenant toutes les règles du serveur.",
-    "Un panneau des meilleures îles montre les îles les plus votées de la semaine.",
-    "Loue un kiosque au marché en cliquant sur son panneau, sur l'île du marché.",
-    "Choisis l'anglais ou le français avec /lang. Nomme ton île avec /i name."
+    "/i market t'amène à l'île du marché (remplace /i trade).",
+    "/i permissions et /i trust ouvrent maintenant des menus : active ou désactive les réglages des visiteurs, donne ta confiance en un clic.",
+    "/i list a deux onglets, tes îles et les îles des autres joueurs, triées par votes ou de A à Z.",
+    "Choisis le PvP activé ou non en créant ton île. /i border montre la bordure de ton île avec des étincelles.",
+    "Les noms d'île peuvent avoir des espaces : /i name Mon Jardin Céleste. Les joueurs francophones ont les messages et les panneaux du lobby en français."
   ]
 }

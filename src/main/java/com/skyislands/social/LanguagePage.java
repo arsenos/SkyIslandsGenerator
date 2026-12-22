@@ -76,7 +76,7 @@ public final class LanguagePage extends InteractiveCustomUIPage<LanguagePage.Dat
             p.getPageManager().openCustomPage(ref, store, new LanguagePage(service, player, thenWelcome));
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the language page for " + player.getUsername());
-            player.sendMessage(Message.raw(SocialStore.PREFIX + "Type /lang en for English, or /lang fr pour le français."));
+            player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + "Type /lang en for English, or /lang fr pour le français."));
             if (thenWelcome) com.skyislands.arrival.WelcomePage.open(service, player);
         }
     }

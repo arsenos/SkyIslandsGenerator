@@ -678,7 +678,7 @@ public final class MarketService {
             int free = nearestFree(g, pos);
             out.add("You don't have a stall." + (free >= 0 ? " Nearest free one: #" + (free + 1) + " at " + where(g, free, pos)
                     + ". /market claim takes the nearest free stall." : " Every stall is taken right now."));
-            out.add("Get to the " + ISLAND + " with /island trade.");
+            out.add("Get to the " + ISLAND + " with /i market.");
             return out;
         }
         for (Stall s : mine) {
@@ -942,8 +942,8 @@ public final class MarketService {
         }
         if (notes == null || notes.isEmpty()) return;
         saveAsync();
-        player.sendMessage(Message.raw(PREFIX + "While you were away, your stall sold:").color("#ffd84a"));
-        for (String n : notes) player.sendMessage(Message.raw("  " + n));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "While you were away, your stall sold:").color("#ffd84a"));
+        for (String n : notes) player.sendMessage(com.skyislands.social.Fr.raw(player, "  " + n));
     }
 
     // ------------------------------------------------------------------ buying (world thread, from the shop page)
@@ -1015,7 +1015,7 @@ public final class MarketService {
         }
         saveAsync();
         if (owner != null) {
-            owner.sendMessage(Message.raw(PREFIX + "Stall sale: " + line + (paid ? "" : " (kept for you: /market earnings)")).color("#9cff9c"));
+            owner.sendMessage(com.skyislands.social.Fr.raw(owner, PREFIX + "Stall sale: " + line + (paid ? "" : " (kept for you: /market earnings)")).color("#9cff9c"));
         }
         LOG.at(Level.INFO).log("[SkyIslands] Market sale at stall #" + (index + 1) + ": " + line);
         com.skyislands.social.Stats.marketSale(s.owner);   // batch 11: Merchant achievement
@@ -1120,7 +1120,7 @@ public final class MarketService {
                             owed = state.pending.getOrDefault(pr.getUuid().toString(), 0L);
                         }
                         if (owed > 0 && payOut(pr)) {
-                            pr.sendMessage(Message.raw(PREFIX + "Paid out " + currency.format(owed) + " from your stall sales.").color("#9cff9c"));
+                            pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + "Paid out " + currency.format(owed) + " from your stall sales.").color("#9cff9c"));
                         }
                     } catch (Throwable t) {
                         LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Market payout failed");
@@ -1367,7 +1367,7 @@ public final class MarketService {
             if (s.owner.equals(me)) {
                 if (s.chest == null) {
                     registerChest(idx, me, world.getName(), new int[]{target.x, target.y, target.z});
-                    player.sendMessage(Message.raw(PREFIX + "This is now your stall chest. Put what you sell in it, then /market price <item> <price>."));
+                    player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "This is now your stall chest. Put what you sell in it, then /market price <item> <price>."));
                 }
                 return;
             }

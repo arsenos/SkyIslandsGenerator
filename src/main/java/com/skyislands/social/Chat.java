@@ -75,27 +75,40 @@ public final class Chat {
             return;
         }
         String label = Visits.labelOr(plot, plot.isStarter() ? "Starter Lobby" : plot.ownerName() + "'s island");
-        Message line = Message.raw("[" + label + "] " + prefix(player) + player.getUsername() + ": " + text).color("#b8f0c8");
         int heard = 0;
         try {
             for (PlayerRef other : Universe.get().getPlayers()) {
                 if (!other.getWorldUuid().equals(player.getWorldUuid())) continue;
                 IslandPlot there = islandUnder(other);
                 if (there == null || !there.id().equals(plot.id())) continue;
-                other.sendMessage(line);
+                other.sendMessage(islandLine(other, label, player, text));
                 heard++;
             }
         } catch (RuntimeException ignored) {
             // universe not ready
         }
-        if (heard == 0) player.sendMessage(line);
+        if (heard == 0) player.sendMessage(islandLine(player, label, player, text));
+    }
+
+    /** Batch 13: the island chat line in the reader's language (label and titles). */
+    private static Message islandLine(PlayerRef reader, String label, PlayerRef sender, String text) {
+        String lang = Lang.of(reader);
+        String l = Lang.FR.equals(lang) ? Fr.toFrench(label) : label;
+        return Message.raw("[" + l + "] " + prefix(sender, lang) + sender.getUsername() + ": " + text).color("#b8f0c8");
     }
 
     /** "[Admin] [Raider] " etc. for the start of a chat line (empty for a Starter with no titles shown). */
     @Nonnull
     public static String prefix(@Nonnull PlayerRef player) {
+        return prefix(player, Lang.EN);
+    }
+
+    /** Batch 13 (item 9): the same prefix in a reader's language ("Mod" becomes "Modo" in French). */
+    @Nonnull
+    public static String prefix(@Nonnull PlayerRef player, @Nonnull String lang) {
         String rank = Ranks.chatTag(player);
-        String titles = Achievements.chatPrefix(player);
+        if (Lang.FR.equals(lang) && rank.equals("Mod")) rank = "Modo";
+        String titles = Achievements.chatPrefix(player, lang);
         return (rank.isEmpty() ? "" : "[" + rank + "] ") + titles;
     }
 }

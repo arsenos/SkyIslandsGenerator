@@ -37,7 +37,7 @@ public final class ReportCommands {
     }
 
     private static void say(CommandContext ctx, String text) {
-        ctx.sendMessage(Message.raw(ModIO.PREFIX + text));
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, ModIO.PREFIX + text));
     }
 
     // ------------------------------------------------------------------ /report
@@ -52,6 +52,10 @@ public final class ReportCommands {
             this.player = withRequiredArg("player", "Who you are reporting", ArgTypes.STRING);
             this.reason = withRequiredArg("reason", "What happened (5-200 characters)", ArgTypes.STRING);
             CommandText.allowExtraWords(this);
+            // batch 13: "/report Bob broke my house" (each word counts as an argument on this server)
+            com.skyislands.command.MultiWord.addTo(this, "Report a player: /report <player> <what happened>",
+                    java.util.List.of("player"), "reason", 2, 30,
+                    (ctx, store, ref, sender, world, lead, text) -> say(ctx, Reports.submit(sender, lead.get(0), text)));
         }
 
         @Override

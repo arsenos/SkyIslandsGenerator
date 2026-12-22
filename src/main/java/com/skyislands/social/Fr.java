@@ -1,0 +1,191 @@
+package com.skyislands.social;
+
+import com.hypixel.hytale.logger.HytaleLogger;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.command.system.CommandContext;
+import com.hypixel.hytale.server.core.plugin.JavaPlugin;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.logging.Level;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Batch 13 (item 3): French for every chat message the mod sends, without touching each message. Every
+ * {@code sendMessage(Message.raw(text))} to a player goes through {@link #raw(Object, String)}: for a player who
+ * picked French, the English text is looked up in fr-messages.txt (exact lines first, then lines with {} parts)
+ * and sent in French. Parts in {} that are known phrases ("break blocks", "the Starter Lobby"...) are put in
+ * French too. A message with no French line yet is sent in English.
+ */
+public final class Fr {
+
+    private static final HytaleLogger LOG = HytaleLogger.getLogger();
+    public static final String PREFIX = "[Sky Islands] ";
+    private static final Map<String, String> EXACT = new HashMap<>();
+    private static final List<Object[]> PATTERNS = new ArrayList<>();   // {Pattern, String french}
+    /** Phrases that fill {} parts. */
+    private static final Map<String, String> PARTS = new LinkedHashMap<>();
+    private static volatile boolean loaded;
+
+    static {
+        String[][] parts = {
+                {"break blocks", "casser des blocs"}, {"place blocks", "poser des blocs"}, {"use that", "utiliser ça"},
+                {"open doors", "ouvrir les portes"}, {"edit signs", "modifier les panneaux"},
+                {"open containers", "ouvrir les coffres"}, {"harvest crops", "récolter"},
+                {"take fluids", "prendre des liquides"}, {"use furniture", "utiliser les meubles"},
+                {"use buckets", "utiliser des seaux"}, {"pick up items", "ramasser des objets"},
+                {"ride creatures", "monter les créatures"}, {"place water or lava", "poser de l'eau ou de la lave"},
+                {"This is the Starter Lobby (server island)", "C'est l'île de départ (île du serveur)"},
+                {"This is the market island (server island)", "C'est l'île du marché (île du serveur)"},
+                {"the Starter Lobby", "l'île de départ"}, {"the market island", "l'île du marché"},
+                {"market island", "île du marché"}, {"your island", "ton île"}, {"someone else's island", "l'île de quelqu'un d'autre"},
+                {"build", "construire"}, {"visit", "visiter"}, {"chest", "coffre"},
+        };
+        for (String[] p : parts) PARTS.put(p[0], p[1]);
+    }
+
+    private Fr() {
+    }
+
+    /** Loads the built-in French lines, then the plugin folder's fr-messages.txt (written the first time). */
+    public static synchronized void install(@Nonnull JavaPlugin plugin) {
+        EXACT.clear();
+        PATTERNS.clear();
+        String builtIn = null;
+        try (InputStream in = Fr.class.getResourceAsStream("/lang/fr-messages.txt")) {
+            if (in != null) builtIn = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read the built-in French messages");
+        }
+        if (builtIn != null) parse(builtIn);
+        Path file = plugin.getDataDirectory().resolve("fr-messages.txt");
+        try {
+            if (Files.exists(file)) {
+                parse(Files.readString(file, StandardCharsets.UTF_8));   // the admin's lines win
+            } else if (builtIn != null) {
+                Files.createDirectories(file.getParent());
+                Files.writeString(file, builtIn, StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read or write fr-messages.txt");
+        }
+        loaded = true;
+        LOG.at(Level.INFO).log("[SkyIslands] French messages: " + EXACT.size() + " lines, " + PATTERNS.size() + " with parts.");
+    }
+
+    private static void parse(String text) {
+        for (String line : text.split("\\R")) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            int at = line.indexOf(" => ");
+            if (at <= 0) continue;
+            String en = line.substring(0, at);
+            String fr = line.substring(at + 4);
+            if (!en.contains("{}")) {
+                EXACT.put(en, fr);
+                continue;
+            }
+            StringBuilder re = new StringBuilder("^");
+            String[] bits = en.split("\\{\\}", -1);
+            for (int i = 0; i < bits.length; i++) {
+                if (i > 0) re.append("(.*?)");
+                re.append(Pattern.quote(bits[i]));
+            }
+            re.append("$");
+            // replace an older line for the same English
+            String key = re.toString();
+            PATTERNS.removeIf(o -> ((Pattern) o[0]).pattern().equals(key));
+            PATTERNS.add(new Object[]{Pattern.compile(key, Pattern.DOTALL), fr});
+        }
+    }
+
+    /** True if this player picked French. */
+    public static boolean isFrench(@Nullable PlayerRef p) {
+        try {
+            return p != null && Lang.FR.equals(Lang.of(p));
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /** The player a command was typed by, or null (console). */
+    @Nullable
+    static PlayerRef senderOf(CommandContext ctx) {
+        try {
+            if (!ctx.isPlayer()) return null;
+            return Universe.get().getPlayer(ctx.sender().getUuid());
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
+    /** The text in the reader's language (PlayerRef or CommandContext; anything else gets it as is). */
+    @Nonnull
+    public static String text(@Nullable Object reader, @Nonnull String english) {
+        PlayerRef p = reader instanceof PlayerRef pr ? pr : reader instanceof CommandContext c ? senderOf(c) : null;
+        if (!isFrench(p)) return english;
+        return toFrench(english);
+    }
+
+    /** Message.raw in the reader's language. */
+    @Nonnull
+    public static Message raw(@Nullable Object reader, @Nonnull String english) {
+        return Message.raw(text(reader, english));
+    }
+
+    /** The French for this English text, or the text itself when there's no line for it. */
+    @Nonnull
+    public static String toFrench(@Nonnull String english) {
+        if (!loaded) return english;
+        String prefix = "";
+        String body = english;
+        if (body.startsWith(PREFIX)) {
+            prefix = PREFIX;
+            body = body.substring(PREFIX.length());
+        }
+        String exact = EXACT.get(body);
+        if (exact != null) return prefix + exact;
+        synchronized (Fr.class) {
+            for (Object[] o : PATTERNS) {
+                Matcher m = ((Pattern) o[0]).matcher(body);
+                if (!m.matches()) continue;
+                String fr = (String) o[1];
+                StringBuilder out = new StringBuilder();
+                int g = 1, from = 0;
+                while (true) {
+                    int at = fr.indexOf("{}", from);
+                    if (at < 0) break;
+                    out.append(fr, from, at);
+                    out.append(g <= m.groupCount() ? part(m.group(g)) : "");
+                    g++;
+                    from = at + 2;
+                }
+                out.append(fr.substring(from));
+                return prefix + out;
+            }
+        }
+        return english;
+    }
+
+    /** A {} part: a known phrase in French, "Sam's island" as "l'île de Sam", else as is. */
+    private static String part(String v) {
+        if (v == null) return "";
+        String fr = PARTS.get(v);
+        if (fr != null) return fr;
+        if (v.endsWith("'s island") && v.length() > 9) return "l'île de " + v.substring(0, v.length() - 9);
+        String exact = EXACT.get(v);
+        return exact != null ? exact : v;
+    }
+}

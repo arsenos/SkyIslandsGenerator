@@ -60,6 +60,11 @@ public final class ProtectionSystems {
         registry.registerSystem(new VisitorWatch(protection));
         registerPickupGuard(registry, protection);
         try {
+            registry.registerSystem(new ItemShield(protection));   // batch 13 (item 27): walking over items too
+        } catch (Throwable t) {
+            LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Could not register the dropped-item shield");
+        }
+        try {
             if (com.hypixel.hytale.server.npc.components.NPCComponent.getComponentType() != null) {
                 registry.registerSystem(new NoMobsOnServerIslands(protection));
             } else {
@@ -130,7 +135,7 @@ public final class ProtectionSystems {
         if (!ProtectionConfig.get().buildOnlyInClaims() || IslandProtection.isAdmin(player)) return false;
         if (Partners.canBuildInStrip(player, pos.x, pos.z)) return false;
         protection.tell(player, "You can only " + what + " on your own island (or one you're trusted on). "
-                + "Open sky stays clear; neighbours can share the gap with /island partner.");
+                + "Open sky stays clear; neighbours can share the gap with /island partner, so both can build in the gap between their islands.");
         return true;
     }
 
@@ -288,6 +293,17 @@ public final class ProtectionSystems {
 
     // ------------------------------------------------------------------ block systems
 
+    /** Batch 13 (item 18): market stall setup and rent signs answer before the protection. True = handled. */
+    static boolean stallFirst(Store<EntityStore> store, PlayerRef player, @Nullable Vector3i pos, boolean use) {
+        if (pos == null) return false;
+        try {
+            World w = store.getExternalData().getWorld();
+            return w != null && com.skyislands.market.StallSetup.intercept(player, w, pos, use);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     static final class BreakBlock extends Base<BreakBlockEvent> {
         BreakBlock(IslandProtection p) {
             super(BreakBlockEvent.class, p);
@@ -298,6 +314,10 @@ public final class ProtectionSystems {
                            @Nonnull CommandBuffer<EntityStore> buffer, @Nonnull BreakBlockEvent event) {
             if (event.isCancelled()) return;
             PlayerRef player = actor(chunk, index);
+            if (player != null && stallFirst(store, player, event.getTargetBlock(), false)) {
+                event.setCancelled(true);   // batch 13: stall corner picking (Creative instant break) or a rent sign
+                return;
+            }
             IslandPlot plot = protectedPlot(protection, buffer, event.getChunkGrid(), event.getTargetBlock());
             if (plot != null && player == null) {
                 event.setCancelled(true); // mobs never break island blocks
@@ -323,6 +343,10 @@ public final class ProtectionSystems {
                            @Nonnull CommandBuffer<EntityStore> buffer, @Nonnull DamageBlockEvent event) {
             if (event.isCancelled()) return;
             PlayerRef player = actor(chunk, index);
+            if (player != null && stallFirst(store, player, event.getTargetBlock(), false)) {
+                event.setCancelled(true);   // batch 13: stall corner picking or a rent sign, before the protection check
+                return;
+            }
             IslandPlot plot = protectedPlot(protection, buffer, event.getChunkGrid(), event.getTargetBlock());
             if (plot != null && player == null) {
                 event.setCancelled(true); // mobs never damage island blocks
@@ -377,6 +401,10 @@ public final class ProtectionSystems {
             PlayerRef player = actor(chunk, index);
             if (player == null) return;
             Vector3i pos = event.getTargetBlock();
+            if (stallFirst(store, player, pos, true)) {
+                event.setCancelled(true);   // batch 13: rent sign (F)
+                return;
+            }
             IslandPlot plot = protectedPlot(protection, buffer, event.getChunkGrid(), pos);
             if (pos != null && IslandProtection.marketDecision(player, pos.x, pos.y, pos.z) != null) {
                 // the market decides inside its stalls (true = allowed, false = refused and told)
@@ -403,7 +431,7 @@ public final class ProtectionSystems {
                 if (pick != null && pick.islandId().equals(plot.id())) {
                     boolean given = com.skyislands.moderation.IslandTrust.toggleChest(plot.id(), pick.uuid(), pos.x, pos.y, pos.z);
                     event.setCancelled(true);
-                    player.sendMessage(com.hypixel.hytale.server.core.Message.raw("[Sky Islands] " + pick.name()
+                    player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] " + pick.name()
                             + (given ? " can now open this chest." : " can no longer open this chest.")
                             + " Open more, or /island chest done."));
                     return;
@@ -532,7 +560,7 @@ public final class ProtectionSystems {
             damage.setCancelled(true);
             PlayerRef pr = actor(chunk, index);
             if (pr != null && HINTED.add(pr.getUuid())) {
-                pr.sendMessage(com.hypixel.hytale.server.core.Message.raw(
+                pr.sendMessage(com.skyislands.social.Fr.raw(pr, 
                         "[Sky Islands] The bottom of the sky caught you. Use /island home to fly back to your island, or /island lobby."));
             }
         }
@@ -768,6 +796,7 @@ public final class ProtectionSystems {
             if (player == null) return;
             java.util.UUID id = player.getUuid();
             long now = System.currentTimeMillis();
+            ItemShield.note(store, chunk, index, player, now);
             Long next = nextCheck.get(id);
             if (next != null && now < next) return;
             if (nextCheck.size() > 2000) nextCheck.clear(); // players who left; cheap to rebuild
@@ -784,6 +813,7 @@ public final class ProtectionSystems {
             Vector3d pos = t.getPosition();
             IslandPlot plot = protection.plotAt((int) Math.floor(pos.x), (int) Math.floor(pos.z));
             boolean visitor = plot != null && !IslandProtection.canBuild(player, plot);
+            FluidSweep.check(world, player, plot, visitor, pos, protection);   // batch 13 (item 28)
             ProtectionConfig cfg = ProtectionConfig.get();
             if (cfg.protectMounts() && !mountsBroken) checkMount(index, chunk, buffer, world, player, plot, visitor);
             if (cfg.creativeCheck()) checkCreative(index, chunk, world, player, plot, creativeNotAllowed(player));
@@ -847,12 +877,67 @@ public final class ProtectionSystems {
             return !IslandProtection.isAdmin(player) && !player.hasPermission(ProtectionConfig.CREATIVE_PERMISSION);
         }
 
+        /** Batch 13 (item 24): players put in Creative by an operator while online keep it (saved across restarts). */
+        private static final java.util.Set<String> OP_CREATIVE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        /** "uuid|world" of players seen out of Creative in that world since the server started. */
+        private static final java.util.Set<String> SEEN_OTHER_MODE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        private static volatile boolean opCreativeLoaded;
+
+        private static java.nio.file.Path opCreativeFile() {
+            java.nio.file.Path d = ProtectionConfig.dir;
+            return d == null ? null : d.resolve("creative-kept.txt");
+        }
+
+        private static synchronized void loadOpCreative() {
+            if (opCreativeLoaded) return;
+            opCreativeLoaded = true;
+            java.nio.file.Path f = opCreativeFile();
+            try {
+                if (f != null && java.nio.file.Files.exists(f)) {
+                    for (String l : java.nio.file.Files.readAllLines(f)) if (!l.isBlank() && !l.startsWith("#")) OP_CREATIVE.add(l.strip());
+                }
+            } catch (java.io.IOException | RuntimeException e) {
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read creative-kept.txt");
+            }
+        }
+
+        private static void saveOpCreative() {
+            java.nio.file.Path f = opCreativeFile();
+            if (f == null) return;
+            try {
+                java.util.List<String> lines = new java.util.ArrayList<>();
+                lines.add("# Players an operator put in Creative (they keep it). Remove a line to lock them again.");
+                lines.addAll(OP_CREATIVE);
+                java.nio.file.Files.write(f, lines);
+            } catch (java.io.IOException | RuntimeException e) {
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not save creative-kept.txt");
+            }
+        }
+
         private void checkCreative(int index, ArchetypeChunk<EntityStore> chunk, World world, PlayerRef player,
                                    @Nullable IslandPlot plot, boolean notAllowed) {
+            loadOpCreative();
             java.util.UUID id = player.getUuid();
             Player p = chunk.getComponent(index, Player.getComponentType());
-            if (!notAllowed || p == null || !isCreative(p)) {
+            if (!notAllowed || p == null) {
                 creativeWarned.remove(id);
+                return;
+            }
+            String key = id + "|" + (world == null ? "" : world.getName());
+            if (!isCreative(p)) {
+                creativeWarned.remove(id);
+                SEEN_OTHER_MODE.add(key);
+                if (OP_CREATIVE.remove(id.toString())) saveOpCreative();   // an operator took Creative away again
+                return;
+            }
+            if (OP_CREATIVE.contains(id.toString())) return;
+            if (SEEN_OTHER_MODE.contains(key)) {
+                // they were out of Creative in this world and now are in it: someone with the right to do it
+                // (an operator's /gamemode) changed it; Sam: "that's my say so"
+                OP_CREATIVE.add(id.toString());
+                saveOpCreative();
+                LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " was put in Creative while online; keeping it "
+                        + "(remove them from creative-kept.txt to lock them again).");
                 return;
             }
             boolean switchIt = ProtectionConfig.get().forceAdventureForVisitors() && setGameMode != null;
@@ -994,6 +1079,249 @@ public final class ProtectionSystems {
             } catch (ReflectiveOperationException | RuntimeException e) {
                 LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Pickup check failed");
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ dropped items, walking over them (batch 13)
+
+    /**
+     * Batch 13 (item 27): the pickup event above only covers picking an item up with a key; walking over an
+     * item picks it up with no event. So items lying on someone else's island get the game's "no pickup" mark
+     * while a visitor (not owner, trusted, partner-builder or staff) is close and nobody who may build there
+     * is, and lose it again once the visitor walks away. Islands with the pickup flag on and the server islands
+     * are left alone. Only marks this system added are taken off (delivery chests keep theirs).
+     */
+    static final class ItemShield extends com.hypixel.hytale.component.system.tick.EntityTickingSystem<EntityStore> {
+        private static final double VISITOR_R = 3.5;
+        private static final double BUILDER_R = 3.5;
+        private static final long ITEM_CHECK_MS = 250;
+        private static final long STALE_MS = 3000;
+
+        record Seen(PlayerRef player, String world, double x, double y, double z, long at) {
+        }
+
+        private static final java.util.Map<java.util.UUID, Seen> PLAYERS = new java.util.concurrent.ConcurrentHashMap<>();
+
+        static java.util.Map<java.util.UUID, Seen> PLAYERS_VIEW() {
+            return PLAYERS;
+        }
+        private static final java.util.Map<Ref<EntityStore>, Long> NEXT = new java.util.concurrent.ConcurrentHashMap<>();
+        private static final java.util.Set<Ref<EntityStore>> SHIELDED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+        private final IslandProtection protection;
+        private final Query<EntityStore> query;
+
+        ItemShield(IslandProtection protection) {
+            this.protection = protection;
+            this.query = Query.and(com.hypixel.hytale.server.core.modules.entity.item.ItemComponent.getComponentType(),
+                    TransformComponent.getComponentType());
+        }
+
+        /** Called by VisitorWatch every tick for every player: where they are now. */
+        static void note(Store<EntityStore> store, ArchetypeChunk<EntityStore> chunk, int index, PlayerRef player, long now) {
+            try {
+                World w = store.getExternalData().getWorld();
+                TransformComponent t = chunk.getComponent(index, TransformComponent.getComponentType());
+                if (w == null || t == null) return;
+                Vector3d p = t.getPosition();
+                PLAYERS.put(player.getUuid(), new Seen(player, w.getName(), p.x, p.y, p.z, now));
+                if (PLAYERS.size() > 2000) PLAYERS.values().removeIf(s -> now - s.at() > STALE_MS);
+            } catch (RuntimeException ignored) {
+                // never break the player tick
+            }
+        }
+
+        @Override
+        public Query<EntityStore> getQuery() {
+            return query;
+        }
+
+        @Override
+        public boolean isParallel(int archetypeChunkSize, int taskCount) {
+            return false;
+        }
+
+        @Override
+        public void tick(float dt, int index, @Nonnull ArchetypeChunk<EntityStore> chunk,
+                         @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> buffer) {
+            Ref<EntityStore> ref = chunk.getReferenceTo(index);
+            if (ref == null) return;
+            long now = System.currentTimeMillis();
+            Long next = NEXT.get(ref);
+            if (next != null && now < next) return;
+            if (NEXT.size() > 20000) NEXT.keySet().removeIf(r -> !r.isValid());
+            NEXT.put(ref, now + ITEM_CHECK_MS);
+            World world = store.getExternalData().getWorld();
+            if (world == null || !IslandService.isSkyWorld(world)) return;
+            TransformComponent t = chunk.getComponent(index, TransformComponent.getComponentType());
+            if (t == null) return;
+            Vector3d pos = t.getPosition();
+            boolean shield = false;
+            IslandPlot plot = protection.plotAt((int) Math.floor(pos.x), (int) Math.floor(pos.z));
+            if (plot != null && !plot.isStarter() && !"hub-trading".equals(plot.id())
+                    && !IslandFlags.get().get(plot.id(), IslandFlags.Flag.VISITORS_CAN_PICK_UP)) {
+                boolean visitorNear = false, builderNear = false;
+                for (Seen s : PLAYERS.values()) {
+                    if (now - s.at() > STALE_MS || !world.getName().equals(s.world())) continue;
+                    double dx = s.x() - pos.x, dy = s.y() - pos.y, dz = s.z() - pos.z;
+                    double d2 = dx * dx + dy * dy + dz * dz;
+                    if (d2 > Math.max(VISITOR_R, BUILDER_R) * Math.max(VISITOR_R, BUILDER_R)) continue;
+                    if (IslandProtection.canBuild(s.player(), plot)) {
+                        if (d2 <= BUILDER_R * BUILDER_R) builderNear = true;
+                    } else if (d2 <= VISITOR_R * VISITOR_R) {
+                        visitorNear = true;
+                    }
+                }
+                shield = visitorNear && !builderNear;
+            }
+            boolean has = SHIELDED.contains(ref);
+            if (shield == has) return;
+            var type = com.hypixel.hytale.server.core.modules.entity.item.PreventPickup.getComponentType();
+            if (shield) {
+                if (chunk.getArchetype().contains(type)) return;   // someone else's mark (a delivery chest): leave it
+                SHIELDED.add(ref);
+                world.execute(() -> {
+                    try {
+                        if (ref.isValid()) store.putComponent(ref, type,
+                                com.hypixel.hytale.server.core.modules.entity.item.PreventPickup.INSTANCE);
+                    } catch (RuntimeException e) {
+                        LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Item shield failed");
+                    }
+                });
+            } else {
+                SHIELDED.remove(ref);
+                world.execute(() -> {
+                    try {
+                        if (ref.isValid()) store.tryRemoveComponent(ref, type);
+                    } catch (RuntimeException e) {
+                        LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Item shield removal failed");
+                    }
+                });
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ fluids placed by visitors (batch 13)
+
+    /**
+     * Batch 13 (item 28): placing a water or lava block goes into the game's separate fluid layer and sends
+     * no block-placed event, so the normal refusal never runs. Backup until that event is found: once a second,
+     * around each visitor standing in someone else's claim, a new full (source) fluid block that wasn't there
+     * when they arrived is removed again, unless someone who may build there is close. Fluid already on the
+     * island and water flowing from it are left alone. Not tested on a live server yet.
+     */
+    static final class FluidSweep {
+        private static final int R = 6;
+        private static final java.util.Map<java.util.UUID, java.util.Set<Long>> BASELINE = new java.util.concurrent.ConcurrentHashMap<>();
+        private static final java.util.Map<java.util.UUID, String> BASE_PLOT = new java.util.concurrent.ConcurrentHashMap<>();
+        private static volatile java.lang.reflect.Method getId, getLevel, setFluid;
+        private static volatile boolean broken, reflected;
+
+        private FluidSweep() {
+        }
+
+        private static long key(int x, int y, int z) {
+            return ((long) (x & 0x3FFFFFF) << 38) | ((long) (z & 0x3FFFFFF) << 12) | (y & 0xFFF);
+        }
+
+        private static synchronized boolean reflect() {
+            if (reflected) return !broken;
+            reflected = true;
+            try {
+                Class<?> c = com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection.class;
+                for (java.lang.reflect.Method m : c.getMethods()) {
+                    Class<?>[] pt = m.getParameterTypes();
+                    if (pt.length == 3 && pt[0] == int.class && pt[1] == int.class && pt[2] == int.class) {
+                        if (m.getName().equals("getFluidId")) getId = m;
+                        else if (m.getName().equals("getFluidLevel")) getLevel = m;
+                    } else if (pt.length == 5 && m.getName().equals("setFluid") && pt[0] == int.class && pt[3] == int.class) {
+                        setFluid = m;
+                    }
+                }
+                if (getId == null || setFluid == null) throw new NoSuchMethodException("FluidSection getFluidId/setFluid");
+            } catch (Throwable t) {
+                broken = true;
+                LOG.at(Level.WARNING).log("[SkyIslands] Visitor fluid cleanup off: " + t);
+            }
+            return !broken;
+        }
+
+        static void check(World world, PlayerRef player, @Nullable IslandPlot plot, boolean visitor, Vector3d pos,
+                          IslandProtection protection) {
+            java.util.UUID id = player.getUuid();
+            if (!visitor || plot == null || plot.isStarter() || world == null) {
+                BASELINE.remove(id);
+                BASE_PLOT.remove(id);
+                return;
+            }
+            if (!reflect()) return;
+            int px = (int) Math.floor(pos.x), py = (int) Math.floor(pos.y), pz = (int) Math.floor(pos.z);
+            boolean fresh = !plot.id().equals(BASE_PLOT.put(id, plot.id()));
+            world.execute(() -> scan(world, player, plot, px, py, pz, fresh, protection));
+        }
+
+        private static void scan(World world, PlayerRef player, IslandPlot plot, int px, int py, int pz, boolean fresh,
+                                 IslandProtection protection) {
+            try {
+                java.util.UUID id = player.getUuid();
+                java.util.Set<Long> base = fresh ? new java.util.HashSet<>() : BASELINE.get(id);
+                if (base == null) {
+                    base = new java.util.HashSet<>();
+                    fresh = true;
+                }
+                com.hypixel.hytale.server.core.universe.world.storage.ChunkStore cs = world.getChunkStore();
+                Store<com.hypixel.hytale.server.core.universe.world.storage.ChunkStore> st = cs.getStore();
+                int removed = 0;
+                for (int x = px - R; x <= px + R; x++) {
+                    for (int z = pz - R; z <= pz + R; z++) {
+                        IslandPlot here = protection.plotAt(x, z);
+                        if (here == null || !here.id().equals(plot.id())) continue;
+                        for (int y = py - 3; y <= py + 4; y++) {
+                            Ref<com.hypixel.hytale.server.core.universe.world.storage.ChunkStore> ref =
+                                    cs.getChunkSectionReferenceAtBlock(x, y, z);
+                            if (ref == null || !ref.isValid()) continue;
+                            Object sec = st.getComponent(ref,
+                                    com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection.getComponentType());
+                            if (sec == null) continue;
+                            int fid = ((Number) getId.invoke(sec, x & 31, y & 31, z & 31)).intValue();
+                            if (fid <= 0) continue;
+                            long k = key(x, y, z);
+                            if (fresh || base.contains(k)) {
+                                base.add(k);
+                                continue;
+                            }
+                            int level = getLevel == null ? -1 : ((Number) getLevel.invoke(sec, x & 31, y & 31, z & 31)).intValue();
+                            int full = com.skyislands.worldgen.BlockPalette.fluidLevel(fid);
+                            if (level >= 0 && full > 0 && level < full) continue;   // flowing water, not a placed block
+                            if (builderNear(world, plot, x, y, z)) {
+                                base.add(k);
+                                continue;
+                            }
+                            Class<?>[] pt = setFluid.getParameterTypes();
+                            Object zeroLevel = pt[4] == byte.class ? (Object) (byte) 0 : (Object) 0;
+                            setFluid.invoke(sec, x & 31, y & 31, z & 31, 0, zeroLevel);
+                            removed++;
+                        }
+                    }
+                }
+                BASELINE.put(id, base);
+                if (removed > 0) {
+                    protection.deny(player, plot, "place water or lava");
+                    LOG.at(Level.INFO).log("[SkyIslands] Removed " + removed + " fluid block(s) placed by visitor "
+                            + player.getUsername() + " on " + IslandProtection.whose(plot) + ".");
+                }
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Fluid sweep failed");
+            }
+        }
+
+        private static boolean builderNear(World world, IslandPlot plot, int x, int y, int z) {
+            for (var e : ItemShield.PLAYERS_VIEW().values()) {
+                if (!world.getName().equals(e.world())) continue;
+                double dx = e.x() - x, dy = e.y() - y, dz = e.z() - z;
+                if (dx * dx + dy * dy + dz * dz <= 64 && IslandProtection.canBuild(e.player(), plot)) return true;
+            }
+            return false;
         }
     }
 }

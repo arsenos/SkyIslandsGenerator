@@ -29,8 +29,10 @@ public final class ArrivalConfig {
 
     /** NPC role of the boat. If it's missing on the server the arrival falls back to plaza + Welcome page. */
     public String boatRole = "Sky_Boat";
-    /** Absolute entity scale of the boat (the model is drawn at 6: ~10 blocks long). */
-    public double boatScale = 6;
+    /** Absolute entity scale of the boat (batch 13: 24, four times the old 6, ~40 blocks long). */
+    public double boatScale = 24;
+    /** Batch of the last default change applied to this file (13 = the 4x boat). */
+    public int version;
     /** How far out the ride starts, in blocks from the plaza (40-400). */
     public double startDistance = 170;
     /** How much higher than the stop point the ride starts, in blocks. */
@@ -84,7 +86,15 @@ public final class ArrivalConfig {
         } catch (Exception e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read " + file.getFileName() + "; using the defaults.");
         }
-        if (c == null) c = new ArrivalConfig();
+        if (c == null) {
+            c = new ArrivalConfig();
+            c.version = 13;
+        }
+        if (c.version < 13) {
+            // batch 13 (item 16): the arrival boat is four times bigger (Sam); a scale set by hand is kept
+            if (c.boatScale == 6) c.boatScale = 24;
+            c.version = 13;
+        }
         if (c.boatRole == null) c.boatRole = "Sky_Boat";
         if (c.landingParticle == null) c.landingParticle = "";
         if (c.landingSound == null) c.landingSound = "";

@@ -12,6 +12,7 @@ import com.skyislands.protect.IslandProtection;
 
 import javax.annotation.Nonnull;
 import java.util.Locale;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -24,6 +25,28 @@ import java.util.UUID;
 public final class Ranks {
 
     private Ranks() {
+    }
+
+    /** Batch 13 (item 35): adds social.json's basicPermissions to the player (once per join; adding twice is harmless). */
+    public static void grantBasics(@Nonnull PlayerRef p) {
+        List<String> list = SocialConfig.get().basicPermissions;
+        if (list == null || list.isEmpty()) return;
+        Set<String> missing = new java.util.LinkedHashSet<>();
+        for (String perm : list) {
+            if (perm == null || perm.isBlank()) continue;
+            try {
+                if (!p.hasPermission(perm.strip())) missing.add(perm.strip());
+            } catch (RuntimeException e) {
+                missing.add(perm.strip());
+            }
+        }
+        if (missing.isEmpty()) return;
+        try {
+            PermissionsModule.get().addUserPermission(p.getUuid(), missing);
+            SocialStore.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] Gave " + p.getUsername() + " basic permissions: " + String.join(", ", missing));
+        } catch (Throwable t) {
+            SocialStore.LOG.at(java.util.logging.Level.WARNING).log("[SkyIslands] Could not give basic permissions to " + p.getUsername() + ": " + t);
+        }
     }
 
     @Nonnull
@@ -63,7 +86,7 @@ public final class Ranks {
             boolean mod = r.startsWith("mod");
             boolean admin = r.startsWith("admin");
             if (!mod && !admin && !r.startsWith("starter") && !r.startsWith("player")) {
-                ctx.sendMessage(Message.raw(SocialStore.PREFIX + "Ranks: starter, moderator, admin."));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, SocialStore.PREFIX + "Ranks: starter, moderator, admin."));
                 return;
             }
             UUID uuid = target.getUuid();
@@ -73,18 +96,18 @@ public final class Ranks {
                 if (mod) perms.addUserPermission(uuid, Set.of(Moderation.MODERATOR_PERMISSION));
                 if (admin) perms.addUserPermission(uuid, Set.of(IslandProtection.ADMIN_PERMISSION, Moderation.MODERATOR_PERMISSION));
             } catch (Throwable t) {
-                ctx.sendMessage(Message.raw(SocialStore.PREFIX + "Could not change the rank: " + t.getMessage()
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, SocialStore.PREFIX + "Could not change the rank: " + t.getMessage()
                         + ". Grant it by hand: /perm user add " + uuid + " " + (admin ? IslandProtection.ADMIN_PERMISSION
                         : Moderation.MODERATOR_PERMISSION)));
                 return;
             }
             String now = nameOf(target);
-            ctx.sendMessage(Message.raw(SocialStore.PREFIX + target.getUsername() + " is now " + now + "."));
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, SocialStore.PREFIX + target.getUsername() + " is now " + now + "."));
             if (!now.toLowerCase(Locale.ROOT).startsWith(r.substring(0, Math.min(3, r.length())))) {
-                ctx.sendMessage(Message.raw(SocialStore.PREFIX + "Note: " + target.getUsername() + " still has a higher rank "
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, SocialStore.PREFIX + "Note: " + target.getUsername() + " still has a higher rank "
                         + "through a permission group or operator status, which takes priority."));
             }
-            target.sendMessage(Message.raw(SocialStore.PREFIX + (Lang.FR.equals(Lang.of(target)) ? "Ton rang est maintenant : " : "Your rank is now: ")
+            target.sendMessage(com.skyislands.social.Fr.raw(target, SocialStore.PREFIX + (Lang.FR.equals(Lang.of(target)) ? "Ton rang est maintenant : " : "Your rank is now: ")
                     + now + ".").color("#ffd27f"));
         }
     }

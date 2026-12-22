@@ -33,16 +33,16 @@ public final class RulesCommand extends CommandBase {
             // console or language store not ready: English
         }
         boolean fr = Lang.FR.equals(lang);
-        ctx.sendMessage(Message.raw(fr ? "=== Règles de The Floating Isles ===" : "=== The Floating Isles rules ===")
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, fr ? "=== Règles de The Floating Isles ===" : "=== The Floating Isles rules ===")
                 .color("#ffd84a").bold(true));
         for (String line : WelcomeService.rules(lang)) {
             if (WelcomeService.isHeading(line)) {
-                ctx.sendMessage(Message.raw(WelcomeService.headingText(line)).color("#7fd4ff").bold(true));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, WelcomeService.headingText(line)).color("#7fd4ff").bold(true));
             } else {
-                ctx.sendMessage(Message.raw(line));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, line));
             }
         }
-        ctx.sendMessage(Message.raw(fr ? "Tu vois un problème? Utilise /report." : "See something wrong? Use /report.")
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, fr ? "Tu vois un problème? Utilise /report." : "See something wrong? Use /report.")
                 .color("#9cff9c"));
     }
 }

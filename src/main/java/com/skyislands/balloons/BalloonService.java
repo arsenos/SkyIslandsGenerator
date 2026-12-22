@@ -1237,8 +1237,8 @@ public final class BalloonService {
             left.remove(best);
             String label = com.skyislands.social.Visits.labelOr(best, best.ownerName() + "'s island");
             stops.add(new Stop(best.centerWorldX(), surfaceTop(best, best.centerWorldX(), best.centerWorldZ(), 60) + h, best.centerWorldZ(), label));
-            key.append('|').append(best.id()).append('@').append(best.topElevationY());
-            names.append(" > ").append(best.ownerName());
+            key.append('|').append(best.id()).append('@').append(best.topElevationY()).append('~').append(label);
+            names.append(" > ").append(label);   // batch 13 (item 41): the island's own name when it has one
             cx = best.centerWorldX();
             cz = best.centerWorldZ();
         }

@@ -19,10 +19,10 @@
       -ServerDir    server folder                         (default C:\HytaleServerTest)
       -Destination  where the slot folders go             (default C:\HytaleServerTest-QuickBackups,
                                                             next to the server folder, not inside it)
-      -Slots        how many 15-minute copies to keep     (default 12 = the last 3 hours)
+      -Slots        how many 15-minute copies to keep     (default 48 = the last 12 hours)
       -GapMs        pause between 64 KB blocks, in ms     (default 2; 0 = full speed, bigger = gentler)
 
-    Each slot folder (slot-01 ... slot-12) holds universe\ and mods\ (no .jar files) and a
+    Each slot folder (slot-01 ... slot-48) holds universe\ and mods\ (no .jar files) and a
     taken-at.txt with the time it was made. To find the newest: look at taken-at.txt, or sort the
     slot folders by "Date modified".
 
@@ -41,7 +41,7 @@ param(
     [string]$ServerDir = 'C:\HytaleServerTest',
     [string]$Destination,
     [ValidateRange(2, 200)]
-    [int]$Slots = 12,
+    [int]$Slots = 48,
     [ValidateRange(0, 1000)]
     [int]$GapMs = 2
 )
@@ -130,6 +130,17 @@ try {
         $n = 0
         if ([int]::TryParse($_.Name.Substring(5), [ref]$n) -and $n -gt $Slots) {
             Remove-Item -Path $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    # Batch 13: tidy the server's own hourly backups too (last 24 h + one a day for 7 days).
+    $cleanup = Join-Path $PSScriptRoot 'cleanup-auto-backups.ps1'
+    if (Test-Path -LiteralPath $cleanup) {
+        try {
+            $out = & $cleanup 2>&1 | Out-String
+            if ($out.Trim()) { Write-Log ("Hourly backups: {0}" -f $out.Trim()) }
+        } catch {
+            Write-Log "Hourly backup cleanup failed: $($_.Exception.Message)"
         }
     }
 

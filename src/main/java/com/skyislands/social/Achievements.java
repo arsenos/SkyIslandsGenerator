@@ -98,13 +98,13 @@ public final class Achievements {
         if (d.shownTitles.size() < 2 && !d.shownTitles.contains(a.id())) d.shownTitles.add(a.id());
         SocialStore.savePlayers();
         String lang = Lang.of(player);
-        player.sendMessage(Message.raw(SocialStore.PREFIX + Lang.text(lang, "ach.got", a.name(lang), a.title(lang)))
+        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + Lang.text(lang, "ach.got", a.name(lang), a.title(lang)))
                 .color("#ffd27f"));
         try {
             for (PlayerRef other : Universe.get().getPlayers()) {
                 if (other.getUuid().equals(player.getUuid())) continue;
                 String l = Lang.of(other);
-                other.sendMessage(Message.raw(SocialStore.PREFIX + Lang.text(l, "ach.broadcast", player.getUsername(), a.name(l)))
+                other.sendMessage(com.skyislands.social.Fr.raw(other, SocialStore.PREFIX + Lang.text(l, "ach.broadcast", player.getUsername(), a.name(l)))
                         .color("#e8d6a0"));
             }
         } catch (RuntimeException ignored) {
@@ -115,9 +115,13 @@ public final class Achievements {
     /** "[Sky Builder] [Raider] " for chat, in the reader-independent English/French of the speaker. */
     @Nonnull
     public static String chatPrefix(@Nonnull PlayerRef player) {
+        return chatPrefix(player, Lang.of(player));
+    }
+
+    /** Batch 13 (item 9): the player's shown titles in the reader's language. */
+    public static String chatPrefix(@Nonnull PlayerRef player, @Nonnull String lang) {
         SocialStore.PlayerData d = SocialStore.playerIfKnown(player.getUuid().toString());
         if (d == null || d.shownTitles.isEmpty()) return "";
-        String lang = Lang.of(player);
         StringBuilder sb = new StringBuilder();
         for (String id : d.shownTitles) {
             Achievement a = ALL.get(id);

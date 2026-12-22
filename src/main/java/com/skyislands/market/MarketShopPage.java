@@ -60,7 +60,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
     /** World thread of {@code world} (the player's world). */
     static void open(@Nonnull PlayerRef player, @Nonnull World world, int stallIndex) {
         if (MarketService.stall(stallIndex) == null) {
-            player.sendMessage(Message.raw(MarketService.PREFIX + "Stall #" + (stallIndex + 1) + " is free: nothing for sale there."));
+            player.sendMessage(com.skyislands.social.Fr.raw(player, MarketService.PREFIX + "Stall #" + (stallIndex + 1) + " is free: nothing for sale there."));
             return;
         }
         Ref<EntityStore> ref = player.getReference();

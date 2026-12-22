@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.6.0 (batch 12)";
+    public static final String VERSION = "0.7.0 (batch 13)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -79,6 +79,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         service = new IslandService(registry, storage, builder, limits);
         registry.setChangeListener(service::save);
         service.save();
+        com.skyislands.social.Fr.install(this);                 // batch 13: French for chat messages
         com.skyislands.welcome.WelcomeService.install(this);   // first-join welcome, starter kit, /rules
         com.skyislands.moderation.ChatFilter.install(this);    // chat word filter, anti-spam, mutes
         com.skyislands.economy.Bounties.install(this);         // weekly Sky Bounties
@@ -96,6 +97,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.market.MarketService.install(this, service);     // player market stalls
         com.skyislands.market.MarketService.registerSystems(getEntityStoreRegistry());
         com.skyislands.market.StallSetup.install(this);                 // batch 12: stalls set up by hand + rent signs
+        com.skyislands.events.WorldEventGuard.install(this);            // batch 13: no raids in the island world
         com.skyislands.market.StallSetup.registerSystems(getEntityStoreRegistry());
         com.skyislands.clouds.CloudService.install(this, service);
         com.skyislands.wind.WindService.install(this, service);
@@ -160,6 +162,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.portals.PortalService.stop();
         com.skyislands.market.MarketService.stop();
         com.skyislands.market.StallSetup.stop();
+        com.skyislands.events.WorldEventGuard.stop();
         com.skyislands.social.SocialService.stop();
         com.skyislands.moderation.Moderation.stop();
         com.skyislands.arrival.ArrivalService.stop();

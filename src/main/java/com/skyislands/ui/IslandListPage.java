@@ -24,7 +24,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-/** /island list: every built island with Visit, Vote and (own islands) Delete buttons, and this week's vote counts. */
+/**
+ * /island list: every built island with Visit, Vote and (own islands) Delete buttons, and this week's vote counts.
+ * Batch 13: two tabs (your islands / other players' islands), sort by votes or A to Z, numbered pages.
+ */
 public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage.Data> {
     static final String PAGE_UI = "Pages/SkyIslands/IslandListPage.ui";
     static final String ROW_UI = "Pages/SkyIslands/IslandListRow.ui";
@@ -47,6 +50,9 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
     private final PlayerRef player;
     private int page;
     private String status = "";
+    /** Batch 13 (item 23): the two tabs (your islands / other players' islands) and the sort order. */
+    private boolean mineTab;
+    private boolean alphabetical;
     /** Island id waiting for the player to confirm its deletion, or null. */
     private String pendingDelete;
 
@@ -58,18 +64,25 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
 
     public static void open(@Nonnull IslandService service, @Nonnull PlayerRef player,
                             @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        IslandMapPage.show(store, ref, new IslandListPage(service, player));
+        IslandListPage page = new IslandListPage(service, player);
+        page.mineTab = !service.registry().findAllByOwner(String.valueOf(player.getUuid())).isEmpty();   // own islands first
+        IslandMapPage.show(store, ref, page);
     }
 
     private List<IslandPlot> islands() {
         List<IslandPlot> out = new ArrayList<>();
         for (IslandPlot p : service.registry().allPlots()) {
             if (p.isStarter() || !p.built() || com.skyislands.grid.IslandRegistry.DELETING.contains(p.id()) || com.skyislands.grid.Realms.shared(p) || !com.skyislands.grid.Realms.current(p)) continue;
+            boolean own = p.ownerUuid().equals(String.valueOf(player.getUuid()));
+            if (own != mineTab) continue;
             out.add(p);
         }
-        out.sort(Comparator.comparingInt((IslandPlot p) -> -VoteService.votesFor(p.id()))
-                .thenComparing(p -> p.ownerName().toLowerCase(Locale.ROOT))
-                .thenComparingLong(IslandPlot::createdAtMillis));
+        Comparator<IslandPlot> byName = Comparator.comparing((IslandPlot p) -> displayName(p).toLowerCase(Locale.ROOT));
+        out.sort(alphabetical
+                ? byName.thenComparingLong(IslandPlot::createdAtMillis)
+                : Comparator.comparingInt((IslandPlot p) -> -VoteService.votesFor(p.id()))
+                        .thenComparing(byName)
+                        .thenComparingLong(IslandPlot::createdAtMillis));
         return out;
     }
 
@@ -93,10 +106,32 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         String me = String.valueOf(player.getUuid());
         String mine = VoteService.votedPlotId(me);
         cmd.set("#WeekLabel.Text", "Vote week " + VoteService.week() + ": one vote per player, change it any time. "
-                + all.size() + " island(s).");
+                + all.size() + (mineTab ? " of your islands." : " island(s) by other players."));
         String last = VoteService.lastWinnerText();
         cmd.set("#WinnerLabel.Text", last == null ? "No winner yet: the first trophy goes to this week's favourite." : "Trophy: " + last);
         cmd.set("#PageLabel.Text", "Page " + (page + 1) + " / " + pages);
+        cmd.set("#TabMine.Text", (mineTab ? "> " : "") + "Your islands");
+        cmd.set("#TabOthers.Text", (mineTab ? "" : "> ") + "Other players' islands");
+        cmd.set("#Sort.Text", alphabetical ? "Sort: A to Z" : "Sort: most votes");
+        // numbered page buttons: up to 5 around the current page, the arrows move one page
+        int first = Math.max(0, Math.min(page - 2, pages - 5));
+        for (int b = 0; b < 5; b++) {
+            int pg = first + b;
+            cmd.set("#P" + b + ".Visible", pg < pages);
+            if (pg < pages) {
+                cmd.set("#P" + b + ".Text", (pg == page ? "[" + (pg + 1) + "]" : String.valueOf(pg + 1)));
+                events.addEventBinding(CustomUIEventBindingType.Activating, "#P" + b,
+                        new EventData().append(Data.KEY_ACTION, "page:" + pg), false);
+            }
+        }
+        cmd.set("#Prev.Visible", page > 0);
+        cmd.set("#Next.Visible", page < pages - 1);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#TabMine",
+                new EventData().append(Data.KEY_ACTION, "tab:mine"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#TabOthers",
+                new EventData().append(Data.KEY_ACTION, "tab:others"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Sort",
+                new EventData().append(Data.KEY_ACTION, "sort"), false);
         cmd.set("#StatusText.Text", status);
         cmd.clear("#Rows");
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Close",
@@ -180,6 +215,19 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
             String id = pendingDelete;
             pendingDelete = null;
             status = id == null ? "" : deleteNow(store, id);
+        } else if (a.equals("tab:mine") || a.equals("tab:others")) {
+            mineTab = a.equals("tab:mine");
+            page = 0;
+            status = "";
+        } else if (a.equals("sort")) {
+            alphabetical = !alphabetical;
+            page = 0;
+        } else if (a.startsWith("page:")) {
+            try {
+                page = Integer.parseInt(a.substring(5));
+            } catch (NumberFormatException ignored) {
+                // keep the page
+            }
         } else if (a.equals("prev")) page--;
         else if (a.equals("next")) page++;
         else if (a.startsWith("visit:")) {

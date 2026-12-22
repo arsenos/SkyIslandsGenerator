@@ -142,7 +142,7 @@ public final class IslandProtectCommands {
             service.registry().replace(fresh.withTrusted(trusted));
             IslandFlags.get().rememberTrustedName(fresh.id(), tUuid, target.getUsername());
             IslandCommand.say(ctx, target.getUsername() + " can now build on " + label(service, fresh) + ".");
-            target.sendMessage(com.hypixel.hytale.server.core.Message.raw("[Sky Islands] " + player.getUsername()
+            target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] " + player.getUsername()
                     + " trusted you on " + label(service, fresh) + ". You can build there now."));
         }
     }
@@ -268,7 +268,7 @@ public final class IslandProtectCommands {
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandPlot plot = targetIsland(service, ctx, player, false);
-            if (plot != null) showPermissions(service, ctx, plot);
+            if (plot != null) IslandSettingsPage.open(service, player, ref, store, plot, false);   // batch 13 (item 25): a menu
         }
     }
 
@@ -320,7 +320,7 @@ public final class IslandProtectCommands {
         private final IslandService service;
 
         Border(IslandService service) {
-            super("border", "Show where your island's protected area ends");
+            super("border", "Show where your island's protected area ends (with sparkles for 10 seconds)");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
         }
@@ -347,6 +347,10 @@ public final class IslandProtectCommands {
             IslandCommand.say(ctx, "Protected area of " + label(service, plot) + ": x " + b[0] + " to " + b[2]
                     + ", z " + b[1] + " to " + b[3] + " (" + (b[2] - b[0] + 1) + " x " + (b[3] - b[1] + 1)
                     + " blocks, every height).");
+            if (!plot.isStarter()) {
+                String err = com.skyislands.social.SocialService.showBorder(player, plot);   // batch 13 (item 34)
+                IslandCommand.say(ctx, err != null ? err : "Sparkles show the edge around you for 10 seconds.");
+            }
             com.skyislands.protect.ProtectionConfig cfg = com.skyislands.protect.ProtectionConfig.get();
             if (cfg.buildOnlyInClaims()) {
                 IslandCommand.say(ctx, "Outside protected areas nobody but admins builds, except in a strip shared with a partner (/island partner).");

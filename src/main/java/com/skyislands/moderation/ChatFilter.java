@@ -122,8 +122,37 @@ public final class ChatFilter {
             throw new IllegalStateException("chat event has no getSender/getContent/setCancelled");
         }
         Object registry = plugin.getEventRegistry();
+        getFormatter = findMethod(evt, "getFormatter", 0);
+        setFormatter = findMethod(evt, "setFormatter", 1);
+        isCancelled = findMethod(evt, "isCancelled", 0);
+        // batch 13 (item 12): run before other chat mods (EssentialsPlus formats and sends chat itself), so island
+        // chat is taken out of general chat before anyone else sends it on. Async with a priority first.
+        for (Method m : registry.getClass().getMethods()) {
+            if (hooked || !m.getName().equals("registerAsyncGlobal") || m.getParameterCount() != 3) continue;
+            Class<?>[] pt = m.getParameterTypes();
+            if (!pt[0].isEnum() || !pt[1].equals(Class.class) || !pt[2].isAssignableFrom(Function.class)) continue;
+            Object first = null;
+            for (Object k : pt[0].getEnumConstants()) {
+                if (k.toString().equals("FIRST")) first = k;
+            }
+            if (first == null) continue;
+            m.trySetAccessible();
+            Function<CompletableFuture<Object>, CompletableFuture<Object>> f =
+                    future -> future.thenApply(e -> {
+                        handleSafe(e);
+                        return e;
+                    });
+            try {
+                m.invoke(registry, first, evt, f);
+                hooked = true;
+                LOG.at(Level.INFO).log("[SkyIslands] Chat hook runs first (before other chat mods).");
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Priority chat hook failed; trying the plain one");
+            }
+        }
         // Chat is an async event on Hytale: try the async registration first, then the plain one.
         for (Method m : registry.getClass().getMethods()) {
+            if (hooked) break;
             if (!m.getName().equals("registerAsyncGlobal") || m.getParameterCount() != 2) continue;
             if (!m.getParameterTypes()[0].equals(Class.class) || !m.getParameterTypes()[1].isAssignableFrom(Function.class)) continue;
             m.trySetAccessible();
@@ -176,6 +205,7 @@ public final class ChatFilter {
     }
 
     private static void handle(Object event) throws Exception {
+        if (isCancelled != null && Boolean.TRUE.equals(isCancelled.invoke(event))) return;
         Object s = getSender.invoke(event);
         if (!(s instanceof PlayerRef player)) return;
         Object c = getContent.invoke(event);
@@ -220,6 +250,41 @@ public final class ChatFilter {
         if (setContent != null && (!prefix.isEmpty() || !clean.equals(text))) {
             setContent.invoke(event, prefix + clean);
         }
+        // batch 13 (item 9): French readers see the rank and titles in French. Wraps the chat line's formatter, so it
+        // works while the server (not another mod) sends the line; another chat mod that sends it itself shows the
+        // sender's English titles to everyone.
+        String prefixFr = com.skyislands.social.Chat.prefix(player, com.skyislands.social.Lang.FR);
+        if (!prefix.isEmpty() && !prefix.equals(prefixFr)) wrapFormatter(event, prefix, prefixFr);
+    }
+
+    @Nullable
+    private static Method getFormatter, setFormatter, isCancelled;
+
+    private static void wrapFormatter(Object event, String en, String fr) {
+        if (getFormatter == null || setFormatter == null) return;
+        try {
+            Object old = getFormatter.invoke(event);
+            if (old == null) return;
+            Class<?> type = setFormatter.getParameterTypes()[0];
+            if (!type.isInterface()) return;
+            Object proxy = java.lang.reflect.Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (pr, m, args) -> {
+                if (m.getDeclaringClass() == Object.class) {
+                    return switch (m.getName()) {
+                        case "hashCode" -> System.identityHashCode(pr);
+                        case "equals" -> pr == args[0];
+                        default -> "SkyIslandsChatFormatter";
+                    };
+                }
+                if (args != null && args.length == 2 && args[0] instanceof PlayerRef reader && args[1] instanceof String msg
+                        && com.skyislands.social.Fr.isFrench(reader) && msg.startsWith(en)) {
+                    args = new Object[]{reader, fr + msg.substring(en.length())};
+                }
+                return m.invoke(old, args);
+            });
+            setFormatter.invoke(event, proxy);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Chat formatter wrap failed");
+        }
     }
 
     private static void warn(PlayerRef player, String text) {
@@ -227,7 +292,7 @@ public final class ChatFilter {
         Long last = LAST_WARN.get(player.getUuid());
         if (last != null && now - last < WARN_GAP_MS) return;
         LAST_WARN.put(player.getUuid(), now);
-        player.sendMessage(Message.raw(PREFIX + text).color("#ff9c9c"));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + text).color("#ff9c9c"));
     }
 
     private static boolean isSpam(UUID id, String text) {
