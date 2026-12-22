@@ -192,12 +192,12 @@ public final class WelcomeService {
             }
         }
         if (first && arrivalTakesOver) {
-            player.sendMessage(Message.raw("[Sky Islands] Welcome! Your boat to the Starter Lobby is on its way."
+            player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Welcome! Your boat to the Starter Lobby is on its way."
                     + (needKit ? " A glider, food and torches are in your inventory." : "")).color("#ffd84a"));
         } else if (first) {
             sendWelcome(player, needKit);
         } else {
-            player.sendMessage(Message.raw("[Sky Islands] Welcome back! /island create, /island list, /island map, /rules")
+            player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Welcome back! /island create, /island list, /island map, /rules")
                     .color("#7fd4ff"));
         }
         if (needKit) {
@@ -212,13 +212,13 @@ public final class WelcomeService {
 
     private static void sendWelcome(PlayerRef player, boolean kit) {
         try {
-            EventTitleUtil.showEventTitleToPlayer(player, Message.raw("Welcome to Sky Islands"),
-                    Message.raw("Type /island create to make your island"), true);
+            EventTitleUtil.showEventTitleToPlayer(player, com.skyislands.social.Fr.raw(player, "Welcome to The Floating Isles"),
+                    com.skyislands.social.Fr.raw(player, "Type /island create to make your island"), true);
         } catch (RuntimeException e) {
             LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Welcome title failed");
         }
         String[] lines = {
-                "=== Welcome to Sky Islands! ===",
+                "=== Welcome to The Floating Isles! ===",
                 "You're in the Starter Lobby, floating high above the clouds.",
                 "/island create - design and build your own floating island",
                 "/island list - your islands (teleport home)",
@@ -232,7 +232,7 @@ public final class WelcomeService {
                 kit ? "A glider, food and torches were put in your inventory. Have fun!" : "Have fun!",
         };
         for (int i = 0; i < lines.length; i++) {
-            Message m = Message.raw(lines[i]);
+            Message m = com.skyislands.social.Fr.raw(player, lines[i]);
             player.sendMessage(i == 0 ? m.color("#ffd84a").bold(true) : m.color(i == lines.length - 1 ? "#9cff9c" : "#ffffff"));
         }
     }

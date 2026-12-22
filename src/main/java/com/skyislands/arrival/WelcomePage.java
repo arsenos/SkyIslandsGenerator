@@ -74,7 +74,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
             p.getPageManager().openCustomPage(ref, store, new WelcomePage(service, player));
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the Welcome page for " + player.getUsername());
-            player.sendMessage(Message.raw(ArrivalService.PREFIX + "Welcome! Read the rules with /rules, then type "
+            player.sendMessage(com.skyislands.social.Fr.raw(player, ArrivalService.PREFIX + "Welcome! Read the rules with /rules, then type "
                     + "/island create to make your island."));
         }
     }
@@ -124,7 +124,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
         }
         switch (panel) {
             case 0 -> {
-                out.add("Sky Islands is a world of floating islands high above the clouds.");
+                out.add("The Floating Isles is a world of floating islands high above the clouds.");
                 out.add("Design your own island and watch it being built. It's yours: only you and the friends you "
                         + "trust can build on it.");
                 out.add("Visit other players' islands from the island map or with /island visit, and vote for your "
@@ -189,7 +189,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
         switch (a) {
             case "later" -> {
                 close();
-                player.sendMessage(Message.raw(ArrivalService.PREFIX + "Whenever you're ready, type /island create "
+                player.sendMessage(com.skyislands.social.Fr.raw(player, ArrivalService.PREFIX + "Whenever you're ready, type /island create "
                         + "to make your island. /welcome shows this again."));
                 return;
             }

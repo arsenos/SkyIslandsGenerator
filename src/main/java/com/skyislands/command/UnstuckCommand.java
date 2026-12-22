@@ -109,12 +109,12 @@ public final class UnstuckCommand extends AbstractPlayerCommand {
         protected void executeSync(@Nonnull CommandContext ctx) {
             PlayerRef target = IslandProtectCommands.onlineByName(ctx.get(name));
             if (target == null) {
-                ctx.sendMessage(Message.raw("[Sky Islands] No online player called " + ctx.get(name) + "."));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "[Sky Islands] No online player called " + ctx.get(name) + "."));
                 return;
             }
             String where = sendHome(service, target);
-            target.sendMessage(Message.raw("[Sky Islands] A staff member got you unstuck."));
-            ctx.sendMessage(Message.raw("[Sky Islands] Sent " + target.getUsername() + " to "
+            target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] A staff member got you unstuck."));
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "[Sky Islands] Sent " + target.getUsername() + " to "
                     + (where.equals("your island") ? "their island" : where) + "."));
         }
     }

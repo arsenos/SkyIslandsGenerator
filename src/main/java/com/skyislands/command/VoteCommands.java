@@ -77,7 +77,7 @@ public final class VoteCommands {
         }
         String refused = com.skyislands.moderation.VisitGuard.refuseVisit(player, target);
         if (refused != null) {
-            player.sendMessage(com.hypixel.hytale.server.core.Message.raw(refused));
+            player.sendMessage(com.skyislands.social.Fr.raw(player, refused));
             return;
         }
         com.skyislands.social.Visits.go(service, player, target, target.ownerName() + "'s island");

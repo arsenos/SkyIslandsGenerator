@@ -565,7 +565,7 @@ public final class IslandBuilder {
             try {
                 PlayerRef p = Universe.get().getPlayer(UUID.fromString(plot.ownerUuid()));
                 if (p != null) {
-                    p.sendMessage(Message.raw("[Sky Islands] " + text));
+                    p.sendMessage(com.skyislands.social.Fr.raw(p, "[Sky Islands] " + text));
                 }
             } catch (IllegalArgumentException ignored) {
                 // owner id isn't a UUID

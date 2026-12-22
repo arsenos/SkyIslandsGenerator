@@ -86,7 +86,7 @@ public final class IslandTrustCommands {
             service.registry().replace(fresh.withTrusted(trusted));
             IslandFlags.get().rememberTrustedName(fresh.id(), tUuid, target.getUsername());
             IslandCommand.say(ctx, target.getUsername() + " can now build on " + where + ".");
-            target.sendMessage(Message.raw("[Sky Islands] " + player.getUsername() + " trusted you on " + where
+            target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] " + player.getUsername() + " trusted you on " + where
                     + ". You can build there now."));
             return;
         }
@@ -104,7 +104,7 @@ public final class IslandTrustCommands {
             IslandTrust.addVisit(fresh.id(), tUuid, target.getUsername());
             IslandCommand.say(ctx, target.getUsername() + " can now visit " + where + " even when it's closed to visitors"
                     + (isBuild ? ", but can't build any more." : "."));
-            target.sendMessage(Message.raw("[Sky Islands] " + player.getUsername() + " added you as a visitor friend of " + where + "."));
+            target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] " + player.getUsername() + " added you as a visitor friend of " + where + "."));
             return;
         }
         // CHEST: pick which chests by opening them

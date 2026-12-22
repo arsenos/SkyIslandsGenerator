@@ -289,10 +289,10 @@ public final class Bounties {
                 }
             }
             if (list.isEmpty()) {
-                ctx.sendMessage(Message.raw(PREFIX + "No bounties are posted right now."));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "No bounties are posted right now."));
                 return;
             }
-            ctx.sendMessage(Message.raw("=== Sky Bounties (new every Monday) ===").color("#ffd84a").bold(true));
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "=== Sky Bounties (new every Monday) ===").color("#ffd84a").bold(true));
             for (int i = 0; i < list.size(); i++) {
                 Entry e = list.get(i);
                 boolean done = mine.contains(i);
@@ -300,11 +300,11 @@ public final class Bounties {
                 boolean hasReward = e.reward != null && !e.reward.isBlank() && e.rewardAmount > 0
                         && (items == null || items.getAsset(e.reward) != null);
                 String reward = hasReward ? e.rewardAmount + " " + pretty(e.reward) + " + " : "";
-                ctx.sendMessage(Message.raw((i + 1) + ". Deliver " + e.amount + " " + pretty(e.item) + "  ->  "
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, (i + 1) + ". Deliver " + e.amount + " " + pretty(e.item) + "  ->  "
                         + reward + e.points + " Sky Renown" + (done ? "  (done)" : ""))
                         .color(done ? "#9cff9c" : "#ffffff"));
             }
-            ctx.sendMessage(Message.raw("Carry the items and type /island turnin. Ranking: /island bountytop").color("#7fd4ff"));
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "Carry the items and type /island turnin. Ranking: /island bountytop").color("#7fd4ff"));
         }
     }
 
@@ -320,7 +320,7 @@ public final class Bounties {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             Player p = store.getComponent(ref, Player.getComponentType());
             if (p == null || p.getInventory() == null) {
-                ctx.sendMessage(Message.raw(PREFIX + "Your inventory isn't available right now."));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "Your inventory isn't available right now."));
                 return;
             }
             Object container = p.getInventory().getCombinedHotbarFirst();
@@ -346,7 +346,7 @@ public final class Bounties {
                             try {
                                 var tx = Player.giveItem(new ItemStack(e.reward, e.rewardAmount), ref, store);
                                 if (tx == null || !tx.succeeded()) {
-                                    ctx.sendMessage(Message.raw(PREFIX + "Your inventory was full: the reward ("
+                                    ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "Your inventory was full: the reward ("
                                             + e.rewardAmount + " " + pretty(e.reward) + ") could not be given. Tell an admin."));
                                     LOG.at(Level.INFO).log("[SkyIslands] Bounty reward not given (inventory full): "
                                             + player.getUsername() + " " + e.rewardAmount + " x " + e.reward);
@@ -369,13 +369,13 @@ public final class Bounties {
                 synchronized (Bounties.class) {
                     total = state.renown.getOrDefault(uuid, 0);
                 }
-                ctx.sendMessage(Message.raw(PREFIX + "Bounty complete! +" + gained + " Sky Renown (total " + total + ").")
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "Bounty complete! +" + gained + " Sky Renown (total " + total + ").")
                         .color("#9cff9c"));
                 if (handed >= 1) announce(player.getUsername() + " completed " + (handed == 1 ? "a Sky Bounty" : handed + " Sky Bounties") + "!");
             } else if (missing.isEmpty()) {
-                ctx.sendMessage(Message.raw(PREFIX + "You've done every bounty this week. New ones come on Monday."));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "You've done every bounty this week. New ones come on Monday."));
             } else {
-                ctx.sendMessage(Message.raw(PREFIX + "You don't have the items yet. Still needed: " + String.join(", ", missing)
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "You don't have the items yet. Still needed: " + String.join(", ", missing)
                         + ". (Items must be in your hotbar or bag.)"));
             }
         }
@@ -383,7 +383,7 @@ public final class Bounties {
         private static void announce(String text) {
             try {
                 for (PlayerRef pr : Universe.get().getPlayers()) {
-                    pr.sendMessage(Message.raw(PREFIX + text).color("#ffd84a"));
+                    pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + text).color("#ffd84a"));
                 }
             } catch (RuntimeException ignored) {
                 // announcement is cosmetic
@@ -407,15 +407,15 @@ public final class Bounties {
                 names = new HashMap<>(state.names);
             }
             if (copy.isEmpty()) {
-                ctx.sendMessage(Message.raw(PREFIX + "Nobody has finished a bounty yet. See /island bounties."));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "Nobody has finished a bounty yet. See /island bounties."));
                 return;
             }
-            ctx.sendMessage(Message.raw("=== Sky Renown ===").color("#ffd84a").bold(true));
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "=== Sky Renown ===").color("#ffd84a").bold(true));
             List<Map.Entry<String, Integer>> sorted = new ArrayList<>(copy.entrySet());
             sorted.sort(Map.Entry.<String, Integer>comparingByValue().reversed());
             for (int i = 0; i < Math.min(10, sorted.size()); i++) {
                 var e = sorted.get(i);
-                ctx.sendMessage(Message.raw((i + 1) + ". " + names.getOrDefault(e.getKey(), "?") + " - " + e.getValue()));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, (i + 1) + ". " + names.getOrDefault(e.getKey(), "?") + " - " + e.getValue()));
             }
         }
     }
@@ -433,7 +433,7 @@ public final class Bounties {
                 rollIfNeeded(true);
                 text = describe(state.current);
             }
-            ctx.sendMessage(Message.raw(PREFIX + "New bounties: " + (text.isEmpty() ? "none (no pool item exists on this server)" : text)));
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "New bounties: " + (text.isEmpty() ? "none (no pool item exists on this server)" : text)));
         }
     }
 }

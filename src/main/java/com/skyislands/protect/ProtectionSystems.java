@@ -130,7 +130,7 @@ public final class ProtectionSystems {
         if (!ProtectionConfig.get().buildOnlyInClaims() || IslandProtection.isAdmin(player)) return false;
         if (Partners.canBuildInStrip(player, pos.x, pos.z)) return false;
         protection.tell(player, "You can only " + what + " on your own island (or one you're trusted on). "
-                + "Open sky stays clear; neighbours can share the gap with /island partner.");
+                + "Open sky stays clear; neighbours can share the gap with /island partner, so both can build in the gap between their islands.");
         return true;
     }
 
@@ -403,7 +403,7 @@ public final class ProtectionSystems {
                 if (pick != null && pick.islandId().equals(plot.id())) {
                     boolean given = com.skyislands.moderation.IslandTrust.toggleChest(plot.id(), pick.uuid(), pos.x, pos.y, pos.z);
                     event.setCancelled(true);
-                    player.sendMessage(com.hypixel.hytale.server.core.Message.raw("[Sky Islands] " + pick.name()
+                    player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] " + pick.name()
                             + (given ? " can now open this chest." : " can no longer open this chest.")
                             + " Open more, or /island chest done."));
                     return;
@@ -532,7 +532,7 @@ public final class ProtectionSystems {
             damage.setCancelled(true);
             PlayerRef pr = actor(chunk, index);
             if (pr != null && HINTED.add(pr.getUuid())) {
-                pr.sendMessage(com.hypixel.hytale.server.core.Message.raw(
+                pr.sendMessage(com.skyislands.social.Fr.raw(pr, 
                         "[Sky Islands] The bottom of the sky caught you. Use /island home to fly back to your island, or /island lobby."));
             }
         }

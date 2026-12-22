@@ -63,8 +63,8 @@ public final class Lang {
         t("chat.island.nowhere", "You're not on an island right now, so the message went nowhere.",
                 "Tu n'es pas sur une île en ce moment, le message n'a été envoyé à personne.");
         // afk
-        t("afk.kick", "You were away for %s minutes, so you were disconnected. See you soon!",
-                "Tu étais absent depuis %s minutes, alors tu as été déconnecté. À bientôt!");
+        t("afk.kick", "Kicked for being inactive: you were away for %s minutes. See you soon!",
+                "Expulsé pour inactivité : tu étais absent depuis %s minutes. À bientôt !");
         t("afk.soon", "You've been away a while. Move or chat in the next minute to stay connected.",
                 "Tu es absent depuis un moment. Bouge ou écris dans la prochaine minute pour rester connecté.");
         // rewards
@@ -141,14 +141,14 @@ public final class Lang {
 
     /** Sends a "[Sky Islands] ..." line in the player's language. */
     public static void say(@Nonnull PlayerRef player, @Nonnull String key, Object... args) {
-        player.sendMessage(Message.raw(SocialStore.PREFIX + t(player, key, args)));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + t(player, key, args)));
     }
 
     /** Sends the line to every online player, each in their own language. */
     public static void broadcast(@Nonnull String color, @Nonnull String key, Object... args) {
         try {
             for (PlayerRef p : com.hypixel.hytale.server.core.universe.Universe.get().getPlayers()) {
-                p.sendMessage(Message.raw(SocialStore.PREFIX + t(p, key, args)).color(color));
+                p.sendMessage(com.skyislands.social.Fr.raw(p, SocialStore.PREFIX + t(p, key, args)).color(color));
             }
         } catch (RuntimeException ignored) {
             // nobody online / universe not ready

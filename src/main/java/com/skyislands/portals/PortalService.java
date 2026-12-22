@@ -153,7 +153,7 @@ public final class PortalService {
     /** Server-wide chat line in the house style. Safe from any thread. */
     public static void announce(@Nonnull String text) {
         try {
-            Universe.get().sendMessage(Message.raw(PREFIX + text).color(ANNOUNCE_COLOR));
+            Universe.get().sendMessage(com.skyislands.social.Fr.raw(get(), PREFIX + text).color(ANNOUNCE_COLOR));
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Announcement failed: " + text);
         }
@@ -673,6 +673,7 @@ public final class PortalService {
         for (PortalState.Portal p : list) {
             if (!KEY.equalsIgnoreCase(p.key)) continue;
             ensureWorld(p, host, now);
+            if (p.shortcutBuilt) verifyShortcut(host, p, now);
             if (!p.shortcutBuilt) buildShortcut(host, p);
             else copyLobbyGate(host, p);
             World sw = Universe.get().getWorld(p.survivalWorld);
@@ -682,6 +683,42 @@ public final class PortalService {
             }
         }
         clearStaleGates();
+    }
+
+    private static volatile long lastVerify;
+
+    /**
+     * Batch 13 (item 11): portals.json can say the lobby gate is built when its world was deleted and made
+     * again (or the island world changed). Every 30 s the host world is checked; a missing gate is built again.
+     */
+    private static void verifyShortcut(World host, PortalState.Portal p, long now) {
+        if (now - lastVerify < 30_000L) return;
+        lastVerify = now;
+        String job = "verify:" + p.key;
+        if (!claim(job)) return;
+        if (!postToWorld(host, () -> {
+            try {
+                int glow = PortalFrames.blockIdByName(PortalFrames.GLOW_BLOCKS);
+                if (glow <= 0) return;
+                int cur = PortalFrames.blockAt(host.getChunkStore(), p.shortcutX, p.shortcutY, p.shortcutZ);
+                if (cur < 0) {
+                    // not loaded: ask for it, look again next time
+                    PortalFrames.ensureLoaded(host.getChunkStore(), p.shortcutX, p.shortcutY, p.shortcutZ, p.shortcutX, p.shortcutY, p.shortcutZ);
+                    return;
+                }
+                if (cur != glow) {
+                    synchronized (LOCK) {
+                        p.shortcutBuilt = false;
+                        state.hostWorld = host.getName();
+                    }
+                    save();
+                    LOG.at(Level.INFO).log("[SkyIslands] The survival gate was missing on the Starter Lobby in " + host.getName()
+                            + "; building it again.");
+                }
+            } finally {
+                JOBS.remove(job);
+            }
+        })) JOBS.remove(job);
     }
 
     /** Takes down old gate frames (the older layout's lobby shortcut to B), retrying until their chunks load. */
@@ -1049,7 +1086,7 @@ public final class PortalService {
         COOLDOWN.put(pr.getUuid(), now + ENTRY_COOLDOWN_MS);
         World sw = Universe.get().getWorld(p.survivalWorld);
         if (sw == null || !p.spawnKnown || reset != null) {
-            pr.sendMessage(Message.raw(PREFIX + "The gate is dormant. It will awaken shortly."));
+            pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + "The gate is dormant. It will awaken shortly."));
             return;
         }
         discover(pr, p);
@@ -1073,7 +1110,7 @@ public final class PortalService {
     private static void sendToLobbyGate(PlayerRef pr, PortalState.Portal p) {
         World w = lobbyWorldFor(pr);
         if (w == null) {
-            pr.sendMessage(Message.raw(PREFIX + "The way back is closed for now. Try /island lobby."));
+            pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + "The way back is closed for now. Try /island lobby."));
             return;
         }
         IslandService.teleport(pr, w, lobbyGateArrival(p));
@@ -1088,7 +1125,7 @@ public final class PortalService {
             COOLDOWN.put(pr.getUuid(), System.currentTimeMillis() + ENTRY_COOLDOWN_MS);
             double[] sp = ShaperCache.get(service.registry().starter()).spawnPoint();
             IslandService.teleport(pr, host, new Transform(sp[0], sp[1], sp[2]));
-            pr.sendMessage(Message.raw(PREFIX + message));
+            pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + message));
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not send " + pr.getUsername() + " to the lobby");
         }

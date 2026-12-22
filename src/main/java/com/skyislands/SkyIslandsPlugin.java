@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.6.0 (batch 12)";
+    public static final String VERSION = "0.7.0 (batch 13)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -79,6 +79,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         service = new IslandService(registry, storage, builder, limits);
         registry.setChangeListener(service::save);
         service.save();
+        com.skyislands.social.Fr.install(this);                 // batch 13: French for chat messages
         com.skyislands.welcome.WelcomeService.install(this);   // first-join welcome, starter kit, /rules
         com.skyislands.moderation.ChatFilter.install(this);    // chat word filter, anti-spam, mutes
         com.skyislands.economy.Bounties.install(this);         // weekly Sky Bounties

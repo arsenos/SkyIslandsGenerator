@@ -63,7 +63,7 @@ public final class Ranks {
             boolean mod = r.startsWith("mod");
             boolean admin = r.startsWith("admin");
             if (!mod && !admin && !r.startsWith("starter") && !r.startsWith("player")) {
-                ctx.sendMessage(Message.raw(SocialStore.PREFIX + "Ranks: starter, moderator, admin."));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, SocialStore.PREFIX + "Ranks: starter, moderator, admin."));
                 return;
             }
             UUID uuid = target.getUuid();
@@ -73,18 +73,18 @@ public final class Ranks {
                 if (mod) perms.addUserPermission(uuid, Set.of(Moderation.MODERATOR_PERMISSION));
                 if (admin) perms.addUserPermission(uuid, Set.of(IslandProtection.ADMIN_PERMISSION, Moderation.MODERATOR_PERMISSION));
             } catch (Throwable t) {
-                ctx.sendMessage(Message.raw(SocialStore.PREFIX + "Could not change the rank: " + t.getMessage()
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, SocialStore.PREFIX + "Could not change the rank: " + t.getMessage()
                         + ". Grant it by hand: /perm user add " + uuid + " " + (admin ? IslandProtection.ADMIN_PERMISSION
                         : Moderation.MODERATOR_PERMISSION)));
                 return;
             }
             String now = nameOf(target);
-            ctx.sendMessage(Message.raw(SocialStore.PREFIX + target.getUsername() + " is now " + now + "."));
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, SocialStore.PREFIX + target.getUsername() + " is now " + now + "."));
             if (!now.toLowerCase(Locale.ROOT).startsWith(r.substring(0, Math.min(3, r.length())))) {
-                ctx.sendMessage(Message.raw(SocialStore.PREFIX + "Note: " + target.getUsername() + " still has a higher rank "
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, SocialStore.PREFIX + "Note: " + target.getUsername() + " still has a higher rank "
                         + "through a permission group or operator status, which takes priority."));
             }
-            target.sendMessage(Message.raw(SocialStore.PREFIX + (Lang.FR.equals(Lang.of(target)) ? "Ton rang est maintenant : " : "Your rank is now: ")
+            target.sendMessage(com.skyislands.social.Fr.raw(target, SocialStore.PREFIX + (Lang.FR.equals(Lang.of(target)) ? "Ton rang est maintenant : " : "Your rank is now: ")
                     + now + ".").color("#ffd27f"));
         }
     }

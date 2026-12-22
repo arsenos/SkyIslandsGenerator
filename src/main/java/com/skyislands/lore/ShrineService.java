@@ -187,7 +187,7 @@ public final class ShrineService {
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             DONE.clear();
-            ctx.sendMessage(Message.raw("[Sky Islands] The lobby shrines will be rebuilt shortly. Stay on the lobby island so its chunks are loaded."));
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "[Sky Islands] The lobby shrines will be rebuilt shortly. Stay on the lobby island so its chunks are loaded."));
         }
     }
 
@@ -426,7 +426,7 @@ public final class ShrineService {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] hintProvider failed");
             }
         }
-        for (String l : lines) player.sendMessage(Message.raw(l));
+        for (String l : lines) player.sendMessage(com.skyislands.social.Fr.raw(player, l));
         LAST_SHOWN.put(player.getUuid() + ":" + idx, System.currentTimeMillis());
     }
 

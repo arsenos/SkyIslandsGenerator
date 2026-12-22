@@ -49,7 +49,7 @@ import java.util.logging.Level;
  * The hub features around the Starter Lobby:
  * <ul>
  *   <li>a server-owned trading island ({@link #TRADING_ID}) a few hundred blocks from the lobby, with a
- *       small market (plaza + stalls) and merchant NPCs at the stalls ({@code /island trade});</li>
+ *       small market (plaza + stalls) and merchant NPCs at the stalls ({@code /i market});</li>
  *   <li>a waypoint board next to the lobby spawn: a wooden board with floating text lines (frozen,
  *       tiny, invulnerable, never-saved NPCs carrying a Nameplate) listing found portal islands, the
  *       trading island and the top 3 voted islands with distance and compass direction
@@ -62,7 +62,7 @@ public final class HubService {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     public static final String TRADING_ID = "hub-trading";
-    static final String TRADING_NAME = "Trading Island";
+    static final String TRADING_NAME = "Market Island";
     private static final int TRADING_WIDTH = 200;
     /**
      * Centre-to-centre distance from the lobby. The lobby is 400 wide and the trading island 200, so
@@ -106,7 +106,7 @@ public final class HubService {
         Map<String, int[]> board = new HashMap<>();
         /** world name -> plaza floor Y of the market there */
         Map<String, Integer> plazaY = new HashMap<>();
-        /** world name -> plaza centre cleared (old builds had a trunk post right where /island trade lands) */
+        /** world name -> plaza centre cleared (old builds had a trunk post right where /i market lands) */
         Map<String, Boolean> centreClear = new HashMap<>();
     }
 
@@ -450,7 +450,7 @@ public final class HubService {
 
     /**
      * World thread. Builds the market in this world once (clearing trees around the plaza first) and makes
-     * sure the plaza centre, where /island trade lands, is open air. True once the market stands.
+     * sure the plaza centre, where /i market lands, is open air. True once the market stands.
      */
     private static boolean ensureMarket(World w, double[] tsp) {
         String name = w.getName();
@@ -566,8 +566,8 @@ public final class HubService {
         if (withLobby) out.add("Starter Lobby: " + where(from, lobbySpawn[0], lobbySpawn[2]));
         IslandPlot trading = tradingPlot();
         if (trading != null) {
-            out.add(TRADING_NAME + ": " + where(from, trading.centerWorldX(), trading.centerWorldZ())
-                    + (trading.built() ? "  (/island trade)" : "  (being built)"));
+            out.add("Market Island: " + where(from, trading.centerWorldX(), trading.centerWorldZ())
+                    + (trading.built() ? "  (/i market)" : "  (being built)"));
         }
         int gates = 0;
         try {
@@ -598,7 +598,7 @@ public final class HubService {
 
     // ------------------------------------------------------------------ commands
 
-    /** /island trade, /island waypoints */
+    /** /i market, /island waypoints */
     public static void addTo(@Nonnull AbstractCommandCollection island, @Nonnull IslandService svc) {
         island.addSubCommand(new Trade(svc));
         island.addSubCommand(new Waypoints());
@@ -610,14 +610,14 @@ public final class HubService {
     }
 
     private static void say(CommandContext ctx, String text) {
-        ctx.sendMessage(Message.raw("[Sky Islands] " + text));
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "[Sky Islands] " + text));
     }
 
     static final class Trade extends AbstractPlayerCommand {
         private final IslandService svc;
 
         Trade(IslandService svc) {
-            super("trade", "Go to the Trading Island near the lobby");
+            super("market", "Go to the market island near the lobby");
             setPermissionGroup(GameMode.Adventure);
             this.svc = svc;
         }
@@ -627,7 +627,7 @@ public final class HubService {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandPlot p = tradingPlot();
             if (p == null || !p.built()) {
-                say(ctx, "The Trading Island is still being built. Try again in a minute.");
+                say(ctx, "The market island is still being built. Try again in a minute.");
                 return;
             }
             World target = IslandService.skyWorldFor(player);

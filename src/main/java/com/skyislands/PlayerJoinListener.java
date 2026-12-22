@@ -67,8 +67,44 @@ public final class PlayerJoinListener {
         syncOperator(player.getUuid().toString(), player.getUsername());
         World world = Universe.get().getWorld(player.getWorldUuid());
         if (!IslandService.isSkyWorld(world)) {
+            firstJoinElsewhere(player);
             return;
         }
+        handleSkyJoin(player, world);
+    }
+
+    /**
+     * Batch 13 (item 20): a brand-new player who arrives in another world (the survival world, when it is the
+     * server's default) is moved to the island world's Starter Lobby, and the normal first join runs there.
+     */
+    private void firstJoinElsewhere(PlayerRef player) {
+        try {
+            if (!com.skyislands.welcome.WelcomeService.isFirstJoin(player)) return;
+            if (service.registry().findByOwner(player.getUuid().toString()).isPresent()) return;
+            World sky = IslandService.currentSkyWorld();
+            if (sky == null) return;
+            double[] sp = com.skyislands.worldgen.ShaperCache.get(service.registry().starter()).spawnPoint();
+            IslandService.teleport(player, sky, IslandService.spawnTransform(service.registry().starter(), sp));
+            com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.INFO)
+                    .log("[SkyIslands] " + player.getUsername() + " joined for the first time outside the island world; moved to the Starter Lobby.");
+            // the ready event may not fire again after the move: run the first join once they're there
+            java.util.concurrent.CompletableFuture.delayedExecutor(4, java.util.concurrent.TimeUnit.SECONDS).execute(() -> {
+                try {
+                    World now = Universe.get().getWorld(player.getWorldUuid());
+                    if (IslandService.isSkyWorld(now) && com.skyislands.welcome.WelcomeService.isFirstJoin(player)) {
+                        now.execute(() -> handleSkyJoin(player, now));
+                    }
+                } catch (RuntimeException | LinkageError ignored) {
+                    // left again
+                }
+            });
+        } catch (RuntimeException | LinkageError e) {
+            com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
+                    .log("[SkyIslands] Could not move a new player to the island world");
+        }
+    }
+
+    private void handleSkyJoin(PlayerRef player, World world) {
         String uuid = player.getUuid().toString();
         Optional<IslandPlot> existing = service.registry().findByOwner(uuid);
         // Welcome (first join) or a short reminder, and the one-time starter kit for new players.
@@ -103,7 +139,7 @@ public final class PlayerJoinListener {
             // Public server: new players start in the Starter Lobby and design their island with
             // /island create (1 island per player). The old "random island on first join" is a config option.
             if (com.skyislands.grid.SkyConfig.AUTO_ISLAND_ON_FIRST_JOIN && service.canCreateAnother(player)) {
-                player.sendMessage(Message.raw("[Sky Islands] Welcome! Your own floating island is being built "
+                player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Welcome! Your own floating island is being built "
                         + "out in the sky. You'll be taken there when it's ready."));
                 service.createIsland(player, world, IslandService.randomWidth(), null, true);
             }

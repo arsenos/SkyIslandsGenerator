@@ -31,6 +31,6 @@ public final class WelcomeCommand extends AbstractPlayerCommand {
             WelcomePage.open(service, player);
             return;
         }
-        ctx.sendMessage(Message.raw(ArrivalService.PREFIX + ArrivalService.start(player, world, true)));
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, ArrivalService.PREFIX + ArrivalService.start(player, world, true)));
     }
 }

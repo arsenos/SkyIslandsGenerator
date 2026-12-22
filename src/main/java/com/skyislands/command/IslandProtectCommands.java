@@ -142,7 +142,7 @@ public final class IslandProtectCommands {
             service.registry().replace(fresh.withTrusted(trusted));
             IslandFlags.get().rememberTrustedName(fresh.id(), tUuid, target.getUsername());
             IslandCommand.say(ctx, target.getUsername() + " can now build on " + label(service, fresh) + ".");
-            target.sendMessage(com.hypixel.hytale.server.core.Message.raw("[Sky Islands] " + player.getUsername()
+            target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] " + player.getUsername()
                     + " trusted you on " + label(service, fresh) + ". You can build there now."));
         }
     }

@@ -276,7 +276,7 @@ public final class ArrivalService {
         if (IN_FLIGHT.remove(id) || stale != null) {
             saveState();
             NO_FALL.put(player.getUuid(), System.currentTimeMillis() + 20_000L);
-            player.sendMessage(Message.raw(PREFIX + "Your arrival was cut short. You're set down in the Starter Lobby."));
+            player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "Your arrival was cut short. You're set down in the Starter Lobby."));
             setDownOnPlaza(player, null);
             markDone(id);
             showPageLater(player, config.pageDelayMs + 1_500L);
@@ -489,7 +489,7 @@ public final class ArrivalService {
         f.boardedAt = now;
         f.phase = Phase.FLY;
         f.phaseStart = now;
-        title(p, "Welcome to Sky Islands", "Your journey begins");
+        title(p, "Welcome to The Floating Isles", "Your journey begins");
         boolean third = false;
         try {
             third = ArrivalCamera.tryThirdPerson(p);
@@ -497,10 +497,10 @@ public final class ArrivalService {
             // hook only
         }
         if (!third) {
-            p.sendMessage(Message.raw(PREFIX + "Tip: press your camera view key to see yourself on the boat. "
+            p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Tip: press your camera view key to see yourself on the boat. "
                     + "Type /skip to go straight to the lobby.").color("#7fd4ff"));
         } else {
-            p.sendMessage(Message.raw(PREFIX + "Type /skip to go straight to the lobby.").color("#7fd4ff"));
+            p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Type /skip to go straight to the lobby.").color("#7fd4ff"));
         }
     }
 
@@ -559,7 +559,7 @@ public final class ArrivalService {
                 LOG.at(Level.INFO).withCause(e).log("[SkyIslands] Arrival: jump push unavailable, players just drop");
             }
         }
-        p.sendMessage(Message.raw(PREFIX + "Jump!").color("#ffd84a"));
+        p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Jump!").color("#ffd84a"));
     }
 
     private static void tickFall(Flight f, PlayerRef p, Ref<EntityStore> pref, Store<EntityStore> store, long now) {
@@ -608,7 +608,7 @@ public final class ArrivalService {
         finish(f);
         impact(p, store, at);
         LOG.at(Level.INFO).log("[SkyIslands] " + p.getUsername() + " arrived on the Starter Lobby");
-        showPageLater(p, config.pageDelayMs);
+        showPageLater(p, config.pageDelayMs, f.replay);
     }
 
     /**
@@ -630,9 +630,9 @@ public final class ArrivalService {
         }
         NO_FALL.put(f.player, System.currentTimeMillis() + 10_000L);
         finish(f);
-        if (message != null) p.sendMessage(Message.raw(PREFIX + message));
+        if (message != null) p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + message));
         setDownOnPlaza(p, f.land);
-        showPageLater(p, config.pageDelayMs + 600L);
+        showPageLater(p, config.pageDelayMs + 600L, f.replay);
     }
 
     /** World thread. The ride stops where they are (they were moved elsewhere); no page. */
@@ -646,7 +646,7 @@ public final class ArrivalService {
         removeBoat(f);
         NO_FALL.put(f.player, System.currentTimeMillis() + 10_000L);
         finish(f);
-        p.sendMessage(Message.raw(PREFIX + "Your arrival ride stopped. Type /welcome to see the welcome again."));
+        p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Your arrival ride stopped. Type /welcome to see the welcome again."));
     }
 
     private static void finish(Flight f) {
@@ -862,7 +862,7 @@ public final class ArrivalService {
 
     private static void title(PlayerRef p, String title, String sub) {
         try {
-            EventTitleUtil.showEventTitleToPlayer(p, Message.raw(title), Message.raw(sub), true);
+            EventTitleUtil.showEventTitleToPlayer(p, com.skyislands.social.Fr.raw(p, title), com.skyislands.social.Fr.raw(p, sub), true);
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Arrival title failed");
         }
@@ -929,12 +929,20 @@ public final class ArrivalService {
 
     /** Opens the Welcome page after delayMs, on the player's world thread. */
     static void showPageLater(@Nonnull PlayerRef p, long delayMs) {
+        showPageLater(p, delayMs, false);
+    }
+
+    /** Batch 13 (item 21): after /welcome, the language picker shows again even when a language was picked. */
+    static void showPageLater(@Nonnull PlayerRef p, long delayMs, boolean askLanguage) {
         ScheduledExecutorService t = ticker;
         Runnable open = () -> {
             try {
                 World w = Universe.get().getWorld(p.getWorldUuid());
                 if (w == null) return;
-                w.execute(() -> com.skyislands.social.LanguagePage.openAfterArrival(service, p));
+                w.execute(() -> {
+                    if (askLanguage) com.skyislands.social.LanguagePage.open(service, p, true);
+                    else com.skyislands.social.LanguagePage.openAfterArrival(service, p);
+                });
             } catch (RuntimeException | LinkageError e) {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the Welcome page");
             }

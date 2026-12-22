@@ -56,10 +56,16 @@ public final class IslandCommand extends AbstractCommandCollection {
         // Removed on purpose: /island glider (ShrineService.addTo) and /island board|leave (RideCommands.addTo).
         // Rides are boarded physically with the grappling hook.
         com.skyislands.hub.HubService.addTo(this, service);
+        // batch 13 (items 15, 21): other mods can own /rules, /lang and /unstuck, so they also live under /i,
+        // where nothing clashes and /i help lists them; /i welcome replays the arrival
+        addSubCommand(new com.skyislands.welcome.RulesCommand());
+        addSubCommand(new com.skyislands.social.LangCommand());
+        addSubCommand(new UnstuckCommand(service));
+        addSubCommand(new com.skyislands.arrival.WelcomeCommand(service));
     }
 
     static void say(CommandContext ctx, String text) {
-        ctx.sendMessage(Message.raw("[Sky Islands] " + text));
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "[Sky Islands] " + text));
     }
 
     /** /island create : opens the island creator menu; its settings drive generation. */
@@ -160,7 +166,7 @@ public final class IslandCommand extends AbstractCommandCollection {
             }
             String refused = com.skyislands.moderation.VisitGuard.refuseVisit(player, plot.get());
             if (refused != null) {
-                ctx.sendMessage(Message.raw(refused));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, refused));
                 return;
             }
             com.skyislands.social.Visits.go(service, player, plot.get(), plot.get().ownerName() + "'s island");

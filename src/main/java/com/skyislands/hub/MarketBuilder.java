@@ -97,7 +97,7 @@ final class MarketBuilder {
                 }
             }
         }
-        // Centre stays open: /island trade lands players right there. A slab border marks the arrival square.
+        // Centre stays open: /i market lands players right there. A slab border marks the arrival square.
         if (slab > 0) {
             for (int dx = -3; dx <= 3; dx++) {
                 for (int dz = -3; dz <= 3; dz++) {
@@ -189,7 +189,7 @@ final class MarketBuilder {
 
     /**
      * Fix for markets built by older versions (a trunk lantern post and slabs stood at the plaza centre,
-     * exactly where /island trade lands, and trees could hang over the plaza): empties the 3x3 centre
+     * exactly where /i market lands, and trees could hang over the plaza): empties the 3x3 centre
      * above the floor and removes tree blocks above the market roofs. False if not loaded yet.
      */
     static boolean clearArrival(ChunkStore cs, double[] spawn, int y0) {

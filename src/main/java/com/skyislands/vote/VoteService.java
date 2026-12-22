@@ -222,9 +222,8 @@ public final class VoteService {
 
     private static void broadcast(String text) {
         try {
-            Message m = Message.raw(text);
             for (PlayerRef p : Universe.get().getPlayers()) {
-                p.sendMessage(m);
+                p.sendMessage(com.skyislands.social.Fr.raw(p, text));
             }
         } catch (RuntimeException e) {
             log("Could not broadcast vote result: " + e);

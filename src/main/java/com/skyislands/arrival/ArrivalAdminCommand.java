@@ -60,6 +60,6 @@ public final class ArrivalAdminCommand extends CommandBase {
     }
 
     private static void say(CommandContext ctx, String text) {
-        ctx.sendMessage(Message.raw(ArrivalService.PREFIX + text));
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, ArrivalService.PREFIX + text));
     }
 }

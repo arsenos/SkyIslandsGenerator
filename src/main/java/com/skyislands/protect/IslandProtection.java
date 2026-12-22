@@ -157,6 +157,7 @@ public final class IslandProtection {
     @Nonnull
     public static String whose(@Nonnull IslandPlot plot) {
         if (plot.isStarter()) {
+            if ("hub-trading".equals(plot.id())) return "the market island";   // batch 13 (item 6): old saves say Trading Island
             return IslandRegistry.STARTER_ID.equals(plot.id()) || plot.ownerName().isEmpty()
                     ? "the Starter Lobby" : "the " + plot.ownerName();
         }
@@ -185,7 +186,7 @@ public final class IslandProtection {
         Long last = lastMessage.get(player.getUuid());
         if (last != null && now - last < MESSAGE_COOLDOWN_MS) return;
         lastMessage.put(player.getUuid(), now);
-        player.sendMessage(Message.raw("[Sky Islands] " + text));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] " + text));
     }
 
     /** Drop throttle state for a player (optional, e.g. on disconnect). */

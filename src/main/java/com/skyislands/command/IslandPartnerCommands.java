@@ -25,7 +25,7 @@ import java.util.List;
  * /island partner accept [player]     accept a request (the newest one, or from that player)
  * /island partner end &lt;player&gt;        end a partnership (builds in the strip stay, admin-only after)
  * /island partner list                your partners
- * /island deny [player]               decline incoming requests (all, or from that player)
+ * /island partner deny [player]       decline incoming requests (all, or from that player) - batch 13: was /island deny
  * <p>
  * Requests are limited by {@link RequestLimiter}: 3 of the same to the same person within a minute and
  * that sender's next ones to them are dropped for a minute.
@@ -37,7 +37,7 @@ public final class IslandPartnerCommands {
 
     public static void addTo(@Nonnull AbstractCommand island, @Nonnull IslandService service) {
         island.addSubCommand(new Partner(service));
-        island.addSubCommand(new Deny(service));
+        // batch 13 (item 31): /island deny is now /island partner deny
     }
 
     static void say(CommandContext ctx, String text) {
@@ -50,10 +50,10 @@ public final class IslandPartnerCommands {
         private final RequiredArg<String> first;
 
         Partner(IslandService service) {
-            super("partner", "Share the sky between your island and a neighbour's: partner <player> | accept | end <player> | list");
+            super("partner", "Share the sky between your island and a neighbour's: partner <player> | accept [player] | deny [player] | end <player> | list");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.first = withRequiredArg("player", "A neighbour's name, or accept, end, list", ArgTypes.STRING);
+            this.first = withRequiredArg("player", "A neighbour's name, or accept, deny, end, list", ArgTypes.STRING);
             addUsageVariant(new PartnerTwo(service));
         }
 
@@ -64,6 +64,13 @@ public final class IslandPartnerCommands {
             switch (a.toLowerCase(java.util.Locale.ROOT)) {
                 case "accept" -> accept(service, ctx, player, null);
                 case "list" -> list(service, ctx, player);
+                case "deny" -> deny(ctx, player, null);
+                case "help" -> {
+                    say(ctx, "/i partner <player>: ask a neighbour to share the gap between your islands");
+                    say(ctx, "/i partner accept [player], /i partner deny [player]: answer a request");
+                    say(ctx, "/i partner end <player>: end a partnership (either of you can)");
+                    say(ctx, "/i partner list: your partners and requests");
+                }
                 case "end" -> say(ctx, "Use /island partner end <player>.");
                 default -> request(service, ctx, player, a);
             }
@@ -80,7 +87,7 @@ public final class IslandPartnerCommands {
             super("Accept a request from a player, or end a partnership with them");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.action = withRequiredArg("action", "accept or end", ArgTypes.STRING);
+            this.action = withRequiredArg("action", "accept, deny or end", ArgTypes.STRING);
             this.name = withRequiredArg("player", "The other owner's name", ArgTypes.STRING);
         }
 
@@ -90,7 +97,8 @@ public final class IslandPartnerCommands {
             String a = ctx.get(action).trim().toLowerCase(java.util.Locale.ROOT);
             if (a.equals("accept")) accept(service, ctx, player, ctx.get(name).trim());
             else if (a.equals("end")) end(service, ctx, player, ctx.get(name).trim());
-            else say(ctx, "Use /island partner accept <player> or /island partner end <player>.");
+            else if (a.equals("deny")) deny(ctx, player, ctx.get(name).trim());
+            else say(ctx, "Use /island partner accept <player>, /island partner deny <player> or /island partner end <player>.");
         }
     }
 
@@ -177,9 +185,9 @@ public final class IslandPartnerCommands {
         Partners.putRequest(target.getUuid(), new Partners.Request(player.getUuid(), player.getUsername(), bestMine.id(),
                 best.id(), System.currentTimeMillis() + Partners.REQUEST_MS));
         say(ctx, "Partner request sent to " + target.getUsername() + ". It lasts 2 minutes.");
-        target.sendMessage(Message.raw("[Sky Islands] " + player.getUsername() + " wants to partner up: you'd both be able "
+        target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] " + player.getUsername() + " wants to partner up: you'd both be able "
                 + "to build in the sky between your islands. /island partner accept " + player.getUsername()
-                + " or /island deny " + player.getUsername()));
+                + " or /island partner deny " + player.getUsername()));
     }
 
     private static void accept(IslandService service, CommandContext ctx, PlayerRef player, String fromName) {
@@ -200,7 +208,7 @@ public final class IslandPartnerCommands {
         say(ctx, "You and " + r.fromName() + " are now partners. You both can build in the sky between your islands (" + where + ").");
         PlayerRef from = com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(r.from());
         if (from != null) {
-            from.sendMessage(Message.raw("[Sky Islands] " + player.getUsername() + " accepted. You can both build in the sky "
+            from.sendMessage(com.skyislands.social.Fr.raw(from, "[Sky Islands] " + player.getUsername() + " accepted. You can both build in the sky "
                     + "between your islands (" + where + ")."));
         }
     }
@@ -215,7 +223,7 @@ public final class IslandPartnerCommands {
                             + "but only admins can change it now.");
                     PlayerRef p = com.hypixel.hytale.server.core.universe.Universe.get()
                             .getPlayer(java.util.UUID.fromString(o.ownerUuid()));
-                    if (p != null) p.sendMessage(Message.raw("[Sky Islands] " + player.getUsername() + " ended your island partnership."));
+                    if (p != null) p.sendMessage(com.skyislands.social.Fr.raw(p, "[Sky Islands] " + player.getUsername() + " ended your island partnership."));
                     return;
                 }
             }
@@ -238,7 +246,7 @@ public final class IslandPartnerCommands {
         List<Partners.Request> in = Partners.requestsTo(player.getUuid());
         if (!in.isEmpty()) {
             say(ctx, "Waiting for your answer: " + String.join(", ", in.stream().map(Partners.Request::fromName).toList())
-                    + " (/island partner accept <player> or /island deny <player>).");
+                    + " (/island partner accept <player> or /island partner deny <player>).");
         }
     }
 
@@ -249,7 +257,7 @@ public final class IslandPartnerCommands {
             if (r == null) break;
             n++;
             PlayerRef from = com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(r.from());
-            if (from != null) from.sendMessage(Message.raw("[Sky Islands] " + player.getUsername() + " declined your partner request."));
+            if (from != null) from.sendMessage(com.skyislands.social.Fr.raw(from, "[Sky Islands] " + player.getUsername() + " declined your partner request."));
         }
         say(ctx, n == 0 ? (fromName == null ? "You have no requests to decline." : "No request from " + fromName + ".")
                 : "Declined " + n + " request" + (n == 1 ? "" : "s") + ".");

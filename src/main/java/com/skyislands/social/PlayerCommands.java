@@ -25,7 +25,7 @@ public final class PlayerCommands {
     }
 
     private static void line(PlayerRef p, String text, String color) {
-        p.sendMessage(Message.raw(text).color(color));
+        p.sendMessage(com.skyislands.social.Fr.raw(p, text).color(color));
     }
 
     /** /title, /title <title>, /title clear */
@@ -168,22 +168,18 @@ public final class PlayerCommands {
 
     /** /ic: island chat on or off (or /ic <message> to send one line). */
     public static final class IslandChatCmd extends AbstractPlayerCommand {
-        private final OptionalArg<String> text;
 
         public IslandChatCmd() {
             super("ic", "Island chat: talk to everyone on this island / Chat d'île");
             setPermissionGroup(GameMode.Adventure);
-            this.text = withOptionalArg("message", "One message (leave out to switch island chat on or off)", ArgTypes.STRING);
-            com.skyislands.moderation.CommandText.allowExtraWords(this);
+            // batch 13: "/ic hello everyone" sends one message (this server counts each word as an argument)
+            com.skyislands.command.MultiWord.addTo(this, "Send one message to island chat", "message", 20,
+                    (ctx, store, ref, player, world, text) -> Chat.sendIslandChat(player, text));
         }
 
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            if (ctx.provided(text)) {
-                Chat.sendIslandChat(player, com.skyislands.moderation.CommandText.rest(ctx, "ic", 0, ctx.get(text)));
-                return;
-            }
             boolean on = Chat.toggleIslandChat(player);
             Lang.say(player, on ? "chat.island.on" : "chat.island.off");
         }

@@ -100,8 +100,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             {C_MINE, "Your islands, numbered"},
             {C_OTHER, "Other players' islands"},
             {C_LOBBY, "Starter lobby (L)"},
-            {C_TRADING, "Trading island (T)"},
-            {C_PORTAL, "Portal islands (P)"},
+            {C_TRADING, "Market island (T)"},
             {"#0d1322", "@ marks where you stand"},
     };
 
@@ -159,7 +158,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     public static void openBrowse(@Nonnull IslandService service, @Nonnull PlayerRef player,
                                   @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull World world) {
         if (!IslandService.isSkyWorld(world)) {
-            player.sendMessage(Message.raw(PREFIX + "The island map only works in the sky world."));
+            player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "The island map only works in the sky world."));
             return;
         }
         IslandSettings s = IslandSettings.random(ThreadLocalRandom.current(),
@@ -533,7 +532,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Watch-it-build failed for " + playerRef.getUsername());
             }
             if (!watching) {
-                playerRef.sendMessage(Message.raw(PREFIX + "Couldn't lift you up to watch, sorry."));
+                playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + "Couldn't lift you up to watch, sorry."));
             }
         }
         announce(plot, watching);
@@ -576,10 +575,10 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     }
 
     private void announce(IslandPlot plot, boolean watching) {
-        playerRef.sendMessage(Message.raw(PREFIX + "Claimed a " + plot.islandWidth() + "-block-wide spot at "
+        playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + "Claimed a " + plot.islandWidth() + "-block-wide spot at "
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + "."
                 + (watching ? "" : " You'll be teleported when it's built.")));
-        playerRef.sendMessage(Message.raw(PREFIX + "Island code: " + IslandCodes.of(plot)
+        playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + "Island code: " + IslandCodes.of(plot)
                 + " (others can copy it with /island copy " + IslandCodes.of(plot) + ")"));
     }
 
@@ -946,7 +945,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     /** "the starter lobby", "Southern Gate (portal island)", "your island #2", "Bob's island". */
     private String describe(IslandPlot p) {
         if (isPortal(p)) return p.ownerName() + " (portal island)";
-        if (isTrading(p)) return "the trading island";
+        if (isTrading(p)) return "the market island";
         if (p.isStarter()) return "the starter lobby";
         String me = playerRef.getUuid().toString();
         if (p.ownerUuid().equals(me)) {

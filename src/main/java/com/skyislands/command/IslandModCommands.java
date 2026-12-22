@@ -169,7 +169,7 @@ public final class IslandModCommands {
                 if (IslandBans.isInside(online, fresh)) {
                     IslandBans.sendToLobby(online, "You are banned from " + where + ".");
                 } else {
-                    online.sendMessage(Message.raw("[Sky Islands] You are banned from " + where + "."));
+                    online.sendMessage(com.skyislands.social.Fr.raw(online, "[Sky Islands] You are banned from " + where + "."));
                 }
             }
         }
@@ -240,7 +240,7 @@ public final class IslandModCommands {
         IslandCommand.say(ctx, "Block changes on " + where + ", newest first (page " + page + "/" + pages + "):");
         for (int i = (page - 1) * LOG_PAGE; i < Math.min(all.size(), page * LOG_PAGE); i++) {
             GriefLog.Entry e = all.get(i);
-            ctx.sendMessage(Message.raw("  " + ago(e.time()) + "  " + e.name() + " " + e.describe()
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "  " + ago(e.time()) + "  " + e.name() + " " + e.describe()
                     + " at " + e.x() + " " + e.y() + " " + e.z()));
         }
         if (page < pages) IslandCommand.say(ctx, "More: /island log " + (page + 1) + ". Griefed? Use /report <player> <reason>.");

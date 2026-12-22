@@ -1033,7 +1033,7 @@ public final class SkyWhales {
                 double dx = v.x - wh.x, dy = v.y - wh.y, dz = v.z - wh.z;
                 if (dx * dx + dy * dy + dz * dz <= RIDER_NEAR_WHALE * RIDER_NEAR_WHALE) {
                     try {
-                        v.ref.sendMessage(m);
+                        v.ref.sendMessage(com.skyislands.social.Fr.raw(v.ref, PREFIX + "The whale is leaving the islands. You will be set down shortly."));
                     } catch (RuntimeException ignored) {
                         // player leaving
                     }

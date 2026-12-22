@@ -313,7 +313,7 @@ public final class StallSetup {
         if (market == null) return "The market island isn't placed yet.";
         if (!IslandProtection.inClaim(market, minX, minZ) || !IslandProtection.inClaim(market, maxX, maxZ)
                 || !IslandProtection.inClaim(market, minX, maxZ) || !IslandProtection.inClaim(market, maxX, minZ)) {
-            return "Stalls go on the market island (/island trade); part of this area is outside it.";
+            return "Stalls go on the market island (/i market); part of this area is outside it.";
         }
         List<Custom> existing = all();
         for (int i = 0; i < existing.size(); i++) {
@@ -458,7 +458,7 @@ public final class StallSetup {
         } else {
             msg = "Stall #" + (idx + 1) + " is rented by " + MarketService.ownerNameOf(idx) + ". Stand at their chest and use it to shop.";
         }
-        player.sendMessage(Message.raw(MarketService.PREFIX + msg));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, MarketService.PREFIX + msg));
     }
 
     /** Hit a block: an admin picking corners, or anyone hitting a rent sign (the block isn't damaged). */
@@ -492,7 +492,7 @@ public final class StallSetup {
                     s.lastBlock = blk;
                     s.lastHit = now;
                 }
-                player.sendMessage(Message.raw(MarketService.PREFIX + addCorner(player, world.getName(), t.x, t.y, t.z)));
+                player.sendMessage(com.skyislands.social.Fr.raw(player, MarketService.PREFIX + addCorner(player, world.getName(), t.x, t.y, t.z)));
                 return;
             }
             int idx = signAt(world.getName(), t.x, t.y, t.z);
@@ -597,7 +597,7 @@ public final class StallSetup {
     }
 
     static void say(CommandContext ctx, String text) {
-        ctx.sendMessage(Message.raw(MarketService.PREFIX + text));
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, MarketService.PREFIX + text));
     }
 
     static final class StallCmd extends AbstractCommandCollection {
@@ -655,10 +655,10 @@ public final class StallSetup {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             world.execute(() -> {
                 try {
-                    player.sendMessage(Message.raw(MarketService.PREFIX + create(player, world)));
+                    player.sendMessage(com.skyislands.social.Fr.raw(player, MarketService.PREFIX + create(player, world)));
                 } catch (RuntimeException e) {
                     LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] stall create failed");
-                    player.sendMessage(Message.raw(MarketService.PREFIX + "Could not create the stall: " + e.getMessage()));
+                    player.sendMessage(com.skyislands.social.Fr.raw(player, MarketService.PREFIX + "Could not create the stall: " + e.getMessage()));
                 }
             });
         }
@@ -672,7 +672,7 @@ public final class StallSetup {
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             List<String> lines = list();
-            for (int i = 0; i < lines.size(); i++) ctx.sendMessage(Message.raw(i == 0 ? MarketService.PREFIX + lines.get(i) : lines.get(i)));
+            for (int i = 0; i < lines.size(); i++) ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, i == 0 ? MarketService.PREFIX + lines.get(i) : lines.get(i)));
         }
     }
 
@@ -688,7 +688,7 @@ public final class StallSetup {
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             int n = ctx.get(number);
-            world.execute(() -> player.sendMessage(Message.raw(MarketService.PREFIX + delete(world, n))));
+            world.execute(() -> player.sendMessage(com.skyislands.social.Fr.raw(player, MarketService.PREFIX + delete(world, n))));
         }
     }
 

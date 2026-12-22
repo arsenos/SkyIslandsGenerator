@@ -202,7 +202,7 @@ public final class ChestDelivery {
         LOG.at(Level.INFO).log("[SkyIslands] Test delivery (" + tester + "): " + text);
         try {
             PlayerRef p = Universe.get().getPlayer(tester);
-            if (p != null) p.sendMessage(Message.raw("[Sky Islands] " + text));
+            if (p != null) p.sendMessage(com.skyislands.social.Fr.raw(p, "[Sky Islands] " + text));
         } catch (RuntimeException | LinkageError ignored) {
             // chat is best effort
         }
@@ -704,7 +704,7 @@ public final class ChestDelivery {
                             ip.x - bp.x, ip.y - bp.y, ip.z - bp.z));
             LOG.at(Level.INFO).log(line);
             PlayerRef pr = Universe.get().getPlayer(to);
-            if (pr != null) pr.sendMessage(Message.raw(line));
+            if (pr != null) pr.sendMessage(com.skyislands.social.Fr.raw(pr, line));
         } catch (RuntimeException | LinkageError ignored) {
             // debug only
         }

@@ -33,7 +33,7 @@ public final class SocialConfig {
             "Neighbours can share the gap between their islands with /island partner.",
             "Tell staff about a problem with /report <player> <what happened>.",
             "The survival portal is on the east side of the Starter Lobby. It resets every Monday.",
-            "Sell while you're offline: /market claim gets you a stall on the trading island.",
+            "Sell while you're offline: /market claim gets you a stall on the market island.",
             "/island log shows who changed blocks on your island.",
             "Close your island to visitors with /island permissions visitsOpen off (trusted players still get in).",
             "Give your island a name with /island name <name>.",

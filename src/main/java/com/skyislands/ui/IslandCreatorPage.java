@@ -157,11 +157,11 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
                             @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull World world,
                             @javax.annotation.Nullable IslandPlot copy) {
         if (!IslandService.isSkyWorld(world)) {
-            player.sendMessage(Message.raw(PREFIX + "Islands can only be created in the sky world."));
+            player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "Islands can only be created in the sky world."));
             return;
         }
         if (!service.canCreateAnother(player)) {
-            player.sendMessage(Message.raw(PREFIX + limitText(service, player)));
+            player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + limitText(service, player)));
             return;
         }
         Player p = store.getComponent(ref, Player.getComponentType());
@@ -324,7 +324,7 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         if (!service.canCreateAnother(playerRef)) {
             String text = limitText(service, playerRef);
             showStatus(text);
-            playerRef.sendMessage(Message.raw(PREFIX + text));
+            playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + text));
             return;
         }
         // Next step: the map, where the player picks the spot (and can still change the width).

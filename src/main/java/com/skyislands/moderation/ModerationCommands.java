@@ -38,7 +38,7 @@ public final class ModerationCommands {
     }
 
     private static void say(CommandContext ctx, String text) {
-        ctx.sendMessage(Message.raw("[Sky Islands] " + text));
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "[Sky Islands] " + text));
     }
 
     private static String offNote() {
@@ -66,7 +66,7 @@ public final class ModerationCommands {
             ChatFilter.mute(target.getUuid().toString(), target.getUsername(), min);
             String how = min > 0 ? " for " + min + " minute(s)" : " until unmuted";
             say(ctx, target.getUsername() + " is muted" + how + "." + offNote());
-            target.sendMessage(Message.raw("[Sky Islands] You have been muted" + how + ". See /rules.").color("#ff9c9c"));
+            target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] You have been muted" + how + ". See /rules.").color("#ff9c9c"));
         }
     }
 
@@ -95,7 +95,7 @@ public final class ModerationCommands {
             }
             say(ctx, arg + " can chat again.");
             PlayerRef online = com.skyislands.IslandService.onlinePlayer(uuid);
-            if (online != null) online.sendMessage(Message.raw("[Sky Islands] You can chat again."));
+            if (online != null) online.sendMessage(com.skyislands.social.Fr.raw(online, "[Sky Islands] You can chat again."));
         }
     }
 
@@ -186,7 +186,7 @@ public final class ModerationCommands {
                     + who + " (" + min + " min)");
             GriefLog.rollback(uuid, min, line -> {
                 String text = "Rollback " + who + ": " + line;
-                if (to != null) to.sendMessage(Message.raw("[Sky Islands] " + text));
+                if (to != null) to.sendMessage(com.skyislands.social.Fr.raw(to, "[Sky Islands] " + text));
                 else ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + text);
             });
         }

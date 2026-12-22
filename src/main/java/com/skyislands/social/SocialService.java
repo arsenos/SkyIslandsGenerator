@@ -141,7 +141,7 @@ public final class SocialService {
             if (firstJoin && SocialConfig.get().welcomeNewPlayers) {
                 for (PlayerRef other : Universe.get().getPlayers()) {
                     if (other.getUuid().equals(player.getUuid())) continue;
-                    other.sendMessage(Message.raw(SocialStore.PREFIX + Lang.t(other, "welcome.new", player.getUsername())).color("#ffd27f"));
+                    other.sendMessage(com.skyislands.social.Fr.raw(other, SocialStore.PREFIX + Lang.t(other, "welcome.new", player.getUsername())).color("#ffd27f"));
                 }
             }
             if (!firstJoin) {
@@ -199,9 +199,9 @@ public final class SocialService {
     private static void whatsNew(PlayerRef player, SocialStore.PlayerData d) {
         if (!SocialConfig.get().whatsNewOnJoin || whatsNewVersion.isEmpty() || whatsNewVersion.equals(d.lastWhatsNew)) return;
         String lang = Lang.of(player);
-        player.sendMessage(Message.raw(SocialStore.PREFIX + Lang.text(lang, "news.head", whatsNewVersion)).color("#ffd27f"));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + Lang.text(lang, "news.head", whatsNewVersion)).color("#ffd27f"));
         for (String line : Lang.FR.equals(lang) ? whatsNewFr : whatsNewEn) {
-            player.sendMessage(Message.raw("  - " + line).color("#ece4d0"));
+            player.sendMessage(com.skyislands.social.Fr.raw(player, "  - " + line).color("#ece4d0"));
         }
         d.lastWhatsNew = whatsNewVersion;
         SocialStore.savePlayers();
@@ -239,7 +239,7 @@ public final class SocialService {
             for (PlayerRef p : online) {
                 List<String> tips = Lang.FR.equals(Lang.of(p)) ? c.tipsFr : c.tipsEn;
                 if (tips.isEmpty()) continue;
-                p.sendMessage(Message.raw((Lang.FR.equals(Lang.of(p)) ? "[Astuce] " : "[Tip] ") + tips.get(i % tips.size())).color("#9fb4c8"));
+                p.sendMessage(com.skyislands.social.Fr.raw(p, (Lang.FR.equals(Lang.of(p)) ? "[Astuce] " : "[Tip] ") + tips.get(i % tips.size())).color("#9fb4c8"));
             }
         }
         // sparkles and snow
@@ -362,7 +362,7 @@ public final class SocialService {
         for (long mins : new long[]{15, 5, 1}) {
             if (left <= mins * 60_000L && left > (mins - 1) * 60_000L - 2_000L && RESTART_WARNED.add(mins)) {
                 for (PlayerRef p : Universe.get().getPlayers()) {
-                    p.sendMessage(Message.raw(SocialStore.PREFIX + Lang.t(p, "restart.warn", duration(mins * 60_000L, Lang.of(p))))
+                    p.sendMessage(com.skyislands.social.Fr.raw(p, SocialStore.PREFIX + Lang.t(p, "restart.warn", duration(mins * 60_000L, Lang.of(p))))
                             .color("#ffb38a"));
                 }
             }

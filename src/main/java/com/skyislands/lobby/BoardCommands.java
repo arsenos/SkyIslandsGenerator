@@ -55,11 +55,11 @@ public final class BoardCommands {
     }
 
     static void say(CommandContext ctx, String text) {
-        ctx.sendMessage(Message.raw(LobbyBoards.PREFIX + text));
+        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, LobbyBoards.PREFIX + text));
     }
 
     static void say(PlayerRef p, String text) {
-        p.sendMessage(Message.raw(LobbyBoards.PREFIX + text));
+        p.sendMessage(com.skyislands.social.Fr.raw(p, LobbyBoards.PREFIX + text));
     }
 
     /** The board name, or null after telling the admin the names. */
@@ -67,6 +67,14 @@ public final class BoardCommands {
         String b = LobbyBoards.boardName(typed);
         if (b == null) say(ctx, "Unknown board \"" + typed + "\". Boards: " + String.join(", ", LobbyBoards.NAMES) + ".");
         return b;
+    }
+
+    static int number(String s) {
+        try {
+            return Integer.parseInt(s.strip());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     /** "-" or "blank" means an empty gap line. */
@@ -101,7 +109,7 @@ public final class BoardCommands {
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             List<String> lines = LobbyBoards.status();
-            for (int i = 0; i < lines.size(); i++) ctx.sendMessage(Message.raw(i == 0 ? LobbyBoards.PREFIX + lines.get(i) : lines.get(i)));
+            for (int i = 0; i < lines.size(); i++) ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, i == 0 ? LobbyBoards.PREFIX + lines.get(i) : lines.get(i)));
         }
     }
 
@@ -122,10 +130,10 @@ public final class BoardCommands {
             say(ctx, b + " board. Title: " + t.title);
             for (int i = 0; i < t.lines.size(); i++) {
                 String l = t.lines.get(i);
-                ctx.sendMessage(Message.raw("  " + (i + 1) + ": " + (l.isEmpty() ? "(empty gap line)" : l)));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "  " + (i + 1) + ": " + (l.isEmpty() ? "(empty gap line)" : l)));
             }
-            if (LobbyBoards.TOP.equals(b)) ctx.sendMessage(Message.raw("  (the top islands list is added by the mod above these lines)"));
-            ctx.sendMessage(Message.raw("  Change a line: /islandadmin board set " + b + " <line> <text>"));
+            if (LobbyBoards.TOP.equals(b)) ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "  (the top islands list is added by the mod above these lines)"));
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "  Change a line: /islandadmin board set " + b + " <line> <text>"));
         }
     }
 
@@ -138,13 +146,18 @@ public final class BoardCommands {
             name = withRequiredArg("board", "welcome, rules, tutorial, commands or top", ArgTypes.STRING);
             text = withRequiredArg("text", "The new title (several words are fine)", ArgTypes.STRING);
             CommandText.allowExtraWords(this);
+            com.skyislands.command.MultiWord.addTo(this, "Change a board's title", List.of("board"), "text", 2, 16,
+                    (ctx, store, ref, player, world, lead, t) -> title(ctx, lead.get(0), t));
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String b = board(ctx, ctx.get(name));
+            title(ctx, ctx.get(name), CommandText.rest(ctx, "title", 1, ctx.get(text)).strip());
+        }
+
+        static void title(CommandContext ctx, String typed, String t) {
+            String b = board(ctx, typed);
             if (b == null) return;
-            String t = CommandText.rest(ctx, "title", 1, ctx.get(text)).strip();
             LobbyBoards.editText(b, bt -> bt.title = t);
             say(ctx, "The " + b + " board's title is now: " + t);
         }
@@ -161,19 +174,23 @@ public final class BoardCommands {
             line = withRequiredArg("line", "Line number (see /islandadmin board show)", ArgTypes.INTEGER);
             text = withRequiredArg("text", "The new text (several words are fine)", ArgTypes.STRING);
             CommandText.allowExtraWords(this);
+            com.skyislands.command.MultiWord.addTo(this, "Change one line of a board", List.of("board", "line"), "text", 2, 30,
+                    (ctx, store, ref, player, world, lead, t) -> set(ctx, lead.get(0), number(lead.get(1)), lineText(t)));
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String b = board(ctx, ctx.get(name));
+            set(ctx, ctx.get(name), ctx.get(line), lineText(CommandText.rest(ctx, "set", 2, ctx.get(text))));
+        }
+
+        static void set(CommandContext ctx, String typed, int n, String t) {
+            String b = board(ctx, typed);
             if (b == null) return;
-            int n = ctx.get(line);
             LobbyBoards.BoardText cur = LobbyBoards.text(b);
             if (cur == null || n < 1 || n > cur.lines.size()) {
                 say(ctx, "The " + b + " board has lines 1 to " + (cur == null ? 0 : cur.lines.size()) + ". /islandadmin board add puts one at the end.");
                 return;
             }
-            String t = lineText(CommandText.rest(ctx, "set", 2, ctx.get(text)));
             LobbyBoards.editText(b, bt -> {
                 if (n <= bt.lines.size()) bt.lines.set(n - 1, t);
             });
@@ -190,13 +207,18 @@ public final class BoardCommands {
             name = withRequiredArg("board", "welcome, rules, tutorial, commands or top", ArgTypes.STRING);
             text = withRequiredArg("text", "The text (several words are fine; \"-\" for an empty gap line)", ArgTypes.STRING);
             CommandText.allowExtraWords(this);
+            com.skyislands.command.MultiWord.addTo(this, "Add a line at the end of a board", List.of("board"), "text", 2, 30,
+                    (ctx, store, ref, player, world, lead, t) -> add(ctx, lead.get(0), lineText(t)));
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String b = board(ctx, ctx.get(name));
+            add(ctx, ctx.get(name), lineText(CommandText.rest(ctx, "add", 1, ctx.get(text))));
+        }
+
+        static void add(CommandContext ctx, String typed, String t) {
+            String b = board(ctx, typed);
             if (b == null) return;
-            String t = lineText(CommandText.rest(ctx, "add", 1, ctx.get(text)));
             LobbyBoards.editText(b, bt -> bt.lines.add(t));
             say(ctx, "Line added to the " + b + " board.");
         }
@@ -213,14 +235,18 @@ public final class BoardCommands {
             line = withRequiredArg("line", "The new line goes before this line number", ArgTypes.INTEGER);
             text = withRequiredArg("text", "The text (several words are fine; \"-\" for an empty gap line)", ArgTypes.STRING);
             CommandText.allowExtraWords(this);
+            com.skyislands.command.MultiWord.addTo(this, "Add a line before line N of a board", List.of("board", "line"), "text", 2, 30,
+                    (ctx, store, ref, player, world, lead, t) -> insert(ctx, lead.get(0), number(lead.get(1)), lineText(t)));
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String b = board(ctx, ctx.get(name));
+            insert(ctx, ctx.get(name), ctx.get(line), lineText(CommandText.rest(ctx, "insert", 2, ctx.get(text))));
+        }
+
+        static void insert(CommandContext ctx, String typed, int n, String t) {
+            String b = board(ctx, typed);
             if (b == null) return;
-            int n = ctx.get(line);
-            String t = lineText(CommandText.rest(ctx, "insert", 2, ctx.get(text)));
             LobbyBoards.editText(b, bt -> bt.lines.add(Math.max(0, Math.min(bt.lines.size(), n - 1)), t));
             say(ctx, "Line added to the " + b + " board.");
         }
