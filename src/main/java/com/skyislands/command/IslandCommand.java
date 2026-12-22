@@ -63,6 +63,7 @@ public final class IslandCommand extends AbstractCommandCollection {
         addSubCommand(new UnstuckCommand(service));
         addSubCommand(new com.skyislands.arrival.WelcomeCommand(service));
         addSubCommand(new Help());   // Pull #14 (item 6): /i help and /island help
+        addSubCommand(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // /i chat, in case another mod owns /chat
     }
 
     /** Pull #14 (item 6): every /i command a player can use, grouped, in the player's language. */
@@ -74,7 +75,7 @@ public final class IslandCommand extends AbstractCommandCollection {
             "Neighbours: /i partner (see /i partner help)",
             "Keeping order: /i kick, /i ban, /i unban, /i bans, /i log",
             "Votes and bounties: /i vote, /i top, /i bounties, /i turnin, /i bountytop",
-            "Other: /i rules, /i lang, /i copy, /ic (island chat), /report",
+            "Other: /i rules, /i lang, /i copy, /i chat (English and French chats), /ic (island chat), /report",
     };
 
     static final class Help extends com.hypixel.hytale.server.core.command.system.basecommands.CommandBase {

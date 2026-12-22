@@ -88,6 +88,7 @@ public final class SocialService {
         Path dir = plugin.getDataDirectory();
         SocialStore.load(dir);
         SocialConfig.load(dir.resolve("social.json"));
+        ChatChannels.load(dir.resolve("chat-channels.json"));   // Pull #14 (item 4)
         DailyReward.load(dir);
         Chat.install(islandService);
         loadWhatsNew();

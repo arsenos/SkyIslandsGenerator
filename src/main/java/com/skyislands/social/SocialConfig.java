@@ -84,6 +84,8 @@ public final class SocialConfig {
     public int version;
 
     public boolean whatsNewOnJoin = true;
+    /** Pull #14 (item 4): English and French general chats ([EN] / [FR]); false = the server's single chat. */
+    public boolean languageChats = true;
     /**
      * Batch 13 (item 35): permissions every player gets on join (Starter, so Moderator and Admin too), for other
      * mods' basic player commands. EssentialsPlus leaves /tpa and /tpaccept to operators by default.

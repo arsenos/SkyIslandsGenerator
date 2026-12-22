@@ -136,6 +136,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.Stats());
         getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.ChecklistCmd());
         getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.IslandChatCmd());
+        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // Pull #14
         getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.Report());
         getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.ReportsCmd());
         PlayerJoinListener joinListener = new PlayerJoinListener(service);
