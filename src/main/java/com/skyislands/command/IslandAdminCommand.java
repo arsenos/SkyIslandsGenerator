@@ -1,5 +1,10 @@
 package com.skyislands.command;
 
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.command.system.arguments.system.OptionalArg;
 import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredArg;
@@ -33,6 +38,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         addSubCommand(new ChestOffset());
         addSubCommand(new TestDelivery(service));
         addSubCommand(new ChestFrame());
+        addSubCommand(new ParticleTest());
         addSubCommand(new ChestDebug());
         addSubCommand(new PteroHold());
         VoteCommands.addToAdmin(this, service);
@@ -109,6 +115,24 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
             double[] o = com.skyislands.protect.ChestDelivery.carryOffset();
             IslandCommand.say(ctx, "Chest will be held " + o[0] + " below and " + o[1]
                     + " behind. A frozen or held pterodactyl updates right away. This lasts until the server restarts.");
+        }
+    }
+
+    /** Batch 13: /islandadmin particle <name> plays a particle system next to you (to find what shows). */
+    static final class ParticleTest extends AbstractPlayerCommand {
+        private final RequiredArg<String> name;
+
+        ParticleTest() {
+            super("particle", "Play a particle system next to you, e.g. Snow_Light or SkyIslands_Sparkle");
+            this.name = withRequiredArg("name", "particle system id", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            String n = ctx.get(name).trim();
+            String err = com.skyislands.social.SocialService.testParticle(player, n);
+            IslandCommand.say(ctx, err != null ? err : "Playing " + n + " two blocks east of you.");
         }
     }
 

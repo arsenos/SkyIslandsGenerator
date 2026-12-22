@@ -62,6 +62,22 @@ public final class IslandCommand extends AbstractCommandCollection {
         addSubCommand(new com.skyislands.social.LangCommand());
         addSubCommand(new UnstuckCommand(service));
         addSubCommand(new com.skyislands.arrival.WelcomeCommand(service));
+        addSubCommand(new BorderCommand());
+    }
+
+    /** Batch 13 (item 34): /island border shows the island's protected edge with sparkles for 10 seconds. */
+    static final class BorderCommand extends AbstractPlayerCommand {
+        BorderCommand() {
+            super("border", "Show your island's border with sparkles for 10 seconds");
+            setPermissionGroup(GameMode.Adventure);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            String err = com.skyislands.social.SocialService.showBorder(player);
+            say(ctx, err != null ? err : "Showing your island's border for 10 seconds.");
+        }
     }
 
     static void say(CommandContext ctx, String text) {
