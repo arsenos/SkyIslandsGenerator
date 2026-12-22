@@ -91,6 +91,45 @@ public final class PortalFrames {
     }
 
     /**
+     * Pull #15 (item 11): sets a block turned to face a direction (yaw quarter turns: 0, 1, 2, 3). The rotation
+     * index is looked up through the server's RotationTuple by reflection; if that isn't found the block is
+     * placed unturned. Unconfirmed: which index faces which way is a best guess.
+     */
+    public static boolean setAtRotated(ChunkStore cs, int x, int y, int z, int id, int yawQuarter) {
+        if (y < 0 || y > 319) return true;
+        Ref<ChunkStore> ref = cs.getChunkSectionReferenceAtBlock(x, y, z);
+        if (ref == null || !ref.isValid()) return false;
+        BlockType type = id == 0 ? BlockType.EMPTY : BlockType.getAssetMap().getAsset(id);
+        if (type == null) return false;
+        return BlockOperations.setBlock(cs, ref, x, y, z, id, type, rotationIndex(yawQuarter), 0, FLAGS);
+    }
+
+    private static volatile boolean rotationWarned;
+
+    /** RotationTuple.of(yaw, None, None).index() for a yaw of 0/90/180/270 degrees, or 0. */
+    static int rotationIndex(int yawQuarter) {
+        int q = Math.floorMod(yawQuarter, 4);
+        if (q == 0) return 0;
+        String base = "com.hypixel.hytale.server.core.asset.type.blocktype.config.";
+        try {
+            Class<?> rot = Class.forName(base + "Rotation");
+            Object[] vals = rot.getEnumConstants();
+            Class<?> tuple = Class.forName(base + "RotationTuple");
+            java.lang.reflect.Method of = tuple.getMethod("of", rot, rot, rot);
+            Object t = of.invoke(null, vals[q], vals[0], vals[0]);
+            Object idx = tuple.getMethod("index").invoke(t);
+            return ((Number) idx).intValue();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            if (!rotationWarned) {
+                rotationWarned = true;
+                com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.INFO)
+                        .log("[SkyIslands] Block rotation lookup not found (" + e + "); turned blocks are placed facing their default way.");
+            }
+            return 0;
+        }
+    }
+
+    /**
      * Y of the highest real ground block in the column between fromY and toY (plants, leaves, logs
      * and non-cube blocks are skipped). UNLOADED if a section isn't loaded, NONE if nothing found.
      */

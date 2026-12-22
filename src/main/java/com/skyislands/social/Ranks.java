@@ -33,21 +33,17 @@ public final class Ranks {
      * (social.json starterGroup, default "Default"). The server's permission code isn't in our build, so the group
      * method is looked up by name: if this server has none, players get them one by one as in batch 13 (and the
      * Thursday list checks the server files).
-     * @return true if the group has them now
      */
-    private static volatile Boolean groupDone;
+    private static final Set<String> groupHas = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static volatile boolean groupWayMissing;
 
-    static boolean grantToGroup() {
-        Boolean done = groupDone;
-        if (done != null) return done;
-        List<String> list = SocialConfig.get().basicPermissions;
+    /** Pull #14 (item 11): gives the Starter group (social.json starterGroup) any of these it wasn't given yet. */
+    static void grantToGroup(Set<String> all) {
         String group = SocialConfig.get().starterGroup;
-        if (list == null || list.isEmpty() || group == null || group.isBlank()) {
-            groupDone = false;
-            return false;
-        }
-        Set<String> perms = new java.util.LinkedHashSet<>();
-        for (String perm : list) if (perm != null && !perm.isBlank()) perms.add(perm.strip());
+        if (groupWayMissing || group == null || group.isBlank()) return;
+        Set<String> perms = new java.util.LinkedHashSet<>(all);
+        perms.removeAll(groupHas);
+        if (perms.isEmpty()) return;
         Object module = PermissionsModule.get();
         for (String name : new String[]{"addGroupPermission", "addGroupPermissions", "addPermissionToGroup"}) {
             for (java.lang.reflect.Method m : module.getClass().getMethods()) {
@@ -61,10 +57,10 @@ public final class Ranks {
                     } else {
                         continue;
                     }
+                    groupHas.addAll(perms);
                     SocialStore.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] The " + group.strip()
                             + " group (Starter rank) has the basic permissions: " + String.join(", ", perms));
-                    groupDone = true;
-                    return true;
+                    return;
                 } catch (ReflectiveOperationException | RuntimeException e) {
                     SocialStore.LOG.at(java.util.logging.Level.WARNING).log("[SkyIslands] Could not give the " + group.strip()
                             + " group its basic permissions: " + e);
@@ -72,55 +68,105 @@ public final class Ranks {
             }
         }
         SocialStore.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] This server has no way for the mod to give a group"
-                + " permissions; each player gets the basic permissions instead.");
-        groupDone = false;
-        return false;
+                + " permissions; each player gets the basic permissions directly.");
+        groupWayMissing = true;
     }
 
-    /** Takes back the basic permissions batch 13 gave this player one by one (the group has them now). */
-    private static void takeBackPersonal(@Nonnull PlayerRef p, Set<String> perms) {
+    /** Command names whose permission every player needs (Sam: /tpa for everyone). */
+    private static final String[] TP_COMMANDS = {"tpa", "tpaccept", "tpaaccept", "tpdeny", "tpadeny", "tpahere", "tpacancel"};
+    private static volatile Set<String> commandNodes;
+
+    /**
+     * Pull #15 (item 20): /tpa still didn't work for Poluxa, most likely because the permission names we gave aren't
+     * the ones the tpa commands check. This reads the registered commands (by reflection, the server's command code
+     * isn't in our build) and takes the permission each tpa command asks for. Logged once.
+     */
+    static Set<String> commandNodes() {
+        Set<String> found = commandNodes;
+        if (found != null) return found;
+        Set<String> out = new java.util.LinkedHashSet<>();
+        Set<String> wanted = Set.of(TP_COMMANDS);
         try {
-            Object module = PermissionsModule.get();
-            for (java.lang.reflect.Method m : module.getClass().getMethods()) {
-                if (!m.getName().equals("removeUserPermission") || m.getParameterCount() != 2) continue;
-                if (m.getParameterTypes()[0] != UUID.class || !m.getParameterTypes()[1].isAssignableFrom(Set.class)) continue;
-                m.invoke(module, p.getUuid(), perms);
-                return;
-            }
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
-            // nothing to take back, or no way to: harmless, the group has them anyway
-        }
-    }
-
-    /** Batch 13 (item 35): adds social.json's basicPermissions to the player (once per join; adding twice is harmless). */
-    public static void grantBasics(@Nonnull PlayerRef p) {
-        List<String> list = SocialConfig.get().basicPermissions;
-        if (list == null || list.isEmpty()) return;
-        if (grantToGroup()) {   // Pull #14 (item 11)
-            Set<String> perms = new java.util.LinkedHashSet<>();
-            for (String perm : list) if (perm != null && !perm.isBlank()) perms.add(perm.strip());
-            takeBackPersonal(p, perms);
-            boolean has = true;
-            for (String perm : perms) {
+            Object cm = com.hypixel.hytale.server.core.command.system.CommandManager.get();
+            for (java.lang.reflect.Method m : cm.getClass().getMethods()) {
+                if (m.getParameterCount() != 0) continue;
+                Object v;
                 try {
-                    if (!p.hasPermission(perm)) has = false;
-                } catch (RuntimeException e) {
-                    has = false;
+                    if (!java.util.Map.class.isAssignableFrom(m.getReturnType())
+                            && !java.util.Collection.class.isAssignableFrom(m.getReturnType())) continue;
+                    v = m.invoke(cm);
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    continue;
+                }
+                java.util.Collection<?> items = v instanceof java.util.Map<?, ?> mm ? mm.values()
+                        : v instanceof java.util.Collection<?> cc ? cc : List.of();
+                for (Object cmd : items) {
+                    if (cmd == null) continue;
+                    String name = callString(cmd, "getName");
+                    if (name == null || !wanted.contains(name.toLowerCase(Locale.ROOT))) continue;
+                    for (String getter : new String[]{"getPermission", "getRequiredPermission", "getPermissionNode"}) {
+                        String node = callString(cmd, getter);
+                        if (node != null && !node.isBlank()) out.add(node.strip());
+                    }
                 }
             }
-            if (has) return;
-            // the player isn't in that group after all (wrong group name?): give them back one by one
-            SocialStore.LOG.at(java.util.logging.Level.WARNING).log("[SkyIslands] " + p.getUsername() + " doesn't get the basic"
-                    + " permissions from the " + SocialConfig.get().starterGroup + " group; check starterGroup in social.json."
-                    + " Giving them to the player directly.");
+        } catch (RuntimeException | LinkageError e) {
+            SocialStore.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] Could not read the tpa commands' permissions: " + e);
         }
-        Set<String> missing = new java.util.LinkedHashSet<>();
-        for (String perm : list) {
-            if (perm == null || perm.isBlank()) continue;
+        SocialStore.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] tpa command permissions found on this server: "
+                + (out.isEmpty() ? "none (using the names in social.json)" : String.join(", ", out)));
+        if (!out.isEmpty()) commandNodes = out;   // empty: look again next join (EssentialsPlus may load later)
+        return out;
+    }
+
+    @javax.annotation.Nullable
+    private static String callString(Object o, String method) {
+        try {
+            java.lang.reflect.Method m = o.getClass().getMethod(method);
+            if (m.getParameterCount() != 0) return null;
+            Object r = m.invoke(o);
+            return r == null ? null : String.valueOf(r);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static volatile Boolean luckPerms;
+
+    private static boolean hasLuckPerms() {
+        Boolean b = luckPerms;
+        if (b == null) {
             try {
-                if (!p.hasPermission(perm.strip())) missing.add(perm.strip());
+                Class.forName("net.luckperms.api.LuckPerms");
+                b = true;
+            } catch (ClassNotFoundException | LinkageError e) {
+                b = false;
+            }
+            luckPerms = b;
+        }
+        return b;
+    }
+
+    /**
+     * Batch 13 (item 35), Pull #15 (item 20): on every join (new and existing players, Poluxa included, nothing
+     * for Sam to type or delete) the player gets social.json's basicPermissions plus the permissions the server's
+     * tpa commands ask for: through the Starter group where the server lets the mod, and straight to the player as
+     * well (Pull #14 took the personal ones back when the group seemed to work; that's gone). With LuckPerms the
+     * same permissions are also set through it.
+     */
+    public static void grantBasics(@Nonnull PlayerRef p) {
+        Set<String> perms = new java.util.LinkedHashSet<>();
+        List<String> list = SocialConfig.get().basicPermissions;
+        if (list != null) for (String perm : list) if (perm != null && !perm.isBlank()) perms.add(perm.strip());
+        perms.addAll(commandNodes());
+        if (perms.isEmpty()) return;
+        grantToGroup(perms);
+        Set<String> missing = new java.util.LinkedHashSet<>();
+        for (String perm : perms) {
+            try {
+                if (!p.hasPermission(perm)) missing.add(perm);
             } catch (RuntimeException e) {
-                missing.add(perm.strip());
+                missing.add(perm);
             }
         }
         if (missing.isEmpty()) return;
@@ -129,6 +175,18 @@ public final class Ranks {
             SocialStore.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] Gave " + p.getUsername() + " basic permissions: " + String.join(", ", missing));
         } catch (Throwable t) {
             SocialStore.LOG.at(java.util.logging.Level.WARNING).log("[SkyIslands] Could not give basic permissions to " + p.getUsername() + ": " + t);
+        }
+        if (hasLuckPerms()) {
+            try {
+                var cm = com.hypixel.hytale.server.core.command.system.CommandManager.get();
+                for (String perm : missing) {
+                    cm.handleCommand(com.hypixel.hytale.server.core.console.ConsoleSender.INSTANCE,
+                            "lp user " + p.getUuid() + " permission set " + perm + " true");
+                }
+                SocialStore.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] Also set them for " + p.getUsername() + " through LuckPerms.");
+            } catch (Throwable t) {
+                SocialStore.LOG.at(java.util.logging.Level.WARNING).log("[SkyIslands] Could not set permissions through LuckPerms: " + t);
+            }
         }
     }
 

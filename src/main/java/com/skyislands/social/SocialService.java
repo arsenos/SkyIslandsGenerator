@@ -131,6 +131,7 @@ public final class SocialService {
      */
     public static void onJoin(@Nonnull PlayerRef player, boolean firstJoin, boolean hasIsland) {
         try {
+            Afk.joined(player.getUuid());   // Pull #15 (item 9): idle timer starts fresh on every join
             String uuid = player.getUuid().toString();
             SocialStore.PlayerData d = SocialStore.player(uuid);
             boolean known = d.firstSeen > 0;

@@ -92,7 +92,18 @@ public final class StallSetup {
         /** Rent sign block {x, y, z}. */
         int[] sign;
         boolean deleted;
+        /** Pull #15 (item 12): the hardwood floor was laid (once, so a renter's own floor is never replaced). */
+        boolean floored;
+        /** Pull #15 (items 11, 14): rented, so the rent sign is down and the wall post with its picture frame stands there. */
+        boolean decorated;
     }
+
+    /** Pull #15 (item 11): the post under the stall's picture frame, and the frame (Online Picture Frames mod). */
+    static final String[] POST_BLOCKS = {"Wood_Village_Wall_Full"};
+    static final String[] FRAME_BLOCKS = {"Boff_Frame_1x1"};
+    /** Pull #15 (item 12): stall floor. */
+    static final String[] FLOOR_BLOCKS = {"Wood_Hardwood_Floor"};
+    private static volatile boolean postWarned, frameWarned, floorWarned;
 
     static final class FileData {
         String help = "Market stalls set up with /islandadmin stall. A stall's number is its place in this list (+1); "
@@ -333,6 +344,7 @@ public final class StallSetup {
         c.world = world.getName();
         c.floorY = floor;
         c.sign = sign;
+        c.floored = layFloor(world, c);   // Pull #15 (item 12); retried by the sign tick if not loaded yet
         int number;
         synchronized (LOCK) {
             data.stalls.add(c);
@@ -399,6 +411,7 @@ public final class StallSetup {
         if (c.sign != null && world.getName().equals(c.world)) {
             int cur = PortalFrames.blockAt(world.getChunkStore(), c.sign[0], c.sign[1], c.sign[2]);
             if (cur > 0 && cur == signBlock()) PortalFrames.setAt(world.getChunkStore(), c.sign[0], c.sign[1], c.sign[2], 0);
+            if (c.decorated) removePost(world, c);
         }
         FloatingText t = TEXTS.remove(idx);
         if (t != null && world.getName().equals(c.world)) t.despawn(world.getEntityStore().getStore());
@@ -440,6 +453,9 @@ public final class StallSetup {
             for (int i = 0; i < data.stalls.size(); i++) {
                 Custom c = data.stalls.get(i);
                 if (c.deleted || c.sign == null || !world.equals(c.world)) continue;
+                // Pull #15 (item 11): a rented stall has no rent sign any more; its post and picture frame are the
+                // renter's (they use the frame to upload a picture), so clicks there aren't caught
+                if (c.decorated) continue;
                 int dx = Math.abs(c.sign[0] - x), dy = Math.abs(c.sign[1] - y), dz = Math.abs(c.sign[2] - z);
                 if (dx > 1 || dz > 1 || dy > 2) continue;
                 int d = dx * 4 + dz * 4 + dy;
@@ -580,32 +596,165 @@ public final class StallSetup {
         }
     }
 
-    /** World thread: floating "free / rented" text over each sign someone is near. */
+    /**
+     * World thread, every 5 s for stalls someone is near. Pull #15:
+     * <ul>
+     * <li>item 12: lays the hardwood floor once (stalls made before this pull get it the first time);</li>
+     * <li>items 11 and 14: a free stall shows its rent sign; once rented the sign goes and a post of two wooden wall
+     * blocks with a 1x1 online picture frame on top stands in its place; when the stall is free again the post and
+     * frame go and the rent sign comes back;</li>
+     * <li>item 15: the "rent this stall" text is two short lines sitting just over the sign, not high above it.</li>
+     * </ul>
+     */
     private static void signTick(World w, List<Custom> all) {
         Store<EntityStore> store = w.getEntityStore().getStore();
+        boolean dirty = false;
         for (int i = 0; i < all.size(); i++) {
             Custom c = all.get(i);
             if (c.deleted || c.sign == null || !w.getName().equals(c.world)) continue;
             if (!near(w, c.sign[0] + 0.5, c.sign[2] + 0.5)) continue;
+            if (!c.floored && layFloor(w, c)) {
+                c.floored = true;
+                dirty = true;
+            }
             String renter = MarketService.ownerNameOf(i);
-            // Pull #14 (item 2): one line, high above the sign and a step out toward the walkway (away from the
-            // stall), so the sign's boards don't hide it
-            List<String> lines = List.of(renter == null
-                    ? "Stall #" + (i + 1) + ": free, click the sign to rent it"
-                    : "Stall #" + (i + 1) + ": " + renter);
+            if (renter != null && !c.decorated) {
+                FloatingText old = TEXTS.remove(i);
+                if (old != null) old.despawn(store);
+                if (placePost(w, c)) {
+                    c.decorated = true;
+                    dirty = true;
+                    LOG.at(Level.INFO).log("[SkyIslands] Market: stall #" + (i + 1) + " rented by " + renter
+                            + ": rent sign taken down, picture frame post put up.");
+                }
+                continue;
+            }
+            if (renter == null && c.decorated) {
+                if (removePost(w, c)) {
+                    int id = signBlock();
+                    if (id > 0) PortalFrames.setAt(w.getChunkStore(), c.sign[0], c.sign[1], c.sign[2], id);
+                    c.decorated = false;
+                    dirty = true;
+                    LOG.at(Level.INFO).log("[SkyIslands] Market: stall #" + (i + 1) + " is free again: rent sign back up.");
+                }
+            }
+            if (renter != null) continue;   // rented: no floating text
+            List<String> lines = List.of("Stall #" + (i + 1) + ": click to rent", "Étal n°" + (i + 1) + " : clique pour louer");
             double ox = 0, oz = 0;
             if (c.rect != null) {
                 double cx = (c.rect[0] + c.rect[2] + 1) / 2.0, cz = (c.rect[1] + c.rect[3] + 1) / 2.0;
                 double dx = c.sign[0] + 0.5 - cx, dz = c.sign[2] + 0.5 - cz;
                 double len = Math.hypot(dx, dz);
                 if (len > 0.01) {
-                    ox = dx / len * 0.8;
-                    oz = dz / len * 0.8;
+                    ox = dx / len * 0.55;
+                    oz = dz / len * 0.55;
                 }
             }
             FloatingText t = TEXTS.computeIfAbsent(i, k -> new FloatingText());
-            t.update(store, c.sign[0] + 0.5 + ox, c.sign[1] + 2.9, c.sign[2] + 0.5 + oz, 0, 1, 0.3, lines);
+            t.update(store, c.sign[0] + 0.5 + ox, c.sign[1] + 1.45, c.sign[2] + 0.5 + oz, ox, oz, 0.25, lines);
         }
+        if (dirty) save();
+    }
+
+    /** Which way the walkway is from the stall's sign, as yaw quarter turns (0 +z, 1 +x, 2 -z, 3 -x). */
+    private static int walkwayYaw(Custom c) {
+        double cx = (c.rect[0] + c.rect[2] + 1) / 2.0, cz = (c.rect[1] + c.rect[3] + 1) / 2.0;
+        double dx = c.sign[0] + 0.5 - cx, dz = c.sign[2] + 0.5 - cz;
+        if (Math.abs(dx) > Math.abs(dz)) return dx > 0 ? 1 : 3;
+        return dz > 0 ? 0 : 2;
+    }
+
+    /** Pull #15 (item 11): rent sign down, two wall blocks and the picture frame up. False if not loaded / missing blocks. */
+    private static boolean placePost(World w, Custom c) {
+        var cs = w.getChunkStore();
+        int x = c.sign[0], y = c.sign[1], z = c.sign[2];
+        if (!PortalFrames.ensureLoaded(cs, x, y, z, x, y + 2, z)) return false;
+        int post = PortalFrames.blockIdByName(POST_BLOCKS);
+        int frame = PortalFrames.blockIdByName(FRAME_BLOCKS);
+        if (post <= 0 && !postWarned) {
+            postWarned = true;
+            LOG.at(Level.WARNING).log("[SkyIslands] Market: block Wood_Village_Wall_Full not found; stall posts use the rent sign spot without a post.");
+        }
+        if (frame <= 0 && !frameWarned) {
+            frameWarned = true;
+            LOG.at(Level.WARNING).log("[SkyIslands] Market: block Boff_Frame_1x1 (Online Picture Frames mod) not found; rented stalls get no picture frame.");
+        }
+        int cur = PortalFrames.blockAt(cs, x, y, z);
+        if (cur == -1) return false;
+        if (cur > 0 && cur == signBlock()) PortalFrames.setAt(cs, x, y, z, 0);
+        int yaw = walkwayYaw(c);
+        if (post > 0) {
+            for (int dy = 0; dy <= 1; dy++) {
+                int b = PortalFrames.blockAt(cs, x, y + dy, z);
+                if (b == 0 || b == signBlock()) PortalFrames.setAtRotated(cs, x, y + dy, z, post, yaw);
+            }
+        }
+        if (frame > 0) {
+            int fy = post > 0 ? y + 2 : y;
+            if (PortalFrames.blockAt(cs, x, fy, z) == 0) PortalFrames.setAtRotated(cs, x, fy, z, frame, yaw);
+        }
+        return true;
+    }
+
+    /** Pull #15 (item 14): takes the post and frame down (only if they're still ours). False if not loaded. */
+    private static boolean removePost(World w, Custom c) {
+        var cs = w.getChunkStore();
+        int x = c.sign[0], y = c.sign[1], z = c.sign[2];
+        if (!PortalFrames.ensureLoaded(cs, x, y, z, x, y + 2, z)) return false;
+        int post = PortalFrames.blockIdByName(POST_BLOCKS);
+        int frame = PortalFrames.blockIdByName(FRAME_BLOCKS);
+        for (int dy = 2; dy >= 0; dy--) {
+            int b = PortalFrames.blockAt(cs, x, y + dy, z);
+            if (b == -1) return false;
+            if (b > 0 && (b == post || b == frame)) PortalFrames.setAt(cs, x, y + dy, z, 0);
+        }
+        return true;
+    }
+
+    private static boolean isPlant(int id) {
+        try {
+            BlockType t = BlockType.getAssetMap().getAsset(id);
+            return t != null && t.getId() != null && t.getId().startsWith("Plant_");
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Pull #15 (item 12): hardwood floor over the whole stall: the ground block of every column (at the stall's
+     * floor level or up to 2 below it, so nothing built above is touched) becomes Wood_Hardwood_Floor.
+     * False if part of the stall isn't loaded or the block is missing (tried again later).
+     */
+    static boolean layFloor(World w, Custom c) {
+        int floor = PortalFrames.blockIdByName(FLOOR_BLOCKS);
+        if (floor <= 0) {
+            if (!floorWarned) {
+                floorWarned = true;
+                LOG.at(Level.WARNING).log("[SkyIslands] Market: block Wood_Hardwood_Floor not found; stalls get no floor.");
+            }
+            return false;
+        }
+        var cs = w.getChunkStore();
+        if (!PortalFrames.ensureLoaded(cs, c.rect[0], c.floorY - 3, c.rect[1], c.rect[2], c.floorY + 1, c.rect[3])) return false;
+        int laid = 0;
+        for (int x = c.rect[0]; x <= c.rect[2]; x++) {
+            for (int z = c.rect[1]; z <= c.rect[3]; z++) {
+                int g = Integer.MIN_VALUE;
+                for (int y = c.floorY; y >= c.floorY - 2; y--) {
+                    int b = PortalFrames.blockAt(cs, x, y, z);
+                    if (b == -1) return false;
+                    if (b == 0 || b == signBlock() || isPlant(b)) continue;
+                    g = y;
+                    break;
+                }
+                if (g == Integer.MIN_VALUE) continue;
+                if (PortalFrames.blockAt(cs, x, g, z) == floor) continue;
+                if (PortalFrames.setAt(cs, x, g, z, floor)) laid++;
+            }
+        }
+        LOG.at(Level.INFO).log("[SkyIslands] Market: hardwood floor laid in the stall at x " + c.rect[0] + " to " + c.rect[2]
+                + ", z " + c.rect[1] + " to " + c.rect[3] + " (" + laid + " blocks).");
+        return true;
     }
 
     private static boolean near(World w, double x, double z) {

@@ -90,7 +90,16 @@ public final class SocialConfig {
      * Batch 13 (item 35): permissions every player gets on join (Starter, so Moderator and Admin too), for other
      * mods' basic player commands. EssentialsPlus leaves /tpa and /tpaccept to operators by default.
      */
-    public List<String> basicPermissions = new ArrayList<>(List.of("essentialsplus.tpa", "essentialsplus.tpaaccept"));
+    public List<String> basicPermissions = new ArrayList<>(DEFAULT_BASIC_PERMISSIONS);
+    /**
+     * Pull #15 (items 11, 20): what every player gets. The tpa family under the names EssentialsPlus may use
+     * (a name that doesn't exist does nothing), and the picture frame upload (Online Picture Frames) for stall frames.
+     * The mod also adds the permission the server's own tpa commands ask for, found at startup.
+     */
+    public static final List<String> DEFAULT_BASIC_PERMISSIONS = List.of(
+            "essentialsplus.tpa", "essentialsplus.tpaaccept", "essentialsplus.tpaccept", "essentialsplus.tpadeny",
+            "essentialsplus.tpdeny", "essentialsplus.tpahere", "essentialsplus.tpacancel",
+            "boffmedia.frames.upload");
     /** Pull #14 (item 11): the server's permission group every player is in (the Starter rank). */
     public String starterGroup = "Default";
 
@@ -116,6 +125,9 @@ public final class SocialConfig {
             }
             if (c.tipsEn == null) c.tipsEn = new SocialConfig().tipsEn;
             if (c.basicPermissions == null) c.basicPermissions = new SocialConfig().basicPermissions;
+            // Pull #15 (items 11, 20): add the new basic permissions to an existing social.json, no file to delete
+            c.basicPermissions = new ArrayList<>(c.basicPermissions);
+            for (String perm : DEFAULT_BASIC_PERMISSIONS) if (!c.basicPermissions.contains(perm)) c.basicPermissions.add(perm);
             if (c.tipsFr == null) c.tipsFr = new SocialConfig().tipsFr;
             if (c.discordStatusWebhook == null) c.discordStatusWebhook = "";
             c.afkTagMinutes = Math.max(1, c.afkTagMinutes);
