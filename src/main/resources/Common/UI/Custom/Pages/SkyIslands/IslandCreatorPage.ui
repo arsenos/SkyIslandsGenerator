@@ -5,7 +5,7 @@ $C.@PageOverlay {}
 
 // 1px antique-gold frame around a deep midnight panel.
 Group #Frame {
-  Anchor: (Width: 900, Height: 820);
+  Anchor: (Width: 980, Height: 820);
   Background: (Color: #c9a85a(0.75));
   Padding: (Full: 1);
 
@@ -19,7 +19,7 @@ Group #Frame {
       LayoutMode: Left;
       Anchor: (Height: 40);
 
-      Group { Anchor: (Width: 200); }
+      Group { Anchor: (Width: 236); }
 
       Group {
         FlexWeight: 1;
@@ -30,7 +30,7 @@ Group #Frame {
         Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
       }
 
-      $S.@SmallButton #LastIsland { @Text = "Use my last island"; @Anchor = (Width: 200, Top: 6); }
+      $S.@SmallButton #LastIsland { @Text = "Use my last island"; @Anchor = (Width: 236, Top: 6); }
     }
 
     $S.@GoldRule { @Anchor = (Top: 4, Bottom: 6); }

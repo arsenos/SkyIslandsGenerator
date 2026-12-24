@@ -163,8 +163,8 @@ final class BoardYards {
 
     private void flower(int x, int y, int z) {
         int h = Math.floorMod(x * 73856093 ^ z * 19349663, 997);
-        if (h % 5 > 1) return;   // two spots out of five
-        int f = id(FLOWERS[h / 5 % FLOWERS.length]);
+        if (h % 4 != 0) return;   // one spot out of four
+        int f = id(FLOWERS[h / 4 % FLOWERS.length]);
         if (f > 0) PortalFrames.setAt(cs, x, y, z, f);
     }
 
