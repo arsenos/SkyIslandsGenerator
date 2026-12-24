@@ -10,6 +10,7 @@ import com.skyislands.grid.SkyGrid;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -90,6 +91,8 @@ final class CreatorTerrain {
      * older islands keep their shape (chunks are generated lazily, so a change would leave seams).
      */
     private final boolean v17;
+    /** Pull #21: water that differs, and the cave, ruin and hanging plant fixes. */
+    final boolean v21;
     /** Pull #18: the new land options. Null on islands made before (config.json "terrainV18SinceMillis"). */
     @Nullable private final LandV18 land;
     /** Pull #19: the new water, structures and biome mixes. Null on islands made before (config.json "terrainV19SinceMillis"). */
@@ -337,6 +340,7 @@ final class CreatorTerrain {
         this.secondary = settings.secondaryBiome() == null ? null : BlockPalette.forBiome(settings.secondaryBiome());
         long era = plot.terrainMillis();   // a copy made from a code builds with the original's terrain version
         boolean v19 = era >= SkyGrid.TERRAIN_V19_SINCE_MILLIS && era >= SkyGrid.TERRAIN_V18_SINCE_MILLIS && era >= SkyGrid.TERRAIN_V17_SINCE_MILLIS;
+        v21 = v19 && era >= SkyGrid.TERRAIN_V21_SINCE_MILLIS;
         IslandSettings.WaterKind wk = v19 ? settings.waterKind() : IslandSettings.WaterKind.BIOME;
         this.lava = switch (wk) {
             case BIOME -> settings.primaryBiome() == CuratedBiome.VOLCANIC_DEVASTATED;
@@ -2248,7 +2252,7 @@ final class CreatorTerrain {
                 }
             }
             if (c.entrance) c.floraId = 0;   // nothing floating over a cave mouth
-            int[] hv = v4 && !c.openBelow && (e == null || !e.noDecor) && c.bottom - 1 > FLOOR_Y && g.t > 0.02
+            int[] hv = v4 && !c.openBelow && !(v21 && thinBelow(x, z, c)) && (e == null || !e.noDecor) && c.bottom - 1 > FLOOR_Y && g.t > 0.02
                     ? land != null ? land.hang(x, z, g.t, dc) : hangV4(x, z, g, dc) : null;
             if (hv != null) {
                 c.hangId = hv[0];
@@ -2389,12 +2393,30 @@ final class CreatorTerrain {
                 int yy = lo + i;
                 built[i] = cavesV6 ? caveV6(x, yy, z, c) : yy < c.caveHi && cave(x, yy, z);
             }
+            // Pull #21: with holes underneath, a cave can leave a chip of rock one or two blocks thin under it, cut off
+            // from the island. Such a chip goes, so nothing floats there.
+            if (v21 && holes && lo == c.bottom && n > CHIP) {
+                for (int i = CHIP; i > 0; i--) {
+                    if (!built[i]) continue;
+                    Arrays.fill(built, 0, i, true);
+                    break;
+                }
+            }
             c.maskLo = lo;
             c.caveMask = built;
             m = built;
         }
         int i = y - c.maskLo;
         return i >= 0 && i < m.length && m[i];
+    }
+
+    /** Pull #21: rock this thin under a cave is taken away where the underside may have holes. */
+    private static final int CHIP = 2;
+
+    /** Pull #21: true if a cave runs right above the underside here, so a hanging plant would hang on a chip of rock. */
+    private boolean thinBelow(int x, int z, Col c) {
+        for (int y = c.bottom; y <= c.bottom + 4 && y < c.top; y++) if (caveAt(x, y, z, c)) return true;
+        return false;
     }
 
     /** True if y is solid ground of this column (rock, soil or the surface, not a cave, pore or mouth). */
@@ -2447,7 +2469,8 @@ final class CreatorTerrain {
         if (fluid <= 0 || y < c.fluidLo || y > c.fluidHi) return 0;
         // Pull #17: x and z are world positions here, but the cave shapes work in island positions. Without this a
         // copy of an island could get slightly different caves, depending on where in the sky it was built.
-        int ix = x - ox, iz = z - oz;
+        // Pull #21: only since Pull #17. Older islands keep the caves they were made with, down to the last pool.
+        int ix = v17 ? x - ox : x, iz = v17 ? z - oz : z;
         if (cutAt(y, c)) return 0;   // Pull #18: entrances slope, so a pool there would run down them
         if (c.cavePool && caveAt(ix, y, iz, c)) {
             // one block deep, only where the cave floor is right below (rock under, air here)

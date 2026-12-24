@@ -17,6 +17,9 @@ import java.util.SplittableRandom;
  * dry cell within {@link #BANK} blocks of water becomes a bank at least one block higher, so nothing can leak, whatever
  * the shapes are. Water reaches the open sky only at planned mouths (river ends, spillways of the sea).
  *
+ * Since Pull #21 (CreatorTerrain.v21) every river has its own width, bends and pools, and every lake and pond its own size,
+ * shape and depth; the sliders set the average. Rivers, lakes, ponds and mountains can also be placed by each other.
+ *
  * It only depends on the seed, the settings and island-local coordinates, so the same code gives the same water, and a
  * new island gets its water somewhere else.
  */
@@ -156,16 +159,61 @@ final class WaterV19 {
         IslandSettings.LakeShape[] shapes = {IslandSettings.LakeShape.NATURAL, IslandSettings.LakeShape.NATURAL,
                 IslandSettings.LakeShape.ROUND, IslandSettings.LakeShape.LONG, IslandSettings.LakeShape.CURVED};
         CreatorTerrain.Ground g = new CreatorTerrain.Ground();
+        IslandSettings.PondPlace place = !t.v21 || !s.works(s.pondPlace()) ? IslandSettings.PondPlace.ALL_OVER : s.pondPlace();
+        double[][] hills = t.land() == null ? new double[0][] : t.land().mountainSpots();
+        int groups = Math.max(1, (int) Math.round(want / 5.0));
+        Lake[] first = new Lake[groups];   // the pond each group gathers around
         for (int i = 0; i < want; i++) {
-            for (int tries = 0; tries < 70; tries++) {
+            for (int tries = 0; tries < (t.v21 ? 110 : 70); tries++) {
                 double r = Math.min(2.6 + (1 + 9 * s.pondSize()) * (0.45 + 0.75 * rnd.nextDouble()), R * 0.14) * (tries < 40 ? 1 : 0.7);
                 r = Math.max(2.4, r);
-                Lake p = new Lake(0, 0, r, rnd.nextDouble() * Math.PI * 2, shapes[rnd.nextInt(shapes.length)], rnd.nextDouble() * 90);
+                Lake p;
+                if (t.v21) {   // from a puddle to a small lake, no two alike
+                    double u = rnd.nextDouble();
+                    r = Math.max(2.4, Math.min(1.6 + (1 + 9 * s.pondSize()) * (0.3 + 1.5 * u * u), R * 0.15) * (tries < 40 ? 1 : 0.7));
+                    IslandSettings.LakeShape shape = IslandSettings.LakeShape.values()[rnd.nextInt(r > 6 ? 6 : 4)];   // small ones have no room for arms or an islet
+                    p = new Lake(0, 0, r, rnd.nextDouble() * Math.PI * 2, shape, rnd.nextDouble() * 90,
+                            shape == IslandSettings.LakeShape.LONG || shape == IslandSettings.LakeShape.CURVED ? 1 : 1 + 0.6 * rnd.nextDouble(),
+                            0.6 + 1.0 * rnd.nextDouble());
+                } else {
+                    p = new Lake(0, 0, r, rnd.nextDouble() * Math.PI * 2, shapes[rnd.nextInt(shapes.length)], rnd.nextDouble() * 90);
+                }
                 double a = rnd.nextDouble() * Math.PI * 2, d = Math.sqrt(rnd.nextDouble()) * R * 0.95;
-                double x = Math.cos(a) * d, z = Math.sin(a) * d, wide = r * reach(p.shape);
+                double x = Math.cos(a) * d, z = Math.sin(a) * d, wide = p.wide();
+                if (tries < 80) {   // after that, anywhere there is room
+                    double[] q = null;   // x, z to stand beside, and how far from it
+                    switch (place) {
+                        case AROUND_SPAWN -> q = new double[]{t.spawnX, t.spawnZ, t.plazaR + wide + 12 + rnd.nextDouble() * Math.max(18, R * 0.16)};
+                        case GROUPS -> {
+                            Lake o = first[i % groups];
+                            if (o != null) q = new double[]{o.x, o.z, o.wide() + wide + JOIN + 3 + rnd.nextDouble() * (4 + tries * 0.5)};
+                        }
+                        case NEAR_EDGE -> {
+                            double coast = coast(t.bodyX, t.bodyZ, a);
+                            q = new double[]{t.bodyX, t.bodyZ, Math.max(0, coast - wide - 6 - rnd.nextDouble() * R * 0.12)};
+                        }
+                        case NEAR_WATER -> {
+                            if (!beside.isEmpty()) {
+                                double[] o = beside.get(rnd.nextInt(beside.size()));
+                                q = new double[]{o[0], o[1], o[2] + wide + JOIN + 3 + rnd.nextDouble() * 10};
+                            }
+                        }
+                        case MOUNTAIN_FOOT -> {
+                            if (hills.length > 0) {
+                                double[] o = hills[rnd.nextInt(hills.length)];
+                                q = new double[]{o[0], o[1], o[2] * (0.85 + 0.2 * rnd.nextDouble()) + wide};
+                            }
+                        }
+                        default -> { }
+                    }
+                    if (q != null) {
+                        x = q[0] + Math.cos(a) * q[2];
+                        z = q[1] + Math.sin(a) * q[2];
+                    }
+                }
                 if (Math.hypot(x - t.spawnX, z - t.spawnZ) < t.plazaR + wide + 11) continue;
                 boolean ok = true;
-                for (Lake o : done) if (Math.hypot(o.x - x, o.z - z) < o.r * reach(o.shape) + wide + JOIN + 2) { ok = false; break; }
+                for (Lake o : done) if (Math.hypot(o.x - x, o.z - z) < o.wide() + wide + JOIN + 2) { ok = false; break; }
                 if (!ok) continue;
                 int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
                 for (int k = -1; k < 24 && ok; k++) {
@@ -180,9 +228,10 @@ final class WaterV19 {
                     hi = Math.max(hi, top);
                 }
                 if (!ok || hi - lo > (tries < 40 ? 3 + r * 0.4 : 6 + r * 0.6)) continue;
-                Lake q = new Lake(x, z, r, p.turn, p.shape, p.wob);
-                paintLake(q, (int) Math.clamp(Math.round(r * 0.5), 1, 4) + 1, newBody(false));
+                Lake q = new Lake(x, z, r, p.turn, p.shape, p.wob, p.long1, p.rough);
+                paintLake(q, (int) Math.clamp(Math.round(r * (t.v21 ? 0.3 + 0.5 * rnd.nextDouble() : 0.5)), 1, t.v21 ? 6 : 4) + 1, newBody(false));
                 done.add(q);
+                if (first[i % groups] == null) first[i % groups] = q;
                 break;
             }
         }
@@ -271,7 +320,21 @@ final class WaterV19 {
     /** A line through the island: points, how wide the river is there, and which ends leave the island. */
     private record Path(double[] x, double[] z, double[] w, boolean outA, boolean outB) {}
 
+    /** Pull #21: points along the rivers and in the middle of the lakes: x, z, half width. Ponds and lakes can go beside them. */
+    private final List<double[]> beside = new ArrayList<>();
+    /** Pull #21: the direction rivers share when they run side by side or cross, and where the next one lies (0..count - 1). */
+    private double runDir;
+    private int runIndex;
+
+    /** Pull #21: how far the land reaches from (x, z) in this direction. */
+    private double coast(double x, double z, double a) {
+        double last = 0;
+        for (double d = 0; d < t.extent * 1.2; d += 2) if (t.landAt(x + Math.cos(a) * d, z + Math.sin(a) * d)) last = d;
+        return last;
+    }
+
     private void planRivers() {
+        if (t.v21) runDir = new SplittableRandom(seed ^ 0x21A0L).nextDouble() * Math.PI * 2;
         SplittableRandom rnd = new SplittableRandom(seed ^ 0x19A0L);
         List<double[]> used = new ArrayList<>();   // points of the rivers so far
         int blobs = t.blobs.length;
@@ -287,9 +350,14 @@ final class WaterV19 {
                 size = b.r() * 0.85;
             }
             double half = Math.max(1.5, Math.min(s.riverWidth() / 2.0, size * 0.16));
+            if (t.v21) half = Math.max(1.5, Math.min(half * (0.55 + 0.95 * rnd.nextDouble()), size * 0.18));   // each river its own width
+            runIndex = i;
             int body = newBody(false);
             boolean ok = shape == IslandSettings.RiverShape.LOOP ? loop(rnd, cx, cz, size, half, body, used)
                     : crossing(rnd, shape, cx, cz, size, half, body, used);
+            if (!ok && t.v21 && shape == IslandSettings.RiverShape.LOOP) {   // no room for a ring: a river that runs across
+                ok = crossing(rnd, IslandSettings.RiverShape.GENTLE, cx, cz, size, half, body, used);
+            }
             if (ok) rivers++;
         }
     }
@@ -303,7 +371,10 @@ final class WaterV19 {
     /** A river from coast to coast (or from a spring to the coast), the best of a few tries at the asked distance from the middle. */
     private boolean crossing(SplittableRandom rnd, IslandSettings.RiverShape shape, double cx, double cz, double size,
                              double half, int body, List<double[]> used) {
-        boolean spring = shape == IslandSettings.RiverShape.FROM_SPRING;
+        IslandSettings.RiverSpots spots = !t.v21 || t.blobs.length > 0 || !s.works(s.riverSpots()) ? IslandSettings.RiverSpots.ANY : s.riverSpots();
+        double[][] hills = spots == IslandSettings.RiverSpots.FROM_MOUNTAINS ? t.land().mountainSpots() : new double[0][];
+        boolean down = hills.length > 0;
+        boolean spring = shape == IslandSettings.RiverShape.FROM_SPRING || down;
         double bend = switch (shape) {
             case STRAIGHT -> 0.06;
             case WINDING -> 1.15 + 0.25 * rnd.nextDouble();
@@ -312,6 +383,10 @@ final class WaterV19 {
         };
         double wave = shape == IslandSettings.RiverShape.WINDING ? Math.max(half * 11, size * (0.5 + 0.25 * rnd.nextDouble()))
                 : Math.max(half * 10, size * (0.9 + 0.6 * rnd.nextDouble()));
+        if (t.v21) {   // from nearly straight to big loops, in short bends or long ones
+            bend *= shape == IslandSettings.RiverShape.STRAIGHT ? 1 : shape == IslandSettings.RiverShape.WINDING ? 0.75 + 0.4 * rnd.nextDouble() : 0.5 + 1.6 * rnd.nextDouble();
+            wave *= 0.6 + 0.9 * rnd.nextDouble();
+        }
         double[][] best = null;
         double bestScore = -1e9, bestHead = 0;
         int start = 0;
@@ -319,8 +394,24 @@ final class WaterV19 {
             double a = rnd.nextDouble() * Math.PI * 2, side = rnd.nextBoolean() ? 1 : -1;
             // never exactly the same place: up to 8% of the island's radius beside what the slider asks for
             double d = Math.abs(size * (0.74 * s.riverPlace() + (rnd.nextDouble() - 0.5) * 0.16)) * side;
+            int count = Math.max(1, s.riverCount());
+            // several that run the same way share the island between them
+            double lane = count > 1 && spots != IslandSettings.RiverSpots.ANY ? (runIndex - (count - 1) / 2.0) * Math.min(0.62, 1.3 / count) * size + (rnd.nextDouble() - 0.5) * 0.1 * size : d;
+            switch (spots) {
+                case NORTH_SOUTH -> { a = Math.PI / 2 + (rnd.nextDouble() - 0.5) * 0.3 + (side > 0 ? Math.PI : 0); d = side > 0 ? -lane : lane; }
+                case EAST_WEST -> { a = (rnd.nextDouble() - 0.5) * 0.3 + (side > 0 ? Math.PI : 0); d = side > 0 ? -lane : lane; }
+                case SIDE_BY_SIDE -> { a = runDir + (rnd.nextDouble() - 0.5) * 0.2; d = lane; }
+                case CROSSING -> { a = runDir + runIndex * Math.PI / count + (rnd.nextDouble() - 0.5) * 0.15; d = (rnd.nextDouble() - 0.5) * 0.08 * size; }
+                default -> { }
+            }
             double x = cx - Math.sin(a) * d, z = cz + Math.cos(a) * d;
-            if (spring) {   // the spring may lie anywhere along the line
+            if (down) {   // starts on the slope of a mountain and runs away from it, to the edge
+                double[] m = hills[runIndex % hills.length];
+                double away = Math.hypot(m[0] - cx, m[1] - cz) > size * 0.15 ? Math.atan2(m[1] - cz, m[0] - cx) : a;
+                a = away + (rnd.nextDouble() - 0.5) * (tries < 8 ? 1.6 : 3.4);
+                x = m[0] + Math.cos(a) * m[2] * 0.72;
+                z = m[1] + Math.sin(a) * m[2] * 0.72;
+            } else if (spring) {   // the spring may lie anywhere along the line
                 double along = (rnd.nextDouble() - 0.5) * 0.5 * size;
                 x += Math.cos(a) * along;
                 z += Math.sin(a) * along;
@@ -343,7 +434,7 @@ final class WaterV19 {
                 lift += t.mountainAmp > 0 && t.land() != null ? t.land().lift((int) line[k][0], (int) line[k][1]) : 0;
             }
             double parts = len / 6 + 1;
-            double score = Math.min(1.2, len * STEP / size) * 0.5 - close / parts * 2 - lift / parts / 40 + rnd.nextDouble() * 0.35;
+            double score = Math.min(1.2, len * STEP / size) * 0.5 - (spots == IslandSettings.RiverSpots.CROSSING ? 0 : close) / parts * 2 - lift / parts / 40 + rnd.nextDouble() * 0.35;
             if (score > bestScore) {
                 bestScore = score;
                 best = line;
@@ -365,7 +456,7 @@ final class WaterV19 {
                     double o = sway * Math.sin(i * k + ph + q * Math.PI * 2 / strands) * Math.min(1, Math.min(i, len - 1 - i) * STEP / 20 + 0.2);
                     line[i] = new double[]{best[i][0] - (e[1] - p[1]) / l * o, best[i][1] + (e[0] - p[0]) / l * o};
                 }
-                paintRiver(widths(line, half * 0.62, wob + 9 * q, true, true), body);
+                paintRiver(widths(line, half * 0.62, wob + 9 * q, !down, true), body);
             }
         } else {
             Path main = widths(best, half, wob, !spring, true);
@@ -385,6 +476,7 @@ final class WaterV19 {
             }
         }
         for (int i = 0; i < len; i += 4) used.add(best[i]);
+        for (int i = 6; i < len - 6; i += 4) beside.add(new double[]{best[i][0], best[i][1], half});
         return true;
     }
 
@@ -413,6 +505,20 @@ final class WaterV19 {
         int len = line.length;
         double[] x = new double[len], z = new double[len], w = new double[len];
         double open = Math.max(25, len * STEP * 0.3), top = Math.max(half, Math.min(R * 0.3, half * (1 + 4 * s.riverMouth()) + 5 * s.riverMouth()));
+        // Pull #21: narrows and wide pools, at spots of their own on every river
+        double uneven = 0.4, wavy = 21;
+        double[] pool = new double[0], poolSize = new double[0];
+        if (t.v21) {
+            SplittableRandom own = new SplittableRandom(seed ^ 0x21A1L ^ Double.doubleToLongBits(wob));
+            uneven = 0.35 + 0.55 * own.nextDouble();
+            wavy = 14 + 26 * own.nextDouble();
+            pool = new double[Math.min(4, own.nextInt(3) + (int) (len * STEP / 260))];
+            poolSize = new double[pool.length];
+            for (int k = 0; k < pool.length; k++) {
+                pool[k] = (0.12 + 0.76 * own.nextDouble()) * len;
+                poolSize[k] = 0.5 + 0.9 * own.nextDouble();
+            }
+        }
         for (int i = 0; i < len; i++) {
             x[i] = line[i][0];
             z[i] = line[i][1];
@@ -420,7 +526,11 @@ final class WaterV19 {
             if (outA) end = i * STEP;
             if (outB) end = Math.min(end, (len - 1 - i) * STEP);
             double q = Math.clamp(1 - end / open, 0, 1);
-            w[i] = (half + (top - half) * q * q) * (0.8 + 0.4 * t.shoreN.fbm(i * STEP / 21.0 + wob, 5.5, 2));
+            w[i] = (half + (top - half) * q * q) * (1 - uneven / 2 + uneven * t.shoreN.fbm(i * STEP / wavy + wob, 5.5, 2));
+            for (int k = 0; k < pool.length; k++) {
+                double e = (i - pool[k]) * STEP / (half * 2.2 + 5);
+                w[i] = Math.min(Math.max(w[i], R * 0.2), w[i] * (1 + poolSize[k] * Math.exp(-e * e)));
+            }
         }
         return new Path(x, z, w, outA, outB);
     }
@@ -480,6 +590,7 @@ final class WaterV19 {
         }
         paintRiver(widths(line, half, wob, false, false), body);
         for (int i = 0; i < len; i += 4) used.add(line[i]);
+        for (int i = 0; i < len; i += 4) beside.add(new double[]{line[i][0], line[i][1], half});
         return true;
     }
 
@@ -490,7 +601,14 @@ final class WaterV19 {
     }
 
     // ------------------------------------------------------------------ lakes
-    private record Lake(double x, double z, double r, double turn, IslandSettings.LakeShape shape, double wob) {}
+    /** long1 = how much longer than wide, rough = how ragged its shore is (both 1 on islands from before Pull #21). */
+    private record Lake(double x, double z, double r, double turn, IslandSettings.LakeShape shape, double wob, double long1, double rough) {
+        Lake(double x, double z, double r, double turn, IslandSettings.LakeShape shape, double wob) {
+            this(x, z, r, turn, shape, wob, 1, 1);
+        }
+
+        double wide() { return r * reach(shape) * long1; }
+    }
 
     /** How far from its middle a lake of this shape reaches, as a share of its radius. */
     private static double reach(IslandSettings.LakeShape shape) {
@@ -505,6 +623,11 @@ final class WaterV19 {
 
     private void planLakes() {
         int count = s.lakeCount();
+        // a place that needs something this island doesn't have: all over, as the menu says
+        IslandSettings.LakePlace place = s.works(s.lakePlace()) ? s.lakePlace() : IslandSettings.LakePlace.SCATTERED;
+        double[][] hills = t.land() == null ? new double[0][] : t.land().mountainSpots();
+        int riverPoints = beside.size();
+        if (riverPoints == 0 && place == IslandSettings.LakePlace.ALONG_RIVERS) place = IslandSettings.LakePlace.SCATTERED;
         SplittableRandom rnd = new SplittableRandom(seed ^ 0x19D0L);
         double dir = rnd.nextDouble() * Math.PI * 2;
         List<Lake> done = new ArrayList<>();
@@ -521,23 +644,58 @@ final class WaterV19 {
                 size = b.r() * 0.85;
             }
             double wish = Math.max(4, size * (0.07 + 0.27 * s.lakeSize()) * (blobs > 0 ? 1.1 : Math.pow(count, -0.3)) * (0.8 + 0.4 * rnd.nextDouble()));
-            if (s.lakePlace() == IslandSettings.LakePlace.HIGH_GROUND) wish = Math.max(4, wish * 0.55);   // tops are small
+            if (place == IslandSettings.LakePlace.HIGH_GROUND) wish = Math.max(4, wish * 0.55);   // tops are small
+            double long1 = 1, rough = 1;
+            if (t.v21) {   // each lake its own size and shape
+                wish = Math.max(4, wish * (0.62 + 0.8 * rnd.nextDouble()));
+                if (shape == IslandSettings.LakeShape.NATURAL || shape == IslandSettings.LakeShape.WITH_ISLET) long1 = 1 + 0.55 * rnd.nextDouble();
+                rough = 0.65 + 0.8 * rnd.nextDouble();
+            }
+            double[] hill = null;
+            if (place == IslandSettings.LakePlace.CRATERS) {
+                if (i >= hills.length) break;   // one lake to a crater
+                hill = hills[i];
+                wish = Math.max(3, Math.min(wish, hill[2] * 0.3 / (reach(shape) * long1)));
+            }
             Lake best = null;
             for (double r = wish; best == null && r >= 3 && r > wish * 0.3; r *= 0.82) {
-                double bestScore = 1e9, wide = r * reach(shape);
+                double bestScore = 1e9, wide = r * reach(shape) * long1;
                 for (int tries = 0; tries < 80; tries++) {
                     double a = rnd.nextDouble() * Math.PI * 2, d;
-                    switch (blobs > 0 ? IslandSettings.LakePlace.MIDDLE : s.lakePlace()) {
+                    switch (blobs > 0 ? IslandSettings.LakePlace.MIDDLE : place) {
                         // the middle, but never the exact same spot; more lakes gather around it
                         case MIDDLE -> d = size * Math.min(0.6, 0.16 + 0.14 * i) * Math.sqrt(rnd.nextDouble());
                         case ONE_SIDE -> { a = dir + (rnd.nextDouble() - 0.5) * 1.9; d = size * (0.3 + 0.4 * rnd.nextDouble()); }
                         case NEAR_EDGE -> d = Math.max(0, size * 0.92 - wide - 4 - rnd.nextDouble() * size * 0.12);
+                        // Pull #21
+                        case NORTH_SIDE, EAST_SIDE, SOUTH_SIDE, WEST_SIDE -> {
+                            double[] q = LandV18.side(place.ordinal() - IslandSettings.LakePlace.NORTH_SIDE.ordinal());
+                            a = Math.atan2(q[1], q[0]) + (rnd.nextDouble() - 0.5) * 1.7;
+                            d = size * (0.32 + 0.4 * rnd.nextDouble());
+                        }
+                        case RING -> { a = dir + (i + (rnd.nextDouble() - 0.5) * 0.4) * Math.PI * 2 / count; d = size * (0.5 + 0.12 * rnd.nextDouble()); }
                         default -> d = size * 0.85 * Math.sqrt(rnd.nextDouble());
                     }
                     double x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+                    if (blobs == 0 && tries < 60) {
+                        if (hill != null) {
+                            x = hill[0] + (rnd.nextDouble() - 0.5) * 3;
+                            z = hill[1] + (rnd.nextDouble() - 0.5) * 3;
+                        } else if (place == IslandSettings.LakePlace.MOUNTAIN_FOOT && hills.length > 0) {
+                            double[] q = hills[(i + tries / 12) % hills.length];
+                            double e = q[2] * (0.88 + 0.15 * rnd.nextDouble()) + wide;
+                            x = q[0] + Math.cos(a) * e;
+                            z = q[1] + Math.sin(a) * e;
+                        } else if (place == IslandSettings.LakePlace.ALONG_RIVERS && rivers > 0) {
+                            double[] q = beside.get(rnd.nextInt(riverPoints));
+                            x = q[0];
+                            z = q[1];
+                        }
+                    }
+                    if (hill != null && tries >= 60) break;   // no room up there: no lake, never one somewhere else
                     double crowd = 0;
                     for (Lake o : done) {
-                        double gap = Math.hypot(o.x - x, o.z - z) - (o.r * reach(o.shape) + wide) * 0.85 - JOIN;
+                        double gap = Math.hypot(o.x - x, o.z - z) - (o.wide() + wide) * 0.85 - JOIN;
                         if (gap < 0) crowd += 1 - gap / r;
                     }
                     if (crowd > 0 && tries < 45) continue;
@@ -554,25 +712,27 @@ final class WaterV19 {
                     }
                     if (!ok) continue;
                     double score = (hi - lo) + 40 * crowd + rnd.nextDouble() * 10;
-                    if (s.lakePlace() == IslandSettings.LakePlace.HIGH_GROUND) score = (hi - lo) * 0.12 - lo + 40 * crowd;
+                    if (place == IslandSettings.LakePlace.HIGH_GROUND) score = (hi - lo) * 0.12 - lo + 40 * crowd;
                     if (score < bestScore) {
                         bestScore = score;
-                        best = new Lake(x, z, r, rnd.nextDouble() * Math.PI * 2, shape, rnd.nextDouble() * 90);
+                        best = new Lake(x, z, r, rnd.nextDouble() * Math.PI * 2, shape, rnd.nextDouble() * 90, long1, rough);
                     }
                 }
             }
             if (best == null) continue;
-            paintLake(best, (int) Math.clamp(Math.round(best.r * 0.15 + 1.5), 2, 8), newBody(false));
+            paintLake(best, (int) Math.clamp(Math.round((best.r * 0.15 + 1.5) * (t.v21 ? 0.6 + 0.9 * rnd.nextDouble() : 1)), 2, t.v21 ? 11 : 8), newBody(false));
             done.add(best);
+            beside.add(new double[]{best.x, best.z, best.wide() * 0.8});
         }
         lakes = done.size();
     }
 
     private void paintLake(Lake l, int deep, int body) {
-        int box = (int) Math.ceil(l.r * 2.1) + 1, px = (int) Math.round(l.x), pz = (int) Math.round(l.z);
+        double far = l.r * 2.1 * l.long1;
+        int box = (int) Math.ceil(far) + 1, px = (int) Math.round(l.x), pz = (int) Math.round(l.z);
         for (int x = px - box; x <= px + box; x++) {
             for (int z = pz - box; z <= pz + box; z++) {
-                if (Math.hypot(x - l.x, z - l.z) > l.r * 2.1) continue;
+                if (Math.hypot(x - l.x, z - l.z) > far) continue;
                 double q = inLake(l, x - l.x, z - l.z);
                 if (q < 1) paint(x, z, (int) Math.round(1 + (deep - 1) * (1 - q * q)), body, false);
             }
@@ -586,12 +746,17 @@ final class WaterV19 {
             case ROUND -> 0.12;
             case LONG, CURVED, FINGERS -> 0.42;
             default -> 0.85;
-        } * l.r, big = Math.max(5, l.r * 0.9), small = Math.max(3, l.r * 0.32);
+        } * l.r * l.rough, big = Math.max(5, l.r * 0.9), small = Math.max(3, l.r * 0.32);
         double bx = (t.warpN.fbm(dx / big + l.wob, dz / big, 2) - 0.5) * bend + (t.warpN.fbm(dx / small, dz / small + l.wob, 2) - 0.5) * bend * 0.35;
         double bz = (t.warpN.fbm(dx / big - 31, dz / big - l.wob, 2) - 0.5) * bend + (t.warpN.fbm(dx / small - l.wob, dz / small + 17, 2) - 0.5) * bend * 0.35;
         dx += bx;
         dz += bz;
-        double c = Math.cos(l.turn), sn = Math.sin(l.turn), x = dx * c + dz * sn, z = dz * c - dx * sn, d = Math.hypot(x, z);
+        double c = Math.cos(l.turn), sn = Math.sin(l.turn), x = dx * c + dz * sn, z = dz * c - dx * sn, d;
+        if (l.long1 != 1) {
+            x /= l.long1;
+            z *= Math.sqrt(l.long1);
+        }
+        d = Math.hypot(x, z);
         return switch (l.shape) {
             case ROUND -> d / l.r;
             case LONG -> Math.hypot(x / 1.7, z / 0.62) / l.r;
