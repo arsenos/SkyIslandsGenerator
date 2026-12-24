@@ -63,16 +63,47 @@ public record IslandSettings(
         Integer hangingLength,             // blocks, the longest ones
         HangingPlacement hangingPlacement,
         SpawnPlace spawnPlace,
-        Integer spawnSize                  // blocks across
+        Integer spawnSize,                 // blocks across
+        // Pull #19, boxed for the same reason. Islands made since then use these instead of {@link #hydrology}, which
+        // only gives the defaults here (an older island with a river shows one river in the menu).
+        WaterKind waterKind,
+        Integer riverCount,                // 0..MAX_RIVERS
+        RiverShape riverShape,
+        Integer riverWidth,                // blocks
+        Double riverPlace,                 // 0 = through the middle, 1 = along the coast
+        Double riverMouth,                 // how much wider a river gets where it leaves the island
+        Integer lakeCount,                 // 0..MAX_LAKES
+        Double lakeSize,
+        LakeShape lakeShape,
+        LakePlace lakePlace,
+        Integer pondCount,                 // 0..MAX_PONDS
+        Double pondSize,
+        Double seaAmount,                  // share of the coast the sea takes, 0 = no sea
+        Double seaReach,                   // how far inland it comes
+        SeaStyle seaStyle,
+        Double blendAmount,                // share of the ground the second biome gets
+        Ruins ruins2,                      // a second kind of structure
+        Double ruinAmount,
+        Double ruinDecay                   // 0 = almost whole, 1 = mostly rubble
 ) {
     public enum Archways { NONE, OCCASIONAL, MANY }
     public enum Caves { NONE, SPARSE_CAVERNS, SWISS_CHEESE_HOLLOW }
-    public enum BlendPattern { MOUNTAIN_PEAKS, OUTER_RING, PATCHY_POCKETS, SPLIT_HALF }
+    /** The first four are from the first creator; the rest came with Pull #19. */
+    public enum BlendPattern { MOUNTAIN_PEAKS, OUTER_RING, PATCHY_POCKETS, SPLIT_HALF, LOW_GROUND, MIDDLE, STRIPES, RINGS,
+        SPIRAL, WEDGES, FADE, ROUND_SPOTS, VEINS, BESIDE_WATER }
     /** The first three are from the first creator; the rest came with Pull #18. */
     public enum HangingFlora { NONE, SPARSE_VINES, LUSH_ROOTS_AND_SPORES, LEAFY_GARLANDS, FLOWERING_VINES, GLOWING_VINES,
         CRYSTALS, ICICLES, STONE_SPIKES, MIXED }
     public enum HangingPlacement { RIM, EVERYWHERE, CURTAINS, MIDDLE }
-    public enum Ruins { NONE, WEATHERED_PILLARS, OVERGROWN_RUINS }
+    /** The first three are from the first creator; the rest came with Pull #19. */
+    public enum Ruins { NONE, WEATHERED_PILLARS, OVERGROWN_RUINS, WATCHTOWERS, TEMPLES, PYRAMIDS, VILLAGE, GRAVEYARDS,
+        OLD_BRIDGES, ARENAS, STONE_GATES, GIANT_HEADS, OBELISKS, SKY_SHIPS, SKELETONS, MIXED }
+    /** What fills rivers, lakes, ponds and the sea. BIOME: water, or lava on volcanic islands. */
+    public enum WaterKind { BIOME, WATER, FROZEN, LAVA, WATER_LAVA_PONDS, LAVA_WATER_PONDS, TAR, SLIME }
+    public enum RiverShape { GENTLE, STRAIGHT, WINDING, FORKED, BRAIDED, FROM_SPRING, LOOP, RANDOM }
+    public enum LakeShape { NATURAL, ROUND, LONG, CURVED, FINGERS, WITH_ISLET, RANDOM }
+    public enum LakePlace { MIDDLE, SCATTERED, ONE_SIDE, NEAR_EDGE, HIGH_GROUND }
+    public enum SeaStyle { ONE_SIDE, TWO_SIDES, BAYS }
     /** FLAT_30_BLOCK_PLAZA is the paved plaza; since Pull #18 its size comes from spawnSize. */
     public enum SpawnClearing { NATURAL, FLAT_30_BLOCK_PLAZA, GRASSY_CLEARING, FLOWER_GARDEN, STONE_CIRCLE, RUINED_COURT, TREE_RING }
     public enum SpawnPlace { MIDDLE, HIGHEST_POINT, CLIFF_EDGE, WATERSIDE, RANDOM }
@@ -102,6 +133,11 @@ public record IslandSettings(
     public static final int MAX_CAVE_ENTRANCES = 12;
     public static final int MIN_HANGING_LENGTH = 1, MAX_HANGING_LENGTH = 40;
     public static final int MIN_SPAWN_SIZE = 10, MAX_SPAWN_SIZE = 60;
+    /** Pull #19 ranges. */
+    public static final int MAX_RIVERS = 5, MAX_LAKES = 6, MAX_PONDS = 30;
+    /** The second biome never takes less, or more than all but this share. */
+    public static final double MIN_BLEND = 0.05;
+    public static final int MIN_RIVER_WIDTH = 3, MAX_RIVER_WIDTH = 40;
 
     /** Clamps every value into its legal range and fills nulls with defaults. */
     @Nonnull
@@ -150,7 +186,27 @@ public record IslandSettings(
                 clampOr(hangingLength, MIN_HANGING_LENGTH, MAX_HANGING_LENGTH, 6),
                 hangingPlacement == null ? HangingPlacement.RIM : hangingPlacement,
                 spawnPlace == null ? SpawnPlace.MIDDLE : spawnPlace,
-                clampOr(spawnSize, MIN_SPAWN_SIZE, MAX_SPAWN_SIZE, 30));
+                clampOr(spawnSize, MIN_SPAWN_SIZE, MAX_SPAWN_SIZE, 30),
+                waterKind == null ? WaterKind.BIOME : waterKind,
+                clampOr(riverCount, 0, MAX_RIVERS, hydrology == HydrologyMode.CENTRAL_CROSSING_RIVER
+                        || hydrology == HydrologyMode.SIDE_CROSSING_RIVER ? 1 : 0),
+                riverShape == null ? RiverShape.GENTLE : riverShape,
+                clampOr(riverWidth, MIN_RIVER_WIDTH, MAX_RIVER_WIDTH, 11),
+                c01Or(riverPlace, hydrology == HydrologyMode.SIDE_CROSSING_RIVER ? 0.5 : hydrology == HydrologyMode.CENTRAL_CROSSING_RIVER ? 0.0 : 0.3),
+                c01Or(riverMouth, 0.2),
+                clampOr(lakeCount, 0, MAX_LAKES, hydrology == HydrologyMode.CENTRAL_LAGOON_LAKE ? 1 : 0),
+                c01Or(lakeSize, 0.6),
+                lakeShape == null ? LakeShape.NATURAL : lakeShape,
+                lakePlace == null ? LakePlace.MIDDLE : lakePlace,
+                clampOr(pondCount, 0, MAX_PONDS, hydrology == HydrologyMode.SMALL_PONDS ? 8 : 0),
+                c01Or(pondSize, 0.4),
+                c01Or(seaAmount, hydrology == HydrologyMode.HALF_OCEAN_EDGE ? 0.5 : 0.0),
+                c01Or(seaReach, 0.5),
+                seaStyle == null ? SeaStyle.ONE_SIDE : seaStyle,
+                Math.clamp(c01Or(blendAmount, 0.4), MIN_BLEND, 1 - MIN_BLEND),
+                ruins2 == null ? Ruins.NONE : ruins2,
+                c01Or(ruinAmount, 0.4),
+                c01Or(ruinDecay, 0.5));
     }
 
     /**
@@ -194,7 +250,8 @@ public record IslandSettings(
                 0.5, 0.0, Archways.NONE, Caves.NONE, biome, null, BlendPattern.PATCHY_POCKETS,
                 0.5, 0.5, HangingFlora.NONE, HydrologyMode.NONE, 0.2, Ruins.NONE, SpawnClearing.NATURAL, 0.0, false, 0L,
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null).normalized();
+                null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null).normalized();
     }
 
     /** A fully random island ("Randomize island" button). */
@@ -212,12 +269,15 @@ public record IslandSettings(
         WIDTH, SHAPE, EDGE_JAGGEDNESS, TOP_ELEVATION, UNDERSIDE_SPIRE_DEPTH, SATELLITES,
         ROUGHNESS, TERRACING, ARCHWAYS, CAVES, UNDERSIDE_HOLES,
         PRIMARY_BIOME, SECONDARY_BIOME, BLEND_PATTERN, TREE_DENSITY, FLORA_DENSITY, HANGING_FLORA,
-        HYDROLOGY, BOULDER_DENSITY, RUINS, SPAWN_CLEARING, MOUNTAIN_HEIGHT,
+        BOULDER_DENSITY, RUINS, SPAWN_CLEARING, MOUNTAIN_HEIGHT,
         // Pull #18
         MOUNTAIN_COUNT, MOUNTAIN_LAYOUT, MOUNTAIN_SIZE, MOUNTAIN_SHAPE, MOUNTAIN_RUGGEDNESS,
         RAVINE_COUNT, RAVINE_STYLE, RAVINE_WIDTH, RAVINE_DEPTH, CAVE_ENTRANCES,
         BOULDER_SIZE, BOULDER_STYLE, BOULDER_PLACEMENT, FLOWER_DENSITY,
-        HANGING_AMOUNT, HANGING_LENGTH, HANGING_PLACEMENT, SPAWN_PLACE, SPAWN_SIZE
+        HANGING_AMOUNT, HANGING_LENGTH, HANGING_PLACEMENT, SPAWN_PLACE, SPAWN_SIZE,
+        // Pull #19 (these replaced the one "Water / lava" list)
+        WATER_KIND, RIVER_COUNT, RIVER_SHAPE, RIVER_WIDTH, RIVER_PLACE, RIVER_MOUTH, LAKE_COUNT, LAKE_SIZE, LAKE_SHAPE, LAKE_PLACE,
+        POND_COUNT, POND_SIZE, SEA_AMOUNT, SEA_REACH, SEA_STYLE, BLEND_AMOUNT, RUINS_2, RUIN_AMOUNT, RUIN_DECAY
     }
 
     /**
@@ -268,7 +328,6 @@ public record IslandSettings(
             case TREE_DENSITY -> far(o.treeDensity, treeDensity, 1.0);
             case FLORA_DENSITY -> far(o.floraDensity, floraDensity, 1.0);
             case HANGING_FLORA -> o.hangingFlora != hangingFlora;
-            case HYDROLOGY -> o.hydrology != hydrology;
             case BOULDER_DENSITY -> far(o.boulderDensity, boulderDensity, 1.0);
             case RUINS -> o.ruins != ruins;
             case SPAWN_CLEARING -> o.spawnClearing != spawnClearing;
@@ -292,6 +351,25 @@ public record IslandSettings(
             case HANGING_PLACEMENT -> o.hangingPlacement != hangingPlacement;
             case SPAWN_PLACE -> o.spawnPlace != spawnPlace;
             case SPAWN_SIZE -> Math.abs(o.spawnSize - spawnSize) >= 5;
+            case WATER_KIND -> o.waterKind != waterKind;
+            case RIVER_COUNT -> !o.riverCount.equals(riverCount);
+            case RIVER_SHAPE -> o.riverShape != riverShape;
+            case RIVER_WIDTH -> Math.abs(o.riverWidth - riverWidth) >= 3;
+            case RIVER_PLACE -> far(o.riverPlace, riverPlace, 1.0);
+            case RIVER_MOUTH -> far(o.riverMouth, riverMouth, 1.0);
+            case LAKE_COUNT -> !o.lakeCount.equals(lakeCount);
+            case LAKE_SIZE -> far(o.lakeSize, lakeSize, 1.0);
+            case LAKE_SHAPE -> o.lakeShape != lakeShape;
+            case LAKE_PLACE -> o.lakePlace != lakePlace;
+            case POND_COUNT -> !o.pondCount.equals(pondCount);
+            case POND_SIZE -> far(o.pondSize, pondSize, 1.0);
+            case SEA_AMOUNT -> far(o.seaAmount, seaAmount, 0.6);
+            case SEA_REACH -> far(o.seaReach, seaReach, 1.0);
+            case SEA_STYLE -> o.seaStyle != seaStyle;
+            case BLEND_AMOUNT -> far(o.blendAmount, blendAmount, 0.5);
+            case RUINS_2 -> o.ruins2 != ruins2;
+            case RUIN_AMOUNT -> far(o.ruinAmount, ruinAmount, 1.0);
+            case RUIN_DECAY -> far(o.ruinDecay, ruinDecay, 1.0);
         };
     }
 
@@ -325,7 +403,6 @@ public record IslandSettings(
             case TREE_DENSITY -> b.treeDensity = round2(r.nextDouble());
             case FLORA_DENSITY -> b.floraDensity = round2(r.nextDouble());
             case HANGING_FLORA -> b.hangingFlora = pick(r, HangingFlora.values());
-            case HYDROLOGY -> b.hydrology = pick(r, HydrologyMode.values());
             case BOULDER_DENSITY -> b.boulderDensity = round2(r.nextDouble());
             case RUINS -> b.ruins = pick(r, Ruins.values());
             case SPAWN_CLEARING -> b.spawnClearing = pick(r, SpawnClearing.values());
@@ -352,6 +429,26 @@ public record IslandSettings(
             case HANGING_PLACEMENT -> b.hangingPlacement = pick(r, HangingPlacement.values());
             case SPAWN_PLACE -> b.spawnPlace = pick(r, SpawnPlace.values());
             case SPAWN_SIZE -> b.spawnSize = MIN_SPAWN_SIZE + 2 * r.nextInt(16);
+            // Mostly the biome's own water: tar or slime everywhere is something a player picks on purpose.
+            case WATER_KIND -> b.waterKind = r.nextInt(3) > 0 ? WaterKind.BIOME : WaterKind.values()[r.nextInt(WaterKind.LAVA_WATER_PONDS.ordinal() + 1)];
+            case RIVER_COUNT -> b.riverCount = r.nextInt(5) < 2 ? 0 : 1 + r.nextInt(3);
+            case RIVER_SHAPE -> b.riverShape = pick(r, RiverShape.values());
+            case RIVER_WIDTH -> b.riverWidth = 5 + r.nextInt(16);
+            case RIVER_PLACE -> b.riverPlace = round2(r.nextDouble());
+            case RIVER_MOUTH -> b.riverMouth = round2(r.nextDouble());
+            case LAKE_COUNT -> b.lakeCount = r.nextBoolean() ? 0 : 1 + r.nextInt(3);
+            case LAKE_SIZE -> b.lakeSize = round2(r.nextDouble());
+            case LAKE_SHAPE -> b.lakeShape = pick(r, LakeShape.values());
+            case LAKE_PLACE -> b.lakePlace = pick(r, LakePlace.values());
+            case POND_COUNT -> b.pondCount = r.nextInt(3) == 0 ? 0 : 1 + r.nextInt(8);
+            case POND_SIZE -> b.pondSize = round2(r.nextDouble());
+            case SEA_AMOUNT -> b.seaAmount = r.nextInt(3) > 0 ? 0 : round2(0.1 + 0.5 * r.nextDouble());
+            case SEA_REACH -> b.seaReach = round2(r.nextDouble());
+            case SEA_STYLE -> b.seaStyle = pick(r, SeaStyle.values());
+            case BLEND_AMOUNT -> b.blendAmount = round2(0.2 + 0.5 * r.nextDouble());
+            case RUINS_2 -> b.ruins2 = r.nextBoolean() ? Ruins.NONE : pick(r, Ruins.values());
+            case RUIN_AMOUNT -> b.ruinAmount = round2(r.nextDouble());
+            case RUIN_DECAY -> b.ruinDecay = round2(r.nextDouble());
         }
         return b.build().normalized();
     }
@@ -375,6 +472,11 @@ public record IslandSettings(
         b.caveEntrances = caveEntrances; b.flowerDensity = flowerDensity; b.hangingAmount = hangingAmount;
         b.hangingLength = hangingLength; b.hangingPlacement = hangingPlacement; b.spawnPlace = spawnPlace;
         b.spawnSize = spawnSize;
+        b.waterKind = waterKind; b.riverCount = riverCount; b.riverShape = riverShape; b.riverWidth = riverWidth;
+        b.riverPlace = riverPlace; b.riverMouth = riverMouth; b.lakeCount = lakeCount; b.lakeSize = lakeSize;
+        b.lakeShape = lakeShape; b.lakePlace = lakePlace; b.pondCount = pondCount; b.pondSize = pondSize;
+        b.seaAmount = seaAmount; b.seaReach = seaReach; b.seaStyle = seaStyle; b.blendAmount = blendAmount;
+        b.ruins2 = ruins2; b.ruinAmount = ruinAmount; b.ruinDecay = ruinDecay;
         return b;
     }
 
@@ -403,6 +505,15 @@ public record IslandSettings(
         public BoulderPlacement boulderPlacement;
         public HangingPlacement hangingPlacement;
         public SpawnPlace spawnPlace;
+        // Pull #19: the same
+        public Integer riverCount, riverWidth, lakeCount, pondCount;
+        public Double riverPlace, riverMouth, lakeSize, pondSize, seaAmount, seaReach, blendAmount, ruinAmount, ruinDecay;
+        public WaterKind waterKind;
+        public RiverShape riverShape;
+        public LakeShape lakeShape;
+        public LakePlace lakePlace;
+        public SeaStyle seaStyle;
+        public Ruins ruins2;
 
         @Nonnull
         public IslandSettings build() {
@@ -411,7 +522,9 @@ public record IslandSettings(
                     floraDensity, hangingFlora, hydrology, boulderDensity, ruins, spawnClearing, mountainHeight, undersideHoles, terrainMillis,
                     mountainCount, mountainSize, mountainShape, mountainRuggedness, mountainLayout, ravineCount,
                     ravineWidth, ravineDepth, ravineStyle, boulderSize, boulderStyle, boulderPlacement, caveEntrances,
-                    flowerDensity, hangingAmount, hangingLength, hangingPlacement, spawnPlace, spawnSize);
+                    flowerDensity, hangingAmount, hangingLength, hangingPlacement, spawnPlace, spawnSize,
+                    waterKind, riverCount, riverShape, riverWidth, riverPlace, riverMouth, lakeCount, lakeSize, lakeShape,
+                    lakePlace, pondCount, pondSize, seaAmount, seaReach, seaStyle, blendAmount, ruins2, ruinAmount, ruinDecay);
         }
     }
 

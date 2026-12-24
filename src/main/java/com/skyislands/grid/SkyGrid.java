@@ -72,6 +72,12 @@ public final class SkyGrid {
      * "terrainV18SinceMillis", filled in the first time the server runs Pull #18. Older islands keep their shape.
      */
     public static volatile long TERRAIN_V18_SINCE_MILLIS = Long.MAX_VALUE;
+    /**
+     * Pull #19: islands created from this time on use the new water (rivers, lakes, ponds and sea together), the biome mix
+     * amount and the new structures. Set by SkyConfig from config.json "terrainV19SinceMillis", filled in the first time
+     * the server runs Pull #19. Older islands keep their shape.
+     */
+    public static volatile long TERRAIN_V19_SINCE_MILLIS = Long.MAX_VALUE;
     /** Islands created before this time (2026-12-18 02:25 UTC) keep their original deep-underside shape. */
     public static final long LEGACY_SHAPE_CUTOFF_MILLIS = 1797560700_000L;
 

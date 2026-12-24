@@ -34,7 +34,8 @@ public final class BlockPalette {
     /** Extra blocks used only by islands made with the island creator. */
     public final Decor decor;
 
-    public enum TreeStyle { ROUND, CONE, PALM, TALL }
+    /** GIANT (redwoods), BAMBOO and CAP (big mushrooms) came with Pull #19. */
+    public enum TreeStyle { ROUND, CONE, PALM, TALL, GIANT, BAMBOO, CAP }
 
     /**
      * Decoration blocks for creator islands. Every slot falls back to something that exists
@@ -180,6 +181,50 @@ public final class BlockPalette {
             // Open grassland: sunny grass, a lone oak here and there.
             case PLAINS -> new BlockPalette(or(id("Soil_Grass_Sunny", "Soil_Grass"), grass), dirt, stone,
                     or(id("Rock_Shale"), stone), id("Wood_Oak_Trunk"), id("Plant_Leaves_Oak"), 0.05, TreeStyle.ROUND);
+            // Pull #19. Every slot falls back to a block an older biome already uses.
+            case SWAMP -> new BlockPalette(or(id("Soil_Grass_Wet", "Soil_Grass_Deep"), grass), or(id("Soil_Mud"), dirt), stone,
+                    or(id("Rock_Shale"), stone), id("Wood_Sallow_Trunk", "Wood_Oak_Trunk"),
+                    id("Plant_Leaves_Sallow", "Plant_Leaves_Oak"), 0.35, TreeStyle.ROUND);
+            case AUTUMN_FOREST -> new BlockPalette(grass, dirt, stone, or(id("Rock_Shale"), stone),
+                    id("Wood_Maple_Trunk", "Wood_Oak_Trunk"), id("Plant_Leaves_Autumn", "Plant_Leaves_Maple", "Plant_Leaves_Oak"), 0.55, TreeStyle.ROUND);
+            case BIRCH_FOREST -> new BlockPalette(or(id("Soil_Grass_Sunny"), grass), dirt, stone, or(id("Rock_Shale"), stone),
+                    id("Wood_Birch_Trunk", "Wood_Oak_Trunk"), id("Plant_Leaves_Birch", "Plant_Leaves_Oak"), 0.55, TreeStyle.TALL);
+            case AZURE_FOREST -> new BlockPalette(or(id("Soil_Grass_Deep"), grass), dirt, stone, or(id("Rock_Slate", "Rock_Shale"), stone),
+                    id("Wood_Azure_Trunk", "Wood_Oak_Trunk"), id("Plant_Leaves_Azure", "Plant_Leaves_Oak"), 0.55, TreeStyle.ROUND);
+            case REDWOOD_FOREST -> new BlockPalette(or(id("Soil_Grass_Cold"), grass), or(id("Soil_Dirt_Cold"), dirt), stone,
+                    or(id("Rock_Slate", "Rock_Shale"), stone), id("Wood_Redwood_Trunk", "Wood_Fir_Trunk"),
+                    id("Plant_Leaves_Redwood", "Plant_Leaves_Fir"), 0.5, TreeStyle.GIANT);
+            case BAMBOO_GROVE -> new BlockPalette(or(id("Soil_Grass_Wet", "Soil_Grass_Deep"), grass), dirt, stone, or(id("Rock_Shale"), stone),
+                    id("Wood_Bamboo_Trunk", "Wood_Jungle_Trunk", "Wood_Oak_Trunk"),
+                    id("Plant_Leaves_Bamboo", "Plant_Leaves_Jungle", "Plant_Leaves_Oak"), 0.9, TreeStyle.BAMBOO);
+            case MUSHROOM_GROVE -> new BlockPalette(or(id("Soil_Grass_Deep"), grass), dirt, stone, or(id("Rock_Shale"), stone),
+                    id("Plant_Crop_Mushroom_Block_Red_Trunk", "Wood_Birch_Trunk", "Wood_Oak_Trunk"),
+                    id("Plant_Crop_Mushroom_Block_Red", "Plant_Leaves_Autumn", "Plant_Leaves_Oak"), 0.4, TreeStyle.CAP);
+            case WHITE_BEACH -> {
+                int white = or(id("Soil_Sand_White", "Soil_Sand", "Sand"), dirt);
+                int sandstone = or(id("Rock_Sandstone", "Rock_SandStone"), stone);
+                yield new BlockPalette(white, white, sandstone, stone,
+                        id("Wood_Palm_Trunk"), id("Plant_Leaves_Palm", "Plant_Leaves_Palm_Oasis"), 0.18, TreeStyle.PALM);
+            }
+            case BADLANDS -> {
+                int red = or(id("Rock_Sandstone_Red", "Rock_Sandstone"), stone);
+                yield new BlockPalette(or(id("Soil_Sand_Red", "Soil_Sand"), red), red, red, or(id("Rock_Sandstone"), red),
+                        id("Wood_Dry_Trunk", "Wood_Burnt_Trunk"), id("Plant_Leaves_Dry", "Plant_Leaves_Dead"), 0.04, TreeStyle.ROUND);
+            }
+            case GLACIER -> {
+                int ice = or(id("Rock_Ice", "Ice"), stone);
+                int snow = or(id("Soil_Snow", "Snow"), ice);
+                yield new BlockPalette(snow, ice, ice, stone, id("Wood_Ice_Trunk", "Wood_Fir_Trunk"),
+                        id("Plant_Leaves_Fir_Snow", "Plant_Leaves_Fir"), 0.03, TreeStyle.CONE);
+            }
+            case CHARRED_FOREST -> {
+                int basalt = or(id("Rock_Basalt"), stone);
+                yield new BlockPalette(or(id("Soil_Grass_Burnt", "Soil_Ash"), basalt), or(id("Soil_Dirt_Burnt"), basalt), basalt,
+                        or(id("Rock_Volcanic"), basalt), id("Wood_Burnt_Trunk"), id("Plant_Leaves_Burnt"), 0.5, TreeStyle.TALL);
+            }
+            case PETRIFIED_FOREST -> new BlockPalette(or(id("Soil_Dirt_Dry", "Soil_Grass_Dry"), dirt), dirt, stone, or(id("Rock_Slate", "Rock_Shale"), stone),
+                    id("Wood_Petrified_Trunk", "Wood_Dry_Trunk", "Wood_Burnt_Trunk"), id("Plant_Leaves_Petrified", "Plant_Leaves_Dead", "Plant_Leaves_Burnt"),
+                    0.35, TreeStyle.TALL);
         };
     }
 
@@ -268,6 +313,31 @@ public final class BlockPalette {
                     id("Plant_Flower_Common_Pink", "Plant_Flower_Common_Red"), bush},
                     vine, oakRoots, 0, sand, p.subsurface, stoneBrick, cobble, mossyCobble, pillar, pillarBase,
                     rubbleStone, stone, mossyCobble, leaves, stoneOres, true);
+            // Pull #19
+            case SWAMP, AUTUMN_FOREST, BIRCH_FOREST, AZURE_FOREST, REDWOOD_FOREST, BAMBOO_GROVE, MUSHROOM_GROVE ->
+                    new Decor(new int[]{grassTuft, grassTuft, fern, bush, mushroom},
+                    vine, oakRoots, spore, sand, or(id(biome == CuratedBiome.SWAMP ? "Soil_Mud" : "Soil_Gravel"), p.subsurface), stoneBrick, cobble, mossyCobble,
+                    pillar, pillarBase, rubbleStone, stone, mossyCobble, leaves, stoneOres, true);
+            case WHITE_BEACH -> new Decor(new int[]{id("Plant_Bush_Arid_Palm", "Plant_Bush_Dry"), id("Plant_Grass_Arid", "Plant_Grass_Dry")},
+                    vine, or(id("Wood_Palm_Roots", "Wood_Roots_Palm"), oakRoots), 0, p.surface, p.surface,
+                    or(id("Rock_Sandstone_Brick", "Rock_Sand_Brick"), stoneBrick), or(id("Rock_Sandstone_Cobble", "Rock_Sandstone_Brick"), cobble), mossyCobble,
+                    id("Rock_Sandstone_Brick_Pillar_Middle"), id("Rock_Sandstone_Brick_Pillar_Base"), id("Rubble_Sandstone"),
+                    p.stone, p.stone, leaves, new int[0], false);
+            case BADLANDS -> new Decor(new int[]{id("Plant_Cactus_1", "Plant_Cactus"), id("Plant_Bush_Arid_Red", "Plant_Bush_Dead"), id("Rubble_Sandstone")},
+                    id("Plant_Vine_Wall_Dry", "Plant_Vine"), or(id("Wood_Dry_Roots"), oakRoots), 0, p.surface, p.stone,
+                    or(id("Rock_Sandstone_Brick_Red", "Rock_Sandstone_Brick"), p.stone), or(id("Rock_Sandstone_Brick"), p.stone), 0,
+                    id("Rock_Sandstone_Brick_Pillar_Middle"), id("Rock_Sandstone_Brick_Pillar_Base"), id("Rubble_Sandstone"),
+                    p.stone, p.deepStone, 0, new int[0], false);
+            case GLACIER -> new Decor(new int[]{id("Rubble_Ice", "Rock_Ice_Rubble_Small")},
+                    0, 0, 0, p.surface, p.stone, stoneBrick, cobble, 0, pillar, pillarBase, id("Rubble_Ice"),
+                    p.stone, p.stone, 0, new int[0], false);
+            case CHARRED_FOREST -> new Decor(new int[]{id("Plant_Bush_Dead", "Plant_Bush_Burnt"), id("Rubble_Basalt")},
+                    0, id("Wood_Burnt_Roots", "Wood_Dry_Roots"), id("Rock_Crystal_Red_Small"), or(id("Soil_Sand_Ashen", "Soil_Ash"), p.stone), p.subsurface,
+                    or(id("Rock_Basalt_Brick", "Rock_Basalt_Cobble"), p.stone), or(id("Rock_Basalt_Cobble"), p.stone), 0,
+                    0, 0, id("Rubble_Basalt"), p.stone, p.stone, 0, new int[0], false);
+            case PETRIFIED_FOREST -> new Decor(new int[]{id("Plant_Grass_Gnarled", "Plant_Grass_Dry"), id("Plant_Bush_Dead_Twisted", "Plant_Bush_Dead"), rubbleStone},
+                    id("Plant_Vine_Wall_Dead", "Plant_Vine"), or(id("Wood_Dry_Roots"), oakRoots), 0, or(id("Soil_Gravel"), sand), p.subsurface,
+                    stoneBrick, cobble, mossyCobble, pillar, pillarBase, rubbleStone, stone, mossyCobble, 0, new int[0], false);
         };
         lookExtras(d, biome, p);
         landExtras(d, biome, p);
@@ -307,15 +377,41 @@ public final class BlockPalette {
                 d.accents = pick(id("Rubble_Volcanic", "Rock_Rubble_Volcanic_Small"), id("Rubble_Basalt"),
                         id("Rock_Volcanic_Cracked_Lava", "Rock_Volcanic_Cracked_Incandescent"));
             }
+            // Pull #19
+            case SWAMP -> {
+                d.shortGrass = pick(id("Plant_Grass_Wet_Overgrown", "Plant_Grass_Lush"), id("Plant_Reeds_Marsh", "Plant_Grass_Wet_Tall"), tuft);
+                d.shrubs = pick(bush, id("Plant_Fern_Wet_Giant", "Plant_Fern")); d.accents = pick(mushroom, id("Plant_Crop_Mushroom_Common_Lime")); d.fern = fern;
+            }
+            case AUTUMN_FOREST -> { d.shortGrass = pick(tuft); d.shrubs = pick(bush); d.accents = pick(id("Plant_Leaves_Autumn_Floor"), id("Plant_Leaves_Autumn_Floor"), mushroom, id("Plant_Crop_Mushroom_Cap_Brown")); d.fern = fern; }
+            case BIRCH_FOREST -> { d.shortGrass = pick(tuft, id("Plant_Grass_Lush_Short", "Plant_Grass_Lush")); d.shrubs = pick(bush); d.accents = pick(mushroom); d.fern = fern; }
+            case AZURE_FOREST -> { d.shortGrass = pick(tuft); d.shrubs = pick(bush); d.accents = pick(id("Plant_Crop_Mushroom_Common_Blue"), id("Plant_Crop_Mushroom_Glowing_Blue")); d.fern = fern; }
+            case REDWOOD_FOREST -> { d.shortGrass = pick(id("Plant_Fern_Forest", "Plant_Fern"), tuft); d.shrubs = pick(bush); d.accents = pick(id("Plant_Crop_Mushroom_Cap_Brown"), d.rubble); d.fern = or(id("Plant_Fern_Forest"), fern); }
+            case BAMBOO_GROVE -> { d.shortGrass = pick(id("Plant_Grass_Jungle", "Plant_Grass_Lush"), tuft); d.shrubs = pick(id("Plant_Fern_Jungle", "Plant_Fern"), bush); d.accents = pick(mushroom); d.fern = fern; }
+            case MUSHROOM_GROVE -> {
+                d.shortGrass = pick(tuft, id("Plant_Crop_Mushroom_Common_Brown"), id("Plant_Crop_Mushroom_Common_Lime"));
+                d.shrubs = pick(id("Plant_Crop_Mushroom_Boomshroom_Small"), id("Plant_Crop_Mushroom_Flatcap_Green"), id("Plant_Crop_Mushroom_Flatcap_Blue"));
+                d.accents = pick(id("Plant_Crop_Mushroom_Glowing_Green"), id("Plant_Crop_Mushroom_Glowing_Purple"), id("Plant_Crop_Mushroom_Glowing_Orange"), mushroom);
+                d.fern = fern;
+            }
+            case WHITE_BEACH -> { d.shortGrass = pick(id("Plant_Grass_Arid", "Plant_Grass_Dry")); d.shrubs = pick(id("Plant_Bush_Arid_Palm", "Plant_Bush_Dry")); d.accents = pick(d.rubble); }
+            case BADLANDS -> {
+                d.shortGrass = pick(id("Plant_Grass_Arid", "Plant_Grass_Dry"));
+                d.shrubs = pick(id("Plant_Bush_Arid_Red", "Plant_Bush_Dead"), id("Plant_Cactus_1", "Plant_Cactus"), id("Plant_Cactus_Ball_1", "Plant_Cactus_1"));
+                d.accents = pick(d.rubble);
+            }
+            case GLACIER -> { d.shrubs = pick(id("Rubble_Ice", "Rock_Ice_Rubble_Small")); d.accents = pick(d.rubble, d.rubble, d.rubble, d.rubble, d.rubble, d.rubble, d.rubble, id("Rock_Crystal_Blue_Small")); }
+            case CHARRED_FOREST -> { d.shrubs = pick(id("Plant_Bush_Dead", "Plant_Bush_Burnt")); d.accents = pick(d.rubble, id("Rock_Volcanic_Cracked_Lava", "Rock_Volcanic_Cracked_Incandescent")); }
+            case PETRIFIED_FOREST -> { d.shortGrass = pick(id("Plant_Grass_Gnarled", "Plant_Grass_Dry")); d.shrubs = pick(id("Plant_Bush_Dead_Twisted", "Plant_Bush_Dead")); d.accents = pick(d.rubble); }
         }
-        boolean dry = biome == CuratedBiome.DESERT_OASIS || biome == CuratedBiome.SAVANNA_MESA;
+        boolean dry = biome == CuratedBiome.DESERT_OASIS || biome == CuratedBiome.SAVANNA_MESA || biome == CuratedBiome.BADLANDS
+                || biome == CuratedBiome.PETRIFIED_FOREST;
         int green = id("Plant_Vine_Hanging", "Plant_Vine", "Plant_Vines", "Plant_Vine_Wall");
         d.hangVine = or(dry ? id("Plant_Vine_Dry", "Plant_Vine") : 0, or(green, p.leaves));
         d.hangRoots = or(d.roots, or(id("Wood_Oak_Roots", "Wood_Roots_Oak"), d.hangVine));
         d.hangLeaves = or(p.leaves, d.hangVine);
         d.hangGlow = id("Plant_Crop_Mushroom_Glowing_Blue", "Plant_Crop_Mushroom_Glowing_Green", "Rock_Crystal_Blue_Small");
         d.hangFlower = d.flowers.length > 0 ? d.flowers[0] : id("Plant_Flower_Common_Pink", "Plant_Flower_Common_Red");
-        boolean hot = biome == CuratedBiome.VOLCANIC_DEVASTATED || dry;
+        boolean hot = biome == CuratedBiome.VOLCANIC_DEVASTATED || biome == CuratedBiome.CHARRED_FOREST || dry;
         d.crystalBlock = hot ? id("Rock_Crystal_Red_Block", "Rock_Crystal_Purple_Block") : id("Rock_Crystal_Blue_Block", "Rock_Crystal_Purple_Block");
         d.crystalTip = hot ? id("Rock_Crystal_Red_Small", "Rock_Crystal_Purple_Small") : id("Rock_Crystal_Blue_Small", "Rock_Crystal_Purple_Small");
         d.iceBlock = id("Rock_Ice", "Ice");
@@ -337,15 +433,15 @@ public final class BlockPalette {
         int redCrystal = id("Rock_Crystal_Red_Small");
         int white = id("Rock_Crystal_White_Small", "Rock_Crystal_Blue_Small");
         switch (biome) {
-            case DESERT_OASIS, SAVANNA_MESA -> {
+            case DESERT_OASIS, SAVANNA_MESA, BADLANDS, WHITE_BEACH -> {
                 d.caveFloor = pick(stalagmite, d.rubble, d.rubble, redCrystal);
                 d.caveGlow = or(redCrystal, blue);
             }
-            case VOLCANIC_DEVASTATED -> {
+            case VOLCANIC_DEVASTATED, CHARRED_FOREST -> {
                 d.caveFloor = pick(d.rubble, d.rubble, redCrystal);
                 d.caveGlow = or(redCrystal, glowShroom);
             }
-            case FROZEN_TUNDRA -> {
+            case FROZEN_TUNDRA, GLACIER -> {
                 d.caveFloor = pick(stalagmite, d.rubble, white, blue);
                 d.caveGlow = or(blue, white);
             }
@@ -405,6 +501,40 @@ public final class BlockPalette {
                 d.drip = id("Rock_Stone_Stalactite_Small"); d.dripLarge = id("Rock_Stone_Stalactite_Large");
                 d.grassAlt = id("Soil_Grass", "Soil_Grass_Deep"); d.mossRock = id("Rock_Stone_Mossy");
             }
+            // Pull #19: the second ground block is what gives each of these its look
+            case SWAMP, AUTUMN_FOREST, BIRCH_FOREST, AZURE_FOREST, REDWOOD_FOREST, BAMBOO_GROVE, MUSHROOM_GROVE, PETRIFIED_FOREST -> {
+                d.gravel = or(biome == CuratedBiome.PETRIFIED_FOREST ? 0 : id("Soil_Gravel_Mossy"), gravel);
+                d.drip = id("Rock_Stone_Stalactite_Small"); d.dripLarge = id("Rock_Stone_Stalactite_Large");
+                if (biome != CuratedBiome.PETRIFIED_FOREST) d.mossRock = id("Rock_Stone_Mossy");
+                d.grassAlt = switch (biome) {
+                    case SWAMP -> id("Soil_Mud", "Soil_Grass_Deep");
+                    case AUTUMN_FOREST -> id("Soil_Leaves", "Soil_Grass_Dry");
+                    case AZURE_FOREST -> id("Soil_Grass_Wet", "Soil_Grass");
+                    case REDWOOD_FOREST -> id("Soil_Needles", "Soil_Grass_Deep");
+                    case MUSHROOM_GROVE -> id("Plant_Crop_Mushroom_Block_Purple_Mycelium", "Soil_Grass_Wet");
+                    case PETRIFIED_FOREST -> id("Soil_Grass_Dry", "Soil_Dirt");
+                    default -> id("Soil_Grass_Deep");
+                };
+            }
+            case WHITE_BEACH -> {
+                d.gravel = or(id("Soil_Gravel_Sand"), gravel);
+                d.drip = id("Rock_Sandstone_Stalactite_Small"); d.dripLarge = id("Rock_Sandstone_Stalactite_Large");
+                d.grassAlt = id("Soil_Grass_Sunny", "Soil_Grass");
+            }
+            case BADLANDS -> {
+                d.gravel = or(id("Soil_Gravel_Sand_Red"), gravel);
+                d.drip = id("Rock_Sandstone_Red_Stalactite_Small"); d.dripLarge = id("Rock_Sandstone_Red_Stalactite_Large");
+                d.grassAlt = id("Soil_Dirt_Dry", "Soil_Sand");
+            }
+            case GLACIER -> {
+                d.gravel = or(id("Rock_Ice", "Ice"), gravel);
+                d.drip = id("Rock_Ice_Icicles", "Rock_Stone_Stalactite_Small"); d.dripLarge = id("Rock_Ice_Stalactite_Large", "Rock_Stone_Stalactite_Large");
+            }
+            case CHARRED_FOREST -> {
+                d.gravel = or(id("Soil_Dirt_Burnt"), gravel);
+                d.drip = id("Rock_Basalt_Stalactite_Small", "Rock_Volcanic_Stalactite_Small"); d.dripLarge = id("Rock_Basalt_Stalactite_Large", "Rock_Volcanic_Stalactite_Large");
+                d.grassAlt = id("Soil_Ash", "Soil_Dirt_Burnt");
+            }
         }
         if (d.dripLarge <= 0) d.dripLarge = d.drip;
         meadows(d, biome);
@@ -447,10 +577,45 @@ public final class BlockPalette {
                         "Plant_Flower_Flax_Blue", "Plant_Flower_Flax_Yellow", "Plant_Flower_Bushy_White",
                         "Plant_Flower_Tall_Yellow", "Plant_Flower_Tall_Red"};
             }
+            // Pull #19
+            case SWAMP -> {
+                grass = new String[]{"Plant_Grass_Wet_Tall", "Plant_Grass_Wet_Tall", "Plant_Reeds_Marsh", "Plant_Grass_Wet_Overgrown"};
+                flowers = new String[]{"Plant_Flower_Orchid_Purple", "Plant_Flower_Common_White", "Plant_Flower_Common_Violet", "Plant_Flower_Bushy_White"};
+            }
+            case AUTUMN_FOREST -> {
+                grass = new String[]{"Plant_Grass_Sharp_Tall", "Plant_Grass_Dry_Tall", "Plant_Grass_Lush_Tall"};
+                flowers = new String[]{"Plant_Flower_Common_Orange", "Plant_Flower_Common_Red", "Plant_Flower_Common_Yellow", "Plant_Flower_Bushy_Orange", "Plant_Flower_Bushy_Red"};
+            }
+            case BIRCH_FOREST -> {
+                grass = new String[]{"Plant_Grass_Lush_Tall", "Plant_Grass_Lush_Tall", "Plant_Grass_Lush"};
+                flowers = new String[]{"Plant_Flower_Common_White", "Plant_Flower_Common_Pink", "Plant_Flower_Common_Yellow", "Plant_Flower_Bushy_White", "Plant_Flower_Flax_Blue"};
+            }
+            case AZURE_FOREST -> {
+                grass = new String[]{"Plant_Grass_Lush_Tall", "Plant_Grass_Sharp_Tall"};
+                flowers = new String[]{"Plant_Flower_Common_Blue", "Plant_Flower_Common_Cyan", "Plant_Flower_Flax_Blue", "Plant_Flower_Bushy_Blue", "Plant_Flower_Bushy_Cyan", "Plant_Flower_Tall_Cyan"};
+            }
+            case REDWOOD_FOREST -> {
+                grass = new String[]{"Plant_Grass_Sharp_Tall", "Plant_Fern_Forest", "Plant_Grass_Rocky_Tall"};
+                flowers = new String[]{"Plant_Flower_Common_White", "Plant_Flower_Common_Purple", "Plant_Flower_Bushy_Purple"};
+            }
+            case BAMBOO_GROVE -> {
+                grass = new String[]{"Plant_Grass_Jungle_Tall", "Plant_Grass_Jungle", "Plant_Grass_Wet_Tall"};
+                flowers = new String[]{"Plant_Flower_Orchid_Pink", "Plant_Flower_Orchid_Yellow", "Plant_Flower_Common_Pink", "Plant_Flower_Common_White"};
+            }
+            case MUSHROOM_GROVE -> {
+                grass = new String[]{"Plant_Grass_Lush_Tall", "Plant_Grass_Wet_Tall"};
+                flowers = new String[]{"Plant_Flower_Common_Violet", "Plant_Flower_Common_Purple", "Plant_Flower_Bushy_Violet", "Plant_Flower_Common_Cyan"};
+            }
+            case WHITE_BEACH -> {
+                grass = new String[]{"Plant_Grass_Arid_Tall"};
+                flowers = new String[]{"Plant_Flower_Orchid_Pink", "Plant_Flower_Orchid_Orange", "Plant_Flower_Common_Yellow"};
+            }
+            case BADLANDS -> { grass = new String[]{"Plant_Grass_Arid_Tall", "Plant_Grass_Dry_Tall"}; flowers = new String[0]; }
+            case PETRIFIED_FOREST -> { grass = new String[]{"Plant_Grass_Dry_Tall", "Plant_Grass_Gnarled"}; flowers = new String[0]; }
             // Cold, dry and burnt ground: only fitting grass, no flowers.
             case FROZEN_TUNDRA -> { grass = new String[]{"Plant_Grass_Winter_Tall", "Plant_Grass_Snowy_Tall"}; flowers = new String[0]; }
             case DESERT_OASIS -> { grass = new String[]{"Plant_Grass_Arid_Tall"}; flowers = new String[0]; }
-            default -> { grass = new String[0]; flowers = new String[0]; }   // volcanic: none
+            default -> { grass = new String[0]; flowers = new String[0]; }   // volcanic, charred forest and glacier: none
         }
         d.meadowGrass = java.util.Arrays.stream(grass).mapToInt(BlockPalette::id).filter(i -> i > 0).toArray();
         d.meadowFlowers = java.util.Arrays.stream(flowers).mapToInt(BlockPalette::id).filter(i -> i > 0).toArray();
@@ -505,6 +670,18 @@ public final class BlockPalette {
             case SAVANNA_MESA -> 0xFFB3A845;
             case CRYSTAL_MYSTIC -> 0xFF4FB89A;
             case PLAINS -> 0xFF6BAF2E;
+            case SWAMP -> 0xFF5C7A3A;
+            case AUTUMN_FOREST -> 0xFFA8983A;
+            case BIRCH_FOREST -> 0xFF7DB83C;
+            case AZURE_FOREST -> 0xFF3F9A7E;
+            case REDWOOD_FOREST -> 0xFF557F35;
+            case BAMBOO_GROVE -> 0xFF62B336;
+            case MUSHROOM_GROVE -> 0xFF5F8F52;
+            case WHITE_BEACH -> 0xFF8CBF4A;
+            case BADLANDS -> 0xFFB08A45;
+            case GLACIER -> 0xFF8FB8AE;
+            case CHARRED_FOREST -> 0xFF6E6A44;
+            case PETRIFIED_FOREST -> 0xFF93905C;
         };
     }
 

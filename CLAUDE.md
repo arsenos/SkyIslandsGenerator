@@ -12,7 +12,8 @@ Builds and tests happen on Sam's PC.
   creator menu and map fixes, new shapes. Not compiled or tested in game before the PR was opened.
 - Pull #18, version 0.11.0 (Dec 24, 2026): Pull B, land and decor (mountains, ravines, boulders, cave entrances, grass and
   flowers, hanging plants, spawn areas), built on top of #17. Not compiled or tested in game before the PR was opened.
-- Then Pull #19: Pull C (water, biomes, structures), on top of #18. Sam merges once, through Pull #19, which holds all three.
+- Pull #19, version 0.12.0 (Dec 24, 2026): Pull C (water, biomes, structures), built on top of #18. PR #19 holds all three:
+  Sam merges only that one, with a normal merge commit. Not compiled or tested in game before the PR was opened.
 
 ## Rules for any Claude working here (Sam's rules)
 - Execute no mod code changes until Sam says go.
@@ -48,8 +49,11 @@ Builds and tests happen on Sam's PC.
 - Probably not live source, leave alone unless Sam asks (unsure what each is for):
   the root `SkyIslandsPlugin.java`, `backup-src-*`, `src-myedits-*`, `src-old-*`, `_deploy/`,
   `ap*.txt`, `m2part*.txt` (these look like packed archives), `next-batch.md` (older notes).
-- Island terrain has versions, by the island's creation time: `terrainV17SinceMillis` and `terrainV18SinceMillis`
+- Island terrain has versions, by the island's creation time: `terrainV17SinceMillis`, `terrainV18SinceMillis` and `terrainV19SinceMillis`
   (`SkyGrid`, `config.json`). Older islands must keep generating exactly as before, because their terrain is made as
   players walk into it. The Pull #18 land options live in `worldgen/LandV18.java`; `CreatorTerrain` calls it only for new islands.
+  Pull #19 is in `worldgen/WaterV19.java` (rivers, lakes, ponds, sea), `MixV19.java` (biome mix) and `StructuresV19.java`.
+- A new biome: `CuratedBiome`, then every `switch` in `BlockPalette` (blocks, decor, plants, looks, meadows, tint), `noFlowers` in
+  `IslandCreatorPage` and `snowOk` in `CreatorTerrain`, and its French name.
 - New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in
   `normalized()`, a `Field`, a row, help and values in `IslandCreatorPage`, and the French in `lang/fr-ui.txt`.

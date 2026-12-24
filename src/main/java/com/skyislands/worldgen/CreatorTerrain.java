@@ -92,6 +92,13 @@ final class CreatorTerrain {
     private final boolean v17;
     /** Pull #18: the new land options. Null on islands made before (config.json "terrainV18SinceMillis"). */
     @Nullable private final LandV18 land;
+    /** Pull #19: the new water, structures and biome mixes. Null on islands made before (config.json "terrainV19SinceMillis"). */
+    @Nullable private final WaterV19 water;
+    @Nullable private final MixV19 mix;
+    /** Pull #19: the fluid of the ponds if it's another one than the rest of the water, and the ice on frozen water. */
+    private final int altFluid;
+    private final boolean altLava;
+    private final int iceId;
     /** V17, "On the peaks": the second biome starts at this ground height (found once from the finished heights). */
     private double peakLine = Double.MAX_VALUE;
     /** V7: how far from the water's edge (blocks) the shore slope limits the ground. */
@@ -130,7 +137,7 @@ final class CreatorTerrain {
     private final Noise hillN;
     private final Noise ridgeN;
     final Noise depthN;
-    private final Noise blendN;
+    final Noise blendN;
     final Noise patchN;
     final Noise canyonN;
     final Noise warpN;
@@ -171,12 +178,12 @@ final class CreatorTerrain {
     int spawnX, spawnZ, spawnTop;
     double plazaR;
     int plazaY;
-    private boolean plazaActive;
+    boolean plazaActive;
     double clearR;
 
     // ------------------------------------------------------------------ features
     private Sat[] sats = new Sat[0];
-    private final List<double[]> ruinSites = new ArrayList<>();     // {x, z, r}
+    final List<double[]> ruinSites = new ArrayList<>();     // {x, z, r}
     Map<Long, Extra> extras = new HashMap<>();
     private final ConcurrentHashMap<Long, Feat> featCache = new ConcurrentHashMap<>();
     final double treeDensity;
@@ -254,6 +261,8 @@ final class CreatorTerrain {
         boolean plaza;
         boolean ravine;
         boolean sand;
+        /** Pull #19: this water is the ponds' own fluid. */
+        boolean altFluid;
         /** V7: lowered into a shore slope (keeps grass, flowers and trees like natural ground). */
         boolean shore;
         int surfaceOverride;
@@ -288,6 +297,8 @@ final class CreatorTerrain {
         /** V6: the lowest block is open (no hanging plants under it). */
         boolean openBelow;
         int fluidLo = 1, fluidHi = 0;
+        /** Pull #19: which fluid lies on top of this column (0 = the island's own), and the height of its ice (0 = none). */
+        int fluidId, iceY;
         Extra extra;
         List<Tree> trees = List.of();
         List<Boulder> boulders = List.of();
@@ -324,12 +335,24 @@ final class CreatorTerrain {
         this.shape = settings.shape();
         this.primary = BlockPalette.forBiome(settings.primaryBiome());
         this.secondary = settings.secondaryBiome() == null ? null : BlockPalette.forBiome(settings.secondaryBiome());
-        this.lava = settings.primaryBiome() == CuratedBiome.VOLCANIC_DEVASTATED;
         long era = plot.terrainMillis();   // a copy made from a code builds with the original's terrain version
+        boolean v19 = era >= SkyGrid.TERRAIN_V19_SINCE_MILLIS && era >= SkyGrid.TERRAIN_V18_SINCE_MILLIS && era >= SkyGrid.TERRAIN_V17_SINCE_MILLIS;
+        IslandSettings.WaterKind wk = v19 ? settings.waterKind() : IslandSettings.WaterKind.BIOME;
+        this.lava = switch (wk) {
+            case BIOME -> settings.primaryBiome() == CuratedBiome.VOLCANIC_DEVASTATED;
+            case LAVA, LAVA_WATER_PONDS -> true;
+            default -> false;
+        };
         v17 = era >= SkyGrid.TERRAIN_V17_SINCE_MILLIS;
         land = v17 && era >= SkyGrid.TERRAIN_V18_SINCE_MILLIS ? new LandV18(this, settings, seed) : null;
         this.fluid = lava ? BlockPalette.fluidId("Lava_Source", "Lava", "Fluid_Lava")
+                : wk == IslandSettings.WaterKind.TAR ? BlockPalette.fluidId("Tar_Source", "Tar", "Water_Source", "Water")
+                : wk == IslandSettings.WaterKind.SLIME ? BlockPalette.fluidId("Slime_Source", "Slime", "Water_Source", "Water")
                 : BlockPalette.fluidId("Water_Source", "Water", "Fluid_Water");
+        this.altLava = wk == IslandSettings.WaterKind.WATER_LAVA_PONDS;
+        this.altFluid = altLava ? BlockPalette.fluidId("Lava_Source", "Lava", "Fluid_Lava")
+                : wk == IslandSettings.WaterKind.LAVA_WATER_PONDS ? BlockPalette.fluidId("Water_Source", "Water", "Fluid_Water") : 0;
+        this.iceId = wk == IslandSettings.WaterKind.FROZEN ? BlockPalette.id("Rock_Ice", "Ice") : 0;
         this.treeDensity = settings.treeDensity();
         this.boulderChance = land != null ? 0 : settings.boulderDensity() * 0.30;   // Pull #18 has its own boulders
 
@@ -409,20 +432,26 @@ final class CreatorTerrain {
         planOutline(rnd);
         if (land != null) mountainAmp = land.planMountains(mountainAmp);
         else planPeaksAndDrips(new SplittableRandom(seed ^ 0x9EA75L));
-        if (v17 && secondary != null && s.blendPattern() == IslandSettings.BlendPattern.MOUNTAIN_PEAKS) findPeakLine();
+        if (!v19 && v17 && secondary != null && s.blendPattern() == IslandSettings.BlendPattern.MOUNTAIN_PEAKS) findPeakLine();
         double splitAngle = rnd.nextDouble() * Math.PI * 2;
         splitX = Math.cos(splitAngle);
         splitZ = Math.sin(splitAngle);
 
         // Water that needs a global plan, then the spawn spot (away from it), then the rest.
-        planWater(rnd, settings.hydrology());
+        water = v19 && fluid > 0 ? new WaterV19(this, settings, seed) : null;
+        mix = v19 && secondary != null ? new MixV19(this, settings, seed, splitAngle) : null;
+        if (water != null) water.planMain();
+        else if (!v19) planWater(rnd, settings.hydrology());
         boolean pondsFirst = land != null && land.pondsFirst();
         if (pondsFirst) spawnX = spawnZ = 1 << 20;   // not chosen yet: nothing to keep clear of
         else planSpawn();
-        if (settings.hydrology() == HydrologyMode.SMALL_PONDS) planPonds(rnd);
+        if (water != null) water.planPonds();
+        else if (v19) { }   // no fluids on this server
+        else if (settings.hydrology() == HydrologyMode.SMALL_PONDS) planPonds(rnd);
         else if (v5 && settings.hydrology() == HydrologyMode.NONE && !lava && fluid > 0)
             planFewPonds(new SplittableRandom(seed ^ 0x50D5L));   // own random: the rest of the plan is unchanged
         if (pondsFirst) planSpawn();
+        if (mix != null) mix.ready();   // needs the finished water
         planBasins();
         if (land != null) land.planRavines();
         ravinesActive = land != null ? land.hasRavines() : shape == IslandShapePreset.SHATTERED_CANYON;
@@ -430,7 +459,8 @@ final class CreatorTerrain {
         if (land != null) land.buildSpawn();
         planSatellites(rnd, settings.satelliteCount());
         planArches(rnd, settings.archways());
-        planRuins(rnd, settings.ruins());
+        if (v19) new StructuresV19(this, settings, seed).plan();
+        else planRuins(rnd, settings.ruins());
         if (land != null) land.planEntrances();
         planFallCatches();   // last: needs the finished terrain; adds only invisible blocks far below
 
@@ -751,6 +781,7 @@ final class CreatorTerrain {
     /** One catch basin under every place where fluid leaves the island. */
     private void planBasins() {
         List<double[]> exits = new ArrayList<>();   // x, z, outX, outZ, level, halfW
+        if (water != null) exits.addAll(water.exits);
         if (river != null) {
             River r = river;
             for (int dir = -1; dir <= 1; dir += 2) {
@@ -1209,7 +1240,7 @@ final class CreatorTerrain {
         }
     }
 
-    private boolean nearBasin(double x, double z, double len) {
+    boolean nearBasin(double x, double z, double len) {
         for (Basin b : basins) if (Math.hypot(b.x - x, b.z - z) < b.r + len / 2 + 4) return true;
         return false;
     }
@@ -1286,7 +1317,7 @@ final class CreatorTerrain {
         return hi - lo <= 3;
     }
 
-    private void buildPillars(SplittableRandom rnd, int x, int z, double r, BlockPalette p, boolean mossy) {
+    void buildPillars(SplittableRandom rnd, int x, int z, double r, BlockPalette p, boolean mossy) {
         BlockPalette.Decor dc = p.decor;
         int count = 3 + rnd.nextInt(4);
         double a0 = rnd.nextDouble() * Math.PI * 2;
@@ -1326,7 +1357,7 @@ final class CreatorTerrain {
         }
     }
 
-    private void buildWalls(SplittableRandom rnd, int x, int z, int half, BlockPalette p) {
+    void buildWalls(SplittableRandom rnd, int x, int z, int half, BlockPalette p) {
         BlockPalette.Decor dc = p.decor;
         int hx = half, hz = Math.max(3, half - rnd.nextInt(3));
         for (int dx = -hx; dx <= hx; dx++) {
@@ -1656,7 +1687,7 @@ final class CreatorTerrain {
         return c <= 0 ? 0 : smooth(Math.min(1, c * 1.6));
     }
 
-    private BlockPalette paletteAt(int x, int z) {
+    BlockPalette paletteAt(int x, int z) {
         Ground g = new Ground();
         shape(x, z, g);
         int top = naturalTop(x, z, g);
@@ -1665,6 +1696,7 @@ final class CreatorTerrain {
 
     private BlockPalette paletteFor(int x, int z, Ground g, int top) {
         if (secondary == null) return primary;
+        if (mix != null) return mix.second(x, z, g, top) ? secondary : primary;
         double n = blendN.fbm(x / 30.0, z / 30.0, 2) - 0.5;
         boolean sec = switch (s.blendPattern()) {
             // V17: the island's own highest ground, so it shows on flat plains as well as on big mountains
@@ -1673,6 +1705,7 @@ final class CreatorTerrain {
             case PATCHY_POCKETS -> patchN.fbm(x / 45.0, z / 45.0, 3) + n * 0.12 > 0.56;
             case SPLIT_HALF -> (x - cx) * splitX + (z - cz) * splitZ
                     + (blendN.fbm(x / 80.0, z / 80.0, 2) - 0.5) * mainR * 0.35 + n * 10 > 0;
+            default -> false;   // the Pull #19 patterns only exist on islands with a mix
         };
         return sec ? secondary : primary;
     }
@@ -1693,7 +1726,8 @@ final class CreatorTerrain {
         if (ocean != null) applyOcean(x, z, g, ocean);
         // V7: dry ground near water slopes up from the shore (no sheer walls around carved lakes).
         // Wet columns (water, beds and banks) are never lowered, so nothing can leak.
-        if (shoresV7 && !g.wet) {
+        if (water != null) water.apply(x, z, g);
+        else if (shoresV7 && !g.wet) {
             int cap = shoreCap(x, z);
             if (cap < g.top) {
                 g.top = Math.max(cap, FLOOR_Y + 3);
@@ -1749,7 +1783,7 @@ final class CreatorTerrain {
      * V7: how high dry ground may stand above the water at e blocks from the water's edge: gentle near
      * the shore (about 1 up per block), steeper further out, so tall hills still rise behind a lake.
      */
-    private static double shoreRise(double e) {
+    static double shoreRise(double e) {
         e = Math.max(0.0, e);
         return 0.75 * e + 0.02 * e * e;
     }
@@ -1877,7 +1911,16 @@ final class CreatorTerrain {
         }
     }
 
-    private boolean touchesVoid(int x, int z) {
+    double raggedAmp() { return raggedAmp; }
+
+    /** True only where there is land on any seed: closer to the middle than the deepest bay (a cheap first test). */
+    boolean surelyLand(double x, double z) {
+        if (blobs.length > 0 || shape == IslandShapePreset.CRESCENT_MOON) return false;
+        double d = mainR * (1 - 1.2 * edgeAmp) - raggedAmp - 5;
+        return d > 0 && x * x + z * z < d * d;
+    }
+
+    boolean touchesVoid(int x, int z) {
         return !landAt(x + 1, z) || !landAt(x - 1, z) || !landAt(x, z + 1) || !landAt(x, z - 1);
     }
 
@@ -1919,14 +1962,18 @@ final class CreatorTerrain {
                 case CONE -> { height = 7 + (int) ((h >>> 16) % 5); leafRadius = 3; }
                 case PALM -> { height = 6 + (int) ((h >>> 16) % 3); leafRadius = 3; }
                 case TALL -> { height = 8 + (int) ((h >>> 16) % 5); leafRadius = 3; }
+                case GIANT -> { height = 16 + (int) ((h >>> 16) % 8); leafRadius = 3; }
+                case BAMBOO -> { height = 9 + (int) ((h >>> 16) % 6); leafRadius = 1; }
+                case CAP -> { height = 5 + (int) ((h >>> 16) % 6); leafRadius = 2 + (int) ((h >>> 24) % 2); }
                 default -> { height = 5 + (int) ((h >>> 16) % 3); leafRadius = 2 + (int) ((h >>> 24) % 2); }
             }
-            if (v4) {
+            boolean own = g.pal.treeStyle.ordinal() >= BlockPalette.TreeStyle.GIANT.ordinal();   // these come in their own sizes
+            if (v4 && !own) {
                 int sz = (int) ((h >>> 32) % 10);
                 if (sz < 2) { height += 3; leafRadius = Math.max(leafRadius, 3); }
                 else if (sz > 7) height = Math.max(4, height - 2);
             }
-            return new Feat(new Tree(tx, tz, g.top, Math.min(height, MAX_TREE_HEIGHT),
+            return new Feat(new Tree(tx, tz, g.top, Math.min(height, own ? 24 : MAX_TREE_HEIGHT),
                     Math.min(leafRadius, MAX_LEAF_RADIUS), g.pal), null);
         }
         if (Noise.random01(seed ^ 0xB0D, cellX, cellZ) < boulderChance && g.pal.decor.boulder > 0) {
@@ -2124,7 +2171,7 @@ final class CreatorTerrain {
             BlockPalette.Decor dc = g.pal.decor;
             if (g.surfaceOverride > 0) c.surfaceId = g.surfaceOverride;
             else if (g.sand) c.surfaceId = dc.sand;
-            else if (underFluid) c.surfaceId = lava ? g.pal.stone : dc.waterFloor;
+            else if (underFluid) c.surfaceId = (g.altFluid ? altLava : lava) ? g.pal.stone : dc.waterFloor;
             else c.surfaceId = g.pal.surface;
             if (c.surfaceId <= 0) c.surfaceId = g.pal.surface;
             c.strataOff = (int) Math.round(10 * strataN.fbm(x / 45.0, z / 45.0, 2));
@@ -2151,6 +2198,8 @@ final class CreatorTerrain {
             }
             c.fluidLo = g.fluidLo;
             c.fluidHi = g.fluidHi;
+            if (g.altFluid) c.fluidId = altFluid;
+            if (iceId > 0 && underFluid) c.iceY = g.fluidHi;
             double spawnD = Math.hypot(x - spawnX, z - spawnZ);
             if (s.caves() != IslandSettings.Caves.NONE && (e == null || !e.noCaves)
                     && spawnD > (land != null ? Math.max(NO_CAVES_NEAR_SPAWN, plazaR + 9) : NO_CAVES_NEAR_SPAWN) && g.t > 0.05) {
@@ -2284,6 +2333,7 @@ final class CreatorTerrain {
             if (y < c.deepFrom) return k == 0 ? c.pal.stone : c.pal.deepStone;
             return k == 0 || k == 3 && y < c.top - 12 ? c.pal.deepStone : c.pal.stone;
         }
+        if (c.iceY > 0 && y == c.iceY) return iceId;   // Pull #19: frozen water
         if (e != null) {
             int[] sp = e.spans;
             for (int i = 0; i < sp.length; i += 5) {
@@ -2403,7 +2453,7 @@ final class CreatorTerrain {
             // one block deep, only where the cave floor is right below (rock under, air here)
             return !caveAt(ix, y - 1, iz, c) && y - 1 >= c.bottom && blockAt(x, y, z, c) == 0 ? fluid : 0;
         }
-        return blockAt(x, y, z, c) == 0 && !c.cavePoolOnly ? fluid : 0;
+        return blockAt(x, y, z, c) == 0 && !c.cavePoolOnly ? c.fluidId > 0 ? c.fluidId : fluid : 0;
     }
 
     /** Batch 11: about 1 in 6 cave columns, in clusters, hold a pool. */
@@ -2574,6 +2624,25 @@ final class CreatorTerrain {
                 return (dx == 0 || dz == 0 || Math.abs(dx) == Math.abs(dz)) && Math.max(Math.abs(dx), Math.abs(dz)) <= r
                         && !(dx == 0 && dz == 0 && y == topY);
             }
+            case GIANT -> {   // a bare lower trunk, then a narrow cone in tiers
+                int fromTop = topY + 1 - y, crown = t.height * 3 / 5;
+                if (fromTop < 0 || fromTop > crown) return false;
+                double r = Math.min(t.leafRadius + 0.5, 0.6 + 3.2 * fromTop / crown) - (fromTop % 3 == 0 ? 1 : 0);
+                return dx * dx + dz * dz <= r * r && !(dx == 0 && dz == 0 && y <= topY);
+            }
+            case BAMBOO -> {   // tufts up the cane, and one on top
+                if (dx == 0 && dz == 0) return y == topY + 1;
+                if (Math.abs(dx) + Math.abs(dz) != 1) return false;
+                int fromTop = topY - y;
+                return fromTop >= 0 && fromTop < t.height - 3 && (fromTop < 2 || Math.floorMod(fromTop * 5 + dx * 3 + dz * 7 + t.x, 4) == 0);
+            }
+            case CAP -> {   // a mushroom: a round cap with a rim that hangs down one block
+                int dy = y - topY;
+                double d2 = dx * dx + dz * dz, r = t.leafRadius + 0.4;
+                if (dy == 1) return d2 <= (r - 1) * (r - 1);
+                if (dy == 0) return d2 <= r * r && !(dx == 0 && dz == 0);
+                return dy == -1 && d2 <= r * r && d2 > (r - 1) * (r - 1);
+            }
             default -> {
                 int dy = y - topY;
                 double r = t.leafRadius + 0.5;
@@ -2585,7 +2654,8 @@ final class CreatorTerrain {
 
     private boolean snowOk(BlockPalette p) {
         CuratedBiome b = p.biome;
-        return b != CuratedBiome.DESERT_OASIS && b != CuratedBiome.VOLCANIC_DEVASTATED;
+        return b != CuratedBiome.DESERT_OASIS && b != CuratedBiome.VOLCANIC_DEVASTATED && b != CuratedBiome.WHITE_BEACH
+                && b != CuratedBiome.BADLANDS && b != CuratedBiome.CHARRED_FOREST && b != CuratedBiome.PETRIFIED_FOREST;
     }
 
     private int snow() {
@@ -2609,6 +2679,7 @@ final class CreatorTerrain {
         return new int[]{g.land ? 1 : 0, g.top, g.bottom, g.fluidLo, g.fluidHi, g.wet ? 1 : 0, g.ravine ? 1 : 0, g.plaza ? 1 : 0};
     }
 
+    @Nullable WaterV19 water() { return water; }
     double debugEdge(int wx, int wz) { return eval(wx - ox, wz - oz).toEdge; }
     int satelliteCount() { return sats.length; }
     int basinCount() { return basins.length; }

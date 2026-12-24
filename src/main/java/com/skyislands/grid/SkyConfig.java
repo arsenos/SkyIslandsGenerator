@@ -26,6 +26,7 @@ import java.nio.file.Path;
  *   "cavePoolsSinceMillis": ...,   // filled in automatically: islands made after this get batch 11 cave pools
  *   "terrainV17SinceMillis": ...,  // filled in automatically: islands made after this get the Pull #17 shapes
  *   "terrainV18SinceMillis": ...,  // filled in automatically: islands made after this get the Pull #18 land options
+ *   "terrainV19SinceMillis": ...,  // filled in automatically: islands made after this get the Pull #19 water and structures
  *   "autoIslandOnFirstJoin": false, // true = new players get a random island right away (old behaviour)
  *   "operatorAllowlist": ["YourName"], // ops lockdown: only these players get full rights from the op sync
  *   "tiers": [                     // rank tiers; a player gets the highest tier whose permission
@@ -96,6 +97,8 @@ public final class SkyConfig {
         SkyGrid.TERRAIN_V17_SINCE_MILLIS = v17Since;
         long v18Since = o.has("terrainV18SinceMillis") ? o.get("terrainV18SinceMillis").getAsLong() : System.currentTimeMillis();
         SkyGrid.TERRAIN_V18_SINCE_MILLIS = v18Since;
+        long v19Since = o.has("terrainV19SinceMillis") ? o.get("terrainV19SinceMillis").getAsLong() : System.currentTimeMillis();
+        SkyGrid.TERRAIN_V19_SINCE_MILLIS = v19Since;
         IslandSettings.ELEVATION_MIN = elevMin;
         IslandSettings.ELEVATION_MAX = elevMax;
 
@@ -148,6 +151,7 @@ public final class SkyConfig {
         out.addProperty("cavePoolsSinceMillis", poolsSince);
         out.addProperty("terrainV17SinceMillis", v17Since);
         out.addProperty("terrainV18SinceMillis", v18Since);
+        out.addProperty("terrainV19SinceMillis", v19Since);
         out.addProperty("autoIslandOnFirstJoin", autoIsland);
         com.google.gson.JsonArray allowArr = new com.google.gson.JsonArray();
         allow.forEach(allowArr::add);

@@ -810,6 +810,22 @@ final class LandV18 {
             p = middle(pr, pass % 2 == 0);
             if (p != null) want = pr;
         }
+        if (p == null && t.water() != null) {   // Pull #19: so much water that no spot fits: the driest one there is
+            double dry = 1;
+            double step = Math.max(1, t.mainR / 80);
+            for (double x = -t.mainR; x <= t.mainR; x += step) {
+                for (double z = -t.mainR; z <= t.mainR; z += step) {
+                    int ix = (int) Math.round(x), iz = (int) Math.round(z);
+                    CreatorTerrain.Ground g = t.eval(ix, iz);
+                    if (!g.land || g.wet) continue;
+                    double wet = t.water().distance(ix, iz), room = Math.min(g.toEdge, wet < 0 ? 99 : wet - 3);
+                    if (room <= dry) continue;
+                    dry = room;
+                    p = new int[]{ix, iz};
+                }
+            }
+            if (p != null) want = Math.min(want, dry);
+        }
         if (p == null) {
             p = new int[]{(int) Math.round(t.bodyX), (int) Math.round(t.bodyZ)};
             want = Math.min(want, 5);
