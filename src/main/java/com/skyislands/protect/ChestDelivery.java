@@ -337,7 +337,7 @@ public final class ChestDelivery {
     /** The delivery bird: never saved with the world, swept away if it is ever left behind. World thread. */
     @Nullable
     private static Ref<EntityStore> spawnBird(Store<EntityStore> store, Vector3d at, double fx, double fz) {
-        Rotation3f rot = fx * fx + fz * fz > 1e-6 ? Rotation3f.lookAt(fx, 0, fz) : Rotation3f.ZERO;
+        Rotation3f rot = fx * fx + fz * fz > 1e-6 ? Rotation3f.lookAt(fx, 0, fz) : new Rotation3f();
         return com.skyislands.util.SkyBirds.spawn(store, ROLE, at, rot, freezeAi, BIRD_MAX_MS);
     }
 
