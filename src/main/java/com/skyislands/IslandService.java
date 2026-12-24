@@ -36,6 +36,9 @@ public final class IslandService {
     private final IslandStorage storage;
     private final IslandBuilder builder;
     private final PlayerLimits limits;
+    /** Pull #21: the last island each player made, for the "Use my last island" button. Null until the plugin sets it. */
+    @Nullable
+    private com.skyislands.grid.LastIslands lastIslands;
 
     public IslandService(@Nonnull IslandRegistry registry, @Nonnull IslandStorage storage,
                          @Nonnull IslandBuilder builder, @Nonnull PlayerLimits limits) {
@@ -43,6 +46,38 @@ public final class IslandService {
         this.storage = storage;
         this.builder = builder;
         this.limits = limits;
+    }
+
+    public void setLastIslands(@Nonnull com.skyislands.grid.LastIslands store) {
+        lastIslands = store;
+    }
+
+    /**
+     * Pull #21: the last island this player made, also when it's deleted by now. Someone who made none since this was
+     * added gets the newest island they still have. Null if there's nothing to go by.
+     */
+    @Nullable
+    public com.skyislands.grid.LastIslands.Last lastIslandOf(@Nonnull PlayerRef player) {
+        String uuid = player.getUuid().toString();
+        com.skyislands.grid.LastIslands.Last last = lastIslands == null ? null : lastIslands.of(uuid);
+        if (last != null) return last;
+        java.util.List<IslandPlot> mine = registry.findAllByOwner(uuid);
+        if (mine.isEmpty()) return null;
+        IslandPlot p = mine.get(mine.size() - 1);
+        return new com.skyislands.grid.LastIslands.Last(p.settingsOrDefault().normalized(), p.seed(), p.settings() == null ? -1 : p.terrainMillis());
+    }
+
+    /** Pull #21: everything that has to happen once an island was made, whichever way it was made. */
+    public void islandMade(@Nonnull PlayerRef player, @Nonnull IslandPlot plot) {
+        limits.markIslandAction(plot.ownerUuid(), plot.islandWidth());   // the wait before the next one starts
+        if (lastIslands != null) {
+            try {
+                lastIslands.remember(plot);
+            } catch (IOException e) {
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not save last-islands.json");
+            }
+        }
+        com.skyislands.ui.IslandCreatorPage.applyPendingPvp(player, plot);   // batch 13 (item 33)
     }
 
     public PlayerLimits limits() {
@@ -118,9 +153,8 @@ public final class IslandService {
         IslandPlot plot = registry.createAndRegisterPlot(id, owner, player.getUsername(), clamped, chosen, seed);
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " claimed " + id + " at "
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " (" + clamped + " wide, " + chosen + ")");
-        limits.markIslandAction(owner);
+        islandMade(player, plot);
         startBuild(world, plot, teleportWhenDone);
-        com.skyislands.ui.IslandCreatorPage.applyPendingPvp(player, plot);   // batch 13 (item 33)
         return plot;
     }
 
@@ -146,9 +180,8 @@ public final class IslandService {
                 s.primaryBiome(), seed, s);
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " claimed " + id + " at "
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " with creator settings " + s);
-        limits.markIslandAction(owner);
+        islandMade(player, plot);
         startBuild(world, plot, teleportWhenDone);
-        com.skyislands.ui.IslandCreatorPage.applyPendingPvp(player, plot);   // batch 13 (item 33)
         return plot;
     }
 
@@ -172,7 +205,7 @@ public final class IslandService {
         }
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " picked " + id + " at "
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " on the map, settings " + s);
-        limits.markIslandAction(owner);
+        islandMade(player, plot);
         startBuild(world, plot, teleportWhenDone);
         return plot;
     }
@@ -186,9 +219,23 @@ public final class IslandService {
             throw new IllegalArgumentException("not your island");
         }
         com.skyislands.grid.IslandRegistry.DELETING.add(plot.id());
+        save();   // Pull #21: the "being deleted" mark is saved, so a restart halfway doesn't bring half an island back
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " is deleting " + plot.id());
         // batch 13 (item 37): deleting no longer restarts the creation cooldown; it counts from the last creation only
         sendEveryoneOff(world, plot);   // Pull #14 (item 7)
+        clear(world, plot);
+    }
+
+    /** Pull #21: finishes the deletes a restart cut short. Called once an island world is up; safe to call again. */
+    public void resumeDeletes(@Nonnull World world) {
+        for (IslandPlot plot : registry.allPlots()) {
+            if (plot.isStarter() || !com.skyislands.grid.IslandRegistry.DELETING.contains(plot.id()) || builder.isQueued(plot.id())) continue;
+            LOG.at(Level.INFO).log("[SkyIslands] The server stopped while " + plot.id() + " was being deleted; deleting the rest now");
+            clear(world, plot);
+        }
+    }
+
+    private void clear(@Nonnull World world, @Nonnull IslandPlot plot) {
         builder.enqueueClear(world, plot, done -> {
             registry.remove(done.id());
             com.skyislands.worldgen.ShaperCache.forget(done.id());
@@ -263,14 +310,6 @@ public final class IslandService {
         return SkyGrid.RANDOM_WIDTH_MIN + 10 * ThreadLocalRandom.current().nextInt(steps + 1);
     }
 
-    /**
-     * Pull #15 (item 24): starts the 10-minute creation wait. The island map (the usual way islands are made) claimed
-     * its spot itself and never started the wait, so Poluxa could delete and build again at once.
-     */
-    public void markIslandCreated(@Nonnull String ownerUuid) {
-        limits.markIslandAction(ownerUuid);
-    }
-
     /** True if the player may claim one more island now (island limit and creation cooldown). */
     public boolean canCreateAnother(@Nonnull PlayerRef player) {
         return createBlockedReason(player) == null;
@@ -294,12 +333,26 @@ public final class IslandService {
                     ? "You already have your island (1 per player). Use /island home to go there, or /island delete 1 to start over."
                     : "You already have the maximum of " + max + " islands. Use /island home <number> to visit them.";
         }
-        long left = limits.cooldownRemainingMillis(uuid, com.skyislands.grid.SkyConfig.createCooldownMillis());
+        long left = waitLeft(player);
         if (left > 0) {
-            return "Please wait " + formatWait(left) + " before creating another island (there's a short wait "
+            // Pull #21: 5 minutes after an island of up to 600 blocks, 10 after a wider one
+            int width = limits.lastWidth(uuid);
+            long wait = com.skyislands.grid.SkyConfig.createCooldownMillis(width) / 60_000L;
+            return width > 0
+                    ? "Please wait " + formatWait(left) + " before making another island. Your last one was " + width
+                    + " blocks wide, so the wait is " + wait + " minutes: up to " + com.skyislands.grid.SkyConfig.SMALL_ISLAND_WIDTH
+                    + " wide it's shorter, because building a wide island is heavy for the server."
+                    : "Please wait " + formatWait(left) + " before creating another island (there's a short wait "
                     + "between island creations to keep the server smooth).";
         }
         return null;
+    }
+
+    /** Pull #21: milliseconds this player still has to wait before making another island (0 = none). */
+    public long waitLeft(@Nonnull PlayerRef player) {
+        if (player.hasPermission(SkyGrid.UNLIMITED_PERMISSION)) return 0;
+        String uuid = player.getUuid().toString();
+        return limits.cooldownRemainingMillis(uuid, com.skyislands.grid.SkyConfig.createCooldownMillis(limits.lastWidth(uuid)));
     }
 
     /** "4 min 10 s", "35 s". */

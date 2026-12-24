@@ -14,13 +14,23 @@ Group #Frame {
     Background: (Color: #0d1322(0.96));
     Padding: (Full: 18, Top: 10);
 
+    // Pull #21: the button at the top right, with as much empty room on the left so the title stays in the middle
     Group #TitleBar {
-      LayoutMode: Center;
+      LayoutMode: Left;
       Anchor: (Height: 40);
 
-      Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
-      Label #PageTitle { Text: "Island Creator"; Style: $S.@TitleLabel; }
-      Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
+      Group { Anchor: (Width: 200); }
+
+      Group {
+        FlexWeight: 1;
+        LayoutMode: Center;
+
+        Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
+        Label #PageTitle { Text: "Island Creator"; Style: $S.@TitleLabel; }
+        Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
+      }
+
+      $S.@SmallButton #LastIsland { @Text = "Use my last island"; @Anchor = (Width: 200, Top: 6); }
     }
 
     $S.@GoldRule { @Anchor = (Top: 4, Bottom: 6); }

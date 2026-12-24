@@ -77,6 +77,15 @@ public class SkyIslandsPlugin extends JavaPlugin {
 
         builder = new IslandBuilder();
         service = new IslandService(registry, storage, builder, limits);
+        // Pull #21: "Use my last island" in the creator
+        com.skyislands.grid.LastIslands lastIslands = new com.skyislands.grid.LastIslands(getDataDirectory().resolve("last-islands.json"));
+        try {
+            lastIslands.load();
+        } catch (Exception e) {
+            com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
+                    .log("[SkyIslands] Could not read last-islands.json; players' last islands start over.");
+        }
+        service.setLastIslands(lastIslands);
         registry.setChangeListener(service::save);
         service.save();
         com.skyislands.social.Fr.install(this);                 // batch 13: French for chat messages
@@ -147,7 +156,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
     @Override
     protected void start() {
         builder.start();
-        com.skyislands.worldgen.IslandWorldMaker.install();   // Pull #14 (item 20): no island world? make one
+        com.skyislands.worldgen.IslandWorldMaker.install(service);   // Pull #14 (item 20): no island world? make one
         getLogger().atInfo().log("SkyIslandsGenerator " + VERSION + " is running.");
     }
 

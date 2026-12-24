@@ -45,6 +45,16 @@ public final class SkyConfig {
         return CREATE_COOLDOWN_SECONDS * 1000L;
     }
 
+    /** Pull #21: the shorter wait when the last island was at most {@link #SMALL_ISLAND_WIDTH} blocks wide. */
+    public static volatile int CREATE_COOLDOWN_SMALL_SECONDS = 300;
+    public static final int SMALL_ISLAND_WIDTH = 600;
+
+    /** The wait after making an island this wide. 0 = the width isn't known: the long wait. */
+    public static long createCooldownMillis(int lastWidth) {
+        boolean small = lastWidth > 0 && lastWidth <= SMALL_ISLAND_WIDTH;
+        return small ? Math.min(CREATE_COOLDOWN_SMALL_SECONDS, CREATE_COOLDOWN_SECONDS) * 1000L : createCooldownMillis();
+    }
+
     /**
      * Ops lockdown: if not empty, only these players (UUIDs or usernames, lower case) get full operator
      * rights from the plugin's op sync, even if someone else ends up on the server's op list.
@@ -70,6 +80,8 @@ public final class SkyConfig {
         int perPlayer = clamp(get(o, "maxIslandsPerPlayer", 1), 0, 1000);
         int cooldown = clamp(get(o, "islandCreateCooldownSeconds", 600), 0, 7 * 24 * 3600);
         CREATE_COOLDOWN_SECONDS = cooldown;
+        int cooldownSmall = clamp(get(o, "islandCreateCooldownSmallSeconds", 300), 0, 7 * 24 * 3600);
+        CREATE_COOLDOWN_SMALL_SECONDS = cooldownSmall;
         int buffer = clamp(get(o, "bufferBlocksPerSide", SkyGrid.BUFFER_BLOCKS_PER_SIDE), 20, 5000);
         // Top height of NEW islands. Sky left above = 319 - top; depth for the underside = top - 8.
         int elevMin = clamp(get(o, "elevationMin", IslandSettings.ELEVATION_MIN),
@@ -149,6 +161,7 @@ public final class SkyConfig {
         out.addProperty("elevationMin", elevMin);
         out.addProperty("elevationMax", elevMax);
         out.addProperty("islandCreateCooldownSeconds", cooldown);
+        out.addProperty("islandCreateCooldownSmallSeconds", cooldownSmall);
         out.addProperty("terrainV7SinceMillis", v7Since);
         out.addProperty("cavesV9SinceMillis", v9Caves);
         out.addProperty("cavePoolsSinceMillis", poolsSince);

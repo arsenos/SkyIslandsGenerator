@@ -4,7 +4,7 @@ $S = "SkyStyle.ui";
 $C.@PageOverlay {}
 
 Group #Frame {
-  Anchor: (Width: 1020, Height: 884);
+  Anchor: (Width: 1046, Height: 884);
   Background: (Color: #c9a85a(0.75));
   Padding: (Full: 1);
 
@@ -32,7 +32,7 @@ Group #Frame {
 
       Group #MapColumn {
         LayoutMode: Top;
-        Anchor: (Width: 620);
+        Anchor: (Width: 646);
 
         Group {
           LayoutMode: Left;
@@ -58,7 +58,7 @@ Group #Frame {
 
         Group {
           LayoutMode: Left;
-          Anchor: (Height: 504);
+          Anchor: (Height: 522);
 
           Group {
             LayoutMode: Middle;
@@ -69,11 +69,14 @@ Group #Frame {
           Group {
             Background: (Color: #c9a85a(0.4));
             Padding: (Full: 1);
-            Anchor: (Width: 492, Height: 492, Left: 12, Right: 12);
+            Anchor: (Width: 518, Height: 518, Left: 12, Right: 12);
 
+            // Pull #21: 13 px of room on every side of the 49 x 10 px squares, so the map stays inside its box even
+            // when the game rounds the squares up a little on some screen sizes
             Group {
               Background: (Color: #0a0f1b);
               Anchor: (Full: 0);
+              Padding: (Full: 13);
 
               Group #Map {
                 LayoutMode: Top;

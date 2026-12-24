@@ -120,6 +120,9 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     private Integer selX, selZ;
     /** Where the player stands (world blocks), for the "@" marker. */
     private int meX = Integer.MIN_VALUE, meZ = Integer.MIN_VALUE;
+    /** Pull #21: the spots the "Closest free spot" button showed so far, for the width in autoWidth. */
+    private final List<int[]> autoShown = new ArrayList<>();
+    private int autoWidth;
     private boolean done;
     /** "Build here" was pressed: the page asks "Would you like to watch the island being built?". */
     private boolean askingWatch;
@@ -160,9 +163,9 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "The island map only works in the sky world."));
             return;
         }
-        IslandSettings s = IslandSettings.random(ThreadLocalRandom.current(),
-                Math.clamp(SkyGrid.RANDOM_WIDTH_MIN, SkyGrid.MIN_ISLAND_WIDTH, IslandService.maxWidthFor(player)),
-                Math.clamp(SkyGrid.RANDOM_WIDTH_MAX, SkyGrid.MIN_ISLAND_WIDTH, IslandService.maxWidthFor(player)));
+        // Pull #21: the creator's own starting settings here too, not a random island
+        IslandSettings s = IslandSettings.creatorDefaults(SkyGrid.MIN_ISLAND_WIDTH, IslandService.maxWidthFor(player));
+        IslandCreatorPage.forgetPendingPvp(player);
         show(store, ref, new IslandMapPage(service, player, s, null, null, false, null));
         com.skyislands.social.Checklist.tick(player, com.skyislands.social.Checklist.MAP);   // batch 11
     }
@@ -434,11 +437,19 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         World world = store.getExternalData().getWorld();
         if (!checkCanCreate(world)) return;
         // Pull #14 (item 13): the same tight clockwise spiral from the lobby as /island create
-        int[] spot = service.registry().closestFreeSpot(settings.width());
+        // Pull #21: every press shows the next closest one. A new width starts over from the closest.
+        if (autoWidth != settings.width()) autoShown.clear();
+        autoWidth = settings.width();
+        int[] spot = service.registry().closestFreeSpot(settings.width(), autoShown);
+        if (spot == null && !autoShown.isEmpty()) {
+            autoShown.clear();   // all shown: back to the first one
+            spot = service.registry().closestFreeSpot(settings.width(), autoShown);
+        }
         if (spot == null) {
             showStatus("The sky is full: no room for a " + settings.width() + "-block island.");
             return;
         }
+        autoShown.add(spot);
         selX = spot[0];
         selZ = spot[1];
         viewX = clampView(snapTo(selX, zoom()));
@@ -450,49 +461,13 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         if (askingWatch) endWatchQuestion(cmd);
         pushCells(cmd);
         pushInfo(cmd);
-        cmd.set("#StatusText.Text", com.skyislands.social.Fr.text(playerRef, "Closest free spot picked: " + selX + ", " + selZ
-                + ". Press Build here to build it there, or pick another square."));
+        cmd.set("#StatusText.Text", com.skyislands.social.Fr.text(playerRef, autoShown.size() == 1
+                ? "Closest free spot picked: " + selX + ", " + selZ + ". Press Build here to build there, or press Closest free spot again for the next one."
+                : "Free spot number " + autoShown.size() + " picked: " + selX + ", " + selZ + ". Press Build here to build there, or press Closest free spot again for the next one."));
         cmd.set("#StatusText.Visible", true);
         sendUpdate(cmd, false);
         LOG.at(Level.INFO).log("[SkyIslands] Closest free spot for " + playerRef.getUsername() + " (width " + settings.width()
                 + "): " + selX + ", " + selZ);
-    }
-
-    /**
-     * Batch 13 (item 5): the free cell (in PLACEMENT_STEP units) nearest to the Starter Lobby by real distance.
-     * Rings go outward from the lobby; once a ring is farther than the best spot found, the search stops, so a
-     * spot on a ring's corner never wins over a closer one on the next ring's side.
-     */
-    @Nullable
-    private int[] closestFreeCell(int width) {
-        IslandRegistry reg = service.registry();
-        int step = SkyGrid.PLACEMENT_STEP;
-        int cx = 0, cz = 0;
-        IslandPlot lobby = reg.findById(com.skyislands.grid.IslandRegistry.STARTER_ID).orElse(null);
-        if (lobby != null) {
-            cx = Math.round((float) lobby.centerWorldX() / step);
-            cz = Math.round((float) lobby.centerWorldZ() / step);
-        }
-        int maxRing = 2 * SkyGrid.MAX_COORD / step;
-        int[] best = null;
-        long bestD = Long.MAX_VALUE;
-        for (int ring = 0; ring <= maxRing; ring++) {
-            if (best != null && (long) ring * ring > bestD) break;   // every cell on this ring is farther
-            for (int dx = -ring; dx <= ring; dx++) {
-                for (int dz = -ring; dz <= ring; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
-                    long d = (long) dx * dx + (long) dz * dz;
-                    if (d >= bestD) continue;
-                    int x = cx + dx, z = cz + dz;
-                    if (Math.abs(x) * step > SkyGrid.MAX_COORD || Math.abs(z) * step > SkyGrid.MAX_COORD) continue;
-                    if (reg.isCellFree(x, z, width)) {
-                        best = new int[]{x, z};
-                        bestD = d;
-                    }
-                }
-            }
-        }
-        return best;
     }
 
     private void onBuild(Ref<EntityStore> ref, Store<EntityStore> store) {
@@ -609,7 +584,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         }
         LOG.at(Level.INFO).log("[SkyIslands] " + playerRef.getUsername() + " picked " + id + " at "
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " on the map, settings " + s);
-        service.markIslandCreated(owner);   // Pull #15 (item 24): the creation wait starts here too
+        service.islandMade(playerRef, plot);   // Pull #21: the wait, the PvP choice and "Use my last island"
         com.skyislands.licence.IslandLicences.refresh(service, playerRef);   // Pull #17: the licence is used up here
         service.resumeBuildIfNeeded(world, plot, true);
         return plot;
@@ -631,8 +606,9 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
 
     private void announce(IslandPlot plot, boolean watching) {
         playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + "Claimed a " + plot.islandWidth() + "-block-wide spot at "
-                + plot.centerWorldX() + ", " + plot.centerWorldZ() + "."
-                + (watching ? "" : " You'll be teleported when it's built.")));
+                + plot.centerWorldX() + ", " + plot.centerWorldZ() + "."));
+        // Pull #21: a line of its own, because the two glued together had no French
+        if (!watching) playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + "You'll be teleported when it's built."));
         playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + "Island code: " + IslandCodes.of(plot)
                 + " (others can copy it with /island copy " + IslandCodes.of(plot) + ")"));
     }

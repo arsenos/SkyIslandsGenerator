@@ -202,8 +202,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
                     status = "You can't create another island right now. /island list shows yours.";
                     break;
                 }
-                // same call as /island create (it opens the creator in place of this page)
-                com.skyislands.ui.IslandCreatorPage.open(service, player, ref, store, world);
+                com.skyislands.ui.IslandCreatorPage.openFromButton(service, player, ref, store, world);
                 return;
             }
             case "next" -> panel++;

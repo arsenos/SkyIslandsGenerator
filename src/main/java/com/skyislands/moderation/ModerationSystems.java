@@ -162,7 +162,7 @@ public final class ModerationSystems {
                 if (t == null) return;
                 Vector3d pos = t.getPosition();
                 IslandPlot plot = protection.plotAt((int) Math.floor(pos.x), (int) Math.floor(pos.z));
-                if (plot != null && (plot.isStarter() || !IslandFlags.get().get(plot.id(), IslandFlags.Flag.PVP))) return;
+                if (plot == null || plot.isStarter() || !IslandFlags.get().get(plot.id(), IslandFlags.Flag.PVP)) return;
             }
             VisitGuard.recordPlayerHit(victim.getUuid());
         }
