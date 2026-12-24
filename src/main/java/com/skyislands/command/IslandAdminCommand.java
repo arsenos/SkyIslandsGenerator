@@ -41,6 +41,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         addSubCommand(new ParticleTest());
         addSubCommand(new ChestDebug());
         addSubCommand(new PteroHold());
+        addSubCommand(new PteroFreeze());
         VoteCommands.addToAdmin(this, service);
         TierAdminCommands.addToAdmin(this, service);
         com.skyislands.lore.ShrineService.addToAdmin(this, service);
@@ -228,6 +229,20 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
             }
             IslandCommand.say(ctx, "Chest offset mode is now " + v.toLowerCase(java.util.Locale.ROOT)
                     + " (until restart). Try it with /islandadmin testdelivery.");
+        }
+    }
+
+    /** /islandadmin pterofreeze : the delivery bird's own AI off (default) or on, from the next delivery. */
+    static final class PteroFreeze extends CommandBase {
+        PteroFreeze() {
+            super("pterofreeze", "Switch the delivery pterodactyl's own AI off (default) or on, to compare how it holds the chest");
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            boolean off = com.skyislands.protect.ChestDelivery.toggleFreezeAi();
+            IslandCommand.say(ctx, off ? "Pterodactyl AI off from the next delivery (the default)."
+                    : "Pterodactyl AI on from the next delivery (how it was before Pull #17).");
         }
     }
 

@@ -1,0 +1,28 @@
+{
+  "TranslationProperties": {
+    "Name": "skyislands.items.licence.name",
+    "Description": "skyislands.items.licence.description"
+  },
+  "Quality": "Rare",
+  "Categories": [
+    "Items.Tools"
+  ],
+  "Icon": "Icons/ItemsGenerated/SkyIslands_Island_Licence.png",
+  "Model": "Items/SkyIslands/Licence/Licence.blockymodel",
+  "Texture": "Items/SkyIslands/Licence/Licence_Texture.png",
+  "PlayerAnimationsId": "Item",
+  "MaxStack": 99,
+  "DropOnDeath": false,
+  "Interactions": {
+    "Secondary": {
+      "Interactions": [
+        {
+          "Type": "OpenCustomUI",
+          "Page": {
+            "Id": "SkyIslands_Licence"
+          }
+        }
+      ]
+    }
+  }
+}

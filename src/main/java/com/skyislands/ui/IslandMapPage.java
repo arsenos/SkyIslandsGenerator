@@ -34,9 +34,9 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
 
 /**
- * The island map: a 41 x 41 grid of squares. Each square is 25 to 400 blocks wide (zoom; opens at 75). Islands are
- * drawn as the circle of squares their footprint covers. Clicking a square picks its centre (snapped to the
- * 100-block tile grid) as the new island's centre. Square colours:
+ * The island map: a 49 x 49 grid of squares. Each square is 10 to 400 blocks wide (zoom; opens at 50). Islands are
+ * drawn as the circle of squares their footprint covers. Clicking a square picks exactly its centre as the new
+ * island's centre (Pull #17: it used to snap to the 100-block tiles, so the X landed on a square nearby). Colours:
  * <ul>
  *   <li>red = no-build zone: inside an existing island's own square (centre +- SkyGrid.reach) grown by the
  *       buffer. Nothing new may ever cover these squares, whatever its width.</li>
@@ -59,16 +59,15 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     static final String LEGEND_UI = "Pages/SkyIslands/LegendItem.ui";
     private static final String PREFIX = "[Sky Islands] ";
 
-    static final int GRID = 41;
+    static final int GRID = 49;
     static final int HALF = GRID / 2;
     /** Pan step in squares (about half the view). */
     static final int PAN = HALF;
-    static final int CELL_PX = 12;
+    static final int CELL_PX = 10;
     /** Blocks per square, most zoomed-in first. */
-    static final int[] ZOOMS = {25, 50, 75, 100, 200, 400};
-    /** Zoom the map opens at: 75 blocks per square, about 3,000 blocks across. */
+    static final int[] ZOOMS = {10, 25, 50, 75, 100, 200, 400};
+    /** Zoom the map opens at: 50 blocks per square, about 2,450 blocks across. */
     static final int DEFAULT_ZOOM_IDX = 2;
-    static final int TILE = SkyGrid.TILE_SIZE;
 
     // Colours
     static final String C_FREE = "#3f7f78";
@@ -117,7 +116,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     private int zoomIdx = DEFAULT_ZOOM_IDX;
     /** World block at the centre of the middle square (a multiple of the zoom). */
     private int viewX, viewZ;
-    /** Picked island centre in world blocks (multiple of TILE_SIZE), or null. */
+    /** Picked island centre in world blocks (the centre of the clicked square), or null. */
     private Integer selX, selZ;
     /** Where the player stands (world blocks), for the "@" marker. */
     private int meX = Integer.MIN_VALUE, meZ = Integer.MIN_VALUE;
@@ -147,8 +146,8 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         this.copiedCode = copiedCode;
         this.fromCreator = fromCreator;
         if (preselected != null && preselected.length >= 2) {
-            selX = snapTile(preselected[0]);
-            selZ = snapTile(preselected[1]);
+            selX = preselected[0];
+            selZ = preselected[1];
             viewX = snapTo(selX, zoom());
             viewZ = snapTo(selZ, zoom());
         }
@@ -208,6 +207,10 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                         .append(IslandMapEventData.KEY_NUM, w + " #Input.Value"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, w + " #Randomize",
                 EventData.of(IslandMapEventData.KEY_ACTION, "randWidth"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, w + " #Minus",
+                EventData.of(IslandMapEventData.KEY_ACTION, "widthMinus"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, w + " #Plus",
+                EventData.of(IslandMapEventData.KEY_ACTION, "widthPlus"), false);
         cmd.set(w + " #Input.Value", (float) sliderPos());
         cmd.set(w + " #ValueLabel.Text", widthText());
 
@@ -298,6 +301,9 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                     onWidth(data.num);
                 }
             }
+            // Pull #17: exactly 10 blocks at a time
+            case "widthMinus" -> stepWidth(-10);
+            case "widthPlus" -> stepWidth(10);
             case "randWidth" -> {
                 int lo = Math.clamp(SkyGrid.RANDOM_WIDTH_MIN, minWidth, maxWidth);
                 int hi = Math.clamp(SkyGrid.RANDOM_WIDTH_MAX, lo, maxWidth);
@@ -334,8 +340,8 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             return;
         }
         if (r < 0 || r >= GRID || c < 0 || c >= GRID) return;
-        selX = snapTile(squareX(c));
-        selZ = snapTile(squareZ(r));
+        selX = squareX(c);
+        selZ = squareZ(r);
         UICommandBuilder cmd = new UICommandBuilder();
         pushCells(cmd);
         pushInfo(cmd);
@@ -349,6 +355,11 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         setWidth(Math.clamp(minWidth + 10 * (int) Math.round((raw - minWidth) / 10.0), minWidth, maxWidth), false);
     }
 
+    private void stepWidth(int by) {
+        int width = Math.clamp(settings.width() + by, minWidth, maxWidth);
+        if (width != settings.width()) setWidth(width, true);
+    }
+
     private void setWidth(int width, boolean moveSlider) {
         if (width == settings.width() && !moveSlider) {
             return;
@@ -360,6 +371,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             // A different width makes a different island: it is no longer an exact copy.
             copiedCode = null;
             chosenSeed = null;
+            settings = IslandCreatorPage.newestTerrain(settings);
         }
         UICommandBuilder cmd = new UICommandBuilder();
         if (moveSlider) {
@@ -548,6 +560,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             problem = "Islands can only be created in the sky world.";
         } else {
             problem = service.createBlockedReason(playerRef);
+            if (problem == null) problem = com.skyislands.licence.IslandLicences.missingReason(service, playerRef);
         }
         IslandPlot plot = problem == null ? createAtPick(world) : null;
         if (plot == null) {
@@ -597,6 +610,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         LOG.at(Level.INFO).log("[SkyIslands] " + playerRef.getUsername() + " picked " + id + " at "
                 + plot.centerWorldX() + ", " + plot.centerWorldZ() + " on the map, settings " + s);
         service.markIslandCreated(owner);   // Pull #15 (item 24): the creation wait starts here too
+        com.skyislands.licence.IslandLicences.refresh(service, playerRef);   // Pull #17: the licence is used up here
         service.resumeBuildIfNeeded(world, plot, true);
         return plot;
     }
@@ -607,6 +621,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             return false;
         }
         String blocked = service.createBlockedReason(playerRef);
+        if (blocked == null) blocked = com.skyislands.licence.IslandLicences.missingReason(service, playerRef);
         if (blocked != null) {
             showStatus(blocked);
             return false;
@@ -662,10 +677,6 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
 
     private static int snapTo(int v, int step) {
         return Math.floorDiv(v + step / 2, step) * step;
-    }
-
-    private static int snapTile(int v) {
-        return snapTo(v, TILE);
     }
 
     private static int clampView(int v) {
@@ -751,14 +762,14 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         // Protected areas: the exact claim rectangles the protection uses (same function, can't drift).
         boolean[] protectedArea = protectedAreas(reg.allPlots());
 
-        // The pick: real (tile-aligned) centre and the square a new island of this width would cover. Drawn red
+        // The pick: its centre and the square a new island of this width would cover. Drawn red
         // when it touches a red square or the placement check refuses it.
         int selIdx = pickIndex();
         int ax = 0, az = 0;
         double selRadius = SkyGrid.reach(width);
         if (selX != null) {
-            ax = IslandRegistry.alignedCenter(selX, width);
-            az = IslandRegistry.alignedCenter(selZ, width);
+            ax = selX;
+            az = selZ;
         }
         boolean badPick = pickRefused(noBuild);
         // Exactly where a refused pick overlaps: the overlap of its square (centre +- reach) with each no-build
@@ -888,22 +899,20 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         return out;
     }
 
-    /** Map index of the pick's (tile-aligned) centre square, or -1 when there is no pick or it is off screen. */
+    /** Map index of the pick's centre square, or -1 when there is no pick or it is off screen. */
     private int pickIndex() {
         if (selX == null) return -1;
-        int width = settings.width();
-        int ax = IslandRegistry.alignedCenter(selX, width), az = IslandRegistry.alignedCenter(selZ, width);
-        return inView(ax, az) ? rowOf(az) * GRID + colOf(ax) : -1;
+        return inView(selX, selZ) ? rowOf(selZ) * GRID + colOf(selX) : -1;
     }
 
     /**
      * True when the picked island's footprint (its centre square plus every square within reach(width) of the
-     * aligned centre, as drawn) covers a red no-build square on screen.
+     * centre, as drawn) covers a red no-build square on screen.
      */
     private boolean footprintHitsRed(boolean[] noBuild) {
         if (selX == null) return false;
         int width = settings.width();
-        int ax = IslandRegistry.alignedCenter(selX, width), az = IslandRegistry.alignedCenter(selZ, width);
+        int ax = selX, az = selZ;
         double radius = SkyGrid.reach(width);
         int selIdx = pickIndex();
         if (selIdx >= 0 && noBuild[selIdx]) return true;
@@ -1030,7 +1039,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                     + "rends l'île plus étroite.");
         } else {
             int width = settings.width();
-            int ax = IslandRegistry.alignedCenter(selX, width), az = IslandRegistry.alignedCenter(selZ, width);
+            int ax = selX, az = selZ;
             title = L("Spot ", "Endroit ") + ax + ", " + az;
             String tooClose = L("Too close to another island", "Trop près d'une autre île");
             String spot = L("Spot ", "L'endroit ") + ax + ", " + az;
@@ -1046,9 +1055,11 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             } else if (hit != null) {
                 String d = describe(hit);
                 title = tooClose;
-                info = L(spot + " is on " + d + ": " + hit.islandWidth() + " blocks wide, code " + IslandCodes.of(hit)
-                        + ". Pick another spot.", spot + " est sur " + d + " : " + hit.islandWidth() + " blocs de large, code "
-                        + IslandCodes.of(hit) + ". Choisis un autre endroit.");
+                // Pull #17: the code is only for the island's owner (this line used to show it to everyone)
+                String code = hit.ownerUuid().equals(playerRef.getUuid().toString()) ? ", code " + IslandCodes.of(hit) : "";
+                info = L(spot + " is on " + d + ": " + hit.islandWidth() + " blocks wide" + code
+                        + ". Pick another spot.", spot + " est sur " + d + " : " + hit.islandWidth() + " blocs de large" + code
+                        + ". Choisis un autre endroit.");
             } else if (!refused) {
                 canBuild = true;
                 int dist = (int) Math.round(Math.hypot(ax, az));
@@ -1122,7 +1133,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     }
 
     private String widthText() {
-        return settings.width() + " / " + maxWidth + " max";
+        return settings.width() + " / " + maxWidth;
     }
 
     /** Pull #15 (item 21): French for French players. */

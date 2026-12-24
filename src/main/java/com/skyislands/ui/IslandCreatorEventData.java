@@ -14,6 +14,7 @@ public final class IslandCreatorEventData {
     static final String KEY_FIELD = "Field";
     static final String KEY_NUM = "@Num";
     static final String KEY_CHOICE = "@Choice";
+    static final String KEY_CODE = "@Code";
 
     public static final BuilderCodec<IslandCreatorEventData> CODEC =
             BuilderCodec.builder(IslandCreatorEventData.class, IslandCreatorEventData::new)
@@ -21,9 +22,10 @@ public final class IslandCreatorEventData {
                     .append(new KeyedCodec<>(KEY_FIELD, Codec.STRING), (d, v) -> d.field = v, d -> d.field).add()
                     .append(new KeyedCodec<>(KEY_NUM, Codec.FLOAT), (d, v) -> d.num = v, d -> d.num).add()
                     .append(new KeyedCodec<>(KEY_CHOICE, Codec.STRING), (d, v) -> d.choice = v, d -> d.choice).add()
+                    .append(new KeyedCodec<>(KEY_CODE, Codec.STRING), (d, v) -> d.code = v, d -> d.code).add()
                     .build();
 
-    /** "tab:N", "rand:FIELD", "help:FIELD" (the row's "?" button), "randAll", "create", "cancel". */
+    /** "tab:N", "rand:FIELD", "help:FIELD" (the row's "?" button), "randAll", "step:-:FIELD", "step:+:FIELD", "copy", "create", "cancel". */
     String action;
     /** IslandSettings.Field name, sent with slider/dropdown ValueChanged events. */
     String field;
@@ -31,6 +33,8 @@ public final class IslandCreatorEventData {
     Float num;
     /** Dropdown value (enum name, or "NONE"). */
     String choice;
+    /** Pull #17: what the player typed in the island code box, sent with the Copy button. */
+    String code;
 
     public IslandCreatorEventData() {
     }

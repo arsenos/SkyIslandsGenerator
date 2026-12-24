@@ -65,7 +65,9 @@ public final class IslandStorage {
                     trusted,
                     o.has("built") && o.get("built").getAsBoolean(),
                     o.has("createdAtMillis") ? o.get("createdAtMillis").getAsLong() : 0L,
-                    readSettings(o)
+                    readSettings(o),
+                    o.has("offsetX") ? o.get("offsetX").getAsInt() : 0,
+                    o.has("offsetZ") ? o.get("offsetZ").getAsInt() : 0
             ));
         }
         return result;
@@ -97,6 +99,10 @@ public final class IslandStorage {
             o.add("trustedPlayers", trusted);
             o.addProperty("built", p.built());
             o.addProperty("createdAtMillis", p.createdAtMillis());
+            if (p.offsetX() != 0 || p.offsetZ() != 0) {
+                o.addProperty("offsetX", p.offsetX());
+                o.addProperty("offsetZ", p.offsetZ());
+            }
             if (p.settings() != null) {
                 o.add("settings", GSON.toJsonTree(p.settings()));
             }

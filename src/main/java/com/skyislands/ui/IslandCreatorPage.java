@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * The "island creator" menu: one scrolling page in 4 sections, one row per {@link Field} (slider or dropdown + its own
+ * The "island creator" menu: one scrolling page in 8 sections, one row per {@link Field} (slider or dropdown + its own
  * Randomize button), plus Randomize island / Create island / Cancel.
  *
  * All 4 tabs are built once; switching tabs only toggles #TabN.Visible, so row indices and event
@@ -50,7 +50,8 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     static final String DROPDOWN_ROW_UI = "Pages/SkyIslands/DropdownRow.ui";
     static final String SECTION_UI = "Pages/SkyIslands/SectionHeader.ui";
 
-    static final String[] TAB_TITLES = {"Shape & Scale", "Terrain & Underground", "Biomes & Nature", "Surface"};
+    static final String[] TAB_TITLES = {"Shape & Scale", "Mountains", "Terrain & Underground", "Biomes & Nature", "Water & lava",
+            "Boulders", "Ruins & structures", "Spawn area"};
     private static final String SECONDARY_NONE = "NONE";
     private static final String HOLES_ON = "ON";
     private static final String HOLES_OFF = "OFF";
@@ -63,32 +64,73 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     }
 
     private static final List<Control> CONTROLS = List.of(
-            // Tab 1: Shape & Scale
+            // Section 1: Shape & Scale
             new Control(Field.WIDTH, 0, Kind.SLIDER, "Width"),
             new Control(Field.SHAPE, 0, Kind.DROPDOWN, "Shape"),
             new Control(Field.EDGE_JAGGEDNESS, 0, Kind.SLIDER, "Edge jaggedness"),
             new Control(Field.TOP_ELEVATION, 0, Kind.SLIDER, "Top elevation"),
             new Control(Field.UNDERSIDE_SPIRE_DEPTH, 0, Kind.SLIDER, "Underside spire depth"),
-            new Control(Field.MOUNTAIN_HEIGHT, 0, Kind.SLIDER, "Mountains"),
             new Control(Field.SATELLITES, 0, Kind.SLIDER, "Mini-islands around it"),
-            // Tab 2: Terrain & Underground
-            new Control(Field.ROUGHNESS, 1, Kind.SLIDER, "Roughness"),
-            new Control(Field.TERRACING, 1, Kind.SLIDER, "Terracing"),
-            new Control(Field.ARCHWAYS, 1, Kind.DROPDOWN, "Floating archways"),
-            new Control(Field.CAVES, 1, Kind.DROPDOWN, "Caves"),
-            new Control(Field.UNDERSIDE_HOLES, 1, Kind.DROPDOWN, "Underside holes"),
-            // Tab 3: Biomes & Nature
-            new Control(Field.PRIMARY_BIOME, 2, Kind.DROPDOWN, "Main biome"),
-            new Control(Field.SECONDARY_BIOME, 2, Kind.DROPDOWN, "Second biome"),
-            new Control(Field.BLEND_PATTERN, 2, Kind.DROPDOWN, "Biome mix pattern"),
-            new Control(Field.TREE_DENSITY, 2, Kind.SLIDER, "Trees"),
-            new Control(Field.FLORA_DENSITY, 2, Kind.SLIDER, "Grass and flowers"),
-            new Control(Field.HANGING_FLORA, 2, Kind.DROPDOWN, "Hanging plants below"),
-            // Tab 4: Surface
-            new Control(Field.HYDROLOGY, 3, Kind.DROPDOWN, "Water / lava"),
-            new Control(Field.BOULDER_DENSITY, 3, Kind.SLIDER, "Boulders"),
-            new Control(Field.RUINS, 3, Kind.DROPDOWN, "Ruins"),
-            new Control(Field.SPAWN_CLEARING, 3, Kind.DROPDOWN, "Spawn area"));
+            // Section 2: Mountains (Pull #18)
+            new Control(Field.MOUNTAIN_HEIGHT, 1, Kind.SLIDER, "Mountain height"),
+            new Control(Field.MOUNTAIN_COUNT, 1, Kind.SLIDER, "How many mountains"),
+            new Control(Field.MOUNTAIN_LAYOUT, 1, Kind.DROPDOWN, "Mountain layout"),
+            new Control(Field.MOUNTAIN_SIZE, 1, Kind.SLIDER, "Mountain width"),
+            new Control(Field.MOUNTAIN_SHAPE, 1, Kind.DROPDOWN, "Mountain shape"),
+            new Control(Field.MOUNTAIN_RUGGEDNESS, 1, Kind.SLIDER, "Mountain ruggedness"),
+            // Section 3: Terrain & Underground
+            new Control(Field.ROUGHNESS, 2, Kind.SLIDER, "Roughness"),
+            new Control(Field.TERRACING, 2, Kind.SLIDER, "Terracing"),
+            new Control(Field.RAVINE_COUNT, 2, Kind.SLIDER, "Ravines"),
+            new Control(Field.RAVINE_STYLE, 2, Kind.DROPDOWN, "Ravine style"),
+            new Control(Field.RAVINE_WIDTH, 2, Kind.SLIDER, "Ravine width"),
+            new Control(Field.RAVINE_DEPTH, 2, Kind.SLIDER, "Ravine depth"),
+            new Control(Field.ARCHWAYS, 2, Kind.DROPDOWN, "Floating archways"),
+            new Control(Field.CAVES, 2, Kind.DROPDOWN, "Caves"),
+            new Control(Field.CAVE_ENTRANCES, 2, Kind.SLIDER, "Cave entrances"),
+            new Control(Field.UNDERSIDE_HOLES, 2, Kind.DROPDOWN, "Underside holes"),
+            // Section 4: Biomes & Nature
+            new Control(Field.PRIMARY_BIOME, 3, Kind.DROPDOWN, "Main biome"),
+            new Control(Field.SECONDARY_BIOME, 3, Kind.DROPDOWN, "Second biome"),
+            new Control(Field.BLEND_PATTERN, 3, Kind.DROPDOWN, "Biome mix pattern"),
+            new Control(Field.BLEND_AMOUNT, 3, Kind.SLIDER, "Second biome amount"),
+            new Control(Field.TREE_DENSITY, 3, Kind.SLIDER, "Trees"),
+            new Control(Field.FLORA_DENSITY, 3, Kind.SLIDER, "Grass"),
+            new Control(Field.FLOWER_DENSITY, 3, Kind.SLIDER, "Flowers"),
+            new Control(Field.HANGING_FLORA, 3, Kind.DROPDOWN, "Hanging plants below"),
+            new Control(Field.HANGING_AMOUNT, 3, Kind.SLIDER, "Hanging amount"),
+            new Control(Field.HANGING_LENGTH, 3, Kind.SLIDER, "Hanging length"),
+            new Control(Field.HANGING_PLACEMENT, 3, Kind.DROPDOWN, "Hanging where"),
+            // Section 5: Water & lava (Pull #19)
+            new Control(Field.WATER_KIND, 4, Kind.DROPDOWN, "What it's made of"),
+            new Control(Field.RIVER_COUNT, 4, Kind.SLIDER, "Rivers"),
+            new Control(Field.RIVER_SHAPE, 4, Kind.DROPDOWN, "River shape"),
+            new Control(Field.RIVER_WIDTH, 4, Kind.SLIDER, "River width"),
+            new Control(Field.RIVER_PLACE, 4, Kind.SLIDER, "River distance from middle"),
+            new Control(Field.RIVER_MOUTH, 4, Kind.SLIDER, "River width at the edge"),
+            new Control(Field.LAKE_COUNT, 4, Kind.SLIDER, "Lakes"),
+            new Control(Field.LAKE_SIZE, 4, Kind.SLIDER, "Lake size"),
+            new Control(Field.LAKE_SHAPE, 4, Kind.DROPDOWN, "Lake shape"),
+            new Control(Field.LAKE_PLACE, 4, Kind.DROPDOWN, "Lake places"),
+            new Control(Field.POND_COUNT, 4, Kind.SLIDER, "Ponds"),
+            new Control(Field.POND_SIZE, 4, Kind.SLIDER, "Pond size"),
+            new Control(Field.SEA_AMOUNT, 4, Kind.SLIDER, "Sea: how much of the edge"),
+            new Control(Field.SEA_REACH, 4, Kind.SLIDER, "Sea: how far inland"),
+            new Control(Field.SEA_STYLE, 4, Kind.DROPDOWN, "Sea places"),
+            // Section 6: Boulders
+            new Control(Field.BOULDER_DENSITY, 5, Kind.SLIDER, "Boulder amount"),
+            new Control(Field.BOULDER_SIZE, 5, Kind.SLIDER, "Boulder size"),
+            new Control(Field.BOULDER_STYLE, 5, Kind.DROPDOWN, "Boulder style"),
+            new Control(Field.BOULDER_PLACEMENT, 5, Kind.DROPDOWN, "Boulder places"),
+            // Section 7: Ruins & structures (Pull #19, "Ruins" was in Surface)
+            new Control(Field.RUINS, 6, Kind.DROPDOWN, "First kind"),
+            new Control(Field.RUINS_2, 6, Kind.DROPDOWN, "Second kind"),
+            new Control(Field.RUIN_AMOUNT, 6, Kind.SLIDER, "Structure amount"),
+            new Control(Field.RUIN_DECAY, 6, Kind.SLIDER, "How broken they are"),
+            // Section 8: Spawn area
+            new Control(Field.SPAWN_CLEARING, 7, Kind.DROPDOWN, "Spawn area style"),
+            new Control(Field.SPAWN_PLACE, 7, Kind.DROPDOWN, "Spawn area place"),
+            new Control(Field.SPAWN_SIZE, 7, Kind.SLIDER, "Spawn area size"));
 
     /**
      * The "?" text of each control, keyed by the control's field. Plain English for players: what it does
@@ -97,30 +139,69 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     static final Map<Field, String> HELP = Map.ofEntries(
             // Shape & Scale
             Map.entry(Field.WIDTH, "How wide the island is, in blocks. Low makes a small island, high a huge one."),
-            Map.entry(Field.SHAPE, "The island's outline seen from above: round, a crescent moon, a cluster of small islets, or cut by deep canyons."),
+            Map.entry(Field.SHAPE, "The island's outline seen from above: round, a crescent moon, a cluster of many small islands close together, or cut by deep canyons."),
             Map.entry(Field.EDGE_JAGGEDNESS, "How ragged the coastline is. Low gives smooth rounded edges, high gives rough, broken edges."),
             Map.entry(Field.TOP_ELEVATION, "How high in the sky the island's ground sits. Low is closer to the clouds, high is closer to the top of the world."),
-            Map.entry(Field.UNDERSIDE_SPIRE_DEPTH, "The rocky spikes hanging under the island. Low gives short, thin spikes, high gives long, thick ones."),
-            Map.entry(Field.MOUNTAIN_HEIGHT, "Big mountains on top of the island. Low gives none, high gives tall, steep peaks."),
-            Map.entry(Field.SATELLITES, "Small floating islands around the main one. Low gives none or a few, high gives up to 16."),
+            Map.entry(Field.UNDERSIDE_SPIRE_DEPTH, "The cone of rock hanging under the whole island. Low makes it shallow, high makes it hang deep."),
+            Map.entry(Field.MOUNTAIN_HEIGHT, "How tall the mountains are. At the very left there are none. A narrow mountain can't get as tall as a wide one."),
+            Map.entry(Field.SATELLITES, "Small floating islands around the main one. Low gives none or a few, high gives up to 50."),
+            // Mountains
+            Map.entry(Field.MOUNTAIN_COUNT, "How many mountains stand on the island, from 1 to 12. On a cluster of islets, each islet holds one at most."),
+            Map.entry(Field.MOUNTAIN_LAYOUT, "Where the mountains stand: spread out, one in the middle, in a cluster, in a ring, in a row, or on two sides. Water in the same place cuts into them."),
+            Map.entry(Field.MOUNTAIN_SIZE, "How wide each mountain is. Low gives thin peaks, high gives broad ones. Many mountains are each a bit narrower."),
+            Map.entry(Field.MOUNTAIN_SHAPE, "The form of the mountains: natural peaks, sharp needles, round tops, flat tops, a crater on top, or big steps."),
+            Map.entry(Field.MOUNTAIN_RUGGEDNESS, "How much ridges and gullies cut into the mountains. Low is smooth, high is rugged."),
             // Terrain & Underground
             Map.entry(Field.ROUGHNESS, "How hilly the ground is. Low is gentle and smooth, high is bumpy with steep hills and ridges."),
             Map.entry(Field.TERRACING, "Turns slopes into flat steps. Low keeps natural slopes, high makes clear stair-like terraces."),
             Map.entry(Field.ARCHWAYS, "Natural stone arches floating near the island: none, a few, or many."),
             Map.entry(Field.CAVES, "Caves inside the island: none, a few big caverns, or Swiss cheese (full of tunnels)."),
+Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none to 8. They stop before water and before the spawn area."),
+            Map.entry(Field.RAVINE_STYLE, "How the ravines run: winding, straight, forked, out from the middle, or a net of canyons."),
+            Map.entry(Field.RAVINE_WIDTH, "How wide the ravines are, in blocks, from 4 to 40."),
+            Map.entry(Field.RAVINE_DEPTH, "How deep the ravines go. Low is a shallow ditch, high goes nearly through the island."),
+            Map.entry(Field.CAVE_ENTRANCES, "How many cave mouths you can walk into from the surface, from none to 12. With caves off, each leads to a small cave of its own."),
             Map.entry(Field.UNDERSIDE_HOLES, "When on, caves break through the bottom, so you can see holes from below. Off keeps the underside closed."),
             // Biomes & Nature
-            Map.entry(Field.PRIMARY_BIOME, "The island's main biome: its ground blocks, trees and plants. Volcanic uses lava instead of water."),
+            Map.entry(Field.PRIMARY_BIOME, "The island's main biome: its ground blocks, trees and plants."),
             Map.entry(Field.SECONDARY_BIOME, "An optional second biome mixed into the main one. None keeps one biome everywhere."),
-            Map.entry(Field.BLEND_PATTERN, "Where the second biome goes: on the peaks, around the outer ring, in patches, or on one half."),
+            Map.entry(Field.BLEND_PATTERN, "Where the second biome goes, like on the highest ground, around the coast, in stripes, in a spiral or beside the water. Pick a second biome first."),
+            Map.entry(Field.BLEND_AMOUNT, "How much of the island the second biome covers, from 5% to 95%."),
             Map.entry(Field.TREE_DENSITY, "How many trees grow. Low gives a few scattered trees, high gives a thick forest."),
-            Map.entry(Field.FLORA_DENSITY, "How much grass and flowers cover the ground. Low is mostly bare, high is lush."),
-            Map.entry(Field.HANGING_FLORA, "Plants dangling under the island: none, a few vines, or lush roots and spores."),
+            Map.entry(Field.FLORA_DENSITY, "How much grass covers the ground. It grows in fields, tall in the middle and short around them. Low is mostly bare, high is lush."),
+            Map.entry(Field.HANGING_FLORA, "What hangs under the island: nothing, plants, crystals, icicles or stone spikes. Mixed uses all the plants."),
+            Map.entry(Field.FLOWER_DENSITY, "How many flower patches grow. Each patch has its own colour. Snow, sand and ash have no flowers."),
+            Map.entry(Field.HANGING_AMOUNT, "How many hang there. Low gives a few, high gives a thick curtain."),
+            Map.entry(Field.HANGING_LENGTH, "How long the longest ones are, in blocks, from 1 to 40."),
+            Map.entry(Field.HANGING_PLACEMENT, "Where they hang: under the rim, under the whole island, in long rows like curtains, or only under the middle."),
             // Surface
-            Map.entry(Field.HYDROLOGY, "Water on the island (lava on volcanic islands): none, ponds, a river, a lake in the middle, or sea on one edge."),
-            Map.entry(Field.BOULDER_DENSITY, "How many big rocks lie on the ground. Low gives almost none, high gives lots."),
-            Map.entry(Field.RUINS, "Old structures on the island: none, weathered pillars, or overgrown ruins."),
-            Map.entry(Field.SPAWN_CLEARING, "Where you arrive. Natural keeps the terrain as is, the plaza flattens a 30-block area to build on."));
+            Map.entry(Field.WATER_KIND, "What fills the rivers, lakes, ponds and sea. The biome's own is water, or lava on volcanic islands. Frozen has ice on top."),
+            Map.entry(Field.RIVER_COUNT, "How many rivers cross the island, from none to 5. Rivers, lakes, ponds and sea can all be used together."),
+            Map.entry(Field.RIVER_SHAPE, "How the rivers run: soft bends, straight, winding, forked, in braids, from a spring, or in a ring that never leaves the island."),
+            Map.entry(Field.RIVER_WIDTH, "How wide the rivers are, in blocks, from 3 to 40. Small islands get narrower ones."),
+            Map.entry(Field.RIVER_PLACE, "Where the rivers run. Low is through the middle, high is close to the side. The exact spot is different on every new island."),
+            Map.entry(Field.RIVER_MOUTH, "How much of the island's edge a river takes. Low keeps it narrow, high opens it into a wide waterfall."),
+            Map.entry(Field.LAKE_COUNT, "How many lakes there are, from none to 6. Lakes that touch become one."),
+            Map.entry(Field.LAKE_SIZE, "How big the lakes are. Many lakes are each a bit smaller."),
+            Map.entry(Field.LAKE_SHAPE, "The outline of the lakes: natural, round, long, curved, with long arms, with an islet in it, or a different one each time."),
+            Map.entry(Field.LAKE_PLACE, "Where the lakes are: near the middle, spread out, on one side, near the edge, or up high, like on a mountain."),
+            Map.entry(Field.POND_COUNT, "How many small ponds there are, from none to 30. Fewer fit on a small or steep island."),
+            Map.entry(Field.POND_SIZE, "How big the ponds are. Low gives puddles, high gives pools you can swim in."),
+            Map.entry(Field.SEA_AMOUNT, "How much of the island's edge is sea. At the very left there is none, at the very right it goes all the way around."),
+            Map.entry(Field.SEA_REACH, "How far the sea comes in from the edge. Low is a thin strip, high leaves only the heart of the island dry."),
+            Map.entry(Field.SEA_STYLE, "Where the sea is: in one piece on one side, on two sides, or in several bays."),
+            Map.entry(Field.BOULDER_DENSITY, "How many boulders lie on the ground. Low gives almost none, high gives lots."),
+            Map.entry(Field.RUINS, "Old structures on the island, like watchtowers, temples, a village or a crashed sky ship. A mix uses all of them."),
+            Map.entry(Field.RUINS_2, "A second kind of structure, beside the first one."),
+            Map.entry(Field.RUIN_AMOUNT, "How many structures there are. Low gives one or two, high gives many. Bigger islands hold more."),
+            Map.entry(Field.RUIN_DECAY, "How broken the structures are. Low is nearly whole, high is mostly rubble."),
+            Map.entry(Field.BOULDER_SIZE, "How big the boulders are. Low gives small rocks, high gives some as big as a house."),
+            Map.entry(Field.BOULDER_STYLE, "The look of the boulders: round, mossy, pointed, stacked, flat slabs, split in two, or a mix of all."),
+            Map.entry(Field.BOULDER_PLACEMENT, "Where the boulders lie: all over, in groups, at the foot of the mountains, or along the coast."),
+            // Spawn area
+            Map.entry(Field.SPAWN_CLEARING, "What the place where you arrive looks like. Natural keeps the terrain as is. The others make flat ground to build on."),
+            Map.entry(Field.SPAWN_PLACE, "Where you arrive: near the middle, on the highest ground, at the edge, beside water, or somewhere random."),
+            Map.entry(Field.SPAWN_SIZE, "How wide the flat ground is, in blocks, from 10 to 60. Small islands get a smaller one."));
 
     /** Batch 13 (item 33): PvP picked on this page, applied to the island when it's created. Off by default. */
     private boolean pvp;
@@ -141,6 +222,8 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     /** Set when copying an island by its code: the new island reuses this seed. */
     private Long chosenSeed;
     private String copiedCode;
+    /** Pull #17: why the last copy isn't an exact one, or null. */
+    private String copyNote;
     /** Map square picked before designing (from /island map); the map opens on it. */
     private int[] presetCell;
     /** Control whose "?" help is open (null = none). Only one at a time. */
@@ -175,6 +258,16 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + limitText(service, player)));
             return;
         }
+        // Pull #17: making an island needs a licence. /island create says how to use it; with the licence already in
+        // hand (or for a copy by code, which a right click can't carry) the menu opens directly.
+        String noLicence = com.skyislands.licence.IslandLicences.missingReason(service, player);
+        if (noLicence == null && copy == null && !com.skyislands.licence.IslandLicences.inHand(player)) {
+            noLicence = "Take your Island licence in your hand and right click to make your island.";
+        }
+        if (noLicence != null) {
+            player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + noLicence));
+            return;
+        }
         Player p = store.getComponent(ref, Player.getComponentType());
         if (p == null) {
             return;
@@ -184,6 +277,21 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             page.copyOf(copy);
         }
         p.getPageManager().openCustomPage(ref, store, page);
+    }
+
+    /** Pull #17: the page for a right click with a licence in hand, or null (with the reason in chat). World thread. */
+    @javax.annotation.Nullable
+    public static IslandCreatorPage forLicence(@Nonnull IslandService service, @Nonnull PlayerRef player) {
+        Ref<EntityStore> ref = player.getReference();
+        if (ref == null || !ref.isValid()) return null;
+        String problem = !IslandService.isSkyWorld(ref.getStore().getExternalData().getWorld())
+                ? "Islands can only be created in the sky world."
+                : service.canCreateAnother(player) ? null : limitText(service, player);
+        if (problem != null) {
+            player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + problem));
+            return null;
+        }
+        return new IslandCreatorPage(service, player);
     }
 
     // ------------------------------------------------------------------ build
@@ -218,6 +326,10 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
                         new EventData().append(IslandCreatorEventData.KEY_FIELD, c.field().name())
                                 .append(IslandCreatorEventData.KEY_ACTION, "release")
                                 .append(IslandCreatorEventData.KEY_NUM, row + " #Input.Value"), false);
+                events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Minus",
+                        EventData.of(IslandCreatorEventData.KEY_ACTION, "step:-:" + c.field().name()), false);
+                events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Plus",
+                        EventData.of(IslandCreatorEventData.KEY_ACTION, "step:+:" + c.field().name()), false);
             } else {
                 cmd.append(container, DROPDOWN_ROW_UI);
                 cmd.set(row + " #Input.Entries", entriesFor(c.field()));
@@ -239,6 +351,14 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             pushValue(cmd, c);
         }
         pushCopyInfo(cmd);
+
+        // Pull #17: copy an island's settings by its code, and the licence line
+        com.skyislands.social.Fr.ui(cmd, playerRef, "#CodeLabel.Text", "Copy an island", "#CodeHint.Text",
+                "Type an island's 6-character code.", "#CopyCode.Text", "Copy");
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#CopyCode",
+                new EventData().append(IslandCreatorEventData.KEY_ACTION, "copy")
+                        .append(IslandCreatorEventData.KEY_CODE, "#CodeInput.Value"), false);
+        cmd.set("#LicenceInfo.Text", com.skyislands.licence.IslandLicences.menuLine(service, playerRef));
 
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Pvp",
                 EventData.of(IslandCreatorEventData.KEY_ACTION, "pvp"), false);
@@ -267,7 +387,11 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         if (action == null) {
             return;
         }
-        if (action.startsWith("help:")) {
+        if (action.startsWith("step:") && action.length() > 7) {
+            stepSlider(parseField(action.substring(7)), action.charAt(5) == '-' ? -1 : 1);
+        } else if (action.equals("copy")) {
+            copyByCode(data.code);
+        } else if (action.startsWith("help:")) {
             toggleHelp(parseField(action.substring(5)));
         } else if (action.startsWith("rand:")) {
             Field f = parseField(action.substring(5));
@@ -318,8 +442,14 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         }
         settings = b.build().normalized();
         UICommandBuilder cmd = new UICommandBuilder();
-        if (commit && !display(before, f).equals(display(settings, f))) {
+        // Pull #17: any change ends the copy, also while the slider is still moving. It used to be checked only when the
+        // mouse was released, against the value the drag had already set, so a dragged slider kept the old code and
+        // seed: two different islands with the same code.
+        if (!display(before, f).equals(display(settings, f))) {
             dropCopy(cmd);
+        }
+        if (commit) {
+            pushHint(cmd, f);
         }
         Control changed = control(f);
         if (changed != null && changed.kind() == Kind.SLIDER) {
@@ -338,6 +468,117 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         sendUpdate(cmd, false);
     }
 
+    /** Pull #17: the - and + buttons beside a slider. Width moves by 10 blocks, counts by 1, the rest by 1%. */
+    private void stepSlider(Field f, int dir) {
+        Control c = f == null ? null : control(f);
+        if (c == null || c.kind() != Kind.SLIDER) {
+            return;
+        }
+        double step = switch (f) {
+            case WIDTH -> 10;
+            case TOP_ELEVATION, SATELLITES, MOUNTAIN_COUNT, RAVINE_COUNT, RAVINE_WIDTH, CAVE_ENTRANCES, HANGING_LENGTH,
+                    SPAWN_SIZE, RIVER_COUNT, RIVER_WIDTH, LAKE_COUNT, POND_COUNT -> 1;
+            default -> 0.01;
+        };
+        double min = rangeMin(f), max = rangeMax(f);
+        if (max <= min) {
+            return;
+        }
+        double want = Math.clamp(numeric(settings, f) + dir * step, min, max);
+        IslandSettings before = settings;
+        IslandSettings.Builder b = settings.toBuilder();
+        applySlider(b, f, (float) ((want - min) / (max - min)));
+        settings = b.build().normalized();
+        if (display(before, f).equals(display(settings, f))) {
+            return;
+        }
+        UICommandBuilder cmd = new UICommandBuilder();
+        dropCopy(cmd);
+        pushChanged(cmd, before);
+        pushHint(cmd, f);
+        sendUpdate(cmd, false);
+    }
+
+    /** Says so under the menu when the control that was just changed has no effect yet, or clears that line. */
+    private void pushHint(UICommandBuilder cmd, Field f) {
+        String hint = hint(f);
+        if (hint == null) {
+            clearStatus(cmd);
+            return;
+        }
+        cmd.set("#StatusText.Text", t(hint));
+        cmd.set("#StatusText.Style.TextColor", "#d9898f");
+        cmd.set("#StatusText.Visible", true);
+    }
+
+    private String hint(Field f) {
+        return switch (f) {
+            case BLEND_PATTERN, BLEND_AMOUNT -> settings.secondaryBiome() == null
+                    ? "Pick a second biome too, or the mix pattern has nothing to mix."
+                    : settings.blendPattern() == IslandSettings.BlendPattern.BESIDE_WATER && !hasWater()
+                    ? "There is no water on this island, so the second biome follows the edge." : null;
+            case WATER_KIND -> hasWater() ? null : "Add rivers, lakes, ponds or sea too, or there is nothing to fill.";
+            case RIVER_SHAPE, RIVER_WIDTH, RIVER_PLACE, RIVER_MOUTH ->
+                    settings.riverCount() == 0 ? "Raise the number of rivers too, or there are none." : null;
+            case LAKE_SIZE, LAKE_SHAPE, LAKE_PLACE ->
+                    settings.lakeCount() == 0 ? "Raise the number of lakes too, or there are none." : null;
+            case POND_SIZE -> settings.pondCount() == 0 ? "Raise the number of ponds too, or there are none." : null;
+            case SEA_REACH, SEA_STYLE -> settings.seaAmount() <= 0 ? "Raise how much of the edge is sea too, or there is none." : null;
+            case RUIN_AMOUNT, RUIN_DECAY -> settings.ruins() == IslandSettings.Ruins.NONE && settings.ruins2() == IslandSettings.Ruins.NONE
+                    ? "Pick a kind of structure too, or there are none." : null;
+            case MOUNTAIN_COUNT, MOUNTAIN_LAYOUT, MOUNTAIN_SIZE, MOUNTAIN_SHAPE, MOUNTAIN_RUGGEDNESS ->
+                    settings.mountainHeight() <= 0.01 ? "Raise the mountain height too, or there are no mountains." : null;
+            case RAVINE_STYLE, RAVINE_WIDTH, RAVINE_DEPTH ->
+                    settings.ravineCount() == 0 ? "Raise the number of ravines too, or there are none." : null;
+            case BOULDER_SIZE, BOULDER_STYLE, BOULDER_PLACEMENT ->
+                    settings.boulderDensity() <= 0 ? "Raise the boulder amount too, or there are none." : null;
+            case HANGING_AMOUNT, HANGING_LENGTH, HANGING_PLACEMENT ->
+                    settings.hangingFlora() == IslandSettings.HangingFlora.NONE ? "Pick a hanging plant too, or nothing hangs there." : null;
+            case SPAWN_SIZE -> settings.spawnClearing() == IslandSettings.SpawnClearing.NATURAL
+                    ? "The natural spawn area has no size. Pick another style to use this." : null;
+            case FLOWER_DENSITY -> settings.secondaryBiome() == null && noFlowers(settings.primaryBiome())
+                    ? "This biome has no flowers." : null;
+            default -> null;
+        };
+    }
+
+    private boolean hasWater() {
+        return settings.riverCount() + settings.lakeCount() + settings.pondCount() > 0 || settings.seaAmount() > 0;
+    }
+
+    private static boolean noFlowers(CuratedBiome b) {
+        return b == CuratedBiome.BADLANDS || b == CuratedBiome.GLACIER || b == CuratedBiome.CHARRED_FOREST || b == CuratedBiome.PETRIFIED_FOREST
+                || b == CuratedBiome.FROZEN_TUNDRA || b == CuratedBiome.DESERT_OASIS || b == CuratedBiome.VOLCANIC_DEVASTATED;
+    }
+
+    /** Pull #17: the "Copy an island" box at the top of the menu, same result as /island copy. */
+    private void copyByCode(String typed) {
+        String code = typed == null ? "" : typed.trim();
+        if (code.isEmpty()) {
+            showStatus("Type an island's 6-character code first.");
+            return;
+        }
+        IslandPlot source = com.skyislands.grid.IslandCodes.find(service.registry(), code);
+        if (source == null) {
+            showStatus("No island has the code " + (code.length() > 12 ? code.substring(0, 12) : code) + ".");
+            return;
+        }
+        copyOf(source);
+        UICommandBuilder cmd = new UICommandBuilder();
+        for (Control c : CONTROLS) {
+            pushValue(cmd, c);
+        }
+        pushCopyInfo(cmd);
+        if (copyNote != null) {
+            cmd.set("#StatusText.Text", t(copyNote));
+            cmd.set("#StatusText.Style.TextColor", "#d9898f");
+            cmd.set("#StatusText.Visible", true);
+        } else {
+            clearStatus(cmd);
+        }
+        sendUpdate(cmd, false);
+    }
+
     private void onCreate(Ref<EntityStore> ref, Store<EntityStore> store) {
         World world = store.getExternalData().getWorld();
         if (!IslandService.isSkyWorld(world)) {
@@ -348,6 +589,11 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             String text = limitText(service, playerRef);
             showStatus(text);
             playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + text));
+            return;
+        }
+        String noLicence = com.skyislands.licence.IslandLicences.missingReason(service, playerRef);
+        if (noLicence != null) {
+            showStatus(noLicence);
             return;
         }
         // Next step: the map, where the player picks the spot (and can still change the width).
@@ -398,15 +644,23 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     // ------------------------------------------------------------------ UI helpers
 
     /**
-     * Preloads an existing island's settings and seed (from its code), so Create makes an identical
-     * copy. Width is clamped to what this player may build, which changes the island if it was wider.
+     * Preloads an existing island's settings, seed and terrain version (from its code), so Create makes an identical
+     * copy. Pull #17: when an exact copy isn't possible (wider than this player may build, or made before the
+     * creator menu existed), the settings are still copied but the new island gets its own seed and code.
      */
     public IslandCreatorPage copyOf(@Nonnull IslandPlot source) {
         IslandSettings.Builder b = source.settingsOrDefault().normalized().toBuilder();
+        int wide = b.width;
         b.width = Math.clamp(b.width, minWidth, maxWidth);
+        boolean exact = b.width == wide && source.settings() != null;
+        b.terrainMillis = exact ? source.terrainMillis() : 0;
+        if (!exact) b.hydrology = HydrologyMode.NONE;   // its rivers and lakes are in the Pull #19 settings now
         settings = b.build().normalized();
-        chosenSeed = source.seed();
-        copiedCode = com.skyislands.grid.IslandCodes.of(source);
+        chosenSeed = exact ? source.seed() : null;
+        copiedCode = exact ? com.skyislands.grid.IslandCodes.of(source) : null;
+        copyNote = exact ? null : source.settings() == null
+                ? "That island is from before this menu, so only its size and biome were copied."
+                : "That island is wider than you can build. Its settings were copied, but yours will look different.";
         return this;
     }
 
@@ -430,7 +684,17 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         if (copiedCode == null) return;
         copiedCode = null;
         chosenSeed = null;
+        settings = newestTerrain(settings);
         pushCopyInfo(cmd);
+    }
+
+    /** Pull #17: no longer a copy, so the island is built with the newest terrain again. */
+    static IslandSettings newestTerrain(IslandSettings s) {
+        if (s.terrainMillis() == 0) return s;
+        IslandSettings.Builder b = s.toBuilder();
+        b.terrainMillis = 0;
+        b.hydrology = HydrologyMode.NONE;   // the same water is in the Pull #19 settings (normalized() filled them in)
+        return b.build();
     }
 
     /** Pull #15 (item 21): the text in the player's language. */
@@ -531,6 +795,31 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             case FLORA_DENSITY -> s.floraDensity();
             case BOULDER_DENSITY -> s.boulderDensity();
             case MOUNTAIN_HEIGHT -> s.mountainHeight();
+            case MOUNTAIN_COUNT -> s.mountainCount();
+            case MOUNTAIN_SIZE -> s.mountainSize();
+            case MOUNTAIN_RUGGEDNESS -> s.mountainRuggedness();
+            case RAVINE_COUNT -> s.ravineCount();
+            case RAVINE_WIDTH -> s.ravineWidth();
+            case RAVINE_DEPTH -> s.ravineDepth();
+            case CAVE_ENTRANCES -> s.caveEntrances();
+            case FLOWER_DENSITY -> s.flowerDensity();
+            case HANGING_AMOUNT -> s.hangingAmount();
+            case HANGING_LENGTH -> s.hangingLength();
+            case BOULDER_SIZE -> s.boulderSize();
+            case SPAWN_SIZE -> s.spawnSize();
+            case RIVER_COUNT -> s.riverCount();
+            case RIVER_WIDTH -> s.riverWidth();
+            case RIVER_PLACE -> s.riverPlace();
+            case RIVER_MOUTH -> s.riverMouth();
+            case LAKE_COUNT -> s.lakeCount();
+            case LAKE_SIZE -> s.lakeSize();
+            case POND_COUNT -> s.pondCount();
+            case POND_SIZE -> s.pondSize();
+            case SEA_AMOUNT -> s.seaAmount();
+            case SEA_REACH -> s.seaReach();
+            case BLEND_AMOUNT -> s.blendAmount();
+            case RUIN_AMOUNT -> s.ruinAmount();
+            case RUIN_DECAY -> s.ruinDecay();
             default -> 0;
         };
     }
@@ -540,6 +829,12 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             case WIDTH -> minWidth;
             case TOP_ELEVATION -> IslandSettings.ELEVATION_MIN;
             case ROUGHNESS -> IslandSettings.MIN_ROUGHNESS;
+            case MOUNTAIN_COUNT -> 1;
+            case RAVINE_WIDTH -> IslandSettings.MIN_RAVINE_WIDTH;
+            case HANGING_LENGTH -> IslandSettings.MIN_HANGING_LENGTH;
+            case SPAWN_SIZE -> IslandSettings.MIN_SPAWN_SIZE;
+            case RIVER_WIDTH -> IslandSettings.MIN_RIVER_WIDTH;
+            case BLEND_AMOUNT -> IslandSettings.MIN_BLEND;
             default -> 0;
         };
     }
@@ -549,6 +844,17 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             case WIDTH -> maxWidth;
             case TOP_ELEVATION -> IslandSettings.ELEVATION_MAX;
             case SATELLITES -> IslandSettings.MAX_SATELLITES;
+            case MOUNTAIN_COUNT -> IslandSettings.MAX_MOUNTAINS;
+            case RAVINE_COUNT -> IslandSettings.MAX_RAVINES;
+            case RAVINE_WIDTH -> IslandSettings.MAX_RAVINE_WIDTH;
+            case CAVE_ENTRANCES -> IslandSettings.MAX_CAVE_ENTRANCES;
+            case HANGING_LENGTH -> IslandSettings.MAX_HANGING_LENGTH;
+            case SPAWN_SIZE -> IslandSettings.MAX_SPAWN_SIZE;
+            case RIVER_COUNT -> IslandSettings.MAX_RIVERS;
+            case RIVER_WIDTH -> IslandSettings.MAX_RIVER_WIDTH;
+            case LAKE_COUNT -> IslandSettings.MAX_LAKES;
+            case POND_COUNT -> IslandSettings.MAX_PONDS;
+            case BLEND_AMOUNT -> 1 - IslandSettings.MIN_BLEND;
             default -> 1;
         };
     }
@@ -574,16 +880,47 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             case FLORA_DENSITY -> b.floraDensity = r2;
             case BOULDER_DENSITY -> b.boulderDensity = r2;
             case MOUNTAIN_HEIGHT -> b.mountainHeight = r2;
+            case MOUNTAIN_COUNT -> IslandSettings.setMountainCount(b, (int) Math.round(raw));
+            case MOUNTAIN_SIZE -> b.mountainSize = r2;
+            case MOUNTAIN_RUGGEDNESS -> b.mountainRuggedness = r2;
+            case RAVINE_COUNT -> b.ravineCount = (int) Math.round(raw);
+            case RAVINE_WIDTH -> b.ravineWidth = (int) Math.round(raw);
+            case RAVINE_DEPTH -> b.ravineDepth = r2;
+            case CAVE_ENTRANCES -> b.caveEntrances = (int) Math.round(raw);
+            case FLOWER_DENSITY -> b.flowerDensity = r2;
+            case HANGING_AMOUNT -> b.hangingAmount = r2;
+            case HANGING_LENGTH -> b.hangingLength = (int) Math.round(raw);
+            case BOULDER_SIZE -> b.boulderSize = r2;
+            case SPAWN_SIZE -> b.spawnSize = (int) Math.round(raw);
+            case RIVER_COUNT -> b.riverCount = (int) Math.round(raw);
+            case RIVER_WIDTH -> b.riverWidth = (int) Math.round(raw);
+            case RIVER_PLACE -> b.riverPlace = r2;
+            case RIVER_MOUTH -> b.riverMouth = r2;
+            case LAKE_COUNT -> b.lakeCount = (int) Math.round(raw);
+            case LAKE_SIZE -> b.lakeSize = r2;
+            case POND_COUNT -> b.pondCount = (int) Math.round(raw);
+            case POND_SIZE -> b.pondSize = r2;
+            case SEA_AMOUNT -> b.seaAmount = r2;
+            case SEA_REACH -> b.seaReach = r2;
+            case BLEND_AMOUNT -> b.blendAmount = r2;
+            case RUIN_AMOUNT -> b.ruinAmount = r2;
+            case RUIN_DECAY -> b.ruinDecay = r2;
             default -> { }
         }
     }
 
     private String valueText(Field f) {
         return switch (f) {
-            case WIDTH -> t(settings.width() + " / " + maxWidth + " max");
+            case WIDTH -> settings.width() + " / " + maxWidth;
             case TOP_ELEVATION -> "Y " + settings.topElevationY();
             case SATELLITES -> settings.satelliteCount() == 0 ? t("None") : String.valueOf(settings.satelliteCount());
             case MOUNTAIN_HEIGHT -> settings.mountainHeight() <= 0 ? t("None") : Math.round(settings.mountainHeight() * 100) + "%";
+            case MOUNTAIN_COUNT -> String.valueOf(settings.mountainCount());
+            case RAVINE_COUNT -> settings.ravineCount() == 0 ? t("None") : String.valueOf(settings.ravineCount());
+            case CAVE_ENTRANCES -> settings.caveEntrances() == 0 ? t("None") : String.valueOf(settings.caveEntrances());
+            case RIVER_COUNT, LAKE_COUNT, POND_COUNT -> numeric(settings, f) == 0 ? t("None") : String.valueOf((int) numeric(settings, f));
+            case SEA_AMOUNT -> settings.seaAmount() <= 0 ? t("None") : Math.round(settings.seaAmount() * 100) + "%";
+            case RAVINE_WIDTH, HANGING_LENGTH, SPAWN_SIZE, RIVER_WIDTH -> (int) numeric(settings, f) + " " + t(numeric(settings, f) == 1 ? "block" : "blocks");
             default -> Math.round(numeric(settings, f) * 100) + "%";
         };
     }
@@ -600,9 +937,21 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             case SECONDARY_BIOME -> s.secondaryBiome() == null ? SECONDARY_NONE : s.secondaryBiome().name();
             case BLEND_PATTERN -> s.blendPattern().name();
             case HANGING_FLORA -> s.hangingFlora().name();
-            case HYDROLOGY -> s.hydrology().name();
+            case WATER_KIND -> s.waterKind().name();
+            case RIVER_SHAPE -> s.riverShape().name();
+            case LAKE_SHAPE -> s.lakeShape().name();
+            case LAKE_PLACE -> s.lakePlace().name();
+            case SEA_STYLE -> s.seaStyle().name();
+            case RUINS_2 -> s.ruins2().name();
             case RUINS -> s.ruins().name();
             case SPAWN_CLEARING -> s.spawnClearing().name();
+            case MOUNTAIN_LAYOUT -> s.mountainLayout().name();
+            case MOUNTAIN_SHAPE -> s.mountainShape().name();
+            case RAVINE_STYLE -> s.ravineStyle().name();
+            case BOULDER_STYLE -> s.boulderStyle().name();
+            case BOULDER_PLACEMENT -> s.boulderPlacement().name();
+            case HANGING_PLACEMENT -> s.hangingPlacement().name();
+            case SPAWN_PLACE -> s.spawnPlace().name();
             default -> "";
         };
     }
@@ -613,7 +962,7 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         }
         try {
             switch (f) {
-                case SHAPE -> b.shape = IslandShapePreset.valueOf(v);
+                case SHAPE -> IslandSettings.setShape(b, IslandShapePreset.valueOf(v));   // the canyon shape brings its canyons
                 case ARCHWAYS -> b.archways = IslandSettings.Archways.valueOf(v);
                 case CAVES -> {
                     b.caves = IslandSettings.Caves.valueOf(v);
@@ -625,9 +974,21 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
                 case SECONDARY_BIOME -> b.secondaryBiome = SECONDARY_NONE.equals(v) ? null : CuratedBiome.valueOf(v);
                 case BLEND_PATTERN -> b.blendPattern = IslandSettings.BlendPattern.valueOf(v);
                 case HANGING_FLORA -> b.hangingFlora = IslandSettings.HangingFlora.valueOf(v);
-                case HYDROLOGY -> b.hydrology = HydrologyMode.valueOf(v);
+                case WATER_KIND -> b.waterKind = IslandSettings.WaterKind.valueOf(v);
+                case RIVER_SHAPE -> b.riverShape = IslandSettings.RiverShape.valueOf(v);
+                case LAKE_SHAPE -> b.lakeShape = IslandSettings.LakeShape.valueOf(v);
+                case LAKE_PLACE -> b.lakePlace = IslandSettings.LakePlace.valueOf(v);
+                case SEA_STYLE -> b.seaStyle = IslandSettings.SeaStyle.valueOf(v);
+                case RUINS_2 -> b.ruins2 = IslandSettings.Ruins.valueOf(v);
                 case RUINS -> b.ruins = IslandSettings.Ruins.valueOf(v);
                 case SPAWN_CLEARING -> b.spawnClearing = IslandSettings.SpawnClearing.valueOf(v);
+                case MOUNTAIN_LAYOUT -> IslandSettings.setLayout(b, IslandSettings.MountainLayout.valueOf(v));   // and a count that fits it
+                case MOUNTAIN_SHAPE -> b.mountainShape = IslandSettings.MountainShape.valueOf(v);
+                case RAVINE_STYLE -> b.ravineStyle = IslandSettings.RavineStyle.valueOf(v);
+                case BOULDER_STYLE -> b.boulderStyle = IslandSettings.BoulderStyle.valueOf(v);
+                case BOULDER_PLACEMENT -> b.boulderPlacement = IslandSettings.BoulderPlacement.valueOf(v);
+                case HANGING_PLACEMENT -> b.hangingPlacement = IslandSettings.HangingPlacement.valueOf(v);
+                case SPAWN_PLACE -> b.spawnPlace = IslandSettings.SpawnPlace.valueOf(v);
                 default -> { }
             }
         } catch (IllegalArgumentException ignored) {
@@ -670,28 +1031,149 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
                 add(list, IslandSettings.BlendPattern.OUTER_RING, "Outer ring");
                 add(list, IslandSettings.BlendPattern.PATCHY_POCKETS, "Patches");
                 add(list, IslandSettings.BlendPattern.SPLIT_HALF, "Half and half");
+                add(list, IslandSettings.BlendPattern.LOW_GROUND, "On low ground");
+                add(list, IslandSettings.BlendPattern.MIDDLE, "In the middle");
+                add(list, IslandSettings.BlendPattern.STRIPES, "Stripes");
+                add(list, IslandSettings.BlendPattern.RINGS, "Rings");
+                add(list, IslandSettings.BlendPattern.SPIRAL, "Spiral");
+                add(list, IslandSettings.BlendPattern.WEDGES, "Pie slices");
+                add(list, IslandSettings.BlendPattern.FADE, "Fades from one side");
+                add(list, IslandSettings.BlendPattern.ROUND_SPOTS, "Round spots");
+                add(list, IslandSettings.BlendPattern.VEINS, "Winding veins");
+                add(list, IslandSettings.BlendPattern.BESIDE_WATER, "Along the water");
             }
             case HANGING_FLORA -> {
                 add(list, IslandSettings.HangingFlora.NONE, "None");
-                add(list, IslandSettings.HangingFlora.SPARSE_VINES, "A few vines");
+                add(list, IslandSettings.HangingFlora.SPARSE_VINES, "Vines");
                 add(list, IslandSettings.HangingFlora.LUSH_ROOTS_AND_SPORES, "Lush roots");
+                add(list, IslandSettings.HangingFlora.LEAFY_GARLANDS, "Leafy garlands");
+                add(list, IslandSettings.HangingFlora.FLOWERING_VINES, "Vines with flowers");
+                add(list, IslandSettings.HangingFlora.GLOWING_VINES, "Vines with glowing tips");
+                add(list, IslandSettings.HangingFlora.CRYSTALS, "Crystals");
+                add(list, IslandSettings.HangingFlora.ICICLES, "Icicles");
+                add(list, IslandSettings.HangingFlora.STONE_SPIKES, "Stone spikes");
+                add(list, IslandSettings.HangingFlora.MIXED, "Mixed plants");
             }
-            case HYDROLOGY -> {
-                add(list, HydrologyMode.NONE, "None");
-                add(list, HydrologyMode.SMALL_PONDS, "Small ponds");
-                add(list, HydrologyMode.CENTRAL_CROSSING_RIVER, "River through the middle");
-                add(list, HydrologyMode.SIDE_CROSSING_RIVER, "River on one side");
-                add(list, HydrologyMode.CENTRAL_LAGOON_LAKE, "Lake in the middle");
-                add(list, HydrologyMode.HALF_OCEAN_EDGE, "Sea on one edge");
+            case HANGING_PLACEMENT -> {
+                add(list, IslandSettings.HangingPlacement.RIM, "Under the rim");
+                add(list, IslandSettings.HangingPlacement.EVERYWHERE, "Under the whole island");
+                add(list, IslandSettings.HangingPlacement.CURTAINS, "In long curtains");
+                add(list, IslandSettings.HangingPlacement.MIDDLE, "Only under the middle");
             }
-            case RUINS -> {
+            case MOUNTAIN_LAYOUT -> {
+                add(list, IslandSettings.MountainLayout.SCATTERED, "Spread out");
+                add(list, IslandSettings.MountainLayout.ONE_CENTER, "One in the middle");
+                add(list, IslandSettings.MountainLayout.CLUSTER_CENTER, "Cluster in the middle");
+                add(list, IslandSettings.MountainLayout.CLUSTER_SIDE, "Cluster on one side");
+                add(list, IslandSettings.MountainLayout.RING, "Ring around the middle");
+                add(list, IslandSettings.MountainLayout.RANGE_CENTER, "Row through the middle");
+                add(list, IslandSettings.MountainLayout.RANGE_SIDE, "Row along one side");
+                add(list, IslandSettings.MountainLayout.TWO_SIDES, "On two sides");
+            }
+            case MOUNTAIN_SHAPE -> {
+                add(list, IslandSettings.MountainShape.NATURAL, "Natural peaks");
+                add(list, IslandSettings.MountainShape.SHARP, "Sharp needles");
+                add(list, IslandSettings.MountainShape.ROUNDED, "Round tops");
+                add(list, IslandSettings.MountainShape.FLAT_TOP, "Flat tops");
+                add(list, IslandSettings.MountainShape.CRATER, "Crater on top");
+                add(list, IslandSettings.MountainShape.STEPPED, "Big steps");
+            }
+            case RAVINE_STYLE -> {
+                add(list, IslandSettings.RavineStyle.WINDING, "Winding");
+                add(list, IslandSettings.RavineStyle.STRAIGHT, "Straight");
+                add(list, IslandSettings.RavineStyle.FORKED, "Forked");
+                add(list, IslandSettings.RavineStyle.FROM_MIDDLE, "Out from the middle");
+                add(list, IslandSettings.RavineStyle.NETWORK, "Net of canyons");
+            }
+            case BOULDER_STYLE -> {
+                add(list, IslandSettings.BoulderStyle.ROUNDED, "Round rocks");
+                add(list, IslandSettings.BoulderStyle.MOSSY, "Mossy rocks");
+                add(list, IslandSettings.BoulderStyle.POINTED, "Pointed rocks");
+                add(list, IslandSettings.BoulderStyle.STACKED, "Stacked rocks");
+                add(list, IslandSettings.BoulderStyle.SLABS, "Flat slabs");
+                add(list, IslandSettings.BoulderStyle.SPLIT, "Split in two");
+                add(list, IslandSettings.BoulderStyle.MIXED, "A mix of all");
+            }
+            case BOULDER_PLACEMENT -> {
+                add(list, IslandSettings.BoulderPlacement.SCATTERED, "All over");
+                add(list, IslandSettings.BoulderPlacement.GROUPS, "In groups");
+                add(list, IslandSettings.BoulderPlacement.NEAR_MOUNTAINS, "At the foot of mountains");
+                add(list, IslandSettings.BoulderPlacement.COAST, "Along the coast");
+            }
+            case SPAWN_PLACE -> {
+                add(list, IslandSettings.SpawnPlace.MIDDLE, "Near the middle");
+                add(list, IslandSettings.SpawnPlace.HIGHEST_POINT, "Highest ground");
+                add(list, IslandSettings.SpawnPlace.CLIFF_EDGE, "At the edge");
+                add(list, IslandSettings.SpawnPlace.WATERSIDE, "Beside water");
+                add(list, IslandSettings.SpawnPlace.RANDOM, "Random place");
+            }
+            case WATER_KIND -> {
+                add(list, IslandSettings.WaterKind.BIOME, "The biome's own");
+                add(list, IslandSettings.WaterKind.WATER, "Water");
+                add(list, IslandSettings.WaterKind.FROZEN, "Frozen water");
+                add(list, IslandSettings.WaterKind.LAVA, "Lava");
+                add(list, IslandSettings.WaterKind.WATER_LAVA_PONDS, "Water, with lava ponds");
+                add(list, IslandSettings.WaterKind.LAVA_WATER_PONDS, "Lava, with water ponds");
+                add(list, IslandSettings.WaterKind.TAR, "Tar");
+                add(list, IslandSettings.WaterKind.SLIME, "Slime");
+            }
+            case RIVER_SHAPE -> {
+                add(list, IslandSettings.RiverShape.GENTLE, "Soft bends");
+                add(list, IslandSettings.RiverShape.STRAIGHT, "Straight river");
+                add(list, IslandSettings.RiverShape.WINDING, "Winding river");
+                add(list, IslandSettings.RiverShape.FORKED, "Splits in two");
+                add(list, IslandSettings.RiverShape.BRAIDED, "Braided");
+                add(list, IslandSettings.RiverShape.FROM_SPRING, "From a spring to the edge");
+                add(list, IslandSettings.RiverShape.LOOP, "Ring around the middle");
+                add(list, IslandSettings.RiverShape.RANDOM, "A different one each");
+            }
+            case LAKE_SHAPE -> {
+                add(list, IslandSettings.LakeShape.NATURAL, "Natural shore");
+                add(list, IslandSettings.LakeShape.ROUND, "Round shore");
+                add(list, IslandSettings.LakeShape.LONG, "Long");
+                add(list, IslandSettings.LakeShape.CURVED, "Curved");
+                add(list, IslandSettings.LakeShape.FINGERS, "With long arms");
+                add(list, IslandSettings.LakeShape.WITH_ISLET, "With an islet");
+                add(list, IslandSettings.LakeShape.RANDOM, "A different one each");
+            }
+            case LAKE_PLACE -> {
+                add(list, IslandSettings.LakePlace.MIDDLE, "Near the middle");
+                add(list, IslandSettings.LakePlace.SCATTERED, "All over");
+                add(list, IslandSettings.LakePlace.ONE_SIDE, "On one side");
+                add(list, IslandSettings.LakePlace.NEAR_EDGE, "Near the edge");
+                add(list, IslandSettings.LakePlace.HIGH_GROUND, "On high ground");
+            }
+            case SEA_STYLE -> {
+                add(list, IslandSettings.SeaStyle.ONE_SIDE, "On one side");
+                add(list, IslandSettings.SeaStyle.TWO_SIDES, "On two sides");
+                add(list, IslandSettings.SeaStyle.BAYS, "Several bays");
+            }
+            case RUINS, RUINS_2 -> {
                 add(list, IslandSettings.Ruins.NONE, "None");
                 add(list, IslandSettings.Ruins.WEATHERED_PILLARS, "Old pillars");
                 add(list, IslandSettings.Ruins.OVERGROWN_RUINS, "Overgrown ruins");
+                add(list, IslandSettings.Ruins.WATCHTOWERS, "Watchtowers");
+                add(list, IslandSettings.Ruins.TEMPLES, "Temples");
+                add(list, IslandSettings.Ruins.PYRAMIDS, "Pyramids");
+                add(list, IslandSettings.Ruins.VILLAGE, "Abandoned village");
+                add(list, IslandSettings.Ruins.GRAVEYARDS, "Graveyards");
+                add(list, IslandSettings.Ruins.OLD_BRIDGES, "Old stone bridges");
+                add(list, IslandSettings.Ruins.ARENAS, "Arenas");
+                add(list, IslandSettings.Ruins.STONE_GATES, "Stone gates");
+                add(list, IslandSettings.Ruins.GIANT_HEADS, "Giant stone heads");
+                add(list, IslandSettings.Ruins.OBELISKS, "Crystal obelisks");
+                add(list, IslandSettings.Ruins.SKY_SHIPS, "Crashed sky ships");
+                add(list, IslandSettings.Ruins.SKELETONS, "Giant skeletons");
+                add(list, IslandSettings.Ruins.MIXED, "A mix of all");
             }
             case SPAWN_CLEARING -> {
                 add(list, IslandSettings.SpawnClearing.NATURAL, "Natural");
-                add(list, IslandSettings.SpawnClearing.FLAT_30_BLOCK_PLAZA, "Flat 30-block plaza");
+                add(list, IslandSettings.SpawnClearing.FLAT_30_BLOCK_PLAZA, "Paved plaza");
+                add(list, IslandSettings.SpawnClearing.GRASSY_CLEARING, "Flat grass");
+                add(list, IslandSettings.SpawnClearing.FLOWER_GARDEN, "Flower garden");
+                add(list, IslandSettings.SpawnClearing.STONE_CIRCLE, "Stone circle");
+                add(list, IslandSettings.SpawnClearing.RUINED_COURT, "Ruined courtyard");
+                add(list, IslandSettings.SpawnClearing.TREE_RING, "Ring of trees");
             }
             default -> { }
         }

@@ -54,6 +54,8 @@ public final class Lang {
         t("info.visitors.open", "Visitors: welcome", "Visiteurs : bienvenue");
         t("info.visitors.closed", "Visitors: closed (trusted players only)", "Visiteurs : fermé (joueurs de confiance seulement)");
         t("info.preset", "Style: %s", "Style : %s");
+        t("info.code.own", "Island code: %s (only you see this; others can copy your island with it)",
+                "Code de l'île : %s (toi seul le vois ; les autres peuvent copier ton île avec)");
         t("info.code", "To copy this island, ask its owner for the island code.",
                 "Pour copier cette île, demande le code de l'île à son propriétaire.");
         // chat

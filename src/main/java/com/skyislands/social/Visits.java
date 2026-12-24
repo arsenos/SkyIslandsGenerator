@@ -179,7 +179,10 @@ public final class Visits {
 
     // ------------------------------------------------------------------ info card
 
-    /** The info card as lines in the reader's language. Never includes the island's code. */
+    /**
+     * The info card as lines in the reader's language. The island's code is shown to its owner only (Pull #17);
+     * everyone else is told to ask the owner.
+     */
     @Nonnull
     public static List<String> infoCard(@Nonnull PlayerRef reader, @Nonnull IslandPlot plot, @Nonnull String fallbackLabel) {
         List<String> out = new ArrayList<>();
@@ -187,7 +190,7 @@ public final class Visits {
         if (!plot.isStarter()) out.add(Lang.t(reader, "info.owner", plot.ownerName().isEmpty() ? "?" : plot.ownerName()));
         out.add(Lang.t(reader, "info.size", plot.islandWidth()));
         if (plot.createdAtMillis() > 0) out.add(Lang.t(reader, "info.created", DAY.format(Instant.ofEpochMilli(plot.createdAtMillis()))));
-        out.add(Lang.t(reader, "info.preset", preset(plot)));
+        out.add(Lang.t(reader, "info.preset", preset(reader, plot)));
         try {
             out.add(Lang.t(reader, "info.votes", com.skyislands.vote.VoteService.votesFor(plot.id())));
         } catch (RuntimeException ignored) {
@@ -195,18 +198,33 @@ public final class Visits {
         }
         boolean open = com.skyislands.protect.IslandFlags.get().get(plot.id(), com.skyislands.protect.IslandFlags.Flag.VISITS_OPEN);
         out.add(Lang.t(reader, open ? "info.visitors.open" : "info.visitors.closed"));
-        if (!plot.isStarter()) out.add(Lang.t(reader, "info.code"));
+        if (!plot.isStarter()) {
+            boolean own = plot.ownerUuid().equals(reader.getUuid().toString());
+            out.add(own ? Lang.t(reader, "info.code.own", com.skyislands.grid.IslandCodes.of(plot)) : Lang.t(reader, "info.code"));
+        }
         return out;
     }
 
-    private static String preset(IslandPlot plot) {
-        StringBuilder sb = new StringBuilder(pretty(plot.shapePreset().name())).append(", ")
-                .append(pretty(plot.primaryBiome().name()));
+    private static String preset(PlayerRef reader, IslandPlot plot) {
+        List<String> parts = new ArrayList<>();
+        parts.add(pretty(plot.shapePreset().name()));
+        String biomes = com.skyislands.social.Fr.text(reader, pretty(plot.primaryBiome().name()));
         if (plot.secondaryBiome() != null && plot.secondaryBiome() != plot.primaryBiome()) {
-            sb.append(" + ").append(pretty(plot.secondaryBiome().name()));
+            biomes += " + " + com.skyislands.social.Fr.text(reader, pretty(plot.secondaryBiome().name()));
         }
-        if (!"NONE".equals(plot.hydrologyMode().name())) sb.append(", ").append(pretty(plot.hydrologyMode().name()));
-        return sb.toString();
+        parts.add(biomes);
+        com.skyislands.grid.IslandSettings s = plot.settings();
+        if (s != null && plot.terrainMillis() >= com.skyislands.grid.SkyGrid.TERRAIN_V19_SINCE_MILLIS) {
+            s = s.normalized();   // Pull #19: an island can have several kinds of water
+            if (s.riverCount() > 0) parts.add("Rivers");
+            if (s.lakeCount() > 0) parts.add("Lakes");
+            if (s.pondCount() > 0) parts.add("Ponds");
+            if (s.seaAmount() > 0) parts.add("Sea");
+        } else if (!"NONE".equals(plot.hydrologyMode().name())) {
+            parts.add(pretty(plot.hydrologyMode().name()));
+        }
+        parts.replaceAll(p -> com.skyislands.social.Fr.text(reader, p));
+        return String.join(", ", parts);
     }
 
     static String pretty(String enumName) {

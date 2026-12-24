@@ -221,7 +221,7 @@ public class IslandRegistry {
                     seed, stored != null ? stored.shape() : IslandShapePreset.ROUND, biome,
                     stored != null ? stored.secondaryBiome() : null,
                     stored != null ? stored.hydrology() : HydrologyMode.NONE, null, false,
-                    System.currentTimeMillis(), stored);
+                    System.currentTimeMillis(), stored, origin[2], origin[3]);
             plots.add(plot);
         }
         changed();
@@ -269,10 +269,9 @@ public class IslandRegistry {
                     int bx = cx + x * step, bz = cz + z * step;
                     if (Math.abs(bx) > SkyGrid.MAX_COORD && Math.abs(bz) > SkyGrid.MAX_COORD) return best;
                     if (tryCandidateAtBlock(bx, bz, spanBlocks, width, plots) != null) {
-                        int ax = alignedCenter(bx, width), az = alignedCenter(bz, width);
-                        double dist = Math.hypot(ax - cx, az - cz);
+                        double dist = Math.hypot(bx - cx, bz - cz);
                         if (dist < bestD - 0.5) {
-                            best = new int[]{ax, az};
+                            best = new int[]{bx, bz};
                             bestD = dist;
                         }
                     }
@@ -323,7 +322,7 @@ public class IslandRegistry {
             IslandSettings stored = b.build();
             plot = new IslandPlot(id, ownerUuid, ownerName, origin[0], origin[1], footprintTiles, width,
                     stored.topElevationY(), seed, stored.shape(), stored.primaryBiome(), stored.secondaryBiome(),
-                    stored.hydrology(), null, false, System.currentTimeMillis(), stored);
+                    stored.hydrology(), null, false, System.currentTimeMillis(), stored, origin[2], origin[3]);
             plots.add(plot);
         }
         changed();
@@ -369,18 +368,7 @@ public class IslandRegistry {
 
     // ------------------------------------------------------------------ block-based spots (island map)
 
-    /**
-     * Where an island of this width really ends up when asked to centre on {@code center} (one axis): the
-     * footprint snaps to whole tiles, so odd tile counts shift the centre by up to half a tile. Same maths
-     * as the placement check.
-     */
-    public static int alignedCenter(int center, int width) {
-        width = Math.clamp(width, SkyGrid.MIN_ISLAND_WIDTH, SkyGrid.ADMIN_MAX_ISLAND_WIDTH);
-        int spanBlocks = SkyGrid.footprintTilesForWidth(width) * SkyGrid.TILE_SIZE;
-        return SkyGrid.tileMinWorld(Math.floorDiv(center - spanBlocks / 2, SkyGrid.TILE_SIZE)) + spanBlocks / 2;
-    }
-
-    /** Like {@link #isCellFree} but for any block position (the map picks centres on the 100-block tile grid). */
+    /** Like {@link #isCellFree} but for any block position (the map picks any block). */
     public synchronized boolean isSpotFree(int centerX, int centerZ, int width) {
         width = Math.clamp(width, SkyGrid.MIN_ISLAND_WIDTH, SkyGrid.ADMIN_MAX_ISLAND_WIDTH);
         int spanBlocks = SkyGrid.footprintTilesForWidth(width) * SkyGrid.TILE_SIZE;
@@ -402,7 +390,7 @@ public class IslandRegistry {
         int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
         for (int x : colX) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); }
         for (int z : rowZ) { minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); }
-        // Only islands that could block some spot of the grid (+ a tile for the footprint alignment shift).
+        // Only islands that could block some spot of the grid (+ a tile to spare).
         List<IslandPlot> near = new ArrayList<>();
         for (IslandPlot p : plots) {
             if (!countsForPlacement(p)) continue;
@@ -421,8 +409,8 @@ public class IslandRegistry {
     }
 
     /**
-     * Claims an island centred on a block position the player picked on the map (snapped to tiles like
-     * every island). Re-checks under the lock; returns null if the spot is no longer free.
+     * Claims an island centred exactly on the block position the player picked on the map (Pull #17: it used to
+     * snap to the 100-block tiles, which put the X on another square). Re-checks under the lock; returns null if the spot is no longer free.
      */
     @Nullable
     public IslandPlot createAndRegisterPlotAtBlock(
@@ -449,13 +437,14 @@ public class IslandRegistry {
             IslandSettings stored = b.build();
             plot = new IslandPlot(id, ownerUuid, ownerName, origin[0], origin[1], footprintTiles, width,
                     stored.topElevationY(), seed, stored.shape(), stored.primaryBiome(), stored.secondaryBiome(),
-                    stored.hydrology(), null, false, System.currentTimeMillis(), stored);
+                    stored.hydrology(), null, false, System.currentTimeMillis(), stored, origin[2], origin[3]);
             plots.add(plot);
         }
         changed();
         return plot;
     }
 
+    /** {originTileX, originTileZ, offsetX, offsetZ} for an island centred exactly here, or null if it can't go there. */
     @Nullable
     private int[] tryCandidateAtBlock(int centerX, int centerZ, int spanBlocks, int width,
                                       List<IslandPlot> against) {
@@ -463,11 +452,12 @@ public class IslandRegistry {
         int originZ = Math.floorDiv(centerZ - spanBlocks / 2, SkyGrid.TILE_SIZE);
         int alignedX = SkyGrid.tileMinWorld(originX) + spanBlocks / 2;
         int alignedZ = SkyGrid.tileMinWorld(originZ) + spanBlocks / 2;
-        if (Math.abs(alignedX) + spanBlocks / 2 > SkyGrid.MAX_COORD
-                || Math.abs(alignedZ) + spanBlocks / 2 > SkyGrid.MAX_COORD) {
+        if (Math.abs(centerX) + spanBlocks / 2 > SkyGrid.MAX_COORD
+                || Math.abs(centerZ) + spanBlocks / 2 > SkyGrid.MAX_COORD) {
             return null;
         }
-        return overlapsExistingWithBuffer(alignedX, alignedZ, width, against) ? null : new int[]{originX, originZ};
+        return overlapsExistingWithBuffer(centerX, centerZ, width, against) ? null
+                : new int[]{originX, originZ, centerX - alignedX, centerZ - alignedZ};
     }
 
     /**
@@ -507,13 +497,13 @@ public class IslandRegistry {
     }
 
     /**
-     * The closest island that stops a {@code width}-wide island centred here (after tile alignment), or
+     * The closest island that stops a {@code width}-wide island centred here, or
      * null if none does (the spot may still be past the edge of the sky).
      */
     @Nullable
     public synchronized IslandPlot blockerAt(int centerX, int centerZ, int width) {
         width = Math.clamp(width, SkyGrid.MIN_ISLAND_WIDTH, SkyGrid.ADMIN_MAX_ISLAND_WIDTH);
-        return blockerIn(alignedCenter(centerX, width), alignedCenter(centerZ, width), width, plots);
+        return blockerIn(centerX, centerZ, width, plots);
     }
 
     /**
