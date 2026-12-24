@@ -165,6 +165,15 @@ public final class IslandBuilder {
 
     /** Blocks above an island's top that a delete also clears (player builds). */
     private static final int CLEAR_ABOVE = 48;
+    /** Pull #21: how far around an island old water and lava is wiped, and how many times it's looked over again. */
+    private static final int SWEEP_CHUNKS = 2;
+    private static final int MAX_EXTRA_ROUNDS = 6;
+    private static volatile java.util.function.Supplier<List<IslandPlot>> others = List::of;
+
+    /** Pull #21: the islands whose water a wipe must leave alone. */
+    public static void setOthers(@Nonnull java.util.function.Supplier<List<IslandPlot>> all) {
+        others = all;
+    }
 
     private void tick() {
         try {
@@ -280,6 +289,10 @@ public final class IslandBuilder {
         boolean fluidWarned;
         int fluidsWiped;
         boolean fluidLogged;
+        /** Pull #21: the sections of one water round, what this round found so far, and how many rounds were added. */
+        List<Section> sweep = List.of();
+        int roundWiped;
+        int extraRounds;
 
         Job(World world, IslandPlot plot, Consumer<IslandPlot> onDone, boolean clear) {
             this.clear = clear;
@@ -356,38 +369,22 @@ public final class IslandBuilder {
             if (clear) {
                 // Pull #15 (item 5): water and lava that flowed off the island (waterfalls, lava falls) sit
                 // outside the island's own columns and below it, where the block clear never reached, and they
-                // poured over the next island built there. Wipe every bit of fluid in the island's chunks, one
-                // chunk further out on each side, from the bottom of the world to the top of the cleared space.
-                java.util.HashSet<Section> have = new java.util.HashSet<>(list);
-                int top = Integer.MIN_VALUE;
-                for (int cx = cx0; cx <= cx1; cx++) {
-                    for (int cz = cz0; cz <= cz1; cz++) {
-                        for (int lx = 0; lx < 32; lx += 4) {
-                            for (int lz = 0; lz < 32; lz += 4) {
-                                IslandShaper.Column c = shaper.column(cx * 32 + lx, cz * 32 + lz);
-                                if (c != null) top = Math.max(top, c.maxY);
-                            }
-                        }
-                    }
-                }
-                top = top == Integer.MIN_VALUE ? 319 : Math.min(319, top + CLEAR_ABOVE);
-                int sweeps = 0;
-                for (int cx = cx0 - 1; cx <= cx1 + 1; cx++) {
-                    for (int cz = cz0 - 1; cz <= cz1 + 1; cz++) {
-                        if (existing != null && !existing.contains(ChunkUtil.indexChunk(cx, cz))) continue;
-                        for (int sy = 0; sy <= top >> 5; sy++) {
-                            if (have.contains(new Section(cx * 32, sy * 32, cz * 32, false))) continue;
-                            list.add(Section.fluidSweep(cx * 32, sy * 32, cz * 32));
-                            sweeps++;
-                        }
-                    }
-                }
-                LOG.at(Level.INFO).log("[SkyIslands] " + plot.id() + ": deleting " + (list.size() - sweeps)
-                        + " island section(s) and wiping water/lava in " + sweeps + " more around and under it");
+                // poured over the next island built there.
+                // Pull #21: they still did, because the island was cleaned one piece at a time and water from a piece not
+                // cleaned yet flowed back into a clean one. Now all the water goes first, everywhere, two chunks further
+                // out; then the blocks; then the water again, until a whole round finds none (see step()).
+                int blocks = list.size();
+                sweep = sweepSections(existing, cx0, cx1, cz0, cz1);
+                list.addAll(0, sweep);
+                list.addAll(sweep);
+                LOG.at(Level.INFO).log("[SkyIslands] " + plot.id() + ": deleting " + blocks
+                        + " island section(s) and wiping water/lava in " + sweep.size() + " around, over and under it");
                 sections = list;
                 notifyOwner("Deleting your island...");
                 return;
             }
+            // Pull #21: old water and lava of an island that stood here before goes before the new one is made
+            if (!plot.built()) list.addAll(0, sweepSections(existing, cx0, cx1, cz0, cz1));
             // Pre-generate a 5x5 chunk area around the spawn point.
             double[] sp = shaper.spawnPoint();
             int scx = Math.floorDiv((int) Math.floor(sp[0]), 32);
@@ -403,6 +400,37 @@ public final class IslandBuilder {
                     + " existing chunk column(s) to fill live, rest drawn by the world generator");
             notifyOwner("Building your island (" + plot.islandWidth() + " blocks wide, "
                     + pretty(plot.primaryBiome().name()) + ")... this can take a minute.");
+        }
+
+        /**
+         * Pull #21: every section, from the bottom of the world up, of the chunks under and up to two chunks around the
+         * island that exist already. Chunks another island's land reaches into are left out: that water is theirs.
+         */
+        private List<Section> sweepSections(LongOpenHashSet existing, int cx0, int cx1, int cz0, int cz1) {
+            int top = Integer.MIN_VALUE;
+            for (int x = cx0 * 32; x < cx1 * 32 + 32; x += 4) {
+                for (int z = cz0 * 32; z < cz1 * 32 + 32; z += 4) {
+                    IslandShaper.Column c = shaper.column(x, z);
+                    if (c != null) top = Math.max(top, c.maxY);
+                }
+            }
+            top = top == Integer.MIN_VALUE ? 319 : Math.min(319, top + CLEAR_ABOVE);
+            List<int[]> taken = new ArrayList<>();
+            for (IslandPlot p : others.get()) {
+                if (!p.id().equals(plot.id()) && com.skyislands.grid.Realms.current(p)) taken.add(com.skyislands.protect.IslandProtection.claimBounds(p));
+            }
+            List<Section> out = new ArrayList<>();
+            for (int cx = cx0 - SWEEP_CHUNKS; cx <= cx1 + SWEEP_CHUNKS; cx++) {
+                next:
+                for (int cz = cz0 - SWEEP_CHUNKS; cz <= cz1 + SWEEP_CHUNKS; cz++) {
+                    if (existing != null && !existing.contains(ChunkUtil.indexChunk(cx, cz))) continue;
+                    for (int[] t : taken) {
+                        if (cx * 32 + 31 >= t[0] && cx * 32 <= t[2] && cz * 32 + 31 >= t[1] && cz * 32 <= t[3]) continue next;
+                    }
+                    for (int sy = top >> 5; sy >= 0; sy--) out.add(Section.fluidSweep(cx * 32, sy * 32, cz * 32));
+                }
+            }
+            return out;
         }
 
         boolean isDone() {
@@ -469,7 +497,9 @@ public final class IslandBuilder {
                 } else if (s.loadOnly) {
                     cursor = 32 * 32; // generated (and drawn by the world generator) by loading it
                 } else if (s.fluidOnly) {
-                    fluidsWiped += wipeAllFluids(chunkStore, s);
+                    int n = wipeAllFluids(chunkStore, s);
+                    fluidsWiped += n;
+                    roundWiped += n;
                     cursor = 32 * 32;
                 } else {
                     if (cursor == 0) {
@@ -532,6 +562,13 @@ public final class IslandBuilder {
                     cursor = 0;
                     ref = null;
                     sectionIndex++;
+                    if (!s.fluidOnly) roundWiped = 0;   // only what the round after the blocks still finds counts
+                    if (clear && sectionIndex >= sections.size() && roundWiped > 0 && extraRounds < MAX_EXTRA_ROUNDS) {
+                        // Pull #21: some water was still flowing: one more round
+                        extraRounds++;
+                        roundWiped = 0;
+                        sections.addAll(sweep);
+                    }
                     reportProgress();
                 }
             }

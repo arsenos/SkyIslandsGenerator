@@ -108,12 +108,12 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
         boolean fr = com.skyislands.social.Fr.isFrench(player);
         com.skyislands.social.Fr.ui(cmd, player, "#ColItem.Text", "Item", "#ColPrice.Text", "Price each", "#ColStock.Text", "In stock",
                 "#Close.Text", "Close", "#Prev.Text", "Previous", "#Next.Text", "Next");
-        cmd.set("#ShopTitle.Text", s == null ? (fr ? "Étal libre n°" : "Free stall #") + (stallIndex + 1)
-                : fr ? "Étal n°" + (stallIndex + 1) + " de " + s.ownerName : s.ownerName + "'s stall #" + (stallIndex + 1));
+        cmd.set("#ShopTitle.Text", s == null ? (fr ? "Kiosque libre n°" : "Free stall #") + (stallIndex + 1)
+                : fr ? "Kiosque n°" + (stallIndex + 1) + " de " + s.ownerName : s.ownerName + "'s stall #" + (stallIndex + 1));
         String hint;
-        if (s == null) hint = fr ? "Personne ne vend ici pour l'instant. /market claim te donne ton propre étal."
+        if (s == null) hint = fr ? "Personne ne vend ici pour l'instant. /market claim te donne ton propre kiosque."
                 : "Nobody sells here right now. /market claim gets you a stall of your own.";
-        else if (own) hint = fr ? "C'est ton étal. Remplis ton coffre d'étal ; fixe les prix avec /market price (/market stock liste le coffre)."
+        else if (own) hint = fr ? "C'est ton kiosque. Remplis son coffre ; fixe les prix avec /market price (/market stock liste le coffre)."
                 : "This is your stall. Stock your stall chest; set prices with /market price (/market stock lists the chest).";
         else if (!cur.enabled()) hint = fr ? "Les achats ouvrent bientôt. Les prix sont affichés pour que tu puisses prévoir."
                 : "Buying opens soon. Prices are shown so you can plan.";
@@ -128,7 +128,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
         cmd.set("#EmptyText.Visible", all.isEmpty());
         cmd.set("#EmptyText.Text", s == null ? "" : own
                 ? (fr ? "Tu n'as encore rien en vente : /market price <objet> <prix>." : "You have no offers yet: /market price <item> <price>.")
-                : (fr ? "Cet étal n'a encore rien à vendre." : "This stall has nothing for sale yet."));
+                : (fr ? "Ce kiosque n'a encore rien à vendre." : "This stall has nothing for sale yet."));
         cmd.clear("#Rows");
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Close",
                 new EventData().append(Data.KEY_ACTION, "close"), false);

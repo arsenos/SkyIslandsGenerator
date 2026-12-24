@@ -644,6 +644,7 @@ public final class ArrivalService {
             // not seated
         }
         removeBoat(f);
+        ArrivalCamera.restore(p);   // Pull #21
         NO_FALL.put(f.player, System.currentTimeMillis() + 10_000L);
         finish(f);
         p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Your arrival ride stopped. Type /welcome to see the welcome again."));
@@ -662,10 +663,13 @@ public final class ArrivalService {
 
     // ------------------------------------------------------------------ boat
 
-    /** Where the passenger sits: on the deck (16 model units up, 64 units a block at scale 1). */
+    /**
+     * Where the passenger sits: on the deck (16 model units up, 64 units a block at scale 1). Pull #21: 8 units to the
+     * right of the mast (the boat's right side is -x); in the middle, the mast stood right in front of them.
+     */
     @Nonnull
     private static Vector3f seatOffset() {
-        return new Vector3f(0f, (float) (16.0 / 64.0 * config.scaleClamped()), 0f);
+        return new Vector3f((float) (-8.0 / 64.0 * config.scaleClamped()), (float) (16.0 / 64.0 * config.scaleClamped()), 0f);
     }
 
     private static boolean hasBoatRole() {

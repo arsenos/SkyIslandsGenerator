@@ -58,7 +58,8 @@ public final class GriefLog {
 
     /** One edit. before/after are block names ("air" for empty). */
     public record Entry(long time, String uuid, String name, String action, String before, String after,
-                        int x, int y, int z, String world) {
+                        int x, int y, int z, String world, int turn) {
+        /** Pull #21: turn = how the block before the edit was turned (0 = its default way; also for older lines). */
         /** "broke Wood_Oak_Planks" / "placed Rock_Stone". */
         public String describe() {
             return switch (action) {
@@ -156,9 +157,17 @@ public final class GriefLog {
     private static Entry parse(String line) {
         String[] p = line.split("\t", -1);
         if (p.length < 10) return null;
+        int turn = 0;
+        if (p.length > 10) {   // since Pull #21
+            try {
+                turn = Integer.parseInt(p[10].trim());
+            } catch (NumberFormatException ignored) {
+                // default way
+            }
+        }
         try {
             return new Entry(Long.parseLong(p[0]), p[1], p[2], p[3], p[4], p[5],
-                    Integer.parseInt(p[6]), Integer.parseInt(p[7]), Integer.parseInt(p[8]), p[9]);
+                    Integer.parseInt(p[6]), Integer.parseInt(p[7]), Integer.parseInt(p[8]), p[9], turn);
         } catch (NumberFormatException e) {
             return null;
         }
@@ -171,7 +180,7 @@ public final class GriefLog {
     private static String line(Entry e) {
         return e.time() + "\t" + clean(e.uuid()) + "\t" + clean(e.name()) + "\t" + clean(e.action()) + "\t"
                 + clean(e.before()) + "\t" + clean(e.after()) + "\t" + e.x() + "\t" + e.y() + "\t" + e.z() + "\t"
-                + clean(e.world());
+                + clean(e.world()) + "\t" + e.turn();
     }
 
     private static Path fileFor(String islandId) {
@@ -220,7 +229,7 @@ public final class GriefLog {
             // unknown world: rollback then only tries the current sky world
         }
         add(plot.id(), new Entry(System.currentTimeMillis(), player.getUuid().toString(), player.getUsername(),
-                action, before, after, x, y, z, world));
+                action, before, after, x, y, z, world, 0));
     }
 
     /**
@@ -234,7 +243,8 @@ public final class GriefLog {
         int beforeId = PortalFrames.blockAt(world.getChunkStore(), x, y, z);
         if (beforeId < 0) return;
         Entry e = new Entry(System.currentTimeMillis(), player.getUuid().toString(), player.getUsername(), action,
-                nameOf(beforeId), "", x, y, z, world.getName());
+                nameOf(beforeId), "", x, y, z, world.getName(),
+                beforeId == 0 ? 0 : PortalFrames.rotationAt(world.getChunkStore(), x, y, z));
         // batch 11: a container about to be broken: keep what's inside, so a rollback can put it back
         try {
             if (com.skyislands.market.ChestAccess.isContainerAt(world, x, y, z)) {
@@ -264,7 +274,7 @@ public final class GriefLog {
                         int after = PortalFrames.blockAt(world.getChunkStore(), e.x(), e.y(), e.z());
                         if (after < 0 || after == q.beforeId()) continue; // cancelled, or nothing changed
                         add(q.islandId(), new Entry(e.time(), e.uuid(), e.name(), e.action(), e.before(), nameOf(after),
-                                e.x(), e.y(), e.z(), e.world()));
+                                e.x(), e.y(), e.z(), e.world(), e.turn()));
                     } catch (RuntimeException ex) {
                         ModIO.LOG.at(Level.FINE).withCause(ex).log("[SkyIslands] Grief log check failed");
                     }
@@ -414,7 +424,7 @@ public final class GriefLog {
      * Puts back this player's edits from the last {@code minutes} minutes, newest first, where the block
      * is still what they left. Runs on the sky world's thread in small steps; {@code report} gets
      * progress lines (called from background threads). Since batch 11 a broken container gets its items
-     * back (ChestSnapshots); block rotation is still not restored.
+     * back (ChestSnapshots); since Pull #21 blocks come back turned the way they were (edits logged since then).
      */
     static void rollback(@Nonnull String uuid, int minutes, @Nonnull Consumer<String> report) {
         World world = IslandService.currentSkyWorld();
@@ -471,7 +481,7 @@ public final class GriefLog {
                         counts[1]++;
                         continue;
                     }
-                    if (PortalFrames.setAt(cs, e.x(), e.y(), e.z(), before)) {
+                    if (PortalFrames.setAtIndex(cs, e.x(), e.y(), e.z(), before, e.turn())) {
                         counts[0]++;
                         // batch 11: a container that was broken gets its items back (a moment later, once it exists)
                         var items = ChestSnapshots.take(world.getName(), e.x(), e.y(), e.z(), e.time());

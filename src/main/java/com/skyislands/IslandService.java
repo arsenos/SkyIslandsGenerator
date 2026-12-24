@@ -46,6 +46,7 @@ public final class IslandService {
         this.storage = storage;
         this.builder = builder;
         this.limits = limits;
+        IslandBuilder.setOthers(registry::allPlots);   // Pull #21
     }
 
     public void setLastIslands(@Nonnull com.skyislands.grid.LastIslands store) {
@@ -367,7 +368,7 @@ public final class IslandService {
 
     /** Queues a build for an island that was claimed but never finished (e.g. server restarted mid-build). */
     public void resumeBuildIfNeeded(@Nonnull World world, @Nonnull IslandPlot plot, boolean teleportWhenDone) {
-        if (!plot.built() && !builder.isQueued(plot.id())) {
+        if (!plot.built() && !builder.isQueued(plot.id()) && !com.skyislands.grid.IslandRegistry.DELETING.contains(plot.id())) {
             startBuild(world, plot, teleportWhenDone);
         }
     }

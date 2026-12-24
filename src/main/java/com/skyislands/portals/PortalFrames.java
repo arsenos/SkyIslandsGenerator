@@ -104,6 +104,56 @@ public final class PortalFrames {
         return BlockOperations.setBlock(cs, ref, x, y, z, id, type, rotationIndex(yawQuarter), 0, FLAGS);
     }
 
+    private static volatile java.lang.reflect.Method rotationGetter;
+    private static volatile boolean rotationGetterMissing;
+
+    /**
+     * Pull #21: how the block at a position is turned (the server's own rotation index), or 0 when that can't be read.
+     * Looked up by name, because the method's name isn't confirmed against the server: a wrong guess then costs the
+     * turning, not the mod.
+     */
+    public static int rotationAt(ChunkStore cs, int x, int y, int z) {
+        if (y < 0 || y > 319 || rotationGetterMissing) return 0;
+        Ref<ChunkStore> ref = cs.getChunkSectionReferenceAtBlock(x, y, z);
+        if (ref == null || !ref.isValid()) return 0;
+        BlockSection s = cs.getStore().getComponent(ref, BlockSection.getComponentType());
+        if (s == null) return 0;
+        try {
+            java.lang.reflect.Method m = rotationGetter;
+            if (m == null) {
+                for (String n : new String[]{"getRotationIndex", "getRotation"}) {
+                    try {
+                        java.lang.reflect.Method found = BlockSection.class.getMethod(n, int.class, int.class, int.class);
+                        if (found.getReturnType() == int.class || found.getReturnType() == byte.class || found.getReturnType() == short.class) {
+                            m = found;
+                            break;
+                        }
+                    } catch (NoSuchMethodException ignored) {
+                        // try the next name
+                    }
+                }
+                if (m == null) throw new NoSuchMethodException("BlockSection.getRotationIndex(int, int, int)");
+                rotationGetter = m;
+            }
+            return ((Number) m.invoke(s, x, y, z)).intValue();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            rotationGetterMissing = true;
+            com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING)
+                    .log("[SkyIslands] Can't read which way blocks are turned (" + e + "); rollbacks put blocks back facing their default way.");
+            return 0;
+        }
+    }
+
+    /** Pull #21: sets a block turned exactly as {@link #rotationAt} read it before. */
+    public static boolean setAtIndex(ChunkStore cs, int x, int y, int z, int id, int rotation) {
+        if (y < 0 || y > 319) return true;
+        Ref<ChunkStore> ref = cs.getChunkSectionReferenceAtBlock(x, y, z);
+        if (ref == null || !ref.isValid()) return false;
+        BlockType type = id == 0 ? BlockType.EMPTY : BlockType.getAssetMap().getAsset(id);
+        if (type == null) return false;
+        return BlockOperations.setBlock(cs, ref, x, y, z, id, type, id == 0 ? 0 : rotation, 0, FLAGS);
+    }
+
     private static volatile boolean rotationWarned;
 
     /** RotationTuple.of(yaw, None, None).index() for a yaw of 0/90/180/270 degrees, or 0. */
