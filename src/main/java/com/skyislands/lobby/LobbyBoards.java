@@ -94,7 +94,7 @@ public final class LobbyBoards {
 
     /** lobby-boards.json */
     static final class Config {
-        int configVersion = 2;
+        int configVersion = 3;
         String help = "Board texts for the Starter Lobby. Each line is wrapped to wrapWidth characters on the board; "
                 + "an empty line \"\" leaves a gap. Change text in game with /islandadmin board, or edit here and run "
                 + "/islandadmin board reload. The top board's island list is filled in by the mod (topCount islands).";
@@ -128,6 +128,8 @@ public final class LobbyBoards {
         List<String> landing = new ArrayList<>();
         /** Pull #15 (item 2): worlds where the default boards were moved to the new spots. */
         List<String> layout15 = new ArrayList<>();
+        /** Pull #21: worlds where the ground around the boards was tidied up. */
+        List<String> yards21 = new ArrayList<>();
     }
 
     private static IslandService service;
@@ -189,6 +191,17 @@ public final class LobbyBoards {
 
     // ------------------------------------------------------------------ config
 
+    /** Pull #21: an island is made with the licence since Pull #17; these lines still said /i create. */
+    private static final String NEW_CREATE_EN = "1. Take the Island licence in your hand and right click to summon your island. Shape it with the sliders.",
+            NEW_CREATE_FR = "1. Prends la licence d'île en main et fais un clic droit pour invoquer ton île. Façonne-la avec les curseurs.",
+            NEW_CMD_EN = "Island licence: hold it and right click to make your island",
+            NEW_CMD_FR = "Licence d'île : prends-la en main et fais un clic droit pour créer ton île";
+    private static final Map<String, String> CHANGED_LINES = Map.of(
+            "1. Type /i create to summon your island. Shape it with the sliders.", NEW_CREATE_EN,
+            "1. Tape /i create pour invoquer ton île. Façonne-la avec les curseurs.", NEW_CREATE_FR,
+            "/i create: make your island", NEW_CMD_EN,
+            "/i create : crée ton île", NEW_CMD_FR);
+
     static Config defaults() {
         Config c = new Config();
         c.boards.put(WELCOME, new BoardText("Welcome to The Floating Isles!",
@@ -212,7 +225,7 @@ public final class LobbyBoards {
                 "See something wrong? Use /report.",
                 "Full rules: /rules"));
         c.boards.put(TUTORIAL, new BoardText("Quick start",
-                "1. Type /i create to summon your island. Shape it with the sliders.",
+                NEW_CREATE_EN,
                 "2. Type /i home anytime to go back to it.",
                 "3. Build freely inside your island's border.",
                 "4. Use /i trust to let friends build with you.",
@@ -231,7 +244,7 @@ public final class LobbyBoards {
                 "/i opens your island menu (you can also type /island)",
                 "",
                 "- Your island -",
-                "/i create: make your island",
+                NEW_CMD_EN,
                 "/i home: go to your island",
                 "/i list: see all the islands",
                 "/i name: name your island",
@@ -274,7 +287,7 @@ public final class LobbyBoards {
                 "Un problème ? Utilise /report.",
                 "Toutes les règles : /rules"));
         c.boards.put(TUTORIAL + FR, new BoardText("Pour bien commencer",
-                "1. Tape /i create pour invoquer ton île. Façonne-la avec les curseurs.",
+                NEW_CREATE_FR,
                 "2. Tape /i home à tout moment pour y retourner.",
                 "3. Construis librement à l'intérieur de la bordure de ton île.",
                 "4. Utilise /i trust pour laisser tes amis construire avec toi.",
@@ -293,7 +306,7 @@ public final class LobbyBoards {
                 "/i ouvre le menu de ton île (tu peux aussi taper /island)",
                 "",
                 "- Ton île -",
-                "/i create : crée ton île",
+                NEW_CMD_FR,
                 "/i home : va sur ton île",
                 "/i list : vois toutes les îles",
                 "/i name : nomme ton île",
@@ -355,6 +368,14 @@ public final class LobbyBoards {
             c.configVersion = 2;
             write = true;
         }
+        if (c.configVersion < 3) {
+            // Pull #21: only the lines nobody changed
+            for (BoardText t : c.boards.values()) {
+                if (t != null && t.lines != null) t.lines.replaceAll(s -> s == null ? "" : CHANGED_LINES.getOrDefault(s, s));
+            }
+            c.configVersion = 3;
+            write = true;
+        }
         if (c.wrapWidth < 16) c.wrapWidth = 40;
         if (c.topCount < 1) c.topCount = 5;
         c.help = d.help;
@@ -397,6 +418,7 @@ public final class LobbyBoards {
         if (s.autoPlaced == null) s.autoPlaced = new ArrayList<>();
         if (s.landing == null) s.landing = new ArrayList<>();
         if (s.layout15 == null) s.layout15 = new ArrayList<>();
+        if (s.yards21 == null) s.yards21 = new ArrayList<>();
         s.placed.removeIf(p -> p == null || p.board == null || p.world == null);
         for (Placed p : s.placed) s.nextId = Math.max(s.nextId, p.id + 1);
         synchronized (LOCK) {
@@ -792,6 +814,8 @@ public final class LobbyBoards {
                 }
                 saveState();
                 LOG.at(Level.INFO).log("[SkyIslands] Lobby boards put up in " + name);
+            } else if (auto && laidOut) {
+                tidyYards(w, sp);
             }
         }
         Store<EntityStore> store = w.getEntityStore().getStore();
@@ -815,6 +839,25 @@ public final class LobbyBoards {
             double[] at = BoardShape.textTop(p);
             t.update(store, at[0], at[1], at[2], p.fx, p.fz, LINE_SPACING, lines);
         }
+    }
+
+    /** Pull #21: World thread. Flat ground, a path and flowers around the boards, once per world, when all of them stand. */
+    private static void tidyYards(World w, double[] sp) {
+        String name = w.getName();
+        synchronized (LOCK) {
+            if (state.yards21.contains(name)) return;
+        }
+        List<int[]> waypoints = com.skyislands.hub.HubService.waypointBoards(name);
+        if (waypoints.size() < 2) return;   // the French one isn't up yet
+        List<BoardYards.Spot> spots = new ArrayList<>();
+        for (Placed p : placedIn(name)) if (p.auto) spots.add(new BoardYards.Spot(p.x, p.y, p.z, p.fx, p.fz));
+        for (int[] b : waypoints) spots.add(new BoardYards.Spot(b[0], b[1], b[2], 0, -1));
+        if (!BoardYards.make(w.getChunkStore(), sp, spots)) return;
+        synchronized (LOCK) {
+            state.yards21.add(name);
+        }
+        saveState();
+        LOG.at(Level.INFO).log("[SkyIslands] Ground around the lobby boards tidied up in " + name);
     }
 
     /** World thread. Puts up every default board that isn't standing yet. True when all stand. */

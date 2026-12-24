@@ -215,14 +215,14 @@ public final class WelcomeService {
     private static void sendWelcome(PlayerRef player, boolean kit) {
         try {
             EventTitleUtil.showEventTitleToPlayer(player, com.skyislands.social.Fr.raw(player, "Welcome to The Floating Isles"),
-                    com.skyislands.social.Fr.raw(player, "Type /island create to make your island"), true);
+                    com.skyislands.social.Fr.raw(player, "Take your Island licence in your hand and right click to make your island"), true);
         } catch (RuntimeException e) {
             LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Welcome title failed");
         }
         String[] lines = {
                 "=== Welcome to The Floating Isles! ===",
                 "You're in the Starter Lobby, floating high above the clouds.",
-                "/island create - design and build your own floating island",
+                "Island licence - take it in your hand and right click to design and build your own floating island",
                 "/island list - your islands (teleport home)",
                 "/island map - map of all islands in the sky",
                 "/island visit <player> - visit someone's island",

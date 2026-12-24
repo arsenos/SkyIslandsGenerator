@@ -202,14 +202,14 @@ public final class IslandLicences {
                     player.sendMessage(Fr.raw(player, PREFIX + "Island licences are tied to their owner's account, so the extra one is gone."));
                 }
             } else if (have < due) {
-                give(player, inv, ref, store, due - have);
+                give(service, player, inv, ref, store, due - have);
             }
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Licence check failed for " + player.getUsername());
         }
     }
 
-    private static void give(PlayerRef player, Inventory inv, Ref<EntityStore> ref, Store<EntityStore> store, int amount) {
+    private static void give(IslandService service, PlayerRef player, Inventory inv, Ref<EntityStore> ref, Store<EntityStore> store, int amount) {
         ItemStack stack = new ItemStack(ITEM, amount);
         boolean given = false;
         if (inv.getCombinedHotbarFirst().canAddItemStack(stack)) {
@@ -218,7 +218,12 @@ public final class IslandLicences {
         }
         if (given) {
             FULL_NOTICE.remove(player.getUuid());
-            player.sendMessage(Fr.raw(player, PREFIX + "You have an Island licence. Take it in your hand and right click to make your island."));
+            // Pull #21: after a delete the licence comes back at once, but the wait still counts, so say how long
+            long wait = service.waitLeft(player);
+            player.sendMessage(Fr.raw(player, PREFIX + (wait > 0
+                    ? "You have an Island licence again. You can make your next island in " + IslandService.formatWait(wait)
+                    + ": take it in your hand and right click."
+                    : "You have an Island licence. Take it in your hand and right click to make your island.")));
             return;
         }
         long now = System.currentTimeMillis();

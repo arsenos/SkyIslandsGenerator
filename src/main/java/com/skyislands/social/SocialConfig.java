@@ -32,7 +32,7 @@ public final class SocialConfig {
             "Vote for an island you like with /island vote; /island top shows this week's best.",
             "Neighbours can share the gap between their islands with /island partner.",
             "Tell staff about a problem with /report <player> <what happened>.",
-            "The survival portal is on the east side of the Starter Lobby. It resets every Monday.",
+            "The survival portal is on the east side of the Starter Lobby. It resets every week: the sign beside it says when.",
             "Sell while you're offline: /market claim gets you a stall on the market island.",
             "/island log shows who changed blocks on your island.",
             "Close your island to visitors with /island permissions visitsOpen off (trusted players still get in).",
@@ -40,6 +40,7 @@ public final class SocialConfig {
             "Choose where visitors arrive with /island setvisit.",
             "Show up to 2 titles in chat with /title. /achievements shows how to earn them.",
             "Talk only to the people on this island with /ic.",
+            "Talk in English with /en, in French with /fr, or to everyone with /all.",
             "Français? Tape /lang fr."));
     public List<String> tipsFr = new ArrayList<>(List.of(
             "Coincé dans le ciel? /unstuck te ramène chez toi.",
@@ -48,7 +49,7 @@ public final class SocialConfig {
             "Vote pour une île que tu aimes avec /island vote; /island top montre les meilleures de la semaine.",
             "Des voisins peuvent partager l'espace entre leurs îles avec /island partner.",
             "Signale un problème au personnel avec /report <joueur> <ce qui s'est passé>.",
-            "Le portail de survie est du côté est de l'île de départ. Il se réinitialise chaque lundi.",
+            "Le portail de survie est du côté est de l'île de départ. Il se réinitialise chaque semaine : le panneau à côté dit quand.",
             "Vends même hors ligne : /market claim te donne un kiosque sur l'île du marché.",
             "/island log montre qui a changé des blocs sur ton île.",
             "Ferme ton île aux visiteurs avec /island permissions visitsOpen off (les joueurs de confiance entrent quand même).",
@@ -56,6 +57,7 @@ public final class SocialConfig {
             "Choisis où arrivent les visiteurs avec /island setvisit.",
             "Affiche jusqu'à 2 titres dans le chat avec /title. /achievements explique comment les gagner.",
             "Parle seulement aux gens sur cette île avec /ic.",
+            "Parle en français avec /fr, en anglais avec /en, ou à tout le monde avec /all.",
             "English? Type /lang en."));
 
     public boolean dailyRestartEnabled = true;
@@ -65,6 +67,13 @@ public final class SocialConfig {
 
     /** Discord webhook for "server is up / down" posts; empty = off. Keep it out of GitHub. */
     public String discordStatusWebhook = "";
+
+    /**
+     * Pull #21: Discord webhook of the channel that gets the "what's new" of each new version; empty = off. Keep it out
+     * of GitHub. The version posted last is remembered in discordNewsPosted, so each one goes out once.
+     */
+    public String discordNewsWebhook = "";
+    public String discordNewsPosted = "";
 
     public boolean borderSparkles = true;
 
@@ -130,14 +139,45 @@ public final class SocialConfig {
             for (String perm : DEFAULT_BASIC_PERMISSIONS) if (!c.basicPermissions.contains(perm)) c.basicPermissions.add(perm);
             if (c.tipsFr == null) c.tipsFr = new SocialConfig().tipsFr;
             if (c.discordStatusWebhook == null) c.discordStatusWebhook = "";
+            if (c.discordNewsWebhook == null) c.discordNewsWebhook = "";
+            if (c.discordNewsPosted == null) c.discordNewsPosted = "";
+            if (c.version < 21) {
+                // Pull #21: the reset is Sunday evening in Québec (Monday 00:00 UTC), so the "every Monday" tips were wrong
+                c.tipsEn = new ArrayList<>(c.tipsEn);
+                c.tipsFr = new ArrayList<>(c.tipsFr);
+                c.tipsEn.replaceAll(t -> t == null ? "" : t.replace("It resets every Monday.", "It resets every week: the sign beside it says when."));
+                c.tipsFr.replaceAll(t -> t == null ? "" : t.replace("Il se réinitialise chaque lundi.", "Il se réinitialise chaque semaine : le panneau à côté dit quand."));
+                SocialConfig d = new SocialConfig();
+                String en = d.tipsEn.get(d.tipsEn.size() - 2), fr = d.tipsFr.get(d.tipsFr.size() - 2);
+                // both lists or none: tip 5 in English and tip 5 in French have to stay the same tip
+                if (c.tipsEn.size() == c.tipsFr.size() && !c.tipsEn.contains(en)) {
+                    c.tipsEn.add(en);
+                    c.tipsFr.add(fr);
+                }
+                c.version = 21;
+            }
             c.afkTagMinutes = Math.max(1, c.afkTagMinutes);
             c.tipMinutes = Math.max(1, c.tipMinutes);
             c.dailyRestartHour = Math.floorMod(c.dailyRestartHour, 24);
             c.dailyRestartMinute = Math.floorMod(c.dailyRestartMinute, 60);
             Files.writeString(file, SocialStore.GSON.toJson(c), StandardCharsets.UTF_8);   // adds new keys
+            source = file;
         } catch (Exception e) {
             SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read social.json; using the defaults.");
         }
         current = c;
+    }
+
+    private static volatile Path source;
+
+    /** Pull #21: writes the settings back (after the "what's new" post). */
+    static synchronized void save() {
+        Path f = source;
+        if (f == null) return;   // the file couldn't be read: leave it alone
+        try {
+            Files.writeString(f, SocialStore.GSON.toJson(current), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not save social.json");
+        }
     }
 }

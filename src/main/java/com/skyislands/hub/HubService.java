@@ -416,6 +416,13 @@ public final class HubService {
                 WaypointBoard board = BOARDS.computeIfAbsent(name, k -> new WaypointBoard());
                 board.update(store, pos, lines);
             }
+            // Pull #21: the French copy next to it
+            int[] fr = pos == null ? null : ensureFrenchBoard(w, sp);
+            if (fr != null) {
+                List<String> french = new ArrayList<>();
+                for (String l : lines) french.add(com.skyislands.social.Fr.toFrench(l));
+                BOARDS.computeIfAbsent(name + "|fr", k -> new WaypointBoard()).update(store, fr, french);
+            }
         }
         // --- market + merchants on the trading island
         if (trading != null && trading.built() && WorldSetup.isPresent(name, trading.id())) {
@@ -459,6 +466,36 @@ public final class HubService {
         save();
         LOG.at(Level.INFO).log("[SkyIslands] Waypoint board built at " + built[0] + ", " + built[1] + ", " + built[2] + " in " + name);
         return built;
+    }
+
+    /** Pull #21: World thread. The French waypoint board, built once per world; null while not loaded. */
+    @Nullable
+    private static int[] ensureFrenchBoard(World w, double[] sp) {
+        String key = w.getName() + "|fr";
+        synchronized (LOCK) {
+            int[] pos = state.board.get(key);
+            if (pos != null) return pos;
+        }
+        int[] built = MarketBuilder.buildBoard(w.getChunkStore(), sp, MarketBuilder.FRENCH_BOARD_EAST);
+        if (built == null) return null;
+        synchronized (LOCK) {
+            state.board.put(key, built);
+        }
+        save();
+        LOG.at(Level.INFO).log("[SkyIslands] French waypoint board built at " + built[0] + ", " + built[1] + ", " + built[2] + " in " + w.getName());
+        return built;
+    }
+
+    /** Pull #21: {x, floor y, z} of the waypoint boards standing in this world (English first), facing north. */
+    @Nonnull
+    public static List<int[]> waypointBoards(@Nonnull String world) {
+        List<int[]> out = new ArrayList<>();
+        synchronized (LOCK) {
+            int[] en = state.board.get(world), fr = state.board.get(world + "|fr");
+            if (en != null) out.add(en.clone());
+            if (fr != null) out.add(fr.clone());
+        }
+        return out;
     }
 
     /**

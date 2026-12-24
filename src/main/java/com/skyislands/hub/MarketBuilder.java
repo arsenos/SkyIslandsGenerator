@@ -261,7 +261,16 @@ final class MarketBuilder {
     /** Builds the board near the lobby spawn. Returns {x, floorY, z} or null if not loaded yet. */
     @Nullable
     static int[] buildBoard(ChunkStore cs, double[] spawn) {
-        int bx = (int) Math.floor(spawn[0]);
+        return buildBoard(cs, spawn, 0);
+    }
+
+    /** Pull #21: the French copy stands this many blocks east of the English one, in the same row. */
+    static final int FRENCH_BOARD_EAST = 9;
+
+    /** Same, {@code east} blocks further east. */
+    @Nullable
+    static int[] buildBoard(ChunkStore cs, double[] spawn, int east) {
+        int bx = (int) Math.floor(spawn[0]) + east;
         int bz = (int) Math.floor(spawn[2]) + BOARD_OFFSET;
         int hint = (int) Math.floor(spawn[1]) - 2;
         if (!PortalFrames.ensureLoaded(cs, bx - 4, hint - 14, bz - 2, bx + 4, hint + 12, bz + 1)) return null;

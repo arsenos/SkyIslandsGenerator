@@ -692,6 +692,7 @@ public final class PortalService {
             if (p.shortcutBuilt) verifyShortcut(host, p, now);
             if (!p.shortcutBuilt) buildShortcut(host, p);
             else copyLobbyGate(host, p);
+            if (p.shortcutBuilt) resetSign(host, p);   // Pull #21
             World sw = Universe.get().getWorld(p.survivalWorld);
             if (sw != null) {
                 if (!p.spawnKnown) findSpawn(sw, p);
@@ -700,6 +701,26 @@ public final class PortalService {
             }
         }
         clearStaleGates();
+    }
+
+    /** Pull #21: the sign with the next reset time beside the lobby gate, in every sky world that has the gate. */
+    private static void resetSign(World host, PortalState.Portal p) {
+        long next = state.nextResetMillis;
+        List<World> worlds = new ArrayList<>(otherSkyWorlds(host));
+        worlds.removeIf(w -> !p.shortcutIn(w.getName()));
+        worlds.add(host);
+        for (World w : worlds) {
+            if (w.getPlayerCount() <= 0) continue;
+            String job = "sign:" + w.getName();
+            if (!claim(job)) continue;
+            if (!postToWorld(w, () -> {
+                try {
+                    ResetSign.update(w, p.shortcutX, p.shortcutY, p.shortcutZ, next);
+                } finally {
+                    JOBS.remove(job);
+                }
+            })) JOBS.remove(job);
+        }
     }
 
     private static volatile long lastVerify;

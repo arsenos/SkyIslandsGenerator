@@ -147,6 +147,14 @@ public class SkyIslandsPlugin extends JavaPlugin {
         getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.ChecklistCmd());
         getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.IslandChatCmd());
         getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // Pull #14
+        for (String chat : new String[]{"en", "fr", "all"}) {   // Pull #21
+            try {
+                getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.TalkCmd(chat));
+            } catch (RuntimeException e) {
+                com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
+                        .log("[SkyIslands] Could not register /" + chat + " (another mod may have it).");
+            }
+        }
         getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.Report());
         getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.ReportsCmd());
         PlayerJoinListener joinListener = new PlayerJoinListener(service);

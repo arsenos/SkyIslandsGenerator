@@ -115,6 +115,7 @@ public final class SocialService {
                 + ", daily restart " + (c.dailyRestartEnabled ? String.format("%02d:%02d", c.dailyRestartHour, c.dailyRestartMinute) : "off")
                 + ", Discord status " + (c.discordStatusWebhook.isBlank() ? "off (no webhook in social.json)" : "on") + ".");
         postStatus(true);
+        postNews();
     }
 
     public static synchronized void stop() {
@@ -159,6 +160,7 @@ public final class SocialService {
                 Visits.awaySummary(player);
                 whatsNew(player, d);
                 resetLine(player);
+                ChatChannels.showWhere(player);   // Pull #21
                 if (!Checklist.finished(player) && hasIsland) Checklist.show(player);
             } else {
                 d.lastWhatsNew = whatsNewVersion;   // new players don't need old news
@@ -514,6 +516,61 @@ public final class SocialService {
         } catch (Exception e) {
             SocialStore.LOG.at(Level.INFO).withCause(e).log("[SkyIslands] Discord status post failed.");
         }
+    }
+
+    /**
+     * Pull #21: the "what's new" of this version, in English and then in French, to the changelog channel. Once per
+     * version: it's marked as posted only after Discord accepted every part, so a failed post is tried at the next start.
+     */
+    private static void postNews() {
+        SocialConfig c = SocialConfig.get();
+        String url = c.discordNewsWebhook;
+        if (url.isBlank() || !url.startsWith("https://") || whatsNewVersion.isEmpty() || whatsNewVersion.equals(c.discordNewsPosted)) return;
+        String version = whatsNewVersion;
+        List<String> posts = new ArrayList<>(newsPosts("**The Floating Isles " + version + ": what's new**", whatsNewEn));
+        posts.addAll(newsPosts("**The Floating Isles " + version + " : quoi de neuf**", whatsNewFr));
+        Thread t = new Thread(() -> {
+            try {
+                for (String text : posts) {
+                    JsonObject body = new JsonObject();
+                    body.addProperty("content", text);
+                    HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))
+                            .header("Content-Type", "application/json")
+                            .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8)).build();
+                    int code = HTTP.send(req, HttpResponse.BodyHandlers.discarding()).statusCode();
+                    if (code / 100 != 2) {
+                        SocialStore.LOG.at(Level.WARNING).log("[SkyIslands] Discord refused the what's new post (answer " + code
+                                + "). Check discordNewsWebhook in social.json. It's tried again at the next start.");
+                        return;
+                    }
+                    Thread.sleep(1_000L);   // keeps the parts in order, well under Discord's limit
+                }
+                c.discordNewsPosted = version;
+                SocialConfig.save();
+                SocialStore.LOG.at(Level.INFO).log("[SkyIslands] What's new " + version + " posted to Discord.");
+            } catch (Exception e) {
+                // no address in the log: the message of an exception can hold it
+                SocialStore.LOG.at(Level.WARNING).log("[SkyIslands] The what's new post to Discord failed (" + e.getClass().getSimpleName()
+                        + "). It's tried again at the next start.");
+            }
+        }, "SkyIslands-DiscordNews");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Title and lines as messages of at most 1,900 characters (Discord stops at 2,000). */
+    static List<String> newsPosts(String title, List<String> lines) {
+        List<String> out = new ArrayList<>();
+        StringBuilder sb = new StringBuilder(title);
+        for (String l : lines) {
+            if (sb.length() + l.length() + 3 > 1_900) {
+                out.add(sb.toString());
+                sb.setLength(0);
+            }
+            sb.append(sb.isEmpty() ? "" : "\n").append("- ").append(l);
+        }
+        if (!sb.isEmpty()) out.add(sb.toString());
+        return out;
     }
 
     @Nullable

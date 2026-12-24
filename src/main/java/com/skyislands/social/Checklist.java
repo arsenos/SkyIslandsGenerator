@@ -23,7 +23,7 @@ public final class Checklist {
     }
 
     private static final List<Step> STEPS = List.of(
-            new Step(CREATE, "Summon your island (/island create)", "Fais apparaître ton île (/island create)"),
+            new Step(CREATE, "Summon your island (right click with your Island licence in hand)", "Fais apparaître ton île (clic droit avec ta licence d'île en main)"),
             new Step(MAP, "Open the island map (/island map)", "Ouvre la carte des îles (/island map)"),
             new Step(VISIT, "Visit another player's island (/island visit <player>)", "Visite l'île d'un autre joueur (/island visit <joueur>)"),
             new Step(VOTE, "Vote for an island you like (/island vote)", "Vote pour une île que tu aimes (/island vote)"),

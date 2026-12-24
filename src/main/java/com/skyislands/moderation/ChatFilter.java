@@ -240,6 +240,13 @@ public final class ChatFilter {
             return;
         }
 
+        // Pull #21: Y or N to "that chat is off for you, turn it on?"
+        if (com.skyislands.social.ChatChannels.enabled() && com.skyislands.social.ChatChannels.answered(player, text)) {
+            setCancelled.invoke(event, true);
+            noReaders(event);
+            return;
+        }
+
         // 4. batch 11: AFK ends on chat; island chat takes the message; rank and titles in front of it
         com.skyislands.social.Afk.activity(player);
         if (com.skyislands.social.Chat.redirect(player, clean)) {
@@ -264,6 +271,26 @@ public final class ChatFilter {
         // sender's English titles to everyone.
         String prefixFr = com.skyislands.social.Chat.prefix(player, com.skyislands.social.Lang.FR);
         if (!prefix.isEmpty() && !prefix.equals(prefixFr)) wrapFormatter(event, prefix, prefixFr);
+    }
+
+    /**
+     * Pull #21: a line sent with a command (/en, /fr, /all) goes through the same checks as normal chat. Returns the
+     * filtered text, or null when it may not be sent (the player was told why).
+     */
+    @Nullable
+    public static String checkedLine(@Nonnull PlayerRef player, @Nonnull String text) {
+        Long until = MUTES.get(player.getUuid().toString());
+        if (until != null && until > System.currentTimeMillis()) {
+            warn(player, "You are muted" + (until == Long.MAX_VALUE ? "." : " for "
+                    + com.skyislands.IslandService.formatWait(until - System.currentTimeMillis()) + "."));
+            return null;
+        }
+        if (!IslandProtection.isAdmin(player) && isSpam(player.getUuid(), text)) {
+            warn(player, "Slow down: you're sending messages too fast (or repeating yourself).");
+            return null;
+        }
+        com.skyislands.social.Afk.activity(player);
+        return filter(text);
     }
 
     private static volatile boolean readersLogged;

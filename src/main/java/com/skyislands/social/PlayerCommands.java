@@ -219,6 +219,35 @@ public final class PlayerCommands {
         }
     }
 
+    /** Pull #21: /en, /fr, /all. Alone: that is your chat now. With a message: only that line goes there. */
+    public static final class TalkCmd extends AbstractPlayerCommand {
+        private final String channel;
+
+        public TalkCmd(String channel) {
+            super(channel, Lang.EN.equals(channel) ? "Talk in the English chat, or /en <message> for one line / Parler dans le chat anglais"
+                    : Lang.FR.equals(channel) ? "Talk in the French chat, or /fr <message> for one line / Parler dans le chat français"
+                    : "Talk in both chats, or /all <message> for one line / Parler dans les deux chats");
+            this.channel = channel;
+            setPermissionGroup(GameMode.Adventure);
+            com.skyislands.command.MultiWord.addTo(this, "Send one message to that chat", "message", 20,
+                    (ctx, store, ref, player, world, text) -> {
+                        if (on(player)) ChatChannels.sendOnce(player, channel, text);
+                    });
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            if (on(player)) ChatChannels.switchTo(player, channel);
+        }
+
+        private static boolean on(PlayerRef player) {
+            if (ChatChannels.enabled()) return true;
+            player.sendMessage(Fr.raw(player, "[Sky Islands] The English and French chats are off on this server."));
+            return false;
+        }
+    }
+
     static String lower(String s) {
         return s.toLowerCase(Locale.ROOT);
     }
