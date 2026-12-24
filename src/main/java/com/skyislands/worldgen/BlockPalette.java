@@ -65,6 +65,11 @@ public final class BlockPalette {
         public int caveGlow;
         /** V5 meadows: tall swaying grass and wildflowers (one colour per cluster). Empty = no meadows. */
         public int[] meadowGrass = new int[0], meadowFlowers = new int[0];
+        /** Pull #18: grass and flowers have their own sliders, so the ground plants are sorted. Any may be empty. */
+        public int[] shortGrass = new int[0], shrubs = new int[0], accents = new int[0], flowers = new int[0];
+        public int fern;
+        /** Pull #18, hanging plants. 0 = this server has no such block (the next best one is used). */
+        public int hangVine, hangRoots, hangLeaves, hangGlow, hangFlower, crystalBlock, crystalTip, iceBlock, iceTip;
 
         Decor(int[] flora, int vine, int roots, int hangTip, int sand, int waterFloor, int brick, int cobble,
               int mossy, int pillar, int pillarBase, int rubble, int boulder, int boulderMossy, int ruinLeaves,
@@ -265,8 +270,56 @@ public final class BlockPalette {
                     rubbleStone, stone, mossyCobble, leaves, stoneOres, true);
         };
         lookExtras(d, biome, p);
+        landExtras(d, biome, p);
         caveExtras(d, biome);
         return d;
+    }
+
+    /**
+     * Pull #18: ground plants sorted into short grass, shrubs, small accents and flowers, and the blocks for every kind
+     * of hanging plant. Every name was already used elsewhere in the mod, or falls back to one that was.
+     */
+    private static void landExtras(Decor d, CuratedBiome biome, BlockPalette p) {
+        int tuft = id("Plant_Grass_Sharp", "Plant_Grass_Lush_Short", "Plant_Grass_Lush", "Plant_Grass_Short", "Plant_Grass");
+        int bush = id("Plant_Bush", "Plant_Bush_Green", "Plant_Bush_Lush");
+        int fern = id("Plant_Fern", "Plant_Fern_Large", "Plant_Fern_Small");
+        int mushroom = id("Plant_Crop_Mushroom_Cap_Red");
+        d.flowers = d.meadowFlowers;
+        switch (biome) {
+            case EMERALD_FOREST -> { d.shortGrass = pick(tuft, tuft, id("Plant_Grass_Lush_Short", "Plant_Grass_Lush")); d.shrubs = pick(bush); d.accents = pick(mushroom); d.fern = fern; }
+            case TAIGA_HIGHLANDS -> { d.shortGrass = pick(tuft); d.shrubs = pick(bush); d.accents = pick(mushroom, d.rubble); d.fern = fern; }
+            case TROPICAL_JUNGLE -> { d.shortGrass = pick(tuft, id("Plant_Grass_Jungle", "Plant_Grass_Lush")); d.shrubs = pick(bush, bush, fern); d.accents = pick(mushroom); d.fern = fern; }
+            case PLAINS -> { d.shortGrass = pick(tuft, id("Plant_Grass_Lush_Short", "Plant_Grass_Lush"), id("Plant_Grass_Sharp_Short", "Plant_Grass_Sharp")); d.shrubs = pick(bush); }
+            case CRYSTAL_MYSTIC -> { d.shortGrass = pick(tuft); d.shrubs = pick(bush); d.accents = pick(id("Rock_Crystal_Blue_Small"), id("Rock_Crystal_Purple_Small"), id("Rock_Crystal_Pink_Small")); d.fern = fern; }
+            case SAVANNA_MESA -> { d.shortGrass = pick(id("Plant_Grass_Dry", "Plant_Grass_Arid")); d.shrubs = pick(id("Plant_Bush_Dry", "Plant_Bush_Dead")); d.accents = pick(d.rubble); }
+            case DESERT_OASIS -> {
+                d.shortGrass = pick(id("Plant_Grass_Dry", "Plant_Grass_Desert"));
+                d.shrubs = pick(id("Plant_Cactus_1", "Plant_Cactus", "Plant_Cactus_Small"), id("Plant_Bush_Dead", "Plant_Bush_Dry", "Plant_Shrub_Dry"));
+                d.accents = pick(d.rubble);
+            }
+            case FROZEN_TUNDRA -> {
+                d.shortGrass = pick(id("Plant_Grass_Winter", "Plant_Grass_Cold", "Plant_Grass_Frozen"));
+                d.shrubs = pick(id("Plant_Bush_Winter", "Plant_Bush_Frozen", "Plant_Bush_Dead"));
+                d.accents = pick(d.rubble);
+            }
+            case VOLCANIC_DEVASTATED -> {   // no grass on ash: loose rock and burnt bushes, as before
+                d.shrubs = pick(id("Plant_Bush_Dead", "Plant_Bush_Burnt"));
+                d.accents = pick(id("Rubble_Volcanic", "Rock_Rubble_Volcanic_Small"), id("Rubble_Basalt"),
+                        id("Rock_Volcanic_Cracked_Lava", "Rock_Volcanic_Cracked_Incandescent"));
+            }
+        }
+        boolean dry = biome == CuratedBiome.DESERT_OASIS || biome == CuratedBiome.SAVANNA_MESA;
+        int green = id("Plant_Vine_Hanging", "Plant_Vine", "Plant_Vines", "Plant_Vine_Wall");
+        d.hangVine = or(dry ? id("Plant_Vine_Dry", "Plant_Vine") : 0, or(green, p.leaves));
+        d.hangRoots = or(d.roots, or(id("Wood_Oak_Roots", "Wood_Roots_Oak"), d.hangVine));
+        d.hangLeaves = or(p.leaves, d.hangVine);
+        d.hangGlow = id("Plant_Crop_Mushroom_Glowing_Blue", "Plant_Crop_Mushroom_Glowing_Green", "Rock_Crystal_Blue_Small");
+        d.hangFlower = d.flowers.length > 0 ? d.flowers[0] : id("Plant_Flower_Common_Pink", "Plant_Flower_Common_Red");
+        boolean hot = biome == CuratedBiome.VOLCANIC_DEVASTATED || dry;
+        d.crystalBlock = hot ? id("Rock_Crystal_Red_Block", "Rock_Crystal_Purple_Block") : id("Rock_Crystal_Blue_Block", "Rock_Crystal_Purple_Block");
+        d.crystalTip = hot ? id("Rock_Crystal_Red_Small", "Rock_Crystal_Purple_Small") : id("Rock_Crystal_Blue_Small", "Rock_Crystal_Purple_Small");
+        d.iceBlock = id("Rock_Ice", "Ice");
+        d.iceTip = id("Rock_Ice_Icicles", "Rock_Ice_Stalactite_Large");
     }
 
     /**

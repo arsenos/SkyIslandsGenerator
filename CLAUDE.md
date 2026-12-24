@@ -10,7 +10,9 @@ Builds and tests happen on Sam's PC.
 - Last merged: Pull #15, version 0.9.0, PR #15 (Dec 22, 2026).
 - PR #16 only added this file. Pull #17, version 0.10.0 (Dec 24, 2026): island licence, pterodactyl fix,
   creator menu and map fixes, new shapes. Not compiled or tested in game before the PR was opened.
-- After that: Pull B (land and decor), then Pull C (water, biomes, structures). Each waits for Sam's go.
+- Pull #18, version 0.11.0 (Dec 24, 2026): Pull B, land and decor (mountains, ravines, boulders, cave entrances, grass and
+  flowers, hanging plants, spawn areas), built on top of #17. Not compiled or tested in game before the PR was opened.
+- Then Pull #19: Pull C (water, biomes, structures), on top of #18. Sam merges once, through Pull #19, which holds all three.
 
 ## Rules for any Claude working here (Sam's rules)
 - Execute no mod code changes until Sam says go.
@@ -46,5 +48,8 @@ Builds and tests happen on Sam's PC.
 - Probably not live source, leave alone unless Sam asks (unsure what each is for):
   the root `SkyIslandsPlugin.java`, `backup-src-*`, `src-myedits-*`, `src-old-*`, `_deploy/`,
   `ap*.txt`, `m2part*.txt` (these look like packed archives), `next-batch.md` (older notes).
-- Island shape changes only apply to islands made after `terrainV17SinceMillis` (`SkyGrid`, `config.json`); older
-  islands must keep generating exactly as before, because their terrain is made as players walk into it.
+- Island terrain has versions, by the island's creation time: `terrainV17SinceMillis` and `terrainV18SinceMillis`
+  (`SkyGrid`, `config.json`). Older islands must keep generating exactly as before, because their terrain is made as
+  players walk into it. The Pull #18 land options live in `worldgen/LandV18.java`; `CreatorTerrain` calls it only for new islands.
+- New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in
+  `normalized()`, a `Field`, a row, help and values in `IslandCreatorPage`, and the French in `lang/fr-ui.txt`.
