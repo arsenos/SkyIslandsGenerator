@@ -1,17 +1,17 @@
 {
-  "version": "0.9.0",
+  "version": "0.10.0",
   "en": [
-    "The island creator, the island map, /i list and market stalls are in French for French players.",
-    "Market stalls get a hardwood floor. Once you rent one, a post with a picture frame takes the place of the rent sign: upload your own picture on it.",
-    "The survival gate has a sky-blue glow, and the return gate stands on the ground next to the survival spawn.",
-    "Deleting an island also removes its water and lava, so nothing pours over the next island built there.",
-    "Every player gets the /tpa permissions, and /i help lists every command."
+    "Making an island now takes an Island licence. Hold it and right click to open the creator. Cancel, or delete your island, and you keep it or get it back.",
+    "The island creator has - and + buttons for exact numbers, and a box to copy an island by its code.",
+    "New island shapes: a cluster of many small islands, a wide cone of rock underneath, and up to 50 mini islands around yours.",
+    "The map puts your island exactly on the square you click.",
+    "The owner sees their island's code in /i info."
   ],
   "fr": [
-    "Le créateur d'île, la carte des îles, /i list et les étals du marché sont en français pour les joueurs francophones.",
-    "Les étals du marché ont un plancher en bois franc. Quand tu en loues un, un poteau avec un cadre photo remplace le panneau de location : mets-y ta propre image.",
-    "Le portail de survie a une lueur bleu ciel, et le portail de retour se trouve au sol à côté du point d'apparition de survie.",
-    "Supprimer une île enlève aussi son eau et sa lave, pour que rien ne coule sur la prochaine île construite là.",
-    "/tpa fonctionne pour tout le monde, et /i help liste toutes les commandes."
+    "Créer une île demande maintenant une licence d'île. Prends-la en main et fais un clic droit pour ouvrir le créateur. Si tu annules ou supprimes ton île, tu la gardes ou la récupères.",
+    "Le créateur d'île a des boutons - et + pour des nombres exacts, et une case pour copier une île avec son code.",
+    "Nouvelles formes d'îles : un groupe de nombreuses petites îles, un large cône de roche en dessous, et jusqu'à 50 mini-îles autour de la tienne.",
+    "La carte place ton île exactement sur la case que tu cliques.",
+    "Le propriétaire voit le code de son île dans /i info."
   ]
 }

@@ -26,7 +26,11 @@ public record IslandPlot(
         @Nonnull Set<String> trustedPlayers,
         boolean built,
         long createdAtMillis,
-        @Nullable IslandSettings settings   // null for islands made before the creator; use settingsOrDefault()
+        @Nullable IslandSettings settings,  // null for islands made before the creator; use settingsOrDefault()
+        // Pull #17: blocks added to the tile-based centre, so an island sits exactly where the player clicked on the
+        // map. 0 for every island made before.
+        int offsetX,
+        int offsetZ
 ) {
     public static final String SYSTEM_OWNER = "system";
 
@@ -40,6 +44,18 @@ public record IslandPlot(
         trustedPlayers = trustedPlayers == null ? Set.of() : Set.copyOf(trustedPlayers);
     }
 
+    /** An island centred on the tile grid (no offset), as every island was before Pull #17. */
+    public IslandPlot(@Nonnull String id, @Nonnull String ownerUuid, @Nonnull String ownerName, int originTileX,
+                      int originTileZ, int footprintTiles, int islandWidth, int topElevationY, long seed,
+                      @Nonnull IslandShapePreset shapePreset, @Nonnull CuratedBiome primaryBiome,
+                      @Nullable CuratedBiome secondaryBiome, @Nonnull HydrologyMode hydrologyMode,
+                      @Nullable Set<String> trustedPlayers, boolean built, long createdAtMillis,
+                      @Nullable IslandSettings settings) {
+        this(id, ownerUuid, ownerName, originTileX, originTileZ, footprintTiles, islandWidth, topElevationY, seed,
+                shapePreset, primaryBiome, secondaryBiome, hydrologyMode, trustedPlayers, built, createdAtMillis,
+                settings, 0, 0);
+    }
+
     public boolean isStarter() {
         return SYSTEM_OWNER.equals(ownerUuid);
     }
@@ -47,13 +63,18 @@ public record IslandPlot(
     public IslandPlot withBuilt(boolean value) {
         return new IslandPlot(id, ownerUuid, ownerName, originTileX, originTileZ, footprintTiles, islandWidth,
                 topElevationY, seed, shapePreset, primaryBiome, secondaryBiome, hydrologyMode, trustedPlayers,
-                value, createdAtMillis, settings);
+                value, createdAtMillis, settings, offsetX, offsetZ);
     }
 
     public IslandPlot withOwnerName(@Nonnull String name) {
         return new IslandPlot(id, ownerUuid, name, originTileX, originTileZ, footprintTiles, islandWidth,
                 topElevationY, seed, shapePreset, primaryBiome, secondaryBiome, hydrologyMode, trustedPlayers,
-                built, createdAtMillis, settings);
+                built, createdAtMillis, settings, offsetX, offsetZ);
+    }
+
+    /** Pull #17: the time that picks this island's terrain version (its own creation time unless it is a copy). */
+    public long terrainMillis() {
+        return settings != null && settings.terrainMillis() > 0 ? settings.terrainMillis() : createdAtMillis;
     }
 
     /** The creator settings, or the classic look for islands made before the creator existed. */
@@ -66,7 +87,7 @@ public record IslandPlot(
     public IslandPlot withTrusted(@Nonnull Set<String> trusted) {
         return new IslandPlot(id, ownerUuid, ownerName, originTileX, originTileZ, footprintTiles, islandWidth,
                 topElevationY, seed, shapePreset, primaryBiome, secondaryBiome, hydrologyMode, trusted,
-                built, createdAtMillis, settings);
+                built, createdAtMillis, settings, offsetX, offsetZ);
     }
 
     public boolean containsTile(int tileX, int tileZ) {
@@ -75,10 +96,10 @@ public record IslandPlot(
     }
 
     public int centerWorldX() {
-        return SkyGrid.tileMinWorld(originTileX) + (footprintTiles * SkyGrid.TILE_SIZE) / 2;
+        return SkyGrid.tileMinWorld(originTileX) + (footprintTiles * SkyGrid.TILE_SIZE) / 2 + offsetX;
     }
 
     public int centerWorldZ() {
-        return SkyGrid.tileMinWorld(originTileZ) + (footprintTiles * SkyGrid.TILE_SIZE) / 2;
+        return SkyGrid.tileMinWorld(originTileZ) + (footprintTiles * SkyGrid.TILE_SIZE) / 2 + offsetZ;
     }
 }

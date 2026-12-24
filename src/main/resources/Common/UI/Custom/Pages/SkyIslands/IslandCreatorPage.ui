@@ -25,6 +25,25 @@ Group #Frame {
 
     $S.@GoldRule { @Anchor = (Top: 4, Bottom: 6); }
 
+    // Pull #17: how many island licences the player holds
+    Label #LicenceInfo {
+      Anchor: (Height: 22, Bottom: 4);
+      Style: (...$S.@HintLabel, HorizontalAlignment: Center);
+      Text: "";
+    }
+
+    // Pull #17: copy another island's settings from its code
+    Group #CodeRow {
+      LayoutMode: Left;
+      Anchor: (Height: 46, Bottom: 6);
+      Background: (Color: #161e33(0.85));
+      Padding: (Horizontal: 10);
+      Label #CodeLabel { Anchor: (Width: 200); Text: "Copy an island"; Style: $S.@RowLabel; }
+      Label #CodeHint { FlexWeight: 1; Text: "Type an island's 6-character code."; Style: $S.@HintLabel; }
+      $C.@TextField #CodeInput { @Anchor = (Width: 150, Top: 4, Right: 12); }
+      $S.@SmallButton #CopyCode { @Text = "Copy"; @Anchor = (Width: 150, Top: 9); }
+    }
+
     // Pull #14 (item 8): the hint on two full lines, the state on its own, space before the button
     Group #PvpRow {
       LayoutMode: Left;

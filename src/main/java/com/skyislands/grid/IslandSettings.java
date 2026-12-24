@@ -18,7 +18,7 @@ public record IslandSettings(
         double edgeJaggedness,
         int topElevationY,                 // new islands: ELEVATION_MIN .. ELEVATION_MAX (config); sky above = WORLD_MAX_Y - top
         double undersideSpireDepth,
-        int satelliteCount,                // 0..16
+        int satelliteCount,                // 0..MAX_SATELLITES
         // Tab 2: Terrain & Underground
         double roughness,                  // 0.20 .. 1.0
         double terracing,
@@ -39,7 +39,10 @@ public record IslandSettings(
         // Added 2026-12-18: big mountains (0 = none). Old islands load as 0.
         double mountainHeight,
         // Added 2026-12-20: caves may open through the underside (visible holes from below). Old islands load as false.
-        boolean undersideHoles
+        boolean undersideHoles,
+        // Pull #17: which terrain version to build with, as a creation time (epoch ms). 0 = the island's own creation
+        // time. Set only when an island is copied by its code, so a copy of an older island gets the older terrain.
+        long terrainMillis
 ) {
     public enum Archways { NONE, OCCASIONAL, MANY }
     public enum Caves { NONE, SPARSE_CAVERNS, SWISS_CHEESE_HOLLOW }
@@ -56,7 +59,10 @@ public record IslandSettings(
     public static final int ELEVATION_HARD_MIN = 60;
     public static final int ELEVATION_HARD_MAX = SkyGrid.WORLD_MAX_Y - 40;
     public static final double MIN_ROUGHNESS = 0.20;
-    public static final int MAX_SATELLITES = 16;
+    /** Pull #17: up to 50 (16 before). */
+    public static final int MAX_SATELLITES = 50;
+    /** "Randomize" stays at 16 or fewer: 50 is something a player picks on purpose. */
+    public static final int RANDOM_MAX_SATELLITES = 16;
 
     /** Clamps every value into its legal range and fills nulls with defaults. */
     @Nonnull
@@ -83,7 +89,8 @@ public record IslandSettings(
                 ruins == null ? Ruins.NONE : ruins,
                 spawnClearing == null ? SpawnClearing.NATURAL : spawnClearing,
                 c01z(mountainHeight),
-                undersideHoles);
+                undersideHoles,
+                Math.max(0, terrainMillis));
     }
 
     /** What islands made before the creator existed look like (round, medium everything). */
@@ -91,7 +98,7 @@ public record IslandSettings(
     public static IslandSettings defaults(int width, @Nonnull CuratedBiome biome, int topY) {
         return new IslandSettings(width, IslandShapePreset.ROUND, 0.5, topY, 0.5, 0,
                 0.5, 0.0, Archways.NONE, Caves.NONE, biome, null, BlendPattern.PATCHY_POCKETS,
-                0.5, 0.5, HangingFlora.NONE, HydrologyMode.NONE, 0.2, Ruins.NONE, SpawnClearing.NATURAL, 0.0, false);
+                0.5, 0.5, HangingFlora.NONE, HydrologyMode.NONE, 0.2, Ruins.NONE, SpawnClearing.NATURAL, 0.0, false, 0L);
     }
 
     /** A fully random island ("Randomize island" button). */
@@ -178,7 +185,7 @@ public record IslandSettings(
         Builder b = toBuilder();
         switch (f) {
             case WIDTH -> b.width = minWidth + 10 * r.nextInt(Math.max(0, (maxWidth - minWidth) / 10) + 1);
-            case SHAPE -> {   // random never picks the archipelago: it splits the island into small flat pieces
+            case SHAPE -> {   // random never picks the cluster: many small islands is something a player picks on purpose
                 IslandShapePreset sp;
                 do { sp = pick(r, IslandShapePreset.values()); } while (sp == IslandShapePreset.ARCHIPELAGO_CLUSTER);
                 b.shape = sp;
@@ -186,7 +193,7 @@ public record IslandSettings(
             case EDGE_JAGGEDNESS -> b.edgeJaggedness = round2(r.nextDouble());
             case TOP_ELEVATION -> b.topElevationY = ELEVATION_MIN + r.nextInt(ELEVATION_MAX - ELEVATION_MIN + 1);
             case UNDERSIDE_SPIRE_DEPTH -> b.undersideSpireDepth = round2(0.5 + 0.5 * r.nextDouble());
-            case SATELLITES -> b.satelliteCount = r.nextInt(MAX_SATELLITES + 1);
+            case SATELLITES -> b.satelliteCount = r.nextInt(RANDOM_MAX_SATELLITES + 1);
             case ROUGHNESS -> b.roughness = round2(MIN_ROUGHNESS + r.nextDouble() * (1 - MIN_ROUGHNESS));
             case TERRACING -> b.terracing = round2(r.nextDouble());
             case ARCHWAYS -> b.archways = pick(r, Archways.values());
@@ -218,6 +225,7 @@ public record IslandSettings(
         b.boulderDensity = boulderDensity; b.ruins = ruins; b.spawnClearing = spawnClearing;
         b.mountainHeight = mountainHeight;
         b.undersideHoles = undersideHoles;
+        b.terrainMillis = terrainMillis;
         return b;
     }
 
@@ -235,12 +243,13 @@ public record IslandSettings(
         public Ruins ruins;
         public SpawnClearing spawnClearing;
         public boolean undersideHoles;
+        public long terrainMillis;
 
         @Nonnull
         public IslandSettings build() {
             return new IslandSettings(width, shape, edgeJaggedness, topElevationY, undersideSpireDepth, satelliteCount,
                     roughness, terracing, archways, caves, primaryBiome, secondaryBiome, blendPattern, treeDensity,
-                    floraDensity, hangingFlora, hydrology, boulderDensity, ruins, spawnClearing, mountainHeight, undersideHoles);
+                    floraDensity, hangingFlora, hydrology, boulderDensity, ruins, spawnClearing, mountainHeight, undersideHoles, terrainMillis);
         }
     }
 

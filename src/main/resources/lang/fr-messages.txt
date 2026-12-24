@@ -285,3 +285,11 @@ English chat {}, French chat {}. Turn one off with /chat en off or /chat fr off 
 Use /chat en on, /chat en off, /chat fr on or /chat fr off. => Utilise /chat en on, /chat en off, /chat fr on ou /chat fr off.
 Use reset, up, down, left, right, forward or back. => Utilise reset, up, down, left, right, forward ou back.
 Closest free spot picked: {}, {}. Press Build here to build it there, or pick another square. => Place libre la plus proche choisie : {}, {}. Appuie sur Construire ici pour bâtir là, ou choisis une autre case.
+# Pull #17
+You need an Island licence in your inventory. Free up a slot and it comes back within a few seconds. => Il te faut une licence d'île dans ton inventaire. Libère une case et elle revient en quelques secondes.
+You need an Island licence to make an island, and you have none left. => Il te faut une licence d'île pour créer une île, et tu n'en as plus.
+Take your Island licence in your hand and right click to make your island. => Prends ta licence d'île en main et fais un clic droit pour créer ton île.
+You have an Island licence. Take it in your hand and right click to make your island. => Tu as une licence d'île. Prends-la en main et fais un clic droit pour créer ton île.
+Your inventory is full. Free up a slot to get your Island licence. => Ton inventaire est plein. Libère une case pour recevoir ta licence d'île.
+Island licences are tied to your account and can't be dropped. => Les licences d'île sont liées à ton compte et ne peuvent pas être jetées.
+Island licences are tied to their owner's account, so the extra one is gone. => Les licences d'île sont liées au compte de leur propriétaire, donc celle en trop a disparu.

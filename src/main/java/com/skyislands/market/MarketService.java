@@ -762,7 +762,9 @@ public final class MarketService {
     static Map<String, Integer> stock(@Nonnull Stall s, @Nonnull World world) {
         if (s.chest == null || s.chestWorld == null || !s.chestWorld.equals(world.getName())) return null;
         SimpleItemContainer c = ChestAccess.container(world, s.chest[0], s.chest[1], s.chest[2]);
-        return c == null ? null : ChestAccess.contents(c);
+        Map<String, Integer> in = c == null ? null : ChestAccess.contents(c);
+        if (in != null) in.remove(com.skyislands.licence.IslandLicences.ITEM);   // Pull #17: licences are never for sale
+        return in;
     }
 
     /** /market stock: what's in the owner's stall chest, numbered (the numbers work in /market price). */

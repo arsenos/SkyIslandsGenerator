@@ -97,12 +97,12 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     static final Map<Field, String> HELP = Map.ofEntries(
             // Shape & Scale
             Map.entry(Field.WIDTH, "How wide the island is, in blocks. Low makes a small island, high a huge one."),
-            Map.entry(Field.SHAPE, "The island's outline seen from above: round, a crescent moon, a cluster of small islets, or cut by deep canyons."),
+            Map.entry(Field.SHAPE, "The island's outline seen from above: round, a crescent moon, a cluster of many small islands close together, or cut by deep canyons."),
             Map.entry(Field.EDGE_JAGGEDNESS, "How ragged the coastline is. Low gives smooth rounded edges, high gives rough, broken edges."),
             Map.entry(Field.TOP_ELEVATION, "How high in the sky the island's ground sits. Low is closer to the clouds, high is closer to the top of the world."),
-            Map.entry(Field.UNDERSIDE_SPIRE_DEPTH, "The rocky spikes hanging under the island. Low gives short, thin spikes, high gives long, thick ones."),
+            Map.entry(Field.UNDERSIDE_SPIRE_DEPTH, "The cone of rock hanging under the whole island. Low makes it shallow, high makes it hang deep."),
             Map.entry(Field.MOUNTAIN_HEIGHT, "Big mountains on top of the island. Low gives none, high gives tall, steep peaks."),
-            Map.entry(Field.SATELLITES, "Small floating islands around the main one. Low gives none or a few, high gives up to 16."),
+            Map.entry(Field.SATELLITES, "Small floating islands around the main one. Low gives none or a few, high gives up to 50."),
             // Terrain & Underground
             Map.entry(Field.ROUGHNESS, "How hilly the ground is. Low is gentle and smooth, high is bumpy with steep hills and ridges."),
             Map.entry(Field.TERRACING, "Turns slopes into flat steps. Low keeps natural slopes, high makes clear stair-like terraces."),
@@ -112,7 +112,7 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             // Biomes & Nature
             Map.entry(Field.PRIMARY_BIOME, "The island's main biome: its ground blocks, trees and plants. Volcanic uses lava instead of water."),
             Map.entry(Field.SECONDARY_BIOME, "An optional second biome mixed into the main one. None keeps one biome everywhere."),
-            Map.entry(Field.BLEND_PATTERN, "Where the second biome goes: on the peaks, around the outer ring, in patches, or on one half."),
+            Map.entry(Field.BLEND_PATTERN, "Where the second biome goes: on the highest ground, around the outer ring, in patches, or on one half. Pick a second biome first."),
             Map.entry(Field.TREE_DENSITY, "How many trees grow. Low gives a few scattered trees, high gives a thick forest."),
             Map.entry(Field.FLORA_DENSITY, "How much grass and flowers cover the ground. Low is mostly bare, high is lush."),
             Map.entry(Field.HANGING_FLORA, "Plants dangling under the island: none, a few vines, or lush roots and spores."),
@@ -141,6 +141,8 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     /** Set when copying an island by its code: the new island reuses this seed. */
     private Long chosenSeed;
     private String copiedCode;
+    /** Pull #17: why the last copy isn't an exact one, or null. */
+    private String copyNote;
     /** Map square picked before designing (from /island map); the map opens on it. */
     private int[] presetCell;
     /** Control whose "?" help is open (null = none). Only one at a time. */
@@ -175,6 +177,16 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + limitText(service, player)));
             return;
         }
+        // Pull #17: making an island needs a licence. /island create says how to use it; with the licence already in
+        // hand (or for a copy by code, which a right click can't carry) the menu opens directly.
+        String noLicence = com.skyislands.licence.IslandLicences.missingReason(service, player);
+        if (noLicence == null && copy == null && !com.skyislands.licence.IslandLicences.inHand(player)) {
+            noLicence = "Take your Island licence in your hand and right click to make your island.";
+        }
+        if (noLicence != null) {
+            player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + noLicence));
+            return;
+        }
         Player p = store.getComponent(ref, Player.getComponentType());
         if (p == null) {
             return;
@@ -184,6 +196,21 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             page.copyOf(copy);
         }
         p.getPageManager().openCustomPage(ref, store, page);
+    }
+
+    /** Pull #17: the page for a right click with a licence in hand, or null (with the reason in chat). World thread. */
+    @javax.annotation.Nullable
+    public static IslandCreatorPage forLicence(@Nonnull IslandService service, @Nonnull PlayerRef player) {
+        Ref<EntityStore> ref = player.getReference();
+        if (ref == null || !ref.isValid()) return null;
+        String problem = !IslandService.isSkyWorld(ref.getStore().getExternalData().getWorld())
+                ? "Islands can only be created in the sky world."
+                : service.canCreateAnother(player) ? null : limitText(service, player);
+        if (problem != null) {
+            player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + problem));
+            return null;
+        }
+        return new IslandCreatorPage(service, player);
     }
 
     // ------------------------------------------------------------------ build
@@ -218,6 +245,10 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
                         new EventData().append(IslandCreatorEventData.KEY_FIELD, c.field().name())
                                 .append(IslandCreatorEventData.KEY_ACTION, "release")
                                 .append(IslandCreatorEventData.KEY_NUM, row + " #Input.Value"), false);
+                events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Minus",
+                        EventData.of(IslandCreatorEventData.KEY_ACTION, "step:-:" + c.field().name()), false);
+                events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Plus",
+                        EventData.of(IslandCreatorEventData.KEY_ACTION, "step:+:" + c.field().name()), false);
             } else {
                 cmd.append(container, DROPDOWN_ROW_UI);
                 cmd.set(row + " #Input.Entries", entriesFor(c.field()));
@@ -239,6 +270,14 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             pushValue(cmd, c);
         }
         pushCopyInfo(cmd);
+
+        // Pull #17: copy an island's settings by its code, and the licence line
+        com.skyislands.social.Fr.ui(cmd, playerRef, "#CodeLabel.Text", "Copy an island", "#CodeHint.Text",
+                "Type an island's 6-character code.", "#CopyCode.Text", "Copy");
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#CopyCode",
+                new EventData().append(IslandCreatorEventData.KEY_ACTION, "copy")
+                        .append(IslandCreatorEventData.KEY_CODE, "#CodeInput.Value"), false);
+        cmd.set("#LicenceInfo.Text", com.skyislands.licence.IslandLicences.menuLine(service, playerRef));
 
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Pvp",
                 EventData.of(IslandCreatorEventData.KEY_ACTION, "pvp"), false);
@@ -267,7 +306,11 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         if (action == null) {
             return;
         }
-        if (action.startsWith("help:")) {
+        if (action.startsWith("step:") && action.length() > 7) {
+            stepSlider(parseField(action.substring(7)), action.charAt(5) == '-' ? -1 : 1);
+        } else if (action.equals("copy")) {
+            copyByCode(data.code);
+        } else if (action.startsWith("help:")) {
             toggleHelp(parseField(action.substring(5)));
         } else if (action.startsWith("rand:")) {
             Field f = parseField(action.substring(5));
@@ -318,8 +361,18 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         }
         settings = b.build().normalized();
         UICommandBuilder cmd = new UICommandBuilder();
-        if (commit && !display(before, f).equals(display(settings, f))) {
+        // Pull #17: any change ends the copy, also while the slider is still moving. It used to be checked only when the
+        // mouse was released, against the value the drag had already set, so a dragged slider kept the old code and
+        // seed: two different islands with the same code.
+        if (!display(before, f).equals(display(settings, f))) {
             dropCopy(cmd);
+        }
+        if (commit && f == Field.BLEND_PATTERN && settings.secondaryBiome() == null) {
+            cmd.set("#StatusText.Text", t("Pick a second biome too, or the mix pattern has nothing to mix."));
+            cmd.set("#StatusText.Style.TextColor", "#d9898f");
+            cmd.set("#StatusText.Visible", true);
+        } else if (commit) {
+            clearStatus(cmd);
         }
         Control changed = control(f);
         if (changed != null && changed.kind() == Kind.SLIDER) {
@@ -338,6 +391,64 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         sendUpdate(cmd, false);
     }
 
+    /** Pull #17: the - and + buttons beside a slider. Width moves by 10 blocks, counts by 1, the rest by 1%. */
+    private void stepSlider(Field f, int dir) {
+        Control c = f == null ? null : control(f);
+        if (c == null || c.kind() != Kind.SLIDER) {
+            return;
+        }
+        double step = switch (f) {
+            case WIDTH -> 10;
+            case TOP_ELEVATION, SATELLITES -> 1;
+            default -> 0.01;
+        };
+        double min = rangeMin(f), max = rangeMax(f);
+        if (max <= min) {
+            return;
+        }
+        double want = Math.clamp(numeric(settings, f) + dir * step, min, max);
+        IslandSettings before = settings;
+        IslandSettings.Builder b = settings.toBuilder();
+        applySlider(b, f, (float) ((want - min) / (max - min)));
+        settings = b.build().normalized();
+        if (display(before, f).equals(display(settings, f))) {
+            return;
+        }
+        UICommandBuilder cmd = new UICommandBuilder();
+        dropCopy(cmd);
+        pushChanged(cmd, before);
+        clearStatus(cmd);
+        sendUpdate(cmd, false);
+    }
+
+    /** Pull #17: the "Copy an island" box at the top of the menu, same result as /island copy. */
+    private void copyByCode(String typed) {
+        String code = typed == null ? "" : typed.trim();
+        if (code.isEmpty()) {
+            showStatus("Type an island's 6-character code first.");
+            return;
+        }
+        IslandPlot source = com.skyislands.grid.IslandCodes.find(service.registry(), code);
+        if (source == null) {
+            showStatus("No island has the code " + (code.length() > 12 ? code.substring(0, 12) : code) + ".");
+            return;
+        }
+        copyOf(source);
+        UICommandBuilder cmd = new UICommandBuilder();
+        for (Control c : CONTROLS) {
+            pushValue(cmd, c);
+        }
+        pushCopyInfo(cmd);
+        if (copyNote != null) {
+            cmd.set("#StatusText.Text", t(copyNote));
+            cmd.set("#StatusText.Style.TextColor", "#d9898f");
+            cmd.set("#StatusText.Visible", true);
+        } else {
+            clearStatus(cmd);
+        }
+        sendUpdate(cmd, false);
+    }
+
     private void onCreate(Ref<EntityStore> ref, Store<EntityStore> store) {
         World world = store.getExternalData().getWorld();
         if (!IslandService.isSkyWorld(world)) {
@@ -348,6 +459,11 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
             String text = limitText(service, playerRef);
             showStatus(text);
             playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + text));
+            return;
+        }
+        String noLicence = com.skyislands.licence.IslandLicences.missingReason(service, playerRef);
+        if (noLicence != null) {
+            showStatus(noLicence);
             return;
         }
         // Next step: the map, where the player picks the spot (and can still change the width).
@@ -398,15 +514,22 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
     // ------------------------------------------------------------------ UI helpers
 
     /**
-     * Preloads an existing island's settings and seed (from its code), so Create makes an identical
-     * copy. Width is clamped to what this player may build, which changes the island if it was wider.
+     * Preloads an existing island's settings, seed and terrain version (from its code), so Create makes an identical
+     * copy. Pull #17: when an exact copy isn't possible (wider than this player may build, or made before the
+     * creator menu existed), the settings are still copied but the new island gets its own seed and code.
      */
     public IslandCreatorPage copyOf(@Nonnull IslandPlot source) {
         IslandSettings.Builder b = source.settingsOrDefault().normalized().toBuilder();
+        int wide = b.width;
         b.width = Math.clamp(b.width, minWidth, maxWidth);
+        boolean exact = b.width == wide && source.settings() != null;
+        b.terrainMillis = exact ? source.terrainMillis() : 0;
         settings = b.build().normalized();
-        chosenSeed = source.seed();
-        copiedCode = com.skyislands.grid.IslandCodes.of(source);
+        chosenSeed = exact ? source.seed() : null;
+        copiedCode = exact ? com.skyislands.grid.IslandCodes.of(source) : null;
+        copyNote = exact ? null : source.settings() == null
+                ? "That island is from before this menu, so only its size and biome were copied."
+                : "That island is wider than you can build. Its settings were copied, but yours will look different.";
         return this;
     }
 
@@ -430,7 +553,16 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
         if (copiedCode == null) return;
         copiedCode = null;
         chosenSeed = null;
+        settings = newestTerrain(settings);
         pushCopyInfo(cmd);
+    }
+
+    /** Pull #17: no longer a copy, so the island is built with the newest terrain again. */
+    static IslandSettings newestTerrain(IslandSettings s) {
+        if (s.terrainMillis() == 0) return s;
+        IslandSettings.Builder b = s.toBuilder();
+        b.terrainMillis = 0;
+        return b.build();
     }
 
     /** Pull #15 (item 21): the text in the player's language. */
@@ -580,7 +712,7 @@ public final class IslandCreatorPage extends InteractiveCustomUIPage<IslandCreat
 
     private String valueText(Field f) {
         return switch (f) {
-            case WIDTH -> t(settings.width() + " / " + maxWidth + " max");
+            case WIDTH -> settings.width() + " / " + maxWidth;
             case TOP_ELEVATION -> "Y " + settings.topElevationY();
             case SATELLITES -> settings.satelliteCount() == 0 ? t("None") : String.valueOf(settings.satelliteCount());
             case MOUNTAIN_HEIGHT -> settings.mountainHeight() <= 0 ? t("None") : Math.round(settings.mountainHeight() * 100) + "%";

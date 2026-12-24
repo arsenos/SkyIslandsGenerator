@@ -179,7 +179,10 @@ public final class Visits {
 
     // ------------------------------------------------------------------ info card
 
-    /** The info card as lines in the reader's language. Never includes the island's code. */
+    /**
+     * The info card as lines in the reader's language. The island's code is shown to its owner only (Pull #17);
+     * everyone else is told to ask the owner.
+     */
     @Nonnull
     public static List<String> infoCard(@Nonnull PlayerRef reader, @Nonnull IslandPlot plot, @Nonnull String fallbackLabel) {
         List<String> out = new ArrayList<>();
@@ -195,7 +198,10 @@ public final class Visits {
         }
         boolean open = com.skyislands.protect.IslandFlags.get().get(plot.id(), com.skyislands.protect.IslandFlags.Flag.VISITS_OPEN);
         out.add(Lang.t(reader, open ? "info.visitors.open" : "info.visitors.closed"));
-        if (!plot.isStarter()) out.add(Lang.t(reader, "info.code"));
+        if (!plot.isStarter()) {
+            boolean own = plot.ownerUuid().equals(reader.getUuid().toString());
+            out.add(own ? Lang.t(reader, "info.code.own", com.skyislands.grid.IslandCodes.of(plot)) : Lang.t(reader, "info.code"));
+        }
         return out;
     }
 

@@ -23,7 +23,6 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.skyislands.grid.IslandPlot;
 import com.skyislands.worldgen.ShaperCache;
 import org.joml.Vector3d;
@@ -52,7 +51,15 @@ public final class ChestDelivery {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
 
-    private static final String ROLE = "Pterodactyl";
+    private static final String ROLE = com.skyislands.util.SkyBirds.ROLE;
+    /** A bird can never outlive this, whatever happens to its delivery (a held test bird stays up to 5 minutes). */
+    private static final long BIRD_MAX_MS = 360_000;
+    /**
+     * Pull #17: the bird's own AI is switched off while it carries the chest, like the whales and balloons. Before, the
+     * AI kept turning and tilting it between our own moves, so the chest never sat the same way twice.
+     * /islandadmin pterofreeze switches it, in case the wings stop flapping without the AI.
+     */
+    private static volatile boolean freezeAi = true;
     /** Faster than the world tick so every world tick sees a fresh, wall-clock-exact path point. */
     private static final long TICK_MS = 15;
     /** Attach the carried chest to the bird as a passenger, so the client glues it to the bird. */
@@ -315,17 +322,29 @@ public final class ChestDelivery {
         holdPos = new Vector3d(pp.x + look[0] * HOLD_DIST, pp.y + HOLD_UP, pp.z + look[1] * HOLD_DIST);
         // Side-on (facing to your left), so "back" shows as left/right and "down" as up/down.
         holdFace = new double[]{look[1], -look[0]};
-        var pair = NPCPlugin.get().spawnNPC(store, ROLE, null, holdPos, Rotation3f.ZERO);
-        if (pair == null || pair.first() == null || !pair.first().isValid()) {
+        bird = spawnBird(store, holdPos, holdFace[0], holdFace[1]);
+        if (bird == null) {
             tell("The server couldn't spawn a " + ROLE + ". Check the server log for errors.");
             return false;
         }
-        bird = pair.first();
         moveBird(store, holdPos, holdFace[0], holdFace[1]);
         spawnCarriedItem(store, holdPos, holdFace[0], holdFace[1]);
         if (item == null) tell("The pterodactyl is there, but the chest item couldn't be made (see the server log).");
         phaseAt = System.currentTimeMillis();
         return true;
+    }
+
+    /** The delivery bird: never saved with the world, swept away if it is ever left behind. World thread. */
+    @Nullable
+    private static Ref<EntityStore> spawnBird(Store<EntityStore> store, Vector3d at, double fx, double fz) {
+        Rotation3f rot = fx * fx + fz * fz > 1e-6 ? Rotation3f.lookAt(fx, 0, fz) : Rotation3f.ZERO;
+        return com.skyislands.util.SkyBirds.spawn(store, ROLE, at, rot, freezeAi, BIRD_MAX_MS);
+    }
+
+    /** /islandadmin pterofreeze: returns true if the bird's own AI is now off (the default). */
+    public static boolean toggleFreezeAi() {
+        freezeAi = !freezeAi;
+        return freezeAi;
     }
 
     /** Horizontal direction the player looks (unit), or (0, -1). */
@@ -591,16 +610,16 @@ public final class ChestDelivery {
         flyInMs = Math.clamp((long) (inPath.length / FLY_SPEED * 1000), MIN_FLY_MS, MAX_FLY_MS);
         planLeaveTiming();
 
-        var pair = NPCPlugin.get().spawnNPC(store, ROLE, null, start, Rotation3f.ZERO);
-        if (pair == null || pair.first() == null || !pair.first().isValid()) {
+        double[] h0 = inPath.heading(0, -dirX, -dirZ);
+        com.skyislands.clouds.CloudService.ensureTicking(world, start.x, start.y, start.z);
+        bird = spawnBird(store, start, h0[0], h0[1]);
+        if (bird == null) {
             LOG.at(Level.INFO).log("[SkyIslands] Could not spawn " + ROLE + " for chest delivery; placing directly");
             tell("The server couldn't spawn a " + ROLE + ". Check the server log for errors.");
             placeChest();
             finish();
             return;
         }
-        bird = pair.first();
-        double[] h0 = inPath.heading(0, -dirX, -dirZ);
         spawnCarriedItem(store, start, h0[0], h0[1]);
         next(Phase.FLY_IN, now);
         LOG.at(Level.INFO).log("[SkyIslands] Starter chest delivery for " + id() + " to "
@@ -761,7 +780,10 @@ public final class ChestDelivery {
         if (bird == null || !bird.isValid()) return;
         TransformComponent tc = store.getComponent(bird, TransformComponent.getComponentType());
         if (tc == null) return;
+        // the engine stores an entity away when it enters a sleeping part of the sky: wake that part first
+        com.skyislands.clouds.CloudService.ensureTicking(world, p.x, p.y, p.z);
         tc.setPosition(p);
+        keepFlying(store);
         lastBirdPos = new Vector3d(p);
         if (fx * fx + fz * fz > 1e-6) lastFace = new double[]{fx, fz};
         try {
@@ -776,6 +798,21 @@ public final class ChestDelivery {
             } catch (RuntimeException ignored) {
                 // rotation is cosmetic
             }
+        }
+    }
+
+    /** With its AI off nothing else tells the game that the bird is in the air, which is what makes it flap. */
+    private void keepFlying(Store<EntityStore> store) {
+        if (!freezeAi) return;
+        try {
+            var msc = store.getComponent(bird, com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent.getComponentType());
+            var ms = msc == null ? null : msc.getMovementStates();
+            if (ms != null) {
+                ms.flying = true;
+                ms.onGround = false;
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // cosmetic
         }
     }
 
@@ -910,7 +947,7 @@ public final class ChestDelivery {
         try {
             Store<EntityStore> store = world.getEntityStore().getStore();
             removeItem(store);
-            if (bird != null && bird.isValid()) store.removeEntity(bird, RemoveReason.REMOVE);
+            com.skyislands.util.SkyBirds.remove(store, bird);
         } catch (RuntimeException ignored) {
             // world shutting down
         }

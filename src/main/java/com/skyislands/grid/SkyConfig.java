@@ -90,6 +90,8 @@ public final class SkyConfig {
         SkyGrid.CAVES_V9_SINCE_MILLIS = v9Caves;
         long poolsSince = o.has("cavePoolsSinceMillis") ? o.get("cavePoolsSinceMillis").getAsLong() : System.currentTimeMillis();
         SkyGrid.CAVE_POOLS_SINCE_MILLIS = poolsSince;
+        long v17Since = o.has("terrainV17SinceMillis") ? o.get("terrainV17SinceMillis").getAsLong() : System.currentTimeMillis();
+        SkyGrid.TERRAIN_V17_SINCE_MILLIS = v17Since;
         IslandSettings.ELEVATION_MIN = elevMin;
         IslandSettings.ELEVATION_MAX = elevMax;
 
@@ -140,6 +142,7 @@ public final class SkyConfig {
         out.addProperty("terrainV7SinceMillis", v7Since);
         out.addProperty("cavesV9SinceMillis", v9Caves);
         out.addProperty("cavePoolsSinceMillis", poolsSince);
+        out.addProperty("terrainV17SinceMillis", v17Since);
         out.addProperty("autoIslandOnFirstJoin", autoIsland);
         com.google.gson.JsonArray allowArr = new com.google.gson.JsonArray();
         allow.forEach(allowArr::add);

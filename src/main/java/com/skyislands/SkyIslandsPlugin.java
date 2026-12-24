@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.9.0 (Pull #15)";
+    public static final String VERSION = "0.10.0 (Pull #17)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -86,6 +86,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.vote.VoteService.install(this, service);
         com.skyislands.lore.ShrineService.install(this, service);
         com.skyislands.events.SkyEvents.install(this, service);
+        com.skyislands.licence.IslandLicences.install(this, service, getEntityStoreRegistry());   // Pull #17: island licence
         com.skyislands.ride.RideService.install(this, service);
         com.skyislands.arrival.ArrivalService.install(this, service);   // first-join flying-boat arrival + Welcome page
         com.skyislands.social.SocialService.install(this, service);    // batch 11: languages, stats, AFK, tips, restart...
@@ -156,6 +157,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.vote.VoteService.stop();
         com.skyislands.lore.ShrineService.stop();
         com.skyislands.events.SkyEvents.stop();
+        com.skyislands.licence.IslandLicences.stop();
         com.skyislands.whales.SkyWhales.stop();
         com.skyislands.balloons.BalloonService.stop();
         com.skyislands.clouds.CloudService.stop();

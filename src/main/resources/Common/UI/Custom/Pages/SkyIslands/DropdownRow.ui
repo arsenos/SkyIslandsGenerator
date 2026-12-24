@@ -2,8 +2,8 @@ $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
 // Same columns as SliderRow.ui: label 220, control, value column, then Randomize.
-// The game's dropdown is always 330 wide (slider + gap = 312, + value column 152 = 464),
-// so the spacer is 464 - 330 - 12 - 12 = 110 wide to put Randomize in the same column.
+// The game's dropdown is always 330 wide (- button 34, slider 306, + button 38, value 114 and gaps = 492),
+// so the spacer is 492 - 330 - 12 - 8 = 142 wide to put Randomize in the same column.
 // Like SliderRow.ui, the root stacks the row and its hidden help box (see there).
 Group {
   LayoutMode: Top;
@@ -36,7 +36,7 @@ Group {
     }
 
     Group {
-      Anchor: (Width: 110, Right: 12);
+      Anchor: (Width: 142, Right: 8);
     }
 
     $S.@SmallButton #Randomize {

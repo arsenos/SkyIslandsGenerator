@@ -94,8 +94,25 @@ public final class SkyEvents {
             t.setDaemon(true);
             return t;
         });
+        // Pull #17: any pterodactyl left behind (or past its time) is taken out of the sky within 10 seconds
+        scheduler.scheduleWithFixedDelay(SkyEvents::sweepBirds, 15, 10, TimeUnit.SECONDS);
         scheduleNext();
         LOG.at(Level.INFO).log("[SkyIslands] Sky events scheduled (every " + config.intervalMin + "-" + config.intervalMax + " minutes).");
+    }
+
+    /** How long the "great creature" circles before it is gone. */
+    private static final long CREATURE_MS = 180_000;
+
+    private static void sweepBirds() {
+        for (World w : Universe.get().getWorlds().values()) {
+            try {
+                if (IslandService.isSkyWorld(w) && w.getPlayerCount() > 0) {
+                    w.execute(() -> com.skyislands.util.SkyBirds.sweep(w));
+                }
+            } catch (RuntimeException ignored) {
+                // world closing
+            }
+        }
     }
 
     public static void stop() {
@@ -501,9 +518,10 @@ public final class SkyEvents {
             try {
                 Store<EntityStore> store = world.getEntityStore().getStore();
                 for (int i = 0; i < count; i++) {
-                    var pair = NPCPlugin.get().spawnNPC(store, role, null,
-                            new Vector3d(x + i * 3, y, z + i * 2), Rotation3f.ZERO);
-                    if (pair != null) spawned++;
+                    // Pull #17: leaves after CREATURE_MS and is never saved (it used to circle forever)
+                    var ref = com.skyislands.util.SkyBirds.spawn(store, role,
+                            new Vector3d(x + i * 3, y, z + i * 2), Rotation3f.ZERO, false, CREATURE_MS);
+                    if (ref != null) spawned++;
                 }
             } catch (RuntimeException e) {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not spawn sky creature " + role);

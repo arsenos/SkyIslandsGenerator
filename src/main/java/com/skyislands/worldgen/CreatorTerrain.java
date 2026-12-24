@@ -83,6 +83,15 @@ final class CreatorTerrain {
      * chunks are generated lazily, so a change would leave seams).
      */
     private final boolean shoresV7;
+    /**
+     * Islands from here on: Pull #17 shapes. The cluster is many small islands close together, the underside is a
+     * wide cone, "On the peaks" follows the island's own highest ground, the outer ring is wider, and up to 50
+     * mini-islands fit. The start time is config.json "terrainV17SinceMillis" (SkyGrid.TERRAIN_V17_SINCE_MILLIS);
+     * older islands keep their shape (chunks are generated lazily, so a change would leave seams).
+     */
+    private final boolean v17;
+    /** V17, "On the peaks": the second biome starts at this ground height (found once from the finished heights). */
+    private double peakLine = Double.MAX_VALUE;
     /** V7: how far from the water's edge (blocks) the shore slope limits the ground. */
     private static final double SHORE_REACH = 64.0;
     private final boolean holes;
@@ -311,6 +320,8 @@ final class CreatorTerrain {
         this.primary = BlockPalette.forBiome(settings.primaryBiome());
         this.secondary = settings.secondaryBiome() == null ? null : BlockPalette.forBiome(settings.secondaryBiome());
         this.lava = settings.primaryBiome() == CuratedBiome.VOLCANIC_DEVASTATED;
+        long era = plot.terrainMillis();   // a copy made from a code builds with the original's terrain version
+        v17 = era >= SkyGrid.TERRAIN_V17_SINCE_MILLIS;
         this.fluid = lava ? BlockPalette.fluidId("Lava_Source", "Lava", "Fluid_Lava")
                 : BlockPalette.fluidId("Water_Source", "Water", "Fluid_Water");
         this.treeDensity = settings.treeDensity();
@@ -361,13 +372,13 @@ final class CreatorTerrain {
         spireLen = (30 + 70 * spire) * Math.min(1.6, scale);
         spireChance = 0.3 + 0.4 * spire;
         // V2: few, fat spikes; fewer and fatter the wider the island.
-        undersideV2 = plot.createdAtMillis() >= UNDERSIDE_V2_CUTOFF_MILLIS;
-        undersideV3 = plot.createdAtMillis() >= UNDERSIDE_V3_CUTOFF_MILLIS;
-        v4 = plot.createdAtMillis() >= LOOKS_V4_CUTOFF_MILLIS;
-        v5 = plot.createdAtMillis() >= LOOKS_V5_CUTOFF_MILLIS;
+        undersideV2 = era >= UNDERSIDE_V2_CUTOFF_MILLIS;
+        undersideV3 = era >= UNDERSIDE_V3_CUTOFF_MILLIS;
+        v4 = era >= LOOKS_V4_CUTOFF_MILLIS;
+        v5 = era >= LOOKS_V5_CUTOFF_MILLIS;
         forestN = new Noise(seed ^ 0xF0E57L);
-        cavesV6 = plot.createdAtMillis() >= CAVES_V6_CUTOFF_MILLIS;
-        shoresV7 = plot.createdAtMillis() >= SkyGrid.TERRAIN_V7_SINCE_MILLIS;
+        cavesV6 = era >= CAVES_V6_CUTOFF_MILLIS;
+        shoresV7 = era >= SkyGrid.TERRAIN_V7_SINCE_MILLIS;
         holes = settings.undersideHoles();
         tunA = new Noise(seed ^ 0x70A1L);
         tunB = new Noise(seed ^ 0x70B2L);
@@ -377,8 +388,8 @@ final class CreatorTerrain {
         tunD = new Noise(seed ^ 0x70D4L);
         caveWarpN = new Noise(seed ^ 0x3A9EL);
         widthN = new Noise(seed ^ 0x3D7EL);
-        cavesV9 = cavesV6 && plot.createdAtMillis() >= SkyGrid.CAVES_V9_SINCE_MILLIS;
-        cavePools = cavesV9 && plot.createdAtMillis() >= SkyGrid.CAVE_POOLS_SINCE_MILLIS;
+        cavesV9 = cavesV6 && era >= SkyGrid.CAVES_V9_SINCE_MILLIS;
+        cavePools = cavesV9 && era >= SkyGrid.CAVE_POOLS_SINCE_MILLIS;
         v2SpikeCell = Math.clamp(mainR * 0.16, 18.0, 90.0);
         v2SpikeRad = v2SpikeCell * (0.28 + 0.12 * spire);
         v2SpikeChance = 0.12 + 0.18 * spire;
@@ -391,6 +402,7 @@ final class CreatorTerrain {
         SplittableRandom rnd = new SplittableRandom(seed ^ 0x15A4D5L);
         planOutline(rnd);
         planPeaksAndDrips(new SplittableRandom(seed ^ 0x9EA75L));
+        if (v17 && secondary != null && s.blendPattern() == IslandSettings.BlendPattern.MOUNTAIN_PEAKS) findPeakLine();
         double splitAngle = rnd.nextDouble() * Math.PI * 2;
         splitX = Math.cos(splitAngle);
         splitZ = Math.sin(splitAngle);
@@ -500,6 +512,8 @@ final class CreatorTerrain {
             biteR = mainR * 0.62;
             bodyX = cx - Math.cos(a) * mainR * 0.28;
             bodyZ = cz - Math.sin(a) * mainR * 0.28;
+        } else if (shape == IslandShapePreset.ARCHIPELAGO_CLUSTER && v17) {
+            planClusterV17(rnd);
         } else if (shape == IslandShapePreset.ARCHIPELAGO_CLUSTER) {
             List<Blob> list = new ArrayList<>();
             double r0 = mainR * 0.42;
@@ -530,6 +544,68 @@ final class CreatorTerrain {
             }
             blobs = list.toArray(new Blob[0]);
         }
+    }
+
+    /**
+     * V17 cluster: one island in the middle to arrive on, and as many small islands around it as fit, each only a
+     * few blocks from its neighbours. Every new island goes to the free spot closest to the ones already there.
+     */
+    private void planClusterV17(SplittableRandom rnd) {
+        List<Blob> list = new ArrayList<>();
+        double a0 = rnd.nextDouble() * Math.PI * 2;
+        double r0 = Math.min(mainR * 0.5, Math.max(mainR * 0.24, 20));
+        double x0 = cx + Math.cos(a0) * mainR * 0.06, z0 = cz + Math.sin(a0) * mainR * 0.06;
+        list.add(new Blob(x0, z0, r0, 0, 0));
+        bodyX = x0;
+        bodyZ = z0;
+        double rMin = Math.max(6, mainR * 0.07), rMax = Math.max(rMin + 2, mainR * 0.19);
+        int want = Math.clamp((int) Math.round(9 + mainR / 14), 10, 34);
+        // The outline noise pulls every coast in by about this share of its radius, so the circles themselves may
+        // nearly touch: the open sky between two coasts ends up a few blocks wide.
+        double pull = edgeAmp * 1.15 * 0.5;
+        double gap = Math.clamp(mainR * 0.02, 2.0, 6.0);
+        for (int i = 1; i < want; i++) {
+            double big = rnd.nextDouble();
+            double wish = rMin + (rMax - rMin) * big * big;   // mostly small ones, a few bigger
+            double bestX = 0, bestZ = 0, bestR = 0, bestScore = Double.MAX_VALUE;
+            for (int tries = 0; tries < 160; tries++) {
+                double a = rnd.nextDouble() * Math.PI * 2, d = Math.sqrt(rnd.nextDouble()) * (mainR - rMin);
+                double bx = cx + Math.cos(a) * d, bz = cz + Math.sin(a) * d;
+                double room = Math.min(wish, mainR - d), near = Double.MAX_VALUE;
+                for (Blob b : list) {
+                    double free = Math.hypot(b.x - bx, b.z - bz) - b.r * (1 - pull) - gap;
+                    room = Math.min(room, free / (1 - pull));
+                    near = Math.min(near, free);
+                }
+                if (room < rMin) continue;
+                double score = near - room * (1 - pull) + (wish - room) * 1.5 + d * 0.12;   // near a neighbour, near its size, near the middle
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestX = bx;
+                    bestZ = bz;
+                    bestR = room;
+                }
+            }
+            if (bestR > 0) list.add(new Blob(bestX, bestZ, bestR, 37.0 * i, (rnd.nextDouble() - 0.5) * 10));
+        }
+        blobs = list.toArray(new Blob[0]);
+    }
+
+    /** V17, "On the peaks": the height that leaves the highest third or so of this island to the second biome. */
+    private void findPeakLine() {
+        List<Integer> tops = new ArrayList<>();
+        Ground g = new Ground();
+        double step = Math.max(2.0, mainR / 30.0);
+        for (double x = -mainR; x <= mainR; x += step) {
+            for (double z = -mainR; z <= mainR; z += step) {
+                int ix = (int) Math.round(x), iz = (int) Math.round(z);
+                shape(ix, iz, g);
+                if (g.land) tops.add(naturalTop(ix, iz, g));
+            }
+        }
+        if (tops.isEmpty()) return;
+        java.util.Collections.sort(tops);
+        peakLine = tops.get((int) (tops.size() * 0.66));
     }
 
     private void planWater(SplittableRandom rnd, HydrologyMode mode) {
@@ -932,7 +1008,62 @@ final class CreatorTerrain {
         ponds = list.toArray(new Pond[0]);
     }
 
+    /** V17: rough lowest block of a mini-island this wide (a bit more than buildSatellite makes), as a depth. */
+    private double satDepth(double r) {
+        return 4 + r * (1.7 + 2.3 * spire) * 1.25;
+    }
+
+    /**
+     * V17: as many mini-islands as asked, up to 50. They use all the open sky the island owns (the corners of its
+     * square too), get smaller when there are many, and when the ring is full they float above or below one another.
+     */
+    private void planSatellitesV17(SplittableRandom rnd, int count) {
+        List<Sat> list = new ArrayList<>();
+        double lim = extent - 2;
+        double[] coast = new double[180];   // the last land in each direction, so it is measured only once
+        for (int i = 0; i < coast.length; i++) coast[i] = lastLandAlong(i * Math.PI * 2 / coast.length);
+        double most = Math.min(14, 5 + mainR * 0.03) * Math.min(1, Math.sqrt(14.0 / Math.max(1, count)));
+        most = Math.max(3.5, most);
+        double base = rnd.nextDouble() * Math.PI * 2;
+        for (int i = 0; i < count; i++) {
+            for (int tries = 0; tries < 400; tries++) {
+                boolean stack = tries >= 120;   // no free place beside the others: look above and below them
+                double a = tries < 30 ? base + Math.PI * 2 * (i + rnd.nextDouble() * 0.8) / count : rnd.nextDouble() * Math.PI * 2;
+                double sr = 2.6 + rnd.nextDouble() * (most - 2.6) * (tries < 60 ? 1 : 0.35);
+                double pad = sr * 1.15;
+                double cos = Math.cos(a), sin = Math.sin(a);
+                int deg = Math.floorMod((int) Math.round(a / (Math.PI * 2) * coast.length), coast.length);
+                double shore = Math.max(coast[deg], Math.max(coast[(deg + 1) % coast.length], coast[(deg + coast.length - 1) % coast.length]));
+                double rIn = shore + 2.5 + pad;
+                double rOut = (lim - pad) / Math.max(Math.abs(cos), Math.abs(sin));   // to the side of the square
+                if (rIn > rOut) continue;
+                double d = rIn + Math.pow(rnd.nextDouble(), 1.4) * (rOut - rIn);
+                double x = cx + cos * d, z = cz + sin * d;
+                double lift = stack ? (rnd.nextDouble() - 0.55) * 110 : (rnd.nextDouble() - 0.6) * 30;
+                int top = Math.clamp(baseTop + (int) Math.round(lift), FLOOR_Y + 30, SOFT_CAP_Y);
+                boolean ok = true;
+                for (Sat o : list) {
+                    if (Math.hypot(o.x - x, o.z - z) >= o.r * 1.15 + pad + 2) continue;
+                    // over or under each other: 4 blocks of air from the upper one's tip to the lower one's grass
+                    if (stack && (top - satDepth(sr) > o.top + 4 || o.top - satDepth(o.r) > top + 4)) continue;
+                    ok = false;
+                    break;
+                }
+                for (Basin b : basins) if (Math.hypot(b.x - x, b.z - z) < b.r + pad + 3) { ok = false; break; }
+                if (!ok) continue;
+                list.add(new Sat(x, z, sr, top, rnd.nextDouble() * 100));
+                break;
+            }
+        }
+        sats = list.toArray(new Sat[0]);
+        for (Sat st : sats) buildSatellite(st);
+    }
+
     private void planSatellites(SplittableRandom rnd, int count) {
+        if (v17) {
+            planSatellitesV17(rnd, count);
+            return;
+        }
         List<Sat> list = new ArrayList<>();
         double base = rnd.nextDouble() * Math.PI * 2;
         for (int i = 0; i < count; i++) {
@@ -1301,6 +1432,8 @@ final class CreatorTerrain {
     private int naturalTop(int x, int z, Ground g) {
         double t = Math.clamp(g.t, 0, 1);
         double h = hillOffset(x, z);
+        // V17 cluster: hills sized to each small island, or they'd all be bare rock
+        if (v17 && shape == IslandShapePreset.ARCHIPELAGO_CLUSTER) h *= Math.clamp(0.25 + 1.6 * g.depthScale, 0.3, 0.8);
         g.hillOff = h;
         double inland = Math.min(1, t * 4);
         double rim = t < 0.1 ? (0.1 - t) * 25 : 0;
@@ -1338,6 +1471,7 @@ final class CreatorTerrain {
                 // slider: 100% hangs down to the floor margin, 50% about half way, 0% a shallow bowl
                 ? Math.min(avail * 0.95, Math.max(24.0, mainR * 1.6)) * (v4 ? 0.5 + 0.5 * spire : 0.15 + 0.85 * spire) * Math.pow(g.depthScale, v4 ? 0.3 : 0.6)
                 : Math.min(avail * 0.93, Math.max(24.0, mainR * 1.3)) * Math.pow(g.depthScale, 0.6);
+        if (v17) return undersideV17(x, z, top, g, t, ref, avail);
         double r = 1 - t;
         // Inverted mountain: a convex shoulder under the rim blended into concave slopes to the tip.
         double bowl = 0.42 - 0.17 * spire;
@@ -1371,6 +1505,29 @@ final class CreatorTerrain {
         }
         // soft knee: the tip tapers towards the floor instead of being cut flat there
         double knee = (undersideV3 ? 0.92 : 0.88) * avail;
+        if (depth > knee) depth = knee + (avail - knee) * (1 - Math.exp(-(depth - knee) / (avail - knee)));
+        return Math.max(FLOOR_Y, Math.min(top - 1, (int) Math.round(ref - depth)));
+    }
+
+    /**
+     * V17: a real cone from the rim to the tip. It starts under the whole island (a rock face at the rim, then
+     * straight down and in), instead of a flat plate with a thin spike in the middle. Wide islands can't hang as
+     * deep as they are wide (the world ends at the bottom), so their cone bulges out near the rim to stay full.
+     */
+    private int undersideV17(int x, int z, int top, Ground g, double t, int ref, double avail) {
+        double size = mainR * g.depthScale;   // radius of this piece (the whole island, or one of the cluster)
+        double D = Math.min(avail * 0.95, Math.max(18.0, size * 1.9)) * (0.4 + 0.6 * spire);
+        double q = Math.clamp(1.05 * D / Math.max(1.0, size), 0.62, 0.95);
+        double swell = 0.9 + 0.2 * lobeN.fbm(x / (mainR * 0.9) + 3.1, z / (mainR * 0.9) - 7.7, 2);
+        double depth = D * Math.pow(t, q) * swell;
+        depth += g.lift * 0.08;
+        double cliff = Math.clamp(size * 0.06, 4.0, 16.0) * (0.75 + 0.5 * depthN.fbm(x / 28.0, z / 28.0, 2));
+        depth = Math.max(depth, cliff * smooth(Math.min(1, t * 14)));
+        // ridges and gullies down the face, small next to the cone itself
+        double fl = 1 - Math.abs(2 * fluteN.fbm(x / 16.0, z / 16.0, 2) - 1);
+        depth += fl * fl * (2 + 3 * spire) * Math.min(1, t * 5) * (1 - 0.6 * smooth(t));
+        depth *= 0.96 + 0.08 * depthN.fbm(x / 45.0, z / 45.0, 2);
+        double knee = 0.92 * avail;
         if (depth > knee) depth = knee + (avail - knee) * (1 - Math.exp(-(depth - knee) / (avail - knee)));
         return Math.max(FLOOR_Y, Math.min(top - 1, (int) Math.round(ref - depth)));
     }
@@ -1474,8 +1631,9 @@ final class CreatorTerrain {
         if (secondary == null) return primary;
         double n = blendN.fbm(x / 30.0, z / 30.0, 2) - 0.5;
         boolean sec = switch (s.blendPattern()) {
-            case MOUNTAIN_PEAKS -> (top - baseTop) + n * hillAmp * 0.35 > hillAmp * 0.12 + 2;
-            case OUTER_RING -> g.t + n * 0.14 < 0.22;
+            // V17: the island's own highest ground, so it shows on flat plains as well as on big mountains
+            case MOUNTAIN_PEAKS -> v17 ? top + n * 4 > peakLine : (top - baseTop) + n * hillAmp * 0.35 > hillAmp * 0.12 + 2;
+            case OUTER_RING -> v17 ? g.t + n * 0.24 < 0.32 : g.t + n * 0.14 < 0.22;
             case PATCHY_POCKETS -> patchN.fbm(x / 45.0, z / 45.0, 3) + n * 0.12 > 0.56;
             case SPLIT_HALF -> (x - cx) * splitX + (z - cz) * splitZ
                     + (blendN.fbm(x / 80.0, z / 80.0, 2) - 0.5) * mainR * 0.35 + n * 10 > 0;
@@ -1711,7 +1869,7 @@ final class CreatorTerrain {
         if (extras.containsKey(key(tx, tz))) return Feat.NONE;
         for (double[] r : ruinSites) if (Math.hypot(r[0] - tx, r[1] - tz) < r[2] + 3) return Feat.NONE;
         Ground g = eval(tx, tz);
-        if (!g.land || g.wet || g.plaza || g.ravine || g.t < 0.12 || (g.top < g.natural - 2 && !g.shore)) return Feat.NONE;
+        if (!g.land || g.wet || g.plaza || g.ravine || g.t < (v17 ? 0.06 : 0.12) || (g.top < g.natural - 2 && !g.shore)) return Feat.NONE;
         double roll = Noise.random01(seed ^ 0x7EE, cellX, cellZ);
         double tc = treeChance(g.pal);
         if (v4) tc = Math.min(0.95, tc * forestMask(tx, tz));
@@ -2128,9 +2286,12 @@ final class CreatorTerrain {
 
     int fluidAt(int x, int y, int z, Col c) {
         if (fluid <= 0 || y < c.fluidLo || y > c.fluidHi) return 0;
-        if (c.cavePool && caveAt(x, y, z, c)) {
+        // Pull #17: x and z are world positions here, but the cave shapes work in island positions. Without this a
+        // copy of an island could get slightly different caves, depending on where in the sky it was built.
+        int ix = x - ox, iz = z - oz;
+        if (c.cavePool && caveAt(ix, y, iz, c)) {
             // one block deep, only where the cave floor is right below (rock under, air here)
-            return !caveAt(x, y - 1, z, c) && y - 1 >= c.bottom && blockAt(x, y, z, c) == 0 ? fluid : 0;
+            return !caveAt(ix, y - 1, iz, c) && y - 1 >= c.bottom && blockAt(x, y, z, c) == 0 ? fluid : 0;
         }
         return blockAt(x, y, z, c) == 0 && !c.cavePoolOnly ? fluid : 0;
     }

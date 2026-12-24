@@ -8,7 +8,9 @@ Builds and tests happen on Sam's PC.
 
 ## Where it stands
 - Last merged: Pull #15, version 0.9.0, PR #15 (Dec 22, 2026).
-- Next: Pull #16, not started.
+- PR #16 only added this file. Pull #17, version 0.10.0 (Dec 24, 2026): island licence, pterodactyl fix,
+  creator menu and map fixes, new shapes. Not compiled or tested in game before the PR was opened.
+- After that: Pull B (land and decor), then Pull C (water, biomes, structures). Each waits for Sam's go.
 
 ## Rules for any Claude working here (Sam's rules)
 - Execute no mod code changes until Sam says go.
@@ -30,7 +32,7 @@ Builds and tests happen on Sam's PC.
   Build command (on Sam's PC): `gradlew build` (unsure if he builds from IntelliJ instead).
 - `src/main/java/com/skyislands/`: the live source. `SkyIslandsPlugin.java` is the main class.
   One folder per feature, for example `worldgen`, `grid`, `command`, `ui`, `whales`,
-  `balloons`, `clouds`, `protect`, `economy`, `lobby`.
+  `licence`, `balloons`, `clouds`, `protect`, `economy`, `lobby`.
 - `src/main/resources/`: `manifest.json` (plugin info), `whatsnew.json`, `Server/` and
   `Common/` assets (models, NPCs, UI, particles, weather), `lang/` (French text).
 - French text: `lang/fr-messages.txt` and `lang/fr-ui.txt`, loaded by `social/Fr.java`,
@@ -44,3 +46,5 @@ Builds and tests happen on Sam's PC.
 - Probably not live source, leave alone unless Sam asks (unsure what each is for):
   the root `SkyIslandsPlugin.java`, `backup-src-*`, `src-myedits-*`, `src-old-*`, `_deploy/`,
   `ap*.txt`, `m2part*.txt` (these look like packed archives), `next-batch.md` (older notes).
+- Island shape changes only apply to islands made after `terrainV17SinceMillis` (`SkyGrid`, `config.json`); older
+  islands must keep generating exactly as before, because their terrain is made as players walk into it.

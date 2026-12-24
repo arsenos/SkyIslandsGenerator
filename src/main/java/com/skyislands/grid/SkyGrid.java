@@ -60,6 +60,12 @@ public final class SkyGrid {
     public static volatile long CAVES_V9_SINCE_MILLIS = Long.MAX_VALUE;
     /** Batch 11: islands created from this time on get small water/lava pools in their caves. */
     public static volatile long CAVE_POOLS_SINCE_MILLIS = Long.MAX_VALUE;
+    /**
+     * Pull #17: islands created from this time on get the V17 shapes (cluster of many small islands, wide cone
+     * underneath, second biome patterns that always show, up to 50 mini-islands). Set by SkyConfig from config.json
+     * "terrainV17SinceMillis", filled in the first time the server runs Pull #17. Older islands keep their shape.
+     */
+    public static volatile long TERRAIN_V17_SINCE_MILLIS = Long.MAX_VALUE;
     /** Islands created before this time (2026-12-18 02:25 UTC) keep their original deep-underside shape. */
     public static final long LEGACY_SHAPE_CUTOFF_MILLIS = 1797560700_000L;
 
