@@ -55,6 +55,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         com.skyislands.economy.Bounties.addToAdmin(this);
         addSubCommand(new com.skyislands.arrival.ArrivalAdminCommand());
         addSubCommand(com.skyislands.market.MarketCommand.adminCommand());
+        addSubCommand(new com.skyislands.eggs.EggCommand());   // Pull #21
         addSubCommand(new UnstuckCommand.Admin(service));
         addSubCommand(new com.skyislands.social.Ranks.RankCmd());
         com.skyislands.lobby.BoardCommands.addToAdmin(this);          // batch 12: board, landing

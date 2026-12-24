@@ -39,6 +39,7 @@ public final class MarketCommand extends AbstractCommandCollection {
         addSubCommand(new Shop());
         addSubCommand(new Npc());
         addSubCommand(new Earnings());
+        addSubCommand(new Help());   // Pull #21
     }
 
     /** For /islandadmin: market status | release <stall number> | reload. */
@@ -62,6 +63,19 @@ public final class MarketCommand extends AbstractCommandCollection {
         Sub(String name, String description) {
             super(name, description);
             setPermissionGroup(GameMode.Adventure);
+        }
+    }
+
+    /** Pull #21: the guide, three short pages. */
+    static final class Help extends Sub {
+        Help() {
+            super("help", "How to rent a stall, sell and buy / Louer un kiosque, vendre et acheter");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            MarketGuidePage.open(player, ref, store, -1);
         }
     }
 

@@ -1,29 +1,29 @@
 {
-  "version": "0.12.0",
+  "version": "0.13.0",
   "en": [
-    "Rivers, lakes, ponds and sea can now all be on one island. Choose how many, how big, which shape and where, and what they're made of: water, ice, lava, tar or slime.",
-    "12 new biomes, like a swamp, an autumn forest, a redwood forest, a mushroom grove and a glacier.",
-    "10 new ways to mix two biomes, like stripes, a spiral or along the water, and a slider for how much each one gets.",
-    "12 new structures, like watchtowers, temples, an abandoned village, giant skeletons and crashed sky ships.",
-    "Making an island now takes an Island licence. Hold it and right click to open the creator. Cancel, or delete your island, and you keep it or get it back.",
-    "The island creator has - and + buttons for exact numbers, and a box to copy an island by its code.",
-    "New island shapes: a cluster of many small islands, a wide cone of rock underneath, and up to 50 mini islands around yours.",
-    "The creator has new sliders for mountains, ravines, cave entrances and boulders: how many, how big, which shape and where.",
-    "Grass and flowers have their own sliders and grow in natural fields and patches. New things can hang under your island, up to 40 blocks long.",
-    "Choose where you arrive and what it looks like, like a flower garden or a stone circle.",
-    "The map puts your island exactly on the square you click, and the owner sees their island's code in /i info."
+    "The island creator opens with calm, ready-made settings, and the spawn area comes first in the list.",
+    "New button in the creator: Use my last island. It brings back the settings of the last island you made, even if you deleted it.",
+    "New places for mountains, lakes, rivers and ponds, like north side, half ring, in craters, along the rivers or around the spawn area.",
+    "Rivers, lakes and ponds are no longer all alike: each one has its own width, size and shape.",
+    "On the map, Closest free spot shows the next free spot each time you press it. The wait between two islands is 5 minutes instead of 10 for islands up to 600 blocks wide.",
+    "PvP works on islands whose owner turned it on.",
+    "Pick your chat with /en, /fr or /all, or send one message with /en hello.",
+    "New market guide: type /market help. Look out for animal eggs at the market: each one brings a farm animal to your island.",
+    "Pick the chests you share from a list: /island trust <player> chest.",
+    "A sign beside the survival portal says when that world resets, and the lobby boards have a tidy place with paths and flowers.",
+    "On the arrival boat you now stand beside the mast, not behind it."
   ],
   "fr": [
-    "Rivières, lacs, étangs et mer peuvent maintenant être sur la même île. Choisis combien, quelle taille, quelle forme et où, et de quoi c'est fait : eau, glace, lave, goudron ou slime.",
-    "12 nouveaux biomes, comme un marais, une forêt d'automne, une forêt de séquoias, un bosquet de champignons et un glacier.",
-    "10 nouvelles façons de mélanger deux biomes, comme des bandes, une spirale ou le long de l'eau, et un réglage pour la part de chacun.",
-    "12 nouvelles structures, comme des tours de guet, des temples, un village abandonné, des squelettes géants et des vaisseaux du ciel écrasés.",
-    "Créer une île demande maintenant une licence d'île. Prends-la en main et fais un clic droit pour ouvrir le créateur. Si tu annules ou supprimes ton île, tu la gardes ou la récupères.",
-    "Le créateur d'île a des boutons - et + pour des nombres exacts, et une case pour copier une île avec son code.",
-    "Nouvelles formes d'îles : un groupe de nombreuses petites îles, un large cône de roche en dessous, et jusqu'à 50 mini-îles autour de la tienne.",
-    "Le créateur a de nouveaux réglages pour les montagnes, les ravins, les entrées de grottes et les rochers : combien, quelle taille, quelle forme et où.",
-    "L'herbe et les fleurs ont chacune leur réglage et poussent en champs et en massifs naturels. De nouvelles choses peuvent pendre sous ton île, jusqu'à 40 blocs de long.",
-    "Choisis où tu arrives et à quoi ça ressemble, comme un jardin de fleurs ou un cercle de pierres.",
-    "La carte place ton île exactement sur la case que tu cliques, et le propriétaire voit le code de son île dans /i info."
+    "Le créateur d'île s'ouvre avec des réglages calmes déjà prêts, et la zone d'arrivée est la première de la liste.",
+    "Nouveau bouton dans le créateur : Reprendre ma dernière île. Il ramène les réglages de la dernière île que tu as faite, même si tu l'as supprimée.",
+    "Nouveaux endroits pour les montagnes, lacs, rivières et étangs, comme côté nord, demi-anneau, dans les cratères, le long des rivières ou autour de la zone d'arrivée.",
+    "Les rivières, lacs et étangs ne se ressemblent plus tous : chacun a sa largeur, sa taille et sa forme.",
+    "Sur la carte, Place libre la plus proche montre la place suivante à chaque clic. L'attente entre deux îles est de 5 minutes au lieu de 10 pour les îles jusqu'à 600 blocs de large.",
+    "Le PvP marche sur les îles dont le propriétaire l'a activé.",
+    "Choisis ton chat avec /en, /fr ou /all, ou envoie un seul message avec /fr bonjour.",
+    "Nouveau guide du marché : tape /market help. Surveille les œufs d'animaux au marché : chacun amène un animal de ferme sur ton île.",
+    "Choisis les coffres que tu partages dans une liste : /island trust <joueur> chest.",
+    "Un panneau à côté du portail de survie dit quand ce monde est remis à zéro, et les panneaux de l'île de départ ont un bel endroit avec des chemins et des fleurs.",
+    "Sur le bateau d'arrivée, tu es maintenant à côté du mât, plus derrière."
   ]
 }

@@ -420,7 +420,7 @@ public final class HubService {
             int[] fr = pos == null ? null : ensureFrenchBoard(w, sp);
             if (fr != null) {
                 List<String> french = new ArrayList<>();
-                for (String l : lines) french.add(com.skyislands.social.Fr.toFrench(l));
+                for (String l : lines) french.add(french(l));
                 BOARDS.computeIfAbsent(name + "|fr", k -> new WaypointBoard()).update(store, fr, french);
             }
         }
@@ -584,6 +584,26 @@ public final class HubService {
         return new String[]{"N", "NE", "E", "SE", "S", "SW", "W", "NW"}[(int) Math.round(bearing / 45.0) % 8];
     }
 
+    /** Pull #21: a waypoint line in French, for the French board and for French players' /island waypoints. */
+    @Nonnull
+    static String french(@Nonnull String line) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+) blocks (NE|NW|SE|SW|N|E|S|W)\\b").matcher(line);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) m.appendReplacement(sb, m.group(1) + " blocs " + m.group(2).replace("W", "O"));   // ouest
+        m.appendTail(sb);
+        return sb.toString()
+                .replace("~ Sky Waypoints (distance and direction from you) ~", "~ Repères du ciel (distance et direction depuis toi) ~")
+                .replace("~ Sky Waypoints ~", "~ Repères du ciel ~")
+                .replaceFirst("^Starter Lobby:", "Île de départ :")
+                .replaceFirst("^Market Island:", "Île du marché :")
+                .replace("  (being built)", "  (en construction)")
+                .replaceFirst("^" + java.util.regex.Pattern.quote("Survival Gate"), "Portail de survie")
+                .replace("(found by ", "(trouvé par ")
+                .replace("Gates: none found yet this week", "Portails : aucun trouvé cette semaine")
+                .replace("Top islands: no votes yet (/island vote)", "Meilleures îles : pas encore de votes (/island vote)")
+                .replaceFirst("^(#\\d+ )(.+)'s island( \\d+)? \\(", "$1L'île$3 de $2 (");
+    }
+
     private static String where(double[] from, double x, double z) {
         double dx = x - from[0], dz = z - from[2];
         return (int) Math.round(Math.hypot(dx, dz)) + " blocks " + compass(dx, dz);
@@ -719,7 +739,8 @@ public final class HubService {
                 say(ctx, "No waypoints yet.");
                 return;
             }
-            for (String l : lines) say(ctx, l);
+            boolean fr = com.skyislands.social.Fr.isFrench(player);
+            for (String l : lines) say(ctx, fr ? french(l) : l);   // Pull #21
         }
     }
 

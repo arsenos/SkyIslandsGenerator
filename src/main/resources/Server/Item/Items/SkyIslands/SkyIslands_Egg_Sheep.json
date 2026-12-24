@@ -1,0 +1,27 @@
+{
+  "TranslationProperties": {
+    "Name": "skyislands.items.egg_sheep.name",
+    "Description": "skyislands.items.egg_sheep.description"
+  },
+  "Quality": "Uncommon",
+  "Categories": [
+    "Items.Tools"
+  ],
+  "Icon": "Icons/ItemsGenerated/SkyIslands_Egg_Sheep.png",
+  "Model": "Items/SkyIslands/Egg/Egg.blockymodel",
+  "Texture": "Items/SkyIslands/Egg/Egg_Sheep.png",
+  "PlayerAnimationsId": "Item",
+  "MaxStack": 16,
+  "Interactions": {
+    "Secondary": {
+      "Interactions": [
+        {
+          "Type": "OpenCustomUI",
+          "Page": {
+            "Id": "SkyIslands_Egg_Sheep"
+          }
+        }
+      ]
+    }
+  }
+}

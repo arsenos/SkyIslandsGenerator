@@ -7,13 +7,11 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Last merged: Pull #15, version 0.9.0, PR #15 (Dec 22, 2026).
-- PR #16 only added this file. Pull #17, version 0.10.0 (Dec 24, 2026): island licence, pterodactyl fix,
-  creator menu and map fixes, new shapes. Not compiled or tested in game before the PR was opened.
-- Pull #18, version 0.11.0 (Dec 24, 2026): Pull B, land and decor (mountains, ravines, boulders, cave entrances, grass and
-  flowers, hanging plants, spawn areas), built on top of #17. Not compiled or tested in game before the PR was opened.
-- Pull #19, version 0.12.0 (Dec 24, 2026): Pull C (water, biomes, structures), built on top of #18. PR #19 holds all three:
-  Sam merges only that one, with a normal merge commit. Not compiled or tested in game before the PR was opened.
+- Last merged: Pulls #17 to #20, version 0.12.0 (Dec 24, 2026). It compiles and runs on Sam's server.
+- Pull #21, version 0.13.0 (Dec 24, 2026): creator defaults, "Use my last island", map fix, new places, bugs from the
+  Pull #19 tests, lobby, market and chat items. Not compiled or tested in game before the PR was opened.
+- What the pulls before it did: #17 island licence, creator menu and map fixes, new shapes. #18 land and decor (mountains, ravines,
+  boulders, cave entrances, plants, spawn areas). #19 water, biomes, structures. #20 build fix. #16 only added this file.
 
 ## Rules for any Claude working here (Sam's rules)
 - Execute no mod code changes until Sam says go.
@@ -49,11 +47,15 @@ Builds and tests happen on Sam's PC.
 - Probably not live source, leave alone unless Sam asks (unsure what each is for):
   the root `SkyIslandsPlugin.java`, `backup-src-*`, `src-myedits-*`, `src-old-*`, `_deploy/`,
   `ap*.txt`, `m2part*.txt` (these look like packed archives), `next-batch.md` (older notes).
-- Island terrain has versions, by the island's creation time: `terrainV17SinceMillis`, `terrainV18SinceMillis` and `terrainV19SinceMillis`
-  (`SkyGrid`, `config.json`). Older islands must keep generating exactly as before, because their terrain is made as
+- Island terrain has versions, by the island's creation time: `terrainV17SinceMillis`, `terrainV18SinceMillis`,
+  `terrainV19SinceMillis` and `terrainV21SinceMillis` (`SkyGrid`, `config.json`). Older islands must keep generating exactly as before, because their terrain is made as
   players walk into it. The Pull #18 land options live in `worldgen/LandV18.java`; `CreatorTerrain` calls it only for new islands.
   Pull #19 is in `worldgen/WaterV19.java` (rivers, lakes, ponds, sea), `MixV19.java` (biome mix) and `StructuresV19.java`.
+  Pull #21's changes to those files are behind the `v21` flag of `CreatorTerrain`.
 - A new biome: `CuratedBiome`, then every `switch` in `BlockPalette` (blocks, decor, plants, looks, meadows, tint), `noFlowers` in
   `IslandCreatorPage` and `snowOk` in `CreatorTerrain`, and its French name.
 - New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in
   `normalized()`, a `Field`, a row, help and values in `IslandCreatorPage`, and the French in `lang/fr-ui.txt`.
+- The Hytale jar can't be downloaded in Claude's cloud, so a guessed API name breaks Sam's build (it did in #19). Use only calls
+  that are already in the repo, or look a new one up by reflection with a fallback (`arrival/ArrivalCamera`, `protect/WorldPvp`,
+  `PortalFrames.rotationAt`) and say in the PR that it isn't confirmed.

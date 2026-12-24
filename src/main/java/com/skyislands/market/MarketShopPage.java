@@ -92,6 +92,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
+        com.skyislands.social.Fr.ui(cmd, player, "#Guide.Text", "How it works");   // Pull #21
         fill(cmd, events, store);
     }
 
@@ -132,6 +133,8 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
         cmd.clear("#Rows");
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Close",
                 new EventData().append(Data.KEY_ACTION, "close"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Guide",
+                new EventData().append(Data.KEY_ACTION, "guide"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Prev",
                 new EventData().append(Data.KEY_ACTION, "prev"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Next",
@@ -162,6 +165,10 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
         String a = data.action == null ? "" : data.action;
         if (a.equals("close")) {
             close();
+            return;
+        }
+        if (a.equals("guide")) {
+            MarketGuidePage.open(player, ref, store, stallIndex);
             return;
         }
         if (a.equals("prev")) page--;

@@ -4,7 +4,7 @@ $S = "SkyStyle.ui";
 $C.@PageOverlay {}
 
 Group #Frame {
-  Anchor: (Width: 900, Height: 700);
+  Anchor: (Width: 1010, Height: 700);
   Background: (Color: #c9a85a(0.75));
   Padding: (Full: 1);
 

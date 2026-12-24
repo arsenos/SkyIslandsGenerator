@@ -1,0 +1,13 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 36, Bottom: 4);
+  Background: (Color: #161e33(0.85));
+  Padding: (Horizontal: 8);
+
+  Label #Name { Anchor: (Width: 372); Style: $S.@RowLabel; }
+  Label #Where { FlexWeight: 1; Style: $S.@HintLabel; }
+  $S.@SmallButton #Tick { @Text = " "; @Anchor = (Width: 44, Right: 48, Top: 4); }
+}

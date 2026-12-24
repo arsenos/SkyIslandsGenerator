@@ -11,5 +11,6 @@ Group {
   Label #Info { FlexWeight: 1; Style: $S.@HintLabel; }
   Label #Value { Anchor: (Width: 60); Style: $S.@ValueLabel; }
   $S.@SmallButton #A { @Text = ""; @Anchor = (Width: 100, Right: 6, Top: 6); }
-  $S.@SmallButton #B { @Text = ""; @Anchor = (Width: 100, Top: 6); }
+  $S.@SmallButton #B { @Text = ""; @Anchor = (Width: 100, Right: 6, Top: 6); }
+  $S.@SmallButton #C { @Text = ""; @Anchor = (Width: 100, Top: 6); }
 }

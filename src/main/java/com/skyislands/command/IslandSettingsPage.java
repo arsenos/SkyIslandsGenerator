@@ -120,13 +120,14 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
                 cmd.set(row + " #Value.Text", on ? "ON" : "OFF");
                 cmd.set(row + " #A.Text", on ? fr(player, "Turn off") : fr(player, "Turn on"));
                 cmd.set(row + " #B.Visible", false);
+                cmd.set(row + " #C.Visible", false);
                 bind(events, row + " #A", "flag:" + f.name());
                 i++;
             }
             return;
         }
         cmd.set("#Hint.Text", fr(player, "Build = can build and open everything. Visit = can visit when the island is closed. "
-                + "Chests only: /island trust <player> chest."));
+                + "Chests = only the chests you tick."));
         int i = 0;
         // trusted now
         Map<String, String[]> trusted = new LinkedHashMap<>();   // uuid -> {name, level}
@@ -147,6 +148,9 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             boolean build = "build".equals(e.getValue()[1]);
             cmd.set(row + " #B.Text", build ? fr(player, "Visit only") : fr(player, "Build"));
             bind(events, row + " #B", (build ? "visit:" : "build:") + e.getKey());
+            cmd.set(row + " #C.Text", fr(player, "Chests"));   // Pull #21
+            cmd.set(row + " #C.Visible", !build);
+            if (!build) bind(events, row + " #C", "chests:" + e.getKey());
             i++;
         }
         // online players who could be trusted, closest first
@@ -169,6 +173,8 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             bind(events, row + " #A", "build:" + p.getUuid());
             cmd.set(row + " #B.Text", fr(player, "Visit"));
             bind(events, row + " #B", "visit:" + p.getUuid());
+            cmd.set(row + " #C.Text", fr(player, "Chests"));
+            bind(events, row + " #C", "chests:" + p.getUuid());
             i++;
         }
         if (i == 0) cmd.set("#Hint.Text", fr(player, "Nobody is trusted yet, and nobody else is online in this world."));
@@ -223,6 +229,20 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             }
         } else if (a.startsWith("untrust:")) {
             status = untrust(plot, a.substring(8));
+        } else if (a.startsWith("chests:")) {
+            // Pull #21: the chest level (the player keeps any chest they already had), then the list to tick
+            String uuid = a.substring(7);
+            if (IslandBans.isBanned(plot, uuid)) {
+                status = fr(player, "That player is banned here. Use /island unban first.");
+            } else if (!uuid.equals(plot.ownerUuid()) && !plot.trustedPlayers().contains(uuid)) {
+                PlayerRef target = IslandService.onlinePlayer(uuid);
+                String name = target != null ? target.getUsername() : IslandTrust.containers(plot.id()).get(uuid);
+                if (name != null) {
+                    IslandTrust.addChestPlayer(plot.id(), uuid, name);
+                    IslandChestsPage.open(service, player, plot, uuid);
+                    return;
+                }
+            }
         } else if (a.startsWith("build:") || a.startsWith("visit:")) {
             status = trust(plot, a.substring(6), a.startsWith("build:"));
         }

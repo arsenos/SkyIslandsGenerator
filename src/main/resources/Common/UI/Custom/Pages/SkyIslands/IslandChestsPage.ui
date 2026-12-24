@@ -1,0 +1,57 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 820, Height: 740);
+  Background: (Color: #c9a85a(0.75));
+  Padding: (Full: 1);
+
+  Group #Panel {
+    LayoutMode: Top;
+    Background: (Color: #0d1322(0.96));
+    Padding: (Full: 18, Top: 10);
+
+    Group #TitleBar {
+      LayoutMode: Center;
+      Anchor: (Height: 40);
+      Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
+      Label #PageTitle { Text: "Shared chests"; Style: $S.@TitleLabel; }
+      Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
+    }
+
+    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 8); }
+
+    Group {
+      LayoutMode: Left;
+      Anchor: (Height: 34, Bottom: 4);
+      Label #Friend { FlexWeight: 1; Style: $S.@SectionLabel; }
+      $S.@SmallButton #OtherFriend { @Text = "Next friend"; @Anchor = (Width: 190, Top: 3); Visible: false; }
+    }
+    Label #Hint { Anchor: (Height: 22, Bottom: 6); Style: $S.@HintLabel; }
+
+    Group {
+      LayoutMode: Left;
+      Anchor: (Height: 24);
+      Label #ColChest { Anchor: (Width: 380); Text: "Chest"; Style: $S.@SectionLabel; }
+      Label #ColWhere { FlexWeight: 1; Text: "Where"; Style: $S.@SectionLabel; }
+      Label #ColOpen { Anchor: (Width: 170); Text: "Can open it"; Style: $S.@SectionLabel; }
+    }
+    $S.@ThinRule { @Anchor = (Top: 2, Bottom: 6); }
+
+    Group #Rows { LayoutMode: Top; FlexWeight: 1; }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 44, Top: 6);
+      $S.@CancelButton #Close { @Text = "Close"; @Anchor = (Width: 150); }
+      Group { FlexWeight: 1; }
+      $S.@SmallButton #Prev { @Text = "Previous"; @Anchor = (Width: 110, Right: 8, Top: 6); }
+      Label #PageLabel { Anchor: (Width: 120); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
+      $S.@SmallButton #Next { @Text = "Next"; @Anchor = (Width: 110, Left: 8, Top: 6); }
+    }
+  }
+}
+
+$C.@BackButton {}
