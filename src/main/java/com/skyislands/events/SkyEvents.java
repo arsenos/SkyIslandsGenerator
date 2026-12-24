@@ -520,7 +520,7 @@ public final class SkyEvents {
                 for (int i = 0; i < count; i++) {
                     // Pull #17: leaves after CREATURE_MS and is never saved (it used to circle forever)
                     var ref = com.skyislands.util.SkyBirds.spawn(store, role,
-                            new Vector3d(x + i * 3, y, z + i * 2), Rotation3f.ZERO, false, CREATURE_MS);
+                            new Vector3d(x + i * 3, y, z + i * 2), new Rotation3f(), false, CREATURE_MS);
                     if (ref != null) spawned++;
                 }
             } catch (RuntimeException e) {
