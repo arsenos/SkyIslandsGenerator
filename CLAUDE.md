@@ -20,6 +20,11 @@ Builds and tests happen on Sam's PC.
 - Sam has a short memory: keep decisions written down, and give short recaps when picking a
   topic back up.
 
+## Saving usage
+- Keep build and command output short: build with `gradlew -q build`, and pipe long output
+  through `tail` so only the end and the errors show.
+- Name the exact files to change instead of searching the whole project.
+
 ## Repo layout (from a look on Dec 24, 2026)
 - `build.gradle`, `settings.gradle`, `gradlew`: Gradle build, Java 25 toolchain.
   Build command (on Sam's PC): `gradlew build` (unsure if he builds from IntelliJ instead).
