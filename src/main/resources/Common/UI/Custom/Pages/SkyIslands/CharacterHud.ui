@@ -1,35 +1,35 @@
 // Pull #22: the Character Card, top right, after a player used another one. The Java shows one of the 6 frames, the
 // layout with or without the avatar's picture, and fills the texts. The frame pictures are twice the size they're shown
 // at, and are never stretched. #CharEdge is only shown when a frame can't be.
-@Name = LabelStyle(FontSize: 17, RenderBold: true, TextColor: #E2B65B, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8);
-@Role = LabelStyle(FontSize: 10, RenderItalics: true, TextColor: #E2B65B, Wrap: true);
-@Home = LabelStyle(FontSize: 10, TextColor: #ffd27f, Wrap: true);
-@Story = LabelStyle(FontSize: 11, TextColor: #f0f0f0, Wrap: true);
-@StoryTight = LabelStyle(FontSize: 10, TextColor: #f0f0f0, Wrap: true);
-@StoryTiny = LabelStyle(FontSize: 8, TextColor: #f0f0f0, Wrap: true);
+@Name = LabelStyle(FontSize: 17, RenderBold: true, TextColor: #FFE39A, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8);
+@Role = LabelStyle(FontSize: 10, RenderItalics: true, TextColor: #FFE39A, Wrap: true);
+@Home = LabelStyle(FontSize: 10, TextColor: #B9B2E8, Wrap: true);
+@Story = LabelStyle(FontSize: 11, TextColor: #FFF3D0, Wrap: true);
+@StoryTight = LabelStyle(FontSize: 10, TextColor: #FFF3D0, Wrap: true);
+@StoryTiny = LabelStyle(FontSize: 8, TextColor: #FFF3D0, Wrap: true);
 
 Group #CharRoot {
-  Anchor: (Right: 16, Top: 16, Width: 250, Height: 260);
+  Anchor: (Right: 16, Top: 16, Width: 250, Height: 276);
 
   Group #CharEdge {
-    Anchor: (Left: 8, Top: 8, Width: 234, Height: 244);
-    Background: (Color: #E2B65B);
+    Anchor: (Left: 8, Top: 8, Width: 234, Height: 260);
+    Background: (Color: #FFE39A);
     Padding: (Full: 2);
     Visible: false;
-    Group { Anchor: (Full: 0); Background: (Color: #0d1322(0.95)); }
+    Group { Anchor: (Full: 0); Background: (Color: #12133C); }
   }
-  Group #FrameGOLDEN { Anchor: (Left: 0, Top: 0, Width: 250, Height: 260); Background: "CharFrame_GOLDEN.png"; Visible: false; }
-  Group #FrameWOODEN { Anchor: (Left: 0, Top: 0, Width: 250, Height: 260); Background: "CharFrame_WOODEN.png"; Visible: false; }
-  Group #FrameSTONE { Anchor: (Left: 0, Top: 0, Width: 250, Height: 260); Background: "CharFrame_STONE.png"; Visible: false; }
-  Group #FrameLEAFY { Anchor: (Left: 0, Top: 0, Width: 250, Height: 260); Background: "CharFrame_LEAFY.png"; Visible: false; }
-  Group #FrameCRYSTAL { Anchor: (Left: 0, Top: 0, Width: 250, Height: 260); Background: "CharFrame_CRYSTAL.png"; Visible: false; }
-  Group #FrameCLOUDY { Anchor: (Left: 0, Top: 0, Width: 250, Height: 260); Background: "CharFrame_CLOUDY.png"; Visible: false; }
+  Group #FrameGOLDEN { Anchor: (Left: 0, Top: 0, Width: 250, Height: 276); Background: "CharFrame_GOLDEN.png"; Visible: false; }
+  Group #FrameWOODEN { Anchor: (Left: 0, Top: 0, Width: 250, Height: 276); Background: "CharFrame_WOODEN.png"; Visible: false; }
+  Group #FrameSTONE { Anchor: (Left: 0, Top: 0, Width: 250, Height: 276); Background: "CharFrame_STONE.png"; Visible: false; }
+  Group #FrameLEAFY { Anchor: (Left: 0, Top: 0, Width: 250, Height: 276); Background: "CharFrame_LEAFY.png"; Visible: false; }
+  Group #FrameCRYSTAL { Anchor: (Left: 0, Top: 0, Width: 250, Height: 276); Background: "CharFrame_CRYSTAL.png"; Visible: false; }
+  Group #FrameCLOUDY { Anchor: (Left: 0, Top: 0, Width: 250, Height: 276); Background: "CharFrame_CLOUDY.png"; Visible: false; }
 
-  Label #CharName { Anchor: (Left: 28, Top: 28, Width: 194, Height: 25); Style: @Name; }
+  Label #CharName { Anchor: (Left: 28, Top: 44, Width: 194, Height: 25); Style: @Name; }
 
   // without a picture
   Group #Plain {
-    Anchor: (Left: 28, Top: 54, Width: 194, Height: 178);
+    Anchor: (Left: 28, Top: 70, Width: 194, Height: 178);
     Label #PlainRole { Anchor: (Left: 0, Top: 0, Width: 194, Height: 28); Style: @Role; }
     Label #PlainHome { Anchor: (Left: 0, Top: 29, Width: 194, Height: 28); Style: @Home; }
     Label #PlainStory { Anchor: (Left: 0, Top: 60, Width: 194, Height: 118); Style: @Story; Visible: false; }
@@ -38,7 +38,7 @@ Group #CharRoot {
 
   // with the avatar's picture
   Group #Pictured {
-    Anchor: (Left: 28, Top: 54, Width: 194, Height: 178);
+    Anchor: (Left: 28, Top: 70, Width: 194, Height: 178);
     Visible: false;
     Group #CharPicture { Anchor: (Left: 0, Top: 0, Width: 60, Height: 60); }
     Label #PicRole { Anchor: (Left: 68, Top: 4, Width: 126, Height: 56); Style: @Role; }

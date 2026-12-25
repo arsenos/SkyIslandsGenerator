@@ -1,7 +1,8 @@
-// Pull #22: the blue line that says which chat you talk in, just under the chat box. Off by default; the Java sets the
-// text and the place (social.json).
+// The line that says which chat you talk in, just under the chat box (Pull #22; the metal plate is Pull #25). Off by
+// default; the Java sets the text and the place (social.json). The plate is twice the size it's shown at, never stretched.
 Group #ChatLineBox {
-  Anchor: (Left: 48, Bottom: 228, Width: 500, Height: 22);
+  Anchor: (Left: 48, Bottom: 220, Width: 500, Height: 40);
 
-  Label #ChatLineText { Anchor: (Left: 8, Top: 0, Width: 484, Height: 22); Style: (FontSize: 13, TextColor: #5aa9ff, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9); }
+  Group { Anchor: (Left: 0, Top: 0, Width: 500, Height: 40); Background: "ChatLine.png"; }
+  Label #ChatLineText { Anchor: (Left: 42, Top: 0, Width: 436, Height: 39); Style: (FontSize: 13, TextColor: #7DF0EE, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
 }

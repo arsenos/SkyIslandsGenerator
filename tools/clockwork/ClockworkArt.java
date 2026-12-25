@@ -551,6 +551,7 @@ public class ClockworkArt {
     }
 
     static final Gear TOP = new Gear(44, 12, 21.4, 16.8, 11.6, 6.6, 4, 3.4), TAB = new Gear(60, 12, 29.4, 23.6, 17.4, 11, 4, 4.4),
+            MINI_BAR = new Gear(15, 8, 7.3, 5.4, 4, 4, 4, 1),
             MINI = new Gear(18, 8, 8.7, 6.7, 5, 5, 4, 1), SIDE = new Gear(30, 8, 14.6, 11, 7.6, 4.6, 4, 3);
 
     /** 9-slice pieces, whole pictures and strips, all in one folder. */
@@ -614,7 +615,6 @@ public class ClockworkArt {
         save(field(24, 13, 0x0B0C2A, M_GOLD), "ClockBarTrack@2x", 4);
         save(gear(new Gear(18, 8, 8.8, 6.4, 4.4, 3.6, 4, 1.6), 0, M_GOLD, C_TEAL), "ClockBarGear@2x", 4);
 
-        out = Path.of("tools/clockwork/draft/Common/UI/Custom/Pages/SkyIslands");   // not in the mod yet
         cards();
         System.out.println(count + " pictures in " + out);
     }
@@ -626,22 +626,83 @@ public class ClockworkArt {
     }
 
     // ---------------------------------------------------------------- cards
-    /** Preview of the card look: the clockwork frame, with the mood's color in the gems, the inner line and the sky. */
+    /** The sign of each mood, 9 by 9: 1 lightest, 2 light, 3 the mood's color, 4 dark. */
+    static final String[][] MOODS = {
+            {"NONE", "E2B65B", "", "....1....,...121...,..12321..,.1233321.,123333334,.1333334.,..13334..,...134...,....4...."},
+            {"COZY", "F2A541", "bricks", "...222...,..2...2..,..44444..,.4.111.4.,.4.131.4.,.4.131.4.,.4.111.4.,..44444..,...444..."},
+            {"SPOOKY", "A97BFF", "webs", ".........,3.......3,33.3.3.33,333333333,333131333,333333333,.3.333.3.,....3....,........."},
+            {"WILD", "5CCB7F", "vines", "......333,....33313,...333133,..3331333,..331333.,..31333..,..1333...,.2.......,2........"},
+            {"MYSTERIOUS", "4FA3FF", "mist", ".........,..33333..,.3111113.,311343113,311444113,311343113,.3111113.,..33333..,........."},
+            {"CHEERFUL", "FFD23F", "confetti", "....3....,.3.....3.,...222...,..21112..,3.21112.3,..21112..,...222...,.3.....3.,....3...."},
+            {"DREAMY", "FF93C9", "clouds", "...3333..,..332....,.332....1,.33...1..,.33......,.332....1,..332....,...3333..,........."},
+            {"GRIM", "C23B3B", "cracks", "..22222..,.2111112.,.2111112.,.2441442.,.2441442.,.2114112.,..21112..,..21212..,........."},
+            {"PEACEFUL", "4FD0C5", "waves", "....1....,...131...,.1.131.1.,.3113113.,.3313133.,..33333..,...333...,222222222,.2.2.2.2."},
+            {"LONELY", "9FB0C8", "rain", "....1....,....2....,...223...,...233...,..22333..,..21333..,..22333..,...333...,........."},
+            {"FROSTY", "A8E6FF", "ice", "....1....,.1..1..1.,..1.1.1..,...121...,111222111,...121...,..1.1.1..,.1..1..1.,....1...."},
+            {"REGAL", "F3E2B0", "diamonds", ".........,3...3...3,33.313.33,331333133,333333333,313333313,333333333,444444444,........."},
+            {"ROWDY", "E8743B", "stripes", ".11111...,1111111..,3222223..,322222333,3222223.3,3222223.3,322222333,3222223..,.33333..."}};
+
+    /** Every card border, with the names the mod already uses. */
     static void cards() throws IOException {
-        card("CardBig_COZY", 210, 110, 0xF2A541, "bricks");
-        card("CardBig_FROSTY", 210, 110, 0xA8E6FF, "ice");
+        for (String[] m : MOODS) {
+            int mood = Integer.parseInt(m[1], 16);
+            card("CardBig_" + m[0], mood, m[2], m[3]);
+            save(bar(115, 28, 22, mood, medallion(26, mood, m[3])), "CardSmall_" + m[0], 4);
+            Pix o = new Pix(32, 32);
+            o.put(medallion(26, mood, m[3]), 3, 3);
+            save(o, "CardOrnament_" + m[0], 2);
+        }
+        save(bar(250, 20, 20, 0x4FD1D9, gear(MINI_BAR, 0, M_GOLD, C_TEAL)), "ChatLine", 4);
         charFrame("CharFrame_GOLDEN", M_GOLD, C_RED, 0xD9A441);
+        charFrame("CharFrame_WOODEN", new int[]{0xD9A06A, 0x9C673A, 0x50311A}, C_GOLD, 0x8E5E34);
+        charFrame("CharFrame_STONE", new int[]{0xD3DAE6, 0x8B93A3, 0x474E5E}, C_PURPLE, 0x8B93A3);
+        charFrame("CharFrame_LEAFY", new int[]{0xA9E8A6, 0x4C9A55, 0x1E5430}, C_GOLD, 0x4C9A55);
         charFrame("CharFrame_CRYSTAL", new int[]{0xE6FBFF, 0x6FC9F2, 0x1F5F8A}, C_TEAL, 0x6FC9F2);
+        charFrame("CharFrame_CLOUDY", new int[]{0xFFFFFF, 0xDCE9F5, 0x8499BC}, C_PURPLE, 0xDCE9F5);
     }
 
-    static void card(String name, int w, int h, int mood, String pattern) throws IOException {
+    /** A low gold plate with a night sky inside and a picture on its left end: the small Island Card and the chat line. */
+    static Pix bar(int w, int h, int plate, int mood, Pix left) {
         Pix p = new Pix(w, h);
-        int top = 12;
+        int x0 = left.w / 2 - 3, y0 = (h - plate) / 2, x1 = w - 1, y1 = y0 + plate - 1;
+        for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) {
+            int d = Math.min(Math.min(x - x0, x1 - x), Math.min(y - y0, y1 - y));
+            if (d == 0 && (x == x0 || x == x1) && (y == y0 || y == y1)) continue;
+            int c = d == 0 || d == 4 ? SHADOW : d == 1 ? (y - y0 == 1 ? GOLD_LIGHT : y1 - y == 1 ? GOLD_DARK : GOLD) : d == 2 ? GOLD : d == 3 ? GOLD_DARK : -1;
+            if (c < 0) c = d == 5 ? mix(mood, SHADOW, 0.35) : mix(NAVY, mood, 0.16);
+            p.set(x, y, c);
+        }
+        for (int y : new int[]{y0 + 1, y1 - 2}) for (int x = x0 + 24; x < x1 - 8; x += 22) {
+            p.set(x, y, GOLD_DARK);
+            p.set(x + 1, y, GOLD_LIGHT);
+        }
+        p.put(left, 0, (h - left.h) / 2);
+        return p;
+    }
+
+    /** A gold gear with the mood's sign on a dark plate in its center. */
+    static Pix medallion(int size, int mood, String sign) {
+        double r = size / 2.0;
+        Pix p = gear(new Gear(size, 10, r - 0.4, r - 3.2, r - 5.4, 3, 4, 2), 0, M_GOLD, C_DARK);
+        int[] k = {0, mix(mood, 0xFFFFFF, 0.75), mix(mood, 0xFFFFFF, 0.35), mood, mix(mood, SHADOW, 0.5)};
+        for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
+            double d = Math.hypot(x + 0.5 - r, y + 0.5 - r);
+            if (d < r - 5) p.set(x, y, d > r - 6 ? mix(mood, SHADOW, 0.6) : mix(NAVY, SHADOW, 0.45));
+        }
+        String[] rows = sign.split(",");
+        int at = (size - 9) / 2;
+        for (int y = 0; y < 9; y++) for (int x = 0; x < 9; x++) if (rows[y].charAt(x) != '.') p.set(at + x, at + y, k[rows[y].charAt(x) - '0']);
+        return p;
+    }
+
+    static void card(String name, int mood, String pattern, String sign) throws IOException {
+        int w = 210, h = 110, top = 12;
+        Pix p = new Pix(w, h);
         int[] k = {mix(mood, 0xFFFFFF, 0.75), mix(mood, 0xFFFFFF, 0.35), mood, mix(mood, SHADOW, 0.55)};
         Pix f = frame(w, h - top, NAVY, M_GOLD, M_COPPER, true);
         tint(f, mood, pattern);
         p.put(f, 0, top);
-        p.put(gear(new Gear(24, 10, 11.6, 8.8, 6, 4.4, 4, 2.2), 0, M_GOLD, k), w / 2 - 12, 1);
+        p.put(medallion(26, mood, sign), w / 2 - 13, 0);
         for (int[] at : new int[][]{{4, top + 4}, {w - 9, top + 4}, {4, h - 9}, {w - 9, h - 9}}) p.put(gem(5, k), at[0], at[1]);
         save(p, name, 4);
     }
@@ -656,6 +717,29 @@ public class ClockworkArt {
         save(p, name, 4);
     }
 
+    /** Where the faint pattern of a mood shows. */
+    static boolean pattern(String name, int x, int y, int w, int h) {
+        switch (name) {
+            case "bricks": return y % 7 == 0 || x % 14 == (y / 7 % 2) * 7;
+            case "ice": return (x + y) % 17 == 0 || (x - y + 400) % 23 == 0;
+            case "webs": {
+                int cx = Math.min(x, w - 1 - x), cy = Math.min(y, h - 1 - y);
+                double r = Math.hypot(cx, cy), a = Math.toDegrees(Math.atan2(cy, cx)) % 22.5;
+                return r < 62 && ((int) r % 11 == 0 || a * r < 57);
+            }
+            case "vines": return Math.abs((x + 1000) % 34 - 17 - 6 * Math.sin(y / 6.0)) < 0.7 || (y % 9 == 0 && Math.abs((x + 1000) % 34 - 17 - 6 * Math.sin(y / 6.0)) < 3);
+            case "mist": return (y + 3 * Math.sin(x / 12.0) + 100) % 14 < 2.4;
+            case "confetti": return Math.floorMod((x / 2) * 73856093 ^ (y / 2) * 19349663, 29) == 0;
+            case "clouds": return (y + 5 * Math.abs(Math.sin(x / 9.0)) + 100) % 22 < 1.1;
+            case "cracks": return Math.abs(x % 46 - 23 - (Math.abs(y % 22 - 11) - 5)) < 0.8 || (y % 22 == 11 && x % 46 > 17 && x % 46 < 27);
+            case "waves": return (y + 2 * Math.sin(x / 4.0) + 100) % 11 < 1.1;
+            case "rain": return x % 9 == 4 && (y + x * 5) % 15 < 5;
+            case "diamonds": return (x + y) % 20 == 0 || (x - y + 400) % 20 == 0;
+            case "stripes": return (x + y) / 11 % 2 == 0;
+            default: return false;
+        }
+    }
+
     /** Inside a card: an inner line in the mood's color, a faint pattern and stars. */
     static void tint(Pix f, int mood, String pattern) {
         Pix sky = stars(f.w, f.h, f.w * 31L + mood, f.w * f.h / 330);
@@ -663,8 +747,7 @@ public class ClockworkArt {
             int d = Math.min(Math.min(x, y), Math.min(f.w - 1 - x, f.h - 1 - y));
             if (Math.min(x, f.w - 1 - x) < 14 && Math.min(y, f.h - 1 - y) < 14) continue;
             int col = mix(mix(NAVY, mood, 0.16), mix(NAVY, SHADOW, 0.35), Math.floor(8.0 * y / f.h) / 8);
-            if (pattern.equals("bricks") && (y % 7 == 0 || x % 14 == (y / 7 % 2) * 7)) col = mix(col, mood, 0.10);
-            if (pattern.equals("ice") && ((x + y) % 17 == 0 || (x - y + 400) % 23 == 0)) col = mix(col, mood, 0.10);
+            if (pattern(pattern, x, y, f.w, f.h)) col = mix(col, mood, pattern.equals("stripes") ? 0.05 : 0.10);
             int s = sky.a[y * f.w + x];
             if (s >>> 24 > 0) col = mix(col, s & 0xFFFFFF, (s >>> 24) / 520.0);
             if (d == 8) col = mix(mood, SHADOW, 0.35);

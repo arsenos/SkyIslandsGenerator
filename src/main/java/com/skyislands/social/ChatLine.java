@@ -27,7 +27,7 @@ import java.util.logging.Level;
 final class ChatLine {
 
     static final String KEY = "SkyIslandsChatLine";
-    private static final int WIDTH = 500, HEIGHT = 22;
+    private static final int WIDTH = 500, HEIGHT = 40;
     private static ScheduledExecutorService worker;
 
     private ChatLine() {
