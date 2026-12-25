@@ -1328,6 +1328,8 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
                 add(list, IslandSettings.Ruins.OBELISKS, "Crystal obelisks");
                 add(list, IslandSettings.Ruins.SKY_SHIPS, "Crashed sky ships");
                 add(list, IslandSettings.Ruins.SKELETONS, "Giant skeletons");
+                add(list, IslandSettings.Ruins.CLOCKWORK_TOWERS, "Clockwork towers");
+                add(list, IslandSettings.Ruins.GIANT_GEARS, "Giant gears");
                 add(list, IslandSettings.Ruins.MIXED, "A mix of all");
             }
             case SPAWN_CLEARING -> {

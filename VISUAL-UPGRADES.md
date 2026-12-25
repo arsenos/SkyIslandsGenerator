@@ -3,7 +3,7 @@
 Started Dec 25, 2026. Sam's words: "make sure we rework every visual. every menu. every button."
 The style is locked. It's written in `CLAUDE.md` (section "The look: Clockwork"). Round 1 (landing sparkles) is at the end of this file.
 
-**Where it stands:** Sam said "Yes, build it" on Dec 25, 2026. Done: Pull #23 (items 1 to 5, 8 and 9) Pull #24 (6, 7, 10 to 19), Pull #25 (21 to 30) and Pull #26 (31 to 41). Next: Pull #27.
+**Where it stands:** Sam said "Yes, build it" on Dec 25, 2026. Done: Pull #23 (items 1 to 5, 8 and 9) Pull #24 (6, 7, 10 to 19), Pull #25 (21 to 30), Pull #26 (31 to 41) and Pull #27 (42 to 53). **All 53 items are done or have a written reason.** Nobody has seen them in the game yet.
 
 Preview pictures: folder `Clockwork previews` on Sam's desktop. Make them again with `java tools/clockwork/Previews.java <folder>`.
 
@@ -117,7 +117,7 @@ Builds that already stand on the real server stay as they are until Sam runs the
 | 42 | Lobby boards: welcome, rules, tutorial, commands, top islands | Oak posts, planks, lanterns | Copper posts, gold trim, a crystal on top of each post | 27 |
 | 43 | Landing circle | Stone disc, marble ring | A big flat gear with a crystal center | 27 |
 | 44 | Waypoint board | Planks | Copper and gold board with pipes | 27 |
-| 45 | Market: plaza, stalls, cloth roofs, counters, rent signs | Stone, wood and wool | Gear in the plaza floor, copper roofs and gold trim; each stall keeps its color | 27 |
+| 45 | Market: plaza, stalls, cloth roofs, counters, rent signs | Stone, wood and wool | Gear in the plaza floor, copper roofs and gold trim; each stall keeps its color. The posts on the corners of a rented stall are gold and copper. **The rent sign, post and floor of the hand-made stalls stay wood**: Sam picked them in Pull #15 to match the stalls built by hand | 27 |
 | 46 | Survival gate, return gate, reset sign, torches at the edge | Basalt, purple crystal, gold caps | Half a gear around the gate, pipes, crystal lamps on the posts | 27 |
 | 47 | Four lore shrines | Marble, gold cap, brazier | A small clockwork pedestal, a different crystal per shrine | 27 |
 | 48 | Weekly winner's trophy | Marble plinth with a harvest cup | Gold gear plinth with a purple crystal | 27 |

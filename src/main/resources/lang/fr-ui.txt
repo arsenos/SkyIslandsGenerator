@@ -675,3 +675,5 @@ Menu => Menu
 Page {} / {} => Page {} / {}
 #{} {}: {} offer => N° {} {} : {} offre
 #{} {}: {} offers => N° {} {} : {} offres
+Clockwork towers => Tours mécaniques
+Giant gears => Engrenages géants

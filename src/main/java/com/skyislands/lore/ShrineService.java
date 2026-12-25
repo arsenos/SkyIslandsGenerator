@@ -383,7 +383,7 @@ public final class ShrineService {
                 for (int y = p.baseY - 3; y < p.baseY; y++) {
                     int cur = blockAt(cs, p.x + dx, y, p.z + dz);
                     if (cur == -1) return false;
-                    if (cur == 0 && fill > 0 && !setAt(cs, p.x + dx, y, p.z + dz, fill, FLAGS)) return false;
+                    if (cur == 0 && fill > 0 && !com.skyislands.portals.PortalFrames.put(cs, p.x + dx, y, p.z + dz, fill)) return false;
                 }
             }
         }

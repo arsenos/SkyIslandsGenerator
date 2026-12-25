@@ -1194,21 +1194,21 @@ public final class MarketService {
 
     // ------------------------------------------------------------------ world work
 
-    /** Two-high wooden posts on the stall's four corners (best effort: skipped where chunks aren't loaded). */
+    /** Two-high posts on the stall's four corners, a copper pipe on a gold foot since Pull #27 (best effort: skipped where chunks aren't loaded). */
     private static void placeCornerPosts(World world, StallGrid g, int index) {
         int[] b = g.bounds(index);
         Integer plaza = HubService.plazaY(world.getName());
         int hint = plaza != null ? plaza : (int) Math.floor(ShaperCacheSafe.spawnY(plot()));
-        int post = PortalFrames.blockIdByName(new String[]{"Wood_Oak_Trunk", "Wood_Hardwood_Planks"});
-        if (post <= 0) return;
+        int foot = com.skyislands.util.Builds.id(com.skyislands.util.Clockwork.Part.GOLD), pipe = com.skyislands.util.Builds.id(com.skyislands.util.Clockwork.Part.PIPE);
+        if (foot <= 0 || pipe <= 0) return;
         int[][] corners = {{b[0], b[1]}, {b[2], b[1]}, {b[0], b[3]}, {b[2], b[3]}};
         var cs = world.getChunkStore();
         for (int[] c : corners) {
             int gy = PortalFrames.groundY(cs, c[0], c[1], hint + 24, hint - 24);
             if (gy == PortalFrames.UNLOADED || gy == PortalFrames.NONE) continue;
             if (PortalFrames.blockAt(cs, c[0], gy + 1, c[1]) != 0) continue;   // something already there
-            PortalFrames.setAt(cs, c[0], gy + 1, c[1], post);
-            if (PortalFrames.blockAt(cs, c[0], gy + 2, c[1]) == 0) PortalFrames.setAt(cs, c[0], gy + 2, c[1], post);
+            PortalFrames.setAt(cs, c[0], gy + 1, c[1], foot);
+            if (PortalFrames.blockAt(cs, c[0], gy + 2, c[1]) == 0) PortalFrames.setAt(cs, c[0], gy + 2, c[1], pipe);
         }
     }
 

@@ -100,7 +100,9 @@ public record IslandSettings(
     public enum HangingPlacement { RIM, EVERYWHERE, CURTAINS, MIDDLE }
     /** The first three are from the first creator; the rest came with Pull #19. */
     public enum Ruins { NONE, WEATHERED_PILLARS, OVERGROWN_RUINS, WATCHTOWERS, TEMPLES, PYRAMIDS, VILLAGE, GRAVEYARDS,
-        OLD_BRIDGES, ARENAS, STONE_GATES, GIANT_HEADS, OBELISKS, SKY_SHIPS, SKELETONS, MIXED }
+        OLD_BRIDGES, ARENAS, STONE_GATES, GIANT_HEADS, OBELISKS, SKY_SHIPS, SKELETONS, MIXED,
+        /** Pull #27, only on islands made since then. */
+        CLOCKWORK_TOWERS, GIANT_GEARS }
     /** What fills rivers, lakes, ponds and the sea. BIOME: water, or lava on volcanic islands. */
     public enum WaterKind { BIOME, WATER, FROZEN, LAVA, WATER_LAVA_PONDS, LAVA_WATER_PONDS, TAR, SLIME }
     public enum RiverShape { GENTLE, STRAIGHT, WINDING, FORKED, BRAIDED, FROM_SPRING, LOOP, RANDOM }

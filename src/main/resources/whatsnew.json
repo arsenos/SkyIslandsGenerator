@@ -1,13 +1,13 @@
 {
-  "version": "0.18.0",
+  "version": "0.19.0",
   "en": [
-    "Gears turn under you when you land, sparks fly when you vote or buy something, and a finished island gets fireworks.",
-    "The map (M) shows the lobby, the market, the survival gate and your island.",
-    "A new night sky: deep purple, with brighter stars. Animal eggs and the Island Licence have a new look."
+    "The Starter Lobby and the market get a Clockwork look: copper boards, a gear gate to the survival world, crystal lights and new stalls.",
+    "Balloons, the boat and the gondola are repainted, with brass, crystal lanterns and gears.",
+    "New islands can have Clockwork towers and giant gears, and copper-colored veins with crystals run through their cliffs."
   ],
   "fr": [
-    "Des engrenages tournent sous toi à l'atterrissage, des étincelles volent quand tu votes ou achètes, et une île terminée a droit à un feu d'artifice.",
-    "La carte (M) montre l'île de départ, le marché, le portail de survie et ton île.",
-    "Un nouveau ciel de nuit : violet profond, avec des étoiles plus vives. Les œufs d'animaux et la licence d'île ont un nouveau style."
+    "L'île de départ et le marché passent au style mécanique : tableaux de cuivre, portail en engrenage vers le monde de survie, lampes de cristal et nouveaux étals.",
+    "Les montgolfières, le bateau et la nacelle sont repeints, avec du laiton, des lanternes de cristal et des engrenages.",
+    "Les nouvelles îles peuvent avoir des tours mécaniques et des engrenages géants, et des veines cuivrées avec des cristaux traversent leurs falaises."
   ]
 }

@@ -228,6 +228,66 @@ public final class Clockwork {
         return out;
     }
 
+    // ------------------------------------------------------------------ on islands
+
+    /** How high the walls of a Clockwork tower are, from its floor. */
+    public static List<Cell> tower(int h) {
+        List<Cell> out = new ArrayList<>();
+        int face = h - 3;   // the middle of the four clock faces
+        // the faces first: they stand one block out from the wall and win where both want a spot
+        for (int side = 0; side < 4; side++) {
+            for (int a = -3; a <= 3; a++) {
+                for (int b = -3; b <= 3; b++) {
+                    Part p = gear(a, b, 3.7, Part.TEAL);
+                    if (p == null || p == Part.NIGHT) continue;
+                    int x = side == 0 ? a : side == 1 ? 4 : side == 2 ? a : -4, z = side == 0 ? -4 : side == 1 ? a : side == 2 ? 4 : a;
+                    out.add(new Cell(x, face + b, z, p));
+                }
+            }
+        }
+        int[][] ring = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
+        for (int x = -4; x <= 4; x++) {
+            for (int z = -4; z <= 4; z++) {
+                double d = Math.hypot(x, z);
+                if (d <= 3.7 && d > 2.4) {
+                    for (int y = 1; y <= h; y++) {
+                        boolean door = x == 0 && z < 0 && y <= 2, corner = Math.abs(x) == Math.abs(z);
+                        boolean lamp = (x == 0 || z == 0) && y == 5;
+                        if (door) continue;
+                        out.add(new Cell(x, y, z, lamp ? Part.PURPLE : y == 1 || y == 7 ? Part.GOLD : corner ? Part.MACHINE : (x + z + y) % 3 == 0 ? Part.PLATE : Part.RIVETS));
+                    }
+                }
+                if (d <= 4.3) out.add(new Cell(x, h + 1, z, d > 3.4 ? Part.GOLD : Part.COPPER));
+                if (d <= 3.3) out.add(new Cell(x, h + 2, z, Part.COPPER));
+                if (d <= 2.3) out.add(new Cell(x, h + 3, z, Part.COPPER));
+                if (d <= 1) out.add(new Cell(x, h + 4, z, d == 0 ? Part.MACHINE : Part.GOLD));
+            }
+        }
+        out.add(new Cell(0, h + 5, 0, Part.EMBLEM));
+        out.add(new Cell(0, h + 6, 0, Part.PURPLE_TIP));
+        // steps up the inside, around a pipe
+        for (int y = 1; y <= h - 1; y++) {
+            int[] q = ring[(y + 1) % 8];
+            out.add(new Cell(q[0], y, q[1], Part.RIVETS));
+            out.add(new Cell(0, y, 0, Part.MACHINE));
+        }
+        return out;
+    }
+
+    /** A gear standing on its edge, two blocks thick; (0, 0) = its middle. */
+    public static List<Cell> wheel(double radius, Part crystal) {
+        List<Cell> out = new ArrayList<>();
+        int r = (int) Math.ceil(radius);
+        for (int x = -r; x <= r; x++) {
+            for (int y = -r; y <= r; y++) {
+                Part p = gear(x, y, radius, crystal);
+                if (p == null || p == Part.NIGHT) continue;
+                for (int z = 0; z <= 1; z++) out.add(new Cell(x, y, z, p));
+            }
+        }
+        return out;
+    }
+
     // ------------------------------------------------------------------ market
 
     /** Unit vectors toward the outside, N/E/S/W stalls (north is -Z). */

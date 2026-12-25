@@ -278,7 +278,7 @@ public final class PortalFrames {
             return false;
         }
         int half = Clockwork.GATE_HALF;
-        if (!ensureLoaded(cs, x - half, y - 3, z - 1, x + half, y + Clockwork.GATE_TOP, z + 1)) {
+        if (!ensureLoaded(cs, x - half, y - 3, z - 1, x + half, Math.min(319, y + OLD_STACK), z + 1)) {
             problem = "the spot " + x + ", " + y + ", " + z + " isn't loaded yet (asked for it)";
             return false;
         }
@@ -306,19 +306,41 @@ public final class PortalFrames {
                 }
             }
         }
-        // The gold caps of a gate from before Pull #27 stood where the half gear is open now.
-        int cap = blockIdByName(CAP_BLOCKS);
-        for (int side : new int[]{-2, 2}) {
-            if (cap > 0 && blockAt(cs, x + side, y + 6, z) == cap && !put(cs, x + side, y + 6, z, 0)) return false;
-        }
+        java.util.Set<Long> plan = new java.util.HashSet<>();
         for (Clockwork.Cell c : Clockwork.gate()) {
             int id = Builds.id(c.part());
             if (id <= 0) continue;
             boolean always = Math.abs(c.x()) <= 2 && c.y() <= 5;   // the gate itself; around it a person's blocks stay
-            if (!always && !mayReplace(blockAt(cs, x + c.x(), y + c.y(), z + c.z()))) continue;
+            int cur = blockAt(cs, x + c.x(), y + c.y(), z + c.z());
+            if (!always && !mayReplace(cur) && !ofOldGate(cur)) continue;
             if (!put(cs, x + c.x(), y + c.y(), z + c.z(), id)) return false;
+            plan.add(spot(c.x(), c.y(), c.z()));
+        }
+        // What is left of basalt gates: their gold caps, and gates that were stacked on this one before Pull #22.
+        for (int dy = 1, empty = 0; dy <= OLD_STACK && empty < 4; dy++) {
+            boolean found = false;
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (plan.contains(spot(dx, dy, dz)) || !ofOldGate(blockAt(cs, x + dx, y + dy, z + dz))) continue;
+                    if (!put(cs, x + dx, y + dy, z + dz, 0)) return false;
+                    found = true;
+                }
+            }
+            empty = found || dy <= Clockwork.GATE_TOP ? 0 : empty + 1;
         }
         return true;
+    }
+
+    /** Pull #27: how far above a gate's floor old stacked gates are looked for. */
+    private static final int OLD_STACK = 40;
+
+    private static long spot(int dx, int dy, int dz) {
+        return (dx + 50) * 10000L + dy * 100L + dz + 50;
+    }
+
+    /** A block that only the basalt gates from before Pull #27 were made of. */
+    private static boolean ofOldGate(int id) {
+        return id > 0 && (id == blockIdByName(FRAME_BLOCKS) || id == blockIdByName(GLOW_BLOCKS) || id == blockIdByName(CAP_BLOCKS));
     }
 
     /** Removes a frame above its floor and turns the glowing threshold into plain stone. False if not loaded. */

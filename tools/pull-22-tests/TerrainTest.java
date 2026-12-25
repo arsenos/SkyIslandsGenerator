@@ -6,6 +6,7 @@ import com.skyislands.grid.*;
 import java.lang.reflect.Field;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * The terrain without the game.
@@ -16,20 +17,42 @@ import java.util.*;
  */
 public class TerrainTest {
 
-    static final long[] MADE = {500, 1500, 2500, 3500, 4500};   // before Pull #17, #17, #18, #19, #21
-    static final String[] ERA = {"before 17", "17", "18", "19", "21"};
+    static final long[] MADE = {500, 1500, 2500, 3500, 4500, 5500};   // before Pull #17, #17, #18, #19, #21, #27
+    static final String[] ERA = {"before 17", "17", "18", "19", "21", "27"};
+    /**
+     * Pull #27: the same steps on real dates (from Dec 24, 2026 on). The dates above are so old that the looks, shores and caves
+     * from before Pull #17 stay off, so they only prove that the oldest islands never change; players get what these make.
+     */
+    static final long DAY = 1798200000000L;
+    static final int NEW = MADE.length - 1;
 
-    public static void main(String[] a) throws Exception {
-        String[][] since = {{"17", "1000"}, {"18", "2000"}, {"19", "3000"}, {"21", "4000"}};
+    static void dates(long from) throws Exception {
+        String[][] since = {{"TERRAIN_V7", "0"}, {"CAVES_V9", "0"}, {"CAVE_POOLS", "0"}, {"TERRAIN_V17", "1000"}, {"TERRAIN_V18", "2000"},
+                {"TERRAIN_V19", "3000"}, {"TERRAIN_V21", "4000"}, {"TERRAIN_V27", "5000"}};
         for (String[] s : since) {
+            if (from == 0 && s[1].equals("0")) continue;   // as this test always had it
             try {
-                Field f = SkyGrid.class.getDeclaredField("TERRAIN_V" + s[0] + "_SINCE_MILLIS");
+                Field f = SkyGrid.class.getDeclaredField(s[0] + "_SINCE_MILLIS");
                 f.setAccessible(true);
-                f.setLong(null, Long.parseLong(s[1]));
+                f.setLong(null, from + Long.parseLong(s[1]));
             } catch (NoSuchFieldException e) {
                 // an older version of the mod
             }
         }
+    }
+
+    /** One line per island and date, side by side. */
+    static List<String> hashes(long from, int eras) throws Exception {
+        List<String> lines = Files.readAllLines(Path.of("tools/pull-22-tests/old-islands.txt"));
+        return java.util.stream.IntStream.range(0, lines.size() * eras).parallel().mapToObj(k -> {
+            int i = k / eras, e = k % eras;
+            IslandSettings s = new Gson().fromJson(lines.get(i), IslandSettings.class).normalized();
+            return s.primaryBiome() + " made " + ERA[e] + ": " + Long.toHexString(hash(shaper(s, i + 7L, from + MADE[e])));
+        }).toList();
+    }
+
+    public static void main(String[] a) throws Exception {
+        dates(0);
         BlockPalette.OFFLINE_KNOWN = new AllNames();
         if (a.length == 2 && a[0].equals("save")) {
             StringBuilder out = new StringBuilder();
@@ -48,14 +71,22 @@ public class TerrainTest {
             }
             return;
         }
-        int bad = old(), done = 0, wet = 0, asked = 0;
-        for (CuratedBiome b : CuratedBiome.values()) {
-            for (int i = 0; i < 4; i++) {
+        if (a.length == 1 && a[0].equals("real")) {   // every step before Pull #27, on real dates
+            dates(DAY);
+            hashes(DAY, 5).forEach(System.out::println);
+            return;
+        }
+        int broken = old();
+        AtomicInteger bad = new AtomicInteger(broken), done = new AtomicInteger(), wet = new AtomicInteger(), asked = new AtomicInteger();
+        dates(DAY);   // new islands as players get them
+        java.util.stream.IntStream.range(0, CuratedBiome.values().length * 4).parallel().forEach(k0 -> {   // side by side
+            CuratedBiome b = CuratedBiome.values()[k0 / 4];
+            for (int i = k0 % 4; i == k0 % 4; i += 4) {
                 IslandSettings s = random(b, 1000L + b.ordinal() * 10L + i);
                 String what = b + " number " + i;
                 try {
-                    IslandShaper sh = shaper(s, 77L + i, MADE[4]);
-                    done++;
+                    IslandShaper sh = shaper(s, 77L + i, DAY + MADE[NEW]);
+                    done.incrementAndGet();
                     double[] at = sh.spawnPoint();
                     int x = (int) Math.floor(at[0]), y = (int) Math.floor(at[1]), z = (int) Math.floor(at[2]);
                     IslandShaper.Column c = sh.column(x, z);
@@ -74,39 +105,38 @@ public class TerrainTest {
                     if (n[2] > 319 || n[3] < 0) throw new IllegalStateException("blocks outside the world: " + n[3] + " to " + n[2]);
                     boolean water = !String.valueOf(s.waterKind()).matches("NONE|DRY|FROZEN|ICE|null") && (s.riverCount() > 0 || s.lakeCount() > 0 || s.pondCount() > 0);
                     if (water) {
-                        asked++;
-                        if (n[1] > 0) wet++;
+                        asked.incrementAndGet();
+                        if (n[1] > 0) wet.incrementAndGet();
                         else System.out.println("note " + what + ": no water found, " + s);
                     }
-                    if (i == 0 && hash(sh) != hash(shaper(s, 77L + i, MADE[4]))) throw new IllegalStateException("not the same twice");
+                    if (i == 0 && hash(sh) != hash(shaper(s, 77L + i, DAY + MADE[NEW]))) throw new IllegalStateException("not the same twice");
                 } catch (Exception e) {
-                    bad++;
+                    bad.incrementAndGet();
                     System.out.println("FAIL " + what + ": " + e);
                     if (!(e instanceof IllegalStateException)) e.printStackTrace(System.out);
                 }
             }
-        }
-        System.out.println((bad == 0 ? "ok   " : "FAIL ") + done + " new islands in " + CuratedBiome.values().length + " biomes, " + bad + " wrong");
-        System.out.println((wet >= asked * 9 / 10 ? "ok   " : "FAIL ") + "water on " + wet + " of the " + asked + " islands that ask for it");
-        System.exit(bad == 0 && wet >= asked * 9 / 10 ? 0 : 1);
+        });
+        System.out.println((bad.get() == 0 ? "ok   " : "FAIL ") + done + " new islands in " + CuratedBiome.values().length + " biomes, " + bad + " wrong");
+        System.out.println((wet.get() >= asked.get() * 9 / 10 ? "ok   " : "FAIL ") + "water on " + wet + " of the " + asked + " islands that ask for it");
+        System.exit(bad.get() == 0 && wet.get() >= asked.get() * 9 / 10 ? 0 : 1);
     }
 
     /** Islands made by 0.12.0 (old-islands.txt) against what 0.12.0 built (old-islands-0.12.0.txt). */
     static int old() throws Exception {
-        List<String> want = Files.readAllLines(Path.of("tools/pull-22-tests/old-islands-0.12.0.txt"));
-        List<String> got = new ArrayList<>();
-        int i = 0, wrong = 0;
-        for (String line : Files.readAllLines(Path.of("tools/pull-22-tests/old-islands.txt"))) {
-            IslandSettings s = new Gson().fromJson(line, IslandSettings.class).normalized();
-            for (int e = 0; e < 4; e++) got.add(s.primaryBiome() + " made " + ERA[e] + ": " + Long.toHexString(hash(shaper(s, i + 7L, MADE[e]))));
-            i++;
-        }
+        List<String> want = new ArrayList<>(Files.readAllLines(Path.of("tools/pull-22-tests/old-islands-0.12.0.txt")));
+        List<String> got = new ArrayList<>(hashes(0, 4));
+        int wrong = 0;
+        // Pull #27: and every step up to Pull #26 on real dates, against what the 0.18.0 jar built
+        want.addAll(Files.readAllLines(Path.of("tools/pull-22-tests/old-islands-0.18.0.txt")));
+        dates(DAY);
+        got.addAll(hashes(DAY, 5));
         for (int k = 0; k < Math.max(want.size(), got.size()); k++) {
             if (k < want.size() && k < got.size() && want.get(k).equals(got.get(k))) continue;
             wrong++;
             System.out.println("FAIL an old island changed: " + (k < got.size() ? got.get(k) : want.get(k)));
         }
-        System.out.println((wrong == 0 ? "ok   " : "FAIL ") + got.size() + " older islands are the same as in 0.12.0");
+        System.out.println((wrong == 0 ? "ok   " : "FAIL ") + got.size() + " older islands are the same as in 0.12.0 and 0.18.0");
         return wrong;
     }
 

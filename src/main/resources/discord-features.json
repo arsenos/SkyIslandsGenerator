@@ -283,6 +283,32 @@
       "text": "`/i delete` supprime ton île pour toujours. Tape-la deux fois pour confirmer."
      },
      "state": "ok"
+    },
+    {
+     "icon": "🕰️",
+     "en": {
+      "name": "Clockwork towers and giant gears",
+      "text": "Two new structures for new islands. A tower has a gear on every side and a stair inside."
+     },
+     "fr": {
+      "name": "Tours mécaniques et engrenages géants",
+      "text": "Deux nouvelles structures pour les nouvelles îles. Une tour porte un engrenage de chaque côté et a un escalier à l'intérieur."
+     },
+     "state": "ok",
+     "since": "0.19.0"
+    },
+    {
+     "icon": "💎",
+     "en": {
+      "name": "Veins in the cliffs",
+      "text": "The cliffs of new islands have copper-colored veins with glowing crystals."
+     },
+     "fr": {
+      "name": "Des veines dans les falaises",
+      "text": "Les falaises des nouvelles îles ont des veines cuivrées avec des cristaux lumineux."
+     },
+     "state": "ok",
+     "since": "0.19.0"
     }
    ]
   },
@@ -769,6 +795,19 @@
      },
      "state": "ok",
      "since": "0.18.0"
+    },
+    {
+     "icon": "⚙️",
+     "en": {
+      "name": "Clockwork balloons, boat and gondola",
+      "text": "New paint, brass bands, crystal lanterns, and a gear that turns on the balloon and the boat."
+     },
+     "fr": {
+      "name": "Montgolfières, bateau et nacelle mécaniques",
+      "text": "Nouvelle peinture, bandes de laiton, lanternes de cristal, et un engrenage qui tourne sur la montgolfière et le bateau."
+     },
+     "state": "ok",
+     "since": "0.19.0"
     }
    ]
   },
@@ -1112,6 +1151,19 @@
      },
      "state": "ok",
      "since": "0.16.0"
+    },
+    {
+     "icon": "🏮",
+     "en": {
+      "name": "A Clockwork market",
+      "text": "A big copper gear as the floor, four stalls with gold roofs, and crystal lamps."
+     },
+     "fr": {
+      "name": "Un marché mécanique",
+      "text": "Un grand engrenage de cuivre au sol, quatre étals aux toits dorés et des lampes de cristal."
+     },
+     "state": "ok",
+     "since": "0.19.0"
     }
    ]
   },
@@ -1184,6 +1236,19 @@
       "text": "Personne ne peut construire ni briser près du point d'arrivée. Des torches montrent où ça finit."
      },
      "state": "ok"
+    },
+    {
+     "icon": "🌀",
+     "en": {
+      "name": "A gear for a gate",
+      "text": "The gate to the survival world is now a big copper gear with crystals beside it."
+     },
+     "fr": {
+      "name": "Un engrenage comme portail",
+      "text": "Le portail vers le monde de survie est maintenant un grand engrenage de cuivre, avec des cristaux à côté."
+     },
+     "state": "ok",
+     "since": "0.19.0"
     }
    ]
   },

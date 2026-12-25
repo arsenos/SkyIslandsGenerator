@@ -22,6 +22,9 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 - Files have mixed line ends (CRLF and LF). Git's warnings about them are harmless.
 - `.idea/vcs.xml` isn't ours to commit.
 - What Sam must test in game is in `PULL-22-REPORT.md`, section 6.
+- Terrain tests need a real date for `createdAtMillis` (`TerrainTest.DAY`): with a small number the looks, shores and caves from before Pull #17 are used, so the test passes without checking what players get.
+- Things that wait for a player can be built on the test copy without one: put a class `extends SkyIslandsPlugin` in a copy of the jar, point `Main` in its `manifest.json` to it,
+  load the sections, call the builder with reflection and write the blocks to a file. That found old gates stacked over the new one. Never commit it. **[ran]**
 
 ## Reading the server's log from the mod
 - Hytale's logger never reaches `java.util.logging` handlers. `HytaleLoggerBackend.subscribe(CopyOnWriteArrayList<LogRecord>)` adds every line of the

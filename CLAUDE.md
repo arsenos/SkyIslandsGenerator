@@ -19,6 +19,8 @@ Builds and tests happen on Sam's PC.
 - Pull #24, version 0.16.0 (Dec 25, 2026, branch pull-24): part 2, every other menu and the Testing Checklist fixes. See `PULL-24-REPORT.md`. Both build and
   start on the test copy; nobody has seen them in the game yet.
 - Pull #25, version 0.17.0 (Dec 25, 2026, branch pull-25): cards, corner messages, big titles, colored names, lists as pages. See `PULL-25-REPORT.md`.
+- Pull #27, version 0.19.0 (Dec 25, 2026, branch pull-27): lobby, market, gate, shrines, vehicles, new structures, cliff veins. See `PULL-27-REPORT.md`:
+  it says which admin commands put the new builds on a server that already has the old ones. Last pull of the Clockwork plan.
 - Pull #26, version 0.18.0 (Dec 25, 2026, branch pull-26): eggs, licence, map markers, effects, night sky. See `PULL-26-REPORT.md`. The
   rest of the plan: `VISUAL-UPGRADES.md`.
 - What the pulls before it did: #17 island licence, creator menu and map fixes, new shapes. #18 land and decor (mountains, ravines,
@@ -84,7 +86,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   the root `SkyIslandsPlugin.java`, `backup-src-*`, `src-myedits-*`, `src-old-*`, `_deploy/`,
   `ap*.txt`, `m2part*.txt` (these look like packed archives), `next-batch.md` (older notes).
 - Island terrain has versions, by the island's creation time: `terrainV17SinceMillis`, `terrainV18SinceMillis`,
-  `terrainV19SinceMillis` and `terrainV21SinceMillis` (`SkyGrid`, `config.json`). Older islands must keep generating exactly as before, because their terrain is made as
+  `terrainV19SinceMillis`, `terrainV21SinceMillis` and `terrainV27SinceMillis` (`SkyGrid`, `config.json`). Older islands must keep generating exactly as before, because their terrain is made as
   players walk into it. The Pull #18 land options live in `worldgen/LandV18.java`; `CreatorTerrain` calls it only for new islands.
   Pull #19 is in `worldgen/WaterV19.java` (rivers, lakes, ponds, sea), `MixV19.java` (biome mix) and `StructuresV19.java`.
   Pull #21's changes to those files are behind the `v21` flag of `CreatorTerrain`.
@@ -97,6 +99,8 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - **A list for a player:** fill a `ui/Sheet` and `open(ctx)`: a page for players, text for the console. Never a long list in the chat. **A short message:** `social/Notice`
   (corner of the screen, with a picture). **A chat color:** `social/Tone`, never a color code. **A name or floating text:** `util/Names`. **A big title:** `social/BigTitle`.
   **Sparks at a place or on a player:** `util/Bursts`. **A marker on the map:** `hub/SkyMarkers`.
+- **Something we build in the world:** its plan is a list of `util/Clockwork` parts (plain Java, `BuildPreview.java` draws it), `util/Builds` places it. Building it twice must never stack it:
+  find the ground with `Builds.groundUnder`, which skips our own metal.
 - Name a mod picture inside the `.ui` file and switch it on from Java with `Visible`: a path set from Java starts at `UI/Custom/`. A
   late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
 - New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in

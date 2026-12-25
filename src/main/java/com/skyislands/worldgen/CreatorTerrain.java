@@ -93,6 +93,10 @@ final class CreatorTerrain {
     private final boolean v17;
     /** Pull #21: water that differs, and the cave, ruin and hanging plant fixes. */
     final boolean v21;
+    /** Pull #27: Clockwork structures and veins in the cliffs. */
+    final boolean v27;
+    /** Pull #27: the blocks of the veins; 0 = none on this island. */
+    private final int veinRock, veinCrystal;
     /** Pull #18: the new land options. Null on islands made before (config.json "terrainV18SinceMillis"). */
     @Nullable private final LandV18 land;
     /** Pull #19: the new water, structures and biome mixes. Null on islands made before (config.json "terrainV19SinceMillis"). */
@@ -308,6 +312,8 @@ final class CreatorTerrain {
         /** Pull #18: boulders, and what the cave entrances cut out of this column ({lo, hi} pairs, or null). */
         List<LandV18.Rock> rocks = List.of();
         int[] cuts;
+        /** Pull #27: near the edge, so its rock may hold a vein. */
+        boolean veins;
         int floraId;
         int hangLo = 1, hangHi = 0, hangId, hangTip;
         int minY, maxY;
@@ -341,6 +347,9 @@ final class CreatorTerrain {
         long era = plot.terrainMillis();   // a copy made from a code builds with the original's terrain version
         boolean v19 = era >= SkyGrid.TERRAIN_V19_SINCE_MILLIS && era >= SkyGrid.TERRAIN_V18_SINCE_MILLIS && era >= SkyGrid.TERRAIN_V17_SINCE_MILLIS;
         v21 = v19 && era >= SkyGrid.TERRAIN_V21_SINCE_MILLIS;
+        v27 = v21 && era >= SkyGrid.TERRAIN_V27_SINCE_MILLIS;
+        veinRock = v27 ? BlockPalette.id("Rock_Sandstone_Red") : 0;
+        veinCrystal = !v27 ? 0 : (seed & 1) == 0 ? BlockPalette.id("Rock_Crystal_Purple_Block") : BlockPalette.id("Rock_Crystal_Cyan_Block");
         IslandSettings.WaterKind wk = v19 ? settings.waterKind() : IslandSettings.WaterKind.BIOME;
         this.lava = switch (wk) {
             case BIOME -> settings.primaryBiome() == CuratedBiome.VOLCANIC_DEVASTATED;
@@ -2009,6 +2018,7 @@ final class CreatorTerrain {
     private void looksV4(int x, int z, Ground g, Col c, boolean underFluid) {
         BlockPalette.Decor dc = g.pal.decor;
         if (g.toEdge < 7) c.dirtDepth = Math.min(c.dirtDepth, 1 + (int) (g.toEdge / 2.5));
+        c.veins = v27 && g.toEdge < 6;
         if (land != null && ravinesActive && !g.wet && !g.plaza && !underFluid && c.top < g.natural - 1) {
             double cut = land.ravineAt(x, z);
             if (cut > 0.02) {   // Pull #18: bare rock on the walls, loose gravel in patches on the floor
@@ -2313,6 +2323,17 @@ final class CreatorTerrain {
         return c;
     }
 
+    /**
+     * Pull #27: thin copper-colored veins with glowing crystals that wind through the rock near the edge, in patches along the
+     * cliffs. Red sandstone, not copper ore: sky islands never give ore. 0 = no vein here.
+     */
+    private int vein(int x, int y, int z) {
+        if (depthN.fbm(x / 34.0 + 71, z / 34.0 - 35, 2) < 0.52) return 0;
+        double a = Math.abs(depthN.value3(x / 12.0 + 9, y / 8.0, z / 12.0 - 4) - 0.5);
+        if (a > 0.05) return 0;
+        return a < 0.028 && Noise.random01(seed ^ 0x27C1L, x >> 1, y >> 1, z >> 1) < 0.14 ? veinCrystal : veinRock;
+    }
+
     int blockAt(int wx, int y, int wz, Col c) {
         int x = wx - ox, z = wz - oz;
         Extra e = c.extra;
@@ -2331,6 +2352,10 @@ final class CreatorTerrain {
                 if (floor > 0) return floor;
             }
             // No ores on sky islands: ore resources are mined in the portal world.
+            if (c.veins) {
+                int vein = vein(x, y, z);
+                if (vein > 0) return vein;
+            }
             // Wavy strata bands: mostly stone up high, mostly deep stone towards the tip.
             int band = Math.floorDiv(y + c.strataOff, 5);
             int k = Math.floorMod(band * 7 + (band >> 2), 5);

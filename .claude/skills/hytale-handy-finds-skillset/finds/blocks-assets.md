@@ -38,6 +38,13 @@
   `Metal_Bronze_Pipe_*`, `Metal_Gold_Pipe_*`; `Rock_Gold_Brick` and its shapes; `Rock_Crystal_Purple_Block`, `_Cyan_`, `_Yellow_`, `_Blue_`. **[jar]**
 - A gear picture for particles: `Particles/Textures/Shapes/Gear.png`. Particle systems: `Firework_GS`, `Teleport`, `Dust_Sparkles_Light`. **[jar]**
 
+## Builds and vehicles (Pull #27)
+
+- Crystals named `Rock_Crystal_<color>_Large` need a full block under them, and give light. `Furniture_Temple_Light_Brazier` has a Use interaction. **[jar]**, placed **[server]**
+- `cs.getChunkSectionReferenceAtBlockAsync(x, y, z)` loads one section of 16 blocks. With nobody near it unloads quickly, so join all the loads and build right after in `world.execute`. **[server]**
+- A turning part of a vehicle: `Idle.blockyanim` with 3 keys of 120 degrees, linear (Hytale does this in `Campfire_Spinning.blockyanim`). **[jar]**, not seen in game
+- A block that isn't a full cube (pipe, crystal, half block) is no ground for `PortalFrames.groundY`; a full metal block is. Look for the ground with `Builds.groundUnder`, or a build climbs on itself.
+
 ## Particles and sky (Pull #26)
 
 - One burst: `"SpawnBurst": true` with the same number in `SpawnRate`, `TotalParticles` and `MaxConcurrentParticles`. `Color` goes inside the frames of `Animation`. A `.particlesystem`
