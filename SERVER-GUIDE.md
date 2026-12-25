@@ -388,7 +388,6 @@ New lines (the file fills itself in on the first start):
 | `islandCreateCooldownSeconds` | Wait between island creations and after a delete (600 = 10 min) |
 | `tiers` | Rank list; `default` is the base rank (maxIslands 1) |
 | `autoIslandOnFirstJoin` | `false`: new players start in the lobby (recommended) |
-| `operatorAllowlist` | Ops lockdown, see below |
 | `terrainV7SinceMillis` | Set automatically. Don't change it |
 | `configVersion` | Set automatically. Don't change it |
 
@@ -400,12 +399,10 @@ Ops get every permission: no island limit, 1500-wide islands, and they bypass ev
 Only you should be op.
 
 1. Check who is op: they are listed in `permissions.json` in the server folder. Remove anyone else in the server console with `op remove <name>` (type `/help op` if that name differs on your version).
-2. In config.json, put your own name (or UUID) in the allowlist:
-   `"operatorAllowlist": ["YourHytaleName"],`
-   With this set, the plugin's op sync gives full rights only to you, even if someone else ends up
-   on the op list by mistake (it logs a warning when that happens).
-3. If you use LuckPerms and someone was op before, also run `lp user <name> parent remove operator`.
-4. Never give out `skyislands.unlimited` or `skyislands.admin` to normal players.
+2. With LuckPerms installed, the server's own op list isn't enough. Give full rights once in the console:
+   `lp user <name> parent add operator`. Take them away with `lp user <name> parent remove operator`.
+   (Up to 0.20.0 the plugin did this by itself for everyone on the op list. It doesn't any more.)
+3. Never give out `skyislands.unlimited` or `skyislands.admin` to normal players.
 
 ## Kick and ban
 

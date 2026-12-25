@@ -30,7 +30,6 @@ import java.nio.file.Path;
  *   "terrainV21SinceMillis": ...,  // filled in automatically: islands made after this get the Pull #21 water and cave fixes
  *   "terrainV27SinceMillis": ...,  // filled in automatically: islands made after this get the Pull #27 towers, gears and veins
  *   "autoIslandOnFirstJoin": false, // true = new players get a random island right away (old behaviour)
- *   "operatorAllowlist": ["YourName"], // ops lockdown: only these players get full rights from the op sync
  *   "tiers": [                     // rank tiers; a player gets the highest tier whose permission
  *     {"name":"default","maxWidth":600,"maxIslands":3},   // "skyislands.tier.<name>" they hold.
  *     {"name":"tier2","maxWidth":1000,"maxIslands":4}     // The first entry is the default tier.
@@ -56,11 +55,6 @@ public final class SkyConfig {
         return small ? Math.min(CREATE_COOLDOWN_SMALL_SECONDS, CREATE_COOLDOWN_SECONDS) * 1000L : createCooldownMillis();
     }
 
-    /**
-     * Ops lockdown: if not empty, only these players (UUIDs or usernames, lower case) get full operator
-     * rights from the plugin's op sync, even if someone else ends up on the server's op list.
-     */
-    public static volatile java.util.Set<String> OPERATOR_ALLOWLIST = java.util.Set.of();
     /** New players get a random island built on their first join (old behaviour) instead of starting in the lobby. */
     public static volatile boolean AUTO_ISLAND_ON_FIRST_JOIN = false;
 
@@ -91,14 +85,6 @@ public final class SkyConfig {
         int adminMax = clamp(get(o, "adminMaxWidth", SkyGrid.ADMIN_MAX_ISLAND_WIDTH), SkyGrid.MAX_NEW_ISLAND_WIDTH, SkyGrid.MAX_ISLAND_WIDTH);
         SkyGrid.ADMIN_MAX_ISLAND_WIDTH = adminMax;
         // V7 terrain (shore slopes) for islands created from the first start of this version on.
-        java.util.Set<String> allow = new java.util.LinkedHashSet<>();
-        if (o.has("operatorAllowlist") && o.get("operatorAllowlist").isJsonArray()) {
-            for (com.google.gson.JsonElement e : o.getAsJsonArray("operatorAllowlist")) {
-                String v = e.getAsString().trim().toLowerCase(java.util.Locale.ROOT);
-                if (!v.isEmpty()) allow.add(v);
-            }
-        }
-        OPERATOR_ALLOWLIST = java.util.Set.copyOf(allow);
         boolean autoIsland = o.has("autoIslandOnFirstJoin") && o.get("autoIslandOnFirstJoin").getAsBoolean();
         AUTO_ISLAND_ON_FIRST_JOIN = autoIsland;
         long v7Since = o.has("terrainV7SinceMillis") ? o.get("terrainV7SinceMillis").getAsLong() : System.currentTimeMillis();
@@ -174,9 +160,6 @@ public final class SkyConfig {
         out.addProperty("terrainV21SinceMillis", v21Since);
         out.addProperty("terrainV27SinceMillis", v27Since);
         out.addProperty("autoIslandOnFirstJoin", autoIsland);
-        com.google.gson.JsonArray allowArr = new com.google.gson.JsonArray();
-        allow.forEach(allowArr::add);
-        out.add("operatorAllowlist", allowArr);
         com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
         for (Tiers.Tier tier : tierList) {
             JsonObject jt = new JsonObject();

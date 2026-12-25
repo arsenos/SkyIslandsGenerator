@@ -726,12 +726,12 @@
     {
      "icon": "🗺️",
      "en": {
-      "name": "Sky map",
-      "text": "`/i map` shows all the islands and where you are."
+      "name": "Island map",
+      "text": "`/i map` shows all the islands and where you are. Click one to see whose it is and how far away it is."
      },
      "fr": {
-      "name": "Carte du ciel",
-      "text": "`/i map` montre toutes les îles et où tu es."
+      "name": "Carte des îles",
+      "text": "`/i map` montre toutes les îles et où tu es. Clique une île pour voir à qui elle est et à quelle distance."
      },
      "state": "ok"
     },
@@ -739,11 +739,11 @@
      "icon": "🚀",
      "en": {
       "name": "Quick trips",
-      "text": "`/i lobby` and `/i market` take you there. The menu (`/i`) has a big Return to lobby button. `/i waypoints` shows where the top islands are."
+      "text": "`/i lobby` and `/i market` take you there. The menu (`/i`) has a big Return to lobby button. Its Explore group shows how far the places are."
      },
      "fr": {
       "name": "Trajets rapides",
-      "text": "`/i lobby` et `/i market` t'y amènent. Le menu (`/i`) a un gros bouton Retour à l'île de départ. `/i waypoints` montre où sont les meilleures îles."
+      "text": "`/i lobby` et `/i market` t'y amènent. Le menu (`/i`) a un gros bouton Retour à l'île de départ. Son groupe Explorer montre à quelle distance sont les lieux."
      },
      "state": "ok"
     },

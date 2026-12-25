@@ -219,10 +219,6 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
         com.skyislands.protect.IslandFlags.get().set(plot.id(), com.skyislands.protect.IslandFlags.Flag.PVP, Boolean.TRUE.equals(on));
     }
 
-    /** Pull #21: a new island is being started from the map, so an earlier PvP choice doesn't count any more. */
-    static void forgetPendingPvp(@Nonnull PlayerRef player) {
-        PENDING_PVP.remove(player.getUuid());
-    }
 
     private final IslandService service;
     private final int minWidth;
@@ -718,7 +714,7 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
         chosenSeed = seed;
         copiedCode = code;
         presetCell = cell;
-        // Pull #21: coming back from the map used to switch PvP off again (openBrowse clears it for a new island)
+        // Pull #21: coming back from the map used to switch PvP off again
         pvp = Boolean.TRUE.equals(PENDING_PVP.get(playerRef.getUuid()));
         return this;
     }

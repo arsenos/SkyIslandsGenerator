@@ -103,6 +103,15 @@ public class NextMenuTest {
         String menuUi = Files.readString(ui.resolve("IslandMenuPage.ui"));
         check(menuUi.indexOf("#Lobby") == menuUi.lastIndexOf("#Lobby") && menuUi.indexOf("#Lobby") > menuUi.indexOf("#Page3"), "one lobby button, outside the four groups, so it always shows");
 
+        // Pull #29: distances, the map to look around, and no rights given by the plugin at a join
+        check(com.skyislands.hub.HubService.distance(0, 0, 0, -100, false).equals("100 blocks N") && com.skyislands.hub.HubService.distance(0, 0, -100, 0, true).equals("100 blocs O"), "distance and direction, English and French");
+        var look = Class.forName("com.skyislands.ui.IslandMapPage").getDeclaredField("LOOK_ACTIONS");
+        look.setAccessible(true);
+        List<?> may = (List<?>) look.get(null);
+        check(may.contains("me") && may.contains("lobby") && may.contains("zoom:in") && !may.contains("build") && !may.contains("width") && !may.contains("auto") && !may.contains("watchYes"), "the map to look around can't build or change a width");
+        String join = Files.readString(Path.of("src/main/java/com/skyislands/PlayerJoinListener.java"));
+        check(!join.contains("operator") && !join.contains("permissions.json"), "joining gives nobody operator rights");
+
         // Back: the page before, not every step in between
         var from = Class.forName("com.skyislands.ui.OpenPages").getDeclaredMethod("cameFrom", com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class,
                 com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class);

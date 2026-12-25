@@ -308,6 +308,12 @@ public class PagePreviews {
             ui.set("#Back.Text", t("Back to creator"));
             if (ask == 1) ui.set("#BuildButtons.Visible", false).set("#WatchButtons.Visible", true).set("#StatusText.Visible", true).set("#StatusText.Text", fr ? "Veux-tu regarder l'île se construire ?" : "Would you like to watch the island being built?");
             save("map " + (ask + 1));
+            if (ask == 1) {   // Pull #29: the same page, only to look around
+                ui.set("#WatchButtons.Visible", false).set("#StatusText.Visible", false).set("#WidthRow.Visible", false).set("#Back.Text", t("Back")).set("#PageTitle.Text", t("Island map"));
+                for (int i : new int[]{3, 4, 5}) ui.set("#Legend[" + i + "].Visible", false);
+                ui.set("#PickPlate #Title.Text", t("Clicked island")).set("#InfoTitle.Text", fr ? "L'île de Miri" : "Miri's island").set("#Info.Text", fr ? "Propriétaire : Miri. 300 blocs de large, en 450, -700. 1240 blocs NE de toi." : "Owner: Miri. 300 blocks wide, at 450, -700. 1240 blocks NE of you.");
+                save("map 3 look");
+            }
         }
     }
 

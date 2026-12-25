@@ -49,6 +49,8 @@ public class Previews {
         UiPreview ui = new UiPreview(ROOTS, 1500, 1080);
         ui.append(P + "IslandMenuPage.ui");
         ui.set("#Hint.Text", new String[]{"Pick what you want to do. You can also type the commands: see All commands.", "Pick where you want to go.", "Vote, do bounties, and see how you rank.", "New here? Start with the first steps."}[page]);
+        String[] far = {"Starter Lobby: 3761 blocks NE", "Market Island: 3417 blocks NE", "Survival Gate (found by Miri): 3829 blocks NE", "#1 Glassreach (14 votes): 910 blocks W", "#2 Puffrise Isle (11 votes): 1204 blocks S", "#3 Miri's island 1 (9 votes): 2210 blocks SE"};
+        for (int i = 0; i < far.length; i++) ui.set("#Place" + i + ".Text", far[i]).set("#Place" + i + ".Visible", true);
         ui.set("#Page" + page + ".Visible", true).set("#TabOn" + page + ".Visible", true).set("#TabGear" + page + ".Visible", false);
         return ui;
     }

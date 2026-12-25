@@ -239,7 +239,6 @@ public final class IslandCommand extends AbstractPlayerCommand {
         }
     }
 
-    /** /island map : browse the sky and pick a spot for a new island. */
     /** /island list : every island, with Visit and Vote buttons. */
     static final class ListCmd extends AbstractPlayerCommand {
         private final IslandService service;
@@ -257,11 +256,12 @@ public final class IslandCommand extends AbstractPlayerCommand {
         }
     }
 
+    /** /island map : look around the sky. */
     static final class MapCmd extends AbstractPlayerCommand {
         private final IslandService service;
 
         MapCmd(IslandService service) {
-            super("map", "Open the sky map and pick a spot for a new island");
+            super("map", "Open the map of all islands");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
         }

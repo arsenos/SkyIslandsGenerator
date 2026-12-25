@@ -2,6 +2,7 @@
   "version": "0.21.0",
   "en": [
     "The menu (/i) has a big Return to lobby button, whichever group you're on.",
+    "The island map is now only for looking around: click an island to see whose it is. Explore shows how far each place is.",
     "Pages opened from the menu work again, and so does the Language button. Every page has Back, and an X to close it.",
     "Island settings have a Visitors tab: kick, ban or unban someone with a button.",
     "My stall, in the Market guide: set prices, collect your money and manage your chest with buttons.",
@@ -10,6 +11,7 @@
   ],
   "fr": [
     "Le menu (/i) a un gros bouton Retour à l'île de départ, dans tous les groupes.",
+    "La carte des îles sert maintenant à regarder : clique une île pour voir à qui elle est. Explorer montre la distance de chaque lieu.",
     "Les pages ouvertes depuis le menu marchent de nouveau, et le bouton Langue aussi. Chaque page a Retour, et un X pour la fermer.",
     "Les réglages de l'île ont un onglet Visiteurs : expulse, bannis ou débannis quelqu'un avec un bouton.",
     "Mon kiosque, dans le Guide du marché : fixe tes prix, prends ton argent et gère ton coffre avec des boutons.",

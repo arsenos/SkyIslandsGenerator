@@ -611,7 +611,34 @@ public final class HubService {
                 .replaceFirst("^(#\\d+ )(.+)'s island( \\d+)? \\(", "$1L'île$3 de $2 (");
     }
 
-    private static String where(double[] from, double x, double z) {
+/** Pull #29: for the Explore group of the menu: each place with its distance and direction from this player, in their language. */
+@Nonnull
+public static List<String> places(@Nonnull com.hypixel.hytale.server.core.universe.PlayerRef player) {
+    double[] from;
+    try {
+        Vector3d v = player.getTransform().getPosition();
+        from = new double[]{v.x, v.y, v.z};
+    } catch (RuntimeException e) {
+        return List.of();
+    }
+    List<String> lines = computeLines(from, true);
+    boolean fr = com.skyislands.social.Fr.isFrench(player);
+    List<String> out = new ArrayList<>();
+    for (String l : lines.subList(Math.min(1, lines.size()), lines.size())) {
+        String s = l.replace("  (/i market)", "");
+        out.add(fr ? french(s) : s);
+    }
+    return out;
+}
+
+/** "320 blocks NE", "320 blocs NE". */
+@Nonnull
+public static String distance(double fromX, double fromZ, double x, double z, boolean fr) {
+    String s = where(new double[]{fromX, 0, fromZ}, x, z);
+    return fr ? french(s) : s;
+}
+
+private static String where(double[] from, double x, double z) {
         double dx = x - from[0], dz = z - from[2];
         return (int) Math.round(Math.hypot(dx, dz)) + " blocks " + compass(dx, dz);
     }
@@ -734,23 +761,8 @@ public final class HubService {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            double[] from;
-            try {
-                Vector3d v = player.getTransform().getPosition();
-                from = new double[]{v.x, v.y, v.z};
-            } catch (RuntimeException e) {
-                from = null;
-            }
-            List<String> lines = computeLines(from, true);
-            if (lines.isEmpty()) {
-                say(ctx, "No waypoints yet.");
-                return;
-            }
-            boolean fr = com.skyislands.social.Fr.isFrench(player);
-            // Pull #25: a page. The first line is the title of the lobby's board
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Where things are").sign(com.skyislands.ui.Sheet.Sign.MAP).hint("Distance and direction from you.").go("Island map", "island map");
-            for (String l : lines.subList(1, lines.size())) sheet.pair(fr ? french(l) : l);
-            sheet.open(ctx);
+            // Pull #29: no page of its own any more. The Explore group of the menu says the same, beside its buttons
+            if (service != null) com.skyislands.command.IslandMenuPage.openExplore(service, player, ref, store, ctx.sender());
         }
     }
 
