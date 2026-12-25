@@ -166,9 +166,9 @@ Menu = `command/IslandMenuPage.java` + `.ui`. Settings = `command/IslandSettings
 - **On: Sam decided it on Dec 24.** Look up point 12 first, then turn it on for the server, or report the exact setting if it's a server file outside this mod (then Sam
   changes it). Each player should still be able to turn it on or off for themselves: check that.
 - A moderator's mute must also stop the voice, or say clearly in the report that it can't.
-- A rule in the rules, in both languages. **Draft: Sam has to approve the words first, so ask before you put it in.**
-  - English: "Voice chat: the same rules count when you talk. No shouting, loud music or sounds to annoy people, and don't record anyone without their yes."
-  - French: "Chat vocal : les mêmes règles comptent quand tu parles. Pas de cris, de musique forte ni de sons pour déranger, et n'enregistre personne sans son accord."
+- A rule in the rules, in both languages. **Sam approved these words on Dec 24. Nothing about recording: Sam doesn't mind players recording or streaming.**
+  - English: "Voice chat: the same rules count when you talk. No shouting, loud music or sounds to annoy people."
+  - French: "Chat vocal : les mêmes règles comptent quand tu parles. Pas de cris, de musique forte ni de sons pour déranger."
   - The rules in `welcome/WelcomeService` are only written when `rules.txt` and `rules-fr.txt` don't exist, so the two files on the server need the line too.
 - The line "Voice chat" in `discord-features.json` goes from `soon` to `ok`, and `whatsnew.json` gets a line.
 
