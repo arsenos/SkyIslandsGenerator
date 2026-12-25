@@ -61,10 +61,9 @@ public final class ReportPage extends InteractiveCustomUIPage<ReportPage.Data> {
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
-        Fr.ui(cmd, player, "#PageTitle.Text", "Report a player", "#NameLabel.Text", "Who", "#ReasonLabel.Text", "What happened",
-                "#Close.Text", "Close", "#Send.Text", "Send to the staff");
+        Fr.ui(cmd, player, "#PageTitle.Text", "Report a player", "#NameLabel.Text", "Who", "#ReasonLabel.Text", "What happened", "#Send.Text", "Send to the staff");
         cmd.set("#Hint.Text", Fr.text(player, "Only the staff sees it. Pick a player, or type the name of someone who left."));
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#Close", new EventData().append(Data.KEY_ACTION, "close"), false);
+        com.skyislands.ui.OpenPages.keys(cmd, events, player);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Send", new EventData().append(Data.KEY_ACTION, "send")
                 .append(Data.KEY_NAME, "#NameInput.Value").append(Data.KEY_REASON, "#ReasonInput.Value"), false);
         List<String> names = new ArrayList<>();
@@ -86,10 +85,8 @@ public final class ReportPage extends InteractiveCustomUIPage<ReportPage.Data> {
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
         UICommandBuilder cmd = new UICommandBuilder();
-        if (a.equals("close")) {
-            close();
-            return;
-        } else if (a.startsWith("pick:")) {
+        if (com.skyislands.ui.OpenPages.nav(player, this, a)) return;
+        if (a.startsWith("pick:")) {
             cmd.set("#NameInput.Value", a.substring(5));
             cmd.set("#StatusText.Text", "");
         } else if (a.equals("send")) {

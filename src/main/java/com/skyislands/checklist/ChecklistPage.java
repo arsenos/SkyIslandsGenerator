@@ -137,7 +137,7 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         try {
             Player p = store.getComponent(ref, Player.getComponentType());
             if (p == null) return;
-            p.getPageManager().openCustomPage(ref, store, new ChecklistPage(player, dataDir, builtIn, custom, progress));
+            com.skyislands.ui.OpenPages.show(store, ref, new ChecklistPage(player, dataDir, builtIn, custom, progress));
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the Testing Checklist for " + player.getUsername());
             player.sendMessage(com.skyislands.social.Fr.raw(player, "[SkyIslands] The Testing Checklist could not be opened. The log has why."));
@@ -177,7 +177,7 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         bind(events, "#OnlyLeftOn", "only");
         bind(events, "#Add", "add");
         cmd.set("#Add.Visible", !formOpen);
-        bind(events, "#Close", "close");
+        com.skyislands.ui.OpenPages.keys(cmd, events, player);
         cmd.set("#StatusText.Text", status);
 
         // Left column: one button per group, with its progress.
@@ -304,15 +304,11 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
                 .append(Data.KEY_ACTION, action), false);
     }
 
-    /** "2 x Bread, Cow Egg", each name in the tester's own language: the game puts the names in from its own list. */
-    private static Message itemNames(List<ChecklistData.Give> gives) {
-        List<Message> parts = new ArrayList<>();
-        for (ChecklistData.Give g : gives) {
-            String before = (parts.isEmpty() ? "" : ", ") + (g.amount() > 1 ? g.amount() + " x " : "");
-            if (!before.isEmpty()) parts.add(Message.raw(before));
-            parts.add(Clock.name(g.item(), g.item()));
-        }
-        return Message.join(parts.toArray(new Message[0]));
+    /** "2 x Bread, Cow Egg", each name in the tester's own language. */
+    private String itemNames(List<ChecklistData.Give> gives) {
+        List<String> parts = new ArrayList<>();
+        for (ChecklistData.Give g : gives) parts.add((g.amount() > 1 ? g.amount() + " x " : "") + Clock.name(player, g.item(), g.item()));
+        return String.join(", ", parts);
     }
 
     private ChecklistData.Category categoryOf(String id) {
@@ -338,10 +334,7 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         status = "";
         if (!a.startsWith("del:")) sureDelete = null;
         try {
-            if (a.equals("close")) {
-                close();
-                return;
-            } else if (a.equals("only")) {
+            if (com.skyislands.ui.OpenPages.nav(player, this, a)) return; else if (a.equals("only")) {
                 onlyLeft = !onlyLeft;
             } else if (a.startsWith("cat:")) {
                 category = a.substring(4);

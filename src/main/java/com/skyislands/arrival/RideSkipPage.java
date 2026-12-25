@@ -22,7 +22,7 @@ import javax.annotation.Nonnull;
  * Pull #28: a Skip key on the screen during the arrival ride. A layer on the screen (HUD) takes no clicks in Hytale, so this
  * is a small page without the dark background. Esc puts it away and the ride goes on. Off with "skipButton" in arrival.json.
  */
-final class RideSkipPage extends InteractiveCustomUIPage<RideSkipPage.Data> {
+public final class RideSkipPage extends InteractiveCustomUIPage<RideSkipPage.Data> {
 
     static final String PAGE_UI = "Pages/SkyIslands/RideSkipPage.ui";
 

@@ -67,13 +67,13 @@ Group #Frame {
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60);
-      $S.@PurpleKey #Close { @Text = "Close"; @Anchor = (Width: 180); }
+      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
       Group { FlexWeight: 1; }
     }
   }
 
+  $S.@CloseKey #X {}
   $S.@TopGears {}
   Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignSettings.png"; }
 }
 
-$C.@BackButton {}

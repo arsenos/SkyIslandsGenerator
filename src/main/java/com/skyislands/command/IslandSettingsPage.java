@@ -125,7 +125,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
     }
 
     private void fill(UICommandBuilder cmd, UIEventBuilder events) {
-        bind(events, "#Close", "close");
+        com.skyislands.ui.OpenPages.keys(cmd, events, player);
         bind(events, "#TabPerms", "tab:perms");
         bind(events, "#TabTrust", "tab:trust");
         bind(events, "#TabName", "tab:name");
@@ -137,7 +137,6 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         Clock.tab(cmd, "#TabName", fr(player, "Name and arrival"), tab == Tab.NAME);
         Clock.tab(cmd, "#TabPartners", fr(player, "Partners"), tab == Tab.PARTNERS);
         cmd.set("#StatusText.Text", fr(player, status));
-        com.skyislands.social.Fr.ui(cmd, player, "#Close.Text", "Close");   // Pull #15 (item 21)
         cmd.clear("#Rows");
         cmd.set("#NamePanel.Visible", tab == Tab.NAME);
         IslandPlot plot = plot();
@@ -399,10 +398,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
-        if (a.equals("close")) {
-            close();
-            return;
-        }
+        if (com.skyislands.ui.OpenPages.nav(player, this, a)) return;
         IslandPlot plot = plot();
         // only the owner (or staff) may change anything: the island was picked by targetIsland on open
         boolean allowed = plot != null && (plot.ownerUuid().equals(player.getUuid().toString())

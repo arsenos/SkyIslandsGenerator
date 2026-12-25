@@ -58,14 +58,15 @@ final class TitlesPage extends InteractiveCustomUIPage<TitlesPage.Data> {
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
-        Fr.ui(cmd, player, "#PageTitle.Text", "My titles", "#Close.Text", "Close", "#Achievements.Text", "Achievements", "#Clear.Text", "Show no title");
+        Fr.ui(cmd, player, "#PageTitle.Text", "My titles", "#Achievements.Text", "Achievements", "#Clear.Text", "Show no title");
         fill(cmd, events);
     }
 
     private void fill(UICommandBuilder cmd, UIEventBuilder events) {
         SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
         String lang = Lang.of(player);
-        bind(events, "#Close", "close");
+        com.skyislands.ui.OpenPages.keys(cmd, events, player);
+        cmd.set("#Achievements.Visible", !com.skyislands.ui.OpenPages.backLeadsTo(this, com.skyislands.ui.Sheet.PAGE));
         bind(events, "#Achievements", "list");
         bind(events, "#Clear", "clear");
         cmd.set("#Hint.Text", Fr.text(player, d.achievements.isEmpty() ? "No title yet. Every achievement gives you one."
@@ -90,10 +91,7 @@ final class TitlesPage extends InteractiveCustomUIPage<TitlesPage.Data> {
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
-        if (a.equals("close")) {
-            close();
-            return;
-        }
+        if (com.skyislands.ui.OpenPages.nav(player, this, a)) return;
         if (a.equals("list")) {
             OpenPages.run(player, player, this, "achievements");
             return;

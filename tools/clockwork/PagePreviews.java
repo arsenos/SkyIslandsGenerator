@@ -210,7 +210,6 @@ public class PagePreviews {
                 : new String[]{"1. Go to the market island with /i market.", "2. Click the sign of a free stall. /market claim takes the nearest one for you instead.",
                 "3. The stall is yours: only you can build there. /market where tells you where it is.", "4. Done with it? Empty its chest, then /market unclaim."};
         for (int i = 0; i < l.length; i++) ui.set(row("#Rows", i, "WelcomeRow") + "#Text.Text", l[i]);
-        ui.set("#Shop.Visible", true);
         save("market guide");
 
         open("MarketShopPage");

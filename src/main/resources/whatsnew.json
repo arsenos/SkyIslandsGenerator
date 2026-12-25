@@ -1,15 +1,17 @@
 {
   "version": "0.20.0",
   "en": [
-    "The language button works again: pick French and the menu comes back in French right away. Every other button in the menu is safer too.",
+    "Pages opened from the menu work again, and so does the Language button. Every page has Back, and an X to close it.",
     "Island settings have a Visitors tab: kick, ban or unban someone with a button.",
     "My stall, in the Market guide: set prices, collect your money and manage your chest with buttons.",
-    "Pick your chat titles from the Achievements page, report a player from the Help group, and skip the arrival ride with a button."
+    "Pick your chat titles from the Achievements page, report a player from the Help group, and skip the arrival ride with a button.",
+    "/i visit alone opens the list of islands, and Show my border can be seen from far away."
   ],
   "fr": [
-    "Le bouton de langue marche de nouveau : choisis le français et le menu revient tout de suite en français. Tous les autres boutons du menu sont plus fiables aussi.",
+    "Les pages ouvertes depuis le menu marchent de nouveau, et le bouton Langue aussi. Chaque page a Retour, et un X pour la fermer.",
     "Les réglages de l'île ont un onglet Visiteurs : expulse, bannis ou débannis quelqu'un avec un bouton.",
     "Mon kiosque, dans le Guide du marché : fixe tes prix, prends ton argent et gère ton coffre avec des boutons.",
-    "Choisis tes titres dans la page Succès, signale un joueur depuis le groupe Aide, et passe le trajet d'arrivée avec un bouton."
+    "Choisis tes titres dans la page Succès, signale un joueur depuis le groupe Aide, et passe le trajet d'arrivée avec un bouton.",
+    "/i visit tout seul ouvre la liste des îles, et Montrer ma bordure se voit de loin."
   ]
 }

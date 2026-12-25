@@ -10,6 +10,23 @@ import java.util.regex.*;
  * (ui/OpenPages.run does it in the right order). Run from the repo's folder.
  */
 public class NextMenuTest {
+    static class A extends com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage {
+        A() {
+            super(null, com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime.CanDismiss);
+        }
+
+        @Override
+        public void build(com.hypixel.hytale.component.Ref<com.hypixel.hytale.server.core.universe.world.storage.EntityStore> r, com.hypixel.hytale.server.core.ui.builder.UICommandBuilder c,
+                          com.hypixel.hytale.server.core.ui.builder.UIEventBuilder e, com.hypixel.hytale.component.Store<com.hypixel.hytale.server.core.universe.world.storage.EntityStore> s) {
+        }
+    }
+
+    static class B extends A {
+    }
+
+    static class C extends A {
+    }
+
     static int bad;
 
     static void check(boolean ok, String what) {
@@ -36,6 +53,76 @@ public class NextMenuTest {
         }
         check(seen > 5 && wrong.isEmpty(), seen + " places close a menu, none opens the next one in the same go " + wrong);
 
+        // Sam, Dec 25: a text made of several parts (Message) in a menu disconnects the player. No class may send one.
+        List<String> messages = new ArrayList<>();
+        try (var s = Files.walk(Path.of("build/classes/java/main"))) {
+            for (Path p : s.filter(x -> x.toString().endsWith(".class")).toList()) {
+                if (new String(Files.readAllBytes(p), java.nio.charset.StandardCharsets.ISO_8859_1).contains(
+                        "(Ljava/lang/String;Lcom/hypixel/hytale/server/core/Message;)Lcom/hypixel/hytale/server/core/ui/builder/UICommandBuilder;")) messages.add(p.getFileName().toString());
+            }
+        }
+        check(messages.isEmpty(), "every menu text is plain text " + messages);
+        
+        // every key in every menu file has a click behind it, and every page can be left
+        Path ui = Path.of("src/main/resources/Common/UI/Custom/Pages/SkyIslands");
+        StringBuilder java = new StringBuilder();
+        Map<String, String> pages = new TreeMap<>();
+        try (var s = Files.walk(Path.of("src/main/java"))) {
+            for (Path p : s.filter(x -> x.toString().endsWith(".java")).toList()) {
+                String t = Files.readString(p);
+                Matcher m = Pattern.compile("([A-Za-z]+)\\.ui\"").matcher(t);
+                while (m.find()) pages.merge(m.group(1), t, String::concat);
+            }
+        }
+        List<String> dead = new ArrayList<>(), noWayOut = new ArrayList<>(), boxes = new ArrayList<>();
+        int keys = 0, files = 0;
+        try (var s = Files.list(ui)) {
+            for (Path p : s.filter(x -> x.toString().endsWith(".ui")).sorted().toList()) {
+                String name = p.getFileName().toString().replace(".ui", ""), t = Files.readString(p), src = pages.getOrDefault(name, "");
+                if (Pattern.compile("(?<!Focus)OutlineColor:").matcher(t).find()) boxes.add(name);
+                Matcher m = Pattern.compile("(?:@\\w*Key|TextButton|Button) #(\\w+)").matcher(t);
+                while (m.find()) {
+                    String id = m.group(1);
+                    if (id.equals("X") || id.equals("Back")) continue;   // checked below
+                    keys++;
+                    String base = id.replaceAll("(On|Red)$", ""), stem = base.replaceAll("\\d+$", "");
+                    boolean named = src.contains("#" + id + "\"") || src.contains("#" + base + "\"") || !stem.equals(base) && src.contains("#" + stem + "\"")
+                            || src.contains("\"" + Character.toLowerCase(id.charAt(0)) + id.substring(1) + "\"");
+                    if (!named) dead.add(name + " #" + id);
+                }
+                if (!t.contains("$S.@Frame {}")) continue;
+                files++;
+                boolean keysBound = src.contains("OpenPages.keys(") || src.contains("OpenPages.closeKey(") || src.contains("\"#X\"");
+                if (!t.contains("@CloseKey #X") || !t.contains("#Back ") || !keysBound || !src.contains("OpenPages.nav(") && !src.contains("\"close\"")) noWayOut.add(name);
+            }
+        }
+        check(keys > 80 && dead.isEmpty(), keys + " keys in the menu files, each named in its page's code " + dead);
+        check(files > 12 && noWayOut.isEmpty(), files + " pages with a frame, each with Back and X " + noWayOut);
+        check(boxes.isEmpty(), "no text has the outline that shows as dark boxes " + boxes);
+        
+        // Back: the page before, not every step in between
+        var from = Class.forName("com.skyislands.ui.OpenPages").getDeclaredMethod("cameFrom", com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class,
+                com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class);
+        from.setAccessible(true);
+        A menu = new A(), menu2 = new A();
+        B list = new B(), list2 = new B();
+        C card = new C();
+        from.invoke(null, menu, null);
+        from.invoke(null, list, menu);
+        from.invoke(null, list2, list);
+        from.invoke(null, card, list2);
+        check(com.skyislands.ui.OpenPages.backLeadsTo(list, A.class) && com.skyislands.ui.OpenPages.backLeadsTo(list2, A.class)
+                && com.skyislands.ui.OpenPages.backLeadsTo(card, B.class), "Back goes to the page before, and page 2 of a list goes back to the menu");
+        from.invoke(null, menu2, card);
+        from.invoke(null, list2, card);   // Back from the card: the list keeps its own way back
+        check(!com.skyislands.ui.OpenPages.backLeadsTo(menu2, C.class) && com.skyislands.ui.OpenPages.backLeadsTo(list2, A.class), "no going round in circles");
+        
+        var scale = SocialService.class.getDeclaredMethod("borderScale", double.class, double.class);
+        scale.setAccessible(true);
+        check((float) scale.invoke(null, 5.0, 1.0) == 1f && (float) scale.invoke(null, 200.0, 1.0) == 10f, "border sparks grow with the distance");
+        String border = Files.readString(Path.of("src/main/resources/Server/Particles/SkyIslands/SkyIslands_Border.particlesystem"));
+        check(border.contains("\"CullDistance\": 700"), "the border can be seen from the middle of the widest island (half of 800, and its corners)");
+        
         Path dir = Files.createTempDirectory("skylang");
         SocialStore.load(dir);
         SocialStore.player("a-player").lang = Lang.FR;

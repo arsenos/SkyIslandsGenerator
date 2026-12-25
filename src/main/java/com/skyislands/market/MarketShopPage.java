@@ -108,8 +108,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
 
         // Pull #15 (item 21): French for French players
         boolean fr = com.skyislands.social.Fr.isFrench(player);
-        com.skyislands.social.Fr.ui(cmd, player, "#ColItem.Text", "Item", "#ColPrice.Text", "Price each", "#ColStock.Text", "In stock",
-                "#Close.Text", "Close", "#Prev.Text", "Previous", "#Next.Text", "Next");
+        com.skyislands.social.Fr.ui(cmd, player, "#ColItem.Text", "Item", "#ColPrice.Text", "Price each", "#ColStock.Text", "In stock", "#Prev.Text", "Previous", "#Next.Text", "Next");
         cmd.set("#ShopTitle.Text", s == null ? (fr ? "Kiosque libre n°" : "Free stall #") + (stallIndex + 1)
                 : fr ? "Kiosque n°" + (stallIndex + 1) + " de " + s.ownerName : s.ownerName + "'s stall #" + (stallIndex + 1));
         String hint;
@@ -132,8 +131,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
                 ? (fr ? "Tu n'as encore rien en vente : /market price <objet> <prix>." : "You have no offers yet: /market price <item> <price>.")
                 : (fr ? "Ce kiosque n'a encore rien à vendre." : "This stall has nothing for sale yet."));
         cmd.clear("#Rows");
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#Close",
-                new EventData().append(Data.KEY_ACTION, "close"), false);
+        com.skyislands.ui.OpenPages.keys(cmd, events, player);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Guide",
                 new EventData().append(Data.KEY_ACTION, "guide"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Prev",
@@ -146,7 +144,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
             Offer o = all.get(from + i);
             String row = "#Rows[" + i + "]";
             cmd.append("#Rows", ROW_UI);
-            cmd.set(row + " #Name.Text", com.skyislands.ui.Clock.name(o.item, MarketService.pretty(o.item)));   // Pull #24: in the player's language
+            cmd.set(row + " #Name.Text", com.skyislands.ui.Clock.name(player, o.item, MarketService.pretty(o.item)));   // Pull #24: in the player's language
             cmd.set(row + " #Icon.ItemId", com.skyislands.ui.Clock.item(o.item));   // Pull #24: the item's own picture
             cmd.set(row + " #Price.Text", cur.format(o.price));
             cmd.set(row + " #Stock.Text", o.stock < 0 ? "?" : o.stock == 0 ? (fr ? "Épuisé" : "Sold out") : String.valueOf(o.stock));
@@ -165,10 +163,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
-        if (a.equals("close")) {
-            close();
-            return;
-        }
+        if (com.skyislands.ui.OpenPages.nav(player, this, a)) return;
         if (a.equals("guide")) {
             MarketGuidePage.open(player, ref, store, stallIndex);
             return;

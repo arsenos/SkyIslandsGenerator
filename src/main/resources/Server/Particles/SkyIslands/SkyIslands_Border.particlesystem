@@ -5,7 +5,7 @@
     }
   ],
   "LifeSpan": 2.5,
-  "CullDistance": 64,
+  "CullDistance": 700,
   "BoundingRadius": 3,
   "IsImportant": true
 }

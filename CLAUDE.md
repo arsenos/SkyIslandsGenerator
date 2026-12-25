@@ -9,7 +9,7 @@ Builds and tests happen on Sam's PC.
 ## Where it stands
 - Last merged: Pulls #21 to #27 in one go (merge of #27), version 0.19.0 (Dec 25, 2026). It runs on Sam's server since Dec 25, 0 errors at the
   start; the look is not tested in the game yet. #22 still says "open" on GitHub because it pointed at pull-21, but all of it is in main.
-- Pull #28, version 0.20.0 (Dec 25, 2026, branch pull-28): the Language button, and buttons for typed commands (Visitors tab, My stall, My titles, Report a player, Skip), plus the
+- Pull #28, version 0.20.0 (Dec 25, 2026, branch pull-28): the Language button, and buttons for typed commands (Visitors tab, My stall, My titles, Report a player, Skip), Back and X on every page, the /testlist crash, dead buttons, plus the
   `PMBBSR.bat` and `Merge-Pull.bat` fix. Not merged, not tried in the game. See `PULL-28-REPORT.md`.
 - Before that: Pulls #17 to #20, version 0.12.0 (Dec 24, 2026).
 - Pull #21, version 0.13.0 (Dec 24, 2026): creator defaults, "Use my last island", map fix, new places, bugs from the
@@ -51,8 +51,8 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   a gear on top.
 - Gears: gold and copper, light edge, open spokes, a crystal in the center (purple, teal or gold). They turn in menus (`Sprite`). Small gear beside
   a friend: green center = online, dark = away. Progress bars: teal fill that ends in a gear.
-- Buttons are thick raised metal keys: gold frame, bright face, light strip on top, dark thick side below, a rivet left and right, white text with a
-  dark outline (Hytale has no text shadow). Pointed at: rises, brighter, gold glow. Pressed: sinks, the side disappears.
+- Buttons are thick raised metal keys: gold frame, bright face, light strip on top, dark thick side below, a rivet left and right, white text
+  without an outline (Sam, Dec 25: `OutlineColor` shows as dark boxes behind the words). Pointed at: rises, brighter, gold glow. Pressed: sinks, the side disappears.
 - Button colors: gold = main action, buying, and the picked tab; purple = travel and changing page; teal = friendly actions; red = danger; gray = locked.
 - Gold frame #D9A441, light edge #F6E3A8, dark gold #7A5520. Copper #C4703A, dark copper #6E3A1E, brass #B8862F. Crystals: purple #7A4FE0, teal #4FD1D9.
 - Panel navy #12133C, row #1B1B52, selected row #33258A, shadow #04051A.
@@ -113,6 +113,9 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
 - **From one menu to the next:** never `close()` and then open a page: the new page's buttons can be dead. Open it over the old one, or `ui/OpenPages.run(player, sender, page, command)`
   for a button that stands for a command (Pull #28; `NextMenuTest` checks it).
+- **A new page:** open it with `ui/OpenPages.show`, call `OpenPages.keys` in its build and `OpenPages.nav` first in its click handler, and put `#Back` in the footer and
+  `$S.@CloseKey #X {}` before `$S.@TopGears {}`. Back reopens the same page object, so its `build` must reset flags like `done`.
+- **Menu texts are plain Strings**, never a `Message`: a joined one disconnects the player (it did in /testlist).
 - New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in
   `normalized()`, a `Field`, a row, help and values in `IslandCreatorPage`, and the French in `lang/fr-ui.txt`.
 - The Hytale jar can't be downloaded in Claude's cloud, so a guessed API name breaks Sam's build (it did in #19). Use only calls

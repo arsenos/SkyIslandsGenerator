@@ -86,7 +86,7 @@ public final class LanguagePage extends InteractiveCustomUIPage<LanguagePage.Dat
             Store<EntityStore> store = ref.getStore();
             Player p = store.getComponent(ref, Player.getComponentType());
             if (p == null) return;
-            p.getPageManager().openCustomPage(ref, store, new LanguagePage(service, player, thenWelcome, then));
+            com.skyislands.ui.OpenPages.show(store, ref, new LanguagePage(service, player, thenWelcome, then));
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the language page for " + player.getUsername());
             player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + "Type /lang en for English, or /lang fr pour le français."));
@@ -102,10 +102,16 @@ public final class LanguagePage extends InteractiveCustomUIPage<LanguagePage.Dat
                 new EventData().append(Data.KEY, Lang.EN), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#French",
                 new EventData().append(Data.KEY, Lang.FR), false);
+        // a new player picks first; from the menu they can go back or close without a pick
+        cmd.set("#Back.Visible", !thenWelcome);
+        cmd.set("#X.Visible", !thenWelcome);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Back", new EventData().append(Data.KEY, "back"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#X", new EventData().append(Data.KEY, "close"), false);
     }
 
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
+        if (!thenWelcome && com.skyislands.ui.OpenPages.nav(player, this, data.lang)) return;
         if (!Lang.FR.equals(data.lang) && !Lang.EN.equals(data.lang)) {   // never save a language nobody picked
             LOG.at(Level.WARNING).log("[SkyIslands] Language page: unreadable pick from " + player.getUsername());
             return;

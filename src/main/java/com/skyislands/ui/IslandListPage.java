@@ -101,7 +101,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         // Pull #15 (item 21): French for French players
         com.skyislands.social.Fr.ui(cmd, player, "#PageTitle.Text", "Islands of the sky", "#ColIsland.Text", "Island",
                 "#ColBiome.Text", "Biome / width", "#ColVotes.Text", "Votes", "#ConfirmCancel.Text", "Cancel",
-                "#ConfirmDelete.Text", "Delete", "#Close.Text", "Close");
+                "#ConfirmDelete.Text", "Delete");
         fill(cmd, events);
     }
 
@@ -149,8 +149,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
                 new EventData().append(Data.KEY_ACTION, "sort"), false);
         cmd.set("#StatusText.Text", com.skyislands.social.Fr.text(player, status));
         cmd.clear("#Rows");
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#Close",
-                new EventData().append(Data.KEY_ACTION, "close"), false);
+        com.skyislands.ui.OpenPages.keys(cmd, events, player);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Prev",
                 new EventData().append(Data.KEY_ACTION, "prev"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Next",
@@ -232,10 +231,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
-        if (a.equals("close")) {
-            close();
-            return;
-        }
+        if (com.skyislands.ui.OpenPages.nav(player, this, a)) return;
         if (a.startsWith("delete:")) {
             pendingDelete = a.substring(7);
             status = "";

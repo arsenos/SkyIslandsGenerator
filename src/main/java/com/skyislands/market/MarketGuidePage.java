@@ -106,7 +106,7 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
     private void fill(UICommandBuilder cmd, UIEventBuilder events) {
         List<Topic> all = topics(Fr.isFrench(player));
         topic = Math.clamp(topic, 0, all.size() - 1);
-        Fr.ui(cmd, player, "#PageTitle.Text", "How the market works", "#Close.Text", "Close", "#Shop.Text", "Back to the shop", "#Next.Text", "Next",
+        Fr.ui(cmd, player, "#PageTitle.Text", "How the market works", "#Next.Text", "Next",
                 "#Stall.Text", "My stall");
         for (int i = 0; i < all.size(); i++) {
             com.skyislands.ui.Clock.tab(cmd, "#Tab" + i, all.get(i).title(), i == topic);
@@ -118,10 +118,8 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
             cmd.append("#Rows", ROW_UI);
             cmd.set("#Rows[" + i + "] #Text.Text", lines.get(i));
         }
-        cmd.set("#Shop.Visible", fromStall >= 0);
         cmd.set("#Next.Visible", topic < all.size() - 1);
-        bind(events, "#Close", "close");
-        bind(events, "#Shop", "shop");
+        com.skyislands.ui.OpenPages.keys(cmd, events, player);
         bind(events, "#Stall", "stall");
         bind(events, "#Next", "next");
     }
@@ -129,16 +127,8 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
+        if (com.skyislands.ui.OpenPages.nav(player, this, a)) return;
         switch (a) {
-            case "close" -> {
-                close();
-                return;
-            }
-            case "shop" -> {
-                if (fromStall >= 0) MarketShopPage.open(player, store.getExternalData().getWorld(), fromStall);
-                com.skyislands.ui.OpenPages.close(player, this);   // only when the stall is gone and no shop opened
-                return;
-            }
             case "stall" -> {
                 StallPage.open(player, ref, store);
                 return;

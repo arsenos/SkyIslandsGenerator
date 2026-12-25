@@ -371,21 +371,22 @@ public final class SocialService {
                     ex.shutdown();
                     return;
                 }
-                double y = p.getTransform().getPosition().y + 0.5;
+                Vector3d me = p.getTransform().getPosition();
+                double y = me.y + 0.5;
                 int w = b[2] + 1 - b[0], d = b[3] + 1 - b[1];
                 double step = Math.max(3, (2.0 * (w + d)) / 160.0);   // at most ~160 sparkles a second
                 for (double a = 0; a <= w; a += step) {
-                    sendParticle(sys, b[0] + a, y, b[1], 1.0f, List.of(p));
-                    sendParticle(sys, b[0] + a, y, b[3] + 1, 1.0f, List.of(p));
+                    border(p, me, sys, b[0] + a, y, b[1], 1.0);
+                    border(p, me, sys, b[0] + a, y, b[3] + 1, 1.0);
                 }
                 for (double a = 0; a <= d; a += step) {
-                    sendParticle(sys, b[0], y, b[1] + a, 1.0f, List.of(p));
-                    sendParticle(sys, b[2] + 1, y, b[1] + a, 1.0f, List.of(p));
+                    border(p, me, sys, b[0], y, b[1] + a, 1.0);
+                    border(p, me, sys, b[2] + 1, y, b[1] + a, 1.0);
                 }
                 // Pull #26: a turning gear on each corner
                 if (ParticleSystem.getAssetMap().getAsset(com.skyislands.util.Bursts.CORNER) != null) {
                     for (int cx : new int[]{b[0], b[2] + 1}) for (int cz : new int[]{b[1], b[3] + 1}) {
-                        sendParticle(com.skyislands.util.Bursts.CORNER, cx, y + 1, cz, 1.6f, List.of(p));
+                        border(p, me, com.skyislands.util.Bursts.CORNER, cx, y + 1, cz, 1.6);
                     }
                 }
             } catch (RuntimeException e) {
@@ -393,6 +394,15 @@ public final class SocialService {
             }
         }, 0, 1, java.util.concurrent.TimeUnit.SECONDS);
         return null;
+    }
+
+    /** Pull #28: a spark of the border, bigger the further away it is: from the middle of an island the edge is 100 to 400 blocks away. */
+    private static void border(PlayerRef p, Vector3d me, String system, double x, double y, double z, double size) {
+        sendParticle(system, x, y, z, borderScale(Math.hypot(x - me.x, z - me.z), size), List.of(p));
+    }
+
+    static float borderScale(double far, double size) {
+        return (float) (size * clamp(far / 20, 1, 20));
     }
 
     /** Batch 13: staff test, /islandadmin particle <name>: plays any particle system in front of them. */

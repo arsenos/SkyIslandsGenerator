@@ -24,6 +24,9 @@ import java.util.logging.Level;
  */
 public final class Sheet {
 
+    /** The kind of page a sheet opens as, for {@link OpenPages#backLeadsTo}. */
+    public static final Class<? extends com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage> PAGE = SheetPage.class;
+
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
 
     /** The crystal in front of a line: teal = normal or done, gold = the one that counts, off = not yet. */

@@ -715,11 +715,11 @@
      "icon": "👁️",
      "en": {
       "name": "Visit islands",
-      "text": "`/i list` shows every island, with buttons to visit and vote. Know the name? `/i visit` and the player."
+      "text": "`/i list` or `/i visit` shows every island, with buttons to visit and vote. Know the name? `/i visit` and the player."
      },
      "fr": {
       "name": "Visite des îles",
-      "text": "`/i list` montre toutes les îles, avec des boutons pour visiter et voter. Tu connais le nom ? `/i visit` et le joueur."
+      "text": "`/i list` ou `/i visit` montre toutes les îles, avec des boutons pour visiter et voter. Tu connais le nom ? `/i visit` et le joueur."
      },
      "state": "ok"
     },

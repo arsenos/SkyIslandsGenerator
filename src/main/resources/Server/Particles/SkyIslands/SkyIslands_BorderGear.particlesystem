@@ -3,7 +3,7 @@
     { "SpawnerId": "SkyIslands_BorderGear_Local" }
   ],
   "LifeSpan": 1.6,
-  "CullDistance": 96,
+  "CullDistance": 700,
   "BoundingRadius": 2,
   "IsImportant": true
 }

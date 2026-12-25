@@ -10,7 +10,8 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
   then clicks in the next menu are ignored. So check `isOpen` first. **[jar]**
 - **Closing and opening in one go:** `PageManager.handleLegacyCustomPageEvent` applies a "Dismiss" to whatever page is open when it arrives, and a click without a page is dropped
   silently. So `close()` followed by `openCustomPage` can leave a page with dead buttons. Open the next page over the old one (`openCustomPage` replaces it), or use `ui/OpenPages.run`.
-  Server half **[jar]**; that the game sends Dismiss after a server-side close is **[not tested]**.
+  Server half **[jar]**; that the game sends Dismiss after a server-side close is **[not tested]**. Sam saw the dead buttons in 0.19.0: the same page works
+  when its command is typed and is dead when the menu opened it. **[ran]**
 - Buttons: `events.addEventBinding(CustomUIEventBindingType.Activating, "#Button", EventData, false)`. A field's text comes along by naming
   `"#Field.Value"` in the event data. Setting `.Value` of a text field or dropdown from Java works. **[ran]**
 - A button can run a command as the player: `CommandManager.get().handleCommand(sender, "island home")`; `PlayerRef` is a `CommandSender`. **[jar]**
@@ -47,7 +48,8 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
 - **Button states:** `Default`, `Hovered`, `Pressed`, `Disabled`, each with `Background` and (for `TextButton`) `LabelStyle`. A text that moves with the
   key: `VerticalAlignment` `Start`, `Center`, `End` in a box a bit taller than the line. **[jar]**, movement **[not tested]**
 - **Stretch without bending corners:** `(TexturePath, Border)` or `HorizontalBorder` and `VerticalBorder`. The middle stretches, so put rivets on their own. **[jar]**
-- `LabelStyle` has `OutlineColor`; Hytale uses it in the game's own `BossBar.ui` and `CombatText.ui`. No shadow. **[jar]**, look **[not tested]**
+- `LabelStyle` has `OutlineColor`; Hytale uses it in the game's own `BossBar.ui` and `CombatText.ui`. No shadow. On our menus it shows as
+  dark boxes behind the words, so we don't use it. **[ran]**
 - A `Sprite` whose `Anchor` differs from its `Frame` size is scaled (`GoblinBreach.ui`). **[jar]**
 - `ProgressBar`: `BarTexturePath`, and a picture at its end with `EffectTexturePath`, `EffectWidth`, `EffectHeight`, `EffectOffset`. **[jar]**
 - `tools/clockwork/UiPreview.java` draws a `.ui` file without the game and names texts that don't fit. **[outside]**
@@ -55,8 +57,9 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
   the 166 server menus in `Assets.zip` (`Common/UI/Custom`). A name that's only in the documentation is a guess: `SliderStyle.Fill` is one.
 - **An item's picture:** `ItemIcon #Icon { Anchor; }`, then `cmd.set("#Icon.ItemId", id)`. Hytale's barter shop does it. An unknown id: use `"Unknown"`
   (`ItemModule.exists(id)`). `ui/Clock.item` wraps it. **[jar]**
-- **An item's name in the player's language:** `cmd.set("#X.Text", Message.translation(item.getTranslationKey()))`. Check the key first with
-  `I18nModule.get().getMessage(I18nModule.DEFAULT_LANGUAGE, key)`, or a bare key can show. `ui/Clock.name` wraps it. **[jar]**
+- **Never set a text to a `Message.join`:** the game disconnects with "CustomUI Set command couldn't set value ... No parameterless constructor defined for type 'System.String'". **[ran]**
+  We use plain Strings only. An item's name: `I18nModule.get().getMessage(player.getLanguage(), item.getTranslationKey())`, else `DEFAULT_LANGUAGE`. `ui/Clock.name` wraps it. **[jar]**
+- **A menu crash shows in the game's own log**, not the server's: `%APPDATA%/Hytale/UserData/Logs/*_client.log`, search "Disconnecting with error". **[ran]**
 - `ScrollbarStyle`: `Size`, `Spacing`, `OnlyVisibleWhenHovered`, `Background`, `Handle`, `HoveredHandle`, `DraggedHandle`. **[jar]**
 - A `Label` with `Wrap: true` and no height grows with its text inside a `LayoutMode: Top` group. **[jar]**
 - A key can't change its colour from Java: put it in the file once per colour and switch `Visible` (`ui/Clock.tab`, `Clock.key`).

@@ -41,3 +41,19 @@ Branch `pull-28`. Not merged. It also holds the small fix of `PMBBSR.bat` and `M
   opens another in one go; it names the four places in the old code; the language is still there after saving and reading again).
 - The test copy starts completely and stops cleanly. No player joined it, so no page was opened there.
 - Testing Checklist: 8 new tests. Pictures: "Clockwork previews\Pull 28" on the desktop.
+
+## Round 2: what Sam reported while playing 0.19.0 (Dec 25)
+
+| # | Report | Cause | Now |
+|---|---|---|---|
+| 10 | /testlist crashes on "Lobby" and other groups | The game's own log: a name made of several parts was sent as a menu text, and the game disconnects on that. Certain | Every menu text is plain text. The shop, My stall and the bounties used the same kind of text and are changed too |
+| 11 | Close, Menu and other buttons dead on pages opened through /i | The cause of job 1. `/i permissions` typed works, the same page through the menu doesn't | Pages open over the menu instead of after closing it |
+| 12 | Dark shapes behind the words | The outline setting of the letters | Gone in every menu |
+| 13 | "Show my border" shows nothing | The effect was drawn within 64 blocks only; the edge of a 390-wide island is about 200 away. It was also only light, hard to see by day | Solid gold sparks, seen up to 700 blocks away, bigger the further they are |
+| 14 | Wish: Back and X on every page opened from /i | | Back at the bottom (it replaces Close), X in the top right corner. Back opens the page you came from |
+| 15 | Wish: /i visit like /i list | `/i visit` alone was only an error | Alone it opens the list. With a name it goes straight there, as before |
+
+"Back to the shop" in the Market guide is gone: Back does it. Hytale's own small Back in the corner of the screen is gone from these pages for the same reason.
+
+New checks in `NextMenuTest`: no menu text made of parts, every key in every menu file is named in its page's code, every page has Back and X, no outline, and Back goes to the
+right page. These checks read the code and the menu files. They don't click in the game.

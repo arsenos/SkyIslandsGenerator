@@ -27,7 +27,7 @@ import java.util.List;
  * Pull #22: the island menu, opened by /i or /island alone (the lobby boards promised it). Every button runs
  * the command it stands for as the player who opened it, then the menu goes away, so it can do exactly what that player may type.
  */
-final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> {
+public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> {
 
     static final String PAGE_UI = "Pages/SkyIslands/IslandMenuPage.ui";
 
@@ -136,6 +136,7 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
+        done = false;   // Back can bring this menu again, on the group of buttons it was on
         Fr.ui(cmd, player, "#PageTitle.Text", "Island menu", "#Close.Text", "Close", "#Make.Text", "Make my island",
                 "#MakeBig.Text", "Make my island",
                 "#ColIsland.Text", "Your island", "#ColExplore.Text", "Explore", "#ColRewards.Text", "Votes and rewards", "#ColHelp.Text", "Help");
@@ -193,6 +194,7 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
             int tab = data.action.charAt(data.action.length() - 1) - '0';
             if (tab < 0 || tab >= TABS) return;
             UICommandBuilder cmd = new UICommandBuilder();
+            first = tab;
             tab(cmd, tab);
             sendUpdate(cmd, new UIEventBuilder(), false);
             return;

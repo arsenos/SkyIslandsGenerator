@@ -5,5 +5,5 @@ $S = "SkyStyle.ui";
 Group #Frame {
   Anchor: (Bottom: 150, Width: 460, Height: 96);
   $S.@PurpleKey #Skip { @Text = "Skip the ride"; @Anchor = (Left: 60, Top: 0, Width: 340); }
-  Label #Hint { Anchor: (Left: 0, Right: 0, Top: 66, Height: 24); Text: "Esc hides this button"; Style: (...$S.@HintLabel, TextColor: $S.@Name, OutlineColor: $S.@Night, HorizontalAlignment: Center); }
+  Label #Hint { Anchor: (Left: 0, Right: 0, Top: 66, Height: 24); Text: "Esc hides this button"; Style: (...$S.@HintLabel, TextColor: $S.@Name, HorizontalAlignment: Center); }
 }

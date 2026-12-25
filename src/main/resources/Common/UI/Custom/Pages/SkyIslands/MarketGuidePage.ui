@@ -34,16 +34,15 @@ Group #Frame {
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60);
-      $S.@PurpleKey #Close { @Text = "Close"; @Anchor = (Width: 180, Right: 12); }
+      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180, Right: 12); }
       $S.@TealKey #Stall { @Text = "My stall"; @Anchor = (Width: 220); }
       Group { FlexWeight: 1; }
-      $S.@TealKey #Shop { @Text = "Back to the shop"; @Anchor = (Width: 290, Right: 12); Visible: false; }
       $S.@GoldKey #Next { @Text = "Next"; @Anchor = (Width: 200); }
     }
   }
 
+  $S.@CloseKey #X {}
   $S.@TopGears {}
   Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignMarket.png"; }
 }
 
-$C.@BackButton {}

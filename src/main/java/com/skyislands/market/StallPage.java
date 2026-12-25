@@ -77,15 +77,17 @@ final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
         Fr.ui(cmd, player, "#Chest.Text", "Use the chest next to me", "#Npc.Text", "Keeper stands here", "#Earnings.Text", "Collect my money",
-                "#PriceLabel.Text", "Price for one item", "#Claim.Text", "Rent the nearest free stall", "#Close.Text", "Close",
+                "#PriceLabel.Text", "Price for one item", "#Claim.Text", "Rent the nearest free stall",
                 "#Guide.Text", "Market guide", "#All.Text", "All stalls");
         fill(cmd, events, store.getExternalData().getWorld());
     }
 
     private void fill(UICommandBuilder cmd, UIEventBuilder events, World world) {
-        for (String id : new String[]{"close", "guide", "all", "claim", "unclaim", "chest", "npc", "earnings"}) {
+        for (String id : new String[]{"guide", "all", "claim", "unclaim", "chest", "npc", "earnings"}) {
             bind(events, "#" + Character.toUpperCase(id.charAt(0)) + id.substring(1), id);
         }
+        OpenPages.keys(cmd, events, player);
+        cmd.set("#Guide.Visible", !OpenPages.backLeadsTo(this, MarketGuidePage.class));
         MarketService.Stall s = MarketService.mine(player);
         boolean has = s != null;
         for (String id : new String[]{"#Tools", "#PriceBar", "#Unclaim"}) cmd.set(id + ".Visible", has);
@@ -126,7 +128,7 @@ final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
             cmd.append("#Rows", ROW_UI);
             Fr.ui(cmd, player, row + " #SetPrice.Text", "Set price", row + " #Stop.Text", "Stop selling");
             cmd.set(row + " #Icon.ItemId", Clock.item(item));
-            cmd.set(row + " #Name.Text", Clock.name(item, MarketService.pretty(item)));
+            cmd.set(row + " #Name.Text", Clock.name(player, item, MarketService.pretty(item)));
             cmd.set(row + " #Stock.Text", e.getValue() < 0 ? "?" : e.getValue() == 0 ? t("Sold out") : "x" + e.getValue());
             cmd.set(row + " #Price.Text", price == null ? t("Not for sale") : cur.format(price));
             cmd.set(row + " #Stop.Visible", price != null);
@@ -140,13 +142,10 @@ final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
         World world = store.getExternalData().getWorld();
+        if (OpenPages.nav(player, this, a)) return;
         boolean was = sure;
         sure = false;
         switch (a) {
-            case "close" -> {
-                close();
-                return;
-            }
             case "guide" -> {
                 MarketGuidePage.open(player, ref, store, -1);
                 return;

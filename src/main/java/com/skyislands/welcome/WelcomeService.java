@@ -222,7 +222,7 @@ public final class WelcomeService {
                 "Island licence - take it in your hand and right click to design and build your own floating island",
                 "/island list - your islands (teleport home)",
                 "/island map - map of all islands in the sky",
-                "/island visit <player> - visit someone's island",
+                "/island visit - pick an island to visit, or /island visit <player>",
                 "/island trust <player> - let a friend build on your island (or /island invite)",
                 "/island permissions - choose what visitors can do on your island",
                 "/island bounties - weekly goals with rewards",

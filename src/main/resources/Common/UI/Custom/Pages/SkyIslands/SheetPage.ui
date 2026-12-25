@@ -35,7 +35,7 @@ Group #Frame {
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60, Top: 8);
-      $S.@PurpleKey #Close { @Text = "Close"; @Anchor = (Width: 160); }
+      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 160); }
       $S.@PurpleKey #Menu { @Text = "Menu"; @Anchor = (Width: 160, Left: 8); }
       Group { FlexWeight: 1; }
       Group #Pager {
@@ -50,6 +50,7 @@ Group #Frame {
     }
   }
 
+  $S.@CloseKey #X {}
   $S.@TopGears {}
   // the list's own sign, in the middle of the top gear: Java shows one
   Group #SignHelp { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignHelp.png"; Visible: false; }
@@ -66,4 +67,3 @@ Group #Frame {
   Group #SignHome { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignHome.png"; Visible: false; }
 }
 
-$C.@BackButton {}

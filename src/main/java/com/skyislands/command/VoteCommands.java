@@ -86,14 +86,33 @@ public final class VoteCommands {
     /** /island visit &lt;player&gt; */
     static final class Visit extends AbstractPlayerCommand {
         private final IslandService service;
-        private final RequiredArg<String> name;
 
         Visit(IslandService service) {
-            super("visit", "Visit another player's island");
+            super("visit", "Pick an island to visit, or type its owner's name");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            addUsageVariant(new VisitPlayer(service));
+            addUsageVariant(new VisitNumber(service));
+        }
+
+        /** Pull #28: alone, the same list as /island list. */
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            com.skyislands.ui.IslandListPage.open(service, player, ref, store);
+        }
+    }
+
+    /** /island visit &lt;player&gt; */
+    static final class VisitPlayer extends AbstractPlayerCommand {
+        private final IslandService service;
+        private final RequiredArg<String> name;
+
+        VisitPlayer(IslandService service) {
+            super("Visit another player's island");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
             this.name = withRequiredArg("player", "The island owner's name", ArgTypes.STRING);
-            addUsageVariant(new VisitNumber(service));
         }
 
         @Override
