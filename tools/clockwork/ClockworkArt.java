@@ -619,6 +619,7 @@ public class ClockworkArt {
         if (args.length == 0) {
             notices();
             WorldArt.draw();   // Pull #26: eggs, licence, map markers, particles, stars
+            VehicleArt.draw();   // Pull #27: balloons, boat, gondola
         }
         System.out.println(count + " pictures in " + out);
     }

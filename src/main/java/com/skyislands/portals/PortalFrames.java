@@ -6,16 +6,20 @@ import com.hypixel.hytale.server.core.universe.world.SetBlockSettings;
 import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.skyislands.util.Builds;
+import com.skyislands.util.Clockwork;
+import com.skyislands.util.Clockwork.Part;
 
 /**
  * Block-level helpers for the portal frames. Everything here runs on the owning world's thread.
  * <p>
  * A frame faces north/south: the opening is the 3x4 slot x-1..x+1, y+1..y+4 at z, where (x, y, z)
  * is the centre of the glowing threshold (floor). Pillars stand at x-2 and x+2, the lintel at y+5,
- * gold caps at y+6. The floor is a 5x3 platform at y.
+ * half a gear over it up to y+10 (Pull #27, {@link Clockwork#gate}). The floor is a 5x3 platform at y.
  */
 public final class PortalFrames {
 
+    /** The gate's stone until Pull #27: a gate that stands since then is still found by it. */
     static final String[] FRAME_BLOCKS = {"Rock_Basalt_Brick", "Rock_Volcanic_Brick", "Rock_Stone_Brick"};
     static final String[] GLOW_BLOCKS = {"Rock_Crystal_Void_Block", "Rock_Crystal_Purple_Block", "Rock_Crystal_Blue_Block"};
     static final String[] CAP_BLOCKS = {"Rock_Gold_Brick", "Rock_Marble_Brick"};
@@ -42,7 +46,7 @@ public final class PortalFrames {
 
     /** True if the needed block ids exist on this server. */
     static boolean blocksAvailable() {
-        return blockIdByName(FRAME_BLOCKS) > 0 && blockIdByName(GLOW_BLOCKS) > 0 && blockIdByName(CAP_BLOCKS) > 0;
+        return Builds.id(Part.COPPER) > 0 && blockIdByName(GLOW_BLOCKS) > 0;
     }
 
     /**
@@ -245,8 +249,23 @@ public final class PortalFrames {
 
     /** {@link #standingFloor} in a loaded world. */
     static int standingFloor(ChunkStore cs, int x, int z, int fromY, int toY) {
-        int frame = blockIdByName(FRAME_BLOCKS), glow = blockIdByName(GLOW_BLOCKS);
-        return frame <= 0 || glow <= 0 ? NONE : standingFloor((dx, y) -> blockAt(cs, x + dx, y, z), frame, glow, fromY, toY);
+        int glow = blockIdByName(GLOW_BLOCKS), best = NONE;
+        for (int frame : new int[]{blockIdByName(FRAME_BLOCKS), Builds.id(Part.COPPER)}) {
+            int y = frame <= 0 || glow <= 0 ? NONE : standingFloor((dx, h) -> blockAt(cs, x + dx, h, z), frame, glow, fromY, toY);
+            if (y != NONE && (best == NONE || y < best)) best = y;
+        }
+        return best;
+    }
+
+    /**
+     * Pull #27: true if a block of the half gear and the pipes may go here: air, plants, trees, plain ground, or a block of
+     * an earlier gate. Something a person built beside the gate stays.
+     */
+    private static boolean mayReplace(int id) {
+        if (id == 0 || Builds.metal(id) || Builds.natural(id)) return true;
+        BlockType t = BlockType.getAssetMap().getAsset(id);
+        String n = t == null || t.getId() == null ? "" : t.getId();
+        return n.startsWith("Plant_") || n.contains("Leaves") || n.startsWith("Wood_") && (n.contains("Trunk") || n.contains("Branch") || n.contains("Roots"));
     }
 
     /** Pull #14 (item 9): why the last build() returned false, for the log and /islandadmin portals status. */
@@ -254,29 +273,26 @@ public final class PortalFrames {
 
     /** Builds (or repairs) a frame with its floor at y. False if a section wasn't loaded; call again. */
     static boolean build(ChunkStore cs, int x, int y, int z) {
-        int frame = blockIdByName(FRAME_BLOCKS);
-        int glow = blockIdByName(GLOW_BLOCKS);
-        int cap = blockIdByName(CAP_BLOCKS);
-        if (frame <= 0 || glow <= 0 || cap <= 0) {
-            problem = "a block type is missing on this server (" + (frame <= 0 ? "frame " : "") + (glow <= 0 ? "glow " : "")
-                    + (cap <= 0 ? "cap " : "") + "block)";
+        if (!blocksAvailable()) {
+            problem = "a block type is missing on this server (frame or glow block)";
             return false;
         }
-        if (!ensureLoaded(cs, x - 2, y - 3, z - 1, x + 2, y + 6, z + 1)) {
+        int half = Clockwork.GATE_HALF;
+        if (!ensureLoaded(cs, x - half, y - 3, z - 1, x + half, y + Clockwork.GATE_TOP, z + 1)) {
             problem = "the spot " + x + ", " + y + ", " + z + " isn't loaded yet (asked for it)";
             return false;
         }
         problem = "a block couldn't be placed at " + x + ", " + y + ", " + z;
-        // Floor platform, with a short skirt underneath so it never floats on uneven ground.
-        for (int dx = -2; dx <= 2; dx++) {
+        // A short skirt under the floor, so it never floats on uneven ground.
+        int skirt = Builds.id(Part.RIVETS);
+        for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                boolean threshold = dz == 0 && Math.abs(dx) <= 1;
-                if (!put(cs, x + dx, y, z + dz, threshold ? glow : frame)) return false;
+                if (Math.abs(dx) == 3 && dz != 0) continue;
                 for (int dy = 1; dy <= 3; dy++) {
                     int cur = blockAt(cs, x + dx, y - dy, z + dz);
                     if (cur == -1) return false;
-                    if (cur != 0) break;
-                    if (!put(cs, x + dx, y - dy, z + dz, frame)) return false;
+                    if (cur != 0 || skirt <= 0) break;
+                    if (!put(cs, x + dx, y - dy, z + dz, skirt)) return false;
                 }
             }
         }
@@ -290,24 +306,30 @@ public final class PortalFrames {
                 }
             }
         }
-        // Pillars, lintel, caps.
+        // The gold caps of a gate from before Pull #27 stood where the half gear is open now.
+        int cap = blockIdByName(CAP_BLOCKS);
         for (int side : new int[]{-2, 2}) {
-            for (int dy = 1; dy <= 4; dy++) {
-                // Pull #14: more glow lining the opening, so the gate looks lit
-                if (!put(cs, x + side, y + dy, z, dy == 2 || dy == 3 ? glow : frame)) return false;
-            }
-            if (!put(cs, x + side, y + 6, z, cap)) return false;
+            if (cap > 0 && blockAt(cs, x + side, y + 6, z) == cap && !put(cs, x + side, y + 6, z, 0)) return false;
         }
-        for (int dx = -2; dx <= 2; dx++) {
-            if (!put(cs, x + dx, y + 5, z, Math.abs(dx) <= 1 ? glow : frame)) return false;
+        for (Clockwork.Cell c : Clockwork.gate()) {
+            int id = Builds.id(c.part());
+            if (id <= 0) continue;
+            boolean always = Math.abs(c.x()) <= 2 && c.y() <= 5;   // the gate itself; around it a person's blocks stay
+            if (!always && !mayReplace(blockAt(cs, x + c.x(), y + c.y(), z + c.z()))) continue;
+            if (!put(cs, x + c.x(), y + c.y(), z + c.z(), id)) return false;
         }
         return true;
     }
 
     /** Removes a frame above its floor and turns the glowing threshold into plain stone. False if not loaded. */
     static boolean clear(ChunkStore cs, int x, int y, int z) {
-        int frame = blockIdByName(FRAME_BLOCKS);
-        if (!ensureLoaded(cs, x - 2, y, z - 1, x + 2, y + 6, z + 1)) return false;
+        int frame = Builds.id(Part.COPPER), half = Clockwork.GATE_HALF;
+        if (!ensureLoaded(cs, x - half, y, z - 1, x + half, y + Clockwork.GATE_TOP, z + 1)) return false;
+        for (Clockwork.Cell c : Clockwork.gate()) {   // the half gear, the pipes and the lamps, if this gate had them
+            int id = Builds.id(c.part());
+            if (c.y() < 1 || id <= 0 || blockAt(cs, x + c.x(), y + c.y(), z + c.z()) != id) continue;
+            if (!put(cs, x + c.x(), y + c.y(), z + c.z(), 0)) return false;
+        }
         for (int dx = -2; dx <= 2; dx++) {
             for (int dy = 1; dy <= 6; dy++) {
                 int cur = blockAt(cs, x + dx, y + dy, z);

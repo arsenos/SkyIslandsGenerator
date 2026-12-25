@@ -182,7 +182,24 @@ public final class StarterChest {
         }
         flags.markStarterChestGiven(plot.id());
         fill(world, plot.id(), spot[0], spot[1], spot[2], 0);
+        plate(chunkStore, spot);
         return true;
+    }
+
+    /**
+     * Pull #27: a small copper plate in the ground: gold under the chest and copper on its four sides. Only where there is
+     * plain island ground with nothing on it, so nothing a player placed is ever swapped.
+     */
+    private static void plate(ChunkStore cs, int[] spot) {
+        int[][] around = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] d : around) {
+            int x = spot[0] + d[0], y = spot[1] - 1, z = spot[2] + d[1];
+            boolean middle = d[0] == 0 && d[1] == 0;
+            if (!com.skyislands.util.Builds.natural(blockAt(cs, x, y, z))) continue;
+            if (!middle && blockAt(cs, x, y + 1, z) != 0) continue;
+            int id = com.skyislands.util.Builds.id(middle ? com.skyislands.util.Clockwork.Part.EMBLEM : com.skyislands.util.Clockwork.Part.COPPER);
+            if (id > 0) com.skyislands.portals.PortalFrames.setAt(cs, x, y, z, id);
+        }
     }
 
     /** Highest y in [guess-4, guess+4] with a solid block and two free blocks above, or null. */

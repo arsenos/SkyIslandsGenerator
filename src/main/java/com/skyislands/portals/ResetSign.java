@@ -6,6 +6,8 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.skyislands.util.Builds;
+import com.skyislands.util.Clockwork;
 import com.skyislands.util.FloatingText;
 import org.joml.Vector3d;
 
@@ -32,10 +34,6 @@ public final class ResetSign {
     private static final int BESIDE = 7;
     private static final int HALF = 2, HEIGHT = 4;
     private static final double SPACING = 0.32, SEEN = 80;
-
-    private static final String[] POST = {"Wood_Oak_Trunk", "Wood_Hardwood_Planks"};
-    private static final String[] PLANKS = {"Wood_Hardwood_Planks", "Wood_Lightwood_Planks"};
-    private static final String[] LANTERN = {"Deco_Lantern", "Furniture_Human_Ruins_Lantern", "Furniture_Lumberjack_Lantern"};
 
     private static final String[] DAYS_EN = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
     private static final String[] DAYS_FR = {"lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"};
@@ -115,30 +113,27 @@ public final class ResetSign {
         return false;
     }
 
-    /** Two posts with a lantern on each and planks between them. Returns the floor y, or UNLOADED. */
+    /** A small Clockwork board: two copper posts with a crystal on each. Returns the floor y, or UNLOADED. */
     private static int build(ChunkStore cs, int x, int gy, int z) {
         if (!PortalFrames.ensureLoaded(cs, x - HALF - 1, gy - 12, z - 2, x + HALF + 1, gy + 14, z + 2)) return PortalFrames.UNLOADED;
         int floor = PortalFrames.NONE;
         for (int dx = -HALF; dx <= HALF; dx++) {
-            int g = PortalFrames.groundY(cs, x + dx, z, gy + 6, gy - 8);
+            int g = Builds.groundUnder(cs, x + dx, z, gy + 6, gy - 8);   // not the sign from before this start
             if (g != PortalFrames.NONE && g != PortalFrames.UNLOADED) floor = Math.max(floor, g);
         }
         if (floor == PortalFrames.NONE) floor = gy;
-        int post = PortalFrames.blockIdByName(POST), planks = PortalFrames.blockIdByName(PLANKS), lantern = PortalFrames.blockIdByName(LANTERN);
-        if (post <= 0 || planks <= 0) return floor;   // text only
+        int foot = Builds.id(Clockwork.Part.RIVETS);
         for (int dx = -HALF; dx <= HALF; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                for (int y = floor + 1; y <= floor + HEIGHT + 2; y++) {
+                for (int y = floor + 1; y <= floor + Clockwork.boardTop(HEIGHT); y++) {
                     if (PortalFrames.blockAt(cs, x + dx, y, z + dz) > 0) PortalFrames.setAt(cs, x + dx, y, z + dz, 0);
                 }
             }
-            for (int dy = 0; dy <= 4 && PortalFrames.blockAt(cs, x + dx, floor - dy, z) == 0; dy++) {
-                PortalFrames.setAt(cs, x + dx, floor - dy, z, planks);
+            for (int dy = 0; dy <= 4 && foot > 0 && PortalFrames.blockAt(cs, x + dx, floor - dy, z) == 0; dy++) {
+                PortalFrames.setAt(cs, x + dx, floor - dy, z, foot);
             }
-            boolean end = Math.abs(dx) == HALF;
-            for (int y = floor + 1; y <= floor + HEIGHT; y++) PortalFrames.setAt(cs, x + dx, y, z, end ? post : planks);
-            if (end && lantern > 0) PortalFrames.setAt(cs, x + dx, floor + HEIGHT + 1, z, lantern);
         }
+        Builds.put(cs, x, floor, z, Clockwork.board(HALF, HEIGHT, false, Clockwork.Part.TEAL_TIP));
         LOG.at(Level.INFO).log("[SkyIslands] Reset sign built beside the survival gate at " + x + ", " + floor + ", " + z);
         return floor;
     }
