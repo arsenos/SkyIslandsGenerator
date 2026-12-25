@@ -169,6 +169,13 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
     /** Characters: puts the saved avatar in the menu once this player's game has the picture. */
     private void showAvatar() {
         if (island || !Cards.pictures()) return;
+        // Pull #27: still on its way: put it in this menu when it's there
+        if (Cards.avatar(player.getUuid()) == null) {
+            Cards.whenAvatar(player.getUuid(), () -> world.execute(() -> {
+                if (OpenPages.isOpen(player, this)) showAvatar();
+            }));
+            return;
+        }
         PictureSender.show(player, Cards.avatar(player.getUuid()), AvatarSource.SIZE, name -> world.execute(() -> {
             avatar = name;
             if (!OpenPages.isOpen(player, this)) return;
@@ -234,11 +241,12 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         if (island) {
             for (CardLook.Mood m : CardLook.Mood.values()) cmd.set("#Orn" + m.name() + ".Visible", m == CardLook.mood(look));
         } else {
-            cmd.set("#AvatarHint.Text", t(Cards.avatar(player.getUuid()) == null ? "No picture of your avatar yet. Press the button to get one."
+            cmd.set("#AvatarHint.Text", t(Cards.avatar(player.getUuid()) == null ? "No picture of your avatar yet. It comes by itself; the button tries again now."
                     : "Your avatar is on your cards. After you change your look, it can take up to a day."));
             if (avatar != null) {
                 cmd.set("#AvatarPicture.Background", avatar);
                 cmd.set("#AvatarPicture.Visible", true);
+                cmd.set("#AvatarNobody.Visible", false);
             }
         }
     }

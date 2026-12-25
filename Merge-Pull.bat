@@ -37,6 +37,7 @@ for /f "tokens=1,2* delims=|" %%A in ('git for-each-ref --sort=refname --format=
 echo.
 set "PULL="
 set /p "PULL=Which pull do you want to merge? Type its number (Enter = quit): "
+if not defined PULL if defined NO_INSTALL goto fail
 if not defined PULL goto done
 echo %PULL%| findstr /r /x "[0-9][0-9]*" >nul
 if errorlevel 1 (
@@ -96,17 +97,23 @@ if not exist "%JAR%" (
   echo The build did not make %JAR%. Nothing was merged.
   goto restore
 )
-if exist "tools\pull-%PULL%-tests\run-all.bat" (
-  echo Running the tests of pull %PULL%...
-  call "tools\pull-%PULL%-tests\run-all.bat"
+rem The tests of all pulls so far are in the pull-22 folder.
+set "TESTS=tools\pull-%PULL%-tests\run-all.bat"
+if not exist "%TESTS%" set "TESTS=tools\pull-22-tests\run-all.bat"
+if exist "%TESTS%" (
+  echo Running the tests...
+  call "%TESTS%"
   if errorlevel 1 (
     echo TESTS FAILED. Nothing was merged. The lines above say which.
     goto restore
   )
 ) else (
-  echo There is no test folder for pull %PULL%. Only the build was checked.
+  echo There is no test folder. Only the build was checked.
 )
 
+rem A window that was open before gh was installed doesn't know its name yet.
+where gh >nul 2>&1
+if errorlevel 1 if exist "%ProgramFiles%\GitHub CLI\gh.exe" set "PATH=%PATH%;%ProgramFiles%\GitHub CLI"
 where gh >nul 2>&1
 if errorlevel 1 (
   echo The GitHub CLI ^(gh^) is not installed. Install it with: winget install --id GitHub.cli
@@ -171,10 +178,14 @@ if errorlevel 1 (
 )
 echo This folder is on main now, with pull %PULL% in it.
 
+rem PMBBSR.bat makes a backup first, then installs.
+if defined NO_INSTALL goto done
+
 set "TOOL="
 if defined UPDATE_TOOL set "TOOL=%UPDATE_TOOL%"
 if not defined TOOL if exist "%USERPROFILE%\OneDrive\Desktop\Update-Hytale-Mod.bat" set "TOOL=%USERPROFILE%\OneDrive\Desktop\Update-Hytale-Mod.bat"
 if not defined TOOL if exist "%USERPROFILE%\Desktop\Update-Hytale-Mod.bat" set "TOOL=%USERPROFILE%\Desktop\Update-Hytale-Mod.bat"
+if not defined TOOL if exist "C:\HytaleServerTest\Notes And Stuff\Update-Hytale-Mod.bat" set "TOOL=C:\HytaleServerTest\Notes And Stuff\Update-Hytale-Mod.bat"
 echo.
 set "INST="
 set /p "INST=Install the new jar on your server now with the update tool? (y/N): "

@@ -78,6 +78,9 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - Version is set in four places, keep them in step:
   `build.gradle` (`version`), `SkyIslandsPlugin.java` (`VERSION`, which also names the pull),
   `manifest.json` (`Version`) and `whatsnew.json` (`version`).
+- `PMBBSR.bat` (Sam's name: Pull, Merge, Backup, Build, Swap, Restart; code in `server-scripts/pmbbsr.ps1`): merges a pull with `Merge-Pull.bat`, zips
+  the server to `C:\HytaleBackups\manual`, installs with `C:\HytaleServerTest\Notes And Stuff\Update-Hytale-Mod.bat` and (re)starts the server. Puts the old mod
+  back when the new one doesn't start. Only when Sam asks. Each branch holds the ones before it, so only the last pull has to be merged.
 - `server-scripts/`: Windows scripts for running and backing up the server.
   `SERVER-GUIDE.md`: notes for running the public server. `tools/`: island preview tools.
 - No tests folder yet (`src/test` doesn't exist).
@@ -94,7 +97,8 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   `IslandCreatorPage` and `snowOk` in `CreatorTerrain`, and its French name.
 - Cards (`cards/`): Character Cards and Island Cards are off while `Cards.screen` is null: no commands, no buttons, no files, no name in
   chat. `CardStore`, `CardWatch`, `DiscordPicture`, `IslandViews`, `AvatarSource`, `AvatarPictures`, `PictureQueue` and `TextFit` are plain
-  Java, so test them outside the game (`tools/pull-22-tests`). Pictures are off until `cardPictures` in `social.json`. A saved avatar is
+  Java, so test them outside the game (`tools/pull-22-tests`). Pictures are on since Pull #27 (`cardPictures` in `social.json` switches them off); until a player's own picture is there, the
+  card shows `AvatarNobody.png`. A saved avatar is
   never deleted (Sam's wish). A picture made while the server runs goes through `PictureSender` only.
 - **A list for a player:** fill a `ui/Sheet` and `open(ctx)`: a page for players, text for the console. Never a long list in the chat. **A short message:** `social/Notice`
   (corner of the screen, with a picture). **A chat color:** `social/Tone`, never a color code. **A name or floating text:** `util/Names`. **A big title:** `social/BigTitle`.

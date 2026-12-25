@@ -36,6 +36,9 @@ final class AvatarPictures {
     private final long retryMs;
     private final Set<UUID> asked = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> updated = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> tried = new ConcurrentHashMap<>();
+    /** Menus that show the plain figure and want to know when the picture is there. */
+    private final Map<UUID, Runnable> waiting = new ConcurrentHashMap<>();
     private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "SkyIslands-Avatars");
         t.setDaemon(true);
@@ -62,9 +65,31 @@ final class AvatarPictures {
         return dir.resolve(player + ".png");
     }
 
+    /** Everyone who is online now. Who left is forgotten, so the next join tries again when there is still no picture. */
+    void online(Set<UUID> players) {
+        asked.retainAll(players);
+        waiting.keySet().retainAll(players);
+        players.forEach(this::seen);
+    }
+
+    /** Runs this once, from a background thread, when this player's first picture has been saved. Only the last one asked for. */
+    void whenSaved(UUID player, Runnable then) {
+        waiting.put(player, then);
+        if (file(player) != null) saved(player);
+    }
+
+    private void saved(UUID player) {
+        Runnable then = waiting.remove(player);
+        if (then != null) then.run();
+    }
+
     /** A player is online. Fetches their picture if there is none yet; if that fails, once more later. Cheap to call often. */
     void seen(UUID player) {
         if (!asked.add(player) || file(player) != null) return;
+        long now = System.nanoTime();
+        Long last = tried.put(player, now);
+        // left and came back right away: the second try is still planned
+        if (last != null && now - last < TimeUnit.MILLISECONDS.toNanos(Math.min(retryMs, 60_000L))) return;
         try {
             worker.execute(() -> {
                 if (file(player) == null && !save(player, get(player))) {
@@ -123,6 +148,7 @@ final class AvatarPictures {
         if (img == null) return false;
         try {
             CardPictures.write(path(player), png(img));
+            saved(player);
             return true;
         } catch (IOException | RuntimeException e) {
             return false;

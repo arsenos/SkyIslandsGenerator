@@ -18,6 +18,19 @@ Branch `pull-27`, on top of `pull-26`. Not merged. This is the last pull of the 
 | 10 | Balloons (6 colors), boat, gondola | Painted cloth and wood | Brass bands, rivets, crystal lanterns, a night-blue sail with a gold gear. The gear turns on the balloon and the boat |
 | 11 | Two new structures in the island creator | 14 kinds | Plus Clockwork towers (a gear on every side, a stair inside) and Giant gears. Only on islands made after this version |
 | 12 | Cliffs of new islands | Plain rock | Thin copper-colored veins with a few glowing crystals. It's red sandstone, not copper ore: islands still give no ore |
+| 13 | Picture on the Character Card | Off, the card showed text only | On. A player's own look loads by itself when they join. Until it's there, the card and the card menu show a plain figure in a gold gear. If the picture service doesn't answer, the figure stays, the player sees no error, and it tries again after 10 minutes and at the next join |
+
+About item 13: only the player's Hytale id goes to the picture service (crafthead.net). The same switch (`cardPictures` in `social.json`)
+also turns on the island pictures on Island Cards. Nobody has seen a picture arrive in the real game yet: test "Picture does not cause a
+hitch" in `/testlist` is the important one. To switch it all off: set `cardPictures` to `false` and restart.
+
+## New tool: PMBBSR.bat
+
+Pull, Merge, Backup, Build, Swap, Restart, in one double-click. You pick the pull and type MERGE. It then zips the world, the mods and the
+settings, builds and swaps with your own Update-Hytale-Mod tool, and starts the server. If the server is already running, it asks first, types
+"stop" in its window so the world is saved, and starts it again. If the new mod doesn't start, the old one is put back by itself.
+Tried on the test copy: server off, server running, and with a mod broken on purpose. `Merge-Pull.bat` now also finds the GitHub program by
+itself and always runs all the tests.
 
 Clouds and the sky whale stay as they are: they're the calm part of the sky.
 The rent sign, post and floor of the hand-made market stalls stay wood: you picked them in Pull #15 to match the stalls you built.

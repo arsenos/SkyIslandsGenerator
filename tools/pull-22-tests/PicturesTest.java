@@ -105,6 +105,41 @@ public class PicturesTest {
         return b.getAsBoolean();
     }
 
+    /** Pull #27: the picture comes by itself, the next join tries again, and an open menu hears about it. */
+    static void joining() throws Exception {
+        Path d = Files.createTempDirectory("sky-avatars");
+        AtomicInteger calls = new AtomicInteger(), told = new AtomicInteger();
+        BufferedImage[] answer = {null};
+        AvatarPictures a = new AvatarPictures(d, id -> {
+            calls.incrementAndGet();
+            return answer[0];
+        }, 400);
+        UUID p = UUID.randomUUID();
+        java.util.Set<UUID> here = java.util.Set.of(p), empty = java.util.Set.of();
+        a.online(here);
+        a.whenSaved(p, told::incrementAndGet);
+        check("join, service down: one try, no picture", until(() -> calls.get() == 1) && a.file(p) == null);
+        a.online(empty);
+        a.online(here);
+        Thread.sleep(100);
+        check("left and back at once: no extra try", calls.get() == 1);
+        check("the planned second try comes", until(() -> calls.get() == 2) && a.file(p) == null && told.get() == 0);
+        a.online(here);
+        Thread.sleep(100);
+        check("staying online: no more tries", calls.get() == 2);
+        a.online(empty);
+        answer[0] = person(Color.RED);
+        a.online(here);
+        check("the next join gets it", until(() -> a.file(p) != null) && calls.get() == 3);
+        a.whenSaved(p, told::incrementAndGet);
+        check("a menu that asks after it is there is told at once", until(() -> told.get() == 1));
+        UUID q = UUID.randomUUID();
+        a.whenSaved(q, told::incrementAndGet);
+        a.online(java.util.Set.of(p, q));
+        check("an open menu is told when the picture comes", until(() -> told.get() == 2) && a.file(q) != null);
+        a.stop();
+    }
+
     static void saving() throws Exception {
         Path d = Files.createTempDirectory("sky-avatars");
         AtomicInteger calls = new AtomicInteger();
@@ -132,6 +167,7 @@ public class PicturesTest {
         answer[0] = person(Color.BLUE);
         check("a new look is saved", update(a, p, t + 700_000).equals("Your new picture is saved.") && !Arrays.equals(saved, Files.readAllBytes(a.file(p))));
         a.stop();
+        joining();
         AvatarPictures b = new AvatarPictures(d, id -> null, 100);
         check("still there after a restart", b.file(p) != null);
         UUID q = UUID.randomUUID();

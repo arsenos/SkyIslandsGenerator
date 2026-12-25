@@ -36,10 +36,12 @@ Group #CharRoot {
     Label #PlainStoryTiny { Anchor: (Left: 0, Top: 60, Width: 194, Height: 118); Style: @StoryTiny; Visible: false; }
   }
 
-  // with the avatar's picture
+  // with a picture: the avatar's, or the plain figure
   Group #Pictured {
     Anchor: (Left: 28, Top: 70, Width: 194, Height: 178);
     Visible: false;
+    // Pull #27: a plain figure until the player's own picture is there
+    Group #CharNobody { Anchor: (Left: 0, Top: 0, Width: 60, Height: 60); Background: "AvatarNobody.png"; }
     Group #CharPicture { Anchor: (Left: 0, Top: 0, Width: 60, Height: 60); }
     Label #PicRole { Anchor: (Left: 68, Top: 4, Width: 126, Height: 56); Style: @Role; }
     Label #PicHome { Anchor: (Left: 0, Top: 62, Width: 194, Height: 28); Style: @Home; }

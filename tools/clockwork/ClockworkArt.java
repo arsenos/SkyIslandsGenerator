@@ -658,6 +658,7 @@ public class ClockworkArt {
             save(o, "CardOrnament_" + m[0], 2);
         }
         save(bar(250, 20, 20, 0x4FD1D9, gear(MINI_BAR, 0, M_GOLD, C_TEAL)), "ChatLine", 4);
+        save(nobody(), "AvatarNobody", 2);
         charFrame("CharFrame_GOLDEN", M_GOLD, C_RED, 0xD9A441);
         charFrame("CharFrame_WOODEN", new int[]{0xD9A06A, 0x9C673A, 0x50311A}, C_GOLD, 0x8E5E34);
         charFrame("CharFrame_STONE", new int[]{0xD3DAE6, 0x8B93A3, 0x474E5E}, C_PURPLE, 0x8B93A3);
@@ -716,6 +717,33 @@ public class ClockworkArt {
         int at = (size - 9) / 2;
         for (int y = 0; y < 9; y++) for (int x = 0; x < 9; x++) if (rows[y].charAt(x) != '.') p.set(at + x, at + y, k[rows[y].charAt(x) - '0']);
         return p;
+    }
+
+    /** Pull #27: a player whose own picture isn't there yet: a plain head and shoulders in a gold gear. Shown at 60 by 60. */
+    static Pix nobody() {
+        int n = 60;
+        double c = n / 2.0;
+        Pix p = gear(new Gear(n, 16, 29.4, 25.6, 22, 0, 1, 0), 0, M_GOLD, null), sky = stars(n, n, 27, 34);
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            double r = Math.hypot(x + 0.5 - c, y + 0.5 - c);
+            if (r >= 22) continue;
+            int col = r > 21 ? SHADOW : r > 19.8 ? COPPER : r > 19 ? SHADOW : mix(mix(NAVY, 0x2A1C6B, 0.55), mix(NAVY, SHADOW, 0.35), Math.floor(y / 8.0) / 7);
+            int s = sky.a[y * n + x];
+            if (r < 18 && s >>> 24 > 0) col = mix(col, s & 0xFFFFFF, (s >>> 24) / 255.0);
+            boolean me = nobody(x, y);
+            if (r <= 19 && me) col = !nobody(x, y - 1) || !nobody(x - 1, y) ? C_PURPLE[1] : !nobody(x + 1, y) ? 0x3A3768 : (x + y) % 2 == 0 && x > c + 2 ? 0x4A477C : 0x5D5A94;
+            else if (r <= 19 && (nobody(x - 1, y) || nobody(x + 1, y) || nobody(x, y - 1) || nobody(x, y + 1))) col = SHADOW;
+            p.set(x, y, col);
+        }
+        p.put(gem(9, C_PURPLE), (n - 9) / 2, 0);
+        return p;
+    }
+
+    /** Is this point the head, the neck or the shoulders? Blocky, like the game. */
+    private static boolean nobody(int x, int y) {
+        if (y >= 16 && y < 30) return x >= 23 && x < 37 && !((y == 16 || y == 29) && (x == 23 || x == 36));
+        if (y >= 30 && y < 33) return x >= 27 && x < 33;
+        return y >= 33 && x >= 18 + Math.max(0, 35 - y) && x < 42 - Math.max(0, 35 - y);
     }
 
     static void card(String name, int mood, String pattern, String sign) throws IOException {

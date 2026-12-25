@@ -25,8 +25,8 @@ import java.util.logging.Level;
  * <p>{@link CardScreen} draws the Island Card top left and {@link CharacterCard} the Character Card top right. Setting
  * {@link #screen} to null switches it all off: no commands, no buttons, no files.
  *
- * <p>Pictures on the cards (avatars, views of the island, the owner's own) are off until {@code cardPictures} is true in
- * social.json. Off means: nothing is fetched, drawn or sent, and the menu has no picture buttons.
+ * <p>Pictures on the cards (avatars, views of the island, the owner's own) are on since Pull #27, unless {@code cardPictures} is
+ * false in social.json. Off means: nothing is fetched, drawn or sent, and the menu has no picture buttons.
  */
 public final class Cards {
 
@@ -92,7 +92,7 @@ public final class Cards {
             try {
                 Map<String, String> where = where();
                 AvatarPictures a = avatars;
-                if (a != null && pictures()) where.keySet().forEach(id -> a.seen(java.util.UUID.fromString(id)));
+                if (a != null && pictures()) a.online(where.keySet().stream().map(java.util.UUID::fromString).collect(java.util.stream.Collectors.toSet()));
                 watch.tick(System.currentTimeMillis(), where);
                 if (dirty) write();
             } catch (Throwable t) {
@@ -146,6 +146,12 @@ public final class Cards {
     static Path avatar(@Nonnull java.util.UUID player) {
         AvatarPictures a = avatars;
         return a == null || !pictures() ? null : a.file(player);
+    }
+
+    /** Runs this once, from a background thread, when this player's first picture has been saved. */
+    static void whenAvatar(@Nonnull java.util.UUID player, @Nonnull Runnable then) {
+        AvatarPictures a = avatars;
+        if (a != null && pictures()) a.whenSaved(player, then);
     }
 
     /** "Update my picture": the answer comes in English, from a background thread. */

@@ -89,9 +89,10 @@ public final class SocialConfig {
     /**
      * Pull #22: pictures on the cards: the avatar on a Character Card, the island or the owner's own picture on an Island
      * Card. Off = nothing is fetched, drawn or sent to players, and the cards show text only. The avatars come from
-     * crafthead.net, which gets the player's Hytale id (UUID) and nothing else. Restart after a change.
+     * crafthead.net, which gets the player's Hytale id (UUID) and nothing else. Restart after a change. On by itself
+     * since Pull #27 (Sam's wish); until a player's picture is there, their card shows a plain figure.
      */
-    public boolean cardPictures = false;
+    public boolean cardPictures = true;
 
     /**
      * Pull #22: the blue line just under the chat box that says which chat you talk in. Left and Bottom are its place

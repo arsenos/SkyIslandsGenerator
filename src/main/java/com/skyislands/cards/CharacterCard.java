@@ -150,18 +150,20 @@ final class CharacterCard {
             fill(cmd, null);
         }
 
-        /** Role, homeland and story, with the picture of this name or without one. */
+        /** Role, homeland and story, with the picture of this name; null = the plain figure, or no picture while they're off. */
         void fill(UICommandBuilder cmd, @Nullable String picture) {
             String role = named("Role", 1), home = named("From", 2);
-            cmd.set("#Plain.Visible", picture == null);
-            cmd.set("#Pictured.Visible", picture != null);
-            String at = picture == null ? "#Plain" : "#Pic";
+            boolean plain = picture == null && !Cards.pictures();
+            cmd.set("#Plain.Visible", plain);
+            cmd.set("#Pictured.Visible", !plain);
+            String at = plain ? "#Plain" : "#Pic";
             cmd.set(at + "Role.Text", role);
             cmd.set(at + "Home.Text", home);
-            if (picture == null) {
+            if (plain) {
                 CardHuds.text(cmd, "#PlainStory", line(3), 11, 194, 118);
             } else {
-                cmd.set("#CharPicture.Background", picture);
+                cmd.set("#CharNobody.Visible", picture == null);
+                if (picture != null) cmd.set("#CharPicture.Background", picture);
                 CardHuds.text(cmd, "#PicStory", line(3), 10, 194, 87);
             }
         }

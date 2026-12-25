@@ -677,11 +677,11 @@
      "icon": "🎭",
      "en": {
       "name": "Character Cards",
-      "text": "Create up to 5 characters, with a name, a role, a homeland and a story. Pick one, or none, and change whenever you like. Only the name is needed, and there are 6 frames to choose from. Look at a player and press F to see their card."
+      "text": "Create up to 5 characters, with a name, a role, a homeland and a story. Pick one, or none, and change whenever you like. Only the name is needed, and there are 6 frames to choose from. Look at a player and press F to see their card, with a picture of their own look that loads by itself."
      },
      "fr": {
       "name": "Cartes de personnage",
-      "text": "Crée jusqu'à 5 personnages, avec un nom, un rôle, une terre natale et une histoire. Choisis-en un, ou aucun, et change quand tu veux. Seul le nom est nécessaire, et tu as le choix entre 6 cadres. Regarde un joueur et appuie sur F pour voir sa carte."
+      "text": "Crée jusqu'à 5 personnages, avec un nom, un rôle, une terre natale et une histoire. Choisis-en un, ou aucun, et change quand tu veux. Seul le nom est nécessaire, et tu as le choix entre 6 cadres. Regarde un joueur et appuie sur F pour voir sa carte, avec une image de son propre look qui se charge toute seule."
      },
      "since": "0.14.0",
      "state": "soon"

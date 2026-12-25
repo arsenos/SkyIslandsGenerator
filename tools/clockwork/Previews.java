@@ -14,7 +14,7 @@ import java.util.Random;
  */
 public class Previews {
 
-    static final List<Path> ROOTS = List.of(Path.of("tools/clockwork/draft/Common"), Path.of("src/main/resources/Common"));
+    static final List<Path> ROOTS = List.of(Path.of("src/main/resources/Common"));
     static final String P = "Pages/SkyIslands/";
 
     /** A quiet blocky sky with two islands, so the menus aren't judged on a black page. */
@@ -41,7 +41,7 @@ public class Previews {
             if (x < 0 || y >= b.getHeight() || x >= b.getWidth()) continue;
             b.setRGB(x, y, j < 2 ? 0x6DB04A : j < 5 ? 0x8A5E3C : (i + j) % 5 == 0 ? 0x6E6A78 : 0x827E8E);
         }
-        for (int j = 1; j < 9; j++) if (cy - j >= 0) b.setRGB(cx + 4, cy - j, 0x6B4A2E);
+        for (int j = 1; j < 9; j++) if (cy - j >= 0 && cx + 4 < b.getWidth()) b.setRGB(cx + 4, cy - j, 0x6B4A2E);
         for (int j = 8; j < 14; j++) for (int i = -4; i <= 4; i++) if (cx + 4 + i >= 0 && cx + 4 + i < b.getWidth() && cy - j >= 0 && Math.abs(i) + Math.abs(j - 10) < 7) b.setRGB(cx + 4 + i, cy - j, (i + j) % 3 == 0 ? 0x4C8E3E : 0x5FA84C);
     }
 
@@ -91,8 +91,19 @@ public class Previews {
         return ui;
     }
 
+    /** Pull #27: a Character Card while the player's own picture isn't there yet. */
+    static UiPreview nobody() throws IOException {
+        UiPreview ui = new UiPreview(ROOTS, 290, 316);
+        ui.append(P + "CharacterHud.ui");
+        ui.set("#FrameGOLDEN.Visible", true).set("#CharName.Text", "Sable Quinn").set("#Plain.Visible", false).set("#Pictured.Visible", true);
+        ui.set("#PicRole.Text", "Role: Island Guard").set("#PicHome.Text", "From: Sunspire").set("#PicStory.Visible", true);
+        ui.set("#PicStory.Text", "Keeps the lamps lit at the sky gate and waves to every new arrival.");
+        ui.set("#CharRoot.Anchor", java.util.Map.of("Left", 20.0, "Top", 20.0, "Width", 250.0, "Height", 276.0));
+        return ui;
+    }
+
     static UiPreview keys() throws IOException {
-        UiPreview ui = new UiPreview(List.of(Path.of("tools/clockwork/preview"), ROOTS.get(0), ROOTS.get(1)), 1240, 812);
+        UiPreview ui = new UiPreview(List.of(Path.of("tools/clockwork/preview"), ROOTS.get(0)), 1240, 812);
         ui.append(P + "PreviewKeys.ui");
         String[] c = {"Gold", "Purple", "Teal", "Red"};
         for (String k : c) {
@@ -193,6 +204,7 @@ public class Previews {
         ask.set("#Rows.Visible", false).set("#Footer.Visible", false).set("#ConfirmBox.Visible", true).set("#ConfirmText.Text", "Really delete My first island? This cannot be undone.");
         save(ask, out, "3b - Island list, delete question.png", 1.5);
         save(cards(), out, "4 - Cards.png", 2);
+        save(nobody(), out, "4b - Character Card, no picture yet.png", 3);
         save(keys(), out, "5 - Buttons and gears.png", 1.5);
         if (args.length < 3) film(out.resolve("6 - Moving gears and button.gif"));
         System.out.println("previews in " + out);
