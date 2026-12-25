@@ -8,6 +8,18 @@ ModTimeTest (13), MarketMoneyTest (27), ModMuteTest (46).
 **In game: nothing has been tried yet.** The running server, its folder and its mods were not touched, and the mod was not
 installed. No Hytale files are in Git. Everything below that says "works" means: it builds and passes its tests.
 
+## 0. Finished on Dec 25, 2026 (the cut-off session's work, then the rest)
+
+- **Checkpoint:** the uncommitted work of the cut-off session is committed (`5d15db6`). Its tests all pass.
+- **Bug fixed:** a damaged feature-list state file stopped the Discord feature list at every start. It is now set aside and the links are asked for again (`a4bda84`). Test added to `DiscordTest`.
+- **Tests:** `tools\pull-22-tests\run-all.bat` runs all 12 plain-Java tests (all pass). Build passes. The mod starts on a copy of the test server. Details: `TEST-RESULTS.md`.
+- **In-game list:** `IN-GAME-TESTS.md`, with checkboxes. Only Sam can run it.
+- **Merge helper:** `Merge-Pull.bat` lists the pulls, builds and tests the one you pick, merges its PR after you type MERGE, updates this folder, and offers the install. Tested on a copy with stand-ins for GitHub. Not merged for real.
+- **Friend's notes:** in `.claude/skills/hytale-handy-finds-skillset/friend-from-zip/`, marked "from a friend, not checked". Nothing run.
+- **Card preview picture:** `tools\pull-22-tests\CardPreview.java` makes the six-frame picture. Only two of the six cards have a real Crafthead avatar yet.
+- **Notion:** the "Every feature" page now says Pull #22 is coded and waits for the in-game test.
+- **Still open:** the GitHub CLI (`gh`) is not installed here, and the repo can't be read without a login, so the PR list was not checked. Whether a PR for pull 22 exists is unknown here. Card lines stay `soon` until the in-game test passes.
+
 ## 1. Last session, part A: pictures
 
 **All pictures are off** until `"cardPictures": true` is in `social.json` (then restart the server).
