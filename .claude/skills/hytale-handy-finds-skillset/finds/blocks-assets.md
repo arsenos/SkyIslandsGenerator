@@ -56,3 +56,11 @@
 - Reading Hytale's `Assets.zip`: Git Bash's `unzip` doesn't match folders with `*`. `C:/Windows/System32/tar.exe -xf Assets.zip -C out Server/Particles` unpacks a whole folder in 3 seconds.
 - **`Opacity` in `InitialAnimationFrame` must be above 0:** the values in `Animation` multiply it (scale too; rotation adds), so 0 = never seen. Fade in with frame 0 of `Animation`. None of Hytale's 2516 does 0; eight of ours did until Pull #29. **[jar]**
 - **A particle system is only drawn within its `CullDistance`** (blocks from the player). Hytale uses 30 to 3000. Our border had 64, so nobody saw it from the middle of an island. `BlendAdd` hardly shows against a bright sky; `BlendLinear` does. **[jar]**, new look **[not tested]**
+
+## Shapes of light for one player (Pull #30)
+- The packet `DisplayDebug(shape, matrix, color, seconds, flags, null, opacity, null)` draws a cube, ball, cylinder, disc, text and more on one player's screen, without blocks or particles:
+  `player.getPacketHandler().write(packet)`. Hytale sends it that way to one player for its wilderness areas (32 wide cubes, opacity 0.1). `DebugUtils` sends to the whole world. **[jar]**, look **[not tested]**
+- The cube is 1 wide with its middle at 0: `new Matrix4d().translate(middle).scale(size)`, then `Matrix4dUtil.asFloatData` (16 numbers, else the game ignores it). Colors are 0 to 1. Flags: 1 fades out,
+  2 no edge lines, 4 no faces. The game takes it away after `seconds`; `ClearDebugShapes` takes all of them away at once. No permission or setting that hides them was found. **[jar]**
+- One see-through wall against a bright sky is hard to see: use solid bars, and make them thicker further away (0.3 at 30 blocks, 3 at 300). Drawn with `BorderPreview.java`. **[outside]**
+- Quick look in the game, for an operator: `/debug shape cube`. **[jar]**

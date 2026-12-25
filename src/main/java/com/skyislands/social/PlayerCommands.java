@@ -229,8 +229,10 @@ public final class PlayerCommands {
                 player.sendMessage(Fr.raw(player, "[Sky Islands] Use /chat en on, /chat en off, /chat fr on or /chat fr off."));
                 return;
             }
-            ChatChannels.set(player.getUuid(), ch, on);
-            player.sendMessage(Fr.raw(player, "[Sky Islands] " + ChatChannels.status(player.getUuid())));
+            String talked = ChatChannels.talksIn(player);
+            if (ChatChannels.set(player.getUuid(), ch, on)) player.sendMessage(Fr.raw(player, "[Sky Islands] " + ChatChannels.backOn(ch)));
+            else player.sendMessage(Fr.raw(player, "[Sky Islands] " + ChatChannels.status(player.getUuid())));
+            if (!talked.equals(ChatChannels.talksIn(player))) ChatChannels.showWhere(player);   // Pull #30: they talk in the other one now
         }
     }
 

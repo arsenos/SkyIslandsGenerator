@@ -14,3 +14,5 @@ the reason clean-up, the chat mute that the voice follows, and the Moderator's s
 these two, and `PicturesTest` (avatars with a pretend service, pictures to the game, text sizes, and the `.ui` files against the Java
 and the pictures; run it from the repo's folder). Run them with the same two commands as above, with the class names changed. The purchase and payout steps of
 `MarketService` need the server and are not covered here.
+
+Pull #30: `com.skyislands.social.BorderTest` (the walls of light around an island, that no particle of ours starts see-through, one chat always on, the I key).

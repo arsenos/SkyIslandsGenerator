@@ -1,29 +1,29 @@
 {
-  "version": "0.21.0",
+  "version": "0.22.0",
   "en": [
-    "The menu (/i) has a big Return to lobby button, whichever group you're on.",
-    "The island map is now only for looking around: click an island to see whose it is.",
-    "The sparks of your island's border can be seen now, and so can the glow and gears of the survival gates.",
+    "Press I to open the island menu. You can still type /i, and pick another key in the game's Controls settings.",
+    "Show my border puts walls of golden light around your island for 10 seconds. Close to the edge, small gold cubes twinkle.",
+    "One of the two chats, English or French, always stays on: switch the last one off and the other comes back.",
+    "The menu has a big Return to lobby button in every group. The island map is now only for looking around: click an island to see whose it is.",
     "New cards menu: see your card next to the list, and write a story with several lines. Your own island's card shows when you arrive.",
     "On new islands, visitors can open doors but not use your furniture, unless you change it. The block log can show one player's changes.",
     "Pages opened from the menu work again, and so does the Language button. Every page has Back, and an X to close it.",
     "Island settings have a Visitors tab: kick, ban or unban someone with a button.",
     "My stall, in the Market guide: set prices, collect your money and manage your chest with buttons.",
     "Pick your chat titles from the Achievements page, report a player from the Help group, and skip the arrival ride with a button.",
-    "Messages in French no longer have English words in them.",
-    "/i visit alone opens the list of islands."
+    "Messages in French no longer have English words in them, and /i visit alone opens the list of islands."
   ],
   "fr": [
-    "Le menu (/i) a un gros bouton Retour à l'île de départ, dans tous les groupes.",
-    "La carte des îles sert maintenant à regarder : clique une île pour voir à qui elle est.",
-    "Les étincelles de la bordure de ton île se voient maintenant, comme la lueur et les engrenages des portails de survie.",
+    "Appuie sur I pour ouvrir le menu d'île. Tu peux toujours taper /i, et choisir une autre touche dans les réglages Contrôles du jeu.",
+    "Montrer ma bordure met des murs de lumière dorée autour de ton île pendant 10 secondes. Près du bord, de petits cubes dorés scintillent.",
+    "Un des deux chats, anglais ou français, reste toujours activé : si tu coupes le dernier, l'autre revient.",
+    "Le menu a un gros bouton Retour à l'île de départ dans tous les groupes. La carte des îles sert maintenant à regarder : clique une île pour voir à qui elle est.",
     "Nouveau menu des cartes : vois ta carte à côté de la liste, et écris une histoire sur plusieurs lignes. La carte de ton île s'affiche quand tu arrives.",
     "Sur les nouvelles îles, les visiteurs peuvent ouvrir les portes, mais pas utiliser tes meubles, sauf si tu le changes. Le journal des blocs peut montrer les changements d'un seul joueur.",
     "Les pages ouvertes depuis le menu marchent de nouveau, et le bouton Langue aussi. Chaque page a Retour, et un X pour la fermer.",
     "Les réglages de l'île ont un onglet Visiteurs : expulse, bannis ou débannis quelqu'un avec un bouton.",
     "Mon kiosque, dans le Guide du marché : fixe tes prix, prends ton argent et gère ton coffre avec des boutons.",
     "Choisis tes titres dans la page Succès, signale un joueur depuis le groupe Aide, et passe le trajet d'arrivée avec un bouton.",
-    "Les messages en français n'ont plus de mots anglais dedans.",
-    "/i visit tout seul ouvre la liste des îles."
+    "Les messages en français n'ont plus de mots anglais dedans, et /i visit tout seul ouvre la liste des îles."
   ]
 }

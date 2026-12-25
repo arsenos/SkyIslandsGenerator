@@ -92,7 +92,7 @@ public final class IslandCommand extends AbstractPlayerCommand {
             // Pull #15 (item 19): every player command the mod registers is listed now
             "Market stalls: /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings, /market help",
             "You: /title, /achievements, /stats, /checklist",
-            "Other: /i (the island menu), /i rules, /i lang, /i copy, /en, /fr and /all (pick your chat), /i chat (chats on or off), /i discord (our Discord), /ic (island chat), /report, /skip (during the arrival ride), /i help",
+            "Other: /i or the I key (the island menu), /i rules, /i lang, /i copy, /en, /fr and /all (pick your chat), /i chat (chats on or off), /i discord (our Discord), /ic (island chat), /report, /skip (during the arrival ride), /i help",
     };
 
     static final class Help extends com.hypixel.hytale.server.core.command.system.basecommands.CommandBase {

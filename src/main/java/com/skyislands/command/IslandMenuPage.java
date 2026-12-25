@@ -209,10 +209,12 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
         }
         if (data.action.startsWith("chat-")) {     // Pull #22, item 7: flip one chat, keep the menu open
             String lang = data.action.substring("chat-".length());
-            ChatChannels.set(player.getUuid(), lang, !ChatChannels.hears(player.getUuid(), lang));
+            boolean back = ChatChannels.set(player.getUuid(), lang, !ChatChannels.hears(player.getUuid(), lang));
             UICommandBuilder cmd = new UICommandBuilder();
             UIEventBuilder events = new UIEventBuilder();
             chatButtons(cmd, events);
+            // Pull #30: why both buttons changed, or which chat they're in now
+            cmd.set("#Hint.Text", Fr.text(player, back ? ChatChannels.backOn(lang) : ChatChannels.where(player)));
             sendUpdate(cmd, events, false);
             return;
         }

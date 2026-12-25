@@ -109,6 +109,10 @@ public final class SocialConfig {
     public int chatLineBottom = 228;
 
     public boolean borderSparkles = true;
+    /** Pull #30: walls of light around an island for "Show my border", and small gold cubes near its edge; false = sparks only. */
+    public boolean borderWalls = true;
+    /** Pull #30: the I key opens the island menu; false = the key does nothing (each player can also change it in the game's Controls). */
+    public boolean menuKey = true;
 
     public boolean holidaySnow = true;
     /** Month-day range (inclusive, may wrap over New Year) when snow falls on the Starter Lobby. */

@@ -14,6 +14,8 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 - Build first, then the tests: they use the built classes.
 - `FrenchTest` also finds texts shown without asking for the French and French texts with English left inside. `-Dfrench.dump=<file>` writes every text with its
   French: make one before and one after a change to `Fr` and compare them. `PagePreviews` names French texts that don't fit or need much smaller letters. **[outside]**
+- Something in the world for one player (Pull #30): `tools/clockwork/BorderPreview.java` draws the walls of light from the player's eyes, with the very pieces the mod sends. The first look by day was a pale haze: seen in
+  the drawing, not in the code. **[outside]**
 - `libs/HytaleServer.jar` is the same file as the server's. Check that after a server update.
 - **Is a method really used?** Unpack the jar outside the repo and search the class files for the name: `grep -rl PlayerInteractEvent folder`. Only the class
   itself found = nobody fires it.

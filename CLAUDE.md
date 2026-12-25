@@ -13,6 +13,8 @@ Builds and tests happen on Sam's PC.
   `PMBBSR.bat` and `Merge-Pull.bat` fix. See `PULL-28-REPORT.md`.
 - Pull #29, version 0.21.0 (Dec 25, 2026, branch pull-29, holds #28 too): `/iadmin` is the staff command's name (`/islandadmin` still works, permissions keep the old name), and
   one big Return to lobby button in the menu, a map only to look around (`IslandMapPage` with `fromCreator` false), Explore with buttons only (no distances or directions there: Sam, Dec 25), the plugin makes nobody operator, border sparks that can be seen, new visitor defaults, the block log always a page. card menus with the card beside the list, a growing card, stories with several lines, the whole Island Card for owners too. Not merged, not tried in the game. See `PULL-29-REPORT.md`.
+- Pull #30, version 0.22.0 (Dec 25, 2026, branch pull-30, holds #29 too): Show my border as walls of light (`social/BorderWalls`), one of the two chats always stays on (`ChatChannels.set`), the I key opens
+  `/i` (`command/MenuKey`). Not merged, not tried in the game. See `PULL-30-REPORT.md`.
 - Before that: Pulls #17 to #20, version 0.12.0 (Dec 24, 2026).
 - Pull #21, version 0.13.0 (Dec 24, 2026): creator defaults, "Use my last island", map fix, new places, bugs from the
   Pull #19 tests, lobby, market and chat items. Not compiled or tested in game before the PR was opened.
@@ -115,7 +117,8 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - Name a mod picture inside the `.ui` file and switch it on from Java with `Visible`: a path set from Java starts at `UI/Custom/`. A
   late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
 - **A card is drawn in one place:** `cards/CardArt`, on the screen and in the card menus.
-- **A key of our own:** a file in `Server/InputActions` + `PlayerInputActionEvent` (`checklist/ChecklistKey`, F10).
+- **A key of our own:** a file in `Server/InputActions` + `PlayerInputActionEvent` (`checklist/ChecklistKey`, F10; `command/MenuKey`, I).
+- **Something in the world that one player must see:** shapes of light (`social/BorderWalls`), not particles alone: Sam saw no border for three versions. Draw it first with `BorderPreview.java`.
 - **From one menu to the next:** never `close()` and then open a page: the new page's buttons can be dead. Open it over the old one, or `ui/OpenPages.run(player, sender, page, command)`
   for a button that stands for a command (Pull #28; `NextMenuTest` checks it).
 - **A new page:** open it with `ui/OpenPages.show`, call `OpenPages.keys` in its build and `OpenPages.nav` first in its click handler, and put `#Back` in the footer and

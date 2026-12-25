@@ -102,6 +102,19 @@
      "state": "ok"
     },
     {
+     "icon": "⌨️",
+     "en": {
+      "name": "A key for the menu",
+      "text": "Press I to open the island menu. You can pick another key in the game's Controls settings."
+     },
+     "fr": {
+      "name": "Une touche pour le menu",
+      "text": "Appuie sur I pour ouvrir le menu d'île. Tu peux choisir une autre touche dans les réglages Contrôles du jeu."
+     },
+     "since": "0.22.0",
+     "state": "ok"
+    },
+    {
      "icon": "❓",
      "en": {
       "name": "Help",
@@ -506,11 +519,11 @@
      "icon": "✨",
      "en": {
       "name": "Your border",
-      "text": "`/i border` makes it sparkle for 10 seconds."
+      "text": "`/i border` puts walls of golden light around your land for 10 seconds. Only you see them. Close to the edge, small gold cubes twinkle."
      },
      "fr": {
       "name": "Ta bordure",
-      "text": "`/i border` la fait briller 10 secondes."
+      "text": "`/i border` met des murs de lumière dorée autour de ton terrain pendant 10 secondes. Toi seul les vois. Près du bord, de petits cubes dorés scintillent."
      },
      "state": "ok"
     },
@@ -1279,11 +1292,11 @@
      "icon": "🔇",
      "en": {
       "name": "Hide a chat",
-      "text": "`/chat en off` or `/chat fr off`. Use `on` to bring it back."
+      "text": "`/chat en off` or `/chat fr off`. Use `on` to bring it back. One of the two always stays on."
      },
      "fr": {
       "name": "Cache un chat",
-      "text": "`/chat en off` ou `/chat fr off`. Mets `on` pour le ramener."
+      "text": "`/chat en off` ou `/chat fr off`. Mets `on` pour le ramener. L'un des deux reste toujours actif."
      },
      "state": "ok"
     },

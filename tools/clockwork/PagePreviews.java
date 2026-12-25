@@ -383,9 +383,15 @@ public class PagePreviews {
             ui.set("#Row0.Visible", make).set("#Make.Visible", false);
             save(make ? "menu 1 no island" : "menu 1 one island");
         }
-        open("IslandListPage");
-        ui.append("#Rows", P + "IslandListRow.ui");
-        ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("#Rows[0] #Votes.Text", "14").set("#Rows[0] #Info.Text", t("Crystal Caverns") + ", 180").set("#Rows[0] #Visit.Text", t("Visit")).set("#Rows[0] #Vote.Text", t("Vote"));
+for (String off : new String[]{"en", "fr"}) {   // Pull #30: one of the two chats always stays on
+    open("IslandMenuPage");
+    ui.set("#Page3.Visible", true).set("#TabOn3.Visible", true).set("#TabGear3.Visible", false).set("#Hint.Text", t(com.skyislands.social.ChatChannels.backOn(off)));
+    ui.set("#ChatEn.Text", t("English chat: " + (off.equals("en") ? "off" : "on"))).set("#ChatFr.Text", t("French chat: " + (off.equals("fr") ? "off" : "on")));
+    save("menu 4 chat back on " + off);
+}
+open("IslandListPage");
+ui.append("#Rows", P + "IslandListRow.ui");
+ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("#Rows[0] #Votes.Text", "14").set("#Rows[0] #Info.Text", t("Crystal Caverns") + ", 180").set("#Rows[0] #Visit.Text", t("Visit")).set("#Rows[0] #Vote.Text", t("Vote"));
         ui.set("#TabAll.Visible", false).set("#TabAllOn.Visible", true).set("#PageLabel.Text", "Page 1 / 1");
         ui.set("#WeekLabel.Text", fr ? "Semaine de vote 2026-W52 : un vote par joueur, modifiable à tout moment. 24 île(s) en tout." : "Vote week 2026-W52: one vote per player, change it any time. 24 island(s) in all.");
         ui.set("#WinnerLabel.Text", (fr ? "Trophée : " : "Trophy: ") + (fr ? "Miri (île n° 1) a gagné la semaine 2026-W51 avec 3 votes." : "Miri's island #1 won 2026-W51 with 3 votes."));

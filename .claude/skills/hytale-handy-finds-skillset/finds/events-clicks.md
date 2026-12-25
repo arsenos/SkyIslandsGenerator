@@ -28,7 +28,8 @@
   (place on the keyboard), not both; also `Ctrl`, `Alt`, `Shift`, `GamepadButton`. The player can change it in the Controls settings. The server loads it. **[ran]**
 - The press: `getEventRegistry().register(PlayerInputActionEvent.Started.class, "<Id>", e -> ...)`, on the world's thread; `getPlayerRef()` and
   `getPlayerRefComponent()`. See `checklist/ChecklistKey`. Every player's game gets the key, so check who pressed it. **[jar]**, in game **[not tested]**
-- Hytale's own default keys aren't in its files. F10 is ours.
+- Hytale's own default keys aren't in its files. F10 and I are ours (I did nothing in the game before: Sam, Dec 25). For a letter key, do nothing while a page is open:
+  `getPageManager().getCustomPage()` isn't null then (`command/MenuKey`). Whether the game sends the key while someone types in the chat: **[not tested]**
 
 ## Threads and players
 - `world.execute(() -> ...)` runs on the world's thread. The player's world: `Universe.get().getWorld(player.getWorldUuid())`; it can be null while they change worlds.
