@@ -19,7 +19,7 @@ import java.util.UUID;
 /**
  * Batch 11, item 3: three ranks. Starter (everyone; islands up to 800 wide, set in config.json's
  * first tier), Moderator (skyislands.moderator: reports, rollback help) and Admin (skyislands.admin
- * or an allowed operator). /islandadmin rank &lt;player&gt; &lt;starter|moderator|admin&gt; sets it; chat shows
+ * or an allowed operator). /iadmin rank &lt;player&gt; &lt;starter|moderator|admin&gt; sets it; chat shows
  * [Mod] or [Admin] in front of staff messages.
  */
 public final class Ranks {
@@ -209,7 +209,7 @@ public final class Ranks {
         return "";
     }
 
-    /** /islandadmin rank &lt;player&gt; &lt;starter|moderator|admin&gt; (and /islandadmin rank &lt;player&gt; to show it). */
+    /** /iadmin rank &lt;player&gt; &lt;starter|moderator|admin&gt; (and /iadmin rank &lt;player&gt; to show it). */
     public static final class RankCmd extends CommandBase {
         private final RequiredArg<PlayerRef> player;
         private final RequiredArg<String> rank;

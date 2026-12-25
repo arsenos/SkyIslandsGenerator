@@ -10,7 +10,7 @@ import com.skyislands.events.SkyEvents;
 
 import javax.annotation.Nonnull;
 
-/** /islandadmin event &lt;storm|meteor|creature|list&gt; - trigger a sky event now, or show status. */
+/** /iadmin event &lt;storm|meteor|creature|list&gt; - trigger a sky event now, or show status. */
 public final class EventAdminCommands {
 
     private EventAdminCommands() {

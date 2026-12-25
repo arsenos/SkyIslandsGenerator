@@ -5,7 +5,7 @@ $C.@PageOverlay {}
 
 // Character Cards and Island Cards share this menu. #ListBox and #EditBox take turns; the Java sets every text.
 Group #Frame {
-  Anchor: (Width: 1060, Height: 860);
+  Anchor: (Width: 1360, Height: 860);
   $S.@Frame {}
 
   Group #Panel {
@@ -21,7 +21,17 @@ Group #Frame {
       LayoutMode: Top;
       FlexWeight: 1;
 
-      Group #Rows { LayoutMode: Top; FlexWeight: 1; }
+      // Pull #29: the picked card on the left, the list on the right
+      Group {
+        LayoutMode: Left;
+        FlexWeight: 1;
+        Group {
+          Anchor: (Width: 420, Right: 20);
+          Label #NoCard { Anchor: (Left: 30, Top: 60, Width: 360, Height: 80); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); Visible: false; }
+          Group #CardSpot { Anchor: (Full: 0); }
+        }
+        Group #Rows { LayoutMode: Top; FlexWeight: 1; }
+      }
 
       Group #ListFooter {
         LayoutMode: Left;
@@ -34,9 +44,13 @@ Group #Frame {
     }
 
     Group #EditBox {
-      LayoutMode: Top;
+      LayoutMode: Left;
       FlexWeight: 1;
       Visible: false;
+      Group { FlexWeight: 1; }
+      Group #Form {
+      LayoutMode: Top;
+      Anchor: (Width: 992);
 
       Group {
         LayoutMode: Left;
@@ -48,9 +62,9 @@ Group #Frame {
 
       Group {
         LayoutMode: Left;
-        Anchor: (Height: 40);
-        Label #Label1 { Anchor: (Width: 170); Style: $S.@RowLabel; }
+        Label #Label1 { Anchor: (Width: 170, Height: 40); Style: $S.@RowLabel; }
         $S.@ClockTextField #Box1 { @Anchor = (Width: 820); }
+        $S.@ClockTextBox #Story1 { @Anchor = (Width: 820); Visible: false; }
       }
       Label #Hint1 { Anchor: (Height: 22, Left: 174, Bottom: 4); Style: $S.@HintLabel; }
 
@@ -68,9 +82,8 @@ Group #Frame {
 
         Group {
           LayoutMode: Left;
-          Anchor: (Height: 40);
-          Label #Label3 { Anchor: (Width: 170); Style: $S.@RowLabel; }
-          $S.@ClockTextField #Box3 { @Anchor = (Width: 820); }
+          Label #Label3 { Anchor: (Width: 170, Height: 40); Style: $S.@RowLabel; }
+          $S.@ClockTextBox #Box3 { @Anchor = (Width: 820); }
         }
         Label #Hint3 { Anchor: (Height: 22, Left: 174, Bottom: 4); Style: $S.@HintLabel; }
       }
@@ -165,6 +178,8 @@ Group #Frame {
         Group { FlexWeight: 1; }
         $S.@GoldKey #Save { @Text = "Save"; @Anchor = (Width: 260); }
       }
+      }
+      Group { FlexWeight: 1; }
     }
 
     Label #StatusText { Anchor: (Height: 26, Top: 4); Style: (...$S.@ValueLabel, HorizontalAlignment: Center); }

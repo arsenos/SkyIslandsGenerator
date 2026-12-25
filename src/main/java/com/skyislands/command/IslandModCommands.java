@@ -226,21 +226,26 @@ public final class IslandModCommands {
         }
     }
 
-    static void showLog(IslandService service, CommandContext ctx, PlayerRef player, int page) {
+    /** Pull #29: always a page, also when nothing was changed; {@code who} = only this player's changes, "" = everyone's. */
+    static void showLog(IslandService service, CommandContext ctx, PlayerRef player, int page, String who) {
         IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
         if (plot == null) return;
         String where = IslandProtectCommands.label(service, plot);
         List<GriefLog.Entry> all = GriefLog.forIsland(plot.id());
-        if (all.isEmpty()) {
-            IslandCommand.say(ctx, "No block changes logged on " + where + " in the last " + GriefLog.KEEP_DAYS + " days.");
-            return;
-        }
-        int pages = (all.size() + LOG_PAGE - 1) / LOG_PAGE;
+        List<String> names = all.stream().map(GriefLog.Entry::name).filter(s -> s != null && !s.isBlank()).distinct().limit(100).toList();
+        String only = names.stream().filter(who::equalsIgnoreCase).findFirst().orElse(who);
+        if (!only.isEmpty()) all = all.stream().filter(e -> only.equalsIgnoreCase(e.name())).toList();
+        int pages = Math.max(1, (all.size() + LOG_PAGE - 1) / LOG_PAGE);
         page = Math.clamp(page, 1, pages);
         // Pull #25: a page, so the newest change is at the top (in the chat it had to be at the bottom)
         com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Block log").sign(com.skyislands.ui.Sheet.Sign.LOG)
                 .hint("Block changes on " + where + ", newest first. Griefed? Use /report <player> <reason>.")
-                .pages(page, pages, "island log ");
+                .pages(page, pages, only.isEmpty() ? "island log " : "island log " + only + " ");
+        if (!names.isEmpty()) sheet.pick("Everyone", names, names.contains(only) ? only : "", "island log ");
+        if (all.isEmpty()) {
+            sheet.line(com.skyislands.ui.Sheet.Gem.OFF, only.isEmpty() ? "No block changes logged on " + where + " in the last " + GriefLog.KEEP_DAYS + " days."
+                    : "No block changes by " + only + " in the last " + GriefLog.KEEP_DAYS + " days.", "");
+        }
         for (int i = (page - 1) * LOG_PAGE; i < Math.min(all.size(), page * LOG_PAGE); i++) {
             GriefLog.Entry e = all.get(i);
             // the French line starts with how long ago it was, like the English one
@@ -269,31 +274,55 @@ public final class IslandModCommands {
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
             addUsageVariant(new LogPage(service));
+            addUsageVariant(new LogPlayer(service));
         }
 
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            showLog(service, ctx, player, 1);
+            showLog(service, ctx, player, 1, "");
         }
     }
 
-    /** /island log <page> */
+    /** /island log <page>, or a player's name for only their changes */
     static final class LogPage extends AbstractPlayerCommand {
         private final IslandService service;
-        private final RequiredArg<Integer> page;
+        private final RequiredArg<String> page;
 
         LogPage(IslandService service) {
-            super("See a page of your island's block log");
+            super("See a page of your island's block log, or one player's changes");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
+            this.page = withRequiredArg("page", "Page number, or a player's name", ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            String what = ctx.get(page).trim();
+            if (what.matches("\\d{1,6}")) showLog(service, ctx, player, Integer.parseInt(what), "");
+            else showLog(service, ctx, player, 1, what);
+        }
+    }
+
+    /** /island log <player> <page> */
+    static final class LogPlayer extends AbstractPlayerCommand {
+        private final IslandService service;
+        private final RequiredArg<String> who;
+        private final RequiredArg<Integer> page;
+
+        LogPlayer(IslandService service) {
+            super("See a page of one player's changes on your island");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            this.who = withRequiredArg("player", "Player name", ArgTypes.STRING);
             this.page = withRequiredArg("page", "Page number", ArgTypes.INTEGER);
         }
 
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            showLog(service, ctx, player, ctx.get(page));
+            showLog(service, ctx, player, ctx.get(page), ctx.get(who).trim());
         }
     }
 }

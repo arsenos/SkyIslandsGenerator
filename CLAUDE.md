@@ -9,8 +9,13 @@ Builds and tests happen on Sam's PC.
 ## Where it stands
 - Last merged: Pulls #21 to #27 in one go (merge of #27), version 0.19.0 (Dec 25, 2026). It runs on Sam's server since Dec 25, 0 errors at the
   start; the look is not tested in the game yet. #22 still says "open" on GitHub because it pointed at pull-21, but all of it is in main.
-- Pull #28, version 0.20.0 (Dec 25, 2026, branch pull-28): the Language button, and buttons for typed commands (Visitors tab, My stall, My titles, Report a player, Skip), Back and X on every page, the /testlist crash, dead buttons, plus the
-  `PMBBSR.bat` and `Merge-Pull.bat` fix. Not merged, not tried in the game. See `PULL-28-REPORT.md`.
+- Pull #28, version 0.20.0 (Dec 25, 2026, merged, on Sam's server since Dec 25): the Language button, and buttons for typed commands (Visitors tab, My stall, My titles, Report a player, Skip), Back and X on every page, the /testlist crash, dead buttons, plus the
+  `PMBBSR.bat` and `Merge-Pull.bat` fix. See `PULL-28-REPORT.md`.
+- Pull #29, version 0.21.0 (Dec 25, 2026, branch pull-29, holds #28 too): `/iadmin` is the staff command's name (`/islandadmin` still works, permissions keep the old name), and
+  one big Return to lobby button in the menu, a map only to look around (`IslandMapPage` with `fromCreator` false), Explore with buttons only (no distances or directions there: Sam, Dec 25), the plugin makes nobody operator, border sparks that can be seen, new visitor defaults, the block log always a page. card menus with the card beside the list, a growing card, stories with several lines, the whole Island Card for owners too. Not merged, not tried in the game. See `PULL-29-REPORT.md`.
+- Pull #30, version 0.22.0 (Dec 25, 2026, branch pull-30, holds #29 too): Show my border as walls of light (`social/BorderWalls`), one of the two chats always stays on (`ChatChannels.set`), the I key opens
+  `/i` (`command/MenuKey`), All commands as a page that explains each one (`ui/CommandsPage`), F on a balloon's basket or a whale's deck sits you down (`ride/HopOn`), four fans per balloon, `/testlist` cleaned up,
+  the server's old French copy no longer wins. Not merged, not tried in the game. See `PULL-30-REPORT.md`.
 - Before that: Pulls #17 to #20, version 0.12.0 (Dec 24, 2026).
 - Pull #21, version 0.13.0 (Dec 24, 2026): creator defaults, "Use my last island", map fix, new places, bugs from the
   Pull #19 tests, lobby, market and chat items. Not compiled or tested in game before the PR was opened.
@@ -78,7 +83,8 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - `src/main/resources/`: `manifest.json` (plugin info), `whatsnew.json`, `Server/` and
   `Common/` assets (models, NPCs, UI, particles, weather), `lang/` (French text).
 - French text: `lang/fr-messages.txt` and `lang/fr-ui.txt`, loaded by `social/Fr.java`,
-  which looks up the English line and swaps in the French one.
+  which looks up the English line and swaps in the French one. The most exact line wins. The `fr-messages.txt` in the mod's data folder is only for a server's own lines (they win), never a copy of ours. `FrenchTest` fails on a text without French, on one shown
+  without asking `Fr`, and on a French one with English left inside a `{}`: write the whole sentence as its own line, never one for its start.
 - Version is set in four places, keep them in step:
   `build.gradle` (`version`), `SkyIslandsPlugin.java` (`VERSION`, which also names the pull),
   `manifest.json` (`Version`) and `whatsnew.json` (`version`).
@@ -88,7 +94,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - `server-scripts/`: Windows scripts for running and backing up the server.
   `SERVER-GUIDE.md`: notes for running the public server. `tools/`: island preview tools.
 - No tests folder yet (`src/test` doesn't exist).
-- Testing Checklist (Pull #22, `/testlist` or F10, admins only). `give` takes several items: `Id*4, Id2`. Tests: `src/main/resources/testing-checklist.json`; add lines at the end of a group, never reuse an id. Ticks: `testing-checklist.json` in the mod's data folder (`plugin.getDataDirectory()`, next to `config.json` and `islands.json`). **Reports of an X** (what bug to fix): `<data folder>\test-reports\<test-id>.txt`, one file per test, rewritten by each X. Read these first when Sam reports a checklist failure. Code: `src/main/java/com/skyislands/checklist/`. Tests the admins add in the game ('Add a test'): `<data folder>\custom-tests.json`, kept apart from the built-in list so an update never erases them. Read it for bug reports on those tests; the built-in tests stay in the jar.
+- Testing Checklist (Pull #22, `/testlist` or F10, admins only). `give` takes several items: `Id*4, Id2`. Tests: `src/main/resources/testing-checklist.json`; add lines at the end of a group, never reuse an id (`_removed` lists the old ones). When a pull changes or removes something, change its test too. Ticks: `testing-checklist.json` in the mod's data folder (`plugin.getDataDirectory()`, next to `config.json` and `islands.json`). **Reports of an X** (what bug to fix): `<data folder>\test-reports\<test-id>.txt`, one file per test, rewritten by each X. Read these first when Sam reports a checklist failure. Code: `src/main/java/com/skyislands/checklist/`. Tests the admins add in the game ('Add a test'): `<data folder>\custom-tests.json`, kept apart from the built-in list so an update never erases them. Read it for bug reports on those tests; the built-in tests stay in the jar.
 - Probably not live source, leave alone unless Sam asks (unsure what each is for):
   the root `SkyIslandsPlugin.java`, `backup-src-*`, `src-myedits-*`, `src-old-*`, `_deploy/`,
   `ap*.txt`, `m2part*.txt` (these look like packed archives), `next-batch.md` (older notes).
@@ -111,6 +117,11 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   find the ground with `Builds.groundUnder`, which skips our own metal.
 - Name a mod picture inside the `.ui` file and switch it on from Java with `Visible`: a path set from Java starts at `UI/Custom/`. A
   late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
+- **A card is drawn in one place:** `cards/CardArt`, on the screen and in the card menus.
+- **A new command** also gets its entry in `src/main/resources/commands.json` (English and French, forms, example): `GuideTest` fails without it. The All commands page reads it.
+- **A platform players ride:** `RideService.registerPlatform`; where they look is `ride/Hop` (plain Java, `HopTest`), the F key and the line on screen `ride/HopOn`.
+- **A key of our own:** a file in `Server/InputActions` + `PlayerInputActionEvent` (`checklist/ChecklistKey`, F10; `command/MenuKey`, I).
+- **Something in the world that one player must see:** shapes of light (`social/BorderWalls`), not particles alone: Sam saw no border for three versions. Draw it first with `BorderPreview.java`.
 - **From one menu to the next:** never `close()` and then open a page: the new page's buttons can be dead. Open it over the old one, or `ui/OpenPages.run(player, sender, page, command)`
   for a button that stands for a command (Pull #28; `NextMenuTest` checks it).
 - **A new page:** open it with `ui/OpenPages.show`, call `OpenPages.keys` in its build and `OpenPages.nav` first in its click handler, and put `#Back` in the footer and

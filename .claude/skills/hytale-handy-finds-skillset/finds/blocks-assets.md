@@ -43,6 +43,7 @@
 - Crystals named `Rock_Crystal_<color>_Large` need a full block under them, and give light. `Furniture_Temple_Light_Brazier` has a Use interaction. **[jar]**, placed **[server]**
 - `cs.getChunkSectionReferenceAtBlockAsync(x, y, z)` loads one section of 16 blocks. With nobody near it unloads quickly, so join all the loads and build right after in `world.execute`. **[server]**
 - A turning part of a vehicle: `Idle.blockyanim` with 3 keys of 120 degrees, linear (Hytale does this in `Campfire_Spinning.blockyanim`). **[jar]**, not seen in game
+- Several turning parts: each needs a node name of its own in the model and its own entry in the animation (`Gear_Front`, `Gear_Left`...). **[jar]**, not seen in game
 - A block that isn't a full cube (pipe, crystal, half block) is no ground for `PortalFrames.groundY`; a full metal block is. Look for the ground with `Builds.groundUnder`, or a build climbs on itself.
 
 ## Particles and sky (Pull #26)
@@ -54,4 +55,13 @@
 - `Stars` of a weather is one round dome picture, 2048 by 2048, not see-through; a night `SkyTopColors` with alpha 00 shows it fully. Own pictures go under `Common/Sky/`. **[jar]**, loads **[server]**
 - A `.blockymodel` box finds its picture with `textureLayout.<side>.offset` in pixels; a wider texture keeps the old offsets, so boxes can be added on the right. **[server]**
 - Reading Hytale's `Assets.zip`: Git Bash's `unzip` doesn't match folders with `*`. `C:/Windows/System32/tar.exe -xf Assets.zip -C out Server/Particles` unpacks a whole folder in 3 seconds.
+- **`Opacity` in `InitialAnimationFrame` must be above 0:** the values in `Animation` multiply it (scale too; rotation adds), so 0 = never seen. Fade in with frame 0 of `Animation`. None of Hytale's 2516 does 0; eight of ours did until Pull #29. **[jar]**
 - **A particle system is only drawn within its `CullDistance`** (blocks from the player). Hytale uses 30 to 3000. Our border had 64, so nobody saw it from the middle of an island. `BlendAdd` hardly shows against a bright sky; `BlendLinear` does. **[jar]**, new look **[not tested]**
+
+## Shapes of light for one player (Pull #30)
+- The packet `DisplayDebug(shape, matrix, color, seconds, flags, null, opacity, null)` draws a cube, ball, cylinder, disc, text and more on one player's screen, without blocks or particles:
+  `player.getPacketHandler().write(packet)`. Hytale sends it that way to one player for its wilderness areas (32 wide cubes, opacity 0.1). `DebugUtils` sends to the whole world. **[jar]**, look **[not tested]**
+- The cube is 1 wide with its middle at 0: `new Matrix4d().translate(middle).scale(size)`, then `Matrix4dUtil.asFloatData` (16 numbers, else the game ignores it). Colors are 0 to 1. Flags: 1 fades out,
+  2 no edge lines, 4 no faces. The game takes it away after `seconds`; `ClearDebugShapes` takes all of them away at once. No permission or setting that hides them was found. **[jar]**
+- One see-through wall against a bright sky is hard to see: use solid bars, and make them thicker further away (0.3 at 30 blocks, 3 at 300). Drawn with `BorderPreview.java`. **[outside]**
+- Quick look in the game, for an operator: `/debug shape cube`. **[jar]**

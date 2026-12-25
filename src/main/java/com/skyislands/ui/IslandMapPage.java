@@ -103,10 +103,15 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             {"#0d1322", "@ marks where you stand"},
     };
 
+    /** Legend lines about picking a spot: not on the map to look around. */
+    private static final List<String> PICK_COLORS = List.of(C_SELECTED, C_BAD_PICK, C_CLASH);
+    /** What the keys of the map to look around may ask. Anything else belongs to picking a spot. */
+    private static final List<String> LOOK_ACTIONS = List.of("pan:N", "pan:S", "pan:W", "pan:E", "zoom:in", "zoom:out", "me", "lobby", "back");
+
     private final IslandService service;
     private final int minWidth;
     private final int maxWidth;
-    /** True when opened from the creator (Build creates the island). False for /island map (browse). */
+    /** True when opened from the creator (Build creates the island). False for /island map: only to look around (Pull #29). */
     private final boolean fromCreator;
     private IslandSettings settings;
     private Long chosenSeed;
@@ -118,6 +123,8 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     private int viewX, viewZ;
     /** Picked island centre in world blocks (the centre of the clicked square), or null. */
     private Integer selX, selZ;
+    /** Pull #29: on the map to look around, the island that was clicked. */
+    private IslandPlot looked;
     /** Where the player stands (world blocks), for the "@" marker. */
     private int meX = Integer.MIN_VALUE, meZ = Integer.MIN_VALUE;
     /** Pull #21: the spots the "Closest free spot" button showed so far, for the width in autoWidth. */
@@ -156,7 +163,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         }
     }
 
-    /** /island map: browse the sky and pick a spot, then design the island. */
+    /** /island map: only to look around. Islands are made from the creator, which opens this page with its width and build keys. */
     public static void openBrowse(@Nonnull IslandService service, @Nonnull PlayerRef player,
                                   @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull World world) {
         if (!IslandService.isSkyWorld(world)) {
@@ -165,7 +172,6 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         }
         // Pull #21: the creator's own starting settings here too, not a random island
         IslandSettings s = IslandSettings.creatorDefaults(SkyGrid.MIN_ISLAND_WIDTH, IslandService.maxWidthFor(player));
-        IslandCreatorPage.forgetPendingPvp(player);
         show(store, ref, new IslandMapPage(service, player, s, null, null, false, null));
         com.skyislands.social.Checklist.tick(player, com.skyislands.social.Checklist.MAP);   // batch 11
     }
@@ -187,9 +193,9 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         }
         cmd.append(PAGE_UI);
         // Pull #15 (item 21): the map page in French for French players
-        com.skyislands.social.Fr.ui(cmd, playerRef, "#PageTitle.Text", "Choose your island's spot",
+        com.skyislands.social.Fr.ui(cmd, playerRef, "#PageTitle.Text", fromCreator ? "Choose your island's spot" : "Island map",
                 "#ZoomIn.Text", "Zoom in", "#ZoomOut.Text", "Zoom out", "#PanNorth.Text", "North", "#PanSouth.Text", "South",
-                "#PanWest.Text", "W", "#PanEast.Text", "E", "#LegendPlate #Title.Text", "Legend", "#PickPlate #Title.Text", "Your pick",
+                "#PanWest.Text", "W", "#PanEast.Text", "E", "#LegendPlate #Title.Text", "Legend", "#PickPlate #Title.Text", fromCreator ? "Your pick" : "Clicked island",
                 "#CenterMe.Text", "Centre on me", "#CenterLobby.Text", "Centre on lobby", "#AutoPlace.Text", "Closest free spot",
                 "#WatchNo.Text", "No, just build it", "#WatchYes.Text", "Yes, watch it build");
 
@@ -216,10 +222,13 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
 
         // Legend
         cmd.clear("#Legend");
-        for (int i = 0; i < LEGEND.length; i++) {
+        int line = 0;
+        for (String[] l : LEGEND) {
+            if (!fromCreator && PICK_COLORS.contains(l[0])) continue;
             cmd.append("#Legend", LEGEND_UI);
-            cmd.setObject("#Legend[" + i + "] #Swatch.Background", patch(LEGEND[i][0]));
-            cmd.set("#Legend[" + i + "] #Text.Text", t(LEGEND[i][1]));
+            cmd.setObject("#Legend[" + line + "] #Swatch.Background", patch(l[0]));
+            cmd.set("#Legend[" + line + "] #Text.Text", t(l[1]));
+            line++;
         }
 
         // The grid: GRID rows, each with GRID squares.
@@ -256,7 +265,9 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
 
         cmd.set("#AutoPlace.Visible", fromCreator);
         cmd.set("#Back.Text", t(fromCreator ? "Back to creator" : "Back"));
-        cmd.set("#Build.Text", t(fromCreator ? "Build here" : "Design island here"));
+        cmd.set("#Build.Text", t("Build here"));
+        cmd.set("#Build.Visible", fromCreator);
+        cmd.set("#WidthRow.Visible", fromCreator);
         pushInfo(cmd);
     }
 
@@ -298,7 +309,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             onCellClicked(data.cell);
             return;
         }
-        if (a == null) {
+        if (a == null || !fromCreator && !LOOK_ACTIONS.contains(a)) {
             return;
         }
         int step = PAN * zoom();
@@ -347,6 +358,13 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             return;
         }
         if (r < 0 || r >= GRID || c < 0 || c >= GRID) return;
+        if (!fromCreator) {
+            looked = islandIn(r, c);
+            UICommandBuilder cmd = new UICommandBuilder();
+            pushInfo(cmd);
+            sendUpdate(cmd, false);
+            return;
+        }
         selX = squareX(c);
         selZ = squareZ(r);
         UICommandBuilder cmd = new UICommandBuilder();
@@ -486,14 +504,6 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         }
         World world = store.getExternalData().getWorld();
         if (!checkCanCreate(world)) return;
-        if (!fromCreator) {
-            // Browse mode: go design the island, it will be built on this spot.
-            done = true;
-            IslandCreatorPage page = new IslandCreatorPage(service, playerRef)
-                    .withState(settings, null, null, selected());
-            show(store, ref, page);
-            return;
-        }
         // Sam (batch 8): ask first whether they want to watch it being built.
         askWatch();
     }
@@ -983,7 +993,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             return n > 0 ? L("your island #" + n, "ton île n°" + n) : L("your island", "ton île");
         }
         String who = p.ownerName().isEmpty() ? L("another player", "un autre joueur") : p.ownerName();
-        return com.skyislands.social.Visits.labelOr(p, L(who + "'s island", "l'île de " + who));
+        return com.skyislands.social.Visits.labelOr(p, L(who + "'s island", "l'île " + com.skyislands.social.Fr.of(who)));
     }
 
     /** The island covering this point, if any (closest centre wins). */
@@ -1002,7 +1012,40 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         return best;
     }
 
+    /** Pull #29: the island on this square. Zoomed out, an island can be smaller than a square: then the one whose centre is in it. */
+    @Nullable
+    private IslandPlot islandIn(int r, int c) {
+        List<IslandPlot> plots = service.registry().allPlots();
+        IslandPlot p = plotAt(plots, squareX(c), squareZ(r));
+        if (p != null) return p;
+        for (IslandPlot o : plots) {
+            if (!hidden(o) && colOf(o.centerWorldX()) == c && rowOf(o.centerWorldZ()) == r) return o;
+        }
+        return null;
+    }
+
+    /** Pull #29: the map to look around says what was clicked: the island, its owner, and how far it is. */
+    private void pushLooked(UICommandBuilder cmd) {
+        IslandPlot p = looked;
+        if (p == null) {
+            cmd.set("#InfoTitle.Text", L("Open sky", "Ciel libre"));
+            cmd.set("#Info.Text", L("Click an island to see whose it is and how far away it is.", "Clique une île pour voir à qui elle est et à quelle distance."));
+            return;
+        }
+        String name = describe(p);
+        StringBuilder info = new StringBuilder();
+        if (!p.isStarter() && !isPortal(p) && !p.ownerName().isEmpty()) info.append(L("Owner: ", "Propriétaire : ")).append(p.ownerName()).append(". ");
+        info.append(L(p.islandWidth() + " blocks wide, at ", p.islandWidth() + " blocs de large, en ")).append(p.centerWorldX()).append(", ").append(p.centerWorldZ()).append(".");
+        if (meX != Integer.MIN_VALUE) info.append(" ").append(com.skyislands.hub.HubService.distance(meX, meZ, p.centerWorldX(), p.centerWorldZ(), fr())).append(L(" of you.", " de toi."));
+        cmd.set("#InfoTitle.Text", name.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + name.substring(1));
+        cmd.set("#Info.Text", info.toString());
+    }
+
     private void pushInfo(UICommandBuilder cmd) {
+        if (!fromCreator) {
+            pushLooked(cmd);
+            return;
+        }
         boolean canBuild = false;
         String title;
         String info;
@@ -1044,9 +1087,9 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                 canBuild = true;
                 int dist = (int) Math.round(Math.hypot(ax, az));
                 info = L("Free! A " + width + "-block-wide island fits here (dim gold squares show its size). "
-                        + dist + " blocks from the lobby. Press \"" + (fromCreator ? "Build here" : "Design island here") + "\".",
+                        + dist + " blocks from the lobby. Press \"Build here\".",
                         "Libre ! Une île de " + width + " blocs de large tient ici (les cases dorées pâles montrent sa taille). "
-                        + dist + " blocs de l'île de départ. Appuie sur « " + (fromCreator ? "Construire ici" : "Dessiner l'île ici") + " ».");
+                        + dist + " blocs de l'île de départ. Appuie sur « Construire ici ».");
             } else {
                 IslandPlot blocker = reg.blockerAt(selX, selZ, width);
                 if (blocker == null && reg.isSpotFree(selX, selZ, width)) {

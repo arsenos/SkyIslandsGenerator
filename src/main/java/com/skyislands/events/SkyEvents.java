@@ -177,7 +177,7 @@ public final class SkyEvents {
 
     // ------------------------------------------------------------------ admin API
 
-    /** Multi-line status for /islandadmin event list. */
+    /** Multi-line status for /iadmin event list. */
     @Nonnull
     public static List<String> status() {
         List<String> out = new ArrayList<>();

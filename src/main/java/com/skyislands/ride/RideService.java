@@ -7,7 +7,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.protocol.MovementControllerType;
-import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.teleport.Teleport;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
@@ -23,6 +23,9 @@ import org.joml.Vector3f;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -50,9 +53,12 @@ import java.util.logging.Level;
  * <p>If the mount component cannot be used (mount plugin missing), the player is instead moved to
  * the seat five times per second (follow mode, visibly jerkier).
  *
- * <p>Vehicles register themselves with {@link #registerVehicle} so /island board can find them,
- * and must call {@link #unregisterVehicle} (or {@link #dismountAll}) before they despawn. As a
- * safety net, riders of a vehicle that disappears are set down on the nearest island.
+ * <p>Vehicles register themselves with {@link #registerVehicle}, the ones with a platform to sit on (balloons, whales) with
+ * {@link #registerPlatform}, and must call {@link #unregisterVehicle} (or {@link #dismountAll}) before they despawn. As a
+ * safety net, riders of a vehicle that disappears are set down on the nearest island, and so is a player who left the game
+ * (or was on when the server stopped) while riding, when they come back in mid-air (Pull #30, riders.txt).
+ *
+ * <p>Players get on a platform by standing on it for a moment ({@link #autoSeat}) or with the Use key ({@link HopOn}).
  *
  * <p>All entity work happens on the vehicle's world thread.
  */
@@ -60,11 +66,20 @@ public final class RideService {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static final long TICK_MS = 200;
-    private static final int MAX_SEATS = 16;
+    private static final int MAX_SEATS = Hop.SEATS;
+    /** The key that gets a player off also counts as a press of the Use key: this long, it doesn't put them back on. */
+    private static final long JUST_LEFT_MS = 1_500L;
 
-    /** A registered vehicle. seatOffset is in vehicle-local space, in blocks. */
+    /** A registered vehicle. seatOffset is in vehicle-local space, in blocks; half is half the width of its platform, 0 without one. */
     public record Vehicle(String kind, Ref<EntityStore> ref, World world, Vector3f seatOffset,
-                          double boardRadius, @Nullable String anchorNode) {
+                          double boardRadius, @Nullable String anchorNode, double half) {
+        boolean platform() {
+            return half > 0;
+        }
+
+        boolean balloon() {
+            return kind.equals("balloon");
+        }
     }
 
     /** A player currently riding. follow = teleport-follow fallback instead of a real mount. */
@@ -78,6 +93,12 @@ public final class RideService {
     private static volatile IslandService service;
     private static volatile ScheduledExecutorService ticker;
     private static volatile boolean mountApiBroken;
+    /** When each player last got off a ride. */
+    private static final Map<UUID, Long> LEFT = new ConcurrentHashMap<>();
+    /** Everyone sitting or standing on a platform, and who left the game from there or was on when the server stopped. Saved in riders.txt. */
+    private static final Set<UUID> ABOARD = ConcurrentHashMap.newKeySet();
+    private static volatile boolean aboardChanged;
+    private static volatile Path aboardFile;
 
     private RideService() {
     }
@@ -93,6 +114,14 @@ public final class RideService {
             LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Watch-it-build could not start");
         }
         if (ticker != null) return;
+        try {
+            aboardFile = plugin.getDataDirectory().resolve("riders.txt");
+            if (Files.exists(aboardFile)) for (String l : Files.readAllLines(aboardFile)) if (!l.isBlank()) ABOARD.add(UUID.fromString(l.trim()));
+            plugin.getEventRegistry().registerGlobal(PlayerReadyEvent.class, RideService::onReady);
+        } catch (IOException | RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Riders who leave in mid-air are not caught when they come back");
+        }
+        HopOn.install();
         ticker = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "SkyIslands-Rides");
             t.setDaemon(true);
@@ -113,6 +142,8 @@ public final class RideService {
             ticker.shutdownNow();
             ticker = null;
         }
+        HopOn.stop();
+        saveAboard();   // whoever rides now comes back in mid-air
         for (Rider r : new ArrayList<>(RIDERS.values())) {
             try {
                 onWorld(r.world(), () -> {
@@ -150,7 +181,54 @@ public final class RideService {
                                        @Nonnull Vector3f seatOffset, double boardRadius,
                                        @Nullable String anchorNode) {
         World world = ref.getStore().getExternalData().getWorld();
-        VEHICLES.put(ref, new Vehicle(kind, ref, world, new Vector3f(seatOffset), boardRadius, anchorNode));
+        VEHICLES.put(ref, new Vehicle(kind, ref, world, new Vector3f(seatOffset), boardRadius, anchorNode, 0));
+    }
+
+    /**
+     * A vehicle with a platform players sit on ("balloon" or "whale"): {@code floor} is the middle of its floor, half is half its width, in blocks.
+     * It has {@link Hop#SEATS} places, and players can hop on it with the Use key (Pull #30).
+     */
+    public static void registerPlatform(@Nonnull String kind, @Nonnull Ref<EntityStore> ref, @Nonnull Vector3f floor, double boardRadius, double half) {
+        World world = ref.getStore().getExternalData().getWorld();
+        VEHICLES.put(ref, new Vehicle(kind, ref, world, new Vector3f(floor), boardRadius, null, half));
+    }
+
+    /** Any thread: does this world have a platform now? */
+    static boolean hasPlatforms(@Nonnull World world) {
+        for (Vehicle v : VEHICLES.values()) if (v.platform() && v.world() == world) return true;
+        return false;
+    }
+
+    static List<Vehicle> platforms(@Nonnull Store<EntityStore> store) {
+        List<Vehicle> out = new ArrayList<>();
+        for (Vehicle v : VEHICLES.values()) if (v.platform() && v.ref().isValid() && v.ref().getStore() == store) out.add(v);
+        return out;
+    }
+
+    /** World thread. Where in the world the next rider of this platform will sit, or null when every place is taken. */
+    @Nullable
+    static Vector3d freePlace(@Nonnull Vehicle v, @Nonnull Store<EntityStore> store) {
+        int seat = pickSeat(v.ref(), store);
+        return seat == 0 ? null : seatPosition(store, v.ref(), place(v.seatOffset(), seat, v));
+    }
+
+    /** True for a moment after a player got off. */
+    static boolean leftJustNow(@Nonnull UUID player) {
+        Long at = LEFT.get(player);
+        return at != null && System.currentTimeMillis() - at < JUST_LEFT_MS;
+    }
+
+    /** Does something on this world's thread a little later. */
+    static void later(@Nonnull World world, long ms, @Nonnull Runnable job) {
+        ScheduledExecutorService t = ticker;
+        if (t == null || t.isShutdown()) return;
+        t.schedule(() -> {
+            try {
+                onWorld(world, job);
+            } catch (RuntimeException e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] A ride step was skipped: the world is gone");
+            }
+        }, ms, TimeUnit.MILLISECONDS);
     }
 
     /** Removes a vehicle; anyone riding it is set down on the nearest island. Call before despawning it. */
@@ -210,18 +288,22 @@ public final class RideService {
         if (pref == null || !pref.isValid() || !vehicle.isValid()) return false;
         if (pref.getStore() != store || vehicle.getStore() != store) return false;
         World world = store.getExternalData().getWorld();
+        Vehicle v = VEHICLES.get(vehicle);
+        boolean platform = v != null && v.platform();
+        if (platform && pickSeat(vehicle, store) == 0) return false;   // full
 
         Rider old = RIDERS.remove(player.getUuid());
         if (old != null) removeMount(player, old);
 
-        int seat = pickSeat(vehicle, store);
-        Vector3f seatOffset = spread(offset, seat);
+        int free = pickSeat(vehicle, store), seat = free == 0 ? MAX_SEATS : free;
+        Vector3f seatOffset = platform ? place(offset, seat, v) : spread(offset, seat);
         if (!mountApiBroken) {
             try {
                 store.tryRemoveComponent(pref, MountedComponent.getComponentType());
                 store.addComponent(pref, MountedComponent.getComponentType(),
                         MountedComponent.forEntity(vehicle, seat, anchorNode, seatOffset, MovementControllerType.Passenger));
                 RIDERS.put(player.getUuid(), new Rider(player.getUuid(), vehicle, world, seat, seatOffset, false));
+                if (platform) aboard(player.getUuid(), true);
                 return true;
             } catch (LinkageError | NullPointerException t) {
                 // Mount plugin missing or not loaded: switch every ride to follow mode.
@@ -233,7 +315,20 @@ public final class RideService {
             }
         }
         RIDERS.put(player.getUuid(), new Rider(player.getUuid(), vehicle, world, seat, seatOffset, true));
+        if (platform) aboard(player.getUuid(), true);
         followStep(store, pref, vehicle, seatOffset, world);
+        return true;
+    }
+
+    /** World thread. Seats a player who is on this platform, and tells them how to get off. False: every place is taken. */
+    static boolean seat(@Nonnull PlayerRef player, @Nonnull Vehicle v, @Nonnull Store<EntityStore> store) {
+        if (!board(player, v.ref(), store, v.seatOffset())) return false;
+        UUID id = player.getUuid();
+        AUTO_SEATED.add(id);
+        STANDING_SINCE.remove(id);
+        STEPPED_OFF.remove(id);
+        player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] " + (v.balloon()
+                ? "You're riding the balloon. Press F to step off." : "You're riding the sky whale. Press F to step off.")));
         return true;
     }
 
@@ -246,7 +341,7 @@ public final class RideService {
     private static final long AUTO_SEAT_AFTER_MS = 700L;
     /** First time each player was seen standing on a deck, unseated. */
     private static final Map<UUID, Long> STANDING_SINCE = new ConcurrentHashMap<>();
-    /** Players seated automatically. */
+    /** Players seated on a platform. */
     private static final Set<UUID> AUTO_SEATED = ConcurrentHashMap.newKeySet();
     /** Players who stepped off, with when they last stood on a deck: not seated again until off decks this long. */
     private static final Map<UUID, Long> STEPPED_OFF = new ConcurrentHashMap<>();
@@ -258,11 +353,12 @@ public final class RideService {
      * caller's per-vehicle set of who stood there last tick (kept up to date here).
      */
     public static void autoSeat(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> vehicle,
-                                @Nonnull List<PlayerRef> standing, @Nonnull Vector3f offset,
-                                @Nonnull Set<UUID> lastStanding, @Nonnull String what) {
+                                @Nonnull List<PlayerRef> standing, @Nonnull Set<UUID> lastStanding) {
+        Vehicle v = VEHICLES.get(vehicle);
+        if (v == null) return;
         long nowMs = System.currentTimeMillis();
         Set<UUID> here = new HashSet<>();
-        // seated automatically, no longer riding: they stepped off (dismount key or /island leave)
+        // seated here, no longer riding: they stepped off with the game's key
         AUTO_SEATED.removeIf(id -> {
             if (RIDERS.containsKey(id)) return false;
             STEPPED_OFF.put(id, nowMs);
@@ -272,23 +368,21 @@ public final class RideService {
         for (PlayerRef p : standing) {
             UUID id = p.getUuid();
             here.add(id);
+            aboard(id, true);   // who leaves the game from here is in mid-air when they come back, too
             if (STEPPED_OFF.containsKey(id)) {
                 STEPPED_OFF.put(id, nowMs);   // still standing on a deck after stepping off: leave them be
                 continue;
             }
             long since = STANDING_SINCE.computeIfAbsent(id, k -> nowMs);
             if (nowMs - since < AUTO_SEAT_AFTER_MS) continue;
-            if (board(p, vehicle, store, offset)) {
-                AUTO_SEATED.add(id);
-                STANDING_SINCE.remove(id);
-                p.sendMessage(com.skyislands.social.Fr.raw(p, "[Sky Islands] You're riding the " + what
-                        + ". Press F to step off."));
-            }
+            seat(p, v, store);
         }
         // players who left this deck: their standing timer starts over next time
         lastStanding.removeIf(id -> {
             if (here.contains(id)) return false;
             STANDING_SINCE.remove(id);
+            PlayerRef p = Universe.get().getPlayer(id);
+            if (p != null && p.getReference() != null && !RIDERS.containsKey(id)) aboard(id, false);   // walked or jumped off
             return true;
         });
         lastStanding.addAll(here);
@@ -298,6 +392,7 @@ public final class RideService {
     public static void dismount(@Nonnull PlayerRef player) {
         Rider r = RIDERS.remove(player.getUuid());
         if (r == null) return;
+        gotOff(player.getUuid());
         onWorld(r.world(), () -> removeMount(player, r));
     }
 
@@ -355,6 +450,7 @@ public final class RideService {
 
     // ------------------------------------------------------------------ internals
 
+    /** The first free seat, from 1, or 0 when they're all taken. */
     private static int pickSeat(Ref<EntityStore> vehicle, Store<EntityStore> store) {
         MountedByComponent by = null;
         try {
@@ -371,7 +467,13 @@ public final class RideService {
             boolean free = by == null || by.getPassengerInSeat(i, store) == null;
             if (free && !taken.contains(i)) return i;
         }
-        return MAX_SEATS;
+        return 0;
+    }
+
+    /** Rider number {@code seat} of a platform: their own place on its floor. */
+    private static Vector3f place(Vector3f floor, int seat, Vehicle v) {
+        float[] s = Hop.seat(seat, v.half());
+        return new Vector3f(floor.x + s[0], floor.y, floor.z + s[1]);
     }
 
     /** Spreads passengers a little so several riders don't stand inside each other. */
@@ -403,7 +505,8 @@ public final class RideService {
             if (!r.vehicle().equals(vehicle)) continue;
             RIDERS.remove(r.playerUuid());
             PlayerRef p = Universe.get().getPlayer(r.playerUuid());
-            if (p == null) continue;
+            if (p == null) continue;   // left the game: caught when they come back
+            gotOff(r.playerUuid());
             removeMount(p, r);
             // watching an island being built: BuildSpectator puts them back on a new anchor
             if (com.skyislands.build.BuildSpectator.isWatching(r.playerUuid())) continue;
@@ -462,9 +565,17 @@ public final class RideService {
         Set<World> worlds = new HashSet<>();
         for (Rider r : RIDERS.values()) worlds.add(r.world());
         for (Vehicle v : VEHICLES.values()) worlds.add(v.world());
+        worlds.addAll(HopOn.worlds());
         for (World w : worlds) {
-            onWorld(w, () -> tickWorld(w));
+            try {
+                onWorld(w, () -> tickWorld(w));
+            } catch (RuntimeException e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] No ride tick in a world that is stopping");
+            }
         }
+        long now = System.currentTimeMillis();
+        LEFT.values().removeIf(at -> now - at > 10 * JUST_LEFT_MS);
+        if (aboardChanged) saveAboard();
     }
 
     /** World thread. */
@@ -482,6 +593,7 @@ public final class RideService {
             Ref<EntityStore> pref = p != null ? p.getReference() : null;
             if (pref == null || !pref.isValid() || pref.getStore() != r.vehicle().getStore()) {
                 RIDERS.remove(r.playerUuid()); // logged off or changed world
+                if (pref != null && pref.isValid()) aboard(r.playerUuid(), false);   // another world: nothing to catch later
                 continue;
             }
             if (!r.vehicle().isValid()) {
@@ -497,11 +609,64 @@ public final class RideService {
             if (mc == null || !r.vehicle().equals(mc.getMountedToEntity())) {
                 // They used the dismount key (or something else took them off).
                 RIDERS.remove(r.playerUuid());
+                gotOff(r.playerUuid());
                 if (!com.skyislands.build.BuildSpectator.isWatching(r.playerUuid())) {   // watchers are seated again
                     p.sendMessage(com.skyislands.social.Fr.raw(p, "[Sky Islands] You have stepped off. Open your glider to descend gently."));
                 }
             }
         }
+        HopOn.look(world);
+    }
+
+    // ------------------------------------------------------------------ riders who leave the game (Pull #30)
+
+    private static void gotOff(UUID player) {
+        LEFT.put(player, System.currentTimeMillis());
+        aboard(player, false);
+    }
+
+    /** Who comes back to the game in mid-air when they leave now. */
+    static void aboard(UUID player, boolean on) {
+        if (on ? ABOARD.add(player) : ABOARD.remove(player)) aboardChanged = true;
+    }
+
+    private static synchronized void saveAboard() {
+        Path file = aboardFile;
+        if (file == null) return;
+        aboardChanged = false;
+        try {
+            List<String> lines = new ArrayList<>();
+            for (UUID id : ABOARD) lines.add(id.toString());
+            Files.write(file, lines);
+        } catch (IOException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not save riders.txt");
+        }
+    }
+
+    /** They left the game on a platform, and that is long gone: set down on the nearest island, unless they stand on something. */
+    private static void onReady(@Nonnull PlayerReadyEvent event) {
+        PlayerRef player = event.getPlayer().getPlayerRef();
+        if (player == null || isRiding(player) || !ABOARD.contains(player.getUuid())) return;
+        aboard(player.getUuid(), false);
+        World world = Universe.get().getWorld(player.getWorldUuid());
+        if (IslandService.isSkyWorld(world)) catchLater(player, world, 5);
+    }
+
+    private static void catchLater(PlayerRef player, World world, int tries) {
+        later(world, 700, () -> {
+            Ref<EntityStore> me = player.getReference();
+            if (me == null || !me.isValid() || isRiding(player) || me.getStore() != world.getEntityStore().getStore()) return;
+            Vector3d at = player.getTransform().getPosition();
+            int x = (int) Math.floor(at.x), y = (int) Math.floor(at.y), z = (int) Math.floor(at.z);
+            boolean loaded = true;
+            for (int i = 0; i <= 4; i++) {
+                int block = com.skyislands.portals.PortalFrames.blockAt(world.getChunkStore(), x, y - i, z);
+                if (block > 0) return;   // on the ground
+                loaded &= block == 0;
+            }
+            if (loaded) landOnNearestIsland(player);
+            else if (tries > 0) catchLater(player, world, tries - 1);
+        });
     }
 
     private static void onWorld(World world, Runnable job) {

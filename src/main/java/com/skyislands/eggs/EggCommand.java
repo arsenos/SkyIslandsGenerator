@@ -14,11 +14,11 @@ import com.skyislands.social.Fr;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-/** Pull #21: /islandadmin egg (list), /islandadmin egg cow, /islandadmin egg cow 5. Staff only, like all of /islandadmin. */
+/** Pull #21: /iadmin egg (list), /iadmin egg cow, /iadmin egg cow 5. Staff only, like all of /iadmin. */
 public final class EggCommand extends AbstractPlayerCommand {
 
     public EggCommand() {
-        super("egg", "Make animal eggs to sell at the market: /islandadmin egg <animal> <how many>");
+        super("egg", "Make animal eggs to sell at the market: /iadmin egg <animal> <how many>");
         addUsageVariant(new One());
         addUsageVariant(new Many());
     }
@@ -30,7 +30,7 @@ public final class EggCommand extends AbstractPlayerCommand {
     @Override
     protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-        say(ctx, "Animal eggs: " + AnimalEggs.names() + ". Example: /islandadmin egg cow 5");
+        say(ctx, "Animal eggs: " + AnimalEggs.names() + ". Example: /iadmin egg cow 5");
         List<String> missing = AnimalEggs.missing();
         if (!missing.isEmpty()) say(ctx, "Not on this server: " + String.join(", ", missing) + ".");
     }

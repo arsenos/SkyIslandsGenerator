@@ -78,7 +78,7 @@ final class WaypointBoard {
     private Ref<EntityStore> spawnLine(Store<EntityStore> store, int[] pos, int i, String text) {
         NPCPlugin npc = NPCPlugin.get();
         if (!npc.hasRoleName(ROLE)) {
-            if (!warned) LOG.at(Level.WARNING).log("[SkyIslands] Waypoint board: role " + ROLE + " missing; only /island waypoints works.");
+            if (!warned) LOG.at(Level.WARNING).log("[SkyIslands] Waypoint board: role " + ROLE + " missing, so the board stays empty.");
             warned = true;
             return null;
         }

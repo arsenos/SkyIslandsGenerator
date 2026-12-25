@@ -7,7 +7,7 @@ import javax.annotation.Nonnull;
 
 /**
  * Formerly /island board and /island leave. Riding by command was removed (Sam, 2026-12-20): players
- * reach whales and balloons physically (grappling hook) and stand on the whale's deck.
+ * reach whales and balloons with F (ride/HopOn, Pull #30) or a grappling hook.
  * Kept only so an old {@code RideCommands.addTo(this, service)} call still compiles; it registers nothing.
  * Remove that call from IslandCommand and then this file can be deleted.
  */

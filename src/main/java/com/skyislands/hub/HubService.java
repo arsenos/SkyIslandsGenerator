@@ -53,7 +53,7 @@ import java.util.logging.Level;
  *   <li>a waypoint board next to the lobby spawn: a wooden board with floating text lines (frozen,
  *       tiny, invulnerable, never-saved NPCs carrying a Nameplate) listing found portal islands, the
  *       trading island and the top 3 voted islands with distance and compass direction
- *       ({@code /island waypoints} prints the same list).</li>
+ *       (Pull #29: only the board shows it; Sam doesn't want these numbers in the menu).</li>
  * </ul>
  * A daemon scheduler ticks every 5 s; work that touches blocks or entities is posted to the world
  * thread and only done while a player is nearby (so the chunks are loaded). State in hub.json.
@@ -591,7 +591,7 @@ public final class HubService {
         return new String[]{"N", "NE", "E", "SE", "S", "SW", "W", "NW"}[(int) Math.round(bearing / 45.0) % 8];
     }
 
-    /** Pull #21: a waypoint line in French, for the French board and for French players' /island waypoints. */
+    /** Pull #21: a waypoint line in French, for the French board. */
     @Nonnull
     static String french(@Nonnull String line) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+) blocks (NE|NW|SE|SW|N|E|S|W)\\b").matcher(line);
@@ -599,9 +599,7 @@ public final class HubService {
         while (m.find()) m.appendReplacement(sb, m.group(1) + " blocs " + m.group(2).replace("W", "O"));   // ouest
         m.appendTail(sb);
         return sb.toString()
-                .replace("~ Sky Waypoints (distance and direction from you) ~", "~ Repères du ciel (distance et direction depuis toi) ~")
                 .replace("~ Sky Waypoints ~", "~ Repères du ciel ~")
-                .replaceFirst("^Starter Lobby:", "Île de départ :")
                 .replaceFirst("^Market Island:", "Île du marché :")
                 .replace("  (being built)", "  (en construction)")
                 .replaceFirst("^" + java.util.regex.Pattern.quote("Survival Gate"), "Portail de survie")
@@ -609,6 +607,13 @@ public final class HubService {
                 .replace("Gates: none found yet this week", "Portails : aucun trouvé cette semaine")
                 .replace("Top islands: no votes yet (/island vote)", "Meilleures îles : pas encore de votes (/island vote)")
                 .replaceFirst("^(#\\d+ )(.+)'s island( \\d+)? \\(", "$1L'île$3 de $2 (");
+    }
+
+    /** "320 blocks NE", "320 blocs NE". */
+    @Nonnull
+    public static String distance(double fromX, double fromZ, double x, double z, boolean fr) {
+        String s = where(new double[]{fromX, 0, fromZ}, x, z);
+        return fr ? french(s) : s;
     }
 
     private static String where(double[] from, double x, double z) {
@@ -619,28 +624,16 @@ public final class HubService {
     /** The board's lines: a header, then one line per waypoint (distance and direction from the lobby spawn). */
     @Nonnull
     static List<String> computeLines() {
-        return computeLines(null, false);
-    }
-
-    /**
-     * Waypoint lines with distance (blocks) and compass direction measured from {@code from} (a player's
-     * position, for /island waypoints), or from the lobby spawn when null (the board at the lobby).
-     */
-    @Nonnull
-    static List<String> computeLines(@Nullable double[] from, boolean withLobby) {
         List<String> out = new ArrayList<>();
         IslandService s = service;
         if (s == null) return out;
-        double[] lobbySpawn;
+        double[] from;
         try {
-            lobbySpawn = ShaperCache.get(s.registry().starter()).spawnPoint();
+            from = ShaperCache.get(s.registry().starter()).spawnPoint();
         } catch (RuntimeException e) {
             return out;
         }
-        boolean fromPlayer = from != null;
-        if (from == null) from = lobbySpawn;
-        out.add(fromPlayer ? "~ Sky Waypoints (distance and direction from you) ~" : "~ Sky Waypoints ~");
-        if (withLobby) out.add("Starter Lobby: " + where(from, lobbySpawn[0], lobbySpawn[2]));
+        out.add("~ Sky Waypoints ~");
         IslandPlot trading = tradingPlot();
         if (trading != null) {
             out.add("Market Island: " + where(from, trading.centerWorldX(), trading.centerWorldZ())
@@ -681,7 +674,7 @@ public final class HubService {
         island.addSubCommand(new Waypoints());
     }
 
-    /** /islandadmin hub status|rebuild|refresh */
+    /** /iadmin hub status|rebuild|refresh */
     public static void addToAdmin(@Nonnull AbstractCommandCollection admin, @Nonnull IslandService svc) {
         admin.addSubCommand(new Admin());
     }
@@ -727,30 +720,15 @@ public final class HubService {
 
     static final class Waypoints extends AbstractPlayerCommand {
         Waypoints() {
-            super("waypoints", "Where the trading island, found gates and top voted islands are");
+            super("waypoints", "Open the Explore buttons of the menu");
             setPermissionGroup(GameMode.Adventure);
         }
 
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            double[] from;
-            try {
-                Vector3d v = player.getTransform().getPosition();
-                from = new double[]{v.x, v.y, v.z};
-            } catch (RuntimeException e) {
-                from = null;
-            }
-            List<String> lines = computeLines(from, true);
-            if (lines.isEmpty()) {
-                say(ctx, "No waypoints yet.");
-                return;
-            }
-            boolean fr = com.skyislands.social.Fr.isFrench(player);
-            // Pull #25: a page. The first line is the title of the lobby's board
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Where things are").sign(com.skyislands.ui.Sheet.Sign.MAP).hint("Distance and direction from you.").go("Island map", "island map");
-            for (String l : lines.subList(1, lines.size())) sheet.pair(fr ? french(l) : l);
-            sheet.open(ctx);
+            // Pull #29: no page of its own any more, only the buttons to go places
+            if (service != null) com.skyislands.command.IslandMenuPage.openExplore(service, player, ref, store, ctx.sender());
         }
     }
 

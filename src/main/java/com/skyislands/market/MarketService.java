@@ -111,7 +111,7 @@ public final class MarketService {
     /** market.json */
     static final class State {
         String plotId;
-        /** Batch 12: "grid" (laid out by the mod) or "custom" (stalls set up by hand with /islandadmin stall). */
+        /** Batch 12: "grid" (laid out by the mod) or "custom" (stalls set up by hand with /iadmin stall). */
         String mode;
         int originX, originZ, size, pitch, count;
         List<Stall> stalls = new ArrayList<>();

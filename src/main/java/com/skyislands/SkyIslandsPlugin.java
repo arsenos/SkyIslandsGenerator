@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.20.0 (Pull #28)";
+    public static final String VERSION = "0.22.0 (Pull #30)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -59,7 +59,8 @@ public class SkyIslandsPlugin extends JavaPlugin {
         registry.ensureStarterPlot();
         com.skyislands.grid.Realms.init(getDataDirectory(), registry.allPlots());
         try {
-            com.skyislands.protect.IslandFlags.load(getDataDirectory().resolve("island-flags.json"));
+            com.skyislands.protect.IslandFlags.load(getDataDirectory().resolve("island-flags.json"))
+                    .keepOldDefaults(registry.allPlots().stream().map(com.skyislands.grid.IslandPlot::id).toList());
         } catch (Exception e) {
             throw new IllegalStateException("Could not read island-flags.json. Fix or move the file and restart.", e);
         }
@@ -135,6 +136,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         // Pull #22: through OwnCommands, so a name that another command takes later can be taken back in start()
         own(() -> new IslandCommand(service));
         own(() -> new IslandCommand(service, "i", "Short for /island"));   // a second copy of the same command tree
+        com.skyislands.command.MenuKey.install(this);              // Pull #30: the I key, the same as /i
         own(() -> new CreateIslandCommand(service));
         own(() -> new IslandAdminCommand(service));
         own(com.skyislands.market.MarketCommand::new);

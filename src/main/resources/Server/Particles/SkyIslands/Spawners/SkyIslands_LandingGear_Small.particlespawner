@@ -24,7 +24,7 @@
     "InitialAnimationFrame": {
       "Rotation": { "X": { "Min": 90, "Max": 90 }, "Y": { "Min": 0, "Max": 0 }, "Z": { "Min": 0, "Max": 0 } },
       "Scale": { "X": { "Min": 1.0, "Max": 1.0 }, "Y": { "Min": 1.0, "Max": 1.0 } },
-      "Opacity": 0
+      "Opacity": 1.0
     }
   }
 }

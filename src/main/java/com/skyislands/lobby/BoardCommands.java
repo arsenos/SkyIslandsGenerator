@@ -22,22 +22,22 @@ import java.util.List;
 import java.util.logging.Level;
 
 /**
- * Admin commands for the batch 12 lobby boards and landing circle (under /islandadmin, so operators only):
+ * Admin commands for the batch 12 lobby boards and landing circle (under /iadmin, so operators only):
  *
  * <pre>
- * /islandadmin board list                         boards and where they stand
- * /islandadmin board show &lt;board&gt;                 a board's text with line numbers
- * /islandadmin board title &lt;board&gt; &lt;text&gt;         change the title
- * /islandadmin board set &lt;board&gt; &lt;line&gt; &lt;text&gt;    change one line ("-" makes it an empty gap line)
- * /islandadmin board add &lt;board&gt; &lt;text&gt;           add a line at the end
- * /islandadmin board insert &lt;board&gt; &lt;line&gt; &lt;text&gt; add a line before line N
- * /islandadmin board remove &lt;board&gt; &lt;line&gt;       remove a line
- * /islandadmin board reset &lt;board&gt;                back to the default text
- * /islandadmin board reload                       re-read lobby-boards.json after editing it by hand
- * /islandadmin board spawn &lt;board&gt;                a new copy of that board in front of you, facing you
- * /islandadmin board delete &lt;board&gt;               takes down the nearest copy of that board (within 24 blocks)
- * /islandadmin board defaults                     takes down the default boards here and puts them up again
- * /islandadmin landing                            builds the landing circle at the lobby spawn again
+ * /iadmin board list                         boards and where they stand
+ * /iadmin board show &lt;board&gt;                 a board's text with line numbers
+ * /iadmin board title &lt;board&gt; &lt;text&gt;         change the title
+ * /iadmin board set &lt;board&gt; &lt;line&gt; &lt;text&gt;    change one line ("-" makes it an empty gap line)
+ * /iadmin board add &lt;board&gt; &lt;text&gt;           add a line at the end
+ * /iadmin board insert &lt;board&gt; &lt;line&gt; &lt;text&gt; add a line before line N
+ * /iadmin board remove &lt;board&gt; &lt;line&gt;       remove a line
+ * /iadmin board reset &lt;board&gt;                back to the default text
+ * /iadmin board reload                       re-read lobby-boards.json after editing it by hand
+ * /iadmin board spawn &lt;board&gt;                a new copy of that board in front of you, facing you
+ * /iadmin board delete &lt;board&gt;               takes down the nearest copy of that board (within 24 blocks)
+ * /iadmin board defaults                     takes down the default boards here and puts them up again
+ * /iadmin landing                            builds the landing circle at the lobby spawn again
  * </pre>
  * Boards: welcome, rules, tutorial, commands, top.
  */
@@ -48,7 +48,7 @@ public final class BoardCommands {
     private BoardCommands() {
     }
 
-    /** Adds "board" and "landing" to /islandadmin. */
+    /** Adds "board" and "landing" to /iadmin. */
     public static void addToAdmin(@Nonnull AbstractCommandCollection admin) {
         admin.addSubCommand(new Board());
         admin.addSubCommand(new Landing());
@@ -133,7 +133,7 @@ public final class BoardCommands {
                 ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "  " + (i + 1) + ": " + (l.isEmpty() ? "(empty gap line)" : l)));
             }
             if (LobbyBoards.TOP.equals(b)) ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "  (the top islands list is added by the mod above these lines)"));
-            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "  Change a line: /islandadmin board set " + b + " <line> <text>"));
+            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "  Change a line: /iadmin board set " + b + " <line> <text>"));
         }
     }
 
@@ -171,7 +171,7 @@ public final class BoardCommands {
         SetLine() {
             super("set", "Change one line of a board (\"-\" for an empty gap line)");
             name = withRequiredArg("board", "welcome, rules, tutorial, commands or top", ArgTypes.STRING);
-            line = withRequiredArg("line", "Line number (see /islandadmin board show)", ArgTypes.INTEGER);
+            line = withRequiredArg("line", "Line number (see /iadmin board show)", ArgTypes.INTEGER);
             text = withRequiredArg("text", "The new text (several words are fine)", ArgTypes.STRING);
             CommandText.allowExtraWords(this);
             com.skyislands.command.MultiWord.addTo(this, "Change one line of a board", List.of("board", "line"), "text", 2, 30,
@@ -188,7 +188,7 @@ public final class BoardCommands {
             if (b == null) return;
             LobbyBoards.BoardText cur = LobbyBoards.text(b);
             if (cur == null || n < 1 || n > cur.lines.size()) {
-                say(ctx, "The " + b + " board has lines 1 to " + (cur == null ? 0 : cur.lines.size()) + ". /islandadmin board add puts one at the end.");
+                say(ctx, "The " + b + " board has lines 1 to " + (cur == null ? 0 : cur.lines.size()) + ". /iadmin board add puts one at the end.");
                 return;
             }
             LobbyBoards.editText(b, bt -> {
@@ -259,7 +259,7 @@ public final class BoardCommands {
         Remove() {
             super("remove", "Remove one line from a board");
             name = withRequiredArg("board", "welcome, rules, tutorial, commands or top", ArgTypes.STRING);
-            line = withRequiredArg("line", "Line number (see /islandadmin board show)", ArgTypes.INTEGER);
+            line = withRequiredArg("line", "Line number (see /iadmin board show)", ArgTypes.INTEGER);
         }
 
         @Override
@@ -355,7 +355,7 @@ public final class BoardCommands {
                         return;
                     }
                     say(player, "New " + b + " board at " + p.x + ", " + p.y + ", " + p.z + ", facing you. "
-                            + "/islandadmin board delete " + b + " takes the nearest one down.");
+                            + "/iadmin board delete " + b + " takes the nearest one down.");
                 } catch (RuntimeException e) {
                     LobbyBoards.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] board spawn failed");
                     say(player, "Could not put the board up: " + e.getMessage());
@@ -400,7 +400,7 @@ public final class BoardCommands {
                     return;
                 }
                 say(player, "The " + best.board + " board at " + best.x + ", " + best.y + ", " + best.z + " is gone. "
-                        + "/islandadmin board spawn " + best.board + " puts a new one up where you look.");
+                        + "/iadmin board spawn " + best.board + " puts a new one up where you look.");
             });
         }
     }

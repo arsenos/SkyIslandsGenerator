@@ -163,6 +163,17 @@ $C = "../../Common.ui";
   Padding: (Horizontal: 12);
 };
 
+// Pull #29: a text box with several lines
+@ClockTextBox = MultilineTextField {
+  @Anchor = Anchor();
+  Style: InputFieldStyle(TextColor: @Name);
+  PlaceholderStyle: InputFieldStyle(TextColor: #8F8BC0);
+  Background: (TexturePath: "ClockField.png", Border: 10);
+  Anchor: (...@Anchor, Height: 108);
+  Padding: (Horizontal: 12, Vertical: 9);
+  ScrollbarStyle: $C.@DefaultScrollbarStyle;
+};
+
 @ClockScrollbar = ScrollbarStyle(
   Spacing: 6,
   Size: 12,

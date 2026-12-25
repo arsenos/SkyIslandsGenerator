@@ -12,7 +12,7 @@ import com.skyislands.clouds.CloudService;
 import javax.annotation.Nonnull;
 import java.util.Locale;
 
-/** /islandadmin balloons &lt;spawn|test|clear|list&gt; - launch, test-spawn in front of you, remove or list the hot-air balloons. */
+/** /iadmin balloons &lt;spawn|test|clear|list&gt; - launch, test-spawn in front of you, remove or list the hot-air balloons. */
 public final class BalloonAdminCommands {
 
     private BalloonAdminCommands() {
@@ -23,7 +23,7 @@ public final class BalloonAdminCommands {
         admin.addSubCommand(new CloudSpeed());
     }
 
-    /** /islandadmin cloudspeed &lt;blocksPerSecond&gt; - live cloud drift speed, 0 stops them (saved to clouds.json). */
+    /** /iadmin cloudspeed &lt;blocksPerSecond&gt; - live cloud drift speed, 0 stops them (saved to clouds.json). */
     static final class CloudSpeed extends CommandBase {
         private final RequiredArg<Double> value;
 

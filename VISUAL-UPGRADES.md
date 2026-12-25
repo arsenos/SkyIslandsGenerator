@@ -100,7 +100,7 @@ drawn by our own program from the real `.ui` files, so the letters and the layou
 | # | What | Before | After | Pull |
 |---|---|---|---|---|
 | 35 | Landing: ring, sparkles, sound | Wind ring, thunder, gold sparkles (round 1) | Turning gears in the ring. Hytale has a gear picture for particles: `Particles/Textures/Shapes/Gear.png` | 26 |
-| 36 | Island border (`/i border`) | Gold glow | The gold glow, with small gears at the corners | 26 |
+| 36 | Island border (`/i border`) | Gold glow | The gold glow, with small gears at the corners. Since Pull #30: a golden lattice of light with purple glass, teal crystals and copper corner posts | 26, 30 |
 | 37 | Survival gate swirl, light sheet and specks | Light blue glow | Purple and teal glow with turning gears; a burst when someone goes through (`Teleport`) | 26 |
 | 38 | Fireflies, snow, wind lanes | Work well | Fireflies: a few gold and teal ones. **Snow and wind stay**: they're weather, and gears there would look odd | 26 |
 | 39 | New bursts: island finished, vote, purchase, achievement, card saved | None | Small gold sparks, fireworks for a finished island (`Firework_GS`). Purchases last, on their own, because of the money code | 26 |
@@ -127,7 +127,7 @@ Builds that already stand on the real server stay as they are until Sam runs the
 
 | # | What | Before | After | Pull |
 |---|---|---|---|---|
-| 50 | Balloons (6 colors), flying boat, whale gondola | Painted cloth, wood | New textures: brass bands, rivets, a gear on the front. New shapes need the artist | 27 |
+| 50 | Balloons (6 colors), flying boat, whale gondola | Painted cloth, wood | New textures: brass bands, rivets, a gear on the front. Since Pull #30 the balloons have a turning gear on each of their four sides. New shapes need the artist | 27, 30 |
 | 51 | Clouds and the sky whale | Soft white cloud, Hytale's whale | **Stay.** They're the calm part of the sky; metal would spoil them | - |
 | 52 | New old structures for the creator: Clockwork tower, Giant gears | 14 kinds of ruins | Two more kinds, only for islands made after that version | 27 |
 | 53 | The 4 island shapes, 21 biomes, land and water | Reworked in Pulls #18, #19 and #21; Sam is still testing them | Copper and crystal veins in the cliffs of new islands. **The rest stays** until Sam's tests of those pulls are back. Older islands never change | 27 |
@@ -175,7 +175,7 @@ manifest.json and whatsnew.json.
 | Burst when a card is saved (`Dust_Sparkles_Light`) | Later | Name checked; needs a hook in the card save path |
 | Sparkle on a market sale | Later, not started | Sale flow is spread over `Sale`, `MarketService` and chests; a mistake could touch money, so it gets its own careful round |
 | Leaves or butterflies on islands (`Leaves_Oak_Wind`, `Butterflies_GS`) | Later | Names checked; every island would send more packets, so it needs a limit and a server-speed test first |
-| Brighter border sparkles | Skipped for now | Tuned in Pull #15; wait for Sam's in-game result first |
+| Brighter border sparkles | Done in Pull #29 and #30 | Sam saw none: they started fully see-through. Now the edge is drawn with shapes of light too, which need no particles |
 | New menu art or `.ui` look changes | Later | Can't see the menus here; needs an in-game check per screen |
 | Intro film (was Pull #23) | Moved | Not in this round |
 

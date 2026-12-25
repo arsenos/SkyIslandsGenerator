@@ -308,8 +308,8 @@ public final class IslandProtectCommands {
             IslandPlot plot = targetIsland(service, ctx, player, false);
             if (plot == null) return;
             IslandFlags.get().set(plot.id(), f, on);
-            IslandCommand.say(ctx, settingName(f) + " is now " + (on ? "ON" : "OFF") + " on " + label(service, plot)
-                    + (on ? ". " + f.description + "." : "."));
+            IslandCommand.say(ctx, on ? settingName(f) + " is now ON on " + label(service, plot) + ". " + f.description + "."
+                    : settingName(f) + " is now OFF on " + label(service, plot) + ".");
         }
     }
 
@@ -320,7 +320,7 @@ public final class IslandProtectCommands {
         private final IslandService service;
 
         Border(IslandService service) {
-            super("border", "Show where your island's protected area ends (with sparkles for 10 seconds)");
+            super("border", "Show where your island's protected area ends (walls of light for 10 seconds)");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
         }
@@ -328,33 +328,46 @@ public final class IslandProtectCommands {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            IslandPlot plot = null;
-            try {
-                Vector3d pos = player.getTransform().getPosition();
-                plot = new IslandProtection(service.registry()).plotAt((int) Math.floor(pos.x), (int) Math.floor(pos.z));
-            } catch (RuntimeException ignored) {
-                // no position yet: fall back to the player's island #1
-            }
-            if (plot == null) {
+            IslandPlot plot = com.skyislands.social.Chat.islandUnder(player);
+            if (plot == null || plot.isStarter()) {
+                // Pull #30: in the lobby, the open sky or another world: their own island when its edge is close enough to see, else
+                // a word about it. Before, the button could seem to do nothing there.
                 List<IslandPlot> mine = service.registry().findAllByOwner(player.getUuid().toString());
                 if (mine.isEmpty()) {
-                    IslandCommand.say(ctx, "You're in open sky, and you don't own an island yet.");
+                    IslandCommand.say(ctx, "You don't have an island yet. Use /island create.");
                     return;
                 }
-                plot = mine.get(0);
+                plot = IslandService.isSkyWorld(world) ? nearest(mine, player.getTransform().getPosition()) : null;
+                if (plot == null) {
+                    IslandCommand.say(ctx, "Your island is too far away to see its border. Go there first with /i home, then try again.");
+                    return;
+                }
             }
             int[] b = IslandProtection.claimBounds(plot);
-            IslandCommand.say(ctx, "Protected area of " + label(service, plot) + ": x " + b[0] + " to " + b[2]
-                    + ", z " + b[1] + " to " + b[3] + " (" + (b[2] - b[0] + 1) + " x " + (b[3] - b[1] + 1)
-                    + " blocks, every height).");
-            if (!plot.isStarter()) {
-                String err = com.skyislands.social.SocialService.showBorder(player, plot);   // batch 13 (item 34)
-                IslandCommand.say(ctx, err != null ? err : "Sparkles show the edge around you for 10 seconds.");
-            }
+            IslandCommand.say(ctx, "Protected area of " + label(service, plot) + ": " + (b[2] - b[0] + 1) + " x " + (b[3] - b[1] + 1)
+                    + " blocks, at every height.");
+            String err = com.skyislands.social.SocialService.showBorder(player, plot);   // batch 13 (item 34)
+            IslandCommand.say(ctx, err != null ? err : "Walls of golden light show the edge for 10 seconds.");
             com.skyislands.protect.ProtectionConfig cfg = com.skyislands.protect.ProtectionConfig.get();
             if (cfg.buildOnlyInClaims()) {
                 IslandCommand.say(ctx, "Outside protected areas nobody but admins builds, except in a strip shared with a partner (/island partner).");
             }
+        }
+
+        /** The closest of these islands whose edge is at most 300 blocks away, or null. */
+        private static IslandPlot nearest(List<IslandPlot> islands, Vector3d at) {
+            IslandPlot best = null;
+            double near = 300;
+            for (IslandPlot p : islands) {
+                if (!com.skyislands.grid.Realms.current(p)) continue;   // from an old sky world: nothing to see
+                int[] b = IslandProtection.claimBounds(p);
+                double far = Math.hypot(Math.max(0, Math.max(b[0] - at.x, at.x - b[2] - 1)), Math.max(0, Math.max(b[1] - at.z, at.z - b[3] - 1)));
+                if (far <= near) {
+                    near = far;
+                    best = p;
+                }
+            }
+            return best;
         }
     }
 }

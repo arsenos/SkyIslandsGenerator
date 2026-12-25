@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Per-player island limits set by admins with /islandadmin limit, plus the time of each player's
+ * Per-player island limits set by admins with /iadmin limit, plus the time of each player's
  * last island creation / deletion (for the creation cooldown). Players without a limit entry get
  * {@link SkyGrid#MAX_ISLANDS_PER_PLAYER}. Saved to player-limits.json next to islands.json, so the
  * cooldown survives restarts.

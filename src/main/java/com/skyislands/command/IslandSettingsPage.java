@@ -146,8 +146,8 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             return;
         }
         String where = IslandProtectCommands.label(service, plot);
-        // an island's own name stays as it is
-        cmd.set("#Title.Text", Visits.nameOf(plot) != null ? where : fr(player, plot.isStarter() ? "Starter Lobby" : where));
+        String own = Visits.nameOf(plot);   // an island's own name stays as it is
+        cmd.set("#Title.Text", own != null ? own : fr(player, plot.isStarter() ? "Starter Lobby" : where));
         if (tab == Tab.NAME) {
             fillName(cmd, events, plot);
             return;

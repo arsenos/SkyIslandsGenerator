@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * /unstuck                       - takes you off a server ride (balloon, whale) and sends you to the
  *                                  spawn point of your own island, or the Starter Lobby if you have
  *                                  none. 60 s cooldown, not during a fight (same 10 s rule as visits).
- * /islandadmin unstuck &lt;player&gt; - staff do the same for someone else (no cooldown).
+ * /iadmin unstuck &lt;player&gt; - staff do the same for someone else (no cooldown).
  *
  * Why this and not "nearest open spot": an island's spawn point is already known to be safe (the
  * shaper picks it on solid ground with headroom), whereas searching for open space around the player
@@ -94,7 +94,7 @@ public final class UnstuckCommand extends AbstractPlayerCommand {
         return s + (s == 1 ? " second" : " seconds");
     }
 
-    /** /islandadmin unstuck <player> (staff; operators or this command's permission). */
+    /** /iadmin unstuck <player> (staff; operators or this command's permission). */
     public static final class Admin extends CommandBase {
         private final IslandService service;
         private final RequiredArg<String> name;

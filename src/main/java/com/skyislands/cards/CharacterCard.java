@@ -16,7 +16,6 @@ import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.TargetUtil;
-import com.skyislands.social.Fr;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -141,39 +140,13 @@ final class CharacterCard {
 
         @Override
         protected void build(@Nonnull UICommandBuilder cmd) {
-            cmd.append("Pages/SkyIslands/CharacterHud.ui");
-            CardLook.Frame frame = card.frame == null ? CardLook.Frame.GOLDEN : card.frame;
-            String color = String.format("#%06X", frame.color);
-            CardHuds.border(cmd, "#Frame" + frame.name(), "#CharEdge", "CharFrame_" + frame.name() + ".png", color);
-            cmd.set("#CharName.Text", line(0));
-            cmd.set("#CharName.Style.TextColor", color);
-            fill(cmd, null);
+            cmd.append(CardArt.file(false));
+            CardArt.draw(cmd, getPlayerRef(), "", card, false);
         }
 
-        /** Role, homeland and story, with the picture of this name; null = the plain figure, or no picture while they're off. */
+        /** The player's own picture is there. */
         void fill(UICommandBuilder cmd, @Nullable String picture) {
-            String role = named("Role", 1), home = named("From", 2);
-            boolean plain = picture == null && !Cards.pictures();
-            cmd.set("#Plain.Visible", plain);
-            cmd.set("#Pictured.Visible", !plain);
-            String at = plain ? "#Plain" : "#Pic";
-            cmd.set(at + "Role.Text", role);
-            cmd.set(at + "Home.Text", home);
-            if (plain) {
-                CardHuds.text(cmd, "#PlainStory", line(3), 11, 194, 118);
-            } else {
-                cmd.set("#CharNobody.Visible", picture == null);
-                if (picture != null) cmd.set("#CharPicture.Background", picture);
-                CardHuds.text(cmd, "#PicStory", line(3), 10, 194, 87);
-            }
-        }
-
-        private String named(String label, int i) {
-            return line(i).isEmpty() ? "" : Fr.text(getPlayerRef(), label) + ": " + line(i);
-        }
-
-        private String line(int i) {
-            return i < card.lines.length && card.lines[i] != null ? card.lines[i] : "";
+            CardArt.fill(cmd, getPlayerRef(), "", card, false, picture);
         }
     }
 }

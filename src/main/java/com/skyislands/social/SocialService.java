@@ -295,7 +295,8 @@ public final class SocialService {
 
     private static void sparkles(List<PlayerRef> online) {
         String sparkleId = sparkleSystem();
-        if (sparkleId == null) return;
+        boolean cubes = SocialConfig.get().borderWalls;
+        if (sparkleId == null && !cubes) return;
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         for (PlayerRef p : online) {
             IslandPlot plot = Chat.islandUnder(p);
@@ -307,7 +308,7 @@ public final class SocialService {
                 continue;
             }
             int[] b = IslandProtection.claimBounds(plot);
-            // nearest point on each of the 4 edges; only edges within 24 blocks get a sparkle
+            // nearest point on each of the 4 edges; only edges within 32 blocks get a sparkle
             for (int edge = 0; edge < 4; edge++) {
                 double ex, ez;
                 switch (edge) {
@@ -319,13 +320,16 @@ public final class SocialService {
                 double dx = ex - pos.x, dz = ez - pos.z;
                 if (dx * dx + dz * dz > 32 * 32) continue;
                 if (SPARKLE_LOGGED.add(p.getUuid())) {
-                    SocialStore.LOG.at(Level.INFO).log("[SkyIslands] Border sparkles (" + sparkleId + ") showing for " + p.getUsername()
-                            + " at the edge of " + plot.id() + ", " + (int) Math.sqrt(dx * dx + dz * dz) + " blocks away.");
+                    SocialStore.LOG.at(Level.INFO).log("[SkyIslands] Border sparkles (" + sparkleId + (cubes ? " and small gold cubes" : "")
+                            + ") showing for " + p.getUsername() + " at the edge of " + plot.id() + ", " + (int) Math.sqrt(dx * dx + dz * dz)
+                            + " blocks away.");
                 }
+                if (cubes) BorderWalls.twinkle(p, b, edge >= 2, ex, pos.y, ez, rnd);   // Pull #30: seen without particles too
+                if (sparkleId == null) continue;
                 for (int k = 0; k < 2; k++) {   // Pull #15: two soft glows per edge, closer to the player (Pull #14: one)
                     double along = rnd.nextDouble(-6, 6);
-                    double x = edge < 2 ? ex : ex + along;
-                    double z = edge < 2 ? ez + along : ez;
+                    double x = edge < 2 ? ex : clamp(ex + along, b[0], b[2] + 1);
+                    double z = edge < 2 ? clamp(ez + along, b[1], b[3] + 1) : ez;
                     double y = pos.y + rnd.nextDouble(0.3, 2.0);
                     sendParticle(sparkleId, x, y, z, 1.0f, List.of(p));
                 }
@@ -349,51 +353,71 @@ public final class SocialService {
         }
     }
 
+    /** Pull #30: the last time each player asked for the border; an older showing stops when a new one starts. */
+    private static final java.util.Map<UUID, Object> BORDERS = new java.util.concurrent.ConcurrentHashMap<>();
+
     /**
-     * Batch 13 (item 34): /island border. Sparkles along the whole edge of the island's protected area, at the
-     * player's height, once a second for 10 seconds. Returns null when shown, else the reason.
+     * /island border and the menu's Show my border: for 10 seconds, walls of light on the four sides of the island's protected
+     * area (Pull #30), with sparks on them and a turning gear on each corner. Only this player sees them. Returns null when
+     * shown, else the reason.
      */
     @javax.annotation.Nullable
     public static String showBorder(@Nonnull PlayerRef p, @Nonnull IslandPlot plot) {
-        String sys = sparkleSystem();
-        if (sys == null) return "Border sparkles aren't available on this server.";
         int[] b = IslandProtection.claimBounds(plot);
-        final IslandPlot shown = plot;
+        UUID id = p.getUuid(), world = p.getWorldUuid();
+        Vector3d at = new Vector3d(p.getTransform().getPosition());
+        String sys = sparkleSystem();
+        Object run = new Object();
+        if (BORDERS.put(id, run) != null) BorderWalls.clear(p);   // pressed again: the old walls go, or both would be seen
+        int pieces = SocialConfig.get().borderWalls ? BorderWalls.show(p, b, at) : 0;
+        SocialStore.LOG.at(Level.INFO).log("[SkyIslands] Border of " + plot.id() + " shown to " + p.getUsername() + ": " + pieces
+                + " pieces of light, sparks " + (sys == null ? "off" : "on") + ".");
+        if (pieces == 0 && sys == null) {
+            BORDERS.remove(id, run);
+            return "The border can't be shown on this server.";
+        }
         java.util.concurrent.ScheduledExecutorService ex = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "SkyIslands-Border");
             t.setDaemon(true);
             return t;
         });
-        int[] left = {10};
+        int[] left = {BorderWalls.SECONDS};
         ex.scheduleAtFixedRate(() -> {
             try {
-                if (left[0]-- <= 0) {
+                boolean moved = !java.util.Objects.equals(world, p.getWorldUuid());
+                if (left[0]-- <= 0 || BORDERS.get(id) != run || moved) {
+                    if (BORDERS.remove(id, run) && moved) BorderWalls.clear(p);   // off to another world: the walls don't come along
                     ex.shutdown();
                     return;
                 }
-                Vector3d me = p.getTransform().getPosition();
-                double y = me.y + 0.5;
-                int w = b[2] + 1 - b[0], d = b[3] + 1 - b[1];
-                double step = Math.max(3, (2.0 * (w + d)) / 160.0);   // at most ~160 sparkles a second
-                for (double a = 0; a <= w; a += step) {
-                    border(p, me, sys, b[0] + a, y, b[1], 1.0);
-                    border(p, me, sys, b[0] + a, y, b[3] + 1, 1.0);
-                }
-                for (double a = 0; a <= d; a += step) {
-                    border(p, me, sys, b[0], y, b[1] + a, 1.0);
-                    border(p, me, sys, b[2] + 1, y, b[1] + a, 1.0);
-                }
-                // Pull #26: a turning gear on each corner
-                if (ParticleSystem.getAssetMap().getAsset(com.skyislands.util.Bursts.CORNER) != null) {
-                    for (int cx : new int[]{b[0], b[2] + 1}) for (int cz : new int[]{b[1], b[3] + 1}) {
-                        border(p, me, com.skyislands.util.Bursts.CORNER, cx, y + 1, cz, 1.6);
-                    }
-                }
+                if (sys != null) borderSparks(p, sys, b);
             } catch (RuntimeException e) {
+                BORDERS.remove(id, run);
                 ex.shutdown();
             }
         }, 0, 1, java.util.concurrent.TimeUnit.SECONDS);
         return null;
+    }
+
+    /** One second of sparks on the walls. Pull #30: at most about 64 (it was 160), up and down the wall instead of in one line. */
+    private static void borderSparks(PlayerRef p, String sys, int[] b) {
+        Vector3d me = p.getTransform().getPosition();
+        ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        int w = b[2] + 1 - b[0], d = b[3] + 1 - b[1];
+        double step = Math.max(4, (2.0 * (w + d)) / 64.0);
+        for (double a = rnd.nextDouble(step); a <= w; a += step) {
+            border(p, me, sys, b[0] + a, me.y + rnd.nextDouble(-1, 8), b[1], 1.0);
+            border(p, me, sys, b[0] + a, me.y + rnd.nextDouble(-1, 8), b[3] + 1, 1.0);
+        }
+        for (double a = rnd.nextDouble(step); a <= d; a += step) {
+            border(p, me, sys, b[0], me.y + rnd.nextDouble(-1, 8), b[1] + a, 1.0);
+            border(p, me, sys, b[2] + 1, me.y + rnd.nextDouble(-1, 8), b[1] + a, 1.0);
+        }
+        // Pull #26: a turning gear on each corner
+        if (ParticleSystem.getAssetMap().getAsset(com.skyislands.util.Bursts.CORNER) == null) return;
+        for (int cx : new int[]{b[0], b[2] + 1}) for (int cz : new int[]{b[1], b[3] + 1}) {
+            border(p, me, com.skyislands.util.Bursts.CORNER, cx, me.y + 1.5, cz, 1.6);
+        }
     }
 
     /** Pull #28: a spark of the border, bigger the further away it is: from the middle of an island the edge is 100 to 400 blocks away. */
@@ -405,7 +429,7 @@ public final class SocialService {
         return (float) (size * clamp(far / 20, 1, 20));
     }
 
-    /** Batch 13: staff test, /islandadmin particle <name>: plays any particle system in front of them. */
+    /** Batch 13: staff test, /iadmin particle <name>: plays any particle system in front of them. */
     @javax.annotation.Nullable
     public static String testParticle(@Nonnull PlayerRef p, @Nonnull String name) {
         if (ParticleSystem.getAssetMap().getAsset(name) == null) return "No particle system named " + name + " on this server.";
@@ -506,7 +530,7 @@ public final class SocialService {
         }
     }
 
-    /** For /islandadmin restart status. */
+    /** For /iadmin restart status. */
     public static String restartStatus() {
         SocialConfig c = SocialConfig.get();
         if (!c.dailyRestartEnabled) return "Daily restart is off (social.json).";

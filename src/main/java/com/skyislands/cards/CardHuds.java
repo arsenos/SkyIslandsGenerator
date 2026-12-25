@@ -64,9 +64,10 @@ final class CardHuds {
         }
     }
 
-    /** Puts a text in the normal label, or in its small twin when it wouldn't fit. */
-    static void text(UICommandBuilder cmd, String label, String text, int size, int width, int height) {
+    /** Puts a text in the normal label, or in its small twin when it wouldn't fit. Line breaks go when even that is too small. */
+    static void text(UICommandBuilder cmd, String label, String text, int size, int tiny, int width, int height) {
         boolean fits = TextFit.fits(text, size, width, height);
+        if (!fits && !TextFit.fits(text, tiny, width, height)) text = text.replace('\n', ' ');
         String on = fits ? label : label + "Tiny";
         cmd.set(on + ".Text", text);
         cmd.set(on + ".Visible", !text.isEmpty());

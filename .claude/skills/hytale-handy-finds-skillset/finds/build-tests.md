@@ -12,6 +12,12 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 | `.../scripts/find.sh EconomyProvider "" copy.jar` | The same in another jar |
 
 - Build first, then the tests: they use the built classes.
+- `FrenchTest` also finds texts shown without asking for the French and French texts with English left inside. `-Dfrench.dump=<file>` writes every text with its
+  French: make one before and one after a change to `Fr` and compare them. `PagePreviews` names French texts that don't fit or need much smaller letters. **[outside]**
+- `ModelPreview model.blockymodel texture.png out.png 3 -38 [tilt]` draws a model: the 5th word turns it, the 6th looks from above or below. `PagePreviews <folder> checklist 1` with `-Dgroup=menus -Dfrom=20` draws another part of the test list. **[outside]**
+- **Before choosing a distance, read how high things really fly:** I took 48 blocks for F, but whales' decks pass 100 to 190 blocks above the ground. The code that places them had the answer. **[outside]**
+- Something in the world for one player (Pull #30): `tools/clockwork/BorderPreview.java` draws the walls of light from the player's eyes, with the very pieces the mod sends. The first look by day was a pale haze: seen in
+  the drawing, not in the code. **[outside]**
 - `libs/HytaleServer.jar` is the same file as the server's. Check that after a server update.
 - **Is a method really used?** Unpack the jar outside the repo and search the class files for the name: `grep -rl PlayerInteractEvent folder`. Only the class
   itself found = nobody fires it.

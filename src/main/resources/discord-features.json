@@ -102,16 +102,30 @@
      "state": "ok"
     },
     {
-     "icon": "❓",
+     "icon": "⌨️",
      "en": {
-      "name": "Help",
-      "text": "`/i help` lists every command, in groups."
+      "name": "A key for the menu",
+      "text": "Press I to open the island menu. You can pick another key in the game's Controls settings."
      },
      "fr": {
-      "name": "Aide",
-      "text": "`/i help` montre toutes les commandes, par groupes."
+      "name": "Une touche pour le menu",
+      "text": "Appuie sur I pour ouvrir le menu d'île. Tu peux choisir une autre touche dans les réglages Contrôles du jeu."
      },
+     "since": "0.22.0",
      "state": "ok"
+    },
+    {
+     "icon": "❓",
+     "en": {
+      "name": "All commands",
+      "text": "`/i help` opens a page with every command and what it does. Click one for the details, and use it with a button."
+     },
+     "fr": {
+      "name": "Toutes les commandes",
+      "text": "`/i help` ouvre une page avec chaque commande et ce qu'elle fait. Clique-en une pour les détails, et utilise-la avec un bouton."
+     },
+     "state": "ok",
+     "since": "0.22.0"
     },
     {
      "icon": "🆕",
@@ -142,11 +156,11 @@
      "icon": "📋",
      "en": {
       "name": "Lists in their own page",
-      "text": "Island info, who visited, your stats, achievements, the rules and all commands open in a page instead of filling the chat."
+      "text": "Island info, who visited, your stats, achievements and the rules open in a page instead of filling the chat."
      },
      "fr": {
       "name": "Des listes dans leur page",
-      "text": "Les infos de l'île, les visites, tes statistiques, les succès, les règles et les commandes s'ouvrent dans une page au lieu de remplir le chat."
+      "text": "Les infos de l'île, les visites, tes statistiques, les succès et les règles s'ouvrent dans une page au lieu de remplir le chat."
      },
      "state": "ok",
      "since": "0.17.0"
@@ -506,11 +520,11 @@
      "icon": "✨",
      "en": {
       "name": "Your border",
-      "text": "`/i border` makes it sparkle for 10 seconds."
+      "text": "`/i border` puts walls of golden light around your land for 10 seconds. Only you see them. Close to the edge, small gold cubes twinkle."
      },
      "fr": {
       "name": "Ta bordure",
-      "text": "`/i border` la fait briller 10 secondes."
+      "text": "`/i border` met des murs de lumière dorée autour de ton terrain pendant 10 secondes. Toi seul les vois. Près du bord, de petits cubes dorés scintillent."
      },
      "state": "ok"
     },
@@ -518,11 +532,11 @@
      "icon": "📓",
      "en": {
       "name": "Block log",
-      "text": "`/i log` shows who placed or broke blocks in the last 7 days."
+      "text": "`/i log` shows who placed or broke blocks in the last 7 days. Pick a player to see only theirs."
      },
      "fr": {
       "name": "Journal des blocs",
-      "text": "`/i log` montre qui a posé ou brisé des blocs ces 7 derniers jours."
+      "text": "`/i log` montre qui a posé ou brisé des blocs ces 7 derniers jours. Choisis un joueur pour voir seulement les siens."
      },
      "state": "ok"
     }
@@ -542,11 +556,11 @@
      "icon": "🔒",
      "en": {
       "name": "Safe by default",
-      "text": "Only you and the players you trust can build on your island or open your chests."
+      "text": "Only you and the players you trust can build on your island or open your chests. Visitors can open doors, unless you turn that off."
      },
      "fr": {
       "name": "Protégée au départ",
-      "text": "Seuls toi et tes joueurs de confiance pouvez construire sur ton île ou ouvrir tes coffres."
+      "text": "Seuls toi et tes joueurs de confiance pouvez construire sur ton île ou ouvrir tes coffres. Les visiteurs peuvent ouvrir les portes, sauf si tu l'enlèves."
      },
      "state": "ok"
     },
@@ -690,11 +704,11 @@
      "icon": "🏝️",
      "en": {
       "name": "Island Cards",
-      "text": "Give your island a story: a title, the story, the roles you're looking for and a picture. Pick one of 12 moods, like cozy or spooky, and the whole card changes its look. Visitors see it when they arrive, and nobody has to play along. Up to 3 cards per island."
+      "text": "Give your island a story: a title, the story, the roles you're looking for and a picture. Pick one of 12 moods, like cozy or spooky, and the whole card changes its look. Visitors see it when they arrive, and nobody has to play along. The story can have several lines. Up to 3 cards per island."
      },
      "fr": {
       "name": "Cartes d'île",
-      "text": "Donne une histoire à ton île : un titre, l'histoire, les rôles recherchés et une image. Choisis une des 12 ambiances, comme chaleureuse ou effrayante, et toute la carte change d'allure. Les visiteurs la voient en arrivant, et personne n'est obligé de jouer le jeu. Jusqu'à 3 cartes par île."
+      "text": "Donne une histoire à ton île : un titre, l'histoire, les rôles recherchés et une image. Choisis une des 12 ambiances, comme chaleureuse ou effrayante, et toute la carte change d'allure. Les visiteurs la voient en arrivant, et personne n'est obligé de jouer le jeu. L'histoire peut avoir plusieurs lignes. Jusqu'à 3 cartes par île."
      },
      "since": "0.14.0",
      "state": "soon"
@@ -726,12 +740,12 @@
     {
      "icon": "🗺️",
      "en": {
-      "name": "Sky map",
-      "text": "`/i map` shows all the islands and where you are."
+      "name": "Island map",
+      "text": "`/i map` shows all the islands and where you are. Click one to see whose it is and how far away it is."
      },
      "fr": {
-      "name": "Carte du ciel",
-      "text": "`/i map` montre toutes les îles et où tu es."
+      "name": "Carte des îles",
+      "text": "`/i map` montre toutes les îles et où tu es. Clique une île pour voir à qui elle est et à quelle distance."
      },
      "state": "ok"
     },
@@ -739,11 +753,11 @@
      "icon": "🚀",
      "en": {
       "name": "Quick trips",
-      "text": "`/i lobby` and `/i market` take you there. `/i waypoints` shows where the top islands are."
+      "text": "`/i lobby` and `/i market` take you there. The menu (`/i`) has a big Return to lobby button, and more places to go under Explore."
      },
      "fr": {
       "name": "Trajets rapides",
-      "text": "`/i lobby` et `/i market` t'y amènent. `/i waypoints` montre où sont les meilleures îles."
+      "text": "`/i lobby` et `/i market` t'y amènent. Le menu (`/i`) a un gros bouton Retour à l'île de départ, et d'autres lieux où aller sous Explorer."
      },
      "state": "ok"
     },
@@ -751,11 +765,11 @@
      "icon": "🐋",
      "en": {
       "name": "Sky whales",
-      "text": "Giant whales cross the sky with a deck on them. Catch one with your grappling hook and ride along."
+      "text": "Giant whales cross the sky with a deck on them. Look up at the deck and press F: you sit down on it, even from the ground."
      },
      "fr": {
       "name": "Baleines du ciel",
-      "text": "Des baleines géantes traversent le ciel avec un pont accroché. Attrape-en une avec ton grappin et voyage dessus."
+      "text": "Des baleines géantes traversent le ciel avec un pont accroché. Regarde le pont et appuie sur F : tu t'y assois, même depuis le sol."
      },
      "state": "ok"
     },
@@ -763,11 +777,11 @@
      "icon": "🎈",
      "en": {
       "name": "Hot air balloons",
-      "text": "6 colours, drifting from island to island. Climb in the basket."
+      "text": "6 colours, drifting from island to island. Look at the basket and press F to climb in."
      },
      "fr": {
       "name": "Montgolfières",
-      "text": "6 couleurs, qui flottent d'île en île. Monte dans la nacelle."
+      "text": "6 couleurs, qui flottent d'île en île. Regarde la nacelle et appuie sur F pour y monter."
      },
      "state": "ok"
     },
@@ -800,11 +814,11 @@
      "icon": "⚙️",
      "en": {
       "name": "Clockwork balloons, boat and gondola",
-      "text": "New paint, brass bands, crystal lanterns, and a gear that turns on the balloon and the boat."
+      "text": "New paint, brass bands, crystal lanterns, a gear that turns on the boat, and one on each of the four sides of a balloon."
      },
      "fr": {
       "name": "Montgolfières, bateau et nacelle mécaniques",
-      "text": "Nouvelle peinture, bandes de laiton, lanternes de cristal, et un engrenage qui tourne sur la montgolfière et le bateau."
+      "text": "Nouvelle peinture, bandes de laiton, lanternes de cristal, un engrenage qui tourne sur le bateau, et un sur chacun des quatre côtés d'une montgolfière."
      },
      "state": "ok",
      "since": "0.19.0"
@@ -1279,11 +1293,11 @@
      "icon": "🔇",
      "en": {
       "name": "Hide a chat",
-      "text": "`/chat en off` or `/chat fr off`. Use `on` to bring it back."
+      "text": "`/chat en off` or `/chat fr off`. Use `on` to bring it back. One of the two always stays on."
      },
      "fr": {
       "name": "Cache un chat",
-      "text": "`/chat en off` ou `/chat fr off`. Mets `on` pour le ramener."
+      "text": "`/chat en off` ou `/chat fr off`. Mets `on` pour le ramener. L'un des deux reste toujours actif."
      },
      "state": "ok"
     },

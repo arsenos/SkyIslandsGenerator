@@ -38,27 +38,38 @@ final class AvatarSource {
         return URI.create(service + player + "/256");
     }
 
+    /** What came back: the picture, or why there is none. {@code unknown}: the service answered, but has no look for this player. */
+    record Answer(BufferedImage picture, boolean unknown, String why) {
+        private static Answer no(String why) {
+            return new Answer(null, false, why);
+        }
+    }
+
     /** The picture, cut and made small; null when there is none for this player or the service doesn't answer well. */
     static BufferedImage fetch(URI address) {
+        return ask(address).picture();
+    }
+
+    static Answer ask(URI address) {
         try {
             HttpResponse<InputStream> r = HTTP.send(HttpRequest.newBuilder(address).timeout(Duration.ofSeconds(15)).GET().build(),
                     HttpResponse.BodyHandlers.ofInputStream());
             byte[] bytes;
             try (InputStream in = r.body()) {
-                if (r.statusCode() != 200) return null;
+                if (r.statusCode() != 200) return new Answer(null, r.statusCode() == 404, "answer code " + r.statusCode());
                 // a player it doesn't know gets a picture of a letter: that isn't an avatar
-                if (!"true".equalsIgnoreCase(r.headers().firstValue("X-Crafthead-Has-Skin").orElse(""))) return null;
-                if (r.headers().firstValue("X-Crafthead-Renderer").orElse("").toLowerCase(Locale.ROOT).contains("fallback")) return null;
+                if (!"true".equalsIgnoreCase(r.headers().firstValue("X-Crafthead-Has-Skin").orElse(""))) return new Answer(null, true, "it has no look for this player");
+                if (r.headers().firstValue("X-Crafthead-Renderer").orElse("").toLowerCase(Locale.ROOT).contains("fallback")) return new Answer(null, true, "it only has a stand-in for this player");
                 bytes = DiscordPicture.readAtMost(in, MAX_BYTES + 1, System.nanoTime() + Duration.ofSeconds(20).toNanos());
             }
-            if (bytes == null || bytes.length > MAX_BYTES) return null;
+            if (bytes == null || bytes.length > MAX_BYTES) return Answer.no("the picture is too big or came too slowly");
             BufferedImage img = DiscordPicture.decode(bytes);
-            return img == null || empty(img) ? null : upperTorso(img);
+            return img == null || empty(img) ? Answer.no("the picture can't be read or is empty") : new Answer(upperTorso(img), false, "");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return null;
+            return Answer.no("stopped");
         } catch (Exception e) {
-            return null;
+            return Answer.no("no answer: " + e.getClass().getSimpleName());
         }
     }
 

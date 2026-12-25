@@ -42,11 +42,11 @@ import java.util.logging.Level;
  *
  * <ul>
  *   <li>Landing circle: a flat stone disc with a marble ring where players land (the lobby spawn), built once
- *       per sky world, for Sam to build on by hand ({@code /islandadmin landing} builds it again).</li>
+ *       per sky world, for Sam to build on by hand ({@code /iadmin landing} builds it again).</li>
  *   <li>Boards: welcome, rules, tutorial (quick start) and commands, in that order left to right on the north
  *       side of the landing circle, facing it; plus "top", the top voted islands, next to the waypoint board.
  *       Each board is a wooden board with floating text lines ({@link FloatingText}). The text lives in
- *       lobby-boards.json (edit it in game with /islandadmin board, or in the file and /islandadmin board
+ *       lobby-boards.json (edit it in game with /iadmin board, or in the file and /iadmin board
  *       reload). Where the boards stand is in lobby-boards-placed.json.</li>
  * </ul>
  * The block shape of a board is in {@link BoardShape} only, so a design Sam builds by hand can replace it
@@ -94,10 +94,10 @@ public final class LobbyBoards {
 
     /** lobby-boards.json */
     static final class Config {
-        int configVersion = 4;
+        int configVersion = 5;
         String help = "Board texts for the Starter Lobby. Each line is wrapped to wrapWidth characters on the board; "
-                + "an empty line \"\" leaves a gap. Change text in game with /islandadmin board, or edit here and run "
-                + "/islandadmin board reload. The top board's island list is filled in by the mod (topCount islands).";
+                + "an empty line \"\" leaves a gap. Change text in game with /iadmin board, or edit here and run "
+                + "/iadmin board reload. The top board's island list is filled in by the mod (topCount islands).";
         int wrapWidth = 40;
         int topCount = 5;
         LinkedHashMap<String, BoardText> boards = new LinkedHashMap<>();
@@ -114,7 +114,7 @@ public final class LobbyBoards {
         int fx, fz;
         /** Board height in blocks as built (grows when the text gets longer). */
         int height;
-        /** Placed by the mod (default layout) rather than /islandadmin board spawn. */
+        /** Placed by the mod (default layout) rather than /iadmin board spawn. */
         boolean auto;
     }
 
@@ -196,6 +196,10 @@ public final class LobbyBoards {
             NEW_CREATE_FR = "1. Prends la licence d'île en main et fais un clic droit pour invoquer ton île. Façonne-la avec les curseurs.",
             NEW_CMD_EN = "Island licence: hold it and right click to make your island",
             NEW_CMD_FR = "Licence d'île : prends-la en main et fais un clic droit pour créer ton île";
+    /** Pull #30: F sits a player down on a platform, no grappling hook needed. */
+    private static final String NEW_RIDE_EN = "Getting around: look at a sky whale's deck or a balloon's basket and press F to ride it, or pay for a ride at a balloon station.",
+            NEW_RIDE_FR = "Se déplacer : regarde le pont d'une baleine du ciel ou la nacelle d'une montgolfière et appuie sur F pour y monter, "
+                    + "ou paie un voyage à une station de montgolfières.";
     static final Map<String, String> CHANGED_LINES = Map.of(
             "Full rules: /rules", "Full rules: /i rules",   // Pull #22: /rules belongs to EssentialsPlus, which shows its own
             "/rules: full rules", "/i rules: full rules",
@@ -204,7 +208,10 @@ public final class LobbyBoards {
             "1. Type /i create to summon your island. Shape it with the sliders.", NEW_CREATE_EN,
             "1. Tape /i create pour invoquer ton île. Façonne-la avec les curseurs.", NEW_CREATE_FR,
             "/i create: make your island", NEW_CMD_EN,
-            "/i create : crée ton île", NEW_CMD_FR);
+            "/i create : crée ton île", NEW_CMD_FR,
+            "Getting around: ride whales and hot air balloons between the isles. Catch one with a grappling hook, or pay for a ride at a balloon station.", NEW_RIDE_EN,
+            "Se déplacer : monte sur les baleines et les montgolfières entre les îles. Attrapes-en une avec un grappin, "
+                    + "ou paie un voyage à une station de montgolfières.", NEW_RIDE_FR);
 
     static Config defaults() {
         Config c = new Config();
@@ -236,8 +243,7 @@ public final class LobbyBoards {
                 "5. Use /i list to find islands to visit.",
                 "6. Take the survival portal for adventure. That world resets every week.",
                 "",
-                "Getting around: ride whales and hot air balloons between the isles. Catch one with a grappling hook, "
-                        + "or pay for a ride at a balloon station.",
+                NEW_RIDE_EN,
                 "",
                 "The market: rent a stall on the market island by clicking its sign, then sell your items, even while "
                         + "you're offline. Buy from other players' stalls with your coins.",
@@ -298,8 +304,7 @@ public final class LobbyBoards {
                 "5. Utilise /i list pour trouver des îles à visiter.",
                 "6. Prends le portail de survie pour l'aventure. Ce monde se réinitialise chaque semaine.",
                 "",
-                "Se déplacer : monte sur les baleines et les montgolfières entre les îles. Attrapes-en une avec un "
-                        + "grappin, ou paie un voyage à une station de montgolfières.",
+                NEW_RIDE_FR,
                 "",
                 "Le marché : loue un kiosque sur l'île du marché en cliquant sur son panneau, puis vends tes objets, "
                         + "même hors ligne. Achète aux kiosques des autres joueurs avec tes pièces.",
@@ -372,12 +377,12 @@ public final class LobbyBoards {
             c.configVersion = 2;
             write = true;
         }
-        if (c.configVersion < 4) {
-            // Pull #21 and #22: only the lines nobody changed
+        if (c.configVersion < 5) {
+            // Pull #21, #22 and #30: only the lines nobody changed
             for (BoardText t : c.boards.values()) {
                 if (t != null && t.lines != null) t.lines.replaceAll(s -> s == null ? "" : CHANGED_LINES.getOrDefault(s, s));
             }
-            c.configVersion = 4;
+            c.configVersion = 5;
             write = true;
         }
         if (c.wrapWidth < 16) c.wrapWidth = 40;
@@ -898,7 +903,7 @@ public final class LobbyBoards {
         return false;
     }
 
-    /** Status lines for /islandadmin board list. */
+    /** Status lines for /iadmin board list. */
     static List<String> status() {
         List<String> out = new ArrayList<>();
         Map<String, Integer> counts = new HashMap<>();

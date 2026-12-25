@@ -253,7 +253,7 @@ public final class BalloonService {
                 // world gone
             }
         }
-        return "Removing " + n + " balloon(s). Automatic launching is paused until '/islandadmin balloons spawn'.";
+        return "Removing " + n + " balloon(s). Automatic launching is paused until '/iadmin balloons spawn'.";
     }
 
     @Nonnull
@@ -547,7 +547,7 @@ public final class BalloonService {
                 // spawned into a non-ticking section the engine stashes the entity in the section
                 // ("Unable to handle non-spawned entity"), spawnEntity returns null and the copy only
                 // comes back later as an untracked stray - so the balloon was never really there.
-                // (a test balloon from '/islandadmin balloons test' spawns in plain view on purpose)
+                // (a test balloon from '/iadmin balloons test' spawns in plain view on purpose)
                 if (now >= b.nextSpawnTryAt && (hidden || b.test) && chunkLoaded(world, b.x, b.z)) {
                     b.nextSpawnTryAt = now + 1_000L;   // section still loading: look again soon
                     boolean ticking = com.skyislands.clouds.CloudService.ensureTicking(world, b.x, b.y, b.z);
@@ -627,14 +627,14 @@ public final class BalloonService {
         }
         b.deckHold = hold;
         b.aboard = aboard;
-        if (active) autoSeat(store, b, scale);
+        if (active) autoSeat(store, b);
     }
 
     /** Seats players standing in the basket (smooth ride; see RideService.autoSeat). */
-    private static void autoSeat(Store<EntityStore> store, Balloon b, float scale) {
+    private static void autoSeat(Store<EntityStore> store, Balloon b) {
         if (b.ref == null || !b.ref.isValid()) return;
         try {
-            RideService.autoSeat(store, b.ref, b.deck.standing(store), seatOffset(scale), b.standingIds, "balloon");
+            RideService.autoSeat(store, b.ref, b.deck.standing(store), b.standingIds);
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Balloon automatic seating failed");
         }
@@ -717,7 +717,7 @@ public final class BalloonService {
             // absolute scale (the model's own scale is 4); the hitbox follows
             store.putComponent(ref, EntityScaleComponent.getComponentType(), new EntityScaleComponent(scale));
             try {
-                RideService.registerVehicle(VEHICLE_KIND, ref, seatOffset(scale), BOARD_RADIUS);
+                RideService.registerPlatform(VEHICLE_KIND, ref, seatOffset(scale), BOARD_RADIUS, BASKET_INNER_HALF_UNITS / 64.0 * scale);
             } catch (RuntimeException | LinkageError e) {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not register a balloon with the ride service");
             }

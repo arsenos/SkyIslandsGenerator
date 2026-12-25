@@ -4,7 +4,6 @@ import com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
-import com.skyislands.social.Fr;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -20,7 +19,7 @@ final class CardScreen implements CardWatch.Screen {
 
     static final String KEY = "SkyIslandsCard";
     /** The picture is shown 96 wide: twice that is sharp on a big screen. */
-    private static final int PICTURE_WIDTH = 192;
+    static final int PICTURE_WIDTH = 192;
 
     @Override
     public void big(String playerUuid, String plotId, CardStore.Card card) {
@@ -52,9 +51,11 @@ final class CardScreen implements CardWatch.Screen {
             if (card == null) return;
             CardHud layer = new CardHud(p, card, big);
             hud.addCustomHud(p, layer);
-            if (!big || !Cards.pictures()) return;
+            if (!big) return;
+            CardArt.grow(part -> CardHuds.change(p, layer, cmd -> layer.grow(cmd, part)));
+            if (!Cards.pictures()) return;
             Runnable picture = () -> PictureSender.show(p, CardPictures.fileFor(plotId, card), PICTURE_WIDTH,
-                    name -> CardHuds.change(p, layer, cmd -> layer.fill(cmd, name)));
+                    name -> CardHuds.change(p, layer, cmd -> layer.pictured(cmd, name)));
             if (CardPictures.fileFor(plotId, card) != null) picture.run();
             else if (card.picture != CardStore.Picture.OWN) Cards.drawViews(plotId, Universe.get().getWorld(p.getWorldUuid()), picture);
         });
@@ -64,6 +65,9 @@ final class CardScreen implements CardWatch.Screen {
     static final class CardHud extends CustomUIHud {
         private final CardStore.Card card;
         private final boolean big;
+        /** World thread: the picture's name once it's there, and whether the card has its full size. */
+        private String picture;
+        private boolean grown;
 
         CardHud(@Nonnull PlayerRef player, @Nonnull CardStore.Card card, boolean big) {
             super(player, KEY, 10);
@@ -73,34 +77,30 @@ final class CardScreen implements CardWatch.Screen {
 
         @Override
         protected void build(@Nonnull UICommandBuilder cmd) {
-            cmd.append("Pages/SkyIslands/CardHud.ui");
-            CardLook.Mood mood = card.mood == null ? CardLook.Mood.NONE : card.mood;
-            String color = String.format("#%06X", mood.color), size = big ? "Big" : "Small";
-            cmd.set("#" + size + ".Visible", true);
-            CardHuds.border(cmd, "#" + size + mood.name(), "#" + size + "Edge", "Card" + size + "_" + mood.name() + ".png", color);
-            cmd.set("#" + size + "Title.Text", line(0));
-            cmd.set("#" + size + "Title.Style.TextColor", color);
-            if (!big) return;
-            for (String label : new String[]{"#PlainMood", "#PicMood"}) {
-                cmd.set(label + ".Text", mood == CardLook.Mood.NONE ? "" : Fr.text(getPlayerRef(), mood.label));
-                cmd.set(label + ".Style.TextColor", color);
+            cmd.append(CardArt.file(true));
+            if (big) {
+                CardArt.draw(cmd, getPlayerRef(), "", card, true);
+                CardArt.size(cmd, "", card, true, CardArt.STEPS[0]);
+                return;
             }
-            fill(cmd, null);
+            CardLook.Mood mood = card.mood == null ? CardLook.Mood.NONE : card.mood;
+            String color = String.format("#%06X", mood.color);
+            cmd.set("#Small.Visible", true);
+            CardHuds.border(cmd, "#Small" + mood.name(), "#SmallEdge", "CardSmall_" + mood.name() + ".png", color);
+            cmd.set("#SmallTitle.Text", line(0));
+            cmd.set("#SmallTitle.Style.TextColor", color);
         }
 
-        /** The story and the roles, beside the picture with this name or without one. */
-        void fill(UICommandBuilder cmd, @Nullable String picture) {
-            String roles = line(2).isEmpty() ? "" : Fr.text(getPlayerRef(), "Roles wanted") + ": " + line(2);
-            cmd.set("#Plain.Visible", picture == null);
-            cmd.set("#Pictured.Visible", picture != null);
-            if (picture == null) {
-                CardHuds.text(cmd, "#PlainStory", line(1), 12, 376, 70);
-                CardHuds.text(cmd, "#PlainRoles", roles, 12, 376, 35);
-            } else {
-                cmd.set("#CardPicture.Background", picture);
-                CardHuds.text(cmd, "#PicStory", line(1), 11, 270, 92);
-                CardHuds.text(cmd, "#PicRoles", roles, 11, 270, 31);
-            }
+        void grow(UICommandBuilder cmd, double part) {
+            CardArt.size(cmd, "", card, true, part);
+            if (part < 1) return;
+            grown = true;
+            CardArt.fill(cmd, getPlayerRef(), "", card, true, picture);
+        }
+
+        void pictured(UICommandBuilder cmd, String name) {
+            picture = name;
+            if (grown) CardArt.fill(cmd, getPlayerRef(), "", card, true, name);
         }
 
         private String line(int i) {

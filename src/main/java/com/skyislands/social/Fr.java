@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -35,10 +36,21 @@ public final class Fr {
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     public static final String PREFIX = "[Sky Islands] ";
     private static final Map<String, String> EXACT = new HashMap<>();
-    private static final List<Object[]> PATTERNS = new ArrayList<>();   // {Pattern, String french}
+    /** {Pattern, String french, how many fixed characters}; the most exact line first. */
+    private static final List<Object[]> PATTERNS = new ArrayList<>();
     /** Phrases that fill {} parts. */
     private static final Map<String, String> PARTS = new LinkedHashMap<>();
     private static volatile boolean loaded;
+    /** How the copy of all our lines starts that every server got until Pull #29. */
+    private static final String FULL_COPY = "# French for the mod's chat messages";
+    /** What the server's own file holds until somebody writes a line in it. */
+    private static final String OWN_LINES = """
+            # Your own French for the mod's chat messages, when you want to say something in another way.
+            # The mod has French for all of them built in, and every update brings its corrections. A line in this file wins from the mod's own.
+            # One line each: English => French. {} stands for a part that changes (a name, a number...). The English must match the message
+            # exactly, without the "[Sky Islands] " in front. Read again when the server starts. An example, without its # it counts:
+            # Here comes your boat. => Voici ton bateau.
+            """;
 
     static {
         String[][] parts = {
@@ -53,6 +65,7 @@ public final class Fr {
                 {"the Starter Lobby", "l'île de départ"}, {"the market island", "l'île du marché"},
                 {"market island", "île du marché"}, {"your island", "ton île"}, {"someone else's island", "l'île de quelqu'un d'autre"},
                 {"build", "construire"}, {"visit", "visiter"}, {"chest", "coffre"},
+                {"this island", "cette île"}, {"that island", "cette île"},
         };
         for (String[] p : parts) PARTS.put(p[0], p[1]);
     }
@@ -60,7 +73,7 @@ public final class Fr {
     private Fr() {
     }
 
-    /** Loads the built-in French lines, then the plugin folder's fr-messages.txt (written the first time). */
+    /** Loads the built-in French lines, then the server's own ones: the plugin folder's fr-messages.txt. */
     public static synchronized void install(@Nonnull JavaPlugin plugin) {
         EXACT.clear();
         PATTERNS.clear();
@@ -77,19 +90,30 @@ public final class Fr {
         } catch (IOException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read the built-in French menu texts");
         }
-        Path file = plugin.getDataDirectory().resolve("fr-messages.txt");
         try {
-            if (Files.exists(file)) {
-                parse(Files.readString(file, StandardCharsets.UTF_8));   // the admin's lines win
-            } else if (builtIn != null) {
-                Files.createDirectories(file.getParent());
-                Files.writeString(file, builtIn, StandardCharsets.UTF_8);
-            }
+            parse(ownLines(plugin.getDataDirectory().resolve("fr-messages.txt")));   // the admin's lines win
         } catch (IOException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read or write fr-messages.txt");
         }
         loaded = true;
         LOG.at(Level.INFO).log("[SkyIslands] French messages: " + EXACT.size() + " lines, " + PATTERNS.size() + " with parts.");
+    }
+
+    /**
+     * What the server's own file says. Until Pull #29 that file was a copy of all our lines, and as its lines win, no corrected French ever reached a server
+     * that had one: such a copy is put aside, once, as fr-messages-old.txt.
+     */
+    static String ownLines(Path file) throws IOException {
+        if (Files.exists(file)) {
+            String text = Files.readString(file, StandardCharsets.UTF_8);
+            if (!text.startsWith(FULL_COPY)) return text;
+            Files.move(file, file.resolveSibling("fr-messages-old.txt"), StandardCopyOption.REPLACE_EXISTING);
+            LOG.at(Level.INFO).log("[SkyIslands] fr-messages.txt was a copy of the mod's older French. It is fr-messages-old.txt now, and the mod's own French counts. "
+                    + "Lines you changed yourself go in the new fr-messages.txt.");
+        }
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, OWN_LINES, StandardCharsets.UTF_8);
+        return "";
     }
 
     private static void parse(String text) {
@@ -113,8 +137,10 @@ public final class Fr {
             // replace an older line for the same English
             String key = re.toString();
             PATTERNS.removeIf(o -> ((Pattern) o[0]).pattern().equals(key));
-            PATTERNS.add(new Object[]{Pattern.compile(key, Pattern.DOTALL), fr});
+            PATTERNS.add(new Object[]{Pattern.compile(key, Pattern.DOTALL), fr, String.join("", bits).length()});
         }
+        // Pull #29: a vague line ("{}: you can't {} here.{}") never wins from an exact one, which would leave English inside
+        PATTERNS.sort(java.util.Comparator.comparingInt((Object[] o) -> (Integer) o[2]).reversed());
     }
 
     /** True if this player picked French. */
@@ -187,7 +213,7 @@ public final class Fr {
                     int at = fr.indexOf("{}", from);
                     if (at < 0) break;
                     out.append(fr, from, at);
-                    out.append(g <= m.groupCount() ? part(m.group(g)) : "");
+                    if (g <= m.groupCount()) join(out, part(m.group(g)));
                     g++;
                     from = at + 2;
                 }
@@ -198,12 +224,36 @@ public final class Fr {
         return english;
     }
 
-    /** A {} part: a known phrase in French, "Sam's island" as "l'île de Sam", else as is. */
+    /** Pull #29: "de Sam", but "d'Arseno". */
+    @Nonnull
+    public static String of(@Nonnull String name) {
+        return vowel(name) ? "d'" + name : "de " + name;
+    }
+
+    private static boolean vowel(String s) {
+        return !s.isEmpty() && "aeiouàâäéèêëîïôöûüAEIOUÀÂÄÉÈÊËÎÏÔÖÛÜ".indexOf(s.charAt(0)) >= 0;
+    }
+
+    /** Adds a part; a "de" or "que" right before it becomes d' or qu' before a vowel. */
+    private static void join(StringBuilder out, String part) {
+        if (vowel(part) && SHORT.matcher(out).find()) out.setLength(out.length() - 2);   // the "e "
+        else {
+            out.append(part);
+            return;
+        }
+        out.append('\'').append(part);
+    }
+
+    private static final Pattern SHORT = Pattern.compile("(?:^|[^\\p{L}])(?:[Dd]|[Qq]u)e $");
+    private static final Pattern ISLAND = Pattern.compile("(?:(.+)'s )?island(?: #([0-9]+))?");
+
+    /** A {} part: a known phrase in French, "Sam's island #2" as "l'île de Sam n° 2", else as is. */
     private static String part(String v) {
         if (v == null) return "";
         String fr = PARTS.get(v);
         if (fr != null) return fr;
-        if (v.endsWith("'s island") && v.length() > 9) return "l'île de " + v.substring(0, v.length() - 9);
+        Matcher i = ISLAND.matcher(v);
+        if (i.matches()) return "l'île" + (i.group(1) == null ? "" : " " + of(i.group(1))) + (i.group(2) == null ? "" : " n° " + i.group(2));
         String exact = EXACT.get(v);
         if (exact != null) return exact;
         // Pull #22: "3 seconds", "1 hour"

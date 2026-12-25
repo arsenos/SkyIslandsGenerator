@@ -94,6 +94,12 @@ public class AssetsTest {
                 }
             }
         });
+        // Pull #29: the animation multiplies this value, so 0 = never seen (the border, the gears, the gates)
+        group("effects that can be seen", () -> json.forEach((p, j) -> {
+            if (!p.toString().endsWith(".particlespawner")) return;
+            var first = j.getAsJsonObject().getAsJsonObject("Particle").getAsJsonObject("InitialAnimationFrame");
+            check(p + " starts at opacity 0", first == null || !first.has("Opacity") || first.get("Opacity").getAsDouble() > 0);
+        }));
         group("names inside those files", () -> json.forEach((p, j) -> inside(p, j, "")));
         group("pictures can be read", () -> {
             for (Path p : files) {

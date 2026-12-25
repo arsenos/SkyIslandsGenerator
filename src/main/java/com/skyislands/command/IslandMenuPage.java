@@ -59,10 +59,9 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             new Entry("#Characters", "Character Cards", "island character"),
             new Entry("#Card", "Island Cards", "island card"),
             new Entry("#List", "Islands to visit", "island list"),
-            new Entry("#Map", "Sky map", "island map"),
+            new Entry("#Map", "Island map", "island map"),
             new Entry("#Market", "Market island", "island market"),
-            new Entry("#Lobby", "Starter lobby", "island lobby"),
-            new Entry("#Waypoints", "Where things are", "island waypoints"),
+            new Entry("#Lobby", "Return to lobby", "island lobby"),
             new Entry("#Stuck", "I'm stuck", "island unstuck"),
             new Entry("#Vote", "Vote for this island", "island vote"),
             new Entry("#Top", "Top islands", "island top"),
@@ -96,7 +95,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
     private static final String[][] CHATS = {{"#ChatEn", "en", "English chat"}, {"#ChatFr", "fr", "French chat"}};
 
     /** Pull #23: the four small gears on the rim, and the hint of their group of buttons. */
-    private static final int TABS = 4, HELP = 3;
+    private static final int TABS = 4, EXPLORE = 1, HELP = 3;
     private static final String[] HINTS = {"Pick what you want to do. You can also type the commands: see All commands.", "Pick where you want to go.",
             "Vote, do bounties, and see how you rank.", "New here? Start with the first steps."};
     private static final String NO_ISLAND = "You don't have an island yet. Press Make my island to start.";
@@ -120,6 +119,12 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
     static void open(@Nonnull IslandService service, @Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref,
                      @Nonnull Store<EntityStore> store, @Nonnull Object sender) {
         open(service, player, ref, store, sender, 0);
+    }
+
+    /** Pull #29: /island waypoints. World thread. */
+    public static void openExplore(@Nonnull IslandService service, @Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref,
+                                   @Nonnull Store<EntityStore> store, @Nonnull Object sender) {
+        open(service, player, ref, store, sender, EXPLORE);
     }
 
     private static void open(IslandService service, PlayerRef player, Ref<EntityStore> ref, Store<EntityStore> store, Object sender, int tab) {
@@ -159,7 +164,10 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
         chatButtons(cmd, events);
         boolean make = service.canCreateAnother(player);
         cmd.set("#Make.Visible", make && owner);
-        cmd.set("#MakeBig.Visible", make && !owner);
+        // Pull #29: a row without keys takes no room, so what's left stays in the middle
+        cmd.set("#Row0.Visible", make && !owner);
+        for (String row : List.of("#Row1", "#Row3", "#Row4", "#Row5")) cmd.set(row + ".Visible", owner);
+        cmd.set("#Row6.Visible", com.skyislands.cards.Cards.ready());
         bind(events, "#Make", "make");
         bind(events, "#MakeBig", "make");
         bind(events, "#Close", "close");
@@ -201,10 +209,12 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
         }
         if (data.action.startsWith("chat-")) {     // Pull #22, item 7: flip one chat, keep the menu open
             String lang = data.action.substring("chat-".length());
-            ChatChannels.set(player.getUuid(), lang, !ChatChannels.hears(player.getUuid(), lang));
+            boolean back = ChatChannels.set(player.getUuid(), lang, !ChatChannels.hears(player.getUuid(), lang));
             UICommandBuilder cmd = new UICommandBuilder();
             UIEventBuilder events = new UIEventBuilder();
             chatButtons(cmd, events);
+            // Pull #30: why both buttons changed, or which chat they're in now
+            cmd.set("#Hint.Text", Fr.text(player, back ? ChatChannels.backOn(lang) : ChatChannels.where(player)));
             sendUpdate(cmd, events, false);
             return;
         }

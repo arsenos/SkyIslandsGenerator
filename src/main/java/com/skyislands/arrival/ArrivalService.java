@@ -293,7 +293,7 @@ public final class ArrivalService {
     }
 
     /**
-     * Starts the ride for this player (first join, /welcome, /islandadmin arrival test). World thread or
+     * Starts the ride for this player (first join, /welcome, /iadmin arrival test). World thread or
      * not. Returns a line for the command sender.
      */
     @Nonnull

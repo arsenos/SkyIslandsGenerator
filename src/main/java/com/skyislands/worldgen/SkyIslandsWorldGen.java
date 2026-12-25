@@ -32,7 +32,7 @@ public class SkyIslandsWorldGen implements IWorldGen {
     /** Soft white cloud bed at the bottom of the sky: landing on it does no fall damage (ProtectionSystems.SoftLanding). */
     /** Invisible floor at the bottom of the void (Sam: no visible blocks, just no fall damage). */
     public static final String[] CLOUD_BLOCKS = {"Barrier"};
-    /** The old visible cloud bed, stripped by /islandadmin cloudfill. */
+    /** The old visible cloud bed, stripped by /iadmin cloudfill. */
     public static final String[] OLD_CLOUD_BLOCKS = {"Cloth_Block_Wool_White"};
     public static final int CLOUD_BASE_Y = 1;
     public static final int CLOUD_MAX_TOP_Y = 7;

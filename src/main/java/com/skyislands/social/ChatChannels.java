@@ -28,6 +28,8 @@ import java.util.logging.Level;
  * <p>
  * Pull #21: /en, /fr and /all pick the chat a player talks in (and turn the other one off or on); with a message they
  * send just that one line there. The pick is saved in the same file as "talk:en", "talk:fr" or "talk:all".
+ * <p>
+ * Pull #30 (Sam: "Must have one enabled or both"): one of the two chats always stays on, whoever switches ({@link #set}).
  */
 public final class ChatChannels {
 
@@ -65,9 +67,22 @@ public final class ChatChannels {
                 }
                 if (!s.isEmpty()) OFF.put(UUID.fromString(e.getKey()), s);
             }
+            oneStaysOn();
         } catch (Exception e) {
             SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read chat-channels.json");
         }
+    }
+
+    /** Pull #30: players who had switched both off before that was stopped get the chat of their own language back. */
+    private static void oneStaysOn() {
+        boolean changed = false;
+        for (var e : OFF.entrySet()) {
+            if (!e.getValue().contains(Lang.EN) || !e.getValue().contains(Lang.FR)) continue;
+            SocialStore.PlayerData d = SocialStore.playerIfKnown(e.getKey().toString());
+            e.getValue().remove(d != null && Lang.FR.equals(d.lang) ? Lang.FR : Lang.EN);
+            changed = true;
+        }
+        if (changed) save();
     }
 
     private static synchronized void save() {
@@ -98,13 +113,28 @@ public final class ChatChannels {
         return s == null || !s.contains(channel);
     }
 
-    /** Turns one chat on or off for a player. */
-    public static void set(@Nonnull UUID player, @Nonnull String channel, boolean on) {
+    /**
+     * Turns one chat on or off for a player. Pull #30: one of the two always stays on, so turning one off while the other is
+     * off already turns that other one back on. True when that happened: tell them with {@link #backOn}.
+     */
+    public static boolean set(@Nonnull UUID player, @Nonnull String channel, boolean on) {
         Set<String> s = OFF.computeIfAbsent(player, k -> ConcurrentHashMap.newKeySet());
+        boolean back = false;
         if (on) s.remove(channel);
-        else s.add(channel);
+        else {
+            s.add(channel);
+            back = s.remove(Lang.FR.equals(channel) ? Lang.EN : Lang.FR);
+        }
         if (s.isEmpty()) OFF.remove(player);
         save();
+        return back;
+    }
+
+    /** What a player reads when the other chat came back by itself, in English. */
+    @Nonnull
+    public static String backOn(@Nonnull String switchedOff) {
+        return Lang.FR.equals(switchedOff) ? "The French chat is off, so the English one is back on: one of the two always stays on."
+                : "The English chat is off, so the French one is back on: one of the two always stays on.";
     }
 
     /**
@@ -115,11 +145,19 @@ public final class ChatChannels {
         send(sender, text, talksIn(sender));
     }
 
-    /** Pull #21: the chat this player's normal lines go to: "en", "fr" or "all". */
+    /**
+     * Pull #21: the chat this player's normal lines go to: "en", "fr" or "all". Pull #30: never one they switched off, or they
+     * wouldn't see the answers; then it's the other one.
+     */
     @Nonnull
     public static String talksIn(@Nonnull PlayerRef p) {
         String t = TALKS.get(p.getUuid());
-        return t != null ? t : Lang.FR.equals(Lang.of(p)) ? Lang.FR : Lang.EN;
+        return talksIn(p.getUuid(), t != null ? t : Lang.FR.equals(Lang.of(p)) ? Lang.FR : Lang.EN);
+    }
+
+    static String talksIn(UUID id, String picked) {
+        if (ALL.equals(picked) || hears(id, picked)) return picked;
+        return Lang.FR.equals(picked) ? Lang.EN : Lang.FR;
     }
 
     private static void send(PlayerRef sender, String text, String channel) {
@@ -195,7 +233,8 @@ public final class ChatChannels {
     }
 
     /** Which chat this player talks in and sees, in English. */
-    static String where(@Nonnull PlayerRef p) {
+    @Nonnull
+    public static String where(@Nonnull PlayerRef p) {
         String t = talksIn(p);
         boolean en = hears(p.getUuid(), Lang.EN), fr = hears(p.getUuid(), Lang.FR);
         return ALL.equals(t) ? "You're in both chats, English and French."
@@ -207,7 +246,7 @@ public final class ChatChannels {
     @Nonnull
     public static String status(@Nonnull UUID id) {
         return "English chat " + (hears(id, Lang.EN) ? "on" : "off") + ", French chat " + (hears(id, Lang.FR) ? "on" : "off")
-                + ". Turn one off with /chat en off or /chat fr off (and back on with on).";
+                + ". Turn one off with /chat en off or /chat fr off (and back on with on). One of the two always stays on.";
     }
 
     /** "en", "english", "anglais" -> en; "fr", "french", "francais", "français" -> fr; else null. */

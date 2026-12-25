@@ -191,6 +191,26 @@ public final class CardStore {
         return s == null ? "" : s.replaceAll("[\\p{Cntrl}\\p{Cf}\\p{Zl}\\p{Zp}\\u00A7]+", " ").replaceAll("\\s+", " ").strip();
     }
 
+    /** Pull #29: how many lines a story keeps; the rest goes on the last one. */
+    static final int STORY_LINES = 5;
+
+    /** The story may have several lines: each is tidied, empty ones go. */
+    public static String story(String s) {
+        StringBuilder out = new StringBuilder();
+        int n = 0;
+        for (String l : (s == null ? "" : s).split("\\R")) {
+            String t = tidy(l);
+            if (t.isEmpty()) continue;
+            if (n++ > 0) out.append(n <= STORY_LINES ? '\n' : ' ');
+            out.append(t);
+        }
+        return out.toString();
+    }
+
+    private static String clean(boolean island, int line, String s) {
+        return line == (island ? 1 : 3) ? story(s) : tidy(s);
+    }
+
     /** Why these lines can't be a card, or null. */
     public String problem(boolean island, String[] lines) {
         String[] names = island ? new String[]{"title", "story", "roles wanted"} : new String[]{"name", "role", "homeland", "story"};
@@ -198,10 +218,10 @@ public final class CardStore {
         if (tidy(lines[0]).isEmpty()) return island ? "Give the card a title first." : "Give your character a name first.";
         if (!island && !NAME_OK.matcher(tidy(lines[0])).matches()) return "A name can have letters, numbers, spaces, ' and -.";
         for (int i = 0; i < max.length; i++) {
-            String t = tidy(lines[i]);
+            String t = clean(island, i, lines[i]), flat = tidy(t);
             int n = t.codePointCount(0, t.length());
             if (n > max[i]) return "Too long: the " + names[i] + " can have " + max[i] + " characters, yours has " + n + ".";
-            if (!t.isEmpty() && !filter.apply(t).equals(t)) return "Please pick other words for the " + names[i] + ".";
+            if (!t.isEmpty() && !filter.apply(flat).equals(flat)) return "Please pick other words for the " + names[i] + ".";
         }
         return null;
     }
@@ -231,7 +251,7 @@ public final class CardStore {
             if (d.cards.size() == 1) d.active = c.id;
         }
         String[] tidy = new String[(island ? ISLAND_MAX : CHARACTER_MAX).length];
-        for (int i = 0; i < tidy.length; i++) tidy[i] = tidy(lines[i]);
+        for (int i = 0; i < tidy.length; i++) tidy[i] = clean(island, i, lines[i]);
         c.lines = tidy;
         if (island) c.mood = CardLook.mood(look);
         else c.frame = CardLook.frame(look);

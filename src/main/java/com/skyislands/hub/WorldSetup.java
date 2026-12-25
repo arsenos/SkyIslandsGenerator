@@ -224,7 +224,7 @@ public final class WorldSetup {
         // portal gates / lobby shortcuts: PortalService's upkeep copies them into this world within seconds
     }
 
-    /** One line per world for /islandadmin hub status. */
+    /** One line per world for /iadmin hub status. */
     @Nonnull
     static List<String> describe() {
         List<String> out = new ArrayList<>();

@@ -1,6 +1,6 @@
 $S = "SkyStyle.ui";
 
-// One group in the left column of the Testing Checklist: gold when it is open, and how far it is (red when a test in it has an X).
+// One group in the left column of the Testing Checklist and of the All commands page (which has no numbers): gold when it is open, and how far it is (red when a test in it has an X).
 Group {
   LayoutMode: Left;
   Anchor: (Height: 48);

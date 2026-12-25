@@ -42,7 +42,7 @@ import java.util.logging.Level;
  * Pull #17: the Island licence. One licence = the right to build one island.
  *
  * <p>How it works: a player holds as many licences as islands they may still build, which is their island limit (rank or
- * /islandadmin limit) minus the islands they own. Nothing else is stored. Every few seconds, and right after a build,
+ * /iadmin limit) minus the islands they own. Nothing else is stored. Every few seconds, and right after a build,
  * the licences in the inventory are set to that number, so without any special case:
  * <ul>
  * <li>pressing the final Build button uses one up (they own one more island);</li>

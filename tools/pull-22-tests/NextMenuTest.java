@@ -100,6 +100,35 @@ public class NextMenuTest {
         check(files > 12 && noWayOut.isEmpty(), files + " pages with a frame, each with Back and X " + noWayOut);
         check(boxes.isEmpty(), "no text has the outline that shows as dark boxes " + boxes);
         
+        String menuUi = Files.readString(ui.resolve("IslandMenuPage.ui"));
+        check(menuUi.indexOf("#Lobby") == menuUi.lastIndexOf("#Lobby") && menuUi.indexOf("#Lobby") > menuUi.indexOf("#Page3"), "one lobby button, outside the four groups, so it always shows");
+
+        check(!menuUi.contains("#Place") && !menuUi.contains("blocks"), "Explore has only buttons, no distances (Sam, Dec 25)");
+        check(menuUi.split("LayoutMode: Middle;", -1).length == 5, "the buttons of all four groups stand in the middle");
+
+        // Pull #29: the map to look around (and its distance to a clicked island), and no rights given by the plugin at a join
+        check(com.skyislands.hub.HubService.distance(0, 0, 0, -100, false).equals("100 blocks N") && com.skyislands.hub.HubService.distance(0, 0, -100, 0, true).equals("100 blocs O"), "distance and direction, English and French");
+        var look = Class.forName("com.skyislands.ui.IslandMapPage").getDeclaredField("LOOK_ACTIONS");
+        look.setAccessible(true);
+        List<?> may = (List<?>) look.get(null);
+        check(may.contains("me") && may.contains("lobby") && may.contains("zoom:in") && !may.contains("build") && !may.contains("width") && !may.contains("auto") && !may.contains("watchYes"), "the map to look around can't build or change a width");
+        String join = Files.readString(Path.of("src/main/java/com/skyislands/PlayerJoinListener.java"));
+        check(!join.contains("operator") && !join.contains("permissions.json"), "joining gives nobody operator rights");
+
+        var on = List.of(com.skyislands.protect.IslandFlags.Flag.values()).stream().filter(f -> f.defaultValue).map(Enum::name).sorted().toList();
+        check(on.equals(List.of("VISITORS_CAN_OPEN_DOORS", "VISITS_OPEN")), "visitors: only doors and visits are on by default, not " + on);
+
+        // Pull #29: islands from before keep the old defaults, also after a restart; new ones get the new
+        Path flags = Files.createTempDirectory("sky-flags").resolve("island-flags.json");
+        Files.writeString(flags, "{\"islands\":{\"mine\":{\"visitorsCanOpenDoors\":true}}}");
+        com.skyislands.protect.IslandFlags.load(flags).keepOldDefaults(List.of("mine", "old"));
+        var kept = com.skyislands.protect.IslandFlags.load(flags);
+        kept.keepOldDefaults(List.of("mine", "old", "new"));
+        var doors = com.skyislands.protect.IslandFlags.Flag.VISITORS_CAN_OPEN_DOORS;
+        var lamps = com.skyislands.protect.IslandFlags.Flag.VISITORS_CAN_USE_FURNITURE;
+        check(kept.get("mine", doors) && kept.get("mine", lamps) && !kept.get("old", doors) && kept.get("old", lamps)
+                && kept.get("new", doors) && !kept.get("new", lamps), "visitor defaults: new islands only");
+
         // Back: the page before, not every step in between
         var from = Class.forName("com.skyislands.ui.OpenPages").getDeclaredMethod("cameFrom", com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class,
                 com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class);

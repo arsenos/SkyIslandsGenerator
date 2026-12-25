@@ -57,7 +57,7 @@ public final class ChestDelivery {
     /**
      * Pull #17: the bird's own AI is switched off while it carries the chest, like the whales and balloons. Before, the
      * AI kept turning and tilting it between our own moves, so the chest never sat the same way twice.
-     * /islandadmin pterofreeze switches it, in case the wings stop flapping without the AI.
+     * /iadmin pterofreeze switches it, in case the wings stop flapping without the AI.
      */
     private static volatile boolean freezeAi = true;
     /** Faster than the world tick so every world tick sees a fresh, wall-clock-exact path point. */
@@ -128,13 +128,13 @@ public final class ChestDelivery {
     /**
      * How the mount offset is given: WORLD = heading-relative offset turned into world axes and refreshed
      * when the bird turns (default, matches what Sam saw), LOCAL = fixed in the bird's own axes (model -Z =
-     * back), NONE = no mount, the chest's position is only set every tick. /islandadmin chestframe switches.
+     * back), NONE = no mount, the chest's position is only set every tick. /iadmin chestframe switches.
      */
     public enum Frame { WORLD, LOCAL, NONE }
     private static volatile Frame frame = Frame.WORLD;
     /** Re-send the mount offset when the bird's heading changes by more than this (radians). */
     private static final double REMOUNT_TURN = Math.toRadians(4);
-    /** /islandadmin chestdebug: player (uuid) who gets a line about the carry twice a second, or null. */
+    /** /iadmin chestdebug: player (uuid) who gets a line about the carry twice a second, or null. */
     private static volatile UUID debugTo;
 
     /**
@@ -150,7 +150,7 @@ public final class ChestDelivery {
 
     private enum Phase { WAIT, FLY_IN, HOVER, DROP, FLY_OFF, HOLD, DONE }
 
-    /** A held pterodactyl (/islandadmin pterohold) is removed after this long. */
+    /** A held pterodactyl (/iadmin pterohold) is removed after this long. */
     private static final long HOLD_MAX_MS = 300_000;
     /** Held pterodactyl: this far in front of the player, origin this high above their feet. */
     private static final double HOLD_DIST = 5;
@@ -176,15 +176,15 @@ public final class ChestDelivery {
     private Ref<EntityStore> bird;
     private Ref<EntityStore> item;
     private boolean chestDone;
-    /** Test run (/islandadmin testdelivery, pterohold): flies and drops the chest item, but places no chest block. */
+    /** Test run (/iadmin testdelivery, pterohold): flies and drops the chest item, but places no chest block. */
     private final boolean test;
     /** Test runs: the admin who asked (gets chat messages at each step). null for real deliveries. */
     private final UUID tester;
-    /** Test runs: /islandadmin pterohold asked to freeze (true) or release (false) the bird. */
+    /** Test runs: /iadmin pterohold asked to freeze (true) or release (false) the bird. */
     private volatile boolean freezeWanted;
     /** When the freeze started (0 = not frozen). World thread. */
     private long frozenAt;
-    /** /islandadmin pterohold on a held bird: remove it. */
+    /** /iadmin pterohold on a held bird: remove it. */
     private volatile boolean stopWanted;
     /** Last place and heading the bird was put at (for freezing it there). */
     private Vector3d lastBirdPos;
@@ -192,7 +192,7 @@ public final class ChestDelivery {
     /** Held bird (Phase.HOLD): where it stays and which way it faces. */
     private Vector3d holdPos;
     private double[] holdFace = {1, 0};
-    /** Carry offset the chest was last mounted with (re-mounted when /islandadmin chestoffset changes it). */
+    /** Carry offset the chest was last mounted with (re-mounted when /iadmin chestoffset changes it). */
     private double mountedDown = Double.NaN, mountedBack = Double.NaN, mountedSide = Double.NaN;
 
     private ChestDelivery(World world, IslandPlot plot, UUID tester) {
@@ -223,7 +223,7 @@ public final class ChestDelivery {
     }
 
     /**
-     * /islandadmin testdelivery: one delivery to the admin wherever they stand in this world, on any
+     * /iadmin testdelivery: one delivery to the admin wherever they stand in this world, on any
      * island or none, without placing a chest block (the dropped chest item just disappears). For
      * tuning the carry offset. Each step is reported in the admin's chat.
      */
@@ -231,7 +231,7 @@ public final class ChestDelivery {
         UUID uuid = player.getUuid();
         String key = "test#" + uuid;
         if (!ACTIVE.add(key)) {
-            return "Your test pterodactyl is still out. Run /islandadmin pterohold to freeze or remove it.";
+            return "Your test pterodactyl is still out. Run /iadmin pterohold to freeze or remove it.";
         }
         ChestDelivery d = new ChestDelivery(world, null, uuid);
         currentTest = d;
@@ -245,14 +245,14 @@ public final class ChestDelivery {
         }
         double[] o = carryOffset();
         return "Test delivery starting (chest " + o[0] + " below, " + o[1] + " behind the bird). "
-                + "It flies in from the way you're looking in about 2 seconds. Run /islandadmin pterohold to freeze it in the air.";
+                + "It flies in from the way you're looking in about 2 seconds. Run /iadmin pterohold to freeze it in the air.";
     }
 
     /**
-     * /islandadmin pterohold. If your test delivery is flying: freezes it where it is (run again to let
+     * /iadmin pterohold. If your test delivery is flying: freezes it where it is (run again to let
      * it carry on). If a held pterodactyl is there: removes it. Otherwise: a pterodactyl appears 5 blocks
      * in front of you, side-on, holding the chest still, until you run the command again (or 5 minutes).
-     * While it is frozen or held, /islandadmin chestoffset moves the chest right away.
+     * While it is frozen or held, /iadmin chestoffset moves the chest right away.
      */
     public static String toggleHold(@Nonnull World world, @Nonnull PlayerRef player) {
         ChestDelivery c = currentTest;
@@ -262,7 +262,7 @@ public final class ChestDelivery {
                 return "Removing the held pterodactyl.";
             }
             if (c.phase == Phase.WAIT) {
-                return "The test pterodactyl hasn't appeared yet. Run /islandadmin pterohold again once you see it.";
+                return "The test pterodactyl hasn't appeared yet. Run /iadmin pterohold again once you see it.";
             }
             if (c.freezeWanted) {
                 c.freezeWanted = false;
@@ -271,8 +271,8 @@ public final class ChestDelivery {
             c.freezeWanted = true;
             double[] o = carryOffset();
             return "Frozen in place (chest " + o[0] + " below, " + o[1] + " behind). Change it with "
-                    + "/islandadmin chestoffset <down> <back> and the chest moves right away. "
-                    + "Run /islandadmin pterohold again to let it carry on.";
+                    + "/iadmin chestoffset <down> <back> and the chest moves right away. "
+                    + "Run /iadmin pterohold again to let it carry on.";
         }
         UUID uuid = player.getUuid();
         String key = "test#" + uuid;
@@ -300,7 +300,7 @@ public final class ChestDelivery {
             return "Could not show the pterodactyl: " + e;
         }
         return "A pterodactyl is appearing 5 blocks in front of you, holding the chest still. "
-                + "Change the spot with /islandadmin chestoffset <down> <back>; run /islandadmin pterohold again to remove it.";
+                + "Change the spot with /iadmin chestoffset <down> <back>; run /iadmin pterohold again to remove it.";
     }
 
     /** Spawns the held bird in front of the tester, side-on. World thread. False (after telling them) on failure. */
@@ -341,7 +341,7 @@ public final class ChestDelivery {
         return com.skyislands.util.SkyBirds.spawn(store, ROLE, at, rot, freezeAi, BIRD_MAX_MS);
     }
 
-    /** /islandadmin pterofreeze: returns true if the bird's own AI is now off (the default). */
+    /** /iadmin pterofreeze: returns true if the bird's own AI is now off (the default). */
     public static boolean toggleFreezeAi() {
         freezeAi = !freezeAi;
         return freezeAi;
@@ -747,7 +747,7 @@ public final class ChestDelivery {
         return tc == null || tc.getPosition() == null ? null : new Vector3d(tc.getPosition());
     }
 
-    /** /islandadmin chestframe */
+    /** /iadmin chestframe */
     public static Frame frame() {
         return frame;
     }
@@ -756,7 +756,7 @@ public final class ChestDelivery {
         frame = f;
     }
 
-    /** /islandadmin chestdebug: toggles the carry debug lines for this player; returns true if now on. */
+    /** /iadmin chestdebug: toggles the carry debug lines for this player; returns true if now on. */
     public static boolean toggleDebug(@Nonnull UUID player) {
         if (player.equals(debugTo)) {
             debugTo = null;
@@ -817,7 +817,7 @@ public final class ChestDelivery {
     }
 
     private void carry(Store<EntityStore> store, Vector3d birdPos, double fx, double fz) {
-        // /islandadmin chestoffset changed the offset since the chest was attached: attach it again.
+        // /iadmin chestoffset changed the offset since the chest was attached: attach it again.
         if (mounted && (carryDown != mountedDown || carryBack != mountedBack || carrySide != mountedSide)) mountItem(store, fx, fz);
         setPos(store, item, carryPos(birdPos, fx, fz));
     }

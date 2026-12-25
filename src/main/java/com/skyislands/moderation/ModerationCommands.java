@@ -17,10 +17,10 @@ import java.util.UUID;
 /**
  * Admin-only chat moderation (no permission group: ops or players given the permission):
  *
- * /islandadmin mute &lt;player&gt; [minutes]   - mute an online player (no minutes = until unmuted)
- * /islandadmin unmute &lt;player&gt;           - by name (works offline) or UUID
- * /islandadmin mutes                     - list muted players
- * /islandadmin chatfilter                - reload chat-filter.txt
+ * /iadmin mute &lt;player&gt; [minutes]   - mute an online player (no minutes = until unmuted)
+ * /iadmin unmute &lt;player&gt;           - by name (works offline) or UUID
+ * /iadmin mutes                     - list muted players
+ * /iadmin chatfilter                - reload chat-filter.txt
  *
  * Kicking and banning use the server's own commands (or EssentialsPlus): see SERVER-GUIDE.md.
  */
@@ -62,7 +62,7 @@ public final class ModerationCommands {
         }
     }
 
-    /** /islandadmin mute <player> <minutes> */
+    /** /iadmin mute <player> <minutes> */
     static final class MuteFor extends CommandBase {
         private final RequiredArg<PlayerRef> player;
         private final RequiredArg<Integer> minutes;
@@ -87,7 +87,7 @@ public final class ModerationCommands {
         mute(ctx, target, min);
     }
 
-    /** Shared by /islandadmin mute and /mod mute; 0 minutes = until unmuted. */
+    /** Shared by /iadmin mute and /mod mute; 0 minutes = until unmuted. */
     static void mute(CommandContext ctx, PlayerRef target, int min) {
         ChatFilter.mute(target.getUuid().toString(), target.getUsername(), min);
         String how = min > 0 ? " for " + min + " minute(s)" : " until unmuted";
@@ -100,7 +100,7 @@ public final class ModerationCommands {
 
         Unmute() {
             super("unmute", "Unmute a player: <player name or UUID>");
-            this.name = withRequiredArg("player", "Player name (see /islandadmin mutes) or UUID", ArgTypes.STRING);
+            this.name = withRequiredArg("player", "Player name (see /iadmin mutes) or UUID", ArgTypes.STRING);
         }
 
         @Override
@@ -109,7 +109,7 @@ public final class ModerationCommands {
         }
     }
 
-    /** Shared by /islandadmin unmute and /mod unmute. */
+    /** Shared by /iadmin unmute and /mod unmute. */
     static void unmute(CommandContext ctx, String arg) {
         String uuid = ChatFilter.mutedUuidByName(arg);
         if (uuid == null) {
@@ -184,7 +184,7 @@ public final class ModerationCommands {
         }
     }
 
-    /** Shared by /islandadmin rollback and /mod rollback. */
+    /** Shared by /iadmin rollback and /mod rollback. */
     static void rollback(CommandContext ctx, String arg, int min) {
         if (min < 1 || min > GriefLog.KEEP_DAYS * 24 * 60) {
             say(ctx, "Minutes must be from 1 to " + (GriefLog.KEEP_DAYS * 24 * 60) + ".");

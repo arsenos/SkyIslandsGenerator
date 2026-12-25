@@ -369,6 +369,8 @@ public class UiPreview {
     final El root = new El();
     final int width, height;
     public final List<String> problems = new ArrayList<>();
+    /** Texts that only fit in much smaller letters. */
+    public final List<String> tight = new ArrayList<>();
     static Font body, bold, title;
 
     public UiPreview(List<Path> roots, int width, int height) throws IOException {
@@ -699,6 +701,7 @@ public class UiPreview {
             Box pad = box(e.p.get("Padding"));
             text(s, style(e), x + z(pad.l), y + z(pad.t), w - z(pad.l) - z(pad.r), h - z(pad.t) - z(pad.b), e);
         }
+        if (e.type.equals("MultilineTextField") && e.p.get("Value") instanceof String s) text(s, Map.of("FontSize", 14.0, "TextColor", new Argb(0xFFFFF3D0), "Wrap", true), x + 12, y + 9, w - 24, h - 18, e);
         if (e.type.equals("TextField") && e.p.get("Value") instanceof String s) text(s, Map.of("FontSize", 14.0, "TextColor", new Argb(0xFFFFF3D0), "VerticalAlignment", "Center"), x + 10, y, w - 20, h, e);
     }
 
@@ -809,6 +812,7 @@ public class UiPreview {
         if (st.get("ShrinkTextToFit") == Boolean.TRUE) {
             double min = st.get("MinShrinkTextToFitFontSize") instanceof Double d ? d : 8;
             while (f > min && wide(s, st, f) > w) f -= 0.5;
+            if (f < size(st) * 0.75) tight.add(Math.round(100 * f / size(st)) + "% of its size (" + Math.round(f) + "): " + who);
         }
         List<String> l = lines(s, st, f, w);
         double line = f * 1.25, need = l.size() * line;
@@ -837,6 +841,7 @@ public class UiPreview {
     public BufferedImage render(double scale, BufferedImage under) {
         this.scale = scale;
         problems.clear();
+        tight.clear();
         BufferedImage im = new BufferedImage((int) (width * scale), (int) (height * scale), BufferedImage.TYPE_INT_RGB);
         g = im.createGraphics();
         if (under != null) g.drawImage(under, 0, 0, im.getWidth(), im.getHeight(), null);

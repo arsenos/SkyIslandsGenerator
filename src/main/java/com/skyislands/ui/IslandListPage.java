@@ -120,7 +120,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         String last = VoteService.lastWinnerText();
         cmd.set("#WinnerLabel.Text", last == null
                 ? (fr ? "Pas encore de gagnant : le premier trophée ira à la favorite de cette semaine." : "No winner yet: the first trophy goes to this week's favourite.")
-                : (fr ? "Trophée : " : "Trophy: ") + last);
+                : (fr ? "Trophée : " : "Trophy: ") + com.skyislands.social.Fr.text(player, last));
         cmd.set("#PageLabel.Text", "Page " + (page + 1) + " / " + pages);
         // Pull #23: the picked tab and page are gold keys (a second button with "On" behind its name)
         Clock.tab(cmd, "#TabMine", fr ? "Tes îles" : "Your islands", !allTab && mineTab);

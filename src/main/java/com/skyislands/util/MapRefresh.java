@@ -17,7 +17,7 @@ import java.util.logging.Level;
  *
  * <p>The world map's Java API isn't available to this project at build time, so everything is looked
  * up at runtime: if the server has no matching method, nothing happens (logged once), and
- * {@code /islandadmin mapinfo} lists what the server does have, so the right call can be added.
+ * {@code /iadmin mapinfo} lists what the server does have, so the right call can be added.
  */
 public final class MapRefresh {
 
@@ -34,7 +34,7 @@ public final class MapRefresh {
         Object manager = manager(world);
         if (manager == null) {
             warnOnce("[SkyIslands] In-game map: this server version has no world map manager the plugin can find; "
-                    + "new islands may show late on the map. Run /islandadmin mapinfo and send the output to the mod author.");
+                    + "new islands may show late on the map. Run /iadmin mapinfo and send the output to the mod author.");
             return false;
         }
         for (String name : CLEAR_METHODS) {
@@ -50,11 +50,11 @@ public final class MapRefresh {
             }
         }
         warnOnce("[SkyIslands] In-game map: no known 'redraw' method on " + manager.getClass().getName()
-                + "; new islands may show late on the map. Run /islandadmin mapinfo and send the output to the mod author.");
+                + "; new islands may show late on the map. Run /iadmin mapinfo and send the output to the mod author.");
         return false;
     }
 
-    /** Lines describing the world map manager and its no-argument methods (for /islandadmin mapinfo). */
+    /** Lines describing the world map manager and its no-argument methods (for /iadmin mapinfo). */
     @Nonnull
     public static List<String> describe(@Nonnull World world) {
         List<String> out = new ArrayList<>();

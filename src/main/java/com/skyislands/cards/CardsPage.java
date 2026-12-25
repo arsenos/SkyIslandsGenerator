@@ -55,7 +55,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
                 .append(new KeyedCodec<>(KEY_LINK, Codec.STRING), (d, v) -> d.link = v, d -> d.link).add()
                 .append(new KeyedCodec<>(KEY_LOOK, Codec.STRING), (d, v) -> d.look = v, d -> d.look).add()
                 .build();
-        /** "close", "new", "none", "use:id", "edit:id", "delete:id", "back", "save", "pic:N", "load", "look", "avatar". */
+        /** "close", "new", "none", "show:id", "use:id", "edit:id", "delete:id", "back", "save", "pic:N", "load", "look", "avatar". */
         String action;
         /** What is typed in the four boxes, sent with every button of the card itself. */
         String l0, l1, l2, l3;
@@ -86,6 +86,12 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
     /** Id of the card whose Delete was pressed once. */
     private String sure;
     private String status = "";
+    /** Pull #29: the card shown on the left. null = the one in use, else the first. */
+    private String selected;
+    /** Id and revision of the card drawn there, its picture's name, whether it has its full size, and which drawing this is. */
+    private String drawn, cardPicture;
+    private boolean grown;
+    private int drawing;
 
     private CardsPage(IslandService service, PlayerRef player, boolean island, String owner) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
@@ -118,10 +124,15 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         events.addEventBinding(CustomUIEventBindingType.Activating, selector, new EventData().append(Data.KEY_ACTION, action), false);
     }
 
+    /** The box of a line. An island's story is the second line, in its own big box; a character's is the fourth. */
+    private String box(int line) {
+        return island && line == 1 ? "#Story1" : "#Box" + line;
+    }
+
     /** A button of the card itself: what's typed comes along, so nothing is lost when the picture changes. */
-    private static void bindTyped(UIEventBuilder events, String selector, String action) {
+    private void bindTyped(UIEventBuilder events, String selector, String action) {
         EventData e = new EventData().append(Data.KEY_ACTION, action);
-        for (int i = 0; i < 4; i++) e = e.append(Data.KEY_LINES[i], "#Box" + i + ".Value");
+        for (int i = 0; i < 4; i++) e = e.append(Data.KEY_LINES[i], box(i) + ".Value");
         events.addEventBinding(CustomUIEventBindingType.Activating, selector,
                 e.append(Data.KEY_LINK, "#Link.Value").append(Data.KEY_LOOK, "#Look.Value"), false);
     }
@@ -142,6 +153,8 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
             cmd.set("#Label" + i + ".Text", t(labels[i]));
             cmd.set("#Hint" + i + ".Text", t(hints[i]));
         }
+        cmd.set("#Box1.Visible", !island);
+        cmd.set("#Story1.Visible", island);
         cmd.set("#Line3.Visible", !island);   // an Island Card has three lines
         cmd.set("#LookLabel.Text", t(island ? "Mood" : "Frame"));
         cmd.set("#Look.Entries", looks());
@@ -162,8 +175,9 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         OpenPages.closeKey(events);
         bind(events, "#New", "new");
         bind(events, "#None", "none");
-        fill(cmd, events);
         world = store.getExternalData().getWorld();
+        drawn = null;   // a new page: nothing is drawn yet
+        fill(cmd, events);
         showAvatar();
     }
 
@@ -182,6 +196,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
             if (!OpenPages.isOpen(player, this)) return;
             UICommandBuilder cmd = new UICommandBuilder();
             fillLook(cmd);
+            if (editing == null && drawn != null && grown) CardArt.fill(cmd, player, SPOT, shown(), false, avatar);
             sendUpdate(cmd, new UIEventBuilder(), false);
         }));
     }
@@ -191,6 +206,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         cmd.set("#EditBox.Visible", editing != null);
         cmd.set("#StatusText.Text", t(status));
         if (editing != null) {
+            drawn = null;   // the card opens again when the list comes back
             cmd.set("#Hint.Text", t(editing.isEmpty() ? "A new card. Only the first line is needed." : "Only the first line is needed."));
             fillLook(cmd);
             fillPictures(cmd);
@@ -204,6 +220,8 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
                 : active == null ? "No card is in use right now." : island ? "Visitors see the card that is in use." : "Players see the card that is in use when they look at you and press the Use key (F)."));
         cmd.set("#New.Visible", cards.size() < (island ? CardStore.MAX_ISLAND_CARDS : CardStore.MAX_CHARACTERS));
         cmd.set("#None.Visible", active != null);
+        if (cards.stream().noneMatch(c -> c.id.equals(selected))) selected = active != null ? active.id : cards.isEmpty() ? null : cards.get(0).id;
+        fillCard(cmd);
         cmd.clear("#Rows");
         for (int i = 0; i < cards.size(); i++) {
             Card c = cards.get(i);
@@ -214,16 +232,63 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
             cmd.set(row + " #Info.Text", !island ? c.lines[1] : c.mood == CardLook.Mood.NONE ? "" : t(c.mood.label));
             cmd.set(row + " #InUse.Text", on ? t("In use") : "");
             cmd.set(row + " #Use.Visible", !on);
-            cmd.set(row + " #Plain.Visible", !on);
-            cmd.set(row + " #Bright.Visible", on);
+            cmd.set(row + " #Plain.Visible", !c.id.equals(selected));
+            cmd.set(row + " #Bright.Visible", c.id.equals(selected));
             Clock.gear(cmd, row, on);
             cmd.set(row + " #Use.Text", t("Use"));
             cmd.set(row + " #Edit.Text", t("Change"));
             cmd.set(row + " #Delete.Text", t(c.id.equals(sure) ? "Sure?" : "Delete"));
+            bind(events, row + " #Pick", "show:" + c.id);
             bind(events, row + " #Use", "use:" + c.id);
             bind(events, row + " #Edit", "edit:" + c.id);
             bind(events, row + " #Delete", "delete:" + c.id);
         }
+    }
+
+    private static final String SPOT = "#CardSpot ";
+
+    private Card shown() {
+        return selected == null ? null : Cards.store().card(island, owner, selected);
+    }
+
+    /** Pull #29: the picked card itself, left of the list, as other players see it. It grows out of its top left corner. */
+    private void fillCard(UICommandBuilder cmd) {
+        Card c = shown();
+        cmd.set("#NoCard.Visible", c == null);
+        cmd.set("#NoCard.Text", t("Your card shows here once you have made one."));
+        String key = c == null ? null : c.id + ":" + c.revision;
+        if (key != null && key.equals(drawn)) return;
+        drawn = key;
+        int run = ++drawing;
+        grown = false;
+        cardPicture = null;
+        cmd.clear("#CardSpot");
+        if (c == null) return;
+        CardArt.place(cmd, "#CardSpot", island);
+        CardArt.draw(cmd, player, SPOT, c, island);
+        CardArt.size(cmd, SPOT, c, island, CardArt.STEPS[0]);
+        CardArt.grow(part -> later(run, up -> {
+            CardArt.size(up, SPOT, c, island, part);
+            if (part < 1) return;
+            grown = true;
+            CardArt.fill(up, player, SPOT, c, island, island ? cardPicture : avatar);
+        }));
+        if (island && Cards.pictures()) {
+            PictureSender.show(player, CardPictures.fileFor(owner, c), CardScreen.PICTURE_WIDTH, name -> later(run, up -> {
+                cardPicture = name;
+                if (grown) CardArt.fill(up, player, SPOT, c, true, name);
+            }));
+        }
+    }
+
+    /** Any thread: changes the drawn card, only while this menu is open on its list and still shows that very drawing. */
+    private void later(int run, java.util.function.Consumer<UICommandBuilder> what) {
+        world.execute(() -> {
+            if (run != drawing || editing != null || !player.isValid() || !OpenPages.isOpen(player, this)) return;
+            UICommandBuilder cmd = new UICommandBuilder();
+            what.accept(cmd);
+            sendUpdate(cmd, new UIEventBuilder(), false);
+        });
     }
 
     /** The list of moods or frames, in the player's language. */
@@ -271,7 +336,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         lines = c == null ? new String[]{"", "", "", ""} : java.util.Arrays.copyOf(c.lines, 4);
         look = island ? (c == null ? CardLook.Mood.NONE : c.mood).name() : (c == null ? CardLook.Frame.GOLDEN : c.frame).name();
         picture = c == null || c.picture == null ? Picture.TOP : c.picture;
-        for (int i = 0; i < 4; i++) cmd.set("#Box" + i + ".Value", nz(lines[i]));
+        for (int i = 0; i < 4; i++) cmd.set(box(i) + ".Value", nz(lines[i]));
         cmd.set("#Look.Value", look);
         cmd.set("#Link.Value", "");
     }
@@ -317,7 +382,10 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         } else if (a.equals("none")) {
             cards.use(island, owner, null);
             Cards.changed();
+        } else if (a.startsWith("show:")) {
+            selected = a.substring(5);
         } else if (a.startsWith("use:")) {
+            selected = a.substring(4);
             if (cards.use(island, owner, a.substring(4))) Cards.changed();
         } else if (a.startsWith("delete:")) {
             String id = a.substring(7);
@@ -334,6 +402,8 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
             String no = cards.save(island, owner, editing.isEmpty() ? null : editing, lines, look, island ? picture : null);
             if (no == null) {
                 Cards.changed();
+                List<Card> all = cards.cards(island, owner);
+                selected = !editing.isEmpty() ? editing : all.get(all.size() - 1).id;
                 editing = null;
                 status = "Saved.";
                 com.skyislands.util.Bursts.on(player, com.skyislands.util.Bursts.GOLD);

@@ -9,7 +9,8 @@ import java.util.Locale;
 /**
  * Pull #27: the balloons, the flying boat and the whale's gondola in the Clockwork look. Paints brass, rivets, crystals and
  * the gear over the pictures in {@code tools/clockwork/base}, and gives each model a real gear on its front (put in once:
- * a model that has its gear is left alone). On the balloon and the boat it turns, one turn in 8 seconds.
+ * a model that has its gear is left alone). On the balloon and the boat it turns, one turn in 8 seconds. Since Pull #30 the balloon has one
+ * on each of its four sides.
  */
 final class VehicleArt {
     private static final String DIR = "src/main/resources/Common/NPC/SkyIslands/";
@@ -21,6 +22,7 @@ final class VehicleArt {
         boat();
         gondola();
         gears(DIR + "Balloon/Sky_Balloon.blockymodel", "Balloon", 162, 65.2, true, 176, 208);
+        sides(DIR + "Balloon/Sky_Balloon.blockymodel", "Balloon", 162, 65.2, 176, 208);
         gears(DIR + "Boat/Sky_Boat.blockymodel", "Boat", 14, 54.7, false, 64, 200);
         gears(DIR + "Gondola/Gondola.blockymodel", "Gondola", 2.4, 16.8, false, 64, 72);
         rails(DIR + "Boat/Sky_Boat.blockymodel");
@@ -207,11 +209,30 @@ final class VehicleArt {
         StringBuilder add = new StringBuilder();
         add.append(gear("Gear_Front", 9000, y, z, big, u, v));
         if (big) add.append(gear("Gear_Back", 9020, y, -z, true, u, v));
-        // first in the children of the named part
+        put(f, s, parent, add.toString());
+    }
+
+    /** Pull #30 (Sam): the same gear on the left and the right side. A part turned a quarter holds each of them, so the gear itself turns like the front one. */
+    private static void sides(String file, String parent, double y, double x, int u, int v) throws IOException {
+        Path f = Path.of(file);
+        String s = Files.readString(f);
+        if (s.contains("\"Gear_Left\"")) return;
+        put(f, s, parent, holder("Gear_Left", 9040, -x, y, -90, u, v) + holder("Gear_Right", 9060, x, y, 90, u, v));
+    }
+
+    private static String holder(String name, int id, double x, double y, double degrees, int u, int v) {
+        String g = gear(name, id + 1, 0, 0, true, u, v);
+        return String.format(Locale.ROOT, "{\"id\":\"%d\",\"name\":\"%s_Side\",\"position\":{\"x\":%.1f,\"y\":%.1f,\"z\":0},\"orientation\":{\"x\":0,\"y\":%.6f,\"z\":0,\"w\":%.6f},"
+                        + "\"shape\":{\"type\":\"none\",\"offset\":{\"x\":0,\"y\":0,\"z\":0},\"stretch\":{\"x\":1,\"y\":1,\"z\":1},\"settings\":{\"isPiece\":false},"
+                        + "\"textureLayout\":{},\"unwrapMode\":\"custom\",\"visible\":true,\"doubleSided\":false,\"shadingMode\":\"flat\"},\"children\":[", id, name, x, y,
+                Math.sin(Math.toRadians(degrees / 2)), Math.cos(Math.toRadians(degrees / 2))) + g.substring(0, g.length() - 1) + "]},";
+    }
+
+    /** Puts new parts first in the children of the named part. */
+    private static void put(Path f, String s, String parent, String add) throws IOException {
         int at = s.indexOf("\"name\":\"" + parent + "\"");
         if (at < 0) at = s.indexOf("\"name\": \"" + parent + "\"");
-        int kids = s.indexOf("\"children\"", at);
-        int open = s.indexOf('[', kids);
+        int open = s.indexOf('[', s.indexOf("\"children\"", at));
         Files.writeString(f, s.substring(0, open + 1) + add + s.substring(open + 1));
         ClockworkArt.count++;
     }
@@ -263,15 +284,15 @@ final class VehicleArt {
     private static void turn(String file) throws IOException {
         Path f = Path.of(file);
         String s = Files.readString(f);
-        if (s.contains("Gear_Front")) return;
         StringBuilder add = new StringBuilder();
-        for (String n : new String[]{"Gear_Front", "Gear_Back"}) {
-            if (n.equals("Gear_Back") && file.contains("Boat")) continue;
+        for (String n : new String[]{"Gear_Front", "Gear_Back", "Gear_Left", "Gear_Right"}) {
+            if (s.contains("\"" + n + "\"") || !n.equals("Gear_Front") && file.contains("Boat")) continue;
             add.append("\"").append(n).append("\":{\"position\":[],\"orientation\":[");
             String[] at = {"{\"x\":0,\"y\":0,\"z\":0,\"w\":1}", "{\"x\":0,\"y\":0,\"z\":0.866025,\"w\":0.5}", "{\"x\":0,\"y\":0,\"z\":-0.866025,\"w\":0.5}"};
             for (int i = 0; i < 3; i++) add.append(i == 0 ? "" : ",").append("{\"time\":").append(i * 160).append(",\"delta\":").append(at[i]).append(",\"interpolationType\":\"linear\"}");
             add.append("],\"shapeStretch\":[],\"shapeVisible\":[],\"shapeUvOffset\":[]},");
         }
+        if (add.isEmpty()) return;
         int open = s.indexOf('{', s.indexOf("\"nodeAnimations\""));
         Files.writeString(f, s.substring(0, open + 1) + add + s.substring(open + 1));
         ClockworkArt.count++;

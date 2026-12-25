@@ -8,8 +8,8 @@ import java.util.function.Function;
 
 /**
  * Pull #22: decides when a player sees an Island Card. On arrival the whole card, 30 seconds on the first visit to that
- * island and 10 later on; then only the small one (picture and title) for as long as they stay. People who live there
- * (owner and builders) only get the small one. A few steps over the edge and back doesn't count as a new visit.
+ * island and 10 later on; then only the small one (picture and title) for as long as they stay. Since
+ * Pull #29 also for the people who live there. A few steps over the edge and back doesn't count as a new visit.
  *
  * <p>Plain Java on purpose (no server classes): {@link Screen} does the drawing. Called from one thread.
  */
@@ -41,15 +41,12 @@ public final class CardWatch {
     }
 
     private final Function<String, CardStore.Card> activeCard;   // plot id -> card in use, or null
-    private final BiPredicate<String, String> livesHere;         // player uuid, plot id
     private final BiPredicate<String, String> firstVisit;        // player uuid, plot id; remembers it
     private final Screen screen;
     private final Map<String, State> states = new HashMap<>();
 
-    public CardWatch(Function<String, CardStore.Card> activeCard, BiPredicate<String, String> livesHere,
-                     BiPredicate<String, String> firstVisit, Screen screen) {
+    public CardWatch(Function<String, CardStore.Card> activeCard, BiPredicate<String, String> firstVisit, Screen screen) {
         this.activeCard = activeCard;
-        this.livesHere = livesHere;
         this.firstVisit = firstVisit;
         this.screen = screen;
     }
@@ -86,7 +83,7 @@ public final class CardWatch {
             if (!key.equals(s.shown)) {
                 // an arrival, or the owner picked or changed the card while this player is here
                 s.shown = key;
-                if (back || livesHere.test(player, plot)) {
+                if (back) {
                     s.bigUntil = 0;
                     screen.small(player, plot, card);
                 } else {

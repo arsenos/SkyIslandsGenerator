@@ -1,0 +1,22 @@
+$S = "SkyStyle.ui";
+
+// Pull #30: just under the crosshair while a player looks at a platform they can hop on: the key, and what it does (ride/HopOn.java).
+// A box with only a width and a height sits in the middle of the screen. The line is the bottom of that box.
+Group #RideHint {
+  Anchor: (Width: 330, Height: 206);
+
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 4, Height: 48); Background: (TexturePath: "ClockRow.png", HorizontalBorder: 14, VerticalBorder: 8); }
+  Group #RideKey {
+    Anchor: (Left: 18, Bottom: 3, Width: 46, Height: 46);
+    Background: (TexturePath: "KeyStepGold.png", HorizontalBorder: 16, VerticalBorder: 12);
+    Label { Anchor: (Left: 0, Right: 0, Top: 10, Height: 20); Text: "F"; Style: (...$S.@StepLabel, VerticalAlignment: Center); }
+  }
+  // every place is taken: a gray key
+  Group #RideFull {
+    Visible: false;
+    Anchor: (Left: 18, Bottom: 3, Width: 46, Height: 46);
+    Background: $S.@StepLocked;
+    Label { Anchor: (Left: 0, Right: 0, Top: 10, Height: 20); Text: "F"; Style: (...$S.@StepOff, VerticalAlignment: Center); }
+  }
+  Label #RideText { Anchor: (Left: 76, Right: 24, Bottom: 4, Height: 48); Style: (...$S.@RowLabel, FontSize: 17, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+}
