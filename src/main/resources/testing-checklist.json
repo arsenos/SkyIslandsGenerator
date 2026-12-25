@@ -28,6 +28,7 @@
     { "id": "lobby-reset-sign", "category": "lobby", "pull": "21", "version": "0.13.0", "source": "0.13.0 part 2", "name": "Reset sign", "expect": "Beside the survival portal, it shows the right day and time." },
     { "id": "lobby-portal-glow", "category": "lobby", "pull": "15", "version": "0.13.0", "source": "0.13.0 part 2", "name": "Portal glow", "expect": "The opening has a see-through sky-blue glow with a slow swirl, centred, with no green sparkles." },
     { "id": "lobby-welcome", "category": "lobby", "pull": "19", "version": "0.13.0", "source": "0.13.0 part 4", "name": "Welcome page", "expect": "Put the licence in your bag, not in your hand. Type /i welcome and press Create my island. The creator opens.", "go": "i welcome" },
+    { "id": "lobby-landing-sparkles", "category": "lobby", "pull": "23", "version": "0.15.0", "source": "VISUAL-UPGRADES round 1", "name": "Landing sparkles", "expect": "Land on an island: a gold sparkle burst shows above the landing ring. The ring and the sound still play as before. A friend standing close sees it too." },
 
     { "id": "survival-return-gate", "category": "survival", "pull": "15", "version": "0.13.0", "source": "0.13.0 part 3", "name": "Return gate", "expect": "It stands on the ground beside the spawn, not on the ruin roof." },
     { "id": "survival-torch-posts", "category": "survival", "pull": "15", "version": "0.13.0", "source": "0.13.0 part 3", "name": "Torch posts", "expect": "They stand on top of the ground around the spawn, with none missing inside hills." },
