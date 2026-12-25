@@ -214,16 +214,33 @@ final class FeaturePosts {
     }
 
     private JsonObject readState() throws Exception {
-        if (!Files.exists(file)) {
-            JsonObject o = new JsonObject();
-            o.addProperty("about", "Paste the webhook link of the English features channel between the quotes of webhook_en, and the French "
-                    + "channel's between those of webhook_fr. They're secret: never share them. The mod fills in posts by itself.");
-            for (String lang : LANGS) o.addProperty("webhook_" + lang, "");
-            o.add("posts", new JsonObject());
-            write(o);
-            return o;
+        if (Files.exists(file)) {
+            JsonObject good = readOrNull();
+            if (good != null) return good;
+            // Damaged (for example zeros left by a crash while it was written): keep it aside, start again with no links,
+            // so nothing is posted twice. Paste the links again; the old posts are still in the .damaged file.
+            Path aside = file.resolveSibling(file.getFileName() + ".damaged");
+            Files.move(file, aside, StandardCopyOption.REPLACE_EXISTING);
+            log.accept("The feature list's state file can't be read, so it was moved to " + aside.getFileName()
+                    + ". Paste the webhook links again in " + file.getFileName() + ".");
         }
-        return JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+        JsonObject o = new JsonObject();
+        o.addProperty("about", "Paste the webhook link of the English features channel between the quotes of webhook_en, and the French "
+                + "channel's between those of webhook_fr. They're secret: never share them. The mod fills in posts by itself.");
+        for (String lang : LANGS) o.addProperty("webhook_" + lang, "");
+        o.add("posts", new JsonObject());
+        write(o);
+        return o;
+    }
+
+    /** The saved state, or null when the file is not a JSON object (empty, zeros, cut in the middle). */
+    private JsonObject readOrNull() {
+        try {
+            JsonElement root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
+            return root != null && root.isJsonObject() ? root.getAsJsonObject() : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private void write(JsonObject state) throws Exception {
