@@ -36,7 +36,7 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .build();
-        /** "close", "make" or a button's id. */
+        /** "close", "make", "tab-0" to "tab-3", "chat-en", "chat-fr" or a button's id. */
         String action;
 
         public Data() {
@@ -94,10 +94,17 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
     /** The two chat buttons: button id, chat language, English label. Hidden when chats are off. */
     private static final String[][] CHATS = {{"#ChatEn", "en", "English chat"}, {"#ChatFr", "fr", "French chat"}};
 
+    /** Pull #23: the four small gears on the rim, and the hint of their group of buttons. */
+    private static final int TABS = 4;
+    private static final String[] HINTS = {"Pick what you want to do. You can also type the commands: see All commands.", "Pick where you want to go.",
+            "Vote, do bounties, and see how you rank.", "New here? Start with the first steps."};
+    private static final String NO_ISLAND = "You don't have an island yet. Press Make my island to start.";
+
     private final IslandService service;
     private final PlayerRef player;
     private final Object sender;
     private boolean done;
+    private boolean owner;
 
     private IslandMenuPage(IslandService service, PlayerRef player, Object sender) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
@@ -121,10 +128,11 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
         Fr.ui(cmd, player, "#PageTitle.Text", "Island menu", "#Close.Text", "Close", "#Make.Text", "Make my island",
+                "#MakeBig.Text", "Make my island",
                 "#ColIsland.Text", "Your island", "#ColExplore.Text", "Explore", "#ColRewards.Text", "Votes and rewards", "#ColHelp.Text", "Help");
-        boolean owner = !service.registry().findAllByOwner(player.getUuid().toString()).isEmpty();
-        cmd.set("#Hint.Text", Fr.text(player, owner ? "Pick what you want to do. You can also type the commands: see All commands."
-                : "You don't have an island yet. Press Make my island to start."));
+        owner = !service.registry().findAllByOwner(player.getUuid().toString()).isEmpty();
+        tab(cmd, 0);
+        for (int i = 0; i < TABS; i++) bind(events, "#TabGear" + i, "tab-" + i);
         for (Entry e : ENTRIES) {
             Fr.ui(cmd, player, e.id() + ".Text", e.text());
             if (CARDS.contains(e.id()) && !com.skyislands.cards.Cards.ready()) {
@@ -139,9 +147,22 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
             bind(events, e.id(), e.id());
         }
         chatButtons(cmd, events);
-        cmd.set("#Make.Visible", service.canCreateAnother(player));
+        boolean make = service.canCreateAnother(player);
+        cmd.set("#Make.Visible", make && owner);
+        cmd.set("#MakeBig.Visible", make && !owner);
         bind(events, "#Make", "make");
+        bind(events, "#MakeBig", "make");
         bind(events, "#Close", "close");
+    }
+
+    /** Pull #23: shows one group of buttons. Its gear on the rim turns gold and spins; the others are copper and still. */
+    private void tab(UICommandBuilder cmd, int tab) {
+        for (int i = 0; i < TABS; i++) {
+            cmd.set("#Page" + i + ".Visible", i == tab);
+            cmd.set("#TabOn" + i + ".Visible", i == tab);
+            cmd.set("#TabGear" + i + ".Visible", i != tab);
+        }
+        cmd.set("#Hint.Text", Fr.text(player, tab == 0 && !owner ? NO_ISLAND : HINTS[tab]));
     }
 
     /** Pull #22, item 7: the two chat buttons say whether that chat is on. They change in place and the menu stays open. */
@@ -159,6 +180,14 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         if (done || data.action == null) return;   // a double click would run the command twice
+        if (data.action.startsWith("tab-")) {      // Pull #23: another group of buttons, the menu stays open
+            int tab = data.action.charAt(data.action.length() - 1) - '0';
+            if (tab < 0 || tab >= TABS) return;
+            UICommandBuilder cmd = new UICommandBuilder();
+            tab(cmd, tab);
+            sendUpdate(cmd, new UIEventBuilder(), false);
+            return;
+        }
         if (data.action.startsWith("chat-")) {     // Pull #22, item 7: flip one chat, keep the menu open
             String lang = data.action.substring("chat-".length());
             ChatChannels.set(player.getUuid(), lang, !ChatChannels.hears(player.getUuid(), lang));

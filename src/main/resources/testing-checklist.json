@@ -15,7 +15,8 @@
     { "id": "mods", "title": "12. Moderators" },
     { "id": "second", "title": "13. With a second player" },
     { "id": "restart", "title": "14. Restart and Discord" },
-    { "id": "hytale", "title": "15. Hytale files" }
+    { "id": "hytale", "title": "15. Hytale files" },
+    { "id": "look", "title": "16. The Clockwork look" }
   ],
   "tests": [
     { "id": "install-version", "category": "install", "pull": "21", "version": "0.13.0", "source": "0.13.0 part 1", "name": "Install 0.13.0", "expect": "Update-Hytale-Mod.bat runs with no red errors. Start the server: the log says 0.13.0 (Pull #21)." },
@@ -130,6 +131,17 @@
     { "id": "restart-feature-once", "category": "restart", "pull": "22", "version": "0.14.0", "source": "IN-GAME-TESTS 8", "name": "Nothing posted twice", "expect": "After a second restart, nothing is posted again. The what's new post appears once in each language." },
 
     { "id": "hytale-balloon-fare", "category": "hytale", "pull": "22", "version": "0.14.0", "source": "IN-GAME-TESTS 9", "name": "Balloon station fare", "expect": "The fare is set by Orbis, not by us. Check it works." },
-    { "id": "hytale-block-names", "category": "hytale", "pull": "22", "version": "0.14.0", "source": "IN-GAME-TESTS 9", "name": "Block names", "expect": "No Plant_Mushroom_Red-style fallback names in the game where a block should be." }
+    { "id": "hytale-block-names", "category": "hytale", "pull": "22", "version": "0.14.0", "source": "IN-GAME-TESTS 9", "name": "Block names", "expect": "No Plant_Mushroom_Red-style fallback names in the game where a block should be." },
+    { "id": "look-menu-gear", "category": "look", "pull": "23", "version": "0.15.0", "source": "VISUAL-UPGRADES", "name": "Main menu gear", "expect": "Type /i. A round menu inside one big gold gear, a purple crystal on top, night sky with stars. Nothing is cut off at the edges of your screen." },
+    { "id": "look-menu-tabs", "category": "look", "pull": "23", "version": "0.15.0", "source": "VISUAL-UPGRADES", "name": "Four small gears", "expect": "Click each small gear on the sides. Its buttons show in the middle, the picked gear turns gold and spins, the others stay copper and still." },
+    { "id": "look-menu-buttons", "category": "look", "pull": "23", "version": "0.15.0", "source": "VISUAL-UPGRADES", "name": "Every menu button", "expect": "On all four pages, each button still does what its text says. The two chat buttons switch on and off and the menu stays open." },
+    { "id": "look-menu-no-island", "category": "look", "pull": "23", "version": "0.15.0", "source": "VISUAL-UPGRADES", "name": "Menu without an island", "expect": "With a player who has no island: one big gold Make my island button in the middle of the first page." },
+    { "id": "look-key-states", "category": "look", "pull": "23", "version": "0.15.0", "source": "VISUAL-UPGRADES", "name": "Buttons move", "expect": "Point at a button: it rises, gets brighter and glows gold, and its text rises with it. Hold the mouse down: it sinks and its side is gone." },
+    { "id": "look-sharp", "category": "look", "pull": "23", "version": "0.15.0", "source": "VISUAL-UPGRADES", "name": "Pictures are sharp", "expect": "The pixels are crisp and square. No blurry, stretched or red cross pictures. The rivets are round-ish, not wide." },
+    { "id": "look-list-frame", "category": "look", "pull": "23", "version": "0.15.0", "source": "VISUAL-UPGRADES", "name": "Island list", "expect": "Type /i list. Thick gold frame with rivets, three turning gears on top, one metal plate per island. The texts sit in the middle of their plates." },
+    { "id": "look-list-picked", "category": "look", "pull": "23", "version": "0.15.0", "source": "VISUAL-UPGRADES", "name": "Picked tab and page", "expect": "The tab you are on and the page number you are on are gold, the others purple. Clicking them still works." },
+    { "id": "look-list-online", "category": "look", "pull": "23", "version": "0.15.0", "source": "VISUAL-UPGRADES", "name": "Online gears", "expect": "A green gear beside an island whose owner is online, a dark one when they are away. Reopen the list after a friend leaves." },
+    { "id": "look-list-delete", "category": "look", "pull": "23", "version": "0.15.0", "source": "VISUAL-UPGRADES", "name": "Delete question", "expect": "Press Delete on your own test island, then Cancel. The question has a gold frame, Cancel is teal, Delete is red, and nothing was deleted." },
+    { "id": "look-french-menus", "category": "look", "pull": "23", "version": "0.15.0", "source": "VISUAL-UPGRADES", "name": "French menus", "expect": "Switch to French with /i lang. In /i and /i list, every text fits on its button." }
   ]
 }

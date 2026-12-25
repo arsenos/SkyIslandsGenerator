@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.IslandService;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * /island list: every built island with Visit, Vote and (own islands) Delete buttons, and this week's vote counts.
@@ -122,17 +124,17 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
                 ? (fr ? "Pas encore de gagnant : le premier trophée ira à la favorite de cette semaine." : "No winner yet: the first trophy goes to this week's favourite.")
                 : (fr ? "Trophée : " : "Trophy: ") + last);
         cmd.set("#PageLabel.Text", "Page " + (page + 1) + " / " + pages);
-        cmd.set("#TabMine.Text", (!allTab && mineTab ? "> " : "") + (fr ? "Tes îles" : "Your islands"));
-        cmd.set("#TabOthers.Text", (!allTab && !mineTab ? "> " : "") + (fr ? "Îles des autres joueurs" : "Other players' islands"));
-        cmd.set("#TabAll.Text", (allTab ? "> " : "") + (fr ? "Toutes les îles" : "All islands"));
+        // Pull #23: the picked tab and page are gold keys (a second button with "On" behind its name)
+        key(cmd, "#TabMine", fr ? "Tes îles" : "Your islands", true, !allTab && mineTab);
+        key(cmd, "#TabOthers", fr ? "Îles des autres joueurs" : "Other players' islands", true, !allTab && !mineTab);
+        key(cmd, "#TabAll", fr ? "Toutes les îles" : "All islands", true, allTab);
         cmd.set("#Sort.Text", alphabetical ? (fr ? "Tri : A à Z" : "Sort: A to Z") : (fr ? "Tri : plus de votes" : "Sort: most votes"));
         // numbered page buttons: up to 5 around the current page, the arrows move one page
         int first = Math.max(0, Math.min(page - 2, pages - 5));
         for (int b = 0; b < 5; b++) {
             int pg = first + b;
-            cmd.set("#P" + b + ".Visible", pg < pages);
+            key(cmd, "#P" + b, String.valueOf(pg + 1), pg < pages, pg == page);
             if (pg < pages) {
-                cmd.set("#P" + b + ".Text", (pg == page ? "[" + (pg + 1) + "]" : String.valueOf(pg + 1)));
                 events.addEventBinding(CustomUIEventBindingType.Activating, "#P" + b,
                         new EventData().append(Data.KEY_ACTION, "page:" + pg), false);
             }
@@ -186,6 +188,12 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
             cmd.set(row + " #Info.Text", com.skyislands.social.Fr.text(player, nice(p.primaryBiome())) + ", " + p.islandWidth() + (fr ? " de large" : " wide"));
             com.skyislands.social.Fr.ui(cmd, player, row + " #Visit.Text", "Visit", row + " #Vote.Text", "Vote", row + " #Delete.Text", "Delete");
             cmd.set(row + " #Votes.Text", String.valueOf(votes));
+            // Pull #23: a green gear while the owner is online, a dark one while away; your own islands stand out
+            boolean online = online(p.ownerUuid());
+            cmd.set(row + " #Online.Visible", online);
+            cmd.set(row + " #Away.Visible", !online);
+            cmd.set(row + " #Mine.Visible", own);
+            cmd.set(row + " #Plain.Visible", !own);
             cmd.set(row + " #Vote.Visible", !own && !votedHere);
             events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Visit",
                     new EventData().append(Data.KEY_ACTION, "visit:" + p.id()), false);
@@ -196,6 +204,21 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
                 events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Delete",
                         new EventData().append(Data.KEY_ACTION, "delete:" + p.id()), false);
             }
+        }
+    }
+
+    /** Two buttons in one place: the purple one, and the gold one that shows when it is the picked one. */
+    private static void key(UICommandBuilder cmd, String id, String text, boolean shown, boolean picked) {
+        cmd.set(id + ".Visible", shown && !picked);
+        cmd.set(id + "On.Visible", shown && picked);
+        cmd.set(id + (picked ? "On" : "") + ".Text", text);
+    }
+
+    private static boolean online(String uuid) {
+        try {
+            return Universe.get().getPlayer(UUID.fromString(uuid)) != null;
+        } catch (IllegalArgumentException | NullPointerException e) {
+            return false;   // an island without a real owner
         }
     }
 

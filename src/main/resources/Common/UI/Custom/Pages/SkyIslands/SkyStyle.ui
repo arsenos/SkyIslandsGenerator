@@ -1,104 +1,258 @@
-// Shared look for every Sky Islands page: "celestial cathedral".
-// Deep midnight panels, restrained antique gold, ivory text. Import with $S = "SkyStyle.ui";
+// CLOCKWORK: the one look of every Sky Islands menu (locked by Sam, Dec 25, 2026). Import with $S = "SkyStyle.ui";
+// The pictures are drawn by tools/clockwork/ClockworkArt.java from the color codes in CLAUDE.md.
 $C = "../../Common.ui";
 
-// ---------------------------------------------------------------- palette
-@Gold = #c9a85a;
-@GoldBright = #dcc07e;
-@GoldDeep = #a3843f;
-@Ivory = #ece4d0;
-@Mist = #93a3bb;
-@Ink = #121827;
-@PanelColor = #0d1322(0.96);
-@PanelInset = #161e33(0.85);
-@FrameColor = #c9a85a(0.75);
-@RuleColor = #c9a85a(0.45);
-@CrimsonColor = #5a1d26;
+// ---------------------------------------------------------------- colors
+@Gold = #D9A441;
+@GoldLight = #F6E3A8;
+@GoldDark = #7A5520;
+@Title = #FFE39A;
+@Name = #FFF3D0;
+@Small = #B9B2E8;
+@Night = #04051A;
+@Panel = #12133C;
+@RowColor = #1B1B52;
+@Teal = #4FD1D9;
 
-// ---------------------------------------------------------------- text
-@TitleLabel = LabelStyle(
-  FontName: "Secondary",
-  FontSize: 20,
-  TextColor: @Gold,
-  RenderUppercase: true,
-  RenderBold: true,
-  LetterSpacing: 3,
-  HorizontalAlignment: Center,
-  VerticalAlignment: Center
-);
+// ---------------------------------------------------------------- texts
+// Hytale has no text shadow, so every text on metal has a dark outline.
+@TitleLabel = LabelStyle(FontName: "Secondary", FontSize: 24, TextColor: @Title, OutlineColor: @Night, RenderUppercase: true, RenderBold: true, LetterSpacing: 2, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 14);
+@SectionLabel = LabelStyle(FontName: "Secondary", FontSize: 14, TextColor: @Title, OutlineColor: @Night, RenderUppercase: true, RenderBold: true, LetterSpacing: 1, VerticalAlignment: Center);
+@RowLabel = LabelStyle(FontSize: 15, TextColor: @Name, RenderBold: true, VerticalAlignment: Center);
+@ValueLabel = LabelStyle(FontSize: 15, TextColor: @Title, RenderBold: true, VerticalAlignment: Center);
+@HintLabel = LabelStyle(FontSize: 14, TextColor: @Small, VerticalAlignment: Center);
+@HintWrapLabel = LabelStyle(FontSize: 14, TextColor: @Small, Wrap: true);
+@InfoTitleLabel = LabelStyle(FontName: "Secondary", FontSize: 16, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, TextColor: @Name, VerticalAlignment: Center);
+@StatusLabel = LabelStyle(FontSize: 14, TextColor: #FF9BA9, VerticalAlignment: Center);
 
-@SectionLabel = LabelStyle(
-  FontName: "Secondary",
-  FontSize: 15,
-  TextColor: @Gold,
-  RenderUppercase: true,
-  RenderBold: true,
-  LetterSpacing: 2,
-  VerticalAlignment: Center
-);
+// ---------------------------------------------------------------- keys (buttons)
+// The text moves with the key: it sits at the start (pointed at, 4 higher), the center, or the end (pressed, 4 lower) of a
+// box that is a little taller than one line.
+@KeyLabel = LabelStyle(FontName: "Secondary", FontSize: 15, TextColor: #FFFFFF, OutlineColor: @Night, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9);
+@KeyUp = LabelStyle(...@KeyLabel, VerticalAlignment: Start);
+@KeyDown = LabelStyle(...@KeyLabel, VerticalAlignment: End, TextColor: #E6E0FF);
+@KeyOff = LabelStyle(...@KeyLabel, TextColor: #8F8BC0);
+@SmallKeyLabel = LabelStyle(...@KeyLabel, FontSize: 12, LetterSpacing: 0, MinShrinkTextToFitFontSize: 8);
+@SmallKeyUp = LabelStyle(...@SmallKeyLabel, VerticalAlignment: Start);
+@SmallKeyDown = LabelStyle(...@SmallKeyLabel, VerticalAlignment: End, TextColor: #E6E0FF);
+@SmallKeyOff = LabelStyle(...@SmallKeyLabel, TextColor: #8F8BC0);
 
-@RowLabel = LabelStyle(FontSize: 14, TextColor: @Ivory, VerticalAlignment: Center);
-@ValueLabel = LabelStyle(FontSize: 14, TextColor: @GoldBright, RenderBold: true, VerticalAlignment: Center);
-@HintLabel = LabelStyle(FontSize: 13, TextColor: @Mist, VerticalAlignment: Center);
-@HintWrapLabel = LabelStyle(FontSize: 13, TextColor: @Mist, Wrap: true);
-@InfoTitleLabel = LabelStyle(FontName: "Secondary", FontSize: 16, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, TextColor: @Ivory, VerticalAlignment: Center);
-@StatusLabel = LabelStyle(FontSize: 14, TextColor: #d9898f, VerticalAlignment: Center);
+@KeyLocked = PatchStyle(TexturePath: "KeyLocked.png", HorizontalBorder: 30, VerticalBorder: 14);
+@SmallKeyLocked = PatchStyle(TexturePath: "KeySmallLocked.png", HorizontalBorder: 30, VerticalBorder: 12);
 
-// ---------------------------------------------------------------- buttons
-@PrimaryButtonLabel = LabelStyle(
-  FontName: "Secondary",
-  FontSize: 15,
-  TextColor: @Ink,
-  RenderBold: true,
-  RenderUppercase: true,
-  LetterSpacing: 1,
-  HorizontalAlignment: Center,
-  VerticalAlignment: Center,
-  ShrinkTextToFit: true,
-  MinShrinkTextToFitFontSize: 11
-);
-@GoldButtonLabel = LabelStyle(...@PrimaryButtonLabel, TextColor: @Gold);
-@IvoryButtonLabel = LabelStyle(...@PrimaryButtonLabel, TextColor: @Ivory);
-@DisabledButtonLabel = LabelStyle(...@PrimaryButtonLabel, TextColor: #6b7180);
-@SmallButtonLabel = LabelStyle(...@GoldButtonLabel, FontSize: 12);
-@SmallDisabledButtonLabel = LabelStyle(...@DisabledButtonLabel, FontSize: 12);
-
-// Gold fill, dark text: the main action of a page.
-@PrimaryButtonStyle = TextButtonStyle(
-  Default: (Background: @Gold, LabelStyle: @PrimaryButtonLabel),
-  Hovered: (Background: @GoldBright, LabelStyle: @PrimaryButtonLabel),
-  Pressed: (Background: @GoldDeep, LabelStyle: @PrimaryButtonLabel),
-  Disabled: (Background: #2a2f3d, LabelStyle: @DisabledButtonLabel),
+// Gold: the main action, and buying
+@GoldKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyGold.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
+  Hovered: (Background: (TexturePath: "KeyGoldHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
+  Pressed: (Background: (TexturePath: "KeyGoldPressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyDown),
+  Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
   Sounds: $C.@ButtonSounds,
 );
-
-// Dark midnight with gold text (sits inside a 1px gold frame, see @GoldFrame).
-@SecondaryButtonStyle = TextButtonStyle(
-  Default: (Background: #141c30, LabelStyle: @GoldButtonLabel),
-  Hovered: (Background: #1f2a46, LabelStyle: @GoldButtonLabel),
-  Pressed: (Background: #0b111f, LabelStyle: @GoldButtonLabel),
-  Disabled: (Background: #1a1e28, LabelStyle: @DisabledButtonLabel),
+// Purple: travel, and going from one page to another
+@PurpleKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyPurple.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
+  Hovered: (Background: (TexturePath: "KeyPurpleHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
+  Pressed: (Background: (TexturePath: "KeyPurplePressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyDown),
+  Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
   Sounds: $C.@ButtonSounds,
 );
-
-// Muted dark crimson with ivory text: Cancel / Back.
-@CancelButtonStyle = TextButtonStyle(
-  Default: (Background: @CrimsonColor, LabelStyle: @IvoryButtonLabel),
-  Hovered: (Background: #6e2531, LabelStyle: @IvoryButtonLabel),
-  Pressed: (Background: #44151c, LabelStyle: @IvoryButtonLabel),
-  Disabled: (Background: #2a2f3d, LabelStyle: @DisabledButtonLabel),
+// Teal: friendly actions
+@TealKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyTeal.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
+  Hovered: (Background: (TexturePath: "KeyTealHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
+  Pressed: (Background: (TexturePath: "KeyTealPressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyDown),
+  Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
+  Sounds: $C.@ButtonSounds,
+);
+// Red: danger
+@RedKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyRed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
+  Hovered: (Background: (TexturePath: "KeyRedHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
+  Pressed: (Background: (TexturePath: "KeyRedPressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyDown),
+  Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
+  Sounds: $C.@ButtonsCancel,
+);
+@SmallGoldKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeySmallGold.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyLabel),
+  Hovered: (Background: (TexturePath: "KeySmallGoldHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyUp),
+  Pressed: (Background: (TexturePath: "KeySmallGoldPressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyDown),
+  Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
+  Sounds: $C.@ButtonSounds,
+);
+@SmallPurpleKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeySmallPurple.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyLabel),
+  Hovered: (Background: (TexturePath: "KeySmallPurpleHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyUp),
+  Pressed: (Background: (TexturePath: "KeySmallPurplePressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyDown),
+  Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
+  Sounds: $C.@ButtonSounds,
+);
+@SmallTealKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeySmallTeal.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyLabel),
+  Hovered: (Background: (TexturePath: "KeySmallTealHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyUp),
+  Pressed: (Background: (TexturePath: "KeySmallTealPressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyDown),
+  Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
+  Sounds: $C.@ButtonSounds,
+);
+@SmallRedKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeySmallRed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyLabel),
+  Hovered: (Background: (TexturePath: "KeySmallRedHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyUp),
+  Pressed: (Background: (TexturePath: "KeySmallRedPressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyDown),
+  Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
   Sounds: $C.@ButtonsCancel,
 );
 
-// Small dark button with gold text (Randomize, map arrows).
-@SmallButtonStyle = TextButtonStyle(
-  Default: (Background: #141c30, LabelStyle: @SmallButtonLabel),
-  Hovered: (Background: #24304f, LabelStyle: @SmallButtonLabel),
-  Pressed: (Background: #0b111f, LabelStyle: @SmallButtonLabel),
-  Disabled: (Background: #1a1e28, LabelStyle: @SmallDisabledButtonLabel),
+@GoldKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @GoldKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
+@PurpleKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @PurpleKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
+@TealKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @TealKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
+@RedKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @RedKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
+@SmallGoldKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallGoldKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
+@SmallPurpleKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallPurpleKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
+@SmallTealKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallTealKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
+@SmallRedKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallRedKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
+
+// ---------------------------------------------------------------- the frame of every list and card page
+// Rivets along the edges of the frame: spread evenly, whatever the size of the page.
+@RivetsAcross = Group {
+  @Anchor = Anchor();
+  LayoutMode: Left;
+  Anchor: (...@Anchor, Height: 14);
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+};
+@RivetsDown = Group {
+  @Anchor = Anchor();
+  LayoutMode: Top;
+  Anchor: (...@Anchor, Width: 14);
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+};
+
+// Lay these three over each other in a Group without a LayoutMode: @Frame, your content, @TopGears.
+@Frame = Group {
+  Anchor: (Left: 0, Right: 0, Top: 34, Bottom: 0);
+  Background: (TexturePath: "ClockFrame.png", Border: 44);
+  Group { Anchor: (Left: 26, Top: 26, Width: 240, Height: 180); Background: "ClockStarsA.png"; }
+  Group { Anchor: (Right: 26, Top: 26, Width: 240, Height: 180); Background: "ClockStarsB.png"; }
+  Group { Anchor: (Left: 26, Bottom: 26, Width: 240, Height: 180); Background: "ClockStarsB.png"; }
+  Group { Anchor: (Right: 26, Bottom: 26, Width: 240, Height: 180); Background: "ClockStarsA.png"; }
+  Group { Anchor: (Bottom: 26, Width: 240, Height: 180); Background: "ClockStarsA.png"; }
+  Sprite { Anchor: (Left: 74, Top: 52, Width: 14, Height: 14); TexturePath: "ClockTwinkle.png"; Frame: (Width: 14, Height: 14, PerRow: 6, Count: 6); FramesPerSecond: 3; }
+  Sprite { Anchor: (Right: 92, Top: 64, Width: 14, Height: 14); TexturePath: "ClockTwinkle.png"; Frame: (Width: 14, Height: 14, PerRow: 6, Count: 6); FramesPerSecond: 4; }
+  @RivetsAcross { @Anchor = (Left: 44, Right: 44, Top: 3); }
+  @RivetsAcross { @Anchor = (Left: 44, Right: 44, Bottom: 3); }
+  @RivetsDown { @Anchor = (Left: 3, Top: 44, Bottom: 44); }
+  @RivetsDown { @Anchor = (Right: 3, Top: 44, Bottom: 44); }
+};
+
+// Three gears that turn together on the top edge: a big gold one, a small copper one on each side.
+@TopGears = Group {
+  Anchor: (Top: 0, Width: 188, Height: 92);
+  Sprite { Anchor: (Left: 0, Top: 23, Width: 60, Height: 60); TexturePath: "ClockGearSide.png"; Frame: (Width: 60, Height: 60, PerRow: 4, Count: 12); FramesPerSecond: 6; }
+  Sprite { Anchor: (Left: 128, Top: 23, Width: 60, Height: 60); TexturePath: "ClockGearSide.png"; Frame: (Width: 60, Height: 60, PerRow: 4, Count: 12); FramesPerSecond: 6; }
+  Sprite { Anchor: (Left: 50, Top: 0, Width: 88, Height: 88); TexturePath: "ClockGearTop.png"; Frame: (Width: 88, Height: 88, PerRow: 4, Count: 12); FramesPerSecond: 4; }
+};
+
+// A gold rule with a small copper gear in the middle.
+@GearRule = Group {
+  @Anchor = Anchor();
+  Anchor: (...@Anchor, Height: 22);
+  Group { Anchor: (Width: 520, Height: 22, Top: 0); Background: "ClockRule.png"; }
+};
+@ThinRule = Group {
+  @Anchor = Anchor();
+  Anchor: (...@Anchor, Height: 2);
+  Background: (Color: @GoldDark);
+};
+
+// ---------------------------------------------------------------- progress bar: teal, ends in a gear
+@ClockBar = Group {
+  @Anchor = Anchor();
+  @Value = 0;
+  Anchor: (...@Anchor, Height: 36);
+  Group { Anchor: (Left: 0, Right: 0, Top: 5, Height: 26); Background: (TexturePath: "ClockBarTrack.png", Border: 8); }
+  ProgressBar #Bar {
+    Anchor: (Left: 6, Right: 6, Top: 12, Height: 12);
+    BarTexturePath: "ClockBarFill.png";
+    EffectTexturePath: "ClockBarGear.png";
+    EffectWidth: 36;
+    EffectHeight: 36;
+    EffectOffset: 18;
+    Value: @Value;
+  }
+};
+
+// ================================================================ the pages that aren't reworked yet (Pull #24 removes this part)
+@GoldBright = #FFE39A;
+@Ivory = #FFF3D0;
+@Ink = #12133C;
+@PrimaryButtonLabel = LabelStyle(FontName: "Secondary", FontSize: 15, TextColor: @Ink, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9);
+@GoldButtonLabel = LabelStyle(...@PrimaryButtonLabel, TextColor: @Title);
+@IvoryButtonLabel = LabelStyle(...@PrimaryButtonLabel, TextColor: #FFFFFF);
+@DisabledButtonLabel = LabelStyle(...@PrimaryButtonLabel, TextColor: #8F8BC0);
+@SmallButtonLabel = LabelStyle(...@GoldButtonLabel, FontSize: 12);
+@SmallDisabledButtonLabel = LabelStyle(...@DisabledButtonLabel, FontSize: 12);
+@PrimaryButtonStyle = TextButtonStyle(
+  Default: (Background: #E8A92F, LabelStyle: @PrimaryButtonLabel),
+  Hovered: (Background: #FFE39A, LabelStyle: @PrimaryButtonLabel),
+  Pressed: (Background: #8A5312, LabelStyle: @PrimaryButtonLabel),
+  Disabled: (Background: #3A3768, LabelStyle: @DisabledButtonLabel),
   Sounds: $C.@ButtonSounds,
 );
-
+@SecondaryButtonStyle = TextButtonStyle(
+  Default: (Background: #1B1B52, LabelStyle: @GoldButtonLabel),
+  Hovered: (Background: #33258A, LabelStyle: @GoldButtonLabel),
+  Pressed: (Background: #04051A, LabelStyle: @GoldButtonLabel),
+  Disabled: (Background: #1C1A40, LabelStyle: @DisabledButtonLabel),
+  Sounds: $C.@ButtonSounds,
+);
+@CancelButtonStyle = TextButtonStyle(
+  Default: (Background: #3D2196, LabelStyle: @IvoryButtonLabel),
+  Hovered: (Background: #7B4DF0, LabelStyle: @IvoryButtonLabel),
+  Pressed: (Background: #04051A, LabelStyle: @IvoryButtonLabel),
+  Disabled: (Background: #3A3768, LabelStyle: @DisabledButtonLabel),
+  Sounds: $C.@ButtonsCancel,
+);
+@SmallButtonStyle = TextButtonStyle(
+  Default: (Background: #1B1B52, LabelStyle: @SmallButtonLabel),
+  Hovered: (Background: #33258A, LabelStyle: @SmallButtonLabel),
+  Pressed: (Background: #04051A, LabelStyle: @SmallButtonLabel),
+  Disabled: (Background: #1C1A40, LabelStyle: @SmallDisabledButtonLabel),
+  Sounds: $C.@ButtonSounds,
+);
 @PrimaryButton = TextButton {
   @Anchor = Anchor();
   @Text = "";
@@ -164,17 +318,9 @@ $C = "../../Common.ui";
   FocusOutlineColor: #c9a85a(0.6)
 );
 
-// ---------------------------------------------------------------- ornaments
-// A thin gold rule fading out at both ends, with a small diamond in the middle.
+// The old thin rule with a diamond
 @GoldRule = Group {
   @Anchor = Anchor();
   Anchor: (...@Anchor, Height: 7);
   Background: "GoldRule.png";
-};
-
-// A plain 1px gold line.
-@ThinRule = Group {
-  @Anchor = Anchor();
-  Anchor: (...@Anchor, Height: 1);
-  Background: (Color: @RuleColor);
 };

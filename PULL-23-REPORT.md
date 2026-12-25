@@ -1,32 +1,41 @@
-# Pull #23: visual upgrades, round 1 (version 0.15.0)
+# Pull #23: the Clockwork look, part 1 (version 0.15.0)
 
-Branch `pull-23`, on top of `pull-22`. Not merged. Full list of ideas and their decisions: [VISUAL-UPGRADES.md](VISUAL-UPGRADES.md).
+Branch `pull-23`, on top of `pull-22`. Not merged. The whole plan, 53 items over Pulls #23 to #27: [VISUAL-UPGRADES.md](VISUAL-UPGRADES.md).
 
-## What players will see
+The menus get Sam's new look: gears, gold, copper and crystals on a night sky, and buttons that pop. This pull has the shared pieces, the main
+menu and the island list. The other menus keep their old layout for now, in the new colors, and follow in Pull #24.
 
-- **Landing sparkles.** When you land on an island, a gold sparkle burst shows a little above the landing ring. The ring and the landing sound stay as they were.
-  - *EN:* "Land on an island and a gold sparkle burst lights up above the landing ring."
-  - *FR:* "Atterris sur une île et une gerbe d'étincelles dorées s'allume au-dessus du cercle d'atterrissage."
-  - What's new (0.15.0), EN: "Landing sparkles: when you land on an island, a gold sparkle burst shows up above the landing ring."
-  - What's new (0.15.0), FR: "Étincelles d'atterrissage : quand tu atterris sur une île, une gerbe d'étincelles dorées apparaît au-dessus du cercle d'atterrissage."
+## Every item, before and after
 
-## What changed in the code
+| # | Item | Before | After |
+|---|---|---|---|
+| 1 | Landing sparkles | Only the wind ring | A gold sparkle burst above the ring when you land on an island |
+| 2 | Colors and letters of all menus | Dull gold and gray on near-black | The locked Clockwork colors; letters on metal have a dark outline |
+| 3 | Big buttons | Flat gold and dark red boxes | Thick metal keys: gold = main action and buying, purple = travel, teal = friendly, red = danger, gray = locked. They rise and glow when you point at them, and sink when you click |
+| 4 | Small buttons | Dark boxes that didn't look like buttons | The same keys, smaller |
+| 5 | Page frame | A thin gold line and two wings | Thick gold frame with rivets and a copper inner line, three turning gears on top, stars |
+| 6 | List rows | Plain dark strips | Metal plates with rivets; your own islands are brighter with a gold edge |
+| 7 | Main menu (`/i`) | Four columns with 36 buttons at once; one text ran out of the menu | One big gold gear with a purple crystal on top. Four small gears pick the group of buttons; the picked one is gold and turns |
+| 8 | Main menu without an island | "Make my island" was one button among many | One big gold button in the middle |
+| 9 | Island list: tabs and pages | The picked one had ">" or "[1]" | The picked one is gold |
+| 10 | Island list: who is home | Not shown | A gear beside each island: green center = the owner is online, dark = away |
+| 11 | Island list: delete question | Dark red box, gold Delete button | Gold frame, teal Cancel, red Delete |
 
-- `arrival/ArrivalService.java`: one more particle burst at the landing spot, sent to the same players as the ring. Its own try/catch, so a missing effect never stops the ring or the sound.
-- Version 0.15.0 in `build.gradle`, `SkyIslandsPlugin.java` ("0.15.0 (Pull #23)"), `manifest.json` and `whatsnew.json`.
-- `discord-features.json`: one new feature, "Landing sparkles", English and French, state ok, since 0.15.0. The mod posts it at the next start.
-- `CLAUDE.md`: the "8 to 12 items" rule now says it is only for splitting a bigger batch.
-- Skill note: a particle name must be a particle *system* (not a spawner) to spawn.
+## Texts
+
+English and French for every new text. New on the Discord feature list: "Clockwork menus" and "Who is home" (the mod posts them itself at the next
+start). What's new: three lines. Testing Checklist: a new group, "16. The Clockwork look", with 11 tests.
 
 ## Tests
 
-- Build offline with JDK 25: passes.
-- The 12 plain-Java tests in `tools/pull-22-tests`: 12 of 12 pass on the fresh build (includes a check that every particle name in the code exists in Hytale's assets).
-- Not tested here: the sparkle itself. It needs Sam's game.
+- Build: passes. All 13 plain-Java tests pass. They check that every button the code uses is in its menu file, that every picture and every option
+  exists, and that every player text has French.
+- The menus were drawn with our own preview program: no text is too long, in English or in French.
+- **Not checked:** the real game. How the gears turn, how the buttons move, and how sharp the pictures are, only Sam can see. The tests are in `/testlist`.
 
-## Before opening the PR
+## Good to know
 
-- Check GitHub's next free number. If it is not 23, rename the branch and the pull to match.
-- Sam tests in game with the checklist in [VISUAL-UPGRADES.md](VISUAL-UPGRADES.md).
+- All pictures are drawn by `tools/clockwork/ClockworkArt.java` from the color codes in `CLAUDE.md`. Change a color there, run it, and every picture follows.
+- Nothing about money, islands or worlds changed.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

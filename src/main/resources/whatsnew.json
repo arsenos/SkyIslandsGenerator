@@ -1,9 +1,15 @@
 {
   "version": "0.15.0",
   "en": [
-    "Landing sparkles: when you land on an island, a gold sparkle burst shows up above the landing ring."
+    "Landing sparkles: when you land on an island, a gold sparkle burst shows up above the landing ring.",
+    "New look: the island menu is now one big gold gear. The four small gears around it pick your group of buttons.",
+    "Every button of the island menu and the island list is a metal key that rises when you point at it and sinks when you click.",
+    "In the island list, a green gear shows who is online."
   ],
   "fr": [
-    "Étincelles d'atterrissage : quand tu atterris sur une île, une gerbe d'étincelles dorées apparaît au-dessus du cercle d'atterrissage."
+    "Étincelles d'atterrissage : quand tu atterris sur une île, une gerbe d'étincelles dorées apparaît au-dessus du cercle d'atterrissage.",
+    "Nouveau look : le menu d'île est maintenant un grand engrenage doré. Les quatre petits engrenages autour choisissent ton groupe de boutons.",
+    "Chaque bouton du menu d'île et de la liste des îles est une touche de métal qui se lève quand tu la pointes et s'enfonce quand tu cliques.",
+    "Dans la liste des îles, un engrenage vert montre qui est en ligne."
   ]
 }

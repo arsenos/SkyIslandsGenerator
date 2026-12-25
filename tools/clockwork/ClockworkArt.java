@@ -509,7 +509,7 @@ public class ClockworkArt {
     }
 
     public static void main(String[] args) throws IOException {
-        out = Path.of(args.length > 0 ? args[0] : "tools/clockwork/draft/Common/UI/Custom/Pages/SkyIslands");
+        out = Path.of(args.length > 0 ? args[0] : "src/main/resources/Common/UI/Custom/Pages/SkyIslands");
         Files.createDirectories(out);
         String[] names = {"Purple", "Teal", "Gold", "Red"}, states = {"", "Hovered", "Pressed"};
         int[][] keys = {KEY_PURPLE, KEY_TEAL, KEY_GOLD, KEY_RED};
@@ -555,6 +555,7 @@ public class ClockworkArt {
         save(field(24, 13, 0x0B0C2A, M_GOLD), "ClockBarTrack@2x", 4);
         save(gear(new Gear(18, 8, 8.8, 6.4, 4.4, 3.6, 4, 1.6), 0, M_GOLD, C_TEAL), "ClockBarGear@2x", 4);
 
+        out = Path.of("tools/clockwork/draft/Common/UI/Custom/Pages/SkyIslands");   // not in the mod yet
         cards();
         System.out.println(count + " pictures in " + out);
     }

@@ -3,8 +3,7 @@
 Started Dec 25, 2026. Sam's words: "make sure we rework every visual. every menu. every button."
 The style is locked. It's written in `CLAUDE.md` (section "The look: Clockwork"). Round 1 (landing sparkles) is at the end of this file.
 
-**Where it stands:** the inventory is complete and the preview pictures are made. **Nothing below is in the mod yet**: the drafts are in
-`tools/clockwork/`. The coding starts after Sam has looked at the pictures.
+**Where it stands:** Sam said "Yes, build it" on Dec 25, 2026. Done: Pull #23 (items 1 to 5, 8 and 9). Next: Pull #24.
 
 Preview pictures: folder `Clockwork previews` on Sam's desktop. Make them again with `java tools/clockwork/Previews.java <folder>`.
 
@@ -29,8 +28,8 @@ drawn by our own program from the real `.ui` files, so the letters and the layou
 
 | Pull | Version | Items |
 |---|---|---|
-| #23 | 0.15.0 | Landing sparkles (done), 1 to 9: shared pieces, main menu and island list |
-| #24 | 0.16.0 | 10 to 20: every other menu |
+| #23 | 0.15.0 | **Done.** Landing sparkles, 1 to 5, 8, 9: shared pieces, main menu and island list |
+| #24 | 0.16.0 | 6, 7, 10 to 19: every other menu, and the checklist fixes |
 | #25 | 0.17.0 | 21 to 30: cards, HUD, titles, floating names, chat, answers as menus |
 | #26 | 0.18.0 | 31 to 41: icons, items, effects, sky |
 | #27 | 0.19.0 | 42 to 53: builds, vehicles, island looks |
@@ -47,7 +46,7 @@ drawn by our own program from the real `.ui` files, so the letters and the layou
 | 4 | Frame of every page | A one-pixel gold line around a dark box, two thin wings | Thick gold frame, copper inner line, rivets, corner plates, three turning gears on top, stars | 23 |
 | 5 | Rows of a list | Plain dark strip | Navy metal plate with rivets; your own row is brighter with a gold edge | 23 |
 | 6 | Dropdowns, text fields, sliders, scrollbars, +, -, ? | Thin line boxes, small gold handle, Hytale's own scrollbar | Sunk metal fields, a gear as slider handle, teal fill, small keys | 24 |
-| 7 | Progress bar | There is none | Teal, ends in a gear. First uses: island being built, bounties, daily streak | 23 |
+| 7 | Progress bar | There is none | Teal, ends in a gear. First uses: island being built, bounties, daily streak | 24 |
 
 ## B. Menus
 

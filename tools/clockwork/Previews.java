@@ -10,7 +10,7 @@ import java.util.Random;
 
 /**
  * The preview pictures of the Clockwork look, for Sam. Everything on them is drawn from the .ui files and the pictures of the
- * draft folder, with example islands and players. java tools/clockwork/Previews.java [folder]
+ * draft folder, with example islands and players. java tools/clockwork/Previews.java [folder] [folder of the old Common] [x = no moving picture]
  */
 public class Previews {
 
@@ -162,9 +162,9 @@ public class Previews {
         return new java.awt.image.IndexColorModel(8, 256, r, g, b);
     }
 
-    /** The menu players have today (from src/main/resources) beside the new one. */
-    static void beforeAfter(Path file) throws IOException {
-        UiPreview old = new UiPreview(List.of(Path.of("src/main/resources/Common")), 1500, 1080);
+    /** The old menu beside the new one. The old files: git archive c242a40 src/main/resources/Common, unpacked somewhere. */
+    static void beforeAfter(Path oldCommon, Path file) throws IOException {
+        UiPreview old = new UiPreview(List.of(oldCommon), 1500, 1080);
         old.append(P + "IslandMenuPage.ui");
         BufferedImage a = old.render(1, sky(1500, 1080)), b = menu(0).render(1, sky(1500, 1080));
         BufferedImage both = new BufferedImage(2 * 1500 + 20, 1130, BufferedImage.TYPE_INT_RGB);
@@ -183,15 +183,18 @@ public class Previews {
     public static void main(String[] args) throws Exception {
         Path out = Path.of(args.length > 0 ? args[0] : "build/clockwork-previews");
         Files.createDirectories(out);
-        beforeAfter(out.resolve("0 - Before and after.png"));
+        if (args.length > 1) beforeAfter(Path.of(args[1]), out.resolve("0 - Before and after.png"));
         save(menu(0), out, "1 - Main menu.png", 1.5);
         save(menu(1), out, "2 - Main menu, Explore.png", 1.5);
         save(menu(2), out, "2b - Main menu, Votes and rewards.png", 1.5);
         save(menu(3), out, "2c - Main menu, Help.png", 1.5);
         save(list(), out, "3 - Island list.png", 1.5);
+        UiPreview ask = list();
+        ask.set("#Rows.Visible", false).set("#Footer.Visible", false).set("#ConfirmBox.Visible", true).set("#ConfirmText.Text", "Really delete My first island? This cannot be undone.");
+        save(ask, out, "3b - Island list, delete question.png", 1.5);
         save(cards(), out, "4 - Cards.png", 2);
         save(keys(), out, "5 - Buttons and gears.png", 1.5);
-        if (args.length < 2) film(out.resolve("6 - Moving gears and button.gif"));
+        if (args.length < 3) film(out.resolve("6 - Moving gears and button.gif"));
         System.out.println("previews in " + out);
     }
 }

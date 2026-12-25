@@ -595,6 +595,19 @@
       "text": "`/unstuck` te ramène à ton île, ou à l'île de départ."
      },
      "state": "ok"
+    },
+    {
+     "icon": "🟢",
+     "en": {
+      "name": "Who is home",
+      "text": "In `/i list`, a gear with a green center means the island's owner is online. A dark gear means they are away."
+     },
+     "fr": {
+      "name": "Qui est là",
+      "text": "Dans `/i list`, un engrenage au centre vert veut dire que le propriétaire de l'île est en ligne. Un engrenage foncé veut dire qu'il est absent."
+     },
+     "state": "ok",
+     "since": "0.15.0"
     }
    ]
   },
@@ -1178,6 +1191,19 @@
      },
      "since": "0.14.0",
      "state": "ok"
+    },
+    {
+     "icon": "⚙️",
+     "en": {
+      "name": "Clockwork menus",
+      "text": "`/i` opens one big gold gear. The four small gears around it pick your buttons. The buttons rise when you point at them and sink when you click."
+     },
+     "fr": {
+      "name": "Menus mécaniques",
+      "text": "`/i` ouvre un grand engrenage doré. Les quatre petits engrenages autour choisissent tes boutons. Les boutons se lèvent quand tu les pointes et s'enfoncent quand tu cliques."
+     },
+     "state": "ok",
+     "since": "0.15.0"
     }
    ]
   },

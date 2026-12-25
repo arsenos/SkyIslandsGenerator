@@ -643,3 +643,6 @@ That name is too long: {} characters. It can have {} at most. => Ce nom est trop
 The ban list can't be read right now, so only an operator can end that ban. => La liste des bannissements ne peut pas être lue en ce moment, donc seul un opérateur peut mettre fin à ce bannissement.
 {} isn't banned any more. => {} n'est plus banni.
 An operator changed that ban, so only an operator can end it. => Un opérateur a changé ce bannissement, donc seul un opérateur peut y mettre fin.
+Pick where you want to go. => Choisis où tu veux aller.
+Vote, do bounties, and see how you rank. => Vote, fais des primes et vois ton classement.
+New here? Start with the first steps. => Nouveau ici ? Commence par les premiers pas.
