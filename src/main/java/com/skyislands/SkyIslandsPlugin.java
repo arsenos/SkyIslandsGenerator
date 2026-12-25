@@ -59,7 +59,8 @@ public class SkyIslandsPlugin extends JavaPlugin {
         registry.ensureStarterPlot();
         com.skyislands.grid.Realms.init(getDataDirectory(), registry.allPlots());
         try {
-            com.skyislands.protect.IslandFlags.load(getDataDirectory().resolve("island-flags.json"));
+            com.skyislands.protect.IslandFlags.load(getDataDirectory().resolve("island-flags.json"))
+                    .keepOldDefaults(registry.allPlots().stream().map(com.skyislands.grid.IslandPlot::id).toList());
         } catch (Exception e) {
             throw new IllegalStateException("Could not read island-flags.json. Fix or move the file and restart.", e);
         }

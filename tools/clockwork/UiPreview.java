@@ -699,6 +699,7 @@ public class UiPreview {
             Box pad = box(e.p.get("Padding"));
             text(s, style(e), x + z(pad.l), y + z(pad.t), w - z(pad.l) - z(pad.r), h - z(pad.t) - z(pad.b), e);
         }
+        if (e.type.equals("MultilineTextField") && e.p.get("Value") instanceof String s) text(s, Map.of("FontSize", 14.0, "TextColor", new Argb(0xFFFFF3D0), "Wrap", true), x + 12, y + 9, w - 24, h - 18, e);
         if (e.type.equals("TextField") && e.p.get("Value") instanceof String s) text(s, Map.of("FontSize", 14.0, "TextColor", new Argb(0xFFFFF3D0), "VerticalAlignment", "Center"), x + 10, y, w - 20, h, e);
     }
 

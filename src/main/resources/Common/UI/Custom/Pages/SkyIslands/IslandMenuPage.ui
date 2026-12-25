@@ -94,6 +94,14 @@ Group #Frame {
     $S.@PurpleKey #Map { @Text = "Island map"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #Market { @Text = "Market island"; @Anchor = (Left: 74, Width: 420); }
     $S.@RedKey #Stuck { @Text = "I'm stuck"; @Anchor = (Left: 74, Width: 420); }
+    // Pull #29: on an island with a card in use, these two instead of the big red one
+    Group #StuckRow {
+      LayoutMode: Left;
+      Anchor: (Height: 60);
+      Visible: false;
+      $S.@TealKey #ShowCard { @Text = "Show island card"; @Anchor = (Left: 74, Width: 230); }
+      $S.@RedKey #StuckHalf { @Text = "I'm stuck"; @Anchor = (Left: 6, Width: 184); }
+    }
     // Pull #29: how far the places are (instead of the page Where things are)
     Group { Anchor: (Height: 6); }
     Label #Place0 { Anchor: (Height: 19); Style: (...$S.@HintLabel, HorizontalAlignment: Center); Visible: false; }

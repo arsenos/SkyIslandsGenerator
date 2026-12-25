@@ -501,3 +501,4 @@ It now has {} vote(s). Week {}. => Elle a maintenant {} vote(s). Semaine {}.
 Starter Lobby => Île de départ
 Market Island => Île du marché
 Survival gate => Portail de survie
+There is no Island Card in use here. => Aucune carte d'île n'est utilisée ici.

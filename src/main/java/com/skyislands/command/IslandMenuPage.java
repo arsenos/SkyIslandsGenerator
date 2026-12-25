@@ -63,6 +63,8 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             new Entry("#Market", "Market island", "island market"),
             new Entry("#Lobby", "Return to lobby", "island lobby"),
             new Entry("#Stuck", "I'm stuck", "island unstuck"),
+            new Entry("#StuckHalf", "I'm stuck", "island unstuck"),
+            new Entry("#ShowCard", "Show island card", "island showcard"),
             new Entry("#Vote", "Vote for this island", "island vote"),
             new Entry("#Top", "Top islands", "island top"),
             new Entry("#Bounties", "Sky Bounties", "island bounties"),
@@ -88,7 +90,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
     private static final List<String> OWNERS = List.of("#Home", "#Perms", "#Trust", "#Visitors", "#Log", "#Border", "#Card",
             "#SetVisit", "#SetVisitSpawn", "#Partners", "#Name");
     /** Hidden until the cards are on. */
-    private static final List<String> CARDS = List.of("#Characters", "#Card");
+    private static final List<String> CARDS = List.of("#Characters", "#Card", "#ShowCard");
     /** Hidden while EssentialsPlus has no Discord invite. */
     private static final List<String> NEEDS_DISCORD = List.of("#Discord");
     /** The two chat buttons: button id, chat language, English label. Hidden when chats are off. */
@@ -161,6 +163,9 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             if (OWNERS.contains(e.id())) cmd.set(e.id() + ".Visible", owner);
             bind(events, e.id(), e.id());
         }
+        boolean card = com.skyislands.cards.Cards.ready() && com.skyislands.cards.Cards.cardHere(player);
+        cmd.set("#Stuck.Visible", !card);
+        cmd.set("#StuckRow.Visible", card);
         List<String> places = com.skyislands.hub.HubService.places(player);
         for (int i = 0; i < Math.min(PLACES, places.size()); i++) {
             cmd.set("#Place" + i + ".Text", places.get(i));

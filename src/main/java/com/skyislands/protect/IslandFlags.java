@@ -128,6 +128,26 @@ public final class IslandFlags {
         save();
     }
 
+    /** Pull #29: true once the islands from before the new defaults have the old ones written down. */
+    private boolean oldKept;
+
+    /**
+     * Pull #29: doors and furniture changed their default. An island that was there before keeps what it had: a switch its owner
+     * never touched is written down with the old default, once. New islands get the new defaults.
+     */
+    public void keepOldDefaults(@Nonnull java.util.Collection<String> islandIds) {
+        synchronized (this) {
+            if (oldKept) return;
+            for (String id : islandIds) {
+                Map<String, Boolean> f = entry(id).flags;
+                f.putIfAbsent(Flag.VISITORS_CAN_OPEN_DOORS.key, false);
+                f.putIfAbsent(Flag.VISITORS_CAN_USE_FURNITURE.key, true);
+            }
+            oldKept = true;
+        }
+        save();
+    }
+
     // ---------------------------------------------------------------- starter chest
 
     public synchronized boolean starterChestGiven(@Nonnull String islandId) {
@@ -186,6 +206,7 @@ public final class IslandFlags {
         islands.clear();
         if (file == null || !Files.exists(file)) return;
         JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+        oldKept = root.has("oldDefaultsKept") && root.get("oldDefaultsKept").getAsBoolean();
         JsonObject all = root.has("islands") && root.get("islands").isJsonObject()
                 ? root.getAsJsonObject("islands") : new JsonObject();
         for (Map.Entry<String, JsonElement> me : all.entrySet()) {
@@ -214,6 +235,7 @@ public final class IslandFlags {
         synchronized (this) {
             JsonObject root = new JsonObject();
             root.addProperty("formatVersion", FORMAT_VERSION);
+            if (oldKept) root.addProperty("oldDefaultsKept", true);
             JsonObject all = new JsonObject();
             for (String id : List.copyOf(islands.keySet()).stream().sorted().toList()) {
                 Entry e = islands.get(id);

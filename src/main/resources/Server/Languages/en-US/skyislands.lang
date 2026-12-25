@@ -16,3 +16,5 @@ items.egg_rabbit.name = Rabbit Egg
 items.egg_rabbit.description = Hold it on an island where you may build and right click: a rabbit comes out. One egg, one animal.
 keys.testing_checklist.name = Sky Islands: Testing Checklist
 keys.testing_checklist.description = Opens the Testing Checklist. It only works for the admins of the server.
+keys.island_card.name = Sky Islands: Island Card
+keys.island_card.description = Shows the whole card of the island you are on, or makes it small again.

@@ -15,12 +15,16 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
 - Buttons: `events.addEventBinding(CustomUIEventBindingType.Activating, "#Button", EventData, false)`. A field's text comes along by naming
   `"#Field.Value"` in the event data. Setting `.Value` of a text field or dropdown from Java works. **[ran]**
 - A button can run a command as the player: `CommandManager.get().handleCommand(sender, "island home")`; `PlayerRef` is a `CommandSender`. **[jar]**
+- A text box with several lines: `MultilineTextField` (`$S.@ClockTextBox`), its text is `.Value` like a TextField's. **[jar]**
 
 ## Layers on screen (HUD)
 - Extend `CustomUIHud(player, key, zOrder)`, fill `build(cmd)`. `getHudManager().addCustomHud(player, hud)` shows it (no own `show()` needed),
   `removeCustomHud(player, key)` takes it away, `getCustomHud(key)` is the one shown now. **[jar]**
 - Change it while shown: `hud.update(false, cmd)`. `true` would clear it first. Check first that `getCustomHud(key)` is still the same object
   (`cards/CardHuds.change`). **[jar]**
+- No zoom or transition in `.ui` files. A thing grows by sending a new `Anchor` a few times: `cmd.setObject(selector + ".Anchor", anchor)`
+  (`cards/CardArt`). **[jar]**, look **[not tested]**
+- A HUD's `build` gets no event builder, so it can't know the mouse is on it. Use a key of our own (`Server/InputActions`). **[jar]**
 - A HUD takes no clicks. Each has its own key. Ours: Island Card zOrder 10, Character Card 11, chat line 9. **[not tested]**
 - Fading: nothing found.
 - **The chat box's place isn't in Hytale's files.** The blue chat line uses `chatLineLeft` and `chatLineBottom` in `social.json`. **[not tested]**

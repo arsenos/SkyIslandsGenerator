@@ -115,6 +115,17 @@ public class NextMenuTest {
         var on = List.of(com.skyislands.protect.IslandFlags.Flag.values()).stream().filter(f -> f.defaultValue).map(Enum::name).sorted().toList();
         check(on.equals(List.of("VISITORS_CAN_OPEN_DOORS", "VISITS_OPEN")), "visitors: only doors and visits are on by default, not " + on);
 
+        // Pull #29: islands from before keep the old defaults, also after a restart; new ones get the new
+        Path flags = Files.createTempDirectory("sky-flags").resolve("island-flags.json");
+        Files.writeString(flags, "{\"islands\":{\"mine\":{\"visitorsCanOpenDoors\":true}}}");
+        com.skyislands.protect.IslandFlags.load(flags).keepOldDefaults(List.of("mine", "old"));
+        var kept = com.skyislands.protect.IslandFlags.load(flags);
+        kept.keepOldDefaults(List.of("mine", "old", "new"));
+        var doors = com.skyislands.protect.IslandFlags.Flag.VISITORS_CAN_OPEN_DOORS;
+        var lamps = com.skyislands.protect.IslandFlags.Flag.VISITORS_CAN_USE_FURNITURE;
+        check(kept.get("mine", doors) && kept.get("mine", lamps) && !kept.get("old", doors) && kept.get("old", lamps)
+                && kept.get("new", doors) && !kept.get("new", lamps), "visitor defaults: new islands only");
+
         // Back: the page before, not every step in between
         var from = Class.forName("com.skyislands.ui.OpenPages").getDeclaredMethod("cameFrom", com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class,
                 com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class);

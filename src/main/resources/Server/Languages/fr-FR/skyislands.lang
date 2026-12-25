@@ -16,3 +16,5 @@ items.egg_rabbit.name = Œuf de lapin
 items.egg_rabbit.description = Prends-le en main sur une île où tu peux construire et fais un clic droit : un lapin en sort. Un œuf, un animal.
 keys.testing_checklist.name = Sky Islands : liste de tests
 keys.testing_checklist.description = Ouvre la liste de tests. Ne marche que pour les admins du serveur.
+keys.island_card.name = Sky Islands : carte d'île
+keys.island_card.description = Montre toute la carte de l'île où tu es, ou la rend petite de nouveau.

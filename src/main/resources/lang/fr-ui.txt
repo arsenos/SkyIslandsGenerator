@@ -742,3 +742,5 @@ No block changes by {} in the last {} days. => Aucun changement de bloc par {} c
 No block changes logged on {} in the last {} days. => Aucun changement de bloc noté sur {} ces {} derniers jours.
 The picture service doesn't know your look right now. Your card keeps the picture it has. => Le service d'images ne connaît pas ton apparence en ce moment. Ta carte garde l'image qu'elle a.
 The picture service doesn't know your look yet, so your card shows the plain figure. Try again tomorrow. => Le service d'images ne connaît pas encore ton apparence, alors ta carte montre la silhouette. Réessaie demain.
+Show island card => Voir la carte
+Your card shows here once you have made one. => Ta carte s'affiche ici dès que tu en as fait une.

@@ -690,11 +690,11 @@
      "icon": "🏝️",
      "en": {
       "name": "Island Cards",
-      "text": "Give your island a story: a title, the story, the roles you're looking for and a picture. Pick one of 12 moods, like cozy or spooky, and the whole card changes its look. Visitors see it when they arrive, and nobody has to play along. Up to 3 cards per island."
+      "text": "Give your island a story: a title, the story, the roles you're looking for and a picture. Pick one of 12 moods, like cozy or spooky, and the whole card changes its look. Visitors see it when they arrive, press F9 to open it again, and nobody has to play along. The story can have several lines. Up to 3 cards per island."
      },
      "fr": {
       "name": "Cartes d'île",
-      "text": "Donne une histoire à ton île : un titre, l'histoire, les rôles recherchés et une image. Choisis une des 12 ambiances, comme chaleureuse ou effrayante, et toute la carte change d'allure. Les visiteurs la voient en arrivant, et personne n'est obligé de jouer le jeu. Jusqu'à 3 cartes par île."
+      "text": "Donne une histoire à ton île : un titre, l'histoire, les rôles recherchés et une image. Choisis une des 12 ambiances, comme chaleureuse ou effrayante, et toute la carte change d'allure. Les visiteurs la voient en arrivant, appuie sur F9 pour la rouvrir, et personne n'est obligé de jouer le jeu. L'histoire peut avoir plusieurs lignes. Jusqu'à 3 cartes par île."
      },
      "since": "0.14.0",
      "state": "soon"

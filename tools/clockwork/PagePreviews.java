@@ -23,7 +23,7 @@ public class PagePreviews {
 
     /** Opens a page; in French every fixed text of the file that has an id is swapped, and named if it has no French. */
     static void open(String page) throws IOException {
-        ui = new UiPreview(List.of(Path.of("src/main/resources/Common")), 1240, 1080);
+        ui = new UiPreview(List.of(Path.of("src/main/resources/Common")), page.equals("CardsPage") ? 1440 : 1240, 1080);
         ui.append(P + page + ".ui");
         if (fr) french(page, "");
     }
@@ -329,6 +329,17 @@ public class PagePreviews {
                 ui.set(r + "#Plain.Visible", i > 0).set(r + "#Bright.Visible", i == 0).set(r + "#Use.Text", t("Use")).set(r + "#Edit.Text", t("Change")).set(r + "#Delete.Text", t("Delete"));
                 gear(r, i == 0);
             }
+            String at = "#CardSpot ";
+            ui.append("#CardSpot", P + (k == 1 ? "CardHud" : "CharacterHud") + ".ui");
+            if (k == 1) {
+                ui.set(at + "#CardRoot.Anchor", java.util.Map.of("Left", 0.0, "Top", 8.0, "Width", 420.0, "Height", 220.0));
+                ui.set(at + "#Big.Visible", true).set(at + "#BigCOZY.Visible", true).set(at + "#BigTitle.Text", c[0][0]).set(at + "#PlainMood.Text", t("Cozy")).set(at + "#PlainStory.Visible", true).set(at + "#PlainRoles.Visible", true);
+                ui.set(at + "#PlainStory.Text", "Warm soup and wild stories.\nThe fire never goes out.\nMind the cat.").set(at + "#PlainRoles.Text", t("Roles wanted") + ": cook, guard, stranger");
+            } else {
+                ui.set(at + "#CharRoot.Anchor", java.util.Map.of("Left", 80.0, "Top", 8.0, "Width", 250.0, "Height", 276.0));
+                ui.set(at + "#FrameGOLDEN.Visible", true).set(at + "#CharName.Text", c[0][0]).set(at + "#Plain.Visible", false).set(at + "#Pictured.Visible", true).set(at + "#PicStory.Visible", true);
+                ui.set(at + "#PicRole.Text", t("Role") + ": Sky sailor").set(at + "#PicHome.Text", t("From") + ": Puffrise Isle").set(at + "#PicStory.Text", "She looks for the lost clock.\nNever without her spyglass.");
+            }
             save("cards " + (k + 1) + " list");
 
             open("CardsPage");
@@ -336,8 +347,9 @@ public class PagePreviews {
             String[] label = k == 1 ? new String[]{"Title", "Story", "Roles wanted"} : new String[]{"Name", "Role", "Homeland", "Story"};
             String[] hint = k == 1 ? new String[]{"Needed. Like: The Lantern Tavern", "What is going on here?", "Like: cook, guard, stranger"}
                     : new String[]{"Needed. Like: Mira Windborne", "Like: sky sailor", "Where do they come from?", "Who are they, and what do they want?"};
-            String[] value = k == 1 ? new String[]{"The Lantern Tavern", "Warm soup and wild stories.", "cook, guard, stranger"} : new String[]{"Mira Windborne", "Sky sailor", "Puffrise Isle", "She looks for the lost clock."};
-            for (int i = 0; i < label.length; i++) ui.set("#Label" + i + ".Text", t(label[i])).set("#Hint" + i + ".Text", t(hint[i])).set("#Box" + i + ".Value", value[i]);
+            String[] value = k == 1 ? new String[]{"The Lantern Tavern", "Warm soup and wild stories.\nThe fire never goes out.\nMind the cat.", "cook, guard, stranger"} : new String[]{"Mira Windborne", "Sky sailor", "Puffrise Isle", "She looks for the lost clock.\nNever without her spyglass."};
+            for (int i = 0; i < label.length; i++) ui.set("#Label" + i + ".Text", t(label[i])).set("#Hint" + i + ".Text", t(hint[i])).set((k == 1 && i == 1 ? "#Story1" : "#Box" + i) + ".Value", value[i]);
+            ui.set("#Box1.Visible", k == 0).set("#Story1.Visible", k == 1);
             ui.set("#Line3.Visible", k == 0).set("#Ornaments.Visible", k == 1).set("#OrnCOZY.Visible", true).set("#LookLabel.Text", t(k == 1 ? "Mood" : "Frame")).set("#Look.Text", t(k == 1 ? "Cozy" : "Golden"));
             if (k == 0) ui.set("#LookHint.Text", t("What the edge of the card looks like")).set("#AvatarBox.Visible", true).set("#AvatarHint.Text", t("Your avatar is on your cards. After you change your look, it can take up to a day."));
             else {

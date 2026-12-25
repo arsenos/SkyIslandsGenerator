@@ -8,8 +8,8 @@ import java.util.function.Function;
 
 /**
  * Pull #22: decides when a player sees an Island Card. On arrival the whole card, 30 seconds on the first visit to that
- * island and 10 later on; then only the small one (picture and title) for as long as they stay. People who live there
- * (owner and builders) only get the small one. A few steps over the edge and back doesn't count as a new visit.
+ * island and 10 later on; then only the small one (picture and title) for as long as they stay. Since
+ * Pull #29 also for the people who live there. A few steps over the edge and back doesn't count as a new visit.
  *
  * <p>Plain Java on purpose (no server classes): {@link Screen} does the drawing. Called from one thread.
  */
@@ -41,17 +41,29 @@ public final class CardWatch {
     }
 
     private final Function<String, CardStore.Card> activeCard;   // plot id -> card in use, or null
-    private final BiPredicate<String, String> livesHere;         // player uuid, plot id
     private final BiPredicate<String, String> firstVisit;        // player uuid, plot id; remembers it
     private final Screen screen;
     private final Map<String, State> states = new HashMap<>();
 
-    public CardWatch(Function<String, CardStore.Card> activeCard, BiPredicate<String, String> livesHere,
-                     BiPredicate<String, String> firstVisit, Screen screen) {
+    public CardWatch(Function<String, CardStore.Card> activeCard, BiPredicate<String, String> firstVisit, Screen screen) {
         this.activeCard = activeCard;
-        this.livesHere = livesHere;
         this.firstVisit = firstVisit;
         this.screen = screen;
+    }
+
+    /** Pull #29: the whole card once more, or the small one when the whole one is up. False when there is no card here. */
+    public boolean again(long now, String player) {
+        State s = states.get(player);
+        CardStore.Card card = s == null || s.plot == null || s.shown == null ? null : activeCard.apply(s.plot);
+        if (card == null) return false;
+        if (s.bigUntil > 0) {
+            s.bigUntil = 0;
+            screen.small(player, s.plot, card);
+        } else {
+            s.bigUntil = now + 1000L * LATER_VISIT_SECONDS;
+            screen.big(player, s.plot, card);
+        }
+        return true;
     }
 
     /** {@code where}: every online player's uuid with the island they're on (null = none). */
@@ -86,7 +98,7 @@ public final class CardWatch {
             if (!key.equals(s.shown)) {
                 // an arrival, or the owner picked or changed the card while this player is here
                 s.shown = key;
-                if (back || livesHere.test(player, plot)) {
+                if (back) {
                     s.bigUntil = 0;
                     screen.small(player, plot, card);
                 } else {

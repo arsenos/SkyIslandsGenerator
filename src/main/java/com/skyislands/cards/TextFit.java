@@ -29,6 +29,7 @@ public final class TextFit {
 
     public static int lines(String text, int size, int boxWidth) {
         if (text.isBlank()) return 0;
+        if (text.indexOf('\n') >= 0) return text.lines().mapToInt(l -> Math.max(1, lines(l, size, boxWidth))).sum();   // Pull #29
         int lines = 1;
         double x = 0;
         for (String word : text.strip().split("\\s+")) {
