@@ -37,6 +37,8 @@ Builds and tests happen on Sam's PC.
 - Keep build and command output short: build with `gradlew -q build`, and pipe long output
   through `tail` so only the end and the errors show.
 - Name the exact files to change instead of searching the whole project.
+- Before Hytale work, read the skill `hytale-handy-finds-skillset` (`.claude/skills/`): its index, then only the category you need. Add new
+  confirmed finds to it at the end of each session.
 
 ## Repo layout (from a look on Dec 24, 2026)
 - `build.gradle`, `settings.gradle`, `gradlew`: Gradle build, Java 25 toolchain.

@@ -1,0 +1,13 @@
+#!/bin/bash
+# tests.sh [class ...]   Runs tools/pull-22-tests, side by side. Build first.
+. "$(dirname "$0")/_jdk.sh"
+M="build/classes/java/main;libs/HytaleServer.jar"
+mkdir -p build/pull22-tests
+"$J/bin/javac" -nowarn -cp "$M" -d build/pull22-tests tools/pull-22-tests/*.java 2>&1 | grep -A2 'error'
+[ $# -gt 0 ] || set -- com.skyislands.social.DiscordTest com.skyislands.cards.CardsTest com.skyislands.cards.PicturesTest RandomizeTest \
+  com.skyislands.moderation.ModTimeTest com.skyislands.moderation.ModMuteTest com.skyislands.market.MarketMoneyTest
+for c in "$@"; do (
+  timeout 90 "$J/bin/java" -cp "build/pull22-tests;build/resources/main;$M" "$c" > "$OUT/skytest-$c.txt" 2>&1; code=$?
+  echo "$c: exit $code, $(grep -c '^ok' "$OUT/skytest-$c.txt") ok, $(grep -c '^FAIL' "$OUT/skytest-$c.txt") FAIL"
+  grep '^FAIL\|^Exception' "$OUT/skytest-$c.txt" | head -10
+) & done; wait

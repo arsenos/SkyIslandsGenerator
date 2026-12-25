@@ -1,0 +1,38 @@
+# Menus and HUD
+
+Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud` (HUD), `...server.core.ui` and `.ui.builder`.
+
+## Menus (pages)
+- Base classes `CustomUIPage` and `InteractiveCustomUIPage`; opened with `player.getPageManager().openCustomPage(ref, store, page)`. **[ran]**
+- `getPageManager().getCustomPage()` is the page that's open now, or null. `ui/OpenPages.isOpen(player, page)` wraps it. **[jar]**
+- `sendUpdate(cmd, false)` changes parts of an open page and keeps the rest, also what the player has typed. **[ran]**
+- **Late updates:** the server counts each page update and waits for the game to confirm it. One sent to a closed page is never confirmed, and
+  then clicks in the next menu are ignored. So check `isOpen` first. **[jar]**
+- Buttons: `events.addEventBinding(CustomUIEventBindingType.Activating, "#Button", EventData, false)`. A field's text comes along by naming
+  `"#Field.Value"` in the event data. Setting `.Value` of a text field or dropdown from Java works. **[ran]**
+- A button can run a command as the player: `CommandManager.get().handleCommand(sender, "island home")`; `PlayerRef` is a `CommandSender`. **[jar]**
+
+## Layers on screen (HUD)
+- Extend `CustomUIHud(player, key, zOrder)`, fill `build(cmd)`. `getHudManager().addCustomHud(player, hud)` shows it (no own `show()` needed),
+  `removeCustomHud(player, key)` takes it away, `getCustomHud(key)` is the one shown now. **[jar]**
+- Change it while shown: `hud.update(false, cmd)`. `true` would clear it first. Check first that `getCustomHud(key)` is still the same object
+  (`cards/CardHuds.change`). **[jar]**
+- A HUD takes no clicks. Each has its own key. Ours: Island Card zOrder 10, Character Card 11, chat line 9. **[not tested]**
+- Fading: nothing found.
+- **The chat box's place isn't in Hytale's files.** The blue chat line uses `chatLineLeft` and `chatLineBottom` in `social.json`. **[not tested]**
+
+## `.ui` files
+- Ours are in `src/main/resources/Common/UI/Custom/Pages/SkyIslands/`. From Java: `cmd.append("Pages/SkyIslands/Name.ui")`. **[ran]**
+- Shared pieces come from Hytale's common file as `$C.@Name`: `@PageOverlay`, `@BackButton`, `@TextField`, `@DropdownBox`, `@FloatSlider`. **[ran]**
+- **Several looks:** put one hidden `Group` per look in the `.ui` file (`Visible: false`) and set only `.Visible` from Java. Safer than a
+  path from Java. See `CharacterHud.ui`. **[jar]**
+- A plain colour from Java: `cmd.setObject("#X.Background", new PatchStyle().setColor(Value.of("#RRGGBB")))`. **[jar]**
+- A fixed picture isn't stretched when the `Group` has exactly its size. Ours are drawn at twice the size they're shown at. **[not tested]**
+- `LabelStyle`: `Wrap`, `ShrinkTextToFit` with `MinShrinkTextToFitFontSize` (for text on one line). Long wrapped text isn't shrunk, so we keep a second
+  label with smaller letters and pick one with `cards/TextFit`. **[not tested]**
+- The game's letters are Nunito Sans. `TextFit` has the average widths; the longest French texts were measured with it. **[outside]**
+
+## Texts for players
+- English in Java; the French line goes in `lang/fr-ui.txt` or `lang/fr-messages.txt` as `English => French`, `{}` for each changing part. A
+  missing line shows in English without an error, so search the file for every new text.
+- `Message.raw`, `Message.translation`, `Message.join`, and `.link(url)` for a clickable link. **[jar]**
