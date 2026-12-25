@@ -1,7 +1,7 @@
 $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
-// Testing Checklist (staff only, /testlist): tick a test when it works, X it when it doesn't.
+// Testing Checklist (admins only, /testlist): tick a test when it works, X it when it doesn't, add your own.
 $C.@PageOverlay {}
 
 Group #Frame {
@@ -47,6 +47,39 @@ Group #Frame {
         Padding: (Left: 14);
 
         Label #CatTitle { Anchor: (Height: 28); Style: $S.@SectionLabel; }
+
+        // The add and edit form (shown instead of the rows).
+        Group #Form {
+          Visible: false;
+          LayoutMode: Top;
+          FlexWeight: 1;
+          Background: (Color: #161e33(0.85));
+          Padding: (Full: 12);
+
+          Label #FormTitle { Anchor: (Height: 28); Style: $S.@SectionLabel; }
+          Label { Anchor: (Height: 20); Text: "Name (up to 80 letters)"; Style: $S.@HintLabel; }
+          $C.@TextField #Name { @Anchor = (Height: 30, Bottom: 8); }
+          Label { Anchor: (Height: 20); Text: "What should happen (up to 300 letters)"; Style: $S.@HintLabel; }
+          $C.@TextField #Expect { @Anchor = (Height: 30, Bottom: 8); }
+          Label { Anchor: (Height: 20); Text: "Group: pick one from the list, or type a new one below"; Style: $S.@HintLabel; }
+          $C.@DropdownBox #Group { @Anchor = (Height: 30, Bottom: 8); Style: $S.@GoldDropdownStyle; }
+          Label { Anchor: (Height: 20); Text: "A new group (optional, up to 40 letters)"; Style: $S.@HintLabel; }
+          $C.@TextField #NewGroup { @Anchor = (Height: 30, Bottom: 8); }
+          Group {
+            LayoutMode: Left;
+            Anchor: (Height: 32, Bottom: 8);
+            $S.@SmallButton #SaveItem { FlexWeight: 1; @Text = "Save the item in my hand"; }
+            $S.@SmallButton #SavePlace { FlexWeight: 1; @Text = "Save this place"; }
+          }
+          Label #FormHint { FlexWeight: 1; Style: (...$S.@HintWrapLabel, FontSize: 13); }
+          Group {
+            LayoutMode: Left;
+            Anchor: (Height: 42, Top: 6);
+            Group { FlexWeight: 1; }
+            $S.@CancelButton #FormCancel { @Text = "Cancel"; @Anchor = (Width: 140, Right: 12); }
+            $S.@PrimaryButton #FormSave { @Text = "Add it"; @Anchor = (Width: 200); }
+          }
+        }
 
         Group #RowsArea {
           FlexWeight: 1;
@@ -96,6 +129,7 @@ Group #Frame {
 
       $S.@SmallButton #OnlyLeft { @Text = "Only what's left"; @Anchor = (Width: 180); }
       Group { FlexWeight: 1; }
+      $S.@SmallButton #Add { @Text = "Add a test"; @Anchor = (Width: 150, Right: 12); }
       $S.@CancelButton #Close { @Text = "Close"; @Anchor = (Width: 160); }
     }
   }

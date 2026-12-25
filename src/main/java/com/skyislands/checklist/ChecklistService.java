@@ -7,7 +7,10 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.logging.Level;
 
-/** Plugin setup for the Testing Checklist: loads the tests and the ticks, registers /testlist, starts the error tail. */
+/**
+ * Plugin setup for the Testing Checklist: loads the built-in tests, the tests added in the game and the ticks,
+ * registers /testlist, and starts the error tail. A broken list only leaves the command out.
+ */
 public final class ChecklistService {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
@@ -16,16 +19,21 @@ public final class ChecklistService {
     private ChecklistService() {
     }
 
-    /** Plugin setup. A broken test list only leaves the command out; the rest of the mod starts as usual. */
     public static void install(SkyIslandsPlugin plugin) {
         ErrorTail.install();
         Path dir = plugin.getDataDirectory();
-        ChecklistData data;
+        ChecklistData builtIn;
         try {
-            data = ChecklistData.load();
+            builtIn = ChecklistData.load();
         } catch (IOException | RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The Testing Checklist's test list could not be read, so /testlist is off.");
             return;
+        }
+        CustomTests custom = new CustomTests(dir.resolve(CustomTests.FILE), builtIn);
+        try {
+            custom.load();
+        } catch (IOException | RuntimeException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The tests added in the game could not be read; starting with none.");
         }
         ChecklistProgress progress = new ChecklistProgress(dir.resolve(PROGRESS_FILE));
         try {
@@ -34,7 +42,7 @@ public final class ChecklistService {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The Testing Checklist's ticks could not be read; starting empty.");
         }
         try {
-            plugin.getCommandRegistry().registerCommand(new ChecklistCommand(dir, data, progress));
+            plugin.getCommandRegistry().registerCommand(new ChecklistCommand(dir, builtIn, custom, progress));
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not register /testlist (another plugin may have it).");
         }

@@ -6,8 +6,8 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
-import org.joml.Vector3d;
-import org.joml.Vector3i;
+import com.hypixel.hytale.math.vector.Rotation3f;
+import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
@@ -16,14 +16,22 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.modules.entity.teleport.Teleport;
+import com.hypixel.hytale.server.core.ui.DropdownEntryInfo;
+import com.hypixel.hytale.server.core.ui.LocalizableString;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.TargetUtil;
+import com.skyislands.protect.IslandProtection;
+import org.joml.Vector3d;
+import org.joml.Vector3i;
 
 import javax.annotation.Nonnull;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -35,9 +43,9 @@ import java.util.Map;
 import java.util.logging.Level;
 
 /**
- * The Testing Checklist (/testlist, admins only): the tests of testing-checklist.json, with OK, X, "Get it" and
- * "Take me there". An X saves the test and the picked reasons, and writes the report file (see ChecklistReport).
- * English only: a staff tool.
+ * The Testing Checklist (/testlist, admins only): the built-in tests and the ones added in the game, with OK, X,
+ * "Get it", "Take me there", "Add a test", Edit and Delete. An X saves the test and the picked reasons, and writes the
+ * report file (see ChecklistReport). English only: a staff tool.
  */
 public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.Data> {
 
@@ -58,13 +66,25 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         REASONS.put("fun", "Not fun or confusing");
     }
 
-    /** What the client sends back. */
+    /** What the client sends back. The form fields come along on the form's own buttons. */
     public static final class Data {
         static final String KEY_ACTION = "Action";
+        static final String KEY_NAME = "Name";
+        static final String KEY_EXPECT = "Expect";
+        static final String KEY_GROUP = "Group";
+        static final String KEY_NEW_GROUP = "NewGroup";
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
+                .append(new KeyedCodec<>(KEY_NAME, Codec.STRING), (d, v) -> d.name = v, d -> d.name).add()
+                .append(new KeyedCodec<>(KEY_EXPECT, Codec.STRING), (d, v) -> d.expect = v, d -> d.expect).add()
+                .append(new KeyedCodec<>(KEY_GROUP, Codec.STRING), (d, v) -> d.group = v, d -> d.group).add()
+                .append(new KeyedCodec<>(KEY_NEW_GROUP, Codec.STRING), (d, v) -> d.newGroup = v, d -> d.newGroup).add()
                 .build();
         String action;
+        String name;
+        String expect;
+        String group;
+        String newGroup;
 
         public Data() {
         }
@@ -72,30 +92,47 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
 
     private final PlayerRef player;
     private final Path dataDir;
-    private final ChecklistData data;
+    private final ChecklistData builtIn;
+    private final CustomTests custom;
     private final ChecklistProgress progress;
+    private ChecklistData data;
     private String category;
     private boolean onlyLeft;
     /** The test whose X is open, so its reasons can be picked. */
     private String xTest;
     private String status = "";
+    /** The "Test ... Delete again" step: the id of the test whose Delete was pressed once. */
+    private String sureDelete;
 
-    private ChecklistPage(PlayerRef player, Path dataDir, ChecklistData data, ChecklistProgress progress) {
+    // The add/edit form
+    private boolean formOpen;
+    private String formEditing;
+    private boolean formSaveItem = true;
+    private boolean formSavePlace = true;
+    private String formName = "";
+    private String formExpect = "";
+    private String formGroup = "";
+    private String formNewGroup = "";
+
+    private ChecklistPage(PlayerRef player, Path dataDir, ChecklistData builtIn, CustomTests custom, ChecklistProgress progress) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
         this.player = player;
         this.dataDir = dataDir;
-        this.data = data;
+        this.builtIn = builtIn;
+        this.custom = custom;
         this.progress = progress;
-        if (!data.categories().isEmpty()) this.category = data.categories().get(0).id;
+        this.data = builtIn;
+        if (!builtIn.categories().isEmpty()) this.category = builtIn.categories().get(0).id;
     }
 
     /** World thread. Opens the checklist for this player. */
     public static void open(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
-                            @Nonnull Path dataDir, @Nonnull ChecklistData data, @Nonnull ChecklistProgress progress) {
+                            @Nonnull Path dataDir, @Nonnull ChecklistData builtIn, @Nonnull CustomTests custom,
+                            @Nonnull ChecklistProgress progress) {
         try {
             Player p = store.getComponent(ref, Player.getComponentType());
             if (p == null) return;
-            p.getPageManager().openCustomPage(ref, store, new ChecklistPage(player, dataDir, data, progress));
+            p.getPageManager().openCustomPage(ref, store, new ChecklistPage(player, dataDir, builtIn, custom, progress));
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the Testing Checklist for " + player.getUsername());
             player.sendMessage(com.skyislands.social.Fr.raw(player, "[SkyIslands] The Testing Checklist could not be opened. The log has why."));
@@ -107,17 +144,30 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
         cmd.set("#Version.Text", "Version " + com.skyislands.SkyIslandsPlugin.VERSION);
-        fill(cmd, events);
+        refresh();
+        fill(ref, store, cmd, events);
+    }
+
+    /** Rebuilds the test list from the built-in tests and the ones added in the game. Keeps the old list if it is broken. */
+    private void refresh() {
+        try {
+            data = ChecklistData.merged(builtIn, custom.categories(), custom.tests());
+        } catch (IllegalArgumentException e) {
+            data = builtIn;
+            status = "The tests added in the game have a problem, so only the built-in tests show: " + e.getMessage();
+        }
     }
 
     // ------------------------------------------------------------------ drawing
 
-    private void fill(UICommandBuilder cmd, UIEventBuilder events) {
+    private void fill(Ref<EntityStore> ref, Store<EntityStore> store, UICommandBuilder cmd, UIEventBuilder events) {
         List<String> all = data.tests().stream().map(t -> t.id).toList();
         int[] c = progress.counts(all);
         cmd.set("#Count.Text", c[0] + " good, " + c[1] + " with an X, " + c[2] + " left");
         cmd.set("#OnlyLeft.Text", onlyLeft ? "Show all" : "Only what's left");
         bind(events, "#OnlyLeft", "only");
+        bind(events, "#Add", "add");
+        cmd.set("#Add.Visible", !formOpen);
         bind(events, "#Close", "close");
         cmd.set("#StatusText.Text", status);
 
@@ -136,36 +186,20 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
             bind(events, row, "cat:" + cat.id);
         }
 
-        // Right column: the tests of the chosen group.
+        // The form, or the tests of the chosen group.
+        cmd.set("#Form.Visible", formOpen);
+        cmd.set("#RowsArea.Visible", !formOpen);
         ChecklistData.Category current = categoryOf(category);
         cmd.set("#CatTitle.Text", current == null ? "" : current.title);
-        cmd.clear("#Rows");
-        List<ChecklistData.Test> shown = current == null ? List.of() : data.inCategory(current.id);
-        int n = 0;
-        for (ChecklistData.Test t : shown) {
-            ChecklistProgress.Entry e = progress.get(t.id);
-            String state = e == null ? null : e.state;
-            if (onlyLeft && ChecklistProgress.OK.equals(state)) continue;
-            String row = "#Rows[" + n + "]";
-            cmd.append("#Rows", ROW_UI);
-            cmd.set(row + " #Mark.Text", ChecklistProgress.OK.equals(state) ? "OK" : ChecklistProgress.BAD.equals(state) ? "X" : "");
-            cmd.set(row + " #Name.Text", t.name + "   (pull #" + t.pull + ", " + t.version + ")");
-            cmd.set(row + " #Expect.Text", t.expect + (t.guess ? "  Claude couldn't check this in Hytale's files, so it's more likely to fail." : ""));
-            bind(events, row + " #Tick", "ok:" + t.id);
-            bind(events, row + " #Bad", "bad:" + t.id);
-            cmd.set(row + " #Give.Visible", t.give != null);
-            if (t.give != null) bind(events, row + " #Give", "give:" + t.id);
-            cmd.set(row + " #Go.Visible", t.go != null);
-            if (t.go != null) bind(events, row + " #Go", "go:" + t.id);
-            n++;
-        }
-        if (n == 0) {
-            cmd.set("#CatTitle.Text", (current == null ? "" : current.title) + (onlyLeft ? "  (all done here)" : ""));
+        if (formOpen) {
+            fillForm(ref, store, cmd, events);
+        } else {
+            fillRows(ref, cmd, events, current);
         }
 
-        // The reasons, after an X.
+        // The reasons, after an X (not while the form is open).
         ChecklistProgress.Entry x = xTest == null ? null : progress.get(xTest);
-        boolean open = x != null && ChecklistProgress.BAD.equals(x.state);
+        boolean open = !formOpen && x != null && ChecklistProgress.BAD.equals(x.state);
         cmd.set("#Reasons.Visible", open);
         if (open) {
             ChecklistData.Test t = data.test(xTest);
@@ -178,6 +212,76 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
                 i++;
             }
         }
+    }
+
+    private void fillRows(Ref<EntityStore> ref, UICommandBuilder cmd, UIEventBuilder events, ChecklistData.Category current) {
+        cmd.clear("#Rows");
+        List<ChecklistData.Test> shown = current == null ? List.of() : data.inCategory(current.id);
+        int n = 0;
+        for (ChecklistData.Test t : shown) {
+            ChecklistProgress.Entry e = progress.get(t.id);
+            String state = e == null ? null : e.state;
+            if (onlyLeft && ChecklistProgress.OK.equals(state)) continue;
+            String row = "#Rows[" + n + "]";
+            cmd.append("#Rows", ROW_UI);
+            cmd.set(row + " #Mark.Text", ChecklistProgress.OK.equals(state) ? "OK" : ChecklistProgress.BAD.equals(state) ? "X" : "");
+            String from = t.own() ? "added in game" : "pull #" + t.pull + ", " + t.version;
+            cmd.set(row + " #Name.Text", t.name + "   (" + from + ")");
+            cmd.set(row + " #Expect.Text", t.expect + (t.guess ? "  Claude couldn't check this in Hytale's files, so it's more likely to fail." : ""));
+            bind(events, row + " #Tick", "ok:" + t.id);
+            bind(events, row + " #Bad", "bad:" + t.id);
+            cmd.set(row + " #Give.Visible", t.give != null);
+            if (t.give != null) bind(events, row + " #Give", "give:" + t.id);
+            boolean canGo = t.go != null || t.place != null;
+            cmd.set(row + " #Go.Visible", canGo);
+            if (canGo) bind(events, row + " #Go", "go:" + t.id);
+            cmd.set(row + " #Edit.Visible", t.own());
+            cmd.set(row + " #Del.Visible", t.own());
+            if (t.own()) {
+                bind(events, row + " #Edit", "edit:" + t.id);
+                bind(events, row + " #Del", "del:" + t.id);
+                cmd.set(row + " #Del.Text", t.id.equals(sureDelete) ? "Sure?" : "Delete");
+            }
+            n++;
+        }
+        if (n == 0) cmd.set("#CatTitle.Text", (current == null ? "" : current.title) + (onlyLeft ? "  (all done here)" : ""));
+    }
+
+    private void fillForm(Ref<EntityStore> ref, Store<EntityStore> store, UICommandBuilder cmd, UIEventBuilder events) {
+        cmd.set("#FormTitle.Text", formEditing == null ? "Add a test" : "Change this test");
+        cmd.set("#Name.Value", formName);
+        cmd.set("#Expect.Value", formExpect);
+        cmd.set("#NewGroup.Value", formNewGroup);
+        List<DropdownEntryInfo> groups = new ArrayList<>();
+        for (ChecklistData.Category c : data.categories()) {
+            groups.add(new DropdownEntryInfo(LocalizableString.fromString(c.title), c.id));
+        }
+        cmd.set("#Group.Entries", groups);
+        cmd.set("#Group.Value", formGroup);
+        // The hand and the place are read now, and again at Save.
+        String held = heldItem(ref, store);
+        boolean hasHeld = !"nothing".equals(held) && !held.startsWith("could not");
+        cmd.set("#SaveItem.Visible", hasHeld);
+        cmd.set("#SaveItem.Text", "Save the item in my hand (" + held + "): " + (formSaveItem ? "yes" : "no"));
+        cmd.set("#SavePlace.Text", "Save this place (" + position() + "): " + (formSavePlace ? "yes" : "no"));
+        cmd.set("#FormHint.Text", "Saving the hand gives the item with Get it. Saving the place makes Take me there go here, in this world only.");
+        cmd.set("#FormSave.Text", formEditing == null ? "Add it" : "Save changes");
+        EventData formFields = new EventData()
+                .append(Data.KEY_NAME, "#Name.Value")
+                .append(Data.KEY_EXPECT, "#Expect.Value")
+                .append(Data.KEY_GROUP, "#Group.Value")
+                .append(Data.KEY_NEW_GROUP, "#NewGroup.Value");
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#SaveItem",
+                withFields(formFields, "tog:item"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#SavePlace",
+                withFields(formFields, "tog:place"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#FormSave",
+                withFields(formFields, "save"), false);
+        bind(events, "#FormCancel", "formcancel");
+    }
+
+    private static EventData withFields(EventData fields, String action) {
+        return fields.append(Data.KEY_ACTION, action);
     }
 
     private ChecklistData.Category categoryOf(String id) {
@@ -194,8 +298,14 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
 
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data d) {
+        if (!IslandProtection.isAdmin(player)) {
+            close();
+            return;
+        }
         String a = d.action == null ? "" : d.action;
+        refresh();
         status = "";
+        if (!a.startsWith("del:")) sureDelete = null;
         try {
             if (a.equals("close")) {
                 close();
@@ -204,6 +314,38 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
                 onlyLeft = !onlyLeft;
             } else if (a.startsWith("cat:")) {
                 category = a.substring(4);
+                formOpen = false;
+            } else if (a.equals("add")) {
+                openForm(null);
+            } else if (a.startsWith("edit:")) {
+                ChecklistData.Test t = custom.find(a.substring(5));
+                if (t != null) openForm(t);
+            } else if (a.startsWith("del:")) {
+                String id = a.substring(4);
+                if (custom.find(id) == null) {
+                    status = "";
+                } else if (!id.equals(sureDelete)) {
+                    sureDelete = id;
+                    status = "Press Delete again to remove it.";
+                } else {
+                    custom.remove(id);
+                    progress.clear(id);
+                    if (id.equals(xTest)) xTest = null;
+                    sureDelete = null;
+                    refresh();
+                    status = "Removed.";
+                }
+            } else if (a.equals("tog:item")) {
+                readForm(d);
+                formSaveItem = !formSaveItem;
+            } else if (a.equals("tog:place")) {
+                readForm(d);
+                formSavePlace = !formSavePlace;
+            } else if (a.equals("save")) {
+                readForm(d);
+                saveForm(ref, store);
+            } else if (a.equals("formcancel")) {
+                formOpen = false;
             } else if (a.startsWith("ok:")) {
                 String id = a.substring(3);
                 ChecklistProgress.Entry e = progress.get(id);
@@ -242,22 +384,57 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
             } else if (a.startsWith("give:")) {
                 status = give(ref, store, data.test(a.substring(5)));
             } else if (a.startsWith("go:")) {
-                ChecklistData.Test t = data.test(a.substring(3));
-                if (t != null && t.go != null) {
-                    CommandManager.get().handleCommand(player, t.go);
-                    status = "Ran /" + t.go + ".";
-                }
+                status = go(ref, store, data.test(a.substring(3)));
             } else {
                 return;
             }
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Testing Checklist: could not save");
             status = "Could not save the checklist. The log has why.";
+        } catch (IllegalArgumentException e) {
+            status = e.getMessage();
         }
         UICommandBuilder cmd = new UICommandBuilder();
         UIEventBuilder events = new UIEventBuilder();
-        fill(cmd, events);
+        fill(ref, store, cmd, events);
         sendUpdate(cmd, events, false);
+    }
+
+    private void openForm(ChecklistData.Test t) {
+        formOpen = true;
+        formEditing = t == null ? null : t.id;
+        formName = t == null ? "" : t.name;
+        formExpect = t == null ? "" : t.expect;
+        formGroup = t == null ? (category == null ? "" : category) : t.category;
+        formNewGroup = "";
+        formSaveItem = t == null || t.give != null;
+        formSavePlace = t == null || t.place != null;
+        status = "";
+    }
+
+    private void readForm(Data d) {
+        formName = d.name == null ? "" : d.name;
+        formExpect = d.expect == null ? "" : d.expect;
+        formGroup = d.group == null ? "" : d.group;
+        formNewGroup = d.newGroup == null ? "" : d.newGroup;
+    }
+
+    /** Saves the form: a new test, or the changed one. Errors stay on the form, with what was typed. */
+    private void saveForm(Ref<EntityStore> ref, Store<EntityStore> store) throws IOException {
+        CustomTests.Input in = new CustomTests.Input();
+        in.name = formName;
+        in.expect = formExpect;
+        in.group = formGroup;
+        in.newGroup = formNewGroup;
+        in.give = formSaveItem ? heldItemId(ref, store) : null;
+        in.place = formSavePlace ? placeNow(store) : null;
+        in.addedBy = player.getUsername();
+        ChecklistData.Test saved = formEditing == null ? custom.add(in, now()) : custom.edit(formEditing, in);
+        formOpen = false;
+        formEditing = null;
+        refresh();
+        category = saved.category;
+        status = "Saved: " + saved.name + ".";
     }
 
     /** Gives one item to the tester (inventory full: says so, gives nothing). */
@@ -276,6 +453,30 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         }
     }
 
+    /** "Take me there": runs the test's command, or teleports to its saved place in the same world. */
+    private String go(Ref<EntityStore> ref, Store<EntityStore> store, ChecklistData.Test t) {
+        if (t == null) return "";
+        if (t.place != null) {
+            World world = store.getExternalData().getWorld();
+            if (world == null || t.place.world == null || !t.place.world.equals(world.getName())) {
+                return "That place is in another world. Go there yourself, then try again.";
+            }
+            try {
+                store.putComponent(ref, Teleport.getComponentType(),
+                        Teleport.createForPlayer(world, new Transform(new Vector3d(t.place.x, t.place.y, t.place.z), new Rotation3f())));
+                return "Took you to the saved place.";
+            } catch (RuntimeException | LinkageError e) {
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Testing Checklist: could not teleport for " + t.id);
+                return "Could not take you there. The log has why.";
+            }
+        }
+        if (t.go != null) {
+            CommandManager.get().handleCommand(player, t.go);
+            return "Ran /" + t.go + ".";
+        }
+        return "";
+    }
+
     /** Writes the report of an X: what the game shows about the tester at that moment (no chat, no other players). */
     private void writeReport(Ref<EntityStore> ref, Store<EntityStore> store, String testId, List<String> reasons) {
         ChecklistData.Test t = data.test(testId);
@@ -291,12 +492,13 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         s.recentErrors = ErrorTail.recent();
         try {
             ChecklistReport.write(dataDir, t, s);
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Testing Checklist: could not write the report for " + testId);
             status = "Could not write the report file. The log has why.";
         }
     }
 
+    /** The item in the hand as "id xN", or "nothing". */
     private String heldItem(Ref<EntityStore> ref, Store<EntityStore> store) {
         try {
             ItemStack s = InventoryComponent.getItemInHand(store, ref);
@@ -304,6 +506,16 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
             return s.getItemId() + " x" + s.getQuantity();
         } catch (RuntimeException | LinkageError e) {
             return "could not read";
+        }
+    }
+
+    /** The item id in the hand, or null when there is none. */
+    private String heldItemId(Ref<EntityStore> ref, Store<EntityStore> store) {
+        try {
+            ItemStack s = InventoryComponent.getItemInHand(store, ref);
+            return s == null || s.isEmpty() ? null : s.getItemId();
+        } catch (RuntimeException | LinkageError e) {
+            return null;
         }
     }
 
@@ -323,6 +535,22 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
             return String.format(Locale.ROOT, "%.1f %.1f %.1f", p.x, p.y, p.z);
         } catch (RuntimeException | LinkageError e) {
             return "could not read";
+        }
+    }
+
+    /** The place where the tester stands, in this world. Null when it can't be read. */
+    private ChecklistData.Place placeNow(Store<EntityStore> store) {
+        try {
+            World world = store.getExternalData().getWorld();
+            Vector3d p = player.getTransform().getPosition();
+            ChecklistData.Place place = new ChecklistData.Place();
+            place.world = world == null ? "" : world.getName();
+            place.x = p.x;
+            place.y = p.y;
+            place.z = p.z;
+            return place;
+        } catch (RuntimeException | LinkageError e) {
+            return null;
         }
     }
 
