@@ -1,21 +1,97 @@
-$S = "SkyStyle.ui";
+// Pull #22: the Island Card, top left, while a player visits: the whole card (#Big) for a while, then the small one
+// (#Small). The Java shows one of the two, one of the 13 borders in it, and fills the texts. Every border picture is twice
+// the size it's shown at, and is never stretched. #BigEdge and #SmallEdge are only shown when a border can't be.
+@Title = LabelStyle(FontSize: 18, RenderBold: true, TextColor: #E2B65B, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9);
+@Mood = LabelStyle(FontSize: 12, RenderItalics: true, TextColor: #E2B65B, VerticalAlignment: Center);
+@Story = LabelStyle(FontSize: 12, TextColor: #f0f0f0, Wrap: true);
+@StoryTight = LabelStyle(FontSize: 11, TextColor: #f0f0f0, Wrap: true);
+@StoryTiny = LabelStyle(FontSize: 9, TextColor: #f0f0f0, Wrap: true);
+@Roles = LabelStyle(FontSize: 12, TextColor: #ffd27f, Wrap: true);
+@RolesTight = LabelStyle(FontSize: 11, TextColor: #ffd27f, Wrap: true);
+@RolesTiny = LabelStyle(FontSize: 9, TextColor: #ffd27f, Wrap: true);
 
-// Pull #22, item 1: the Island Card, top left, on the screen while a player visits. The Java sets the title, the mood,
-// the story and roles (the story and roles only on the big card) and the mood's colour for the edge and the text.
-Group #CardEdge {
-  Anchor: (Left: 16, Top: 16, Width: 340);
-  Background: (Color: #F2A541);
-  Padding: (Full: 2);
+Group #CardRoot {
+  Anchor: (Left: 16, Top: 16, Width: 420, Height: 220);
 
-  Group #CardBox {
-    LayoutMode: Top;
-    Background: (Color: #0d1322(0.92));
-    Padding: (Full: 12);
+  Group #Big {
+    Anchor: (Left: 0, Top: 0, Width: 420, Height: 220);
+    Visible: false;
 
-    Group #CardOrnament { Anchor: (Height: 40, Width: 40); }
-    Label #CardTitle { Anchor: (Height: 26); Style: (FontSize: 18, RenderBold: true, TextColor: #E2B65B, Wrap: true); }
-    Label #CardMood { Anchor: (Height: 20, Top: 2); Style: (FontSize: 13, RenderItalics: true, TextColor: #E2B65B); }
-    Label #CardStory { Anchor: (Top: 8); Style: (FontSize: 13, TextColor: #ffffff(0.9), Wrap: true); }
-    Label #CardRoles { Anchor: (Top: 6); Style: (FontSize: 13, TextColor: #ffd27f, Wrap: true); }
+    Group #BigEdge {
+      Anchor: (Left: 8, Top: 24, Width: 404, Height: 188);
+      Background: (Color: #E2B65B);
+      Padding: (Full: 2);
+      Visible: false;
+      Group { Anchor: (Full: 0); Background: (Color: #0d1322(0.95)); }
+    }
+    Group #BigNONE { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_NONE.png"; Visible: false; }
+    Group #BigCOZY { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_COZY.png"; Visible: false; }
+    Group #BigSPOOKY { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_SPOOKY.png"; Visible: false; }
+    Group #BigWILD { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_WILD.png"; Visible: false; }
+    Group #BigMYSTERIOUS { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_MYSTERIOUS.png"; Visible: false; }
+    Group #BigCHEERFUL { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_CHEERFUL.png"; Visible: false; }
+    Group #BigDREAMY { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_DREAMY.png"; Visible: false; }
+    Group #BigGRIM { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_GRIM.png"; Visible: false; }
+    Group #BigPEACEFUL { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_PEACEFUL.png"; Visible: false; }
+    Group #BigLONELY { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_LONELY.png"; Visible: false; }
+    Group #BigFROSTY { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_FROSTY.png"; Visible: false; }
+    Group #BigREGAL { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_REGAL.png"; Visible: false; }
+    Group #BigROWDY { Anchor: (Left: 0, Top: 0, Width: 420, Height: 220); Background: "CardBig_ROWDY.png"; Visible: false; }
+
+    Label #BigTitle { Anchor: (Left: 22, Top: 52, Width: 376, Height: 25); Style: @Title; }
+
+    // without a picture
+    Group #Plain {
+      Anchor: (Left: 22, Top: 77, Width: 376, Height: 123);
+      Label #PlainMood { Anchor: (Left: 0, Top: 0, Width: 376, Height: 17); Style: @Mood; }
+      Label #PlainStory { Anchor: (Left: 0, Top: 18, Width: 376, Height: 70); Style: @Story; Visible: false; }
+      Label #PlainStoryTiny { Anchor: (Left: 0, Top: 18, Width: 376, Height: 70); Style: @StoryTiny; Visible: false; }
+      Label #PlainRoles { Anchor: (Left: 0, Top: 88, Width: 376, Height: 35); Style: @Roles; Visible: false; }
+      Label #PlainRolesTiny { Anchor: (Left: 0, Top: 88, Width: 376, Height: 35); Style: @RolesTiny; Visible: false; }
+    }
+
+    // with a picture
+    Group #Pictured {
+      Anchor: (Left: 22, Top: 77, Width: 376, Height: 123);
+      Visible: false;
+      Group { Anchor: (Left: 0, Top: 3, Width: 98, Height: 74); Background: (Color: #c9a85a(0.75)); }
+      Group #CardPicture { Anchor: (Left: 1, Top: 4, Width: 96, Height: 72); }
+      Label #PicMood { Anchor: (Left: 0, Top: 80, Width: 98, Height: 17); Style: @Mood; }
+      Label #PicStory { Anchor: (Left: 106, Top: 0, Width: 270, Height: 92); Style: @StoryTight; Visible: false; }
+      Label #PicStoryTiny { Anchor: (Left: 106, Top: 0, Width: 270, Height: 92); Style: @StoryTiny; Visible: false; }
+      Label #PicRoles { Anchor: (Left: 106, Top: 92, Width: 270, Height: 31); Style: @RolesTight; Visible: false; }
+      Label #PicRolesTiny { Anchor: (Left: 106, Top: 92, Width: 270, Height: 31); Style: @RolesTiny; Visible: false; }
+    }
+  }
+
+  Group #Small {
+    Anchor: (Left: 0, Top: 0, Width: 230, Height: 55);
+    Visible: false;
+
+    Group #SmallEdge {
+      Anchor: (Left: 4, Top: 4, Width: 222, Height: 47);
+      Background: (Color: #E2B65B);
+      Padding: (Full: 2);
+      Visible: false;
+      Group { Anchor: (Full: 0); Background: (Color: #0d1322(0.95)); }
+    }
+    Group #SmallNONE { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_NONE.png"; Visible: false; }
+    Group #SmallCOZY { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_COZY.png"; Visible: false; }
+    Group #SmallSPOOKY { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_SPOOKY.png"; Visible: false; }
+    Group #SmallWILD { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_WILD.png"; Visible: false; }
+    Group #SmallMYSTERIOUS { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_MYSTERIOUS.png"; Visible: false; }
+    Group #SmallCHEERFUL { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_CHEERFUL.png"; Visible: false; }
+    Group #SmallDREAMY { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_DREAMY.png"; Visible: false; }
+    Group #SmallGRIM { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_GRIM.png"; Visible: false; }
+    Group #SmallPEACEFUL { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_PEACEFUL.png"; Visible: false; }
+    Group #SmallLONELY { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_LONELY.png"; Visible: false; }
+    Group #SmallFROSTY { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_FROSTY.png"; Visible: false; }
+    Group #SmallREGAL { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_REGAL.png"; Visible: false; }
+    Group #SmallROWDY { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_ROWDY.png"; Visible: false; }
+
+    Label #SmallTitle {
+      Anchor: (Left: 52, Top: 15, Width: 164, Height: 25);
+      Style: (FontSize: 14, RenderBold: true, TextColor: #E2B65B, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 7);
+    }
   }
 }

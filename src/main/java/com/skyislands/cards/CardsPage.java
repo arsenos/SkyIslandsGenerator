@@ -7,7 +7,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
-import com.hypixel.hytale.server.core.entity.entities.Player;
+
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.DropdownEntryInfo;
 import com.hypixel.hytale.server.core.ui.LocalizableString;
@@ -23,6 +23,7 @@ import com.skyislands.cards.CardStore.Picture;
 import com.skyislands.grid.IslandPlot;
 import com.skyislands.protect.IslandProtection;
 import com.skyislands.social.Fr;
+import com.skyislands.ui.OpenPages;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -31,7 +32,7 @@ import java.util.List;
 /**
  * Pull #22: the menu for a player's Character Cards, and the same menu for an island's Island Cards. First the list (use,
  * change, delete, new, no card), then the lines of one card and its look from a list: the frame of a character, the mood of an
- * Island Card. An Island Card also has its picture there.
+ * Island Card. While pictures are on, an Island Card also has its picture there, and a character the player's avatar.
  */
 public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
 
@@ -53,7 +54,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
                 .append(new KeyedCodec<>(KEY_LINK, Codec.STRING), (d, v) -> d.link = v, d -> d.link).add()
                 .append(new KeyedCodec<>(KEY_LOOK, Codec.STRING), (d, v) -> d.look = v, d -> d.look).add()
                 .build();
-        /** "close", "new", "none", "use:id", "edit:id", "delete:id", "back", "save", "pic:N", "load", "look". */
+        /** "close", "new", "none", "use:id", "edit:id", "delete:id", "back", "save", "pic:N", "load", "look", "avatar". */
         String action;
         /** What is typed in the four boxes, sent with every button of the card itself. */
         String l0, l1, l2, l3;
@@ -78,6 +79,9 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
     private String look = "";
     private Picture picture = Picture.TOP;
     private boolean loading;
+    /** The avatar's picture as this player's game knows it, or null while it isn't there. */
+    private String avatar;
+    private World world;
     /** Id of the card whose Delete was pressed once. */
     private String sure;
     private String status = "";
@@ -102,7 +106,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         com.skyislands.ui.IslandMapPage.show(store, ref, new CardsPage(service, player, true, plot.id()));
         // the views show the island as it is now; only from the world it's in
         World world = store.getExternalData().getWorld();
-        if (IslandService.isSkyWorld(world)) CardPictures.drawViews(world, plot, () -> { });
+        if (Cards.pictures() && IslandService.isSkyWorld(world)) CardPictures.drawViews(world, plot, () -> { });
     }
 
     private String t(String en) {
@@ -127,7 +131,8 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         cmd.append(PAGE_UI);
         cmd.set("#PageTitle.Text", t(island ? "Island Cards" : "Character Cards"));
         Fr.ui(cmd, player, "#Close.Text", "Close", "#New.Text", "New card", "#None.Text", "Use no card", "#Back.Text", "Back", "#Save.Text", "Save",
-                "#PictureLabel.Text", "Picture", "#LinkLabel.Text", "Or your own", "#Load.Text", "Load");
+                "#PictureLabel.Text", "Picture", "#LinkLabel.Text", "Or your own", "#Load.Text", "Load",
+                "#AvatarLabel.Text", "My picture", "#UpdatePicture.Text", "Update my picture");
         String[] labels = island ? new String[]{"Title", "Story", "Roles wanted"} : new String[]{"Name", "Role", "Homeland", "Story"};
         String[] hints = island
                 ? new String[]{"Needed. Like: The Lantern Tavern", "What is going on here?", "Like: cook, guard, stranger"}
@@ -141,15 +146,32 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         cmd.set("#Look.Entries", looks());
         events.addEventBinding(CustomUIEventBindingType.ValueChanged, "#Look",
                 new EventData().append(Data.KEY_ACTION, "look").append(Data.KEY_LOOK, "#Look.Value"), false);
-        cmd.set("#PictureBox.Visible", island);
+        cmd.set("#Ornaments.Visible", island);
+        cmd.set("#PictureBox.Visible", island && Cards.pictures());
+        cmd.set("#AvatarBox.Visible", !island && Cards.pictures());
         for (int i = 0; i < PICTURE_NAMES.length; i++) bindTyped(events, "#Pic" + i, "pic:" + i);
         bindTyped(events, "#Save", "save");
         bindTyped(events, "#Load", "load");
+        bindTyped(events, "#UpdatePicture", "avatar");
         bind(events, "#Back", "back");
         bind(events, "#Close", "close");
         bind(events, "#New", "new");
         bind(events, "#None", "none");
         fill(cmd, events);
+        world = store.getExternalData().getWorld();
+        showAvatar();
+    }
+
+    /** Characters: puts the saved avatar in the menu once this player's game has the picture. */
+    private void showAvatar() {
+        if (island || !Cards.pictures()) return;
+        PictureSender.show(player, Cards.avatar(player.getUuid()), AvatarSource.SIZE, name -> world.execute(() -> {
+            avatar = name;
+            if (!OpenPages.isOpen(player, this)) return;
+            UICommandBuilder cmd = new UICommandBuilder();
+            fillLook(cmd);
+            sendUpdate(cmd, new UIEventBuilder(), false);
+        }));
     }
 
     private void fill(UICommandBuilder cmd, UIEventBuilder events) {
@@ -167,7 +189,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         cmd.set("#Hint.Text", t(cards.isEmpty()
                 ? island ? "Give your island a story. Visitors see the card when they arrive. Nobody has to play along."
                 : "Make a character to play. You never have to, and you can change any time."
-                : active == null ? "No card is in use right now." : island ? "Visitors see the card that is in use." : "Players see the card that is in use when they click you."));
+                : active == null ? "No card is in use right now." : island ? "Visitors see the card that is in use." : "Players see the card that is in use when they look at you and press the Use key (F)."));
         cmd.set("#New.Visible", cards.size() < (island ? CardStore.MAX_ISLAND_CARDS : CardStore.MAX_CHARACTERS));
         cmd.set("#None.Visible", active != null);
         cmd.clear("#Rows");
@@ -202,10 +224,20 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
 
     private void fillLook(UICommandBuilder cmd) {
         cmd.set("#LookHint.Text", t(island ? CardLook.mood(look).about : "What the edge of the card looks like"));
+        if (island) {
+            for (CardLook.Mood m : CardLook.Mood.values()) cmd.set("#Orn" + m.name() + ".Visible", m == CardLook.mood(look));
+        } else {
+            cmd.set("#AvatarHint.Text", t(Cards.avatar(player.getUuid()) == null ? "No picture of your avatar yet. Press the button to get one."
+                    : "Your avatar is on your cards. After you change your look, it can take up to a day."));
+            if (avatar != null) {
+                cmd.set("#AvatarPicture.Background", avatar);
+                cmd.set("#AvatarPicture.Visible", true);
+            }
+        }
     }
 
     private void fillPictures(UICommandBuilder cmd) {
-        if (!island) return;
+        if (!island || !Cards.pictures()) return;
         Card saved = editing.isEmpty() ? null : Cards.store().card(true, owner, editing);
         for (int i = 0; i < PICTURE_NAMES.length; i++) cmd.set("#Pic" + i + ".Text", (picture.ordinal() == i ? "> " : "") + t(PICTURE_NAMES[i]));
         cmd.set("#Pic5.Visible", saved != null && !saved.pictureFrom.isEmpty());
@@ -287,7 +319,15 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         } else if (a.startsWith("pic:") && editing != null && a.length() == 5) {
             int n = a.charAt(4) - '0';
             if (n >= 0 && n < PICTURE_NAMES.length) picture = Picture.values()[n];
-        } else if (a.equals("load") && island && editing != null && !editing.isEmpty() && !loading) {
+        } else if (a.equals("avatar") && !island && editing != null && !loading) {
+            loading = true;
+            status = "Getting your new picture...";
+            World home = store.getExternalData().getWorld();
+            Cards.updateAvatar(player.getUuid(), answer -> home.execute(() -> {
+                answered(answer);
+                showAvatar();
+            }));
+        } else if (a.equals("load") && island && Cards.pictures() && editing != null && !editing.isEmpty() && !loading) {
             loading = true;
             status = "Loading your picture...";
             World home = store.getExternalData().getWorld();
@@ -303,31 +343,22 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
 
     /** World thread: the Discord picture came in, or didn't. */
     private void loaded(String card, String problem) {
-        loading = false;
-        if (!stillOpen()) return;
         if (problem == null && card.equals(editing)) picture = Picture.OWN;
-        status = problem == null ? "Your picture is on the card now." : problem;
+        answered(problem == null ? "Your picture is on the card now." : problem);
+    }
+
+    /** World thread: a late answer. In the menu while it's open, else in chat. */
+    private void answered(String text) {
+        loading = false;
+        if (!OpenPages.isOpen(player, this)) {
+            if (player.isValid()) player.sendMessage(Fr.raw(player, "[Sky Islands] " + text));
+            return;
+        }
+        status = text;
         UICommandBuilder cmd = new UICommandBuilder();
         UIEventBuilder events = new UIEventBuilder();
         fill(cmd, events);
-        try {
-            sendUpdate(cmd, events, false);
-        } catch (RuntimeException e) {
-            // closed meanwhile
-        }
-    }
-
-    /** False when the player closed the menu or opened another one (the same check as the chest menu). */
-    private boolean stillOpen() {
-        try {
-            Ref<EntityStore> ref = player.getReference();
-            if (ref == null || !ref.isValid()) return false;
-            Player p = ref.getStore().getComponent(ref, Player.getComponentType());
-            if (p == null) return false;
-            return p.getPageManager().getClass().getMethod("getCustomPage").invoke(p.getPageManager()) == this;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            return true;   // can't tell on this server version
-        }
+        sendUpdate(cmd, events, false);
     }
 
     private static String nz(String s) {

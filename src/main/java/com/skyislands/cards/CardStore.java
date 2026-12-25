@@ -273,6 +273,21 @@ public final class CardStore {
         return true;
     }
 
+    /** Staff: no card of this island shows its owner's own picture any more. The cards as they were before. */
+    public synchronized List<Card> removeOwnPictures(String plotId) {
+        List<Card> out = new ArrayList<>();
+        Deck d = data.islands.get(plotId);
+        if (d != null) for (Card c : d.cards) {
+            if (c.pictureFrom.isEmpty() && c.picture != Picture.OWN) continue;
+            out.add(c.copy());
+            c.picture = Picture.TOP;
+            c.pictureBy = "";
+            c.pictureFrom = "";
+            c.revision++;
+        }
+        return out;
+    }
+
     /** True the first time this player gets a card on this island; remembered from then on. */
     public synchronized boolean firstVisit(String playerUuid, String plotId) {
         return data.seen.computeIfAbsent(playerUuid, k -> new LinkedHashSet<>()).add(plotId);

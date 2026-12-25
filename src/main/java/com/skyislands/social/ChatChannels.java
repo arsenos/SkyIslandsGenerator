@@ -190,13 +190,17 @@ public final class ChatChannels {
     /** Pull #21: the small blue line that says which chat you're in. Shown on joining and on every switch. */
     public static void showWhere(@Nonnull PlayerRef p) {
         if (!enabled()) return;
+        p.sendMessage(Fr.raw(p, where(p)).color(BLUE));
+        p.sendMessage(Fr.raw(p, "Switch with /en, /fr or /all.").color(BLUE));
+    }
+
+    /** Which chat this player talks in and sees, in English. */
+    static String where(@Nonnull PlayerRef p) {
         String t = talksIn(p);
         boolean en = hears(p.getUuid(), Lang.EN), fr = hears(p.getUuid(), Lang.FR);
-        String line = ALL.equals(t) ? "You're in both chats, English and French."
+        return ALL.equals(t) ? "You're in both chats, English and French."
                 : Lang.FR.equals(t) ? (en ? "You're in the French chat. You see the English one too." : "You're in the French chat. The English one is off.")
                 : fr ? "You're in the English chat. You see the French one too." : "You're in the English chat. The French one is off.";
-        p.sendMessage(Fr.raw(p, line).color(BLUE));
-        p.sendMessage(Fr.raw(p, "Switch with /en, /fr or /all.").color(BLUE));
     }
 
     /** "/chat": what this player hears. */

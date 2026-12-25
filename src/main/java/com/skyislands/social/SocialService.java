@@ -118,9 +118,11 @@ public final class SocialService {
         postStatus(true);
         postNews();
         syncFeatures(dir);
+        ChatLine.install();   // Pull #22
     }
 
     public static synchronized void stop() {
+        ChatLine.stop();
         ScheduledExecutorService s = scheduler;
         scheduler = null;
         if (s != null) {

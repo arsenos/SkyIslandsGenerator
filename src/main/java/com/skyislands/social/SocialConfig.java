@@ -82,9 +82,24 @@ public final class SocialConfig {
 
     /**
      * Pull #22: number (id) of the Discord channel where players post pictures for their Island Card. When it's set, only
-     * picture links from that channel work, so staff see every picture there first; empty = any Discord channel.
+     * picture links from that channel work, so staff see every picture there first; empty = nobody can load a picture.
      */
     public String discordPictureChannel = "";
+
+    /**
+     * Pull #22: pictures on the cards: the avatar on a Character Card, the island or the owner's own picture on an Island
+     * Card. Off = nothing is fetched, drawn or sent to players, and the cards show text only. The avatars come from
+     * crafthead.net, which gets the player's Hytale id (UUID) and nothing else. Restart after a change.
+     */
+    public boolean cardPictures = false;
+
+    /**
+     * Pull #22: the blue line just under the chat box that says which chat you talk in. Left and Bottom are its place
+     * (the chat box is 48 from the left; its lower edge is 256 from the bottom).
+     */
+    public boolean chatLineOnScreen = false;
+    public int chatLineLeft = 48;
+    public int chatLineBottom = 228;
 
     public boolean borderSparkles = true;
 

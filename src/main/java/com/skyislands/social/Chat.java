@@ -40,6 +40,11 @@ public final class Chat {
         return true;
     }
 
+    /** Pull #22: this player's normal lines go to the island they're on. */
+    static boolean inIslandChat(@Nonnull UUID id) {
+        return ISLAND_CHAT.contains(id);
+    }
+
     public static void forget(@Nonnull UUID id) {
         ISLAND_CHAT.remove(id);
         NOWHERE_WARN.remove(id);

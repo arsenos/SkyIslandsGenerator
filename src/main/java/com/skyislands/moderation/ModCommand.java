@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
  * Pull #22: what a Moderator may do besides /reports: mute, unmute, see the mutes, and undo a griefer's edits.
  *
  * /mod mute &lt;player&gt; [minutes] | unmute &lt;player&gt; | mutes | rollback &lt;player&gt; &lt;minutes&gt;
+ * /mod cardpicture (takes the owner's own pictures off the Island Cards of the island you stand on)
  * /mod kick &lt;player&gt; [reason] | tempban &lt;player&gt; &lt;time&gt; [reason] (7 days at most) | untempban &lt;player&gt;
  *
  * <p>Kick and temporary ban run EssentialsPlus's own commands as the console, after our rank and staff checks, so
@@ -43,6 +44,28 @@ public final class ModCommand extends AbstractCommandCollection {
         addSubCommand(new Kick());
         addSubCommand(new TempBan());
         addSubCommand(new UnTempBan());
+        addSubCommand(new CardPicture());
+    }
+
+    /** /mod cardpicture: the island you stand on. */
+    static final class CardPicture extends CommandBase {
+        CardPicture() {
+            super("cardpicture", "Remove the owner's own pictures from the Island Cards of the island you stand on");
+            setPermissionGroup(GameMode.Adventure);
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            PlayerRef caller = staff(ctx);
+            if (caller == null) return;
+            var plot = com.skyislands.social.Chat.islandUnder(caller);
+            if (plot == null) {
+                say(ctx, "Stand on the island whose card picture you want to remove.");
+                return;
+            }
+            int n = com.skyislands.cards.Cards.removeOwnPictures(plot.id(), caller.getUsername());
+            say(ctx, n == 0 ? "The cards of this island have no picture of their own." : "Removed. The cards of this island show the island again.");
+        }
     }
 
     /** Longest temporary ban a Moderator can give: 7 days. A permanent ban stays with operators (/ban). */

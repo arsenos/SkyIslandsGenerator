@@ -14,7 +14,7 @@ import com.skyislands.worldgen.ShaperCache;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import javax.imageio.ImageIO;
+
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -229,6 +229,11 @@ final class CardPictures {
             done.accept("Wait a few seconds before you load another picture.");
             return;
         }
+        if (com.skyislands.social.SocialConfig.get().discordPictureChannel.isBlank()) {
+            // staff have to be able to see every picture: only the server's own pictures channel counts
+            done.accept("Your own pictures aren't open yet: the staff still have to pick the Discord channel for them.");
+            return;
+        }
         LAST_LOAD.put(byUuid, now);
         w.execute(() -> {
             String answer;
@@ -275,9 +280,14 @@ final class CardPictures {
     }
 
     private static void write(Path file, BufferedImage img) throws IOException {
+        write(file, AvatarPictures.png(img));
+    }
+
+    /** Temp file and move: the old picture stays until the new one is complete. */
+    static void write(Path file, byte[] png) throws IOException {
         Files.createDirectories(file.getParent());
         Path tmp = file.resolveSibling(file.getFileName() + "." + Thread.currentThread().threadId() + ".tmp");
-        if (!ImageIO.write(img, "png", tmp.toFile())) throw new IOException("no PNG writer");
+        Files.write(tmp, png);
         Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 }

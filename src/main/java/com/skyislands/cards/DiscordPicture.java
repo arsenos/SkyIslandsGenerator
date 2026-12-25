@@ -100,7 +100,7 @@ public final class DiscordPicture {
     }
 
     /** Null when it takes too long. */
-    private static byte[] readAtMost(InputStream in, int max, long deadline) throws java.io.IOException {
+    static byte[] readAtMost(InputStream in, int max, long deadline) throws java.io.IOException {
         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
         byte[] buf = new byte[16384];
         int n;

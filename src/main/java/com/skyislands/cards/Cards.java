@@ -22,14 +22,11 @@ import java.util.logging.Level;
  * Pull #22: Character Cards and Island Cards on the server: loads and saves them, looks who is on which island and hands
  * it to {@link CardWatch}, and gives the character's name to island chat.
  *
- * <p><b>Everything is off until {@link #screen} is set.</b> How a card is drawn over the game (and how a click on a player
- * arrives) has to be looked up in Hytale's files first. Until then the commands aren't registered, the island menu has no
- * card buttons, nothing is loaded and nothing is written, so players never meet half a feature. What's left to do:
- * <ol>
- *   <li>a {@link CardWatch.Screen} that draws the Island Card (big and small) top left, with {@link CardPictures#fileFor};</li>
- *   <li>set {@link #screen} to it below;</li>
- *   <li>the Character Card top right when a player is clicked ({@link #character}), and the avatar picture.</li>
- * </ol>
+ * <p>{@link CardScreen} draws the Island Card top left and {@link CharacterCard} the Character Card top right. Setting
+ * {@link #screen} to null switches it all off: no commands, no buttons, no files.
+ *
+ * <p>Pictures on the cards (avatars, views of the island, the owner's own) are off until {@code cardPictures} is true in
+ * social.json. Off means: nothing is fetched, drawn or sent, and the menu has no picture buttons.
  */
 public final class Cards {
 
@@ -44,6 +41,9 @@ public final class Cards {
     private static volatile IslandProtection protection;
     private static ScheduledExecutorService worker;
     private static volatile boolean dirty;
+    private static volatile AvatarPictures avatars;
+    /** An avatar that couldn't be fetched is tried once more after this long. */
+    private static final long AVATAR_RETRY_MS = 10 * 60_000L;
 
     private Cards() {
     }
@@ -51,6 +51,11 @@ public final class Cards {
     /** True once cards can be shown; before that nothing of them is visible anywhere. */
     public static boolean ready() {
         return screen != null;
+    }
+
+    /** The one setting for every picture on the cards. */
+    static boolean pictures() {
+        return com.skyislands.social.SocialConfig.get().cardPictures;
     }
 
     /** From the plugin's setup(), after the chat filter. Never throws. */
@@ -65,7 +70,10 @@ public final class Cards {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read cards.json; the cards start empty (the old file is kept as cards.json.broken).");
         }
         CardPictures.install(dir.resolve("card-pictures"));
-        CharacterCard.install(plugin);
+        PictureSender.install();
+        avatars = new AvatarPictures(dir.resolve("card-pictures").resolve("avatars"),
+                id -> AvatarSource.fetch(AvatarSource.address(AvatarSource.SERVICE, id)), AVATAR_RETRY_MS);
+        CharacterCard.install();
         protection = new IslandProtection(service.registry());
         store = s;
         CardWatch watch = new CardWatch(plot -> s.active(true, plot),
@@ -82,7 +90,10 @@ public final class Cards {
         });
         worker.scheduleWithFixedDelay(() -> {
             try {
-                watch.tick(System.currentTimeMillis(), where());
+                Map<String, String> where = where();
+                AvatarPictures a = avatars;
+                if (a != null && pictures()) where.keySet().forEach(id -> a.seen(java.util.UUID.fromString(id)));
+                watch.tick(System.currentTimeMillis(), where);
                 if (dirty) write();
             } catch (Throwable t) {
                 LOG.at(Level.FINE).withCause(t).log("[SkyIslands] Card tick failed");
@@ -95,6 +106,11 @@ public final class Cards {
         worker = null;
         if (w == null) return;
         w.shutdownNow();
+        CharacterCard.stop();
+        PictureSender.stop();
+        AvatarPictures a = avatars;
+        avatars = null;
+        if (a != null) a.stop();
         CardPictures.stop();
         if (dirty) write();
     }
@@ -123,6 +139,43 @@ public final class Cards {
         } catch (Exception e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not save cards.json");
         }
+    }
+
+    /** The saved picture of a player's avatar, or null when there is none or pictures are off. */
+    @Nullable
+    static Path avatar(@Nonnull java.util.UUID player) {
+        AvatarPictures a = avatars;
+        return a == null || !pictures() ? null : a.file(player);
+    }
+
+    /** "Update my picture": the answer comes in English, from a background thread. */
+    static void updateAvatar(@Nonnull java.util.UUID player, @Nonnull java.util.function.Consumer<String> done) {
+        AvatarPictures a = avatars;
+        if (a == null || !pictures()) done.accept("Pictures are off on this server right now.");
+        else a.update(player, System.currentTimeMillis(), done);
+    }
+
+    /** Draws the views of an island whose card has none yet. {@code done}: from a background thread, when they're there. */
+    static void drawViews(@Nonnull String plotId, @Nullable com.hypixel.hytale.server.core.universe.world.World world, @Nonnull Runnable done) {
+        IslandProtection p = protection;
+        if (p == null || !IslandService.isSkyWorld(world)) return;
+        p.registry().findById(plotId).ifPresent(plot -> CardPictures.drawViews(world, plot, done));
+    }
+
+    /**
+     * Staff take the owner's own pictures off every card of an island (the cards show the island from above again).
+     * Answers how many there were.
+     */
+    public static int removeOwnPictures(@Nonnull String plotId, @Nonnull String by) {
+        CardStore s = store;
+        if (s == null) return 0;
+        java.util.List<CardStore.Card> gone = s.removeOwnPictures(plotId);
+        for (CardStore.Card c : gone) {
+            CardPictures.forgetOwn(plotId, c.id);
+            LOG.at(Level.INFO).log("[SkyIslands] " + by + " removed a Discord picture from a card of " + plotId + ": " + c.pictureFrom + " (put there by " + c.pictureBy + ")");
+        }
+        if (!gone.isEmpty()) changed();
+        return gone.size();
     }
 
     /** Only when {@link #ready()}. */

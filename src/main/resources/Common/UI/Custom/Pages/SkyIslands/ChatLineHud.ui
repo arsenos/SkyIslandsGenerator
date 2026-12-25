@@ -1,0 +1,7 @@
+// Pull #22: the blue line that says which chat you talk in, just under the chat box. Off by default; the Java sets the
+// text and the place (social.json).
+Group #ChatLineBox {
+  Anchor: (Left: 48, Bottom: 228, Width: 500, Height: 22);
+
+  Label #ChatLineText { Anchor: (Left: 8, Top: 0, Width: 484, Height: 22); Style: (FontSize: 13, TextColor: #5aa9ff, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9); }
+}

@@ -1,0 +1,245 @@
+package com.skyislands.cards;
+
+import com.sun.net.httpserver.HttpServer;
+
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Pull #22, last session: avatar pictures (a pretend picture service, saving, never losing one), the queue of pictures to
+ * a player's game, texts that fit, and the card layouts against their border pictures. No server needed.
+ */
+public class PicturesTest {
+
+    private static int failures;
+
+    static void check(String name, boolean ok) {
+        System.out.println((ok ? "ok   " : "FAIL ") + name);
+        if (!ok) failures++;
+    }
+
+    static BufferedImage person(Color c) {
+        BufferedImage i = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = i.createGraphics();
+        g.setColor(c);
+        g.fillRect(60, 10, 136, 246);
+        g.setColor(Color.MAGENTA);
+        g.fillRect(0, 215, 256, 41);   // the lower torso: must be cut off
+        g.dispose();
+        return i;
+    }
+
+    public static void main(String[] args) throws Exception {
+        source();
+        saving();
+        queue();
+        texts();
+        layouts();
+        staff();
+        System.out.println(failures == 0 ? "ok   all" : "FAIL " + failures);
+        System.exit(failures == 0 ? 0 : 1);
+    }
+
+    static void source() throws Exception {
+        HttpServer h = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        List<String> asked = new ArrayList<>();
+        byte[] good = AvatarPictures.png(person(Color.GREEN)), nothing = AvatarPictures.png(new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB));
+        h.createContext("/", x -> {
+            String path = x.getRequestURI().toString();
+            asked.add(path + " " + x.getRequestHeaders().keySet());
+            String kind = path.split("/")[1];
+            if (!kind.equals("noskin")) x.getResponseHeaders().add("X-Crafthead-Has-Skin", "true");
+            x.getResponseHeaders().add("X-Crafthead-Renderer", kind.equals("letter") ? "text-avatar-fallback" : "hytale-3d");
+            byte[] out = switch (kind) {
+                case "empty" -> nothing;
+                case "text" -> "hello".getBytes();
+                case "big" -> Arrays.copyOf(good, AvatarSource.MAX_BYTES + 10);
+                default -> good;
+            };
+            x.sendResponseHeaders(kind.equals("down") ? 503 : 200, out.length);
+            try (var o = x.getResponseBody()) {
+                o.write(out);
+            } catch (java.io.IOException ignored) {
+                // the reader stopped early
+            }
+        });
+        h.start();
+        String base = "http://127.0.0.1:" + h.getAddress().getPort() + "/";
+        UUID id = UUID.randomUUID();
+        BufferedImage img = AvatarSource.fetch(AvatarSource.address(base + "ok/", id));
+        check("a good picture is taken and made 128 x 128", img != null && img.getWidth() == 128 && img.getHeight() == 128);
+        boolean lower = false;
+        for (int y = 0; img != null && y < 128; y++) if ((img.getRGB(64, y) & 0xFF00FF) == 0xFF00FF) lower = true;
+        check("zoomed in: the lower torso is cut off", img != null && !lower);
+        check("only the player's id is in the address", asked.get(0).startsWith("/ok/" + id + "/256 "));
+        for (String bad : new String[]{"noskin", "letter", "empty", "text", "big", "down"}) {
+            check("no picture taken from: " + bad, AvatarSource.fetch(AvatarSource.address(base + bad + "/", id)) == null);
+        }
+        h.stop(0);
+        check("service that isn't there: null, no error", AvatarSource.fetch(URI.create(base + "ok/" + id + "/256")) == null);
+    }
+
+    static String update(AvatarPictures a, UUID id, long now) throws Exception {
+        CompletableFuture<String> f = new CompletableFuture<>();
+        a.update(id, now, f::complete);
+        return f.get(5, TimeUnit.SECONDS);
+    }
+
+    static boolean until(java.util.function.BooleanSupplier b) throws Exception {
+        for (int i = 0; i < 200 && !b.getAsBoolean(); i++) Thread.sleep(10);
+        return b.getAsBoolean();
+    }
+
+    static void saving() throws Exception {
+        Path d = Files.createTempDirectory("sky-avatars");
+        AtomicInteger calls = new AtomicInteger();
+        BufferedImage[] answer = {null};
+        AvatarPictures a = new AvatarPictures(d, id -> {
+            calls.incrementAndGet();
+            if (answer[0] == null) throw new RuntimeException("down");
+            return answer[0];
+        }, 150);
+        UUID p = UUID.randomUUID();
+        a.seen(p);
+        check("service down: one try", until(() -> calls.get() == 1) && a.file(p) == null);
+        answer[0] = person(Color.RED);
+        check("one retry later gets it", until(() -> a.file(p) != null) && calls.get() == 2);
+        for (int i = 0; i < 5; i++) a.seen(p);
+        Thread.sleep(200);
+        check("a player with a picture isn't fetched again", calls.get() == 2);
+        byte[] saved = Files.readAllBytes(a.file(p));
+        long t = 10_000_000L;
+        check("same picture: told so", update(a, p, t).startsWith("The picture is still the same."));
+        check("again within 5 minutes: wait", update(a, p, t + 61_000).equals("You can update your picture again in 4 min."));
+        answer[0] = null;
+        check("service down: the answer says the card keeps its picture", update(a, p, t + 300_000).contains("keeps the picture it has"));
+        check("... and the saved picture is untouched", Arrays.equals(saved, Files.readAllBytes(a.file(p))));
+        answer[0] = person(Color.BLUE);
+        check("a new look is saved", update(a, p, t + 700_000).equals("Your new picture is saved.") && !Arrays.equals(saved, Files.readAllBytes(a.file(p))));
+        a.stop();
+        AvatarPictures b = new AvatarPictures(d, id -> null, 100);
+        check("still there after a restart", b.file(p) != null);
+        UUID q = UUID.randomUUID();
+        check("never had one, service down: no file", update(b, q, t).endsWith("Try again later.") && b.file(q) == null);
+        b.stop();
+        try (var files = Files.list(d)) {
+            check("no half files left", files.allMatch(f -> f.toString().endsWith(".png")));
+        }
+    }
+
+    static void queue() {
+        PictureQueue q = new PictureQueue();
+        List<String> ready = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            String n = "p" + i;
+            q.add(new PictureQueue.Picture(n, new byte[1], 27_648), () -> ready.add(n));
+        }
+        q.add(new PictureQueue.Picture("p0", new byte[1], 27_648), () -> ready.add("p0 again"));
+        check("the first batch goes at once", q.delay(50_000) == 0);
+        var one = q.next(50_000);
+        check("four at a time", one.size() == PictureQueue.BATCH && ready.isEmpty());
+        check("then a pause", q.delay(50_000) == PictureQueue.PAUSE_MS && q.delay(50_000 + PictureQueue.PAUSE_MS) == 0);
+        q.arrived(one);
+        check("told once it's there, everyone who asked", ready.equals(List.of("p0", "p0 again", "p1", "p2", "p3")));
+        q.arrived(q.next(60_000));
+        check("nothing waits any more", q.delay(60_000) == -1 && q.has("p5"));
+        ready.clear();
+        q.add(new PictureQueue.Picture("p5", new byte[1], 27_648), () -> ready.add("p5"));
+        check("one that's there isn't sent again", ready.equals(List.of("p5")) && q.delay(60_000) == -1);
+        int n = 6;
+        while (q.add(new PictureQueue.Picture("x" + n, new byte[1], 27_648), () -> { })) n++;
+        check("never more than the limit per login (" + n + ")", n * 27_648 <= PictureQueue.MAX_PIXELS && n > 30);
+    }
+
+    static void texts() {
+        String story = "Une vieille auberge accrochée au bord du ciel, où des marins racontent des histoires de baleines géantes et de tempêtes sans fin. On cherche encore qui a volé la lanterne sacrée du phare, et pourquoi les cloches sonnent seules la nuit tombée.".substring(0, 240);
+        String roles = "Rôles recherchés: " + "cuisinier, garde du pont, étranger mystérieux, marin perdu, musicien, voleur, ami";
+        check("longest story, no picture", TextFit.fits(story, 12, 376, 70) || TextFit.fits(story, 9, 376, 70));
+        check("longest story, picture", TextFit.fits(story, 11, 270, 92));
+        check("longest roles, no picture", TextFit.fits(roles, 12, 376, 35));
+        check("longest roles, picture", TextFit.fits(roles, 11, 270, 31));
+        String caps = "UNE GRANDE AVENTURE NOUS ATTEND ".repeat(8).substring(0, 240);
+        check("240 capitals fit in the small size", TextFit.fits(caps, 9, 376, 70) && TextFit.fits(caps, 9, 270, 92));
+        check("220 capitals on a character fit in the small size", TextFit.fits(caps.substring(0, 220), 8, 194, 118) && TextFit.fits(caps.substring(0, 220), 8, 194, 87));
+        check("a very long word is counted", TextFit.lines("a".repeat(200), 12, 376) >= 3);
+        check("nothing takes no line", TextFit.lines(" ", 12, 376) == 0);
+    }
+
+    /** The pictures are twice the size they're shown at, they exist, and Java only names things that are in the layout. */
+    static void layouts() throws Exception {
+        Path ui = Path.of("src/main/resources/Common/UI/Custom/Pages/SkyIslands"), java = Path.of("src/main/java/com/skyislands");
+        Pattern border = Pattern.compile("Group #(\\w+) \\{ Anchor: \\(Left: 0, Top: 0, Width: (\\d+), Height: (\\d+)\\); Background: \"([\\w.]+)\"; Visible: false; }");
+        for (String f : new String[]{"CardHud.ui", "CharacterHud.ui", "CardsPage.ui"}) {
+            String text = Files.readString(ui.resolve(f));
+            Matcher m = border.matcher(text);
+            int n = 0;
+            boolean good = true;
+            while (m.find()) {
+                n++;
+                BufferedImage img = ImageIO.read(ui.resolve(m.group(4)).toFile());
+                int twice = f.equals("CardsPage.ui") ? 1 : 2;   // the ornaments are 64 x 64, shown as they are
+                if (img.getWidth() != twice * Integer.parseInt(m.group(2)) || img.getHeight() != twice * Integer.parseInt(m.group(3))) {
+                    good = false;
+                    System.out.println("     " + m.group(4) + " is " + img.getWidth() + "x" + img.getHeight());
+                }
+            }
+            check(f + ": " + n + " pictures at the right size", good && n == switch (f) {
+                case "CardHud.ui" -> 26;
+                case "CharacterHud.ui" -> 6;
+                default -> 13;
+            });
+            check(f + ": brackets match", text.chars().filter(c -> c == '{').count() == text.chars().filter(c -> c == '}').count()
+                    && text.chars().filter(c -> c == '(').count() == text.chars().filter(c -> c == ')').count());
+        }
+        for (CardLook.Mood m : CardLook.Mood.values()) {
+            String hud = Files.readString(ui.resolve("CardHud.ui")), page = Files.readString(ui.resolve("CardsPage.ui"));
+            if (!hud.contains("#Big" + m + " ") || !hud.contains("#Small" + m + " ") || !page.contains("#Orn" + m + " ")) check("mood " + m, false);
+        }
+        for (CardLook.Frame fr : CardLook.Frame.values()) {
+            if (!Files.readString(ui.resolve("CharacterHud.ui")).contains("#Frame" + fr + " ")) check("frame " + fr, false);
+        }
+        names(java.resolve("cards/CardScreen.java"), ui.resolve("CardHud.ui"));
+        names(java.resolve("cards/CharacterCard.java"), ui.resolve("CharacterHud.ui"));
+        names(java.resolve("cards/CardsPage.java"), ui.resolve("CardsPage.ui"), ui.resolve("CardRow.ui"));
+        names(java.resolve("social/ChatLine.java"), ui.resolve("ChatLineHud.ui"));
+    }
+
+    private static void names(Path code, Path... uis) throws Exception {
+        StringBuilder text = new StringBuilder();
+        for (Path u : uis) text.append(Files.readString(u));
+        Matcher m = Pattern.compile("\"[^\"\n]*?#([A-Za-z]\\w*)[^\"\n]*\"").matcher(Files.readString(code));
+        List<String> missing = new ArrayList<>();
+        // a name that Java puts together ("#Big" + mood) counts when something in the layout starts with it
+        while (m.find()) if (!Pattern.compile("#" + m.group(1)).matcher(text).find()) missing.add(m.group(1));
+        check(code.getFileName() + ": every name is in its layout " + missing, missing.isEmpty());
+    }
+
+    static void staff() throws Exception {
+        CardStore s = new CardStore(Files.createTempDirectory("sky-cards").resolve("cards.json"), t -> t);
+        s.save(true, "i", null, new String[]{"A", "", "", ""}, null, null);
+        s.save(true, "i", null, new String[]{"B", "", "", ""}, null, null);
+        String id = s.cards(true, "i").get(1).id;
+        s.ownPicture("i", id, "someone", "https://cdn.discordapp.com/x");
+        int before = s.card(true, "i", id).revision;
+        var gone = s.removeOwnPictures("i");
+        CardStore.Card c = s.card(true, "i", id);
+        check("staff remove a picture: only that card, back to the view from above", gone.size() == 1 && gone.get(0).id.equals(id)
+                && c.picture == CardStore.Picture.TOP && c.pictureFrom.isEmpty() && c.revision > before);
+        check("nothing left to remove", s.removeOwnPictures("i").isEmpty() && s.removeOwnPictures("none").isEmpty());
+    }
+}

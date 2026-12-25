@@ -83,16 +83,54 @@ Group #Frame {
         Label #Hint3 { Anchor: (Height: 20, Left: 170, Bottom: 6); Style: $S.@HintLabel; }
       }
 
-      // the mood of an Island Card, the frame of a character
+      // the mood of an Island Card with its ornament, the frame of a character
       Group {
         LayoutMode: Left;
-        Anchor: (Height: 40);
-        Label #LookLabel { Anchor: (Width: 160); Style: $S.@RowLabel; }
-        $C.@DropdownBox #Look {
-          @Anchor = (Right: 12);
-          Style: $S.@GoldDropdownStyle;
+        Anchor: (Height: 64);
+
+        Group {
+          LayoutMode: Left;
+          FlexWeight: 1;
+          Anchor: (Top: 12, Height: 40);
+          Label #LookLabel { Anchor: (Width: 160); Style: $S.@RowLabel; }
+          $C.@DropdownBox #Look {
+            @Anchor = (Right: 12);
+            Style: $S.@GoldDropdownStyle;
+          }
+          Label #LookHint { FlexWeight: 1; Style: $S.@HintLabel; }
         }
-        Label #LookHint { FlexWeight: 1; Style: $S.@HintLabel; }
+
+        Group #Ornaments {
+          Anchor: (Width: 64, Height: 64);
+          Group #OrnNONE { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_NONE.png"; Visible: false; }
+          Group #OrnCOZY { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_COZY.png"; Visible: false; }
+          Group #OrnSPOOKY { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_SPOOKY.png"; Visible: false; }
+          Group #OrnWILD { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_WILD.png"; Visible: false; }
+          Group #OrnMYSTERIOUS { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_MYSTERIOUS.png"; Visible: false; }
+          Group #OrnCHEERFUL { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_CHEERFUL.png"; Visible: false; }
+          Group #OrnDREAMY { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_DREAMY.png"; Visible: false; }
+          Group #OrnGRIM { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_GRIM.png"; Visible: false; }
+          Group #OrnPEACEFUL { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_PEACEFUL.png"; Visible: false; }
+          Group #OrnLONELY { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_LONELY.png"; Visible: false; }
+          Group #OrnFROSTY { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_FROSTY.png"; Visible: false; }
+          Group #OrnREGAL { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_REGAL.png"; Visible: false; }
+          Group #OrnROWDY { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_ROWDY.png"; Visible: false; }
+        }
+      }
+
+      // characters only, and only while pictures are on: the player's avatar
+      Group #AvatarBox {
+        LayoutMode: Left;
+        Anchor: (Height: 68, Top: 4);
+        Visible: false;
+        Label #AvatarLabel { Anchor: (Width: 160); Text: "My picture"; Style: $S.@RowLabel; }
+        Group {
+          Anchor: (Width: 64, Height: 64, Right: 14);
+          Background: (Color: #161e33(0.85));
+          Group #AvatarPicture { Anchor: (Full: 0); Visible: false; }
+        }
+        $S.@SmallButton #UpdatePicture { @Text = "Update my picture"; @Anchor = (Width: 210, Right: 12, Top: 18); }
+        Label #AvatarHint { FlexWeight: 1; Style: (...$S.@HintLabel, Wrap: true); }
       }
 
       Group #PictureBox {
