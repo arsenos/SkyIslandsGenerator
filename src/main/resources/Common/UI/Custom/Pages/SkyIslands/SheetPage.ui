@@ -26,6 +26,14 @@ Group #Frame {
       Label #GoalText { FlexWeight: 1; Style: (...$S.@ValueLabel, HorizontalAlignment: End); }
     }
 
+    // Pull #29: the block log's choice of player
+    Group #PickBar {
+      LayoutMode: Left;
+      Anchor: (Height: 46, Bottom: 6);
+      Visible: false;
+      Label #PickLabel { Anchor: (Width: 260, Right: 10); Style: (...$S.@RowLabel, HorizontalAlignment: End); }
+      $S.@ClockDropdown #Pick { @Anchor = (Width: 330, Top: 4); }
+    }
     Group #Rows {
       LayoutMode: TopScrolling;
       ScrollbarStyle: $S.@ClockScrollbar;

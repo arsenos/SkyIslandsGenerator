@@ -29,7 +29,7 @@ opening the server to the public. The scripts and the port guide are in the `ser
   open chests or (new) open doors, unless the owner trusts them. Friends: `/island trust <name>`
   or `/island invite <name>`; remove with `/island untrust <name>`; list with `/island trusted`.
   Owners choose what visitors may do on their island with `/island permissions` (doors, chests and
-  pvp, all off by default). Example: `/island permissions doors on`.
+  pvp). Since Pull #29 only doors and visits are on by default. Example: `/island permissions doors off`.
 - **`/i` shortcut.** Every `/island` command also works as `/i`, e.g. `/i home`, `/i create`,
   `/i permissions`.
 - **Server-wide caps** so many players don't overload the server: at most 24 whales, 12 balloons

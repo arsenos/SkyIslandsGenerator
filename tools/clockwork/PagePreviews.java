@@ -427,6 +427,7 @@ public class PagePreviews {
         open("SheetPage");
         ui.set("#PageTitle.Text", t("Block log")).set("#Hint.Visible", true).set("#Hint.Text", fr ? "Changements de blocs sur l'île de SableQuinn, le plus récent en premier. Victime de grief ? Utilise /report <joueur> <raison>."
                 : "Block changes on SableQuinn's island, newest first. Griefed? Use /report <player> <reason>.");
+        ui.set("#PickBar.Visible", true).set("#PickLabel.Text", t("Show changes by"));
         ui.set("#Pager.Visible", true).set("#PageLabel.Text", "1 / 4").set("#Prev.Disabled", true);
         for (int i = 0; i < 10; i++) {
             String r = row("#Rows", i, "SheetRow");

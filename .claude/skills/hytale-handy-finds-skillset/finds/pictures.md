@@ -25,7 +25,9 @@ Our way sends to one player (`cards/PictureSender`; PartyPro uses the same messa
   `X-Crafthead-Renderer` without "fallback". **[outside]**
 - It keeps a picture for up to 24 hours, so a new outfit can take a day.
 - Head and upper torso (Sam's wish): the top 208 of 256 pixels, made 128 x 128, 13 to 23 KB. **[outside]**
-- Second choice, not used: hyvatar.io (the mod PlayerAvatarMarker uses it). The server has no call that draws an avatar. **[jar]**
+- Crafthead answers 200 with a stand-in picture for a player it doesn't know: no `X-Crafthead-Has-Skin`, renderer `text-avatar-fallback`. Its own example players work with our code (Dec 25, 2026). **[outside]**
+- Second choice, not used: hyvatar.io (the mod PlayerAvatarMarker uses it). `/render/<name>?size=256`, by name only; `x-fallback: true` = unknown player. **[outside]**
+- The server has no call that draws an avatar. **[jar]**
 - Is it the player's real outfit? The server doesn't save outfits, so only Sam can tell. **[not tested]**
 - A saved avatar is never deleted or replaced by a failed one (Sam's wish).
 

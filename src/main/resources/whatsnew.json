@@ -3,19 +3,23 @@
   "en": [
     "The menu (/i) has a big Return to lobby button, whichever group you're on.",
     "The island map is now only for looking around: click an island to see whose it is. Explore shows how far each place is.",
+    "The sparks of your island's border can be seen now, and so can the glow and gears of the survival gates.",
+    "Visitors can open doors, but not use your furniture, unless you change it. The block log can show one player's changes.",
     "Pages opened from the menu work again, and so does the Language button. Every page has Back, and an X to close it.",
     "Island settings have a Visitors tab: kick, ban or unban someone with a button.",
     "My stall, in the Market guide: set prices, collect your money and manage your chest with buttons.",
     "Pick your chat titles from the Achievements page, report a player from the Help group, and skip the arrival ride with a button.",
-    "/i visit alone opens the list of islands, and Show my border can be seen from far away."
+    "/i visit alone opens the list of islands."
   ],
   "fr": [
     "Le menu (/i) a un gros bouton Retour à l'île de départ, dans tous les groupes.",
     "La carte des îles sert maintenant à regarder : clique une île pour voir à qui elle est. Explorer montre la distance de chaque lieu.",
+    "Les étincelles de la bordure de ton île se voient maintenant, comme la lueur et les engrenages des portails de survie.",
+    "Les visiteurs peuvent ouvrir les portes, mais pas utiliser tes meubles, sauf si tu le changes. Le journal des blocs peut montrer les changements d'un seul joueur.",
     "Les pages ouvertes depuis le menu marchent de nouveau, et le bouton Langue aussi. Chaque page a Retour, et un X pour la fermer.",
     "Les réglages de l'île ont un onglet Visiteurs : expulse, bannis ou débannis quelqu'un avec un bouton.",
     "Mon kiosque, dans le Guide du marché : fixe tes prix, prends ton argent et gère ton coffre avec des boutons.",
     "Choisis tes titres dans la page Succès, signale un joueur depuis le groupe Aide, et passe le trajet d'arrivée avec un bouton.",
-    "/i visit tout seul ouvre la liste des îles, et Montrer ma bordure se voit de loin."
+    "/i visit tout seul ouvre la liste des îles."
   ]
 }

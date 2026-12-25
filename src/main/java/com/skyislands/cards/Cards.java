@@ -71,8 +71,15 @@ public final class Cards {
         }
         CardPictures.install(dir.resolve("card-pictures"));
         PictureSender.install();
-        avatars = new AvatarPictures(dir.resolve("card-pictures").resolve("avatars"),
-                id -> AvatarSource.fetch(AvatarSource.address(AvatarSource.SERVICE, id)), AVATAR_RETRY_MS);
+        java.util.Set<java.util.UUID> unknown = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        avatars = new AvatarPictures(dir.resolve("card-pictures").resolve("avatars"), id -> {
+            AvatarSource.Answer got = AvatarSource.ask(AvatarSource.address(AvatarSource.SERVICE, id));
+            if (got.unknown()) unknown.add(id);
+            else unknown.remove(id);
+            if (got.picture() == null) LOG.at(Level.INFO).log("[SkyIslands] No player picture from crafthead.net: " + got.why() + ".");
+            return got.picture();
+        }, AVATAR_RETRY_MS);
+        avatars.unknown = unknown::contains;
         CharacterCard.install();
         protection = new IslandProtection(service.registry());
         store = s;

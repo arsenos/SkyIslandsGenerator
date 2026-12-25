@@ -112,6 +112,9 @@ public class NextMenuTest {
         String join = Files.readString(Path.of("src/main/java/com/skyislands/PlayerJoinListener.java"));
         check(!join.contains("operator") && !join.contains("permissions.json"), "joining gives nobody operator rights");
 
+        var on = List.of(com.skyislands.protect.IslandFlags.Flag.values()).stream().filter(f -> f.defaultValue).map(Enum::name).sorted().toList();
+        check(on.equals(List.of("VISITORS_CAN_OPEN_DOORS", "VISITS_OPEN")), "visitors: only doors and visits are on by default, not " + on);
+
         // Back: the page before, not every step in between
         var from = Class.forName("com.skyislands.ui.OpenPages").getDeclaredMethod("cameFrom", com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class,
                 com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class);

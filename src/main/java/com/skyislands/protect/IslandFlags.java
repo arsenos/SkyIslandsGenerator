@@ -36,11 +36,11 @@ public final class IslandFlags {
 
     /** The flags an owner can switch, with their defaults. */
     public enum Flag {
-        // off by default since the public launch: only the owner and trusted players open doors
-        VISITORS_CAN_OPEN_DOORS("visitorsCanOpenDoors", false, "Visitors can open doors"),
+        // Pull #29 (Sam, Dec 25): only doors and visits are on by default. A switch the owner has touched is saved and stays.
+        VISITORS_CAN_OPEN_DOORS("visitorsCanOpenDoors", true, "Visitors can open doors"),
         VISITORS_CAN_USE_CONTAINERS("visitorsCanUseContainers", false, "Visitors can open chests and other containers"),
         PVP("pvp", false, "Players can hurt each other on this island"),
-        VISITORS_CAN_USE_FURNITURE("visitorsCanUseFurniture", true, "Visitors can use lamps, switches and other furniture (seats always work)"),
+        VISITORS_CAN_USE_FURNITURE("visitorsCanUseFurniture", false, "Visitors can use lamps, switches and other furniture (seats always work)"),
         VISITORS_CAN_PICK_UP("visitorsCanPickUp", false, "Visitors can pick up items dropped on this island"),
         VISITS_OPEN("visitsOpen", true, "Anyone can /island visit (off: only players you trusted, at any level)");
 

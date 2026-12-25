@@ -48,6 +48,8 @@ public final class Sheet {
     String goLabel, goCommand;
     int page = 1, pages = 1;
     String pageCommand;
+    String pickAll, picked, pickCommand;
+    List<String> picks = List.of();
 
     public Sheet(@Nonnull String title) {
         this.title = title;
@@ -125,6 +127,16 @@ public final class Sheet {
         this.page = page;
         this.pages = pages;
         this.pageCommand = command;
+        return this;
+    }
+
+    /** Pull #29: the choices above the list; picking one runs {@code command} with it behind. The first one ("") is everything. */
+    @Nonnull
+    public Sheet pick(@Nonnull String all, @Nonnull List<String> names, @Nonnull String picked, @Nonnull String command) {
+        pickAll = all;
+        picks = List.copyOf(names);
+        this.picked = picked;
+        pickCommand = command;
         return this;
     }
 

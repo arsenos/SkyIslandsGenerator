@@ -8,6 +8,8 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
+import com.hypixel.hytale.server.core.ui.DropdownEntryInfo;
+import com.hypixel.hytale.server.core.ui.LocalizableString;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
@@ -25,14 +27,19 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
     /** Widths of the text in SheetRow.ui, with and without a value on the right. */
     private static final int WIDE = 740, NARROW = 530, SIZE = 15;
     private static final int MOST = 200;
+    /** No player's name: names have no spaces. */
+    private static final String EVERYONE = "every one";
 
     /** What a click sends back. */
     public static final class Data {
         static final String KEY_ACTION = "Action";
+        static final String KEY_PICK = "@Pick";
         static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
+                .append(new KeyedCodec<>(KEY_PICK, Codec.STRING), (d, v) -> d.pick = v, d -> d.pick).add()
                 .build();
         String action;
+        String pick;
     }
 
     private final PlayerRef player;
@@ -73,6 +80,17 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
             cmd.set("#Goal.Visible", true);
             cmd.set("#Goal #Progress #Bar.Value", Math.clamp(sheet.done / (float) sheet.all, 0f, 1f));
             cmd.set("#GoalText.Text", sheet.done + " / " + sheet.all);
+        }
+        if (sheet.pickCommand != null) {
+            java.util.List<DropdownEntryInfo> list = new java.util.ArrayList<>();
+            list.add(new DropdownEntryInfo(LocalizableString.fromString(t(sheet.pickAll)), EVERYONE));
+            for (String name : sheet.picks) list.add(new DropdownEntryInfo(LocalizableString.fromString(name), name));
+            cmd.set("#PickLabel.Text", t("Show changes by"));
+            cmd.set("#Pick.Entries", list);
+            cmd.set("#Pick.Value", sheet.picked.isEmpty() ? EVERYONE : sheet.picked);
+            cmd.set("#PickBar.Visible", true);
+            events.addEventBinding(CustomUIEventBindingType.ValueChanged, "#Pick",
+                    new EventData().append(Data.KEY_ACTION, "pick").append(Data.KEY_PICK, "#Pick.Value"), false);
         }
         int n = 0;
         for (Sheet.Row r : sheet.rows) {
@@ -141,6 +159,13 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
         }
     }
 
+    /** Only a name that is in the list, so nothing else ends up behind the command. */
+    private String picked(String name) {
+        if (sheet.pickCommand == null || name == null) return null;
+        if (name.equals(EVERYONE)) return sheet.picked.isEmpty() ? null : sheet.pickCommand.strip();
+        return sheet.picks.contains(name) && !name.equals(sheet.picked) ? sheet.pickCommand + name + " 1" : null;
+    }
+
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         if (gone || data.action == null) return;   // a double click would run the command twice
@@ -151,6 +176,7 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
         String command = switch (data.action) {
             case "menu" -> "island";
             case "go" -> sheet.goCommand;
+            case "pick" -> picked(data.pick);
             case "prev" -> sheet.page > 1 ? sheet.pageCommand + (sheet.page - 1) : null;
             case "next" -> sheet.page < sheet.pages ? sheet.pageCommand + (sheet.page + 1) : null;
             default -> null;

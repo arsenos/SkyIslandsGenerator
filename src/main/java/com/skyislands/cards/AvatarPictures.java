@@ -34,6 +34,8 @@ final class AvatarPictures {
     /** Waits for the internet; null = no picture. */
     private final Function<UUID, BufferedImage> source;
     private final long retryMs;
+    /** Pull #29: true when the service answered, but has no look for this player. */
+    volatile java.util.function.Predicate<UUID> unknown = id -> false;
     private final Set<UUID> asked = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> updated = new ConcurrentHashMap<>();
     private final Map<UUID, Long> tried = new ConcurrentHashMap<>();
@@ -125,6 +127,8 @@ final class AvatarPictures {
     private String updateNow(UUID player) {
         BufferedImage img = get(player);
         boolean had = file(player) != null;
+        if (img == null && unknown.test(player)) return had ? "The picture service doesn't know your look right now. Your card keeps the picture it has."
+                : "The picture service doesn't know your look yet, so your card shows the plain figure. Try again tomorrow.";
         if (img == null) return had ? "The picture service didn't answer. Your card keeps the picture it has." : "The picture service didn't answer. Try again later.";
         try {
             if (had && Arrays.equals(Files.readAllBytes(path(player)), png(img))) {

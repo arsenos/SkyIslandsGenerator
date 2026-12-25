@@ -518,11 +518,11 @@
      "icon": "📓",
      "en": {
       "name": "Block log",
-      "text": "`/i log` shows who placed or broke blocks in the last 7 days."
+      "text": "`/i log` shows who placed or broke blocks in the last 7 days. Pick a player to see only theirs."
      },
      "fr": {
       "name": "Journal des blocs",
-      "text": "`/i log` montre qui a posé ou brisé des blocs ces 7 derniers jours."
+      "text": "`/i log` montre qui a posé ou brisé des blocs ces 7 derniers jours. Choisis un joueur pour voir seulement les siens."
      },
      "state": "ok"
     }
@@ -542,11 +542,11 @@
      "icon": "🔒",
      "en": {
       "name": "Safe by default",
-      "text": "Only you and the players you trust can build on your island or open your chests."
+      "text": "Only you and the players you trust can build on your island or open your chests. Visitors can open doors, unless you turn that off."
      },
      "fr": {
       "name": "Protégée au départ",
-      "text": "Seuls toi et tes joueurs de confiance pouvez construire sur ton île ou ouvrir tes coffres."
+      "text": "Seuls toi et tes joueurs de confiance pouvez construire sur ton île ou ouvrir tes coffres. Les visiteurs peuvent ouvrir les portes, sauf si tu l'enlèves."
      },
      "state": "ok"
     },

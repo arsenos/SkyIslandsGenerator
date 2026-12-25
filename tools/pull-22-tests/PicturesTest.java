@@ -171,6 +171,9 @@ public class PicturesTest {
         AvatarPictures b = new AvatarPictures(d, id -> null, 100);
         check("still there after a restart", b.file(p) != null);
         UUID q = UUID.randomUUID();
+        b.unknown = id -> true;
+        check("service answers, but doesn't know the player: said so", update(b, UUID.randomUUID(), t).startsWith("The picture service doesn't know your look yet"));
+        b.unknown = id -> false;
         check("never had one, service down: no file", update(b, q, t).endsWith("Try again later.") && b.file(q) == null);
         b.stop();
         try (var files = Files.list(d)) {
