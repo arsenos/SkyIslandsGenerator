@@ -1,0 +1,23 @@
+$S = "SkyStyle.ui";
+
+// One way to write a command, in the pop-up: what to write, what it does then, and its key.
+Group {
+  Anchor: (Height: 60);
+  Group { Anchor: (Left: 0, Right: 6, Top: 2, Height: 56); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+
+  Group {
+    LayoutMode: Left;
+    Anchor: (Full: 0);
+    Padding: (Left: 16, Right: 16);
+    Group {
+      LayoutMode: Top;
+      FlexWeight: 1;
+      Anchor: (Top: 7);
+      Label #Form { Anchor: (Height: 24); Style: (...$S.@ValueLabel, FontSize: 16, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+      Label #What { Anchor: (Height: 22); Style: (...$S.@HintLabel, FontSize: 15, TextColor: $S.@Name, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+    }
+    $S.@SmallGoldKey #Run { @Text = "Run"; @Anchor = (Width: 230, Top: 7); Visible: false; }
+    $S.@SmallRedKey #Sure { @Text = "Yes, do it"; @Anchor = (Width: 230, Top: 7); Visible: false; }
+    $S.@SmallPurpleKey #Write { @Text = "Write in the chat"; @Anchor = (Width: 230, Top: 7); Visible: false; }
+  }
+}

@@ -43,6 +43,7 @@
 - Crystals named `Rock_Crystal_<color>_Large` need a full block under them, and give light. `Furniture_Temple_Light_Brazier` has a Use interaction. **[jar]**, placed **[server]**
 - `cs.getChunkSectionReferenceAtBlockAsync(x, y, z)` loads one section of 16 blocks. With nobody near it unloads quickly, so join all the loads and build right after in `world.execute`. **[server]**
 - A turning part of a vehicle: `Idle.blockyanim` with 3 keys of 120 degrees, linear (Hytale does this in `Campfire_Spinning.blockyanim`). **[jar]**, not seen in game
+- Several turning parts: each needs a node name of its own in the model and its own entry in the animation (`Gear_Front`, `Gear_Left`...). **[jar]**, not seen in game
 - A block that isn't a full cube (pipe, crystal, half block) is no ground for `PortalFrames.groundY`; a full metal block is. Look for the ground with `Builds.groundUnder`, or a build climbs on itself.
 
 ## Particles and sky (Pull #26)

@@ -105,8 +105,8 @@ Fixes from the Dec 21 test (the full list is batch13.md in the project notes).
   disabled-commands list (and the other mod's config) if you want ours on the short names.
 - **Free text with spaces**: `/i name My Sky Garden`, `/ic hello all`, `/report Bob griefed my farm`,
   `/iadmin board title|set|add|insert` all take spaces, no `--name=` needed.
-- **French**: every player message goes through `fr-messages.txt` (in the plugin folder; edit it to fix or
-  add a line). French copies of the lobby boards stand on the south side of the landing circle (empty
+- **French**: the French for every player message is built in the mod. To say one in another way, write that line in
+  `fr-messages.txt` (in the plugin folder; your lines win). French copies of the lobby boards stand on the south side of the landing circle (empty
   French boards in lobby-boards.json = the English text translated). Chat titles show in each reader's
   language, and the language picker is written in both languages.
 - **Operators decide Creative**: a player an operator puts in Creative while online keeps it (saved in

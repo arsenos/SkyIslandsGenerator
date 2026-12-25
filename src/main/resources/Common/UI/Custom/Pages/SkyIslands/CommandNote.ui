@@ -1,0 +1,9 @@
+$S = "SkyStyle.ui";
+
+// A small line in the pop-up of a command: a word to fill in and what it means, the example, who can use it.
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 26);
+  Label #Word { Anchor: (Left: 6, Width: 180); Style: (...$S.@ValueLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+  Label #Means { FlexWeight: 1; Anchor: (Right: 12); Style: (...$S.@HintWrapLabel, FontSize: 15, TextColor: $S.@Name, VerticalAlignment: Center); }
+}

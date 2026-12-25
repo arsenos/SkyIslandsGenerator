@@ -127,7 +127,7 @@ Builds that already stand on the real server stay as they are until Sam runs the
 
 | # | What | Before | After | Pull |
 |---|---|---|---|---|
-| 50 | Balloons (6 colors), flying boat, whale gondola | Painted cloth, wood | New textures: brass bands, rivets, a gear on the front. New shapes need the artist | 27 |
+| 50 | Balloons (6 colors), flying boat, whale gondola | Painted cloth, wood | New textures: brass bands, rivets, a gear on the front. Since Pull #30 the balloons have a turning gear on each of their four sides. New shapes need the artist | 27, 30 |
 | 51 | Clouds and the sky whale | Soft white cloud, Hytale's whale | **Stay.** They're the calm part of the sky; metal would spoil them | - |
 | 52 | New old structures for the creator: Clockwork tower, Giant gears | 14 kinds of ruins | Two more kinds, only for islands made after that version | 27 |
 | 53 | The 4 island shapes, 21 biomes, land and water | Reworked in Pulls #18, #19 and #21; Sam is still testing them | Copper and crystal veins in the cliffs of new islands. **The rest stays** until Sam's tests of those pulls are back. Older islands never change | 27 |

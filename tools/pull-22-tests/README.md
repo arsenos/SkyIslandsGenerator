@@ -15,4 +15,6 @@ these two, and `PicturesTest` (avatars with a pretend service, pictures to the g
 and the pictures; run it from the repo's folder). Run them with the same two commands as above, with the class names changed. The purchase and payout steps of
 `MarketService` need the server and are not covered here.
 
-Pull #30: `com.skyislands.social.BorderTest` (the walls of light around an island, that no particle of ours starts see-through, one chat always on, the I key).
+Pull #30: `com.skyislands.social.BorderTest` (the walls of light around an island, that no particle of ours starts see-through, one chat always on, the I key),
+`com.skyislands.command.GuideTest` (every command of the mod has its entry in `commands.json`, in both languages, and its buttons send a command that exists) and
+`com.skyislands.ride.HopTest` (which platform a player looks at, what blocks the view, the 16 places on it).

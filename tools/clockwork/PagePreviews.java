@@ -400,7 +400,7 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         save("island list");
     }
 
-    /** Admins only, so in English only. */
+    /** Admins only, so in English only. Another part of the list: -Dgroup=menus -Dfrom=20. */
     static void checklist() throws IOException {
         if (fr) return;
         List<String[]> cats = new ArrayList<>(), tests = new ArrayList<>();
@@ -418,7 +418,8 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         }
         for (int k = 0; k < 3; k++) {   // 0 a group of tests, 1 with an X and its reasons, 2 the form
             open("Checklist");
-            String group = k == 1 ? "second" : "creator";
+            String group = System.getProperty("group", k == 1 ? "second" : "creator");
+            int skip = Integer.getInteger("from", 0);
             ui.set("#Count.Text", "41 good, 2 with an X, 67 left").set("#Version.Text", "Version 0.16.0 (Pull #24)").set("#Progress #Bar.Value", 0.37).set("#Looking.Text", "You look at: Rock_Stone_Cobble_Stairs (12 90 -33)");
             for (int i = 0; i < cats.size(); i++) {
                 String r = row("#Cats", i, "ChecklistCat"), id = cats.get(i)[0];
@@ -431,7 +432,7 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
             }
             int n = 0;
             for (String[] x : tests) {
-                if (k == 2 || !x[0].equals(group) || n > 5) continue;
+                if (k == 2 || !x[0].equals(group) || n > 5 || skip-- > 0) continue;
                 String r = row("#Rows", n, "ChecklistRow");
                 ui.set(r + "#Name.Text", x[1]).set(r + "#Expect.Text", x[2]).set(r + "#From.Text", "pull #" + x[5] + ", " + x[6]);
                 ui.set(r + "#GemOk.Visible", n == 0).set(r + "#GemBad.Visible", n == 1);
@@ -483,25 +484,86 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         ui.set("#SignLog.Visible", true);
         save("list block log");
 
-        open("SheetPage");
-        ui.set("#PageTitle.Text", t("All commands")).set("#Hint.Visible", true).set("#Hint.Text", t("You can write /i or /island."));
-        String[] c = {"Your island: /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors", "Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i unstuck, /i welcome",
-                "Market stalls: /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings, /market help"};
-        int n = 0;
-        for (String l : c) {
-            String[] p = t(l).split(" ?: ", 2);
-            ui.set(row("#Rows", n++, "SheetHead") + "#Title.Text", p[0]);
-            ui.set(row("#Rows", n++, p[1].length() > 190 ? "SheetHuge" : p[1].length() > 95 ? "SheetTall" : "SheetRow") + "#Text.Text", p[1]);
-        }
-        ui.set("#SignHelp.Visible", true);
-        save("list commands");
-
         open("TitleHud");
         ui.set("#BigTitle.Text", t("Welcome to The Floating Isles")).set("#BigTitleSecond.Text", t("Take your Island licence in your hand and right click to make your island"));
         save("big title");
         open("ChatLineHud");
         ui.set("#ChatLineText.Text", fr ? "Tu parles dans le chat français." : "You're talking in the English chat.");
         save("chat line");
+    }
+
+    /** Pull #30: the line under the crosshair at a platform to hop on, and the one when it's full. */
+    static void ride() throws IOException {
+        String[][] lines = {{"ride 1 balloon", "Ride the balloon"}, {"ride 2 whale", "Ride the sky whale"}, {"ride 3 full", "This sky whale is full"}};
+        for (int i = 0; i < 3; i++) {
+            open("RideHint");
+            ui.set("#RideText.Text", t(lines[i][1])).set("#RideKey.Visible", i < 2).set("#RideFull.Visible", i == 2);
+            save(lines[i][0]);
+        }
+    }
+
+    /** Pull #30: the All commands page, with the real texts of commands.json. */
+    static void commands() throws IOException {
+        commandList("island", 5);
+        save("commands 1 list");
+        commandList("friends", 8);
+        commandPop("/i trust", -1);
+        save("commands 2 pop-up");
+        commandList("market", 8);
+        commandPop("/market unclaim", 0);
+        save("commands 3 are you sure");
+        commandList("friends", 14);
+        commandPop("/i permissions", -1);
+        save("commands 4 long words");
+        commandList("aplayers", 14);
+        save("commands 5 admins");
+    }
+
+    static void commandList(String group, int groups) throws IOException {
+        open("CommandsPage");
+        ui.set("#Hint.Text", t("Click a command to read all about it. Its key runs it, or writes it in the chat when something is missing."));
+        var file = com.google.gson.JsonParser.parseString(Files.readString(Path.of("src/main/resources/commands.json"))).getAsJsonObject().getAsJsonArray("groups");
+        for (int i = 0; i < groups; i++) {
+            var g = file.get(i).getAsJsonObject();
+            String title = g.get(fr ? "fr" : "en").getAsString(), at = row("#Groups", i, "ChecklistCat");
+            boolean on = g.get("id").getAsString().equals(group);
+            tab(at + "#Cat", on);
+            ui.set(at + (on ? "#CatOn" : "#Cat") + ".Text", title);
+            if (on) ui.set("#GroupPlate #Title.Text", title);
+        }
+        int n = 0;
+        var guide = com.skyislands.command.CommandGuide.get();
+        for (var e : guide.entries()) {
+            if (!guide.in(e, group)) continue;
+            String at = row("#Rows", n++, "CommandRow");
+            ui.set(at + "#Name.Text", e.name()).set(at + "#Info.Text", e.about(fr)).set(at + (e.forms().get(0).ready() ? "#Run" : "#Write") + ".Visible", true);
+        }
+    }
+
+    static void commandPop(String name, int sure) throws IOException {
+        var e = com.skyislands.command.CommandGuide.get().entries().stream().filter(c -> c.name().equals(name)).findFirst().orElseThrow();
+        ui.set("#Pop.Visible", true).set("#Gears.Visible", false).set("#PopName.Text", e.name()).set("#PopAbout.Text", e.about(fr)).set("#PopMore.Text", e.more(fr));
+        ui.set("#PopHint.Text", sure < 0 ? "" : t("Are you sure? Press the red key to do it."));
+        int n = 0;
+        for (var f : e.forms()) {
+            String at = row("#Forms", n, "CommandForm"), what = fr ? f.fr() : f.en();
+            ui.set(at + "#Form.Text", e.shown(f, fr)).set(at + "#What.Text", what.isEmpty() ? e.about(fr) : what).set(at + (!f.ready() ? "#Write" : sure == n ? "#Sure" : "#Run") + ".Visible", true);
+            n++;
+        }
+        n = 0;
+        for (var w : e.words(fr)) {
+            note("#Words", n++, w.shown(), w.means());
+            ui.set("#WordsBox.Visible", true);
+        }
+        n = 0;
+        if (!e.example().isEmpty()) note("#Notes", n++, t("For example"), e.example());
+        if (!e.also().isEmpty()) note("#Notes", n++, t("Same as"), e.also());
+        note("#Notes", n, t("Who can use it"), e.who(fr));
+    }
+
+    static void note(String in, int i, String word, String means) throws IOException {
+        String at = row(in, i, com.skyislands.cards.TextFit.lines(means, 15, 640) > 1 ? "CommandNoteTall" : "CommandNote");
+        ui.set(at + "#Word.Text", word).set(at + "#Means.Text", means);
     }
 
     interface Page {
@@ -530,6 +592,8 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         pages.put("cards", PagePreviews::cards);
         pages.put("lists", PagePreviews::sheets);
         pages.put("checklist", PagePreviews::checklist);
+        pages.put("commands", PagePreviews::commands);
+        pages.put("ride", PagePreviews::ride);
         for (int k = 0; k < 2; k++) {
             fr = k == 1;
             for (var e : pages.entrySet()) if (only.equals("all") || only.contains(e.getKey())) e.getValue().draw();

@@ -22,6 +22,15 @@
 - Entity from its number: `store.getExternalData().getRefFromNetworkId(id)`. Or what the player looks at: `TargetUtil.getTargetEntity(ref, 8f, store)`. **[jar]**
 - **Empty hands have no right-click action**, so then only the Use key (F) sends something. **[jar]**, in game **[not tested]**
 - One press can send more than one message: ignore repeats within 400 ms.
+- The Use key (F) sends its message with nothing in reach too, then without a target. **[jar]**
+- An entity that does something with F has the `Interactable` component: leave the key to it. **[jar]**
+- Parts that hang outside an entity's hit box (a basket, a deck) are never named as the target. Work out from the eyes and the look what a player points at (`ride/Hop`). **[jar]**
+
+## Riding (Pull #30)
+- A passenger's seat: put `MountedComponent.forEntity(vehicle, seat, node or null, offset, MovementControllerType.Passenger)` on the player. Seat 0 is the driver's. The game draws it smoothly and has its own key to get off. **[ran]**
+- A teleport takes the seat away. So teleport first and seat a moment later (50 to 100 ms): the server moves the player at once, the game answers later. The arrival boat does it. **[ran]**
+- The key that gets a player off also sends a press of the Use key: don't put them back on within 1.5 s. **[jar]**
+- Who leaves the game on a vehicle comes back in mid-air: remember them (`riders.txt`) and set them down (`RideService.onReady`). **[not tested]**
 
 ## A key of our own
 - `Server/InputActions/<Id>.json` with `Name`, `Description` (translation keys, for us `skyislands.…`), and `Keycode` (letter on the keyboard) or `Scancode`

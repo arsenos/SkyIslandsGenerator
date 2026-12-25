@@ -32,6 +32,11 @@ public class ChecklistTest {
             check("group " + c.id + " has tests", !data.inCategory(c.id).isEmpty());
         }
         check("no test id is empty", data.tests().stream().allMatch(t -> t.id != null && !t.id.isBlank()));
+        check("no test id is used twice", data.tests().stream().map(t -> t.id).distinct().count() == data.tests().size());
+        String removed = java.util.regex.Pattern.compile("\"_removed\": \"([^\"]*)\"").matcher(new String(ChecklistTest.class.getResourceAsStream("/testing-checklist.json").readAllBytes(), StandardCharsets.UTF_8))
+                .results().map(m -> m.group(1)).findFirst().orElse("");
+        List<String> old = List.of(removed.substring(removed.lastIndexOf(':') + 1).trim().split(", "));
+        check("none of the " + old.size() + " removed ids is used again", old.size() >= 24 && data.tests().stream().noneMatch(t -> old.contains(t.id)));
         check("every test has a version", data.tests().stream().allMatch(t -> t.version != null && !t.version.isBlank()));
 
         boolean broke = false;

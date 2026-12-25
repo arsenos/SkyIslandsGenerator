@@ -117,14 +117,15 @@
     {
      "icon": "❓",
      "en": {
-      "name": "Help",
-      "text": "`/i help` lists every command, in groups."
+      "name": "All commands",
+      "text": "`/i help` opens a page with every command and what it does. Click one for the details, and use it with a button."
      },
      "fr": {
-      "name": "Aide",
-      "text": "`/i help` montre toutes les commandes, par groupes."
+      "name": "Toutes les commandes",
+      "text": "`/i help` ouvre une page avec chaque commande et ce qu'elle fait. Clique-en une pour les détails, et utilise-la avec un bouton."
      },
-     "state": "ok"
+     "state": "ok",
+     "since": "0.22.0"
     },
     {
      "icon": "🆕",
@@ -155,11 +156,11 @@
      "icon": "📋",
      "en": {
       "name": "Lists in their own page",
-      "text": "Island info, who visited, your stats, achievements, the rules and all commands open in a page instead of filling the chat."
+      "text": "Island info, who visited, your stats, achievements and the rules open in a page instead of filling the chat."
      },
      "fr": {
       "name": "Des listes dans leur page",
-      "text": "Les infos de l'île, les visites, tes statistiques, les succès, les règles et les commandes s'ouvrent dans une page au lieu de remplir le chat."
+      "text": "Les infos de l'île, les visites, tes statistiques, les succès et les règles s'ouvrent dans une page au lieu de remplir le chat."
      },
      "state": "ok",
      "since": "0.17.0"
@@ -764,11 +765,11 @@
      "icon": "🐋",
      "en": {
       "name": "Sky whales",
-      "text": "Giant whales cross the sky with a deck on them. Catch one with your grappling hook and ride along."
+      "text": "Giant whales cross the sky with a deck on them. Look up at the deck and press F: you sit down on it, even from the ground."
      },
      "fr": {
       "name": "Baleines du ciel",
-      "text": "Des baleines géantes traversent le ciel avec un pont accroché. Attrape-en une avec ton grappin et voyage dessus."
+      "text": "Des baleines géantes traversent le ciel avec un pont accroché. Regarde le pont et appuie sur F : tu t'y assois, même depuis le sol."
      },
      "state": "ok"
     },
@@ -776,11 +777,11 @@
      "icon": "🎈",
      "en": {
       "name": "Hot air balloons",
-      "text": "6 colours, drifting from island to island. Climb in the basket."
+      "text": "6 colours, drifting from island to island. Look at the basket and press F to climb in."
      },
      "fr": {
       "name": "Montgolfières",
-      "text": "6 couleurs, qui flottent d'île en île. Monte dans la nacelle."
+      "text": "6 couleurs, qui flottent d'île en île. Regarde la nacelle et appuie sur F pour y monter."
      },
      "state": "ok"
     },
@@ -813,11 +814,11 @@
      "icon": "⚙️",
      "en": {
       "name": "Clockwork balloons, boat and gondola",
-      "text": "New paint, brass bands, crystal lanterns, and a gear that turns on the balloon and the boat."
+      "text": "New paint, brass bands, crystal lanterns, a gear that turns on the boat, and one on each of the four sides of a balloon."
      },
      "fr": {
       "name": "Montgolfières, bateau et nacelle mécaniques",
-      "text": "Nouvelle peinture, bandes de laiton, lanternes de cristal, et un engrenage qui tourne sur la montgolfière et le bateau."
+      "text": "Nouvelle peinture, bandes de laiton, lanternes de cristal, un engrenage qui tourne sur le bateau, et un sur chacun des quatre côtés d'une montgolfière."
      },
      "state": "ok",
      "since": "0.19.0"

@@ -1,0 +1,106 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Pull #30: every command, one per line, in groups. A click on a line opens #Pop with the whole explanation; the key at the end of a line
+// runs the command, or writes its start in the chat box when something has to be filled in. ui/CommandsPage fills it.
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 1240, Height: 900);
+  $S.@Frame {}
+
+  Group #Panel {
+    LayoutMode: Top;
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
+
+    Label #PageTitle { Anchor: (Height: 34); Text: "All commands"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 4); }
+    Label #Hint { Anchor: (Height: 26, Bottom: 8); Style: (...$S.@HintLabel, HorizontalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+
+    Group {
+      LayoutMode: Left;
+      FlexWeight: 1;
+
+      Group {
+        Anchor: (Width: 268);
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $S.@ClockScrollbar;
+        Group #Groups { LayoutMode: Top; }
+      }
+
+      Group {
+        FlexWeight: 1;
+        LayoutMode: Top;
+        Padding: (Left: 14);
+        $S.@SectionPlate #GroupPlate { @Anchor = (Bottom: 6); }
+        Group {
+          FlexWeight: 1;
+          LayoutMode: TopScrolling;
+          ScrollbarStyle: $S.@ClockScrollbar;
+          Group #Rows { LayoutMode: Top; }
+        }
+      }
+    }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 60, Top: 8);
+      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
+    }
+  }
+
+  $S.@CloseKey #X {}
+  Group #Gears {
+    Anchor: (Full: 0);
+    $S.@TopGears {}
+    Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignHelp.png"; }
+  }
+
+  // the pop-up: the page behind it goes dark, and its gears make room for the ones of the pop-up
+  Group #Pop {
+    Anchor: (Full: 0);
+    Visible: false;
+    Group { Anchor: (Left: 0, Right: 0, Top: 34, Bottom: 0); Background: #04051A(0.82); }
+
+    Group {
+      Anchor: (Width: 960, Height: 740);
+      $S.@Frame {}
+
+      Group {
+        LayoutMode: Top;
+        Anchor: (Full: 0);
+        Padding: (Left: 36, Right: 36, Top: 88, Bottom: 28);
+
+        Label #PopName { Anchor: (Height: 34); Style: (...$S.@TitleLabel, RenderUppercase: false, LetterSpacing: 0); }
+        Label #PopAbout { Anchor: (Height: 24); Style: (...$S.@RowLabel, HorizontalAlignment: Center); }
+        $S.@GearRule { @Anchor = (Bottom: 6); }
+
+        Group {
+          FlexWeight: 1;
+          LayoutMode: TopScrolling;
+          ScrollbarStyle: $S.@ClockScrollbar;
+          Label #PopMore { Anchor: (Left: 6, Right: 12, Bottom: 10); Style: (...$S.@HintWrapLabel, FontSize: 16, TextColor: $S.@Name); }
+          Group #Forms { LayoutMode: Top; }
+          Group #WordsBox {
+            LayoutMode: Top;
+            Anchor: (Top: 8);
+            Visible: false;
+            Label #WordsTitle { Anchor: (Left: 6, Height: 26); Text: "What to type"; Style: $S.@SectionLabel; }
+            Group #Words { LayoutMode: Top; }
+          }
+          Group #Notes { LayoutMode: Top; Anchor: (Top: 8); }
+        }
+
+        Group {
+          LayoutMode: Left;
+          Anchor: (Height: 60, Top: 8);
+          Label #PopHint { FlexWeight: 1; Style: (...$S.@ValueLabel, Wrap: true); }
+          $S.@PurpleKey #Shut { @Text = "Close"; @Anchor = (Width: 200); }
+        }
+      }
+      $S.@CloseKey #PopX {}
+      $S.@TopGears {}
+    }
+  }
+}

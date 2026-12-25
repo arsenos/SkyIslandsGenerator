@@ -1,7 +1,7 @@
 # French for the mod's chat messages (batch 13). One line each: English => French.
 # {} stands for a part that changes (a name, a number...). The English must match the message exactly,
-# without the "[Sky Islands] " in front. A copy is written to the plugin folder as fr-messages.txt the
-# first time; edit that copy to change or add lines (read again when the server starts).
+# without the "[Sky Islands] " in front. A server's own lines go in fr-messages.txt in the plugin folder:
+# they win from these (read again when the server starts).
 Jump! => Saute !
 Tip: press your camera view key to see yourself on the boat. Type /skip to go straight to the lobby. => Astuce : appuie sur ta touche de vue caméra pour te voir sur le bateau. Tape /skip pour aller directement à l'île de départ.
 Type /skip to go straight to the lobby. => Tape /skip pour aller directement à l'île de départ.
@@ -215,7 +215,12 @@ Usage: /report <player> <reason> => Utilisation : /report <joueur> <raison>
 You can't report yourself. => Tu ne peux pas te signaler toi-même.
 You've sent {} reports this hour. Please wait a bit. => Tu as envoyé {} signalements cette heure-ci. Attends un peu.
 You have stepped off. Open your glider to descend gently. => Tu es descendu. Ouvre ton planeur pour descendre en douceur.
-You're riding the {}. Press F to step off. => Tu chevauches {}. Appuie sur F pour descendre.
+You're riding the balloon. Press F to step off. => Te voilà à bord de la montgolfière. Appuie sur F pour descendre.
+You're riding the sky whale. Press F to step off. => Te voilà à bord de la baleine du ciel. Appuie sur F pour descendre.
+Ride the balloon => Monter dans la montgolfière
+Ride the sky whale => Monter sur la baleine du ciel
+This balloon is full => Cette montgolfière est pleine
+This sky whale is full => Cette baleine du ciel est pleine
 Your ride has gone. Open your glider. => Ta monture est partie. Ouvre ton planeur.
 Your ride has gone. You are set down safely on the nearest island. => Ta monture est partie. Te voilà déposé en sécurité sur l'île la plus proche.
 The whale is leaving the islands. You will be set down shortly. => La baleine quitte les îles. Tu seras bientôt déposé.
@@ -283,16 +288,6 @@ Walls of golden light show the edge for 10 seconds. => Des murs de lumière dor�
 The border can't be shown on this server. => La bordure ne peut pas être montrée sur ce serveur.
 Stand on your island (or one you're trusted on) to see its border. => Tiens-toi sur ton île (ou une où tu as la confiance) pour voir sa bordure.
 # Pull #14
-=== Island commands (/i or /island) === => === Commandes d'île (/i ou /island) ===
-Your island: /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors => Ton île : /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors
-Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i unstuck, /i welcome => Se déplacer : /i lobby, /i visit, /i list, /i map, /i market, /i unstuck, /i welcome
-Friends: /i trust (or /i invite), /i untrust, /i trusted, /i chest, /i permissions, /i border => Amis : /i trust (ou /i invite), /i untrust, /i trusted, /i chest, /i permissions, /i border
-Neighbours: /i partner (see /i partner help) => Voisins : /i partner (voir /i partner help)
-Keeping order: /i kick, /i ban, /i unban, /i bans, /i log => Garder l'ordre : /i kick, /i ban, /i unban, /i bans, /i log
-Votes and bounties: /i vote, /i top, /i bounties, /i turnin, /i bountytop => Votes et primes : /i vote, /i top, /i bounties, /i turnin, /i bountytop
-Market stalls: /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings, /market help => Kiosques du marché : /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings, /market help
-You: /title, /achievements, /stats, /checklist => Toi : /title, /achievements, /stats, /checklist
-Other: /i or the I key (the island menu), /i rules, /i lang, /i copy, /en, /fr and /all (pick your chat), /i chat (chats on or off), /i discord (our Discord), /ic (island chat), /report, /skip (during the arrival ride), /i help => Autres : /i ou la touche I (le menu d'île), /i rules, /i lang, /i copy, /en, /fr et /all (choisir ton chat), /i chat (chats activés ou non), /i discord (notre Discord), /ic (chat de l'île), /report, /skip (pendant le voyage d'arrivée), /i help
 The island you were on is being deleted. You're back in the Starter Lobby. => L'île où tu étais est en train d'être supprimée. Te revoilà sur l'île de départ.
 PvP on this island => PvP sur cette île
 Can players hurt each other here? => Les joueurs peuvent-ils se blesser ici ?
@@ -394,7 +389,6 @@ Paying out {} from your stall sales... => Versement de {} de tes ventes en cours
 EssentialsPlus is slow to answer. If the payment goes through late, it is given back. => EssentialsPlus répond lentement. Si le paiement passe en retard, il est rendu.
 
 # Pull #22 (Dec 25): lines that were still in English
-You're riding the {}. Press F to step off. => Tu chevauches {}. Appuie sur F pour descendre.
 The whale is leaving the islands. You will be set down shortly. => La baleine quitte les îles. Tu seras déposé bientôt.
 You can now own up to {} islands. Use /island create to make another. => Tu peux maintenant avoir jusqu'à {} îles. Utilise /island create pour en faire une autre.
 The Starter Lobby => L'île de départ

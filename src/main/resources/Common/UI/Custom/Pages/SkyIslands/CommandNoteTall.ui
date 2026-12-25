@@ -1,0 +1,9 @@
+$S = "SkyStyle.ui";
+
+// CommandNote.ui for a longer text: two lines.
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 48);
+  Label #Word { Anchor: (Left: 6, Width: 180); Style: (...$S.@ValueLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+  Label #Means { FlexWeight: 1; Anchor: (Right: 12); Style: (...$S.@HintWrapLabel, FontSize: 15, TextColor: $S.@Name, VerticalAlignment: Center); }
+}

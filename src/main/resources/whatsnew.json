@@ -2,6 +2,8 @@
   "version": "0.22.0",
   "en": [
     "Press I to open the island menu. You can still type /i, and pick another key in the game's Controls settings.",
+    "Look at a sky whale's deck or a balloon's basket and press F: you sit down on it, even from the ground below. Balloons have a turning gear on all four sides.",
+    "New page All commands, in the menu's Help group: see what each command does, click one for more, and use it with a button.",
     "Show my border puts walls of golden light around your island for 10 seconds. Close to the edge, small gold cubes twinkle.",
     "One of the two chats, English or French, always stays on: switch the last one off and the other comes back.",
     "The menu has a big Return to lobby button in every group. The island map is now only for looking around: click an island to see whose it is.",
@@ -15,6 +17,8 @@
   ],
   "fr": [
     "Appuie sur I pour ouvrir le menu d'île. Tu peux toujours taper /i, et choisir une autre touche dans les réglages Contrôles du jeu.",
+    "Regarde le pont d'une baleine du ciel ou la nacelle d'une montgolfière et appuie sur F : tu t'y assois, même depuis le sol. Les montgolfières ont un engrenage qui tourne sur leurs quatre côtés.",
+    "Nouvelle page Toutes les commandes, dans le groupe Aide du menu : vois ce que fait chaque commande, clique-en une pour en savoir plus, et utilise-la avec un bouton.",
     "Montrer ma bordure met des murs de lumière dorée autour de ton île pendant 10 secondes. Près du bord, de petits cubes dorés scintillent.",
     "Un des deux chats, anglais ou français, reste toujours activé : si tu coupes le dernier, l'autre revient.",
     "Le menu a un gros bouton Retour à l'île de départ dans tous les groupes. La carte des îles sert maintenant à regarder : clique une île pour voir à qui elle est.",

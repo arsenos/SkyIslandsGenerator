@@ -1,0 +1,23 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// One command in the All commands page. A click on the line opens the explanation; #Run runs it, #Write writes it in the chat box.
+Group {
+  Anchor: (Height: 52);
+  Group { Anchor: (Left: 0, Right: 6, Top: 1, Height: 48); Background: (TexturePath: "ClockRow.png", HorizontalBorder: 14, VerticalBorder: 8); }
+
+  Group {
+    LayoutMode: Left;
+    Anchor: (Full: 0);
+    Padding: (Left: 28, Right: 24);
+    Button #Pick {
+      LayoutMode: Left;
+      FlexWeight: 1;
+      Style: (Hovered: (Background: #F6E3A8(0.10)), Pressed: (Background: #F6E3A8(0.18)), Sounds: $C.@ButtonSounds);
+      Label #Name { Anchor: (Width: 228); Style: (...$S.@ValueLabel, FontSize: 16, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+      Label #Info { FlexWeight: 1; Style: (...$S.@HintLabel, FontSize: 15, TextColor: $S.@Name, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+    }
+    $S.@SmallGoldKey #Run { @Text = "Run"; @Anchor = (Width: 138, Top: 3); Visible: false; }
+    $S.@SmallPurpleKey #Write { @Text = "Write"; @Anchor = (Width: 138, Top: 3); Visible: false; }
+  }
+}

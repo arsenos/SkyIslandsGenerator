@@ -73,9 +73,10 @@ public class CommandsTest {
     }
 
     static final String NAMES = "i|island|market|mod|iadmin|islandadmin|lang|chat|en|fr|all|ic|title|achievements|stats|checklist"
-            + "|report|reports|unstuck|skip|createisland|welcome";
+            + "|report|reports|unstuck|skip|createisland|welcome|rules|testlist";
 
-    public static void main(String[] args) throws Exception {
+    /** Every command the mod registers (SkyIslandsPlugin, ArrivalService, WelcomeService, ChecklistService). */
+    static void roots() {
         root(new IslandCommand(null));
         root(new IslandCommand(null, "i", "Short for /island"));
         root(new CreateIslandCommand(null));
@@ -95,7 +96,12 @@ public class CommandsTest {
         root(new com.skyislands.moderation.ModCommand());
         root(new com.skyislands.arrival.WelcomeCommand(null));
         root(new com.skyislands.arrival.SkipCommand());
+        root(new com.skyislands.welcome.RulesCommand());
+        root(new com.skyislands.checklist.ChecklistCommand(null, null, null, null));
+    }
 
+    public static void main(String[] args) throws Exception {
+        roots();
         // the ones that were refused before Dec 25
         for (String ok : new String[]{"title clear", "title Sky Lord", "title", "stats Sam", "stats", "market shop 3", "market shop",
                 "iadmin market release 3", "iadmin tier Sam vip", "iadmin tier Sam", "iadmin mute Sam 10",
@@ -126,7 +132,7 @@ public class CommandsTest {
         try (var s = Files.walk(Path.of("src/main/java"))) {
             s.filter(p -> p.toString().endsWith(".java")).forEach(files::add);
         }
-        for (String r : new String[]{"whatsnew.json", "discord-features.json", "lang/fr-ui.txt", "lang/fr-messages.txt"}) {
+        for (String r : new String[]{"whatsnew.json", "discord-features.json", "commands.json", "lang/fr-ui.txt", "lang/fr-messages.txt"}) {
             files.add(Path.of("src/main/resources", r));
         }
         Pattern mention = Pattern.compile("(?<![\\w/.<])/((?:" + NAMES + ")\\b(?: (?:<[^>]+>|\\[[^\\]]+\\]|[a-zA-Z]+(?:\\|[a-zA-Z]+)*|--\\w+=\\S+|\\d+))*)");

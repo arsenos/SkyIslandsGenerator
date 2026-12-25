@@ -59,7 +59,7 @@ public final class IslandCommand extends AbstractPlayerCommand {
         com.skyislands.economy.Bounties.addTo(this);
         VoteCommands.addTo(this, service);
         // Removed on purpose: /island glider (ShrineService.addTo) and /island board|leave (RideCommands.addTo).
-        // Rides are boarded physically with the grappling hook.
+        // Rides are boarded with F (ride/HopOn, Pull #30) or a grappling hook.
         com.skyislands.hub.HubService.addTo(this, service);
         // batch 13 (items 15, 21): other mods can own /rules, /lang and /unstuck, so they also live under /i,
         // where nothing clashes and /i help lists them; /i welcome replays the arrival
@@ -80,41 +80,22 @@ public final class IslandCommand extends AbstractPlayerCommand {
         IslandMenuPage.open(service, player, ref, store, ctx.sender());
     }
 
-    /** Pull #14 (item 6): every /i command a player can use, grouped, in the player's language. */
-    static final String[] HELP_LINES = {
-            "=== Island commands (/i or /island) ===",
-            "Your island: /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors",
-            "Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i unstuck, /i welcome",
-            "Friends: /i trust (or /i invite), /i untrust, /i trusted, /i chest, /i permissions, /i border",
-            "Neighbours: /i partner (see /i partner help)",
-            "Keeping order: /i kick, /i ban, /i unban, /i bans, /i log",
-            "Votes and bounties: /i vote, /i top, /i bounties, /i turnin, /i bountytop",
-            // Pull #15 (item 19): every player command the mod registers is listed now
-            "Market stalls: /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings, /market help",
-            "You: /title, /achievements, /stats, /checklist",
-            "Other: /i or the I key (the island menu), /i rules, /i lang, /i copy, /en, /fr and /all (pick your chat), /i chat (chats on or off), /i discord (our Discord), /ic (island chat), /report, /skip (during the arrival ride), /i help",
-    };
-
-    static final class Help extends com.hypixel.hytale.server.core.command.system.basecommands.CommandBase {
-        Help() {
-            super("help", "Every island command, grouped");
-            setPermissionGroup(GameMode.Adventure);
-        }
-
-        @Override
-        protected void executeSync(@Nonnull CommandContext ctx) {
-            // Pull #25: a page with a heading per group, where the chat used to fill up
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("All commands").sign(com.skyislands.ui.Sheet.Sign.HELP).hint("You can write /i or /island.");
-            for (int i = 1; i < HELP_LINES.length; i++) {
-                String[] part = com.skyislands.social.Fr.text(ctx, HELP_LINES[i]).split(" ?: ", 2);
-                if (part.length == 2) sheet.head(part[0]);
-                sheet.line(part[part.length - 1]);
-            }
-            sheet.open(ctx);
-        }
+/** /island help: every command, one per line, with its explanation and its key (Pull #30; before, comma lists). */
+static final class Help extends com.hypixel.hytale.server.core.command.system.basecommands.CommandBase {
+    Help() {
+        super("help", "Every command, with what it does");
+        setPermissionGroup(GameMode.Adventure);
     }
 
-    static void say(CommandContext ctx, String text) {
+    @Override
+    protected void executeSync(@Nonnull CommandContext ctx) {
+        PlayerRef player = ctx.isPlayer() ? com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(ctx.sender().getUuid()) : null;
+        if (player != null) com.skyislands.ui.CommandsPage.open(player);
+        else for (String line : CommandGuide.get().text()) ctx.sendMessage(com.skyislands.social.Tone.HELP.raw(null, line));
+    }
+}
+
+static void say(CommandContext ctx, String text) {
         ctx.sendMessage(com.skyislands.social.Tone.TEXT.raw(ctx, "[Sky Islands] " + text));
     }
 

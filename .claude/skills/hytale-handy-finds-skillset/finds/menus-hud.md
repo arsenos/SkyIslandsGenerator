@@ -15,6 +15,8 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
 - Buttons: `events.addEventBinding(CustomUIEventBindingType.Activating, "#Button", EventData, false)`. A field's text comes along by naming
   `"#Field.Value"` in the event data. Setting `.Value` of a text field or dropdown from Java works. **[ran]**
 - A button can run a command as the player: `CommandManager.get().handleCommand(sender, "island home")`; `PlayerRef` is a `CommandSender`. **[jar]**
+- **Write something in the player's chat box** for them to finish: `player.getPacketHandler().write(new OpenChatWithCommand("/i visit "))`. Hytale's own command list does it (`CommandListPage`). Close our page first. **[jar]**, in game **[not tested]**
+- **A window over a page:** one more `Group` with `Anchor: (Full: 0)` at the end of the file, `Visible: false` until it's needed. The Java side ignores every button under it while it's open (`ui/CommandsPage`). **[not tested]**
 - A text box with several lines: `MultilineTextField` (`$S.@ClockTextBox`), its text is `.Value` like a TextField's. **[jar]**
 
 ## Layers on screen (HUD)
@@ -65,6 +67,7 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
   We use plain Strings only. An item's name: `I18nModule.get().getMessage(player.getLanguage(), item.getTranslationKey())`, else `DEFAULT_LANGUAGE`. `ui/Clock.name` wraps it. **[jar]**
 - **A menu crash shows in the game's own log**, not the server's: `%APPDATA%/Hytale/UserData/Logs/*_client.log`, search "Disconnecting with error". **[ran]**
 - `ScrollbarStyle`: `Size`, `Spacing`, `OnlyVisibleWhenHovered`, `Background`, `Handle`, `HoveredHandle`, `DraggedHandle`. **[jar]**
+- A box at the root with only `Width` and `Height` stands in the middle of the screen, both ways: every page of ours does. **[ran]** The same for a line on screen (`RideHint.ui`). **[not tested]**
 - **Centering:** `LayoutMode: Middle` stacks from top to bottom and centers the stack; `Center` does it from left to right. Hidden parts take no room, so what's left stays centered
   (Hytale's own menus use both about 60 times). A row whose keys are all hidden must be hidden too. **[jar]**
 - A `Label` with `Wrap: true` and no height grows with its text inside a `LayoutMode: Top` group. **[jar]**

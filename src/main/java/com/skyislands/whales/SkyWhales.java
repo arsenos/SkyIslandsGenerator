@@ -493,7 +493,7 @@ public final class SkyWhales {
     private static void updateDeck(World world, Store<EntityStore> store, List<Viewer> viewers, Whale wh, float scale,
                                    boolean velocityCarry) {
         double top = wh.y + deckTopOffset(scale);
-        double half = 16.0 * scale / 64.0;   // the deck is 32 model units square
+        double half = deckHalf(scale);
         boolean active = false, hold = false;
         for (Viewer v : viewers) {
             double h = Math.hypot(v.x - wh.x, v.z - wh.z);
@@ -528,11 +528,16 @@ public final class SkyWhales {
         // smooth rides: players standing on the deck are seated (game mount) instead of carried by the floor
         if (active && wh.ref != null && wh.ref.isValid()) {
             try {
-                RideService.autoSeat(store, wh.ref, wh.deck.standing(store), seatOffset(scale), wh.standingIds, "sky whale");
+                RideService.autoSeat(store, wh.ref, wh.deck.standing(store), wh.standingIds);
             } catch (RuntimeException | LinkageError e) {
                 LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Sky whale automatic seating failed");
             }
         }
+    }
+
+    /** Half the deck's width in blocks: it's 32 model units square. */
+    private static double deckHalf(float scale) {
+        return 16.0 * scale / 64.0;
     }
 
     /** Height of the deck's walking surface above the whale's origin, in blocks (negative: below). */
@@ -1081,7 +1086,7 @@ public final class SkyWhales {
             // absolute scale; the hitbox follows (EntityScaleBoundingBoxSystem)
             store.putComponent(ref, EntityScaleComponent.getComponentType(), new EntityScaleComponent(scale));
             try {
-                RideService.registerVehicle("whale", ref, seatOffset(scale), 8.0 * sizeFactor(scale));
+                RideService.registerPlatform("whale", ref, seatOffset(scale), 8.0 * sizeFactor(scale), deckHalf(scale));
             } catch (RuntimeException | LinkageError e) {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not register sky whale as a vehicle");
             }
@@ -1249,7 +1254,7 @@ public final class SkyWhales {
         }
         if (best[0] != null) {
             try {
-                RideService.registerVehicle("whale", best[0], seatOffset((float) config.scale), 8.0 * sizeFactor((float) config.scale));
+                RideService.registerPlatform("whale", best[0], seatOffset((float) config.scale), 8.0 * sizeFactor((float) config.scale), deckHalf((float) config.scale));
             } catch (RuntimeException | LinkageError ignored) {
                 // ride service unavailable
             }

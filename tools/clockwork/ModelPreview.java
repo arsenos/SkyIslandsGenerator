@@ -10,7 +10,8 @@ import java.util.Map;
 
 /**
  * Pull #27: draws a .blockymodel made of boxes with its picture, seen from the front and a little from the side.
- * Arguments: model, picture, output, pixels per unit. It reads boxes only, no animation and no light, so it shows where the
+ * Arguments: model, picture, output, pixels per unit, the side it is seen from in degrees (-32 when left out) and how far from above (14; below 0 is
+ * from below). It reads boxes only, no animation and no light, so it shows where the
  * parts and their pictures sit, not the game's own look.
  */
 public class ModelPreview {
@@ -18,9 +19,12 @@ public class ModelPreview {
     }
 
     static final List<Box> BOXES = new ArrayList<>();
-    static final double YAW = Math.toRadians(-32), PITCH = Math.toRadians(14);
+    static double pitch = Math.toRadians(14);
+    static double yaw = Math.toRadians(-32);
 
     public static void main(String[] a) throws Exception {
+        if (a.length > 4) yaw = Math.toRadians(Double.parseDouble(a[4]));
+        if (a.length > 5) pitch = Math.toRadians(Double.parseDouble(a[5]));
         node(new Json(Files.readString(Path.of(a[0]))).value(), new double[3], new double[]{0, 0, 0, 1});
         BufferedImage t = ImageIO.read(new File(a[1]));
         double k = Double.parseDouble(a[3]);
@@ -73,8 +77,8 @@ public class ModelPreview {
     static double[] see(Box b, double x, double y, double z) {
         double[] p = turn(b.turn, new double[]{x * b.size[0], y * b.size[1], z * b.size[2]});
         double px = p[0] + b.at[0], py = p[1] + b.at[1], pz = p[2] + b.at[2];
-        double rx = px * Math.cos(YAW) + pz * Math.sin(YAW), rz = -px * Math.sin(YAW) + pz * Math.cos(YAW);
-        return new double[]{rx, py * Math.cos(PITCH) - rz * Math.sin(PITCH), py * Math.sin(PITCH) + rz * Math.cos(PITCH)};
+        double rx = px * Math.cos(yaw) + pz * Math.sin(yaw), rz = -px * Math.sin(yaw) + pz * Math.cos(yaw);
+        return new double[]{rx, py * Math.cos(pitch) - rz * Math.sin(pitch), py * Math.sin(pitch) + rz * Math.cos(pitch)};
     }
 
     @SuppressWarnings("unchecked")

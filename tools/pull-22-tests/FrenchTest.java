@@ -43,6 +43,18 @@ public class FrenchTest {
         loaded.setAccessible(true);
         loaded.set(null, true);
 
+        // the server's own lines: the full copy of before Pull #30 is put aside, somebody's own file is left alone
+        Path dir = Files.createTempDirectory("fr"), own = dir.resolve("fr-messages.txt"), old = dir.resolve("fr-messages-old.txt");
+        boolean fresh = Fr.ownLines(own).isEmpty() && Files.exists(own) && Files.readAllLines(own).stream().allMatch(l -> l.startsWith("#"));
+        String copy = Files.readString(Path.of("src/main/resources/lang/fr-messages.txt"));
+        Files.writeString(own, copy);
+        boolean aside = Fr.ownLines(own).isEmpty() && Files.readString(old).equals(copy) && !Files.readString(own).equals(copy);
+        String mine = Files.readString(own) + "Jump! => Hop !\n";
+        Files.writeString(own, mine);
+        boolean kept = Fr.ownLines(own).equals(mine) && Files.readString(own).equals(mine);
+        for (Path p : List.of(own, old, dir)) Files.delete(p);
+        System.out.println((fresh && aside && kept ? "ok   " : "FAIL ") + "the server's own French: " + (fresh ? "" : "no new file, ") + (aside ? "" : "the old copy still counts, ") + (kept ? "own lines stay" : "own lines are lost"));
+
         JavaCompiler jc = ToolProvider.getSystemJavaCompiler();
         StandardJavaFileManager fm = jc.getStandardFileManager(null, null, null);
         List<Path> files;
@@ -116,7 +128,7 @@ public class FrenchTest {
         if (all) staff.forEach((t, w) -> System.out.println("staff: " + t + "   [" + w + "]"));
         System.out.println((missing.isEmpty() && checked.size() > 500 ? "ok   " : "FAIL ") + checked.size() + " player texts checked, "
                 + missing.size() + " without French (staff texts in English only: " + staff.size() + ")");
-        System.exit(missing.isEmpty() && around.isEmpty() && half.isEmpty() ? 0 : 1);
+        System.exit(missing.isEmpty() && around.isEmpty() && half.isEmpty() && fresh && aside && kept ? 0 : 1);
     }
 
     /** Reads the same in French. */
