@@ -22,15 +22,17 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 /**
- * Pull #22: keeps the player features on Discord (channel features-and-commands) the same as the ones in the mod.
+ * Pull #22: keeps the player features on Discord the same as the ones in the mod. There are two channels, one English and
+ * one French, each with one post per category in its own language.
  *
- * <p>The texts are in the jar, discord-features.json, English and French, one post per category. When the server starts,
- * each category that differs from what was posted last is edited in place; one that was never posted is posted once and
- * its message number is kept. So nothing is posted twice, and a start without changes sends nothing at all.
+ * <p>The texts are in the jar, discord-features.json. When the server starts, each post that differs from what was posted
+ * last is edited in place; one that was never posted is posted once and its message number is kept. So nothing is posted
+ * twice, a change in one language only touches that post, and a start without changes sends nothing at all.
  *
- * <p>The channel's webhook link is a secret (anyone who has it can write there). It's read from discord-features-link.json
- * in the plugin folder, never from the jar, and never written to the log. A webhook can only edit its own posts: posts
- * made by the Discord setup file's bot have to be removed when the link is put in.
+ * <p>The channels' webhook links are secret (anyone who has one can write there). They're read from
+ * discord-features-link.json in the plugin folder, never from the jar, and never written to the log. A channel without a
+ * link is skipped. A webhook can only edit its own posts: posts made by the Discord setup file's bot have to be removed
+ * when the links are put in.
  *
  * <p>Plain Java on purpose (no server classes), so it can be tested against a pretend Discord.
  */
@@ -40,6 +42,7 @@ final class FeaturePosts {
     static final String LINK_FILE = "discord-features-link.json";
     static final Pattern WEBHOOK = Pattern.compile(
             "https://(?:(?:ptb|canary)\\.)?discord(?:app)?\\.com/api/(?:v\\d+/)?webhooks/\\d+/[A-Za-z0-9_-]+");
+    static final String[] LANGS = {"en", "fr"};
     private static final int MAX_TRIES = 5;
     /** Not SocialStore's: that class needs the server's logger. */
     private static final com.google.gson.Gson PRETTY = new com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -62,32 +65,29 @@ final class FeaturePosts {
         this.pauseMs = pauseMs;
     }
 
-    /** Category id -> the message to send, in the file's order. Lines marked "off" are left out, "soon" ones say so. */
-    static Map<String, JsonObject> messages(JsonObject features) {
+    /** Category id -> the message to send in one language, in the file's order. "off" lines are left out, "soon" ones say so. */
+    static Map<String, JsonObject> messages(JsonObject features, String lang) {
         Map<String, JsonObject> out = new LinkedHashMap<>();
         for (JsonElement ce : features.getAsJsonArray("categories")) {
             JsonObject c = ce.getAsJsonObject();
-            JsonArray embeds = new JsonArray();
-            for (String lang : new String[]{"en", "fr"}) {
-                StringBuilder sb = new StringBuilder();
-                for (JsonElement le : c.getAsJsonArray("lines")) {
-                    JsonObject l = le.getAsJsonObject();
-                    String state = l.has("state") ? l.get("state").getAsString() : "ok";
-                    if (state.equals("off")) continue;
-                    JsonObject t = l.getAsJsonObject(lang);
-                    if (sb.length() > 0) sb.append('\n');
-                    sb.append("**").append(t.get("name").getAsString());
-                    if (state.equals("soon")) sb.append(" (").append(features.getAsJsonObject("soon").get(lang).getAsString()).append(')');
-                    sb.append(":** ").append(t.get("text").getAsString());
-                }
-                if (sb.length() == 0) continue;
-                JsonObject e = new JsonObject();
-                e.addProperty("title", c.getAsJsonObject(lang).get("title").getAsString());
-                e.addProperty("description", sb.toString());
-                e.addProperty("color", c.get("color").getAsInt());
-                embeds.add(e);
+            StringBuilder sb = new StringBuilder();
+            for (JsonElement le : c.getAsJsonArray("lines")) {
+                JsonObject l = le.getAsJsonObject();
+                String state = l.has("state") ? l.get("state").getAsString() : "ok";
+                if (state.equals("off")) continue;
+                JsonObject t = l.getAsJsonObject(lang);
+                if (sb.length() > 0) sb.append('\n');
+                sb.append("**").append(t.get("name").getAsString());
+                if (state.equals("soon")) sb.append(" (").append(features.getAsJsonObject("soon").get(lang).getAsString()).append(')');
+                sb.append(":** ").append(t.get("text").getAsString());
             }
-            if (embeds.isEmpty()) continue;   // every line is off
+            if (sb.length() == 0) continue;   // every line is off
+            JsonObject e = new JsonObject();
+            e.addProperty("title", c.getAsJsonObject(lang).get("title").getAsString());
+            e.addProperty("description", sb.toString());
+            e.addProperty("color", c.get("color").getAsInt());
+            JsonArray embeds = new JsonArray();
+            embeds.add(e);
             JsonObject body = new JsonObject();
             body.add("embeds", embeds);
             JsonObject mentions = new JsonObject();
@@ -112,22 +112,40 @@ final class FeaturePosts {
         t.start();
     }
 
-    /** Sends what changed. Returns how many posts were made or edited. */
+    /** Sends what changed, each language to its own channel. Returns how many posts were made or edited. */
     int sync(String featuresJson) throws Exception {
         JsonObject state = readState();
-        String link = state.has("webhook") && state.get("webhook").isJsonPrimitive() ? state.get("webhook").getAsString().strip() : "";
-        if (link.isEmpty()) return 0;
-        if (!allowed.matcher(link).matches()) {
-            log.accept("The link in " + LINK_FILE + " isn't a Discord webhook link, so the feature list on Discord isn't updated.");
-            return 0;
-        }
+        JsonObject features = JsonParser.parseString(featuresJson).getAsJsonObject();
         JsonObject posts = state.has("posts") && state.get("posts").isJsonObject() ? state.getAsJsonObject("posts") : new JsonObject();
         state.add("posts", posts);
+        int sent = 0;
+        for (String lang : LANGS) {
+            try {
+                sent += sync(state, posts, features, lang);
+            } catch (InterruptedException e) {
+                throw e;
+            } catch (Exception e) {
+                // one channel never holds up the other; only the kind of error: its message can hold the secret link
+                log.accept("The feature list on Discord (" + lang + ") could not be updated (" + e.getClass().getSimpleName() + "). It's tried again at the next start.");
+            }
+        }
+        return sent;
+    }
+
+    private int sync(JsonObject state, JsonObject posts, JsonObject features, String lang) throws Exception {
+        String setting = "webhook_" + lang;
+        String link = state.has(setting) && state.get(setting).isJsonPrimitive() ? state.get(setting).getAsString().strip() : "";
+        if (link.isEmpty()) return 0;
+        if (!allowed.matcher(link).matches()) {
+            log.accept(setting + " in " + LINK_FILE + " isn't a Discord webhook link, so the feature list in that language isn't updated on Discord.");
+            return 0;
+        }
         int posted = 0, edited = 0;
-        for (Map.Entry<String, JsonObject> m : messages(JsonParser.parseString(featuresJson).getAsJsonObject()).entrySet()) {
+        for (Map.Entry<String, JsonObject> m : messages(features, lang).entrySet()) {
+            String key = lang + "." + m.getKey();
             String body = m.getValue().toString();
             String hash = hash(body);
-            JsonObject known = posts.has(m.getKey()) && posts.get(m.getKey()).isJsonObject() ? posts.getAsJsonObject(m.getKey()) : null;
+            JsonObject known = posts.has(key) && posts.get(key).isJsonObject() ? posts.getAsJsonObject(key) : null;
             String id = known == null || !known.has("message") ? "" : known.get("message").getAsString();
             if (!id.matches("\\d*")) id = "";
             if (!id.isEmpty() && known.has("hash") && hash.equals(known.get("hash").getAsString())) continue;
@@ -141,7 +159,7 @@ final class FeaturePosts {
             }
             if (fresh) r = send(link + "?wait=true", "POST", body);
             if (r.statusCode() / 100 != 2) {
-                log.accept("Discord refused the feature list (answer " + r.statusCode() + "). Check the link in " + LINK_FILE
+                log.accept("Discord refused the feature list (" + lang + ", answer " + r.statusCode() + "). Check " + setting + " in " + LINK_FILE
                         + ". It's tried again at the next start.");
                 break;
             }
@@ -154,10 +172,10 @@ final class FeaturePosts {
             JsonObject now = new JsonObject();
             now.addProperty("message", id);
             now.addProperty("hash", hash);
-            posts.add(m.getKey(), now);
+            posts.add(key, now);
             write(state);   // after every post: a stop halfway never makes doubles
         }
-        if (posted + edited > 0) log.accept("The feature list on Discord is up to date: " + posted + " new, " + edited + " changed.");
+        if (posted + edited > 0) log.accept("The feature list on Discord (" + lang + ") is up to date: " + posted + " new, " + edited + " changed.");
         return posted + edited;
     }
 
@@ -197,9 +215,9 @@ final class FeaturePosts {
     private JsonObject readState() throws Exception {
         if (!Files.exists(file)) {
             JsonObject o = new JsonObject();
-            o.addProperty("about", "Paste the webhook link of the Discord channel features-and-commands between the quotes of webhook. "
-                    + "It's a secret: never share it. The mod fills in posts by itself.");
-            o.addProperty("webhook", "");
+            o.addProperty("about", "Paste the webhook link of the English features channel between the quotes of webhook_en, and the French "
+                    + "channel's between those of webhook_fr. They're secret: never share them. The mod fills in posts by itself.");
+            for (String lang : LANGS) o.addProperty("webhook_" + lang, "");
             o.add("posts", new JsonObject());
             write(o);
             return o;

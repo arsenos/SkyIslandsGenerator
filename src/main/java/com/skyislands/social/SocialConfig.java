@@ -67,6 +67,8 @@ public final class SocialConfig {
 
     /** Discord webhook for "server is up / down" posts; empty = off. Keep it out of GitHub. */
     public String discordStatusWebhook = "";
+    /** Pull #22: the same for the French channel; empty = no French post. */
+    public String discordStatusWebhookFr = "";
 
     /**
      * Pull #21: Discord webhook of the channel that gets the "what's new" of each new version; empty = off. Keep it out
@@ -74,6 +76,9 @@ public final class SocialConfig {
      */
     public String discordNewsWebhook = "";
     public String discordNewsPosted = "";
+    /** Pull #22: the French channel. Empty = the channel above gets both languages, as before; set = one language each. */
+    public String discordNewsWebhookFr = "";
+    public String discordNewsPostedFr = "";
 
     /**
      * Pull #22: number (id) of the Discord channel where players post pictures for their Island Card. When it's set, only
@@ -147,6 +152,9 @@ public final class SocialConfig {
             if (c.discordStatusWebhook == null) c.discordStatusWebhook = "";
             if (c.discordNewsWebhook == null) c.discordNewsWebhook = "";
             if (c.discordNewsPosted == null) c.discordNewsPosted = "";
+            if (c.discordStatusWebhookFr == null) c.discordStatusWebhookFr = "";
+            if (c.discordNewsWebhookFr == null) c.discordNewsWebhookFr = "";
+            if (c.discordNewsPostedFr == null) c.discordNewsPostedFr = "";
             if (c.discordPictureChannel == null) c.discordPictureChannel = "";
             if (c.version < 21) {
                 // Pull #21: the reset is Sunday evening in Québec (Monday 00:00 UTC), so the "every Monday" tips were wrong

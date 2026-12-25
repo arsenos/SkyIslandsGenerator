@@ -26,6 +26,8 @@ Builds and tests happen on Sam's PC.
 - A pull that adds or changes something for players also changes `src/main/resources/discord-features.json` (English and French, one
   entry per feature; `state` ok, soon or off; `since` = the version) and the Notion page "Every feature". No staff tools in that file. The
   mod edits its Discord posts from it at the next start (`social/FeaturePosts.java`), so never post that list by hand.
+- Every Discord channel exists twice, one English and one French (Dec 24, Sam; screenshots apart). Anything the mod posts there takes
+  one webhook link per language, and never mixes both languages in a channel.
 - Every in-game list should get a UI menu, not chat text, where possible.
 - Save usage: one thread per job, one agent, no helpers. Read this file, not old chats.
 - Sam has a short memory: keep decisions written down, and give short recaps when picking a
