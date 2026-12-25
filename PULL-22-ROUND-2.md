@@ -153,17 +153,19 @@ Menu = `command/IslandMenuPage.java` + `.ui`. Settings = `command/IslandSettings
 - Add `/discord` to the "Other" line of `/i help`. In `discord-features.json` the line "Our Discord" goes from `soon` to `ok`, and `whatsnew.json` gets a line.
 
 ### 10. Hytale's own voice chat, near you
-- **On or off is Sam's choice, and it isn't made yet.** Look up point 12, report it, and change nothing until the answer is in the task or Sam tells you.
-- If on: a moderator's mute must also stop the voice, or say clearly in the report that it can't. Then a rule in the rules, in both languages. **Draft, Sam has to approve it:**
+- **On: Sam decided it on Dec 24.** Look up point 12 first, then turn it on for the server, or report the exact setting if it's a server file outside this mod (then Sam
+  changes it). Each player should still be able to turn it on or off for themselves: check that.
+- A moderator's mute must also stop the voice, or say clearly in the report that it can't.
+- A rule in the rules, in both languages. **Draft: Sam has to approve the words first, so ask before you put it in.**
   - English: "Voice chat: the same rules count when you talk. No shouting, loud music or sounds to annoy people, and don't record anyone without their yes."
   - French: "Chat vocal : les mêmes règles comptent quand tu parles. Pas de cris, de musique forte ni de sons pour déranger, et n'enregistre personne sans son accord."
   - The rules in `welcome/WelcomeService` are only written when `rules.txt` and `rules-fr.txt` don't exist, so the two files on the server need the line too.
-- If on, also a line in `discord-features.json`, category `chat`.
+- The line "Voice chat" in `discord-features.json` goes from `soon` to `ok`, and `whatsnew.json` gets a line.
 
 ## Test
 - `tools/pull-22-tests/README.md`: the plain Java parts, without the server.
 - `gradlew -q build`: 0 errors. Then in game: `/i` and `/island` alone, a few of its buttons, `/i home`, the 9 new places in the menu, a section's Randomize, `/mod` as moderator and as normal player, the card menu, a visit with a
-  card (big, small, gone), a click on a player, `/mod kick` and a 1 minute ban with a second account, `/discord` with and without an address, one sale if EssentialsPlus is there.
+  card (big, small, gone), a click on a player, `/mod kick` and a 1 minute ban with a second account, `/discord` with and without an address, voice with a second account, near and far, and muted, one sale if EssentialsPlus is there.
 - `/islandadmin mute <player> <minutes>` probably needs `--minutes=10`; `/mod mute <player> 10` shouldn't. Check both.
 
 ## Report at the end

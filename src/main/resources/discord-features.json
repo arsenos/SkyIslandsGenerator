@@ -1105,6 +1105,19 @@
      "state": "ok"
     },
     {
+     "icon": "🎙️",
+     "en": {
+      "name": "Voice chat",
+      "text": "Talk out loud with the players near you. You choose if you use it."
+     },
+     "fr": {
+      "name": "Chat vocal",
+      "text": "Parle de vive voix avec les joueurs près de toi. Tu choisis si tu l'utilises."
+     },
+     "since": "0.14.0",
+     "state": "soon"
+    },
+    {
      "icon": "💡",
      "en": {
       "name": "Tips",
