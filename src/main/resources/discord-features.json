@@ -7,7 +7,7 @@
  "categories": [
   {
    "id": "start",
-   "color": 16761738,
+   "color": 16752451,
    "en": {
     "title": "⛵ Your first minutes"
    },
@@ -16,6 +16,7 @@
    },
    "lines": [
     {
+     "icon": "🚢",
      "en": {
       "name": "Flying boat",
       "text": "You arrive over the lobby on a flying boat. Jump off, the landing never hurts. `/skip` skips the ride."
@@ -27,6 +28,7 @@
      "state": "ok"
     },
     {
+     "icon": "🌐",
      "en": {
       "name": "Your language",
       "text": "Pick English or French when you land. Change it anytime with `/i lang`."
@@ -38,6 +40,7 @@
      "state": "ok"
     },
     {
+     "icon": "👋",
      "en": {
       "name": "Welcome page",
       "text": "What the server is, what you can do and the rules, with a button to make your island. See it again with `/i welcome`."
@@ -49,6 +52,7 @@
      "state": "ok"
     },
     {
+     "icon": "🎒",
      "en": {
       "name": "Starter kit",
       "text": "A glider, a grappling hook, bread, apples and torches."
@@ -60,6 +64,7 @@
      "state": "ok"
     },
     {
+     "icon": "✅",
      "en": {
       "name": "First steps",
       "text": "`/checklist` shows 5 things to try. It ticks them off as you do them."
@@ -71,6 +76,7 @@
      "state": "ok"
     },
     {
+     "icon": "📋",
      "en": {
       "name": "Island menu",
       "text": "`/i` alone opens a menu with a button for almost everything: home, islands to visit, votes, rewards and help."
@@ -83,6 +89,7 @@
      "state": "ok"
     },
     {
+     "icon": "❓",
      "en": {
       "name": "Help",
       "text": "`/i help` lists every command, in groups."
@@ -94,6 +101,7 @@
      "state": "ok"
     },
     {
+     "icon": "🆕",
      "en": {
       "name": "What's new",
       "text": "A short list of what changed shows when you join."
@@ -108,7 +116,7 @@
   },
   {
    "id": "make",
-   "color": 7651404,
+   "color": 6080844,
    "en": {
     "title": "🏝️ Making your island"
    },
@@ -117,6 +125,7 @@
    },
    "lines": [
     {
+     "icon": "📜",
      "en": {
       "name": "Island licence",
       "text": "Hold it and right click to open the island creator. One licence makes one island. You get it back if you lose it or delete your island."
@@ -128,6 +137,7 @@
      "state": "ok"
     },
     {
+     "icon": "🛠️",
      "en": {
       "name": "Island creator",
       "text": "61 settings to shape your land. Each one has a **?** that explains it."
@@ -139,6 +149,7 @@
      "state": "ok"
     },
     {
+     "icon": "🎲",
      "en": {
       "name": "Randomize",
       "text": "Let luck choose one setting, one section, or the whole island."
@@ -150,6 +161,7 @@
      "state": "ok"
     },
     {
+     "icon": "♻️",
      "en": {
       "name": "Use my last island",
       "text": "One button brings back the settings of the last island you made, even if you deleted it."
@@ -162,6 +174,7 @@
      "state": "ok"
     },
     {
+     "icon": "🔑",
      "en": {
       "name": "Island codes",
       "text": "Every island has a 6-character code. Ask a friend for theirs and type `/i copy` with the code to get the same land."
@@ -173,6 +186,7 @@
      "state": "ok"
     },
     {
+     "icon": "📍",
      "en": {
       "name": "Pick your spot",
       "text": "Choose where your island goes on a map of the sky. \"Closest free spot\" finds one for you."
@@ -184,6 +198,7 @@
      "state": "ok"
     },
     {
+     "icon": "👀",
      "en": {
       "name": "Watch it being built",
       "text": "Float high above and see your island appear."
@@ -195,6 +210,7 @@
      "state": "ok"
     },
     {
+     "icon": "📦",
      "en": {
       "name": "Starter chest",
       "text": "A pterodactyl flies in with tools, a sword, seeds, saplings, food and blocks."
@@ -206,6 +222,7 @@
      "state": "ok"
     },
     {
+     "icon": "⏳",
      "en": {
       "name": "Size and wait",
       "text": "One island each, up to 800 blocks wide. After making one, you wait 5 to 10 minutes before the next."
@@ -217,6 +234,7 @@
      "state": "ok"
     },
     {
+     "icon": "🗑️",
      "en": {
       "name": "Start over",
       "text": "`/i delete` removes your island for good. Type it twice to confirm."
@@ -231,7 +249,7 @@
   },
   {
    "id": "shape",
-   "color": 5808354,
+   "color": 4037621,
    "en": {
     "title": "🎛️ What you can shape"
    },
@@ -240,6 +258,7 @@
    },
    "lines": [
     {
+     "icon": "🌸",
      "en": {
       "name": "Spawn area",
       "text": "6 styles, like a flower garden or a stone circle, in 5 places."
@@ -251,6 +270,7 @@
      "state": "ok"
     },
     {
+     "icon": "🌙",
      "en": {
       "name": "Shape",
       "text": "Round, crescent moon, cluster of islets or shattered canyon. Add up to 50 mini-islands around it."
@@ -262,6 +282,7 @@
      "state": "ok"
     },
     {
+     "icon": "⛰️",
      "en": {
       "name": "Mountains",
       "text": "Up to 12, in 6 shapes and 15 layouts, from sharp needles to craters."
@@ -273,6 +294,7 @@
      "state": "ok"
     },
     {
+     "icon": "🕳️",
      "en": {
       "name": "Ravines, arches and caves",
       "text": "Up to 8 ravines and 12 cave entrances. Caves go from a few caverns to a maze of tunnels."
@@ -284,6 +306,7 @@
      "state": "ok"
     },
     {
+     "icon": "🌵",
      "en": {
       "name": "Biomes",
       "text": "21 to choose from, like bamboo, desert, glacier or giant mushrooms. Mix two with 14 patterns."
@@ -295,6 +318,7 @@
      "state": "ok"
     },
     {
+     "icon": "🌳",
      "en": {
       "name": "Plants",
       "text": "Set the trees, grass and flowers. Hang vines, crystals or icicles under your island."
@@ -306,6 +330,7 @@
      "state": "ok"
     },
     {
+     "icon": "💧",
      "en": {
       "name": "Water",
       "text": "Up to 5 rivers, 6 lakes and 30 ponds, plus a sea on the edge. You can use ice, lava, tar or slime instead."
@@ -317,6 +342,7 @@
      "state": "ok"
     },
     {
+     "icon": "🪨",
      "en": {
       "name": "Boulders",
       "text": "7 styles, from small rocks to some as big as a house."
@@ -328,6 +354,7 @@
      "state": "ok"
     },
     {
+     "icon": "🏚️",
      "en": {
       "name": "Ruins",
       "text": "14 kinds, like temples, an abandoned village, crashed sky ships or giant skeletons. You choose how broken they are."
@@ -342,7 +369,7 @@
   },
   {
    "id": "home",
-   "color": 3066993,
+   "color": 1360547,
    "en": {
     "title": "🏡 Living on your island"
    },
@@ -351,6 +378,7 @@
    },
    "lines": [
     {
+     "icon": "🏠",
      "en": {
       "name": "Go home",
       "text": "`/i home` takes you back anytime."
@@ -362,6 +390,7 @@
      "state": "ok"
     },
     {
+     "icon": "✏️",
      "en": {
       "name": "Name it",
       "text": "`/i name My Sky Garden` names your island everywhere: lists, map and votes."
@@ -373,6 +402,7 @@
      "state": "ok"
     },
     {
+     "icon": "ℹ️",
      "en": {
       "name": "Info card",
       "text": "`/i info` shows the size, style, votes and, on your own island, its code."
@@ -384,6 +414,7 @@
      "state": "ok"
     },
     {
+     "icon": "🚩",
      "en": {
       "name": "Where visitors arrive",
       "text": "Stand where you want them and type `/i setvisit`."
@@ -395,6 +426,7 @@
      "state": "ok"
     },
     {
+     "icon": "👣",
      "en": {
       "name": "Your visitors",
       "text": "You get a message when someone comes by. `/i visitors` shows who came, and you see your visits and votes when you return."
@@ -406,6 +438,7 @@
      "state": "ok"
     },
     {
+     "icon": "✨",
      "en": {
       "name": "Your border",
       "text": "`/i border` makes it sparkle for 10 seconds."
@@ -417,6 +450,7 @@
      "state": "ok"
     },
     {
+     "icon": "📓",
      "en": {
       "name": "Block log",
       "text": "`/i log` shows who placed or broke blocks in the last 7 days."
@@ -431,7 +465,7 @@
   },
   {
    "id": "friends",
-   "color": 11759564,
+   "color": 11561960,
    "en": {
     "title": "🤝 Friends and visitors"
    },
@@ -440,6 +474,7 @@
    },
    "lines": [
     {
+     "icon": "🔒",
      "en": {
       "name": "Safe by default",
       "text": "Only you and the players you trust can build on your island or open your chests."
@@ -451,6 +486,7 @@
      "state": "ok"
     },
     {
+     "icon": "🤝",
      "en": {
       "name": "Trust a friend",
       "text": "`/i trust` opens a menu. Let someone build, or let them visit while your island is closed."
@@ -462,6 +498,7 @@
      "state": "ok"
     },
     {
+     "icon": "🗝️",
      "en": {
       "name": "Share some chests only",
       "text": "Type `/i trust`, your friend's name, then `chest`, and tick the chests they may open."
@@ -474,6 +511,7 @@
      "state": "ok"
     },
     {
+     "icon": "🎚️",
      "en": {
       "name": "Visitor settings",
       "text": "`/i permissions` opens a menu: doors, chests, lamps, picking up items, PvP, and open or closed to visitors."
@@ -485,6 +523,7 @@
      "state": "ok"
     },
     {
+     "icon": "⚔️",
      "en": {
       "name": "PvP",
       "text": "Off unless the owner turns it on for their island. Always off in the lobby and at the market."
@@ -497,6 +536,7 @@
      "state": "ok"
     },
     {
+     "icon": "🚪",
      "en": {
       "name": "Unwanted guests",
       "text": "`/i kick` sends a visitor away. `/i ban` keeps them off your island."
@@ -508,6 +548,7 @@
      "state": "ok"
     },
     {
+     "icon": "🐄",
      "en": {
       "name": "Safe animals",
       "text": "Visitors can't hurt your animals or ride your mounts."
@@ -519,6 +560,7 @@
      "state": "ok"
     },
     {
+     "icon": "🌉",
      "en": {
       "name": "Partners",
       "text": "Neighbours can share the sky between their islands and build bridges. Ask with `/i partner` and their name."
@@ -530,6 +572,7 @@
      "state": "ok"
     },
     {
+     "icon": "🆘",
      "en": {
       "name": "Stuck?",
       "text": "`/unstuck` takes you back to your island, or to the lobby."
@@ -544,7 +587,7 @@
   },
   {
    "id": "cards",
-   "color": 13215834,
+   "color": 16740270,
    "en": {
     "title": "🎭 Characters and stories"
    },
@@ -553,6 +596,7 @@
    },
    "lines": [
     {
+     "icon": "🎭",
      "en": {
       "name": "Character Cards",
       "text": "Create up to 5 characters, with a name, a role, a homeland and a story. Pick one, or none, and change whenever you like. Only the name is needed. Click a player to see their card."
@@ -565,6 +609,7 @@
      "state": "soon"
     },
     {
+     "icon": "🏝️",
      "en": {
       "name": "Island Cards",
       "text": "Give your island a story: a title, a mood, the story and the roles you're looking for, with a picture. Visitors see it when they arrive, and nobody has to play along. Up to 3 cards per island."
@@ -580,7 +625,7 @@
   },
   {
    "id": "travel",
-   "color": 3589839,
+   "color": 2083043,
    "en": {
     "title": "🐋 Exploring the sky"
    },
@@ -589,6 +634,7 @@
    },
    "lines": [
     {
+     "icon": "👁️",
      "en": {
       "name": "Visit islands",
       "text": "`/i list` shows every island, with buttons to visit and vote. Know the name? `/i visit` and the player."
@@ -600,6 +646,7 @@
      "state": "ok"
     },
     {
+     "icon": "🗺️",
      "en": {
       "name": "Sky map",
       "text": "`/i map` shows all the islands and where you are."
@@ -611,6 +658,7 @@
      "state": "ok"
     },
     {
+     "icon": "🚀",
      "en": {
       "name": "Quick trips",
       "text": "`/i lobby` and `/i market` take you there. `/i waypoints` shows where the top islands are."
@@ -622,6 +670,7 @@
      "state": "ok"
     },
     {
+     "icon": "🐋",
      "en": {
       "name": "Sky whales",
       "text": "Giant whales cross the sky with a deck on them. Catch one with your grappling hook and ride along."
@@ -633,6 +682,7 @@
      "state": "ok"
     },
     {
+     "icon": "🎈",
      "en": {
       "name": "Hot air balloons",
       "text": "6 colours, drifting from island to island. Climb in the basket."
@@ -644,6 +694,7 @@
      "state": "ok"
     },
     {
+     "icon": "💨",
      "en": {
       "name": "Wind lanes",
       "text": "Wind between neighbouring islands pushes your glider along."
@@ -658,7 +709,7 @@
   },
   {
    "id": "sky",
-   "color": 4951488,
+   "color": 7042303,
    "en": {
     "title": "🌩️ A living sky"
    },
@@ -667,6 +718,7 @@
    },
    "lines": [
     {
+     "icon": "☁️",
      "en": {
       "name": "Clouds and fireflies",
       "text": "Soft clouds drift by, and fireflies come out at night."
@@ -678,6 +730,7 @@
      "state": "ok"
     },
     {
+     "icon": "🌫️",
      "en": {
       "name": "Falling",
       "text": "The fog at the bottom of the sky breaks your fall."
@@ -689,6 +742,7 @@
      "state": "ok"
     },
     {
+     "icon": "🌠",
      "en": {
       "name": "Sky events",
       "text": "One happens every 30 to 60 minutes while people play."
@@ -700,6 +754,7 @@
      "state": "ok"
     },
     {
+     "icon": "⛈️",
      "en": {
       "name": "Storm",
       "text": "Strong wind and lightning. Hold on to your glider."
@@ -711,6 +766,7 @@
      "state": "ok"
     },
     {
+     "icon": "☄️",
      "en": {
       "name": "Meteor shower",
       "text": "Pieces with ore inside land on islands."
@@ -722,6 +778,7 @@
      "state": "ok"
     },
     {
+     "icon": "🐉",
      "en": {
       "name": "Great creature",
       "text": "Something huge circles in the sky for 3 minutes."
@@ -736,7 +793,7 @@
   },
   {
    "id": "rewards",
-   "color": 16762941,
+   "color": 16765503,
    "en": {
     "title": "🏆 Votes and rewards"
    },
@@ -745,6 +802,7 @@
    },
    "lines": [
     {
+     "icon": "👑",
      "en": {
       "name": "Island of the week",
       "text": "Vote with `/i vote` on an island you like, once a week. `/i top` shows who leads. The winner gets a trophy and a title."
@@ -756,6 +814,7 @@
      "state": "ok"
     },
     {
+     "icon": "💎",
      "en": {
       "name": "Sky Bounties",
       "text": "3 deliveries every week, from easy to hard. See them with `/i bounties`, hand items in with `/i turnin`, and earn an item and points."
@@ -767,6 +826,7 @@
      "state": "ok"
     },
     {
+     "icon": "📈",
      "en": {
       "name": "Bounty ranking",
       "text": "`/i bountytop` shows who has the most points."
@@ -778,6 +838,7 @@
      "state": "ok"
     },
     {
+     "icon": "🎁",
      "en": {
       "name": "Daily reward",
       "text": "A gift each day you play. It grows when you come back several days in a row."
@@ -789,6 +850,7 @@
      "state": "ok"
     },
     {
+     "icon": "🏅",
      "en": {
       "name": "Achievements and titles",
       "text": "10 to earn, each with a title. See them with `/achievements`, and show up to 2 titles in chat with `/title`."
@@ -800,6 +862,7 @@
      "state": "ok"
     },
     {
+     "icon": "📊",
      "en": {
       "name": "Your stats",
       "text": "`/stats` shows your play time, visits, blocks placed, bosses and votes."
@@ -814,7 +877,7 @@
   },
   {
    "id": "market",
-   "color": 15896912,
+   "color": 16742973,
    "en": {
     "title": "🛒 The market"
    },
@@ -823,6 +886,7 @@
    },
    "lines": [
     {
+     "icon": "🏪",
      "en": {
       "name": "Rent a stall",
       "text": "Click the sign of a free one, or type `/market claim`. One each, and only you can build in it."
@@ -834,6 +898,7 @@
      "state": "ok"
     },
     {
+     "icon": "📦",
      "en": {
       "name": "Fill it",
       "text": "Put a chest in your stall, type `/market chest`, then set prices with `/market price`. `/market stock` shows what you have."
@@ -845,6 +910,7 @@
      "state": "ok"
     },
     {
+     "icon": "🎨",
      "en": {
       "name": "Make it yours",
       "text": "A shopkeeper stands where you type `/market npc`, and a picture frame shows your image."
@@ -856,6 +922,7 @@
      "state": "ok"
     },
     {
+     "icon": "🔎",
      "en": {
       "name": "Browse",
       "text": "Open a stall's chest or type `/market shop` to see items and prices. `/market list` shows every rented stall."
@@ -867,6 +934,7 @@
      "state": "ok"
     },
     {
+     "icon": "💰",
      "en": {
       "name": "Buying from players",
       "text": "Not open yet."
@@ -878,6 +946,7 @@
      "state": "soon"
     },
     {
+     "icon": "🧙",
      "en": {
       "name": "Merchants",
       "text": "Two merchants in the middle of the market trade items with you."
@@ -889,6 +958,7 @@
      "state": "ok"
     },
     {
+     "icon": "🥚",
      "en": {
       "name": "Animal eggs",
       "text": "Each egg brings one animal to your island: cow, pig, sheep, chicken, goat, horse or rabbit."
@@ -901,6 +971,7 @@
      "state": "off"
     },
     {
+     "icon": "📖",
      "en": {
       "name": "Market guide",
       "text": "`/market help` explains it all in 3 short pages."
@@ -916,7 +987,7 @@
   },
   {
    "id": "survival",
-   "color": 14506591,
+   "color": 15221067,
    "en": {
     "title": "⚔️ Survival world"
    },
@@ -925,6 +996,7 @@
    },
    "lines": [
     {
+     "icon": "🌀",
      "en": {
       "name": "The portal",
       "text": "A gate in the lobby leads to a full Hytale world to explore, mine and fight in."
@@ -936,6 +1008,7 @@
      "state": "ok"
     },
     {
+     "icon": "📅",
      "en": {
       "name": "New every week",
       "text": "It resets on Sunday evening, Québec time. A sign beside the gate shows when."
@@ -947,6 +1020,7 @@
      "state": "ok"
     },
     {
+     "icon": "🎒",
      "en": {
       "name": "You keep your items",
       "text": "Warnings come from 1 hour before. If you're still inside, you go back to the lobby with everything you carry. What you built or left there is gone."
@@ -958,6 +1032,7 @@
      "state": "ok"
     },
     {
+     "icon": "👹",
      "en": {
       "name": "Weekly boss",
       "text": "The Hollow Warden hides somewhere new each week. The first to beat it gets a chest of rare items."
@@ -969,6 +1044,7 @@
      "state": "ok"
     },
     {
+     "icon": "🔥",
      "en": {
       "name": "Safe start",
       "text": "Nobody can build or break near the spawn. Torches show where that ends."
@@ -983,7 +1059,7 @@
   },
   {
    "id": "chat",
-   "color": 16767083,
+   "color": 11067487,
    "en": {
     "title": "💬 Chat and help"
    },
@@ -992,6 +1068,7 @@
    },
    "lines": [
     {
+     "icon": "🗣️",
      "en": {
       "name": "English and French chat",
       "text": "Both are on. Talk in one with `/en` or `/fr`, or to everyone with `/all`."
@@ -1004,6 +1081,7 @@
      "state": "ok"
     },
     {
+     "icon": "🔇",
      "en": {
       "name": "Hide a chat",
       "text": "`/chat en off` or `/chat fr off`. Use `on` to bring it back."
@@ -1015,6 +1093,7 @@
      "state": "ok"
     },
     {
+     "icon": "💬",
      "en": {
       "name": "Island chat",
       "text": "`/ic` talks only to people on the same island."
@@ -1026,6 +1105,7 @@
      "state": "ok"
     },
     {
+     "icon": "💡",
      "en": {
       "name": "Tips",
       "text": "A short tip shows every 15 minutes."
@@ -1037,6 +1117,7 @@
      "state": "ok"
     },
     {
+     "icon": "💤",
      "en": {
       "name": "Away",
       "text": "[AFK] shows over your head after 5 minutes without moving. After 15, you're disconnected."
@@ -1048,6 +1129,7 @@
      "state": "ok"
     },
     {
+     "icon": "🚨",
      "en": {
       "name": "Rules and reports",
       "text": "`/i rules` shows the rules. `/report`, the player and what happened tells the staff."
@@ -1062,7 +1144,7 @@
   },
   {
    "id": "lobby",
-   "color": 10466503,
+   "color": 11846361,
    "en": {
     "title": "🏛️ Starter Lobby"
    },
@@ -1071,6 +1153,7 @@
    },
    "lines": [
     {
+     "icon": "🪧",
      "en": {
       "name": "Boards",
       "text": "Welcome, rules, quick start and commands, in English and French."
@@ -1082,6 +1165,7 @@
      "state": "ok"
     },
     {
+     "icon": "🥇",
      "en": {
       "name": "Top islands",
       "text": "A board shows the best voted islands of the week."
@@ -1093,6 +1177,7 @@
      "state": "ok"
     },
     {
+     "icon": "🔮",
      "en": {
       "name": "Four shrines",
       "text": "Walk up to one to read the story of the sky, and a hint about the weekly boss."
@@ -1104,6 +1189,7 @@
      "state": "ok"
     },
     {
+     "icon": "❄️",
      "en": {
       "name": "Winter snow",
       "text": "It snows from December 1 to January 7."

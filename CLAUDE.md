@@ -24,7 +24,7 @@ Builds and tests happen on Sam's PC.
 - Every PR gets a full plain-words description listing every item and what changed.
 - Every player-facing text in English and French.
 - A pull that adds or changes something for players also changes `src/main/resources/discord-features.json` (English and French, one
-  entry per feature; `state` ok, soon or off; `since` = the version) and the Notion page "Every feature". No staff tools in that file. The
+  entry per feature with its own `icon` emoji; `state` ok, soon or off; `since` = the version) and the Notion page "Every feature". No staff tools in that file. The
   mod edits its Discord posts from it at the next start (`social/FeaturePosts.java`), so never post that list by hand.
 - Every Discord channel exists twice, one English and one French (Dec 24, Sam; screenshots apart). Anything the mod posts there takes
   one webhook link per language, and never mixes both languages in a channel.

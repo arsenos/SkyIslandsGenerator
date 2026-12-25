@@ -76,10 +76,11 @@ final class FeaturePosts {
                 String state = l.has("state") ? l.get("state").getAsString() : "ok";
                 if (state.equals("off")) continue;
                 JsonObject t = l.getAsJsonObject(lang);
-                if (sb.length() > 0) sb.append('\n');
-                sb.append("**").append(t.get("name").getAsString());
-                if (state.equals("soon")) sb.append(" (").append(features.getAsJsonObject("soon").get(lang).getAsString()).append(')');
-                sb.append(":** ").append(t.get("text").getAsString());
+                // the look Sam chose: emoji and name, the text below, an empty line before the next feature
+                if (sb.length() > 0) sb.append("\n\n");
+                sb.append(l.get("icon").getAsString()).append(" **").append(t.get("name").getAsString()).append("**");
+                if (state.equals("soon")) sb.append("  \u00B7  *").append(features.getAsJsonObject("soon").get(lang).getAsString()).append('*');
+                sb.append('\n').append(t.get("text").getAsString());
             }
             if (sb.length() == 0) continue;   // every line is off
             JsonObject e = new JsonObject();
