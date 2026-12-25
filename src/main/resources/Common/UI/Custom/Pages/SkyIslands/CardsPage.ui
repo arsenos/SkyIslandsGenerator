@@ -70,13 +70,30 @@ Group #Frame {
       }
       Label #Hint2 { Anchor: (Height: 20, Left: 170, Bottom: 6); Style: $S.@HintLabel; }
 
+      // characters only: an Island Card has three lines
+      Group #Line3 {
+        LayoutMode: Top;
+
+        Group {
+          LayoutMode: Left;
+          Anchor: (Height: 40);
+          Label #Label3 { Anchor: (Width: 160); Style: $S.@RowLabel; }
+          $C.@TextField #Box3 { @Anchor = (Width: 750); }
+        }
+        Label #Hint3 { Anchor: (Height: 20, Left: 170, Bottom: 6); Style: $S.@HintLabel; }
+      }
+
+      // the mood of an Island Card, the frame of a character
       Group {
         LayoutMode: Left;
         Anchor: (Height: 40);
-        Label #Label3 { Anchor: (Width: 160); Style: $S.@RowLabel; }
-        $C.@TextField #Box3 { @Anchor = (Width: 750); }
+        Label #LookLabel { Anchor: (Width: 160); Style: $S.@RowLabel; }
+        $C.@DropdownBox #Look {
+          @Anchor = (Right: 12);
+          Style: $S.@GoldDropdownStyle;
+        }
+        Label #LookHint { FlexWeight: 1; Style: $S.@HintLabel; }
       }
-      Label #Hint3 { Anchor: (Height: 20, Left: 170, Bottom: 6); Style: $S.@HintLabel; }
 
       Group #PictureBox {
         LayoutMode: Top;

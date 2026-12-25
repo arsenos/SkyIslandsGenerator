@@ -9,6 +9,8 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
+import com.hypixel.hytale.server.core.ui.DropdownEntryInfo;
+import com.hypixel.hytale.server.core.ui.LocalizableString;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
@@ -23,11 +25,13 @@ import com.skyislands.protect.IslandProtection;
 import com.skyislands.social.Fr;
 
 import javax.annotation.Nonnull;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Pull #22: the menu for a player's Character Cards, and the same menu for an island's Island Cards. First the list (use,
- * change, delete, new, no card), then the four lines of one card; an Island Card also has its picture there.
+ * change, delete, new, no card), then the lines of one card and its look from a list: the frame of a character, the mood of an
+ * Island Card. An Island Card also has its picture there.
  */
 public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
 
@@ -39,6 +43,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         static final String KEY_ACTION = "Action";
         static final String[] KEY_LINES = {"@L0", "@L1", "@L2", "@L3"};
         static final String KEY_LINK = "@Link";
+        static final String KEY_LOOK = "@Look";
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .append(new KeyedCodec<>(KEY_LINES[0], Codec.STRING), (d, v) -> d.l0 = v, d -> d.l0).add()
@@ -46,12 +51,15 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
                 .append(new KeyedCodec<>(KEY_LINES[2], Codec.STRING), (d, v) -> d.l2 = v, d -> d.l2).add()
                 .append(new KeyedCodec<>(KEY_LINES[3], Codec.STRING), (d, v) -> d.l3 = v, d -> d.l3).add()
                 .append(new KeyedCodec<>(KEY_LINK, Codec.STRING), (d, v) -> d.link = v, d -> d.link).add()
+                .append(new KeyedCodec<>(KEY_LOOK, Codec.STRING), (d, v) -> d.look = v, d -> d.look).add()
                 .build();
-        /** "close", "new", "none", "use:id", "edit:id", "delete:id", "back", "save", "pic:N", "load". */
+        /** "close", "new", "none", "use:id", "edit:id", "delete:id", "back", "save", "pic:N", "load", "look". */
         String action;
         /** What is typed in the four boxes, sent with every button of the card itself. */
         String l0, l1, l2, l3;
         String link;
+        /** What is picked in the list of moods or frames. */
+        String look;
 
         public Data() {
         }
@@ -66,6 +74,8 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
     /** The card being changed: null = the list; "" = a new one. */
     private String editing;
     private String[] lines = {"", "", "", ""};
+    /** Name of the mood or frame picked. */
+    private String look = "";
     private Picture picture = Picture.TOP;
     private boolean loading;
     /** Id of the card whose Delete was pressed once. */
@@ -107,7 +117,8 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
     private static void bindTyped(UIEventBuilder events, String selector, String action) {
         EventData e = new EventData().append(Data.KEY_ACTION, action);
         for (int i = 0; i < 4; i++) e = e.append(Data.KEY_LINES[i], "#Box" + i + ".Value");
-        events.addEventBinding(CustomUIEventBindingType.Activating, selector, e.append(Data.KEY_LINK, "#Link.Value"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, selector,
+                e.append(Data.KEY_LINK, "#Link.Value").append(Data.KEY_LOOK, "#Look.Value"), false);
     }
 
     @Override
@@ -117,14 +128,19 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         cmd.set("#PageTitle.Text", t(island ? "Island Cards" : "Character Cards"));
         Fr.ui(cmd, player, "#Close.Text", "Close", "#New.Text", "New card", "#None.Text", "Use no card", "#Back.Text", "Back", "#Save.Text", "Save",
                 "#PictureLabel.Text", "Picture", "#LinkLabel.Text", "Or your own", "#Load.Text", "Load");
-        String[] labels = island ? new String[]{"Title", "Mood", "Story", "Roles wanted"} : new String[]{"Name", "Role", "Homeland", "Story"};
+        String[] labels = island ? new String[]{"Title", "Story", "Roles wanted"} : new String[]{"Name", "Role", "Homeland", "Story"};
         String[] hints = island
-                ? new String[]{"Needed. Like: The Lantern Tavern", "Like: cozy, spooky, busy", "What is going on here?", "Like: cook, guard, stranger"}
+                ? new String[]{"Needed. Like: The Lantern Tavern", "What is going on here?", "Like: cook, guard, stranger"}
                 : new String[]{"Needed. Like: Mira Windborne", "Like: sky sailor", "Where do they come from?", "Who are they, and what do they want?"};
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < labels.length; i++) {
             cmd.set("#Label" + i + ".Text", t(labels[i]));
             cmd.set("#Hint" + i + ".Text", t(hints[i]));
         }
+        cmd.set("#Line3.Visible", !island);   // an Island Card has three lines
+        cmd.set("#LookLabel.Text", t(island ? "Mood" : "Frame"));
+        cmd.set("#Look.Entries", looks());
+        events.addEventBinding(CustomUIEventBindingType.ValueChanged, "#Look",
+                new EventData().append(Data.KEY_ACTION, "look").append(Data.KEY_LOOK, "#Look.Value"), false);
         cmd.set("#PictureBox.Visible", island);
         for (int i = 0; i < PICTURE_NAMES.length; i++) bindTyped(events, "#Pic" + i, "pic:" + i);
         bindTyped(events, "#Save", "save");
@@ -142,6 +158,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         cmd.set("#StatusText.Text", t(status));
         if (editing != null) {
             cmd.set("#Hint.Text", t(editing.isEmpty() ? "A new card. Only the first line is needed." : "Only the first line is needed."));
+            fillLook(cmd);
             fillPictures(cmd);
             return;
         }
@@ -160,7 +177,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
             String row = "#Rows[" + i + "]";
             cmd.append("#Rows", ROW_UI);
             cmd.set(row + " #Name.Text", c.title());
-            cmd.set(row + " #Info.Text", c.lines[1]);
+            cmd.set(row + " #Info.Text", !island ? c.lines[1] : c.mood == CardLook.Mood.NONE ? "" : t(c.mood.label));
             cmd.set(row + " #InUse.Text", on ? t("In use") : "");
             cmd.set(row + " #Use.Visible", !on);
             cmd.set(row + " #Use.Text", t("Use"));
@@ -170,6 +187,21 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
             bind(events, row + " #Edit", "edit:" + c.id);
             bind(events, row + " #Delete", "delete:" + c.id);
         }
+    }
+
+    /** The list of moods or frames, in the player's language. */
+    private List<DropdownEntryInfo> looks() {
+        List<DropdownEntryInfo> list = new ArrayList<>();
+        if (island) {
+            for (CardLook.Mood m : CardLook.Mood.values()) list.add(new DropdownEntryInfo(LocalizableString.fromString(t(m.label)), m.name()));
+        } else {
+            for (CardLook.Frame f : CardLook.Frame.values()) list.add(new DropdownEntryInfo(LocalizableString.fromString(t(f.label)), f.name()));
+        }
+        return list;
+    }
+
+    private void fillLook(UICommandBuilder cmd) {
+        cmd.set("#LookHint.Text", t(island ? CardLook.mood(look).about : "What the edge of the card looks like"));
     }
 
     private void fillPictures(UICommandBuilder cmd) {
@@ -185,9 +217,11 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
     /** Opens the four boxes with this card's lines (or empty). */
     private void edit(UICommandBuilder cmd, Card c) {
         editing = c == null ? "" : c.id;
-        lines = c == null ? new String[]{"", "", "", ""} : c.lines.clone();
+        lines = c == null ? new String[]{"", "", "", ""} : java.util.Arrays.copyOf(c.lines, 4);
+        look = island ? (c == null ? CardLook.Mood.NONE : c.mood).name() : (c == null ? CardLook.Frame.GOLDEN : c.frame).name();
         picture = c == null || c.picture == null ? Picture.TOP : c.picture;
-        for (int i = 0; i < 4; i++) cmd.set("#Box" + i + ".Value", lines[i]);
+        for (int i = 0; i < 4; i++) cmd.set("#Box" + i + ".Value", nz(lines[i]));
+        cmd.set("#Look.Value", look);
         cmd.set("#Link.Value", "");
     }
 
@@ -213,6 +247,13 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         if (editing != null && data.l0 != null) {
             lines = new String[]{data.l0, nz(data.l1), nz(data.l2), nz(data.l3)};
         }
+        // through the list of known looks: whatever is sent, only one of those is kept
+        if (editing != null && data.look != null) look = island ? CardLook.mood(data.look).name() : CardLook.frame(data.look).name();
+        if (a.equals("look")) {   // picked in the list: only its line of text changes, nothing typed is touched
+            fillLook(cmd);
+            sendUpdate(cmd, events, false);
+            return;
+        }
         if (a.equals("new")) {
             edit(cmd, null);
         } else if (a.startsWith("edit:")) {
@@ -235,7 +276,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         } else if (a.equals("back")) {
             editing = null;
         } else if (a.equals("save") && editing != null) {
-            String no = cards.save(island, owner, editing.isEmpty() ? null : editing, lines, island ? picture : null);
+            String no = cards.save(island, owner, editing.isEmpty() ? null : editing, lines, look, island ? picture : null);
             if (no == null) {
                 Cards.changed();
                 editing = null;

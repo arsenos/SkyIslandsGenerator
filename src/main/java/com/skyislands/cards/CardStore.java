@@ -32,15 +32,19 @@ public final class CardStore {
     public static final int MAX_CHARACTERS = 5, MAX_ISLAND_CARDS = 3;
 
     /** The lines of a card and how long each may be. The first one is needed. */
-    public static final int[] CHARACTER_MAX = {24, 40, 40, 220}, ISLAND_MAX = {32, 24, 240, 80};
+    public static final int[] CHARACTER_MAX = {24, 40, 40, 220}, ISLAND_MAX = {32, 240, 80};
 
     /** What an Island Card shows as its picture. OWN = the picture loaded from Discord. */
     public enum Picture { TOP, SIDE_1, SIDE_2, SIDE_3, SIDE_4, OWN }
 
-    /** One card. For a character: name, role, homeland, story. For an island: title, mood, story, roles wanted. */
+    /** One card. For a character: name, role, homeland, story. For an island: title, story, roles wanted. */
     public static final class Card {
         public String id = "";
-        public String[] lines = {"", "", "", ""};
+        public String[] lines = {};
+        /** Island Cards only: changes the whole look of the card. */
+        public CardLook.Mood mood;
+        /** Characters only. */
+        public CardLook.Frame frame;
         /** Island Cards only. */
         public Picture picture;
         /** Island Cards only: who loaded the OWN picture, and from which Discord post, so staff can look it up. */
@@ -56,6 +60,8 @@ public final class CardStore {
             Card c = new Card();
             c.id = id;
             c.lines = lines.clone();
+            c.mood = mood;
+            c.frame = frame;
             c.picture = picture;
             c.pictureBy = pictureBy;
             c.pictureFrom = pictureFrom;
@@ -119,8 +125,12 @@ public final class CardStore {
         if (d == null || d.cards == null) return false;
         d.cards.removeIf(c -> c == null || c.id == null || c.id.isEmpty() || c.lines == null || c.lines.length == 0 || c.lines[0] == null);
         for (Card c : d.cards) {
-            if (c.lines.length != 4) c.lines = java.util.Arrays.copyOf(c.lines, 4);
-            for (int i = 0; i < 4; i++) if (c.lines[i] == null) c.lines[i] = "";
+            int n = (island ? ISLAND_MAX : CHARACTER_MAX).length;
+            if (c.lines.length != n) c.lines = java.util.Arrays.copyOf(c.lines, n);
+            // a look that this version doesn't know is read as null
+            c.mood = !island ? null : c.mood == null ? CardLook.Mood.NONE : c.mood;
+            c.frame = island ? null : c.frame == null ? CardLook.Frame.GOLDEN : c.frame;
+            for (int i = 0; i < n; i++) if (c.lines[i] == null) c.lines[i] = "";
             if (c.pictureBy == null) c.pictureBy = "";
             if (c.pictureFrom == null) c.pictureFrom = "";
             if (island && c.picture == null) c.picture = Picture.TOP;
@@ -183,11 +193,11 @@ public final class CardStore {
 
     /** Why these lines can't be a card, or null. */
     public String problem(boolean island, String[] lines) {
-        String[] names = island ? new String[]{"title", "mood", "story", "roles wanted"} : new String[]{"name", "role", "homeland", "story"};
+        String[] names = island ? new String[]{"title", "story", "roles wanted"} : new String[]{"name", "role", "homeland", "story"};
         int[] max = island ? ISLAND_MAX : CHARACTER_MAX;
         if (tidy(lines[0]).isEmpty()) return island ? "Give the card a title first." : "Give your character a name first.";
         if (!island && !NAME_OK.matcher(tidy(lines[0])).matches()) return "A name can have letters, numbers, spaces, ' and -.";
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < max.length; i++) {
             String t = tidy(lines[i]);
             int n = t.codePointCount(0, t.length());
             if (n > max[i]) return "Too long: the " + names[i] + " can have " + max[i] + " characters, yours has " + n + ".";
@@ -198,9 +208,10 @@ public final class CardStore {
 
     /**
      * Saves a card: a new one when {@code id} is null (the first card of a player or island is put in use right away),
-     * else the changed lines of that one. {@code picture} is only for islands; null keeps what it was.
+     * else the changed lines of that one. {@code look}: a {@link CardLook.Mood} name for an island, a {@link CardLook.Frame}
+     * name for a character; an unknown one becomes the plain look. {@code picture} is only for islands; null keeps what it was.
      */
-    public synchronized String save(boolean island, String owner, String id, String[] lines, Picture picture) {
+    public synchronized String save(boolean island, String owner, String id, String[] lines, String look, Picture picture) {
         String no = problem(island, lines);
         if (no != null) return no;
         Deck d = decks(island).computeIfAbsent(owner, k -> new Deck());
@@ -219,9 +230,11 @@ public final class CardStore {
             d.cards.add(c);
             if (d.cards.size() == 1) d.active = c.id;
         }
-        String[] tidy = new String[4];
-        for (int i = 0; i < 4; i++) tidy[i] = tidy(lines[i]);
+        String[] tidy = new String[(island ? ISLAND_MAX : CHARACTER_MAX).length];
+        for (int i = 0; i < tidy.length; i++) tidy[i] = tidy(lines[i]);
         c.lines = tidy;
+        if (island) c.mood = CardLook.mood(look);
+        else c.frame = CardLook.frame(look);
         if (island && picture != null && (picture != Picture.OWN || !c.pictureFrom.isEmpty())) c.picture = picture;
         c.revision++;
         return null;
