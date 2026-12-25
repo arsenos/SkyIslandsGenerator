@@ -18,7 +18,8 @@ Builds and tests happen on Sam's PC.
 - Pull #23, version 0.15.0 (Dec 25, 2026, branch pull-23): the Clockwork look, part 1 (shared pieces, main menu, island list). See `PULL-23-REPORT.md`.
 - Pull #24, version 0.16.0 (Dec 25, 2026, branch pull-24): part 2, every other menu and the Testing Checklist fixes. See `PULL-24-REPORT.md`. Both build and
   start on the test copy; nobody has seen them in the game yet.
-- Pull #25, version 0.17.0 (Dec 25, 2026, branch pull-25): cards, corner messages, big titles, colored names, lists as pages. See `PULL-25-REPORT.md`. The
+- Pull #25, version 0.17.0 (Dec 25, 2026, branch pull-25): cards, corner messages, big titles, colored names, lists as pages. See `PULL-25-REPORT.md`.
+- Pull #26, version 0.18.0 (Dec 25, 2026, branch pull-26): eggs, licence, map markers, effects, night sky. See `PULL-26-REPORT.md`. The
   rest of the plan: `VISUAL-UPGRADES.md`.
 - What the pulls before it did: #17 island licence, creator menu and map fixes, new shapes. #18 land and decor (mountains, ravines,
   boulders, cave entrances, plants, spawn areas). #19 water, biomes, structures. #20 build fix. #16 only added this file.
@@ -52,7 +53,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - Keys (face, light, side): purple #7B4DF0 #A98BFF #3D2196; teal #17A3B0 #7DF0EE #0A515E; gold #E8A92F #FFE39A #8A5312; red #D9435E #FF9BA9 #7A1830;
   gray #3A3768 #5D5A94 #1C1A40.
 - Text: titles #FFE39A, names #FFF3D0, small text #B9B2E8, on buttons #FFFFFF.
-- How: `tools/clockwork/ClockworkArt.java` draws every picture from these codes (change it there, never by hand). `UiPreview.java` draws a `.ui` file
+- How: `tools/clockwork/ClockworkArt.java` (menus) and `WorldArt.java` (items, map, effects, sky) draw every picture from these codes (change it there, never by hand). `UiPreview.java` draws a `.ui` file
   as a picture and names texts that don't fit; `Previews.java` makes Sam's pictures. Shared pieces: `SkyStyle.ui`. What's done and what isn't: `VISUAL-UPGRADES.md`.
 
 ## Saving usage
@@ -95,6 +96,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   never deleted (Sam's wish). A picture made while the server runs goes through `PictureSender` only.
 - **A list for a player:** fill a `ui/Sheet` and `open(ctx)`: a page for players, text for the console. Never a long list in the chat. **A short message:** `social/Notice`
   (corner of the screen, with a picture). **A chat color:** `social/Tone`, never a color code. **A name or floating text:** `util/Names`. **A big title:** `social/BigTitle`.
+  **Sparks at a place or on a player:** `util/Bursts`. **A marker on the map:** `hub/SkyMarkers`.
 - Name a mod picture inside the `.ui` file and switch it on from Java with `Visible`: a path set from Java starts at `UI/Custom/`. A
   late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
 - New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in

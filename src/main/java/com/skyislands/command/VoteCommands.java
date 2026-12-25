@@ -178,6 +178,7 @@ public final class VoteCommands {
             String desc = com.skyislands.social.Visits.labelOr(plot, plot.ownerName() + "'s island #" + Math.max(1, n));
             com.skyislands.social.Notice.VOTE.show(player, (previous != null && !previous.equals(plot.id()) ? "Your vote this week has moved to " : "You voted for ")
                     + desc + ".", "It now has " + VoteService.votesFor(plot.id()) + " vote(s). Week " + VoteService.week() + ".");
+            com.skyislands.util.Bursts.on(player, com.skyislands.util.Bursts.GOLD);
         }
     }
 
@@ -195,7 +196,7 @@ public final class VoteCommands {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Top islands")
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Top islands").sign(com.skyislands.ui.Sheet.Sign.STAR)
                     .hint("Most admired islands, week " + VoteService.week() + ":").go("Vote for this island", "island vote");
             List<VoteService.Entry> ranked = VoteService.ranking();
             if (ranked.isEmpty()) sheet.line(com.skyislands.ui.Sheet.Gem.OFF, "No votes yet. Stand on an island and use /island vote.", "");

@@ -37,3 +37,13 @@
 - No gear block exists. Metal: `Metal_Copper`, `_Smooth`, `_Ornate`, `_Decorative`, `_Half`, `_Stairs`, `_Roof`, `_Fence`; pipes `Metal_Copper_Pipe_*`,
   `Metal_Bronze_Pipe_*`, `Metal_Gold_Pipe_*`; `Rock_Gold_Brick` and its shapes; `Rock_Crystal_Purple_Block`, `_Cyan_`, `_Yellow_`, `_Blue_`. **[jar]**
 - A gear picture for particles: `Particles/Textures/Shapes/Gear.png`. Particle systems: `Firework_GS`, `Teleport`, `Dust_Sparkles_Light`. **[jar]**
+
+## Particles and sky (Pull #26)
+
+- One burst: `"SpawnBurst": true` with the same number in `SpawnRate`, `TotalParticles` and `MaxConcurrentParticles`. `Color` goes inside the frames of `Animation`. A `.particlesystem`
+  places its spawners with `PositionOffset`, and can wait with `StartDelay`. Render modes: `BlendAdd`, `BlendLinear`, `Erosion`, `Distortion`. **[jar]**
+- Flat on the ground: `ParticleRotationInfluence` `None` and `Rotation` X 90 in `InitialAnimationFrame` (Hytale does this in `Cosmetic_Partner3_Gear`). Turning: `Rotation` Z from frame 0 to 100. **[jar]**
+- An effect that is sent again and again overlaps itself. A gear with 8 teeth that turns an eighth per send looks like one gear. **[not tested]**
+- `Stars` of a weather is one round dome picture, 2048 by 2048, not see-through; a night `SkyTopColors` with alpha 00 shows it fully. Own pictures go under `Common/Sky/`. **[jar]**, loads **[server]**
+- A `.blockymodel` box finds its picture with `textureLayout.<side>.offset` in pixels; a wider texture keeps the old offsets, so boxes can be added on the right. **[server]**
+- Reading Hytale's `Assets.zip`: Git Bash's `unzip` doesn't match folders with `*`. `C:/Windows/System32/tar.exe -xf Assets.zip -C out Server/Particles` unpacks a whole folder in 3 seconds.

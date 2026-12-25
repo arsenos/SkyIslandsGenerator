@@ -382,6 +382,12 @@ public final class SocialService {
                     sendParticle(sys, b[0], y, b[1] + a, 1.0f, List.of(p));
                     sendParticle(sys, b[2] + 1, y, b[1] + a, 1.0f, List.of(p));
                 }
+                // Pull #26: a turning gear on each corner
+                if (ParticleSystem.getAssetMap().getAsset(com.skyislands.util.Bursts.CORNER) != null) {
+                    for (int cx : new int[]{b[0], b[2] + 1}) for (int cz : new int[]{b[1], b[3] + 1}) {
+                        sendParticle(com.skyislands.util.Bursts.CORNER, cx, y + 1, cz, 1.6f, List.of(p));
+                    }
+                }
             } catch (RuntimeException e) {
                 ex.shutdown();
             }

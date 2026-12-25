@@ -616,7 +616,10 @@ public class ClockworkArt {
         save(gear(new Gear(18, 8, 8.8, 6.4, 4.4, 3.6, 4, 1.6), 0, M_GOLD, C_TEAL), "ClockBarGear@2x", 4);
 
         cards();
-        if (args.length == 0) notices();
+        if (args.length == 0) {
+            notices();
+            WorldArt.draw();   // Pull #26: eggs, licence, map markers, particles, stars
+        }
         System.out.println(count + " pictures in " + out);
     }
 

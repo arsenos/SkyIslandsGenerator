@@ -60,6 +60,7 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
         cmd.append(UI + "SheetPage.ui");
         Fr.ui(cmd, player, "#Close.Text", "Close", "#Menu.Text", "Menu", "#Prev.Text", "Previous", "#Next.Text", "Next");
         cmd.set("#PageTitle.Text", t(sheet.title));
+        if (sheet.sign != null) cmd.set("#Sign" + sheet.sign.name().charAt(0) + sheet.sign.name().substring(1).toLowerCase(java.util.Locale.ROOT) + ".Visible", true);
         if (!sheet.hint.isEmpty()) {
             cmd.set("#Hint.Text", t(sheet.hint));
             cmd.set("#Hint.Visible", true);

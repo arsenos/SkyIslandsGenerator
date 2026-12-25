@@ -372,6 +372,8 @@ public final class SkyEvents {
     private static final String[] ROCKS = {"Rock_Basalt", "Rock_Volcanic", "Rock_Stone", "Rock_Shale"};
     private static final String[] ORES = {"Ore_Iron_Stone", "Ore_Copper_Stone", "Ore_Silver_Stone", "Ore_Gold_Stone",
             "Ore_Iron_Basalt", "Ore_Gold_Basalt"};
+    /** Pull #26: every fallen meteor has one crystal in it. */
+    private static final String[] CRYSTALS = {"Rock_Crystal_Purple_Block", "Rock_Crystal_Cyan_Block"};
     private static final int SET_FLAGS = SetBlockSettings.NO_SEND_PARTICLES
             | SetBlockSettings.NO_SEND_AUDIO | SetBlockSettings.NO_DROP_ITEMS;
     private static final int[][] DIRS = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}};
@@ -420,6 +422,11 @@ public final class SkyEvents {
         for (String n : ORES) {
             int id = blocks.getIndexOrDefault(n, -1);
             if (id > 0) oreIds.add(id);
+        }
+        List<Integer> crystalIds = new ArrayList<>();
+        for (String n : CRYSTALS) {
+            int id = blocks.getIndexOrDefault(n, -1);
+            if (id > 0) crystalIds.add(id);
         }
         if (rockIds.isEmpty()) return null;
 
@@ -470,6 +477,7 @@ public final class SkyEvents {
             for (int i = 0; i < cells.size(); i++) {
                 int[] c = cells.get(i);
                 int id = (i >= cells.size() - ores) ? oreIds.get(rnd.nextInt(oreIds.size()))
+                        : i == cells.size() - ores - 1 && i > 0 && !crystalIds.isEmpty() ? crystalIds.get(rnd.nextInt(crystalIds.size()))
                         : rockIds.get(rnd.nextInt(rockIds.size()));
                 Ref<ChunkStore> section = cs.getChunkSectionReferenceAtBlock(c[0], c[1], c[2]);
                 if (section == null || !section.isValid()) continue;
@@ -478,7 +486,10 @@ public final class SkyEvents {
                     placed++;
                 }
             }
-            if (placed > 0) return new int[]{x, ground + 1, z};
+            if (placed > 0) {
+                com.skyislands.util.Bursts.at(world, com.skyislands.util.Bursts.PURPLE, x + 0.5, ground + 2, z + 0.5, 1.8f);
+                return new int[]{x, ground + 1, z};
+            }
         }
         return null;
     }

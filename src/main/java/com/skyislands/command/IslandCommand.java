@@ -104,7 +104,7 @@ public final class IslandCommand extends AbstractPlayerCommand {
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             // Pull #25: a page with a heading per group, where the chat used to fill up
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("All commands").hint("You can write /i or /island.");
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("All commands").sign(com.skyislands.ui.Sheet.Sign.HELP).hint("You can write /i or /island.");
             for (int i = 1; i < HELP_LINES.length; i++) {
                 String[] part = com.skyislands.social.Fr.text(ctx, HELP_LINES[i]).split(" ?: ", 2);
                 if (part.length == 2) sheet.head(part[0]);

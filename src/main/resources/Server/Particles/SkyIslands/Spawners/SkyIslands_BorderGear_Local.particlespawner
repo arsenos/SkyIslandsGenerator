@@ -1,0 +1,30 @@
+{
+  "RenderMode": "BlendLinear",
+  "ParticleRotationInfluence": "Billboard",
+  "LinearFiltering": false,
+  "LightInfluence": 0,
+  "ParticleRotateWithSpawner": false,
+  "TrailSpawnerPositionMultiplier": 0,
+  "TrailSpawnerRotationMultiplier": 0,
+  "MaxConcurrentParticles": 1,
+  "TotalParticles": { "Min": 1, "Max": 1 },
+  "ParticleLifeSpan": { "Min": 1.35, "Max": 1.35 },
+  "SpawnBurst": true,
+  "SpawnRate": { "Min": 1, "Max": 1 },
+  "Particle": {
+    "Texture": "Particles/Textures/SkyIslands/Gear.png",
+    "FrameSize": { "Width": 64, "Height": 64 },
+    "ScaleRatioConstraint": "OneToOne",
+    "Animation": {
+      "0": { "Opacity": 0, "Scale": { "X": { "Min": 1, "Max": 1 }, "Y": { "Min": 1, "Max": 1 } }, "Rotation": { "Z": { "Min": 0, "Max": 0 } } },
+      "20": { "Opacity": 0.95 },
+      "70": { "Opacity": 0.95 },
+      "100": { "Opacity": 0, "Rotation": { "Z": { "Min": 60.75, "Max": 60.75 } } }
+    },
+    "InitialAnimationFrame": {
+      "Rotation": { "X": { "Min": 0, "Max": 0 }, "Y": { "Min": 0, "Max": 0 }, "Z": { "Min": 0, "Max": 0 } },
+      "Scale": { "X": { "Min": 0.8, "Max": 0.8 }, "Y": { "Min": 0.8, "Max": 0.8 } },
+      "Opacity": 0
+    }
+  }
+}

@@ -86,6 +86,7 @@ public final class HubService {
     private static final Object LOCK = new Object();
 
     private static IslandService service;
+    private static SkyMarkers markers;
     private static Path file;
     private static State state = new State();
     private static ScheduledExecutorService scheduler;
@@ -364,6 +365,12 @@ public final class HubService {
                 busiest = w;
                 bestPlayers = n;
             }
+        }
+        try {
+            if (markers == null) markers = new SkyMarkers(service);
+            markers.tick(sky);   // Pull #26: our markers on Hytale's map
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Map markers tick failed");
         }
         World cur = IslandService.currentSkyWorld();
         if (cur != null) busiest = cur;   // the new SkyIslands world hosts it
@@ -741,7 +748,7 @@ public final class HubService {
             }
             boolean fr = com.skyislands.social.Fr.isFrench(player);
             // Pull #25: a page. The first line is the title of the lobby's board
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Where things are").hint("Distance and direction from you.").go("Island map", "island map");
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Where things are").sign(com.skyislands.ui.Sheet.Sign.MAP).hint("Distance and direction from you.").go("Island map", "island map");
             for (String l : lines.subList(1, lines.size())) sheet.pair(fr ? french(l) : l);
             sheet.open(ctx);
         }

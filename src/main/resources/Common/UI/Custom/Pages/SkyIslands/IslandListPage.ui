@@ -90,6 +90,7 @@ Group #Frame {
   }
 
   $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignStar.png"; }
 }
 
 $C.@BackButton {}

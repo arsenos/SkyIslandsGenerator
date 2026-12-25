@@ -323,6 +323,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
                 Cards.changed();
                 editing = null;
                 status = "Saved.";
+                com.skyislands.util.Bursts.on(player, com.skyislands.util.Bursts.GOLD);
             } else {
                 status = no;
             }

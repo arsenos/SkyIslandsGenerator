@@ -61,7 +61,7 @@ public final class Checklist {
     static com.skyislands.ui.Sheet sheet(@Nonnull PlayerRef player) {
         SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
         String lang = Lang.of(player);
-        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("First steps");
+        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("First steps").sign(com.skyislands.ui.Sheet.Sign.CHECK);
         int done = 0;
         for (Step s : STEPS) {
             boolean ok = d.checklistDone || d.checklist.contains(s.id());

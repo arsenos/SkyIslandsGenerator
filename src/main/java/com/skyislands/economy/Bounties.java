@@ -292,7 +292,7 @@ public final class Bounties {
             list = new ArrayList<>(state.current);
             mine = player == null ? List.of() : List.copyOf(state.claims.getOrDefault(player.getUuid().toString(), List.of()));
         }
-        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Sky Bounties");
+        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Sky Bounties").sign(com.skyislands.ui.Sheet.Sign.BOUNTY);
         int done = 0;
         var items = Item.getAssetMap();
         for (int i = 0; i < list.size(); i++) {
@@ -438,7 +438,7 @@ public final class Bounties {
             List<Map.Entry<String, Integer>> sorted = new ArrayList<>(copy.entrySet());
             sorted.sort(Map.Entry.<String, Integer>comparingByValue().reversed());
             String me = ctx.isPlayer() ? ctx.sender().getUuid().toString() : "";
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Bounty ranking").hint("Sky Renown: the points from Sky Bounties.").go("Sky Bounties", "island bounties");
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Bounty ranking").sign(com.skyislands.ui.Sheet.Sign.BOUNTY).hint("Sky Renown: the points from Sky Bounties.").go("Sky Bounties", "island bounties");
             for (int i = 0; i < sorted.size(); i++) {
                 var e = sorted.get(i);
                 if (i >= 20 && !e.getKey().equals(me)) continue;   // the first 20, and yourself

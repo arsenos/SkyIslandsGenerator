@@ -1125,6 +1125,7 @@ public final class MarketService {
             answer = "Bought 1 " + pretty(item) + " for " + currency.format(price) + ".";
             paySeller(buyer.getUsername() + " bought 1 " + pretty(item) + " for " + currency.format(price) + ".", seller, price, index);
             refreshBalance(me);
+            com.skyislands.util.Bursts.on(buyer, com.skyislands.util.Bursts.GOLD);   // only a picture, after the money and the item are done
         }
         told.accept(answer);
     }

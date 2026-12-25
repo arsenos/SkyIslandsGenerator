@@ -25,26 +25,26 @@ Group #Frame {
   // the four small gears
   Group #Tab0 {
     Anchor: (Left: 70, Top: 270, Width: 214, Height: 168);
-    Button #TabGear0 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab0.png"), Hovered: (Background: "ClockTab0Hovered.png"), Pressed: (Background: "ClockTab0Hovered.png"), Sounds: $C.@ButtonSounds); }
-    Sprite #TabOn0 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); TexturePath: "ClockTab0On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; Visible: false; }
+    Button #TabGear0 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab0.png"), Hovered: (Background: "ClockTab0Hovered.png"), Pressed: (Background: "ClockTab0Hovered.png"), Sounds: $C.@ButtonSounds); Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignHome.png"; } }
+    Group #TabOn0 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Visible: false; Sprite { Anchor: (Full: 0); TexturePath: "ClockTab0On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; } Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignHome.png"; } }
     Group { Anchor: (Left: 0, Top: 122, Width: 214, Height: 40); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); Padding: (Horizontal: 26); Label #ColIsland { Anchor: (Full: 0); Text: "Your island"; Style: @PlateLabel; } }
   }
   Group #Tab1 {
     Anchor: (Left: 70, Top: 670, Width: 214, Height: 168);
-    Button #TabGear1 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab1.png"), Hovered: (Background: "ClockTab1Hovered.png"), Pressed: (Background: "ClockTab1Hovered.png"), Sounds: $C.@ButtonSounds); }
-    Sprite #TabOn1 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); TexturePath: "ClockTab1On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; Visible: false; }
+    Button #TabGear1 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab1.png"), Hovered: (Background: "ClockTab1Hovered.png"), Pressed: (Background: "ClockTab1Hovered.png"), Sounds: $C.@ButtonSounds); Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignMap.png"; } }
+    Group #TabOn1 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Visible: false; Sprite { Anchor: (Full: 0); TexturePath: "ClockTab1On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; } Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignMap.png"; } }
     Group { Anchor: (Left: 0, Top: 122, Width: 214, Height: 40); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); Padding: (Horizontal: 26); Label #ColExplore { Anchor: (Full: 0); Text: "Explore"; Style: @PlateLabel; } }
   }
   Group #Tab2 {
     Anchor: (Left: 1136, Top: 270, Width: 214, Height: 168);
-    Button #TabGear2 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab2.png"), Hovered: (Background: "ClockTab2Hovered.png"), Pressed: (Background: "ClockTab2Hovered.png"), Sounds: $C.@ButtonSounds); }
-    Sprite #TabOn2 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); TexturePath: "ClockTab2On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; Visible: false; }
+    Button #TabGear2 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab2.png"), Hovered: (Background: "ClockTab2Hovered.png"), Pressed: (Background: "ClockTab2Hovered.png"), Sounds: $C.@ButtonSounds); Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignGift.png"; } }
+    Group #TabOn2 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Visible: false; Sprite { Anchor: (Full: 0); TexturePath: "ClockTab2On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; } Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignGift.png"; } }
     Group { Anchor: (Left: 0, Top: 122, Width: 214, Height: 40); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); Padding: (Horizontal: 26); Label #ColRewards { Anchor: (Full: 0); Text: "Votes and rewards"; Style: @PlateLabel; } }
   }
   Group #Tab3 {
     Anchor: (Left: 1136, Top: 670, Width: 214, Height: 168);
-    Button #TabGear3 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab3.png"), Hovered: (Background: "ClockTab3Hovered.png"), Pressed: (Background: "ClockTab3Hovered.png"), Sounds: $C.@ButtonSounds); }
-    Sprite #TabOn3 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); TexturePath: "ClockTab3On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; Visible: false; }
+    Button #TabGear3 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab3.png"), Hovered: (Background: "ClockTab3Hovered.png"), Pressed: (Background: "ClockTab3Hovered.png"), Sounds: $C.@ButtonSounds); Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignHelp.png"; } }
+    Group #TabOn3 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Visible: false; Sprite { Anchor: (Full: 0); TexturePath: "ClockTab3On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; } Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignHelp.png"; } }
     Group { Anchor: (Left: 0, Top: 122, Width: 214, Height: 40); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); Padding: (Horizontal: 26); Label #ColHelp { Anchor: (Full: 0); Text: "Help"; Style: @PlateLabel; } }
   }
 

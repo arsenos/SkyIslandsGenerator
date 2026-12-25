@@ -34,7 +34,7 @@ public final class RulesCommand extends CommandBase {
         }
         boolean fr = Lang.FR.equals(lang);
         // Pull #25: a page; the texts come from rules.txt or rules-fr.txt, so they are in the reader's language already
-        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Server rules")
+        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Server rules").sign(com.skyislands.ui.Sheet.Sign.RULES)
                 .hint(fr ? "Tu vois un problème? Utilise /report." : "See something wrong? Use /report.");
         for (String line : WelcomeService.rules(lang)) {
             if (WelcomeService.isHeading(line)) sheet.head(WelcomeService.headingText(line));

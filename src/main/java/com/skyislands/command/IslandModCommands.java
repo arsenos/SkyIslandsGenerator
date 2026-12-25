@@ -225,7 +225,7 @@ public final class IslandModCommands {
                 IslandCommand.say(ctx, "Nobody is banned from " + where + ".");
                 return;
             }
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Banned players").hint("Let someone in again with /island unban <player>.");
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Banned players").sign(com.skyislands.ui.Sheet.Sign.VISITOR).hint("Let someone in again with /island unban <player>.");
             for (String who : bans.values()) sheet.line(who);
             sheet.open(ctx);
         }
@@ -243,7 +243,7 @@ public final class IslandModCommands {
         int pages = (all.size() + LOG_PAGE - 1) / LOG_PAGE;
         page = Math.clamp(page, 1, pages);
         // Pull #25: a page, so the newest change is at the top (in the chat it had to be at the bottom)
-        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Block log")
+        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Block log").sign(com.skyislands.ui.Sheet.Sign.LOG)
                 .hint("Block changes on " + where + ", newest first. Griefed? Use /report <player> <reason>.")
                 .pages(page, pages, "island log ");
         for (int i = (page - 1) * LOG_PAGE; i < Math.min(all.size(), page * LOG_PAGE); i++) {

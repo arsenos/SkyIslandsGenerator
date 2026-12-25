@@ -51,6 +51,19 @@ Group #Frame {
   }
 
   $S.@TopGears {}
+  // the list's own sign, in the middle of the top gear: Java shows one
+  Group #SignHelp { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignHelp.png"; Visible: false; }
+  Group #SignStar { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignStar.png"; Visible: false; }
+  Group #SignStats { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignStats.png"; Visible: false; }
+  Group #SignBounty { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignBounty.png"; Visible: false; }
+  Group #SignTrophy { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignTrophy.png"; Visible: false; }
+  Group #SignMap { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignMap.png"; Visible: false; }
+  Group #SignMarket { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignMarket.png"; Visible: false; }
+  Group #SignLog { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignLog.png"; Visible: false; }
+  Group #SignVisitor { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignVisitor.png"; Visible: false; }
+  Group #SignRules { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignRules.png"; Visible: false; }
+  Group #SignCheck { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignCheck.png"; Visible: false; }
+  Group #SignHome { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignHome.png"; Visible: false; }
 }
 
 $C.@BackButton {}

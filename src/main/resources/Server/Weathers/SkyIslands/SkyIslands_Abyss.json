@@ -2,7 +2,7 @@
   "SkyTopColors": [
     {
       "Hour": 3,
-      "Color": "#2e3b5b"
+      "Color": "#2c2358"
     },
     {
       "Hour": 8,
@@ -14,13 +14,13 @@
     },
     {
       "Hour": 21,
-      "Color": "#2e3b5b"
+      "Color": "#2c2358"
     }
   ],
   "SkyBottomColors": [
     {
       "Hour": 3,
-      "Color": "#2e3b5b"
+      "Color": "#2c2358"
     },
     {
       "Hour": 8,
@@ -32,7 +32,7 @@
     },
     {
       "Hour": 21,
-      "Color": "#2e3b5b"
+      "Color": "#2c2358"
     }
   ],
   "SkySunsetColors": [
@@ -48,7 +48,7 @@
   "FogColors": [
     {
       "Hour": 3,
-      "Color": "#2e3b5b"
+      "Color": "#2c2358"
     },
     {
       "Hour": 7,
@@ -68,7 +68,7 @@
     },
     {
       "Hour": 22,
-      "Color": "#2e3b5b"
+      "Color": "#2c2358"
     }
   ],
   "FogDensities": [

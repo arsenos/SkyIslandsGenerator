@@ -50,6 +50,17 @@ public final class Sheet {
         this.title = title;
     }
 
+    /** The picture in the middle of the page's top gear; the names are in SheetPage.ui. */
+    public enum Sign {HELP, STAR, STATS, BOUNTY, TROPHY, MAP, MARKET, LOG, VISITOR, RULES, CHECK, HOME}
+
+    Sign sign;
+
+    @Nonnull
+    public Sheet sign(@Nonnull Sign s) {
+        sign = s;
+        return this;
+    }
+
     /** The small text under the title. */
     @Nonnull
     public Sheet hint(@Nonnull String text) {

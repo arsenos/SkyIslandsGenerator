@@ -130,7 +130,7 @@ public final class MarketCommand extends AbstractCommandCollection {
                 return;
             }
             // Pull #25: a page, and all stalls instead of the first 20
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Market stalls").progress(all.size(), g.count())
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Market stalls").sign(com.skyislands.ui.Sheet.Sign.MARKET).progress(all.size(), g.count())
                     .hint(all.isEmpty() ? "None yet. /market claim takes one." : "Browse one: /market shop <number>. Get there: /i market.")
                     .go("Go to the market", "island market");
             double[] pos = MarketService.position(player);

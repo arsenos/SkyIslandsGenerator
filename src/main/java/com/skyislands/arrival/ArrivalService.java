@@ -903,6 +903,9 @@ public final class ArrivalService {
                 LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Arrival: landing particle failed");
             }
             try {
+                // Pull #26: three gears turn flat on the ground, inside the ring
+                if (com.hypixel.hytale.server.core.asset.type.particle.config.ParticleSystem.getAssetMap().getAsset(com.skyislands.util.Bursts.LANDING) != null)
+                    ParticleUtil.spawnParticleEffect(com.skyislands.util.Bursts.LANDING, at.x, at.y + 0.08, at.z, 0f, 0f, 0f, scale, null, null, to, store);
                 ParticleUtil.spawnParticleEffect(LANDING_SPARKLES, at.x, at.y + 1.2, at.z, 0f, 0f, 0f, scale, null,
                         null, to, store);
             } catch (RuntimeException | LinkageError e) {

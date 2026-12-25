@@ -1,0 +1,27 @@
+{
+  "RenderMode": "BlendLinear",
+  "ParticleRotationInfluence": "Billboard",
+  "LinearFiltering": false,
+  "LightInfluence": 0,
+  "ParticleRotateWithSpawner": false,
+  "TrailSpawnerPositionMultiplier": 1,
+  "TrailSpawnerRotationMultiplier": 1,
+  "MaxConcurrentParticles": 12,
+  "TotalParticles": { "Min": 12, "Max": 12 },
+  "ParticleLifeSpan": { "Min": 0.6, "Max": 1.2 },
+  "SpawnBurst": true,
+  "SpawnRate": { "Min": 12, "Max": 12 },
+  "InitialVelocity": { "Speed": { "Min": 1.5, "Max": 3.5 }, "Yaw": { "Min": -180, "Max": 180 }, "Pitch": { "Min": 15, "Max": 90 } },
+  "Attractors": [ { "Position": { "X": 0, "Y": 0, "Z": 0 }, "Radius": 0, "LinearAcceleration": { "X": 0, "Y": -6, "Z": 0 } } ],
+  "Particle": {
+    "Texture": "Particles/Textures/SkyIslands/Spark.png",
+    "FrameSize": { "Width": 32, "Height": 32 },
+    "ScaleRatioConstraint": "OneToOne",
+    "Animation": {
+      "0": { "Opacity": 1, "Scale": { "X": { "Min": 1, "Max": 1 }, "Y": { "Min": 1, "Max": 1 } }, "Color": "#e4ffff" },
+      "60": { "Opacity": 0.9, "Color": "#4fd1d9" },
+      "100": { "Opacity": 0, "Scale": { "X": { "Min": 0.4, "Max": 0.4 }, "Y": { "Min": 0.4, "Max": 0.4 } }, "Color": "#4fd1d9" }
+    },
+    "InitialAnimationFrame": { "Opacity": 1, "Scale": { "X": { "Min": 0.12, "Max": 0.26 }, "Y": { "Min": 0.12, "Max": 0.26 } }, "Color": "#e4ffff" }
+  }
+}

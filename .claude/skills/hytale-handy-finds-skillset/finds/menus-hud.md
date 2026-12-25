@@ -70,3 +70,6 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
 - **Letters:** nameplates use the game's own letter set, without signs like a diamond, star, dot or arrow; `»` and accents exist (`Client/Data/Shared/NunitoSans-VariableFontGlyphs.json`). **[jar]**
 - `ItemContainer.countItemStacks(test)` adds up the amounts, not the number of stacks. **[jar]**
 - `MapMarker` has `markerImage` and `compassImage`. **[jar]**
+- **Own markers on the map (M) and compass:** `world.getWorldMapManager().addMarkerProvider(key, provider)`; `provider.update(world, player, collector)` is asked often, once per
+  player, so keep the list for a few seconds. `new MapMarkerBuilder(id, "X.png", transform).withName(Message).build()`, then `collector.addIgnoreViewDistance(marker)` (always) or
+  `add` (only nearby). The picture is `Common/UI/WorldMap/MapMarkers/X.png`, 64 by 64. See `hub/SkyMarkers`. **[jar]**, loads **[server]**, look **[not tested]**

@@ -403,6 +403,14 @@ public final class IslandService {
             } catch (Throwable t) {
                 LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Starter chest failed for " + done.id());
             }
+            try {   // Pull #26: fireworks over a finished island, three of them
+                double[] at = com.skyislands.worldgen.ShaperCache.get(done).spawnPoint();
+                for (int i = 0; i < 3; i++) {
+                    com.skyislands.util.Bursts.at(world, com.skyislands.util.Bursts.FIREWORK, at[0] + (i - 1) * 7, at[1] + 11 + (i % 2) * 4, at[2] + (i % 2) * 6 - 3, 2f);
+                }
+            } catch (RuntimeException | LinkageError e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Fireworks skipped");
+            }
             PlayerRef watcher = null;
             try {
                 // watching it being built: set them down on it now (the teleport releases the hold)

@@ -95,7 +95,7 @@ public final class PlayerCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
             String lang = Lang.of(player);
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Achievements").hint("Each achievement gives you a title for the chat: /title")
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Achievements").sign(com.skyislands.ui.Sheet.Sign.TROPHY).hint("Each achievement gives you a title for the chat: /title")
                     .progress(d.achievements.size(), Achievements.ALL.size());
             for (Achievements.Achievement a : Achievements.ALL.values()) {
                 sheet.line(d.achievements.contains(a.id()) ? com.skyislands.ui.Sheet.Gem.TEAL : com.skyislands.ui.Sheet.Gem.OFF,
@@ -137,7 +137,7 @@ public final class PlayerCommands {
             long hours = d.playedMillis / 3_600_000L;
             long mins = (d.playedMillis / 60_000L) % 60;
             boolean self = uuid.equals(reader.getUuid().toString());
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet(self ? "My stats" : "Player stats").head(Lang.t(reader, "stats.head", name).replaceAll(" ?:$", ""))
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet(self ? "My stats" : "Player stats").sign(com.skyislands.ui.Sheet.Sign.STATS).head(Lang.t(reader, "stats.head", name).replaceAll(" ?:$", ""))
                     .pair((fr ? "Temps de jeu : " : "Time played: ") + hours + " h " + mins + " min")
                     .pair((fr ? "Îles visitées : " : "Islands visited: ") + d.islandsVisited)
                     .pair((fr ? "Blocs posés : " : "Blocks placed: ") + d.blocksPlaced)

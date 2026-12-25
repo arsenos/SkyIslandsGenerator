@@ -102,6 +102,8 @@ public final class SocialConfig {
     public boolean cornerMessages = true;
     /** Pull #25: the big titles on a gold plate with a gear; false = Hytale's own title. */
     public boolean clockworkTitles = true;
+    /** Pull #26: our gear markers on Hytale's map and compass (lobby, market, gate, your islands). */
+    public boolean mapMarkers = true;
     public int chatLineLeft = 48;
     public int chatLineBottom = 228;
 

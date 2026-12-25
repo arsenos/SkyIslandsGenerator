@@ -3,7 +3,7 @@
 Started Dec 25, 2026. Sam's words: "make sure we rework every visual. every menu. every button."
 The style is locked. It's written in `CLAUDE.md` (section "The look: Clockwork"). Round 1 (landing sparkles) is at the end of this file.
 
-**Where it stands:** Sam said "Yes, build it" on Dec 25, 2026. Done: Pull #23 (items 1 to 5, 8 and 9) Pull #24 (6, 7, 10 to 19) and Pull #25 (21 to 30). Next: Pull #26.
+**Where it stands:** Sam said "Yes, build it" on Dec 25, 2026. Done: Pull #23 (items 1 to 5, 8 and 9) Pull #24 (6, 7, 10 to 19), Pull #25 (21 to 30) and Pull #26 (31 to 41). Next: Pull #27.
 
 Preview pictures: folder `Clockwork previews` on Sam's desktop. Make them again with `java tools/clockwork/Previews.java <folder>`.
 
@@ -31,7 +31,7 @@ drawn by our own program from the real `.ui` files, so the letters and the layou
 | #23 | 0.15.0 | **Done.** Landing sparkles, 1 to 5, 8, 9: shared pieces, main menu and island list |
 | #24 | 0.16.0 | **Done.** 6, 7, 10 to 19: every other menu, and the checklist fixes |
 | #25 | 0.17.0 | **Done.** 21 to 30: cards, HUD, titles, floating names, chat, answers as menus |
-| #26 | 0.18.0 | 31 to 41: icons, items, effects, sky |
+| #26 | 0.18.0 | **Done.** 31 to 41: icons, items, effects, sky |
 | #27 | 0.19.0 | 42 to 53: builds, vehicles, island looks |
 
 ---

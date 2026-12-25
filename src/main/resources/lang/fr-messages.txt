@@ -498,3 +498,6 @@ Nobody is banned from {}. => Personne n'est banni de {}.
 You voted for {}. => Tu as voté pour {}.
 Your vote this week has moved to {}. => Ton vote de la semaine est maintenant pour {}.
 It now has {} vote(s). Week {}. => Elle a maintenant {} vote(s). Semaine {}.
+Starter Lobby => Île de départ
+Market Island => Île du marché
+Survival gate => Portail de survie

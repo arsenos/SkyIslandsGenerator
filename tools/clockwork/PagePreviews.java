@@ -345,6 +345,7 @@ public class PagePreviews {
             if (i == 0) ui.set(r + "#Done.Visible", true).set(r + "#Done.Text", t("Done"));
             else if (!g[i][5].isEmpty()) ui.set(r + "#Reward.Visible", true).set(r + "#RewardText.Text", "x" + g[i][6]).set(r + "#RewardIcon.ItemId", g[i][5]);
         }
+        ui.set("#SignBounty.Visible", true);
         save("list bounties");
 
         open("SheetPage");
@@ -357,6 +358,7 @@ public class PagePreviews {
             if (i % 3 == 0) ui.set(r + "#GemTeal.Visible", false).set(r + "#GemGold.Visible", true);
             ui.set(r + "#Right.Visible", true).set(r + "#Right.Text", fr ? "il y a " + (i + 2) + " min" : (i + 2) + "m ago");
         }
+        ui.set("#SignLog.Visible", true);
         save("list block log");
 
         open("SheetPage");
@@ -369,6 +371,7 @@ public class PagePreviews {
             ui.set(row("#Rows", n++, "SheetHead") + "#Title.Text", p[0]);
             ui.set(row("#Rows", n++, p[1].length() > 190 ? "SheetHuge" : p[1].length() > 95 ? "SheetTall" : "SheetRow") + "#Text.Text", p[1]);
         }
+        ui.set("#SignHelp.Visible", true);
         save("list commands");
 
         open("TitleHud");

@@ -151,7 +151,7 @@ public final class IslandSocialCommands {
                 Lang.say(player, "visit.log.none", label);
                 return;
             }
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Who visited").hint(Lang.t(player, "visit.log.head", label));
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Who visited").sign(com.skyislands.ui.Sheet.Sign.VISITOR).hint(Lang.t(player, "visit.log.head", label));
             for (String r : rows) {
                 String[] part = r.split("  ", 2);   // when, then who
                 sheet.line(com.skyislands.ui.Sheet.Gem.TEAL, part[part.length - 1], part.length == 2 ? part[0] : "");
@@ -188,7 +188,7 @@ public final class IslandSocialCommands {
             }
             String fallback = plot.isStarter() ? "the Starter Lobby" : IslandProtectCommands.label(service, plot);
             List<String> lines = Visits.infoCard(player, plot, fallback);
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Island info").head(lines.get(0));
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Island info").sign(com.skyislands.ui.Sheet.Sign.HOME).head(lines.get(0));
             for (String line : lines.subList(1, lines.size())) sheet.pair(line);
             sheet.open(player);
         }

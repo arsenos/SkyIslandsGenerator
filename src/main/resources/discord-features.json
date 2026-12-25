@@ -756,6 +756,19 @@
       "text": "Le vent entre les îles voisines pousse ton planeur."
      },
      "state": "ok"
+    },
+    {
+     "icon": "📍",
+     "en": {
+      "name": "Places on the map",
+      "text": "The map (M) and the compass show the lobby, the market, the survival gate and your own islands, each with a gear."
+     },
+     "fr": {
+      "name": "Des lieux sur la carte",
+      "text": "La carte (M) et la boussole montrent l'île de départ, le marché, le portail de survie et tes îles, chacun avec un engrenage."
+     },
+     "state": "ok",
+     "since": "0.18.0"
     }
    ]
   },
@@ -840,6 +853,45 @@
       "text": "Quelque chose d'énorme tourne dans le ciel pendant 3 minutes."
      },
      "state": "ok"
+    },
+    {
+     "icon": "🌌",
+     "en": {
+      "name": "A purple night sky",
+      "text": "Nights are deep purple with bright stars, some of them gold or teal."
+     },
+     "fr": {
+      "name": "Un ciel de nuit violet",
+      "text": "Les nuits sont violet profond avec des étoiles vives, parfois dorées ou turquoise."
+     },
+     "state": "ok",
+     "since": "0.18.0"
+    },
+    {
+     "icon": "🎆",
+     "en": {
+      "name": "Fireworks and sparks",
+      "text": "A finished island gets fireworks. Votes, achievements and purchases give gold sparks."
+     },
+     "fr": {
+      "name": "Feux d'artifice et étincelles",
+      "text": "Une île terminée a droit à un feu d'artifice. Les votes, les succès et les achats font des étincelles dorées."
+     },
+     "state": "ok",
+     "since": "0.18.0"
+    },
+    {
+     "icon": "💎",
+     "en": {
+      "name": "Crystals from the sky",
+      "text": "Each meteor that lands has a purple or cyan crystal in it."
+     },
+     "fr": {
+      "name": "Des cristaux venus du ciel",
+      "text": "Chaque météore tombé contient un cristal violet ou cyan."
+     },
+     "state": "ok",
+     "since": "0.18.0"
     }
    ]
   },

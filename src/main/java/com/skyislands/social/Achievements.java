@@ -100,6 +100,7 @@ public final class Achievements {
         String lang = Lang.of(player);
         String[] got = Lang.text(lang, "ach.got", a.name(lang), a.title(lang)).split("(?<=!) ", 2);   // "unlocked: X!", "New title: ..."
         Notice.TROPHY.show(player, got[0], got.length == 2 ? got[1] : "");
+        com.skyislands.util.Bursts.on(player, com.skyislands.util.Bursts.GOLD);
         try {
             for (PlayerRef other : Universe.get().getPlayers()) {
                 if (other.getUuid().equals(player.getUuid())) continue;
