@@ -65,6 +65,7 @@ public final class Cards {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read cards.json; the cards start empty (the old file is kept as cards.json.broken).");
         }
         CardPictures.install(dir.resolve("card-pictures"));
+        CharacterCard.install(plugin);
         protection = new IslandProtection(service.registry());
         store = s;
         CardWatch watch = new CardWatch(plot -> s.active(true, plot),

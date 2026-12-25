@@ -1,0 +1,21 @@
+$S = "SkyStyle.ui";
+
+// Pull #22, item 2: the Character Card, top right, while another player right-clicks this one. Text only and read only.
+// The Java sets the name, role, homeland, story and the frame's colour for the edge and the name.
+Group #CharEdge {
+  Anchor: (Right: 16, Top: 16, Width: 340);
+  Background: (Color: #E2B65B);
+  Padding: (Full: 2);
+
+  Group #CharBox {
+    LayoutMode: Top;
+    Background: (Color: #0d1322(0.92));
+    Padding: (Full: 12);
+
+    Label #CharName { Anchor: (Height: 26); Style: (FontSize: 18, RenderBold: true, TextColor: #E2B65B, Wrap: true); }
+    Label #CharRole { Anchor: (Height: 20, Top: 2); Style: (FontSize: 13, RenderItalics: true, TextColor: #E2B65B); }
+    Label #CharHome { Anchor: (Top: 4); Style: (FontSize: 13, TextColor: #ffd27f, Wrap: true); }
+    Label #CharStory { Anchor: (Top: 6); Style: (FontSize: 13, TextColor: #ffffff(0.9), Wrap: true); }
+    Label #CharFrame { Anchor: (Height: 18, Top: 8); Style: (FontSize: 12, RenderItalics: true, TextColor: #E2B65B); }
+  }
+}

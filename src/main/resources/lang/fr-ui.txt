@@ -618,3 +618,4 @@ End => Mettre fin
 Ask => Demander
 Accept => Accepter
 Decline => Refuser
+From => Origine
