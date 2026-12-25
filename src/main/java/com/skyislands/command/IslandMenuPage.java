@@ -95,7 +95,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
     private static final String[][] CHATS = {{"#ChatEn", "en", "English chat"}, {"#ChatFr", "fr", "French chat"}};
 
     /** Pull #23: the four small gears on the rim, and the hint of their group of buttons. */
-    private static final int TABS = 4, EXPLORE = 1, HELP = 3, PLACES = 6;
+    private static final int TABS = 4, EXPLORE = 1, HELP = 3;
     private static final String[] HINTS = {"Pick what you want to do. You can also type the commands: see All commands.", "Pick where you want to go.",
             "Vote, do bounties, and see how you rank.", "New here? Start with the first steps."};
     private static final String NO_ISLAND = "You don't have an island yet. Press Make my island to start.";
@@ -160,11 +160,6 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             }
             if (OWNERS.contains(e.id())) cmd.set(e.id() + ".Visible", owner);
             bind(events, e.id(), e.id());
-        }
-        List<String> places = com.skyislands.hub.HubService.places(player);
-        for (int i = 0; i < Math.min(PLACES, places.size()); i++) {
-            cmd.set("#Place" + i + ".Text", places.get(i));
-            cmd.set("#Place" + i + ".Visible", true);
         }
         chatButtons(cmd, events);
         boolean make = service.canCreateAnother(player);

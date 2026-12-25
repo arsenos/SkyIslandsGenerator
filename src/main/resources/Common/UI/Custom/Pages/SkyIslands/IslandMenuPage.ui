@@ -94,14 +94,6 @@ Group #Frame {
     $S.@PurpleKey #Map { @Text = "Island map"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #Market { @Text = "Market island"; @Anchor = (Left: 74, Width: 420); }
     $S.@RedKey #Stuck { @Text = "I'm stuck"; @Anchor = (Left: 74, Width: 420); }
-    // Pull #29: how far the places are (instead of the page Where things are)
-    Group { Anchor: (Height: 6); }
-    Label #Place0 { Anchor: (Height: 19); Style: (...$S.@HintLabel, HorizontalAlignment: Center); Visible: false; }
-    Label #Place1 { Anchor: (Height: 19); Style: (...$S.@HintLabel, HorizontalAlignment: Center); Visible: false; }
-    Label #Place2 { Anchor: (Height: 19); Style: (...$S.@HintLabel, HorizontalAlignment: Center); Visible: false; }
-    Label #Place3 { Anchor: (Height: 19); Style: (...$S.@HintLabel, HorizontalAlignment: Center); Visible: false; }
-    Label #Place4 { Anchor: (Height: 19); Style: (...$S.@HintLabel, HorizontalAlignment: Center); Visible: false; }
-    Label #Place5 { Anchor: (Height: 19); Style: (...$S.@HintLabel, HorizontalAlignment: Center); Visible: false; }
   }
 
   Group #Page2 {

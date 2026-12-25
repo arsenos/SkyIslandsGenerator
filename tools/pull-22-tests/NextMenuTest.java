@@ -103,7 +103,9 @@ public class NextMenuTest {
         String menuUi = Files.readString(ui.resolve("IslandMenuPage.ui"));
         check(menuUi.indexOf("#Lobby") == menuUi.lastIndexOf("#Lobby") && menuUi.indexOf("#Lobby") > menuUi.indexOf("#Page3"), "one lobby button, outside the four groups, so it always shows");
 
-        // Pull #29: distances, the map to look around, and no rights given by the plugin at a join
+        check(!menuUi.contains("#Place") && !menuUi.contains("blocks"), "Explore has only buttons, no distances (Sam, Dec 25)");
+
+        // Pull #29: the map to look around (and its distance to a clicked island), and no rights given by the plugin at a join
         check(com.skyislands.hub.HubService.distance(0, 0, 0, -100, false).equals("100 blocks N") && com.skyislands.hub.HubService.distance(0, 0, -100, 0, true).equals("100 blocs O"), "distance and direction, English and French");
         var look = Class.forName("com.skyislands.ui.IslandMapPage").getDeclaredField("LOOK_ACTIONS");
         look.setAccessible(true);

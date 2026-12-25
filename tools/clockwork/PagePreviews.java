@@ -472,7 +472,7 @@ public class PagePreviews {
 
         open("SheetPage");
         ui.set("#PageTitle.Text", t("All commands")).set("#Hint.Visible", true).set("#Hint.Text", t("You can write /i or /island."));
-        String[] c = {"Your island: /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors", "Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i waypoints, /i unstuck, /i welcome",
+        String[] c = {"Your island: /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors", "Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i unstuck, /i welcome",
                 "Market stalls: /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings, /market help"};
         int n = 0;
         for (String l : c) {

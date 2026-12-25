@@ -38,7 +38,6 @@ Could not issue a glider. Make room in your inventory and try again. => Impossib
 You already carry a glider. Hold it and press the primary action while falling to open it. => Tu as déjà un planeur. Tiens-le et appuie sur l'action principale en tombant pour l'ouvrir.
 Your inventory is full. Make room and try again. => Ton inventaire est plein. Fais de la place et réessaie.
 Your inventory is not available right now. => Ton inventaire n'est pas disponible pour le moment.
-No waypoints yet. => Aucun point de repère pour l'instant.
 The market island is still being built. Try again in a minute. => L'île du marché se construit encore. Réessaie dans une minute.
 Deleting island #{}. When it's gone, use /island create to make a new one. => Suppression de l'île n° {}. Quand elle aura disparu, tape /island create pour en faire une nouvelle.
 Go to the sky world first, then delete your island from there. => Va d'abord dans le monde des îles, puis supprime ton île de là.
@@ -286,7 +285,7 @@ Stand on your island (or one you're trusted on) to see its border. => Tiens-toi 
 # Pull #14
 === Island commands (/i or /island) === => === Commandes d'île (/i ou /island) ===
 Your island: /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors => Ton île : /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors
-Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i waypoints, /i unstuck, /i welcome => Se déplacer : /i lobby, /i visit, /i list, /i map, /i market, /i waypoints, /i unstuck, /i welcome
+Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i unstuck, /i welcome => Se déplacer : /i lobby, /i visit, /i list, /i map, /i market, /i unstuck, /i welcome
 Friends: /i trust (or /i invite), /i untrust, /i trusted, /i chest, /i permissions, /i border => Amis : /i trust (ou /i invite), /i untrust, /i trusted, /i chest, /i permissions, /i border
 Neighbours: /i partner (see /i partner help) => Voisins : /i partner (voir /i partner help)
 Keeping order: /i kick, /i ban, /i unban, /i bans, /i log => Garder l'ordre : /i kick, /i ban, /i unban, /i bans, /i log

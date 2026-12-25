@@ -84,7 +84,7 @@ public final class IslandCommand extends AbstractPlayerCommand {
     static final String[] HELP_LINES = {
             "=== Island commands (/i or /island) ===",
             "Your island: /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors",
-            "Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i waypoints, /i unstuck, /i welcome",
+            "Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i unstuck, /i welcome",
             "Friends: /i trust (or /i invite), /i untrust, /i trusted, /i chest, /i permissions, /i border",
             "Neighbours: /i partner (see /i partner help)",
             "Keeping order: /i kick, /i ban, /i unban, /i bans, /i log",

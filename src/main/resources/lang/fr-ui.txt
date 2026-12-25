@@ -655,7 +655,6 @@ Let someone in again with /island unban <player>. => Laisse revenir quelqu'un av
 You => Toi
 Last week => La semaine dernière
 {}. {}, island #{} => {}. {}, île n° {}
-Distance and direction from you. => Distance et direction depuis toi.
 Island map => Carte des îles
 Each achievement gives you a title for the chat: /title => Chaque succès te donne un titre pour le chat : /title
 Player stats => Statistiques du joueur

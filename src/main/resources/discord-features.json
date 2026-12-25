@@ -739,11 +739,11 @@
      "icon": "🚀",
      "en": {
       "name": "Quick trips",
-      "text": "`/i lobby` and `/i market` take you there. The menu (`/i`) has a big Return to lobby button. Its Explore group shows how far the places are."
+      "text": "`/i lobby` and `/i market` take you there. The menu (`/i`) has a big Return to lobby button, and more places to go under Explore."
      },
      "fr": {
       "name": "Trajets rapides",
-      "text": "`/i lobby` et `/i market` t'y amènent. Le menu (`/i`) a un gros bouton Retour à l'île de départ. Son groupe Explorer montre à quelle distance sont les lieux."
+      "text": "`/i lobby` et `/i market` t'y amènent. Le menu (`/i`) a un gros bouton Retour à l'île de départ, et d'autres lieux où aller sous Explorer."
      },
      "state": "ok"
     },
