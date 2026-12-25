@@ -4,12 +4,16 @@
     "Type /i alone to open the island menu: every island command, one click away.",
     "Voice chat is on: talk out loud with the players near you. The chat rules count for your voice too.",
     "/i discord shows our Discord invite. The menu has a button for it too.",
-    "The island creator has a new button in each section: Randomize this section. It changes only that section and leaves the rest of your island as it is."
+    "The island creator has a new button in each section: Randomize this section. It changes only that section and leaves the rest of your island as it is.",
+    "The island menu has Partners and Name and arrival buttons: pick a partner, or set your island's name and arrival spot, from the menu.",
+    "The Welcome page has an Our Discord button while our Discord is open."
   ],
   "fr": [
     "Tape /i tout seul pour ouvrir le menu d'île : toutes les commandes d'île à portée de clic.",
     "Le chat vocal est activé : parle de vive voix avec les joueurs près de toi. Les règles du chat comptent aussi pour ta voix.",
     "/i discord montre l'invitation à notre Discord. Le menu a aussi un bouton pour elle.",
-    "Le créateur d'île a un nouveau bouton dans chaque section : Cette section au hasard. Il ne change que cette section et laisse le reste de ton île tel quel."
+    "Le créateur d'île a un nouveau bouton dans chaque section : Cette section au hasard. Il ne change que cette section et laisse le reste de ton île tel quel.",
+    "Le menu d'île a les boutons Partenaires et Nom et arrivée : choisis un partenaire, ou donne un nom à ton île et son point d'arrivée, depuis le menu.",
+    "La page de bienvenue a un bouton Notre Discord tant que notre Discord est ouvert."
   ]
 }
