@@ -56,6 +56,7 @@ Builds and tests happen on Sam's PC.
 - `server-scripts/`: Windows scripts for running and backing up the server.
   `SERVER-GUIDE.md`: notes for running the public server. `tools/`: island preview tools.
 - No tests folder yet (`src/test` doesn't exist).
+- Testing Checklist (Pull #22, `/testlist`, admins only). Tests: `src/main/resources/testing-checklist.json`; add lines at the end of a group, never reuse an id. Ticks: `testing-checklist.json` in the mod's data folder (`plugin.getDataDirectory()`, next to `config.json` and `islands.json`). **Reports of an X** (what bug to fix): `<data folder>\test-reports\<test-id>.txt`, one file per test, rewritten by each X. Read these first when Sam reports a checklist failure. Code: `src/main/java/com/skyislands/checklist/`.
 - Probably not live source, leave alone unless Sam asks (unsure what each is for):
   the root `SkyIslandsPlugin.java`, `backup-src-*`, `src-myedits-*`, `src-old-*`, `_deploy/`,
   `ap*.txt`, `m2part*.txt` (these look like packed archives), `next-batch.md` (older notes).

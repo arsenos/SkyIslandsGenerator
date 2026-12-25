@@ -148,3 +148,13 @@ Use a copy of the server, not the live one. **2** = needs two accounts.
 19. Buy an item: money, item and the owner's payment are right. With a full inventory or not enough money: nothing is lost.
 20. Press Buy and close the shop at once: the answer comes in chat, and the next menu's buttons work.
 21. Change the price while the other player has the shop open, then let them buy: no sale at the old price.
+
+## 0b. Testing Checklist (`/testlist`), added on Dec 25, 2026
+
+- A menu in the game for the tests of 0.13.0 and 0.14.0, merged with IN-GAME-TESTS.md. Admins only (the admin permission).
+- Tests in one data file: `src/main/resources/testing-checklist.json`. Later pulls add lines there.
+- OK / X buttons. The ticks save to `testing-checklist.json` in the mod's data folder and stay after a restart.
+- An X saves the test and the picked reasons, the item in hand, the block looked at, the position, the version and the last mod errors, in one file under `test-reports` in the data folder. Nothing from chat, nothing about other players.
+- "Get it" gives the licence (only test that needs an item). "Take me there" runs the command.
+- Not done: a keyboard key for the menu (Hytale's key files were not checked); the doc's own ticks were not copied (the checklist starts with nothing ticked); the block's name (only its position is read, the name is not confirmed in Hytale's files); the last mod errors depend on Hytale's logger passing messages to Java's logger, not confirmed.
+- Tests: 13 of 13 pass with the new `ChecklistTest`. Not seen in the game.

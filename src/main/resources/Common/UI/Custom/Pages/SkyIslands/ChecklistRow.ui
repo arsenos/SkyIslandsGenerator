@@ -1,0 +1,27 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// One test in the Testing Checklist: a mark, the name and the expected result, then the buttons.
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 66, Bottom: 6);
+  Background: (Color: #161e33(0.85));
+  Padding: (Horizontal: 10, Vertical: 6);
+
+  Label #Mark {
+    Anchor: (Width: 34);
+    Style: (...$S.@SectionLabel, HorizontalAlignment: Center);
+  }
+
+  Group {
+    LayoutMode: Top;
+    FlexWeight: 1;
+    Label #Name { Anchor: (Height: 20); Style: (...$S.@SectionLabel, FontSize: 15); }
+    Label #Expect { FlexWeight: 1; Style: (...$S.@HintWrapLabel, FontSize: 13, TextColor: #ece4d0); }
+  }
+
+  $S.@SmallButton #Tick { @Text = "OK"; @Anchor = (Width: 52, Left: 6); }
+  $S.@SmallButton #Bad { @Text = "X"; @Anchor = (Width: 44, Left: 6); }
+  $S.@SmallButton #Give { @Text = "Get it"; @Anchor = (Width: 84, Left: 6); }
+  $S.@SmallButton #Go { @Text = "Take me there"; @Anchor = (Width: 132, Left: 6); }
+}

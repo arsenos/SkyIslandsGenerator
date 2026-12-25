@@ -3,6 +3,8 @@
 Tick the boxes as you go. Use a **copy** of the server, not the live one.
 **(2)** = needs a second account. Write down anything strange, with the time.
 
+**Quicker in game:** type `/testlist` (admins only). It shows these same tests with OK, X, "Get it" and "Take me there" buttons. An X saves a report file for Claude (see CLAUDE.md, "Testing Checklist").
+
 ## What I already checked here (no game)
 
 - The mod builds, and all 12 test programs pass. Details: `TEST-RESULTS.md`.

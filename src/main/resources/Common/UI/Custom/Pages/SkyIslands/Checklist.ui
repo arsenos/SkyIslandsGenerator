@@ -1,0 +1,104 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Testing Checklist (staff only, /testlist): tick a test when it works, X it when it doesn't.
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 1020, Height: 690);
+  Background: (Color: #c9a85a(0.75));
+  Padding: (Full: 1);
+
+  Group #Panel {
+    LayoutMode: Top;
+    Background: (Color: #0d1322(0.96));
+    Padding: (Full: 16, Top: 10);
+
+    Label #PageTitle { Anchor: (Height: 34); Text: "Testing Checklist"; Style: $S.@TitleLabel; }
+    Label #Subtitle {
+      Anchor: (Height: 22);
+      Text: "Tick it when it works, X it when it doesn't. Only you can see this.";
+      Style: (...$S.@HintLabel, HorizontalAlignment: Center);
+    }
+
+    Group #TopLine {
+      LayoutMode: Left;
+      Anchor: (Height: 26, Top: 4);
+      Label #Count { FlexWeight: 1; Style: (...$S.@StatusLabel, TextColor: #dcc07e); }
+      Label #Version { Anchor: (Width: 260); Style: (...$S.@HintLabel, HorizontalAlignment: End); }
+    }
+
+    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 8); }
+
+    Group #Body {
+      LayoutMode: Left;
+      FlexWeight: 1;
+
+      Group #CatsColumn {
+        Anchor: (Width: 250);
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Group #Cats { LayoutMode: Top; }
+      }
+
+      Group #Right {
+        FlexWeight: 1;
+        LayoutMode: Top;
+        Padding: (Left: 14);
+
+        Label #CatTitle { Anchor: (Height: 28); Style: $S.@SectionLabel; }
+
+        Group #RowsArea {
+          FlexWeight: 1;
+          LayoutMode: TopScrolling;
+          ScrollbarStyle: $C.@DefaultScrollbarStyle;
+          Padding: (Left: 4, Right: 6);
+          Group #Rows { LayoutMode: Top; }
+        }
+
+        // Shown after an X: what's wrong with it. Each button picks one reason (picking again removes it).
+        Group #Reasons {
+          Visible: false;
+          LayoutMode: Top;
+          Anchor: (Top: 6);
+          Background: (Color: #161e33(0.85));
+          Padding: (Full: 8);
+
+          Label #ReasonsTitle { Anchor: (Height: 22); Style: (...$S.@HintLabel, TextColor: #ece4d0); }
+          Group {
+            LayoutMode: Left;
+            Anchor: (Height: 34, Top: 4);
+            $S.@SmallButton #R1 { FlexWeight: 1; @Text = "Looks wrong"; }
+            $S.@SmallButton #R2 { FlexWeight: 1; @Text = "Doesn't work"; }
+            $S.@SmallButton #R3 { FlexWeight: 1; @Text = "Wrong size or place"; }
+          }
+          Group {
+            LayoutMode: Left;
+            Anchor: (Height: 34, Top: 4);
+            $S.@SmallButton #R4 { FlexWeight: 1; @Text = "Sound is off"; }
+            $S.@SmallButton #R5 { FlexWeight: 1; @Text = "Lag or crash"; }
+            $S.@SmallButton #R6 { FlexWeight: 1; @Text = "Not fun or confusing"; }
+          }
+        }
+      }
+    }
+
+    Label #StatusText {
+      Anchor: (Height: 22, Top: 4);
+      Style: (...$S.@StatusLabel, TextColor: #dcc07e);
+    }
+
+    $S.@ThinRule { @Anchor = (Top: 4); }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 42, Top: 8);
+
+      $S.@SmallButton #OnlyLeft { @Text = "Only what's left"; @Anchor = (Width: 180); }
+      Group { FlexWeight: 1; }
+      $S.@CancelButton #Close { @Text = "Close"; @Anchor = (Width: 160); }
+    }
+  }
+}
+
+$C.@BackButton {}
