@@ -89,8 +89,6 @@ public final class Cards {
                     if (first) dirty = true;
                     return first;
                 }, screen);
-        again = watch;
-        CardKey.install(plugin);
         worker = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "SkyIslands-Cards");
             t.setDaemon(true);
@@ -107,30 +105,6 @@ public final class Cards {
                 LOG.at(Level.FINE).withCause(t).log("[SkyIslands] Card tick failed");
             }
         }, 5_000L, TICK_MS, TimeUnit.MILLISECONDS);
-    }
-
-    private static volatile CardWatch again;
-
-    /** Pull #29: the key and the button: the whole card of the island this player stands on, once more. Any thread. */
-    public static void showAgain(@Nonnull PlayerRef player) {
-        ScheduledExecutorService w = worker;
-        CardWatch watch = again;
-        if (w == null || watch == null) return;
-        try {
-            w.execute(() -> {
-                if (!watch.again(System.currentTimeMillis(), player.getUuid().toString()))
-                    player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] There is no Island Card in use here."));
-            });
-        } catch (java.util.concurrent.RejectedExecutionException ignored) {
-            // the server is stopping
-        }
-    }
-
-    /** Is there a card in use on the island this player stands on? For the button in the menu. */
-    public static boolean cardHere(@Nonnull PlayerRef player) {
-        CardStore s = store;
-        IslandPlot plot = s == null ? null : com.skyislands.social.Chat.islandUnder(player);
-        return plot != null && !plot.isStarter() && s.active(true, plot.id()) != null;
     }
 
     public static synchronized void stop() {

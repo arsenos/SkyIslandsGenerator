@@ -69,8 +69,10 @@ public class FrenchTest {
                 }
             }
         }
+        // -Dfrench.dump=file writes every text with its French, to compare before and after a change
+        StringBuilder dump = System.getProperty("french.dump") == null ? null : new StringBuilder();
         TreeMap<String, String> missing = new TreeMap<>();
-        TreeMap<String, String> staff = new TreeMap<>();
+        TreeMap<String, String> staff = new TreeMap<>(), half = new TreeMap<>();
         Set<String> checked = new HashSet<>();
         for (Object[] c : CALLS) {
             TreePath at = (TreePath) c[1];
@@ -81,17 +83,69 @@ public class FrenchTest {
                     String plain = t.startsWith(Fr.PREFIX) ? t.substring(Fr.PREFIX.length()) : t;
                     if (plain.replace(GAP, "").chars().filter(Character::isLetter).count() < 3 || plain.matches("#[0-9a-f]{6}")) continue;   // "", "X: X", a colour
                     if (french(plain) || !checked.add(plain)) continue;
-                    String sample = plain.replace(GAP, "7");
-                    if (!Fr.toFrench(sample).equals(sample) || same(sample)) continue;
+                    String sample = plain.replace(GAP, "7"), got = Fr.toFrench(sample);
+                    if (!got.equals(sample) && ENGLISH.matcher(got.replaceAll("/[a-z][a-z ]*|[\"\u00ab][^\"\u00bb]*[\"\u00bb]|The Hollow Warden|The Floating Isles|Sky Islands", "")).find() && !staffOnly(at)) half.put(got, file + ":" + line);
+                    if (dump != null) dump.append(plain.replace(GAP, "{}")).append("\n   ").append(got).append('\n');
+                    if (!got.equals(sample) || same(sample)) continue;
                     (staffOnly(at) ? staff : missing).put(plain.replace(GAP, "{}"), file + ":" + line);
                 }
             }
         }
         missing.forEach((t, w) -> System.out.println("FAIL no French: " + t + "   [" + w + "]"));
+        if (dump != null) Files.writeString(Path.of(System.getProperty("french.dump")), dump);
+        half.forEach((t, w) -> System.out.println("FAIL half French: " + t + "   [" + w + "]"));
+        System.out.println((half.isEmpty() ? "ok   " : "FAIL ") + half.size() + " French texts with English left inside");
+        TreeMap<String, String> around = new TreeMap<>();
+        int shown = 0;
+        for (Object[] c : CALLS) {
+            TreePath at = (TreePath) c[1];
+            ExpressionTree a = shown((MethodInvocationTree) c[0], at);
+            if (a == null) continue;
+            shown++;
+            if (staffOnly(at) || staffPage(at)) continue;
+            String file = Path.of(at.getCompilationUnit().getSourceFile().toUri()).getFileName().toString();
+            long line = at.getCompilationUnit().getLineMap().getLineNumber(trees.getSourcePositions().getStartPosition(at.getCompilationUnit(), (Tree) c[0]));
+            for (String t : eval(a, at, 0)) {
+                String plain = t.startsWith(Fr.PREFIX) ? t.substring(Fr.PREFIX.length()) : t;
+                if (plain.replace(GAP, "").chars().filter(Character::isLetter).count() < 3 || french(plain) || ALIKE.contains(plain.replace(GAP, "{}"))) continue;
+                around.put(plain.replace(GAP, "{}"), file + ":" + line);
+            }
+        }
+        around.forEach((t, w) -> System.out.println("FAIL shown without asking for the French: " + t + "   [" + w + "]"));
+        System.out.println((around.isEmpty() && shown > 150 ? "ok   " : "FAIL ") + shown + " places that show a text, " + around.size() + " go around the French");
         if (all) staff.forEach((t, w) -> System.out.println("staff: " + t + "   [" + w + "]"));
         System.out.println((missing.isEmpty() && checked.size() > 500 ? "ok   " : "FAIL ") + checked.size() + " player texts checked, "
                 + missing.size() + " without French (staff texts in English only: " + staff.size() + ")");
-        System.exit(missing.isEmpty() ? 0 : 1);
+        System.exit(missing.isEmpty() && around.isEmpty() && half.isEmpty() ? 0 : 1);
+    }
+
+    /** Reads the same in French. */
+    static final Set<String> ALIKE = Set.of("Page {} / {}", "[EN+FR] {}: {}");
+
+    /** Words that are never French: a French line whose {} part kept an English sentence. */
+    static final java.util.regex.Pattern ENGLISH = java.util.regex.Pattern.compile("(?i)\\b(the|your|you|yours|with|and|of|is|are|was|were|this|that|it|to|in|by|from|has|have|had|won|island|islands|blocks?|days?|hours?|ask|please|switch|switching|open|now|here|again|yet|more|until|when|if|but|they|them|their|who|what|where|first|last|next|players?|someone|nobody|stalls?|free|each|can|can't|isn't|don't|won't|been|be|at|for|not|no longer|kept|wait|click|press|type|use|used|nothing|already|only|ago|north|south|east|west|owner|friends?|online|sold|bought|price|empty|full|yes|new|old|all|any|other|one|two|than|every|week|today|minutes? ago)\\b");
+
+    /** Pull #29: the text of a call that puts one straight on a player's screen (menu, chat, title, floating text), or null. */
+    static ExpressionTree shown(MethodInvocationTree m, TreePath at) {
+        if (!(trees.getElement(at) instanceof ExecutableElement x) || !(x.getEnclosingElement() instanceof TypeElement t)) return null;
+        String cls = t.getSimpleName().toString(), n = x.getSimpleName().toString();
+        List<? extends ExpressionTree> a = m.getArguments();
+        if (inFr(at)) return null;
+        if (cls.equals("UICommandBuilder") && n.equals("set") && a.size() == 2 && x.getParameters().get(1).asType().toString().endsWith("String")) {
+            for (String sel : eval(a.get(0), at, 0)) if (sel.endsWith("Text")) return a.get(1);
+            return null;
+        }
+        if (cls.equals("Message") && n.equals("raw") && a.size() == 1) return a.get(0);
+        return null;
+    }
+
+    static boolean inFr(TreePath p) {
+        return p.getCompilationUnit().getSourceFile().getName().replace('\\', '/').endsWith("social/Fr.java");
+    }
+
+    /** Pages only admins can open, in English on purpose. */
+    static boolean staffPage(TreePath p) {
+        return p.getCompilationUnit().getSourceFile().getName().replace('\\', '/').contains("/checklist/");
     }
 
     /** Already French: the code picked the language itself. */
@@ -267,6 +321,7 @@ public class FrenchTest {
                 if (trees.getElement(at) instanceof ExecutableElement x && METHODS.get(key(x)) != null
                         && x.getReturnType().toString().endsWith("String") && !key(x).startsWith("com.skyislands.social.Fr.")) {
                     MethodTree mt = METHODS.get(key(x));
+                    if (String.valueOf(mt.getBody()).matches("(?s).*(Lang\\.FR|\"fr\"\\.equals|isFrench\\().*")) return GAPS;   // it picks the language itself
                     TreePath mp = path(mt, near);
                     new TreePathScanner<Void, Void>() {
                         @Override

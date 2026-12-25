@@ -12,6 +12,8 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 | `.../scripts/find.sh EconomyProvider "" copy.jar` | The same in another jar |
 
 - Build first, then the tests: they use the built classes.
+- `FrenchTest` also finds texts shown without asking for the French and French texts with English left inside. `-Dfrench.dump=<file>` writes every text with its
+  French: make one before and one after a change to `Fr` and compare them. `PagePreviews` names French texts that don't fit or need much smaller letters. **[outside]**
 - `libs/HytaleServer.jar` is the same file as the server's. Check that after a server update.
 - **Is a method really used?** Unpack the jar outside the repo and search the class files for the name: `grep -rl PlayerInteractEvent folder`. Only the class
   itself found = nobody fires it.

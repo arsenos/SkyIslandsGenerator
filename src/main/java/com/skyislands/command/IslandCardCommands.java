@@ -26,7 +26,6 @@ final class IslandCardCommands {
         if (!Cards.ready()) return;
         island.addSubCommand(new Character(service));
         island.addSubCommand(new CardCmd(service));
-        island.addSubCommand(new ShowCard());
     }
 
     static final class Character extends AbstractPlayerCommand {
@@ -42,20 +41,6 @@ final class IslandCardCommands {
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             CardsPage.openCharacters(service, player, ref, store);
-        }
-    }
-
-    /** Pull #29: also the key F9 ({@code cards/CardKey}). */
-    static final class ShowCard extends AbstractPlayerCommand {
-        ShowCard() {
-            super("showcard", "Show the card of the island you are on once more");
-            setPermissionGroup(GameMode.Adventure);
-        }
-
-        @Override
-        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
-                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            Cards.showAgain(player);
         }
     }
 

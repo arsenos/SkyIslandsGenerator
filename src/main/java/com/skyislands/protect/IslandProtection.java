@@ -153,22 +153,16 @@ public final class IslandProtection {
         return canBuild(player, plotAt(x, z));
     }
 
-    /** "the Starter Lobby", "the Trading Island", "Sam's island" or "someone else's island". */
+    /** "the Starter Lobby", "the market island", "Sam's island" or "someone else's island". */
     @Nonnull
     public static String whose(@Nonnull IslandPlot plot) {
         if (plot.isStarter()) {
             if ("hub-trading".equals(plot.id())) return "the market island";   // batch 13 (item 6): old saves say Trading Island
             return IslandRegistry.STARTER_ID.equals(plot.id()) || plot.ownerName().isEmpty()
-                    ? "the Starter Lobby" : "the " + plot.ownerName();
+                    ? "the Starter Lobby" : plot.ownerName();
         }
         return plot.ownerName().isEmpty() ? "someone else's island"
                 : com.skyislands.social.Visits.labelOr(plot, plot.ownerName() + "'s island");
-    }
-
-    /** "This is Sam's island" / "This is the Starter Lobby (server island)". */
-    @Nonnull
-    public static String protectedAreaText(@Nonnull IslandPlot plot) {
-        return "This is " + whose(plot) + (plot.isStarter() ? " (server island)" : "");
     }
 
     /**
@@ -176,8 +170,8 @@ public final class IslandProtection {
      * {@code what} is the action, e.g. "break blocks".
      */
     public void deny(@Nonnull PlayerRef player, @Nonnull IslandPlot plot, @Nonnull String what) {
-        tell(player, protectedAreaText(plot) + ": you can't " + what + " here."
-                + (plot.isStarter() ? "" : " Ask the owner to /island trust you."));
+        String rest = ": you can't " + what + " here.";
+        tell(player, plot.isStarter() ? "This is " + whose(plot) + " (server island)" + rest : "This is " + whose(plot) + rest + " Ask the owner to /island trust you.");
     }
 
     /** Sends one "[Sky Islands] " line, sharing deny()'s 3-second throttle. */

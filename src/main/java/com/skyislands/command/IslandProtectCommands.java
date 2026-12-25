@@ -308,8 +308,8 @@ public final class IslandProtectCommands {
             IslandPlot plot = targetIsland(service, ctx, player, false);
             if (plot == null) return;
             IslandFlags.get().set(plot.id(), f, on);
-            IslandCommand.say(ctx, settingName(f) + " is now " + (on ? "ON" : "OFF") + " on " + label(service, plot)
-                    + (on ? ". " + f.description + "." : "."));
+            IslandCommand.say(ctx, on ? settingName(f) + " is now ON on " + label(service, plot) + ". " + f.description + "."
+                    : settingName(f) + " is now OFF on " + label(service, plot) + ".");
         }
     }
 

@@ -110,7 +110,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
         boolean fr = com.skyislands.social.Fr.isFrench(player);
         com.skyislands.social.Fr.ui(cmd, player, "#ColItem.Text", "Item", "#ColPrice.Text", "Price each", "#ColStock.Text", "In stock", "#Prev.Text", "Previous", "#Next.Text", "Next");
         cmd.set("#ShopTitle.Text", s == null ? (fr ? "Kiosque libre n°" : "Free stall #") + (stallIndex + 1)
-                : fr ? "Kiosque n°" + (stallIndex + 1) + " de " + s.ownerName : s.ownerName + "'s stall #" + (stallIndex + 1));
+                : fr ? "Kiosque n°" + (stallIndex + 1) + " " + com.skyislands.social.Fr.of(s.ownerName) : s.ownerName + "'s stall #" + (stallIndex + 1));
         String hint;
         if (s == null) hint = fr ? "Personne ne vend ici pour l'instant. /market claim te donne ton propre kiosque."
                 : "Nobody sells here right now. /market claim gets you a stall of your own.";

@@ -993,7 +993,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             return n > 0 ? L("your island #" + n, "ton île n°" + n) : L("your island", "ton île");
         }
         String who = p.ownerName().isEmpty() ? L("another player", "un autre joueur") : p.ownerName();
-        return com.skyislands.social.Visits.labelOr(p, L(who + "'s island", "l'île de " + who));
+        return com.skyislands.social.Visits.labelOr(p, L(who + "'s island", "l'île " + com.skyislands.social.Fr.of(who)));
     }
 
     /** The island covering this point, if any (closest centre wins). */

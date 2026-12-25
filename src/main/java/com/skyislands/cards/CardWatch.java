@@ -51,21 +51,6 @@ public final class CardWatch {
         this.screen = screen;
     }
 
-    /** Pull #29: the whole card once more, or the small one when the whole one is up. False when there is no card here. */
-    public boolean again(long now, String player) {
-        State s = states.get(player);
-        CardStore.Card card = s == null || s.plot == null || s.shown == null ? null : activeCard.apply(s.plot);
-        if (card == null) return false;
-        if (s.bigUntil > 0) {
-            s.bigUntil = 0;
-            screen.small(player, s.plot, card);
-        } else {
-            s.bigUntil = now + 1000L * LATER_VISIT_SECONDS;
-            screen.big(player, s.plot, card);
-        }
-        return true;
-    }
-
     /** {@code where}: every online player's uuid with the island they're on (null = none). */
     public void tick(long now, Map<String, String> where) {
         for (Iterator<String> it = states.keySet().iterator(); it.hasNext(); ) {

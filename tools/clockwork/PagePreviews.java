@@ -23,7 +23,7 @@ public class PagePreviews {
 
     /** Opens a page; in French every fixed text of the file that has an id is swapped, and named if it has no French. */
     static void open(String page) throws IOException {
-        ui = new UiPreview(List.of(Path.of("src/main/resources/Common")), page.equals("CardsPage") ? 1440 : 1240, 1080);
+        ui = new UiPreview(List.of(Path.of("src/main/resources/Common")), page.equals("CardsPage") ? 1440 : page.equals("IslandMenuPage") || page.equals("IslandListPage") ? 1500 : 1240, 1080);
         ui.append(P + page + ".ui");
         if (fr) french(page, "");
     }
@@ -60,6 +60,7 @@ public class PagePreviews {
         String file = name + (fr ? " (French)" : "") + ".png";
         ui.save(out.resolve(file), scale, Previews.sky(1240, 1080));
         new LinkedHashSet<>(ui.problems).forEach(p -> System.out.println("  " + file + ": " + p));
+        if (fr) new LinkedHashSet<>(ui.tight).forEach(p -> System.out.println("  small letters, " + file + ": " + p));
     }
 
     // ---------------------------------------------------------------- the pages
@@ -367,6 +368,25 @@ public class PagePreviews {
         }
     }
 
+    /** The main menu, one picture per group of buttons, and the island list. */
+    static void menu() throws IOException {
+        String[] hints = {"Pick what you want to do. You can also type the commands: see All commands.", "Pick where you want to go.", "Vote, do bounties, and see how you rank.", "New here? Start with the first steps."};
+        for (int k = 0; k < 4; k++) {
+            open("IslandMenuPage");
+            ui.set("#Page" + k + ".Visible", true).set("#TabOn" + k + ".Visible", true).set("#TabGear" + k + ".Visible", false).set("#Hint.Text", t(hints[k]));
+            save("menu " + (k + 1));
+        }
+        open("IslandListPage");
+        ui.append("#Rows", P + "IslandListRow.ui");
+        ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("#Rows[0] #Votes.Text", "14").set("#Rows[0] #Info.Text", t("Crystal Caverns") + ", 180").set("#Rows[0] #Visit.Text", t("Visit")).set("#Rows[0] #Vote.Text", t("Vote"));
+        ui.set("#TabAll.Visible", false).set("#TabAllOn.Visible", true).set("#PageLabel.Text", "Page 1 / 1");
+        ui.set("#WeekLabel.Text", fr ? "Semaine de vote 2026-W52 : un vote par joueur, modifiable à tout moment. 24 île(s) en tout." : "Vote week 2026-W52: one vote per player, change it any time. 24 island(s) in all.");
+        ui.set("#WinnerLabel.Text", (fr ? "Trophée : " : "Trophy: ") + (fr ? "Miri (île n° 1) a gagné la semaine 2026-W51 avec 3 votes." : "Miri's island #1 won 2026-W51 with 3 votes."));
+        for (String[] x : new String[][]{{"#TabMine", "Your islands", "Tes îles"}, {"#TabOthers", "Other players' islands", "Îles des autres joueurs"}, {"#TabAll", "All islands", "Toutes les îles"}}) ui.set(x[0] + ".Text", fr ? x[2] : x[1]).set(x[0] + "On.Text", fr ? x[2] : x[1]);
+        ui.set("#Sort.Text", fr ? "Tri : plus de votes" : "Sort: most votes");
+        save("island list");
+    }
+
     /** Admins only, so in English only. */
     static void checklist() throws IOException {
         if (fr) return;
@@ -485,6 +505,7 @@ public class PagePreviews {
             if (i > 0) FR.put(l.substring(0, i).trim(), l.substring(i + 4).trim());
         }
         Map<String, Page> pages = new LinkedHashMap<>();
+        pages.put("menu", PagePreviews::menu);
         pages.put("settings", PagePreviews::settings);
         pages.put("chests", PagePreviews::chests);
         pages.put("language", PagePreviews::language);

@@ -369,6 +369,8 @@ public class UiPreview {
     final El root = new El();
     final int width, height;
     public final List<String> problems = new ArrayList<>();
+    /** Texts that only fit in much smaller letters. */
+    public final List<String> tight = new ArrayList<>();
     static Font body, bold, title;
 
     public UiPreview(List<Path> roots, int width, int height) throws IOException {
@@ -810,6 +812,7 @@ public class UiPreview {
         if (st.get("ShrinkTextToFit") == Boolean.TRUE) {
             double min = st.get("MinShrinkTextToFitFontSize") instanceof Double d ? d : 8;
             while (f > min && wide(s, st, f) > w) f -= 0.5;
+            if (f < size(st) * 0.75) tight.add(Math.round(100 * f / size(st)) + "% of its size (" + Math.round(f) + "): " + who);
         }
         List<String> l = lines(s, st, f, w);
         double line = f * 1.25, need = l.size() * line;
@@ -838,6 +841,7 @@ public class UiPreview {
     public BufferedImage render(double scale, BufferedImage under) {
         this.scale = scale;
         problems.clear();
+        tight.clear();
         BufferedImage im = new BufferedImage((int) (width * scale), (int) (height * scale), BufferedImage.TYPE_INT_RGB);
         g = im.createGraphics();
         if (under != null) g.drawImage(under, 0, 0, im.getWidth(), im.getHeight(), null);
