@@ -1,29 +1,15 @@
 {
-  "version": "0.12.0",
+  "version": "0.19.0",
   "en": [
-    "Rivers, lakes, ponds and sea can now all be on one island. Choose how many, how big, which shape and where, and what they're made of: water, ice, lava, tar or slime.",
-    "12 new biomes, like a swamp, an autumn forest, a redwood forest, a mushroom grove and a glacier.",
-    "10 new ways to mix two biomes, like stripes, a spiral or along the water, and a slider for how much each one gets.",
-    "12 new structures, like watchtowers, temples, an abandoned village, giant skeletons and crashed sky ships.",
-    "Making an island now takes an Island licence. Hold it and right click to open the creator. Cancel, or delete your island, and you keep it or get it back.",
-    "The island creator has - and + buttons for exact numbers, and a box to copy an island by its code.",
-    "New island shapes: a cluster of many small islands, a wide cone of rock underneath, and up to 50 mini islands around yours.",
-    "The creator has new sliders for mountains, ravines, cave entrances and boulders: how many, how big, which shape and where.",
-    "Grass and flowers have their own sliders and grow in natural fields and patches. New things can hang under your island, up to 40 blocks long.",
-    "Choose where you arrive and what it looks like, like a flower garden or a stone circle.",
-    "The map puts your island exactly on the square you click, and the owner sees their island's code in /i info."
+    "The Starter Lobby and the market get a Clockwork look: copper boards, a gear gate to the survival world, crystal lights and new stalls.",
+    "Balloons, the boat and the gondola are repainted, with brass, crystal lanterns and gears.",
+    "New islands can have Clockwork towers and giant gears, and copper-colored veins with crystals run through their cliffs.",
+    "Your Character Card shows a picture of your own look. It loads by itself when you join."
   ],
   "fr": [
-    "Rivières, lacs, étangs et mer peuvent maintenant être sur la même île. Choisis combien, quelle taille, quelle forme et où, et de quoi c'est fait : eau, glace, lave, goudron ou slime.",
-    "12 nouveaux biomes, comme un marais, une forêt d'automne, une forêt de séquoias, un bosquet de champignons et un glacier.",
-    "10 nouvelles façons de mélanger deux biomes, comme des bandes, une spirale ou le long de l'eau, et un réglage pour la part de chacun.",
-    "12 nouvelles structures, comme des tours de guet, des temples, un village abandonné, des squelettes géants et des vaisseaux du ciel écrasés.",
-    "Créer une île demande maintenant une licence d'île. Prends-la en main et fais un clic droit pour ouvrir le créateur. Si tu annules ou supprimes ton île, tu la gardes ou la récupères.",
-    "Le créateur d'île a des boutons - et + pour des nombres exacts, et une case pour copier une île avec son code.",
-    "Nouvelles formes d'îles : un groupe de nombreuses petites îles, un large cône de roche en dessous, et jusqu'à 50 mini-îles autour de la tienne.",
-    "Le créateur a de nouveaux réglages pour les montagnes, les ravins, les entrées de grottes et les rochers : combien, quelle taille, quelle forme et où.",
-    "L'herbe et les fleurs ont chacune leur réglage et poussent en champs et en massifs naturels. De nouvelles choses peuvent pendre sous ton île, jusqu'à 40 blocs de long.",
-    "Choisis où tu arrives et à quoi ça ressemble, comme un jardin de fleurs ou un cercle de pierres.",
-    "La carte place ton île exactement sur la case que tu cliques, et le propriétaire voit le code de son île dans /i info."
+    "L'île de départ et le marché passent au style mécanique : tableaux de cuivre, portail en engrenage vers le monde de survie, lampes de cristal et nouveaux étals.",
+    "Les montgolfières, le bateau et la nacelle sont repeints, avec du laiton, des lanternes de cristal et des engrenages.",
+    "Les nouvelles îles peuvent avoir des tours mécaniques et des engrenages géants, et des veines cuivrées avec des cristaux traversent leurs falaises.",
+    "Ta carte de personnage montre une image de ton propre look. Elle se charge toute seule quand tu arrives."
   ]
 }

@@ -378,7 +378,7 @@ public final class BossLoot {
             // fall back to matching by role and place
         }
         try {
-            store.putComponent(ref, Nameplate.getComponentType(), new Nameplate(BOSS_NAME));
+            store.putComponent(ref, Nameplate.getComponentType(), com.skyislands.util.Names.plate(BOSS_NAME, com.skyislands.util.Names.RED));
         } catch (RuntimeException | LinkageError ignored) {
             // keep the role's own name
         }

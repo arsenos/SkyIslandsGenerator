@@ -27,6 +27,9 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.IslandService;
 import com.skyislands.grid.IslandPlot;
+import com.skyislands.util.Builds;
+import com.skyislands.util.Clockwork;
+import com.skyislands.util.Clockwork.Part;
 import com.skyislands.worldgen.IslandShaper;
 import com.skyislands.worldgen.ShaperCache;
 import org.joml.Vector3d;
@@ -81,10 +84,8 @@ public final class ShrineService {
             {"The wardens kept a watch over the sky and asked nothing in return. They left the shrines so that the watch would not be forgotten.",
                     "Whoever rests here takes up the watch for as long as they remain."}};
 
-    private static final String[] BASE_BLOCKS = {"Rock_Marble_Brick", "Rock_Marble", "Rock_Stone_Brick"};
-    private static final String[] CAP_BLOCKS = {"Rock_Gold_Brick", "Rock_Marble_Brick"};
-    private static final String[] TOP_BLOCKS = {"Furniture_Temple_Light_Brazier", "Furniture_Temple_Light_Lantern",
-            "Deco_Lantern", "Rock_Gold_Brick"};
+    /** What the shrines were made of until Pull #27: a rebuild swaps these for the new blocks, and nothing else. */
+    private static final String[] OLD_BLOCKS = {"Rock_Marble_Brick", "Rock_Marble", "Rock_Stone_Brick", "Rock_Gold_Brick"};
 
     // ------------------------------------------------------------------ state
 
@@ -292,10 +293,7 @@ public final class ShrineService {
         IslandPlot plot = service.registry().starter();
         if (plot == null) return;
         ChunkStore cs = world.getChunkStore();
-        int baseId = blockIdByName(BASE_BLOCKS);
-        int capId = blockIdByName(CAP_BLOCKS);
-        int topId = blockIdByName(TOP_BLOCKS);
-        if (baseId <= 0 || capId <= 0 || topId <= 0) {
+        if (Builds.id(Part.GOLD) <= 0 || Builds.id(Part.MACHINE) <= 0 || Builds.id(Part.BOWL) <= 0) {
             if (tickCount % 30 == 1) LOG.at(Level.WARNING).log("[SkyIslands] Shrines: required blocks missing on this server.");
             DONE.add(world.getName());
             return;
@@ -314,8 +312,8 @@ public final class ShrineService {
             }
             result.add(p);
         }
-        for (Pos p : result) {
-            if (!buildOne(cs, p, baseId, capId, topId)) {
+        for (int i = 0; i < result.size(); i++) {
+            if (!buildOne(cs, result.get(i), i)) {
                 if (tickCount % 30 == 1) LOG.at(Level.INFO).log("[SkyIslands] Shrines: chunk not ready, retrying.");
                 return;
             }
@@ -375,39 +373,39 @@ public final class ShrineService {
     }
 
     /**
-     * Base: 3x3 at baseY (columns filled down to the ground). Pillars: two 3-high columns on opposite
-     * corners with gold caps. Centre: a pedestal, then the top block (brazier/lantern).
+     * The plan is {@link Clockwork#shrine}: a 3x3 gear at baseY (columns filled down to the ground), two pillars with a
+     * crystal on top (another color for every shrine) and a pedestal with the fire bowl.
      */
-    private static boolean buildOne(ChunkStore cs, Pos p, int baseId, int capId, int topId) {
+    private static boolean buildOne(ChunkStore cs, Pos p, int number) {
+        int fill = Builds.id(Part.RIVETS);
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                for (int y = p.baseY - 3; y <= p.baseY; y++) {
+                for (int y = p.baseY - 3; y < p.baseY; y++) {
                     int cur = blockAt(cs, p.x + dx, y, p.z + dz);
                     if (cur == -1) return false;
-                    if (y == p.baseY || cur == 0) {
-                        if (cur != 0 && cur != baseId && !isPlant(BlockType.getAssetMap().getAsset(cur))) continue;
-                        if (!setAt(cs, p.x + dx, y, p.z + dz, baseId, FLAGS)) return false;
-                    }
+                    if (cur == 0 && fill > 0 && !com.skyislands.portals.PortalFrames.put(cs, p.x + dx, y, p.z + dz, fill)) return false;
                 }
             }
         }
-        int[][] pillars = {{-1, -1}, {1, 1}};
-        for (int[] c : pillars) {
-            for (int h = 1; h <= 3; h++) {
-                if (!placeIfFree(cs, p.x + c[0], p.baseY + h, p.z + c[1], baseId, FLAGS)) return false;
-            }
-            if (!placeIfFree(cs, p.x + c[0], p.baseY + 4, p.z + c[1], capId, FLAGS)) return false;
+        for (Clockwork.Cell c : Clockwork.shrine(number)) {
+            int id = Builds.id(c.part());
+            if (id > 0 && !placeIfFree(cs, p.x + c.x(), p.baseY + c.y(), p.z + c.z(), id, c.part() == Part.BOWL ? 0 : FLAGS)) return false;
         }
-        if (!placeIfFree(cs, p.x, p.baseY + 1, p.z, baseId, FLAGS)) return false;
-        if (!placeIfFree(cs, p.x, p.baseY + 2, p.z, baseId, FLAGS)) return false;
-        return placeIfFree(cs, p.x, p.baseY + 3, p.z, topId, 0);
+        return true;
+    }
+
+    /** True for a block of a shrine, the old look or the new one. */
+    private static boolean ours(int id) {
+        if (Builds.metal(id)) return true;
+        for (String n : OLD_BLOCKS) if (id == blockIdByName(new String[]{n})) return true;
+        return false;
     }
 
     private static boolean placeIfFree(ChunkStore cs, int x, int y, int z, int id, int flags) {
         int cur = blockAt(cs, x, y, z);
         if (cur == -1) return false;
         if (cur == id) return true;
-        if (cur != 0 && !isPlant(BlockType.getAssetMap().getAsset(cur))) return true; // leave foreign blocks alone
+        if (cur != 0 && !ours(cur) && !isPlant(BlockType.getAssetMap().getAsset(cur))) return true; // leave foreign blocks alone
         return setAt(cs, x, y, z, id, flags);
     }
 

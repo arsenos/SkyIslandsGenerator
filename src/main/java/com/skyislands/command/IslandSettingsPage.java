@@ -8,18 +8,23 @@ import com.hypixel.hytale.component.Store;
 import org.joml.Vector3d;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
+import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.IslandService;
 import com.skyislands.grid.IslandPlot;
 import com.skyislands.moderation.IslandBans;
 import com.skyislands.moderation.IslandTrust;
 import com.skyislands.protect.IslandFlags;
+import com.skyislands.protect.Partners;
+import com.skyislands.social.Visits;
+import com.skyislands.ui.Clock;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -34,19 +39,33 @@ import java.util.Set;
  * visitor permission with an On / Off switch. Tab 2: who is trusted (with Remove), and the players online in
  * this world who aren't, closest first, with Build and Visit buttons. Picking chests for a chest-trusted
  * player stays a command (/island trust <player> chest), since it's done by opening the chests.
+ *
+ * <p>Pull #22, item 1: two more tabs. "Name and arrival" (a text field for the island's name, and where visitors
+ * arrive) and "Partners" (partners to end, requests to answer, and online neighbours to ask). Their buttons run the
+ * same commands as typed (/island name, /island setvisit, /island partner ...) as the player, so every check in
+ * those commands still counts.
  */
 public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSettingsPage.Data> {
     static final String PAGE_UI = "Pages/SkyIslands/IslandSettingsPage.ui";
     static final String ROW_UI = "Pages/SkyIslands/IslandSettingsRow.ui";
     static final int MAX_ROWS = 12;
 
+    /** The four tabs. */
+    enum Tab { PERMS, TRUST, NAME, PARTNERS }
+
     public static final class Data {
         static final String KEY_ACTION = "Action";
+        static final String KEY_NAME = "NameText";
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
+                .append(new KeyedCodec<>(KEY_NAME, Codec.STRING), (d, v) -> d.nameText = v, d -> d.nameText).add()
                 .build();
-        /** "close", "tab:perms", "tab:trust", "flag:<KEY>", "untrust:<uuid>", "build:<uuid>", "visit:<uuid>". */
+        /** "close", "tab:perms", "tab:trust", "tab:name", "tab:partners", "flag:<KEY>", "untrust:<uuid>", "build:<uuid>",
+         *  "visit:<uuid>", "name:save", "name:remove", "arrive:here", "arrive:spawn", "pask:<name>", "paccept:<name>",
+         *  "pdeny:<name>", "pend:<name>". */
         String action;
+        /** The name typed in the name box (only with "name:save"). */
+        String nameText;
 
         public Data() {
         }
@@ -55,20 +74,22 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
     private final IslandService service;
     private final PlayerRef player;
     private final String plotId;
-    private boolean trustTab;
+    private Tab tab;
     private String status = "";
+    /** Partners: the name whose "End" was pressed once; a second press ends the partnership. */
+    private String pendingEnd = "";
 
-    private IslandSettingsPage(IslandService service, PlayerRef player, IslandPlot plot, boolean trustTab) {
+    private IslandSettingsPage(IslandService service, PlayerRef player, IslandPlot plot, Tab tab) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
         this.service = service;
         this.player = player;
         this.plotId = plot.id();
-        this.trustTab = trustTab;
+        this.tab = tab;
     }
 
     static void open(IslandService service, PlayerRef player, Ref<EntityStore> ref, Store<EntityStore> store,
-                     IslandPlot plot, boolean trustTab) {
-        com.skyislands.ui.IslandMapPage.show(store, ref, new IslandSettingsPage(service, player, plot, trustTab));
+                     IslandPlot plot, Tab tab) {
+        com.skyislands.ui.IslandMapPage.show(store, ref, new IslandSettingsPage(service, player, plot, tab));
     }
 
     private IslandPlot plot() {
@@ -79,6 +100,9 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
+        com.skyislands.social.Fr.ui(cmd, player, "#NameLabel.Text", "Island name", "#NameSave.Text", "Save name",
+                "#NameRemove.Text", "Remove name", "#ArriveHere.Text", "Visitors arrive where I stand",
+                "#ArriveSpawn.Text", "Visitors arrive at the island spawn");
         fill(cmd, events);
     }
 
@@ -95,11 +119,16 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         bind(events, "#Close", "close");
         bind(events, "#TabPerms", "tab:perms");
         bind(events, "#TabTrust", "tab:trust");
-        cmd.set("#TabPerms.Text", (trustTab ? "" : "> ") + fr(player, "Visitor permissions"));
-        cmd.set("#TabTrust.Text", (trustTab ? "> " : "") + fr(player, "Trusted players"));
+        bind(events, "#TabName", "tab:name");
+        bind(events, "#TabPartners", "tab:partners");
+        Clock.tab(cmd, "#TabPerms", fr(player, "Visitor permissions"), tab == Tab.PERMS);
+        Clock.tab(cmd, "#TabTrust", fr(player, "Trusted players"), tab == Tab.TRUST);
+        Clock.tab(cmd, "#TabName", fr(player, "Name and arrival"), tab == Tab.NAME);
+        Clock.tab(cmd, "#TabPartners", fr(player, "Partners"), tab == Tab.PARTNERS);
         cmd.set("#StatusText.Text", fr(player, status));
         com.skyislands.social.Fr.ui(cmd, player, "#Close.Text", "Close");   // Pull #15 (item 21)
         cmd.clear("#Rows");
+        cmd.set("#NamePanel.Visible", tab == Tab.NAME);
         IslandPlot plot = plot();
         if (plot == null) {
             cmd.set("#Title.Text", fr(player, "Island settings"));
@@ -108,7 +137,15 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         }
         String where = IslandProtectCommands.label(service, plot);
         cmd.set("#Title.Text", where);
-        if (!trustTab) {
+        if (tab == Tab.NAME) {
+            fillName(cmd, events, plot);
+            return;
+        }
+        if (tab == Tab.PARTNERS) {
+            fillPartners(cmd, events, plot);
+            return;
+        }
+        if (tab == Tab.PERMS) {
             cmd.set("#Hint.Text", fr(player, "What visitors can do here. Trusted players can always open doors and chests."));
             int i = 0;
             for (IslandFlags.Flag f : IslandFlags.Flag.values()) {
@@ -117,16 +154,15 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
                 cmd.append("#Rows", ROW_UI);
                 cmd.set(row + " #Name.Text", IslandProtectCommands.settingName(f));
                 cmd.set(row + " #Info.Text", fr(player, f.description));
-                cmd.set(row + " #Value.Text", on ? "ON" : "OFF");
-                cmd.set(row + " #A.Text", on ? fr(player, "Turn off") : fr(player, "Turn on"));
-                cmd.set(row + " #B.Visible", false);
-                bind(events, row + " #A", "flag:" + f.name());
+                cmd.set(row + " #Value.Text", fr(player, on ? "ON" : "OFF"));
+                Clock.gear(cmd, row, on);
+                bind(events, Clock.key(cmd, row, "#A", fr(player, on ? "Turn off" : "Turn on"), on), "flag:" + f.name());
                 i++;
             }
             return;
         }
         cmd.set("#Hint.Text", fr(player, "Build = can build and open everything. Visit = can visit when the island is closed. "
-                + "Chests only: /island trust <player> chest."));
+                + "Chests = only the chests you tick."));
         int i = 0;
         // trusted now
         Map<String, String[]> trusted = new LinkedHashMap<>();   // uuid -> {name, level}
@@ -142,11 +178,11 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             cmd.set(row + " #Name.Text", e.getValue()[0]);
             cmd.set(row + " #Info.Text", fr(player, "Trusted"));
             cmd.set(row + " #Value.Text", e.getValue()[1]);
-            cmd.set(row + " #A.Text", fr(player, "Remove"));
-            bind(events, row + " #A", "untrust:" + e.getKey());
+            Clock.gear(cmd, row, Clock.online(e.getKey()));
+            bind(events, Clock.key(cmd, row, "#A", fr(player, "Remove"), true), "untrust:" + e.getKey());
             boolean build = "build".equals(e.getValue()[1]);
-            cmd.set(row + " #B.Text", build ? fr(player, "Visit only") : fr(player, "Build"));
-            bind(events, row + " #B", (build ? "visit:" : "build:") + e.getKey());
+            bind(events, Clock.key(cmd, row, "#B", fr(player, build ? "Visit only" : "Build"), build), (build ? "visit:" : "build:") + e.getKey());
+            if (!build) bind(events, Clock.key(cmd, row, "#C", fr(player, "Chests"), false), "chests:" + e.getKey());   // Pull #21
             i++;
         }
         // online players who could be trusted, closest first
@@ -165,13 +201,74 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             cmd.set(row + " #Name.Text", p.getUsername());
             cmd.set(row + " #Info.Text", fr(player, "Online, not trusted"));
             cmd.set(row + " #Value.Text", "");
-            cmd.set(row + " #A.Text", fr(player, "Build"));
-            bind(events, row + " #A", "build:" + p.getUuid());
-            cmd.set(row + " #B.Text", fr(player, "Visit"));
-            bind(events, row + " #B", "visit:" + p.getUuid());
+            Clock.gear(cmd, row, true);
+            bind(events, Clock.key(cmd, row, "#A", fr(player, "Build"), false), "build:" + p.getUuid());
+            bind(events, Clock.key(cmd, row, "#B", fr(player, "Visit"), false), "visit:" + p.getUuid());
+            bind(events, Clock.key(cmd, row, "#C", fr(player, "Chests"), false), "chests:" + p.getUuid());
             i++;
         }
         if (i == 0) cmd.set("#Hint.Text", fr(player, "Nobody is trusted yet, and nobody else is online in this world."));
+    }
+
+    /** Pull #22, item 1: the island's name in a text box, and where visitors arrive. */
+    private void fillName(UICommandBuilder cmd, UIEventBuilder events, IslandPlot plot) {
+        String name = Visits.nameOf(plot);
+        cmd.set("#NameInput.Value", name == null ? "" : name);
+        cmd.set("#Hint.Text", fr(player, "The name shows to visitors. Remove name clears it."));
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#NameSave", new EventData()
+                .append(Data.KEY_ACTION, "name:save").append(Data.KEY_NAME, "#NameInput.Value"), false);
+        bind(events, "#NameRemove", "name:remove");
+        bind(events, "#ArriveHere", "arrive:here");
+        bind(events, "#ArriveSpawn", "arrive:spawn");
+    }
+
+    /** Pull #22, item 1: partners to end (press twice), requests to answer, and online neighbours to ask. */
+    private void fillPartners(UICommandBuilder cmd, UIEventBuilder events, IslandPlot plot) {
+        cmd.set("#Hint.Text", fr(player, "Partners share the sky between two islands that face each other, side by side."));
+        List<String[]> rows = new ArrayList<>();   // {name, kind}: kind partner, request or ask
+        for (String other : Partners.partnersOf(plot.id())) {
+            IslandPlot o = service.registry().findById(other).orElse(null);
+            if (o != null) rows.add(new String[]{o.ownerName(), "partner"});
+        }
+        for (Partners.Request r : Partners.requestsTo(player.getUuid())) rows.add(new String[]{r.fromName(), "request"});
+        for (PlayerRef p : Universe.get().getPlayers()) {
+            if (p.getUuid().equals(player.getUuid())) continue;
+            boolean near = false;
+            for (IslandPlot t : service.registry().findAllByOwner(p.getUuid().toString())) {
+                if (Partners.strip(plot, t) != null && !Partners.arePartners(plot.id(), t.id())) {
+                    near = true;
+                    break;
+                }
+            }
+            if (near) rows.add(new String[]{p.getUsername(), "ask"});
+        }
+        if (rows.isEmpty()) cmd.set("#Hint.Text", fr(player, "No partners yet. Nobody is online on a neighbouring island."));
+        int i = 0;
+        for (String[] r : rows) {
+            if (i >= MAX_ROWS) break;
+            String row = "#Rows[" + i + "]";
+            String name = r[0];
+            cmd.append("#Rows", ROW_UI);
+            cmd.set(row + " #Name.Text", name);
+            cmd.set(row + " #Value.Text", "");
+            switch (r[1]) {
+                case "partner" -> {
+                    cmd.set(row + " #Info.Text", fr(player, "Partner"));
+                    bind(events, Clock.key(cmd, row, "#A", fr(player, pendingEnd.equals(name) ? "Press again to end" : "End"), true), "pend:" + name);
+                }
+                case "request" -> {
+                    cmd.set(row + " #Info.Text", fr(player, "Asks to partner up"));
+                    bind(events, Clock.key(cmd, row, "#A", fr(player, "Accept"), false), "paccept:" + name);
+                    bind(events, Clock.key(cmd, row, "#B", fr(player, "Decline"), true), "pdeny:" + name);
+                }
+                default -> {
+                    cmd.set(row + " #Info.Text", fr(player, "Online neighbour, not partners yet"));
+                    Clock.gear(cmd, row, true);
+                    bind(events, Clock.key(cmd, row, "#A", fr(player, "Ask"), false), "pask:" + name);
+                }
+            }
+            i++;
+        }
     }
 
     private boolean sameWorld(PlayerRef p) {
@@ -207,11 +304,21 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         // only the owner (or staff) may change anything: the island was picked by targetIsland on open
         boolean allowed = plot != null && (plot.ownerUuid().equals(player.getUuid().toString())
                 || com.skyislands.protect.IslandProtection.isAdmin(player));
-        if (a.equals("tab:perms") || a.equals("tab:trust")) {
-            trustTab = a.equals("tab:trust");
+        if (a.startsWith("tab:")) {
+            tab = switch (a) {
+                case "tab:trust" -> Tab.TRUST;
+                case "tab:name" -> Tab.NAME;
+                case "tab:partners" -> Tab.PARTNERS;
+                default -> Tab.PERMS;
+            };
             status = "";
+            pendingEnd = "";
         } else if (!allowed) {
             status = fr(player, "Only the island's owner can change this.");
+        } else if (a.startsWith("name:") || a.startsWith("arrive:") || a.startsWith("pask:") || a.startsWith("paccept:")
+                || a.startsWith("pdeny:") || a.startsWith("pend:")) {
+            handleAction(a, data, store);
+            return;   // the page is redrawn when the command has answered
         } else if (a.startsWith("flag:")) {
             try {
                 IslandFlags.Flag f = IslandFlags.Flag.valueOf(a.substring(5));
@@ -223,6 +330,20 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             }
         } else if (a.startsWith("untrust:")) {
             status = untrust(plot, a.substring(8));
+        } else if (a.startsWith("chests:")) {
+            // Pull #21: the chest level (the player keeps any chest they already had), then the list to tick
+            String uuid = a.substring(7);
+            if (IslandBans.isBanned(plot, uuid)) {
+                status = fr(player, "That player is banned here. Use /island unban first.");
+            } else if (!uuid.equals(plot.ownerUuid()) && !plot.trustedPlayers().contains(uuid)) {
+                PlayerRef target = IslandService.onlinePlayer(uuid);
+                String name = target != null ? target.getUsername() : IslandTrust.containers(plot.id()).get(uuid);
+                if (name != null) {
+                    IslandTrust.addChestPlayer(plot.id(), uuid, name);
+                    IslandChestsPage.open(service, player, plot, uuid);
+                    return;
+                }
+            }
         } else if (a.startsWith("build:") || a.startsWith("visit:")) {
             status = trust(plot, a.substring(6), a.startsWith("build:"));
         }
@@ -230,6 +351,75 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         UIEventBuilder events = new UIEventBuilder();
         fill(cmd, events);
         sendUpdate(cmd, events, false);
+    }
+
+    /**
+     * Pull #22, item 1: runs the command the button stands for, as the player (the same checks as typing it). The
+     * answer comes in the chat; the page is redrawn after it.
+     */
+    private void handleAction(String a, Data data, Store<EntityStore> store) {
+        String command;
+        if (a.equals("name:save")) {
+            String text = data.nameText == null ? "" : data.nameText.strip();
+            String plain = Visits.withoutQuotes(text);
+            int n = plain.codePointCount(0, plain.length());
+            if (plain.isEmpty() || n > Visits.NAME_MAX) {
+                status = plain.isEmpty() ? fr(player, "Type a name first.")
+                        : fr(player, "That name is too long: " + n + " characters. It can have " + Visits.NAME_MAX + " at most.");
+                redraw(store);
+                return;
+            }
+            command = "island name " + plain.replace("'", "\\'");   // a ' in front of a word would open a quote
+        } else if (a.equals("name:remove")) {
+            command = "island name clear";
+        } else if (a.equals("arrive:here")) {
+            command = "island setvisit";
+        } else if (a.equals("arrive:spawn")) {
+            command = "island setvisit clear";
+        } else if (a.startsWith("pend:")) {
+            String name = a.substring(5);
+            if (!pendingEnd.equals(name)) {
+                pendingEnd = name;   // the first press only asks
+                status = fr(player, "Press End again to end the partnership.");
+                redraw(store);
+                return;
+            }
+            pendingEnd = "";
+            command = "island partner end " + name;
+        } else if (a.startsWith("paccept:")) {
+            command = "island partner accept " + a.substring(8);
+        } else if (a.startsWith("pdeny:")) {
+            command = "island partner deny " + a.substring(6);
+        } else {
+            command = "island partner " + a.substring(5);   // pask:
+        }
+        status = fr(player, "Sent. The answer is in the chat.");
+        try {
+            CommandManager.get().handleCommand(player, command).whenComplete((v, err) -> {
+                try {
+                    World w = store.getExternalData().getWorld();
+                    w.execute(() -> redraw(store));
+                } catch (RuntimeException ignored) {
+                    // the page was closed
+                }
+            });
+        } catch (RuntimeException e) {
+            status = fr(player, "That didn't work. Try again.");
+            redraw(store);
+        }
+    }
+
+    /** Redraws the page. World thread (the command's answer is sent there). A closed page is skipped: the answer is in the chat. */
+    private void redraw(Store<EntityStore> store) {
+        if (!com.skyislands.ui.OpenPages.isOpen(player, this)) return;
+        try {
+            UICommandBuilder cmd = new UICommandBuilder();
+            UIEventBuilder events = new UIEventBuilder();
+            fill(cmd, events);
+            sendUpdate(cmd, events, false);
+        } catch (RuntimeException ignored) {
+            // the page was closed before the answer came
+        }
     }
 
     private String untrust(IslandPlot plot, String uuid) {

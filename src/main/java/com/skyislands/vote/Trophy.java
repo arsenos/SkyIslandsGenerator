@@ -7,6 +7,8 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.skyislands.IslandService;
 import com.skyislands.grid.IslandPlot;
 import com.skyislands.portals.PortalFrames;
+import com.skyislands.util.Builds;
+import com.skyislands.util.Clockwork;
 import com.skyislands.worldgen.ShaperCache;
 
 import javax.annotation.Nonnull;
@@ -20,9 +22,6 @@ import java.util.logging.Level;
  */
 public final class Trophy {
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
-    private static final String[] PLINTH = {"Rock_Marble_Brick_Ornate", "Rock_Marble_Brick_Decorative", "Rock_Marble_Brick"};
-    private static final String[] TOP = {"Rock_Marble_Brick_Half", "Rock_Marble_Brick"};
-    private static final String[] PRIZE = {"Deco_Trophy_Harvest", "Furniture_Temple_Light_Statue"};
     private static final int MAX_TRIES = 24;
 
     private Trophy() {
@@ -84,11 +83,8 @@ public final class Trophy {
 
     /** 1 placed, 0 not loaded yet (retry), -1 nothing to place on / blocks missing. */
     private static int tryBuild(World w, IslandPlot plot) {
-        int plinth = PortalFrames.blockIdByName(PLINTH);
-        int top = PortalFrames.blockIdByName(TOP);
-        int prize = PortalFrames.blockIdByName(PRIZE);
-        if (plinth <= 0 || prize <= 0) return -1;
-        if (top <= 0) top = plinth;
+        int prize = Builds.id(Clockwork.Part.PRIZE);
+        if (Builds.id(Clockwork.Part.GOLD) <= 0 || prize <= 0) return -1;
         double[] sp;
         try {
             sp = ShaperCache.get(plot).spawnPoint();
@@ -102,19 +98,23 @@ public final class Trophy {
         int floor = PortalFrames.floorFor(cs, x, z, hint + 20, hint - 30);
         if (floor == PortalFrames.UNLOADED) return 0;
         if (floor == PortalFrames.NONE) return -1;
+        // Pull #27: an island that wins again gets its trophy in the same place, not a second one on top of the first
+        for (int y = floor; y <= floor + 4; y++) {
+            if (PortalFrames.blockAt(cs, x, y, z) == prize) {
+                floor = y - 4;
+                break;
+            }
+        }
         if (!PortalFrames.ensureLoaded(cs, x - 1, floor, z - 1, x + 1, floor + 4, z + 1)) return 0;
-        // 3x3 base, single column, half-slab cap, trophy
+        // a small gear, a crystal and the prize on top
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                PortalFrames.setAt(cs, x + dx, floor + 1, z + dz, plinth);
                 for (int y = floor + 2; y <= floor + 4; y++) {
                     if ((dx != 0 || dz != 0) && PortalFrames.blockAt(cs, x + dx, y, z + dz) > 0) PortalFrames.setAt(cs, x + dx, y, z + dz, 0);
                 }
             }
         }
-        PortalFrames.setAt(cs, x, floor + 2, z, plinth);
-        PortalFrames.setAt(cs, x, floor + 3, z, top);
-        PortalFrames.setAt(cs, x, floor + 4, z, prize);
+        Builds.put(cs, x, floor, z, Clockwork.trophy());
         // setBlock reports false when nothing changed, so check the result instead
         return PortalFrames.blockAt(cs, x, floor + 4, z) == prize ? 1 : 0;
     }

@@ -59,8 +59,8 @@ public final class IslandSocialCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
-            String n = Visits.nameOf(plot);
-            IslandCommand.say(ctx, n == null ? "Your island has no name yet: /island name <name>." : "Your island is called " + n + ".");
+            // Pull #22, item 1: alone, /island name opens the "Name and arrival" tab (the name box)
+            IslandSettingsPage.open(service, player, ref, store, plot, IslandSettingsPage.Tab.NAME);
         }
 
         private static void setName(IslandService service, CommandContext ctx, PlayerRef player, String text) {
@@ -69,6 +69,12 @@ public final class IslandSocialCommands {
             if (text.equalsIgnoreCase("clear") || text.equalsIgnoreCase("none")) {
                 Visits.setName(plot, null);
                 Lang.say(player, "name.cleared");
+                return;
+            }
+            text = Visits.withoutQuotes(text);   // Pull #22: "My island" and My island are the same name
+            int n = text.codePointCount(0, text.length());
+            if (n > Visits.NAME_MAX) {
+                Lang.say(player, "name.long", n, Visits.NAME_MAX);
                 return;
             }
             if (!Visits.nameAllowed(text)) {
@@ -145,8 +151,12 @@ public final class IslandSocialCommands {
                 Lang.say(player, "visit.log.none", label);
                 return;
             }
-            Lang.say(player, "visit.log.head", label);
-            for (String r : rows) player.sendMessage(com.skyislands.social.Fr.raw(player, "  " + r).color("#cfe3ff"));
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Who visited").sign(com.skyislands.ui.Sheet.Sign.VISITOR).hint(Lang.t(player, "visit.log.head", label));
+            for (String r : rows) {
+                String[] part = r.split("  ", 2);   // when, then who
+                sheet.line(com.skyislands.ui.Sheet.Gem.TEAL, part[part.length - 1], part.length == 2 ? part[0] : "");
+            }
+            sheet.open(player);
         }
     }
 
@@ -177,10 +187,10 @@ public final class IslandSocialCommands {
                 return;
             }
             String fallback = plot.isStarter() ? "the Starter Lobby" : IslandProtectCommands.label(service, plot);
-            for (String line : Visits.infoCard(player, plot, fallback)) {
-                player.sendMessage(com.skyislands.social.Fr.raw(player, line.toLowerCase(Locale.ROOT).startsWith("island") || line.startsWith("Île")
-                        ? "[Sky Islands] " + line : "  " + line).color("#cfe3ff"));
-            }
+            List<String> lines = Visits.infoCard(player, plot, fallback);
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Island info").sign(com.skyislands.ui.Sheet.Sign.HOME).head(lines.get(0));
+            for (String line : lines.subList(1, lines.size())) sheet.pair(line);
+            sheet.open(player);
         }
     }
 }

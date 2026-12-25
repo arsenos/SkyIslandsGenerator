@@ -35,7 +35,7 @@
     "doubleSided": false,
     "shadingMode": "flat"
    },
-   "children": [
+   "children": [{"id":"9000","name":"Gear_Front","position":{"x":0,"y":14.0,"z":54.7},"orientation":{"x":0,"y":0,"z":0,"w":1},"shape":{"type":"none","offset":{"x":0,"y":0,"z":0},"stretch":{"x":1,"y":1,"z":1},"settings":{"isPiece":false},"textureLayout":{},"unwrapMode":"custom","visible":true,"doubleSided":false,"shadingMode":"flat"},"children":[{"id":"9001","name":"Gear_Front_Bar0","position":{"x":0,"y":0,"z":0},"orientation":{"x":0,"y":0,"z":0.000000,"w":1.000000},"shape":{"type":"box","offset":{"x":0,"y":0,"z":0},"stretch":{"x":1,"y":1,"z":1},"settings":{"isPiece":false,"size":{"x":18,"y":4,"z":1.0},"isStaticBox":true},"textureLayout":{"back":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"right":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"front":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"left":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"top":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"bottom":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0}},"unwrapMode":"custom","visible":true,"doubleSided":false,"shadingMode":"flat"},"children":[]},{"id":"9002","name":"Gear_Front_Bar1","position":{"x":0,"y":0,"z":0},"orientation":{"x":0,"y":0,"z":0.382683,"w":0.923880},"shape":{"type":"box","offset":{"x":0,"y":0,"z":0},"stretch":{"x":1,"y":1,"z":1},"settings":{"isPiece":false,"size":{"x":18,"y":4,"z":1.1},"isStaticBox":true},"textureLayout":{"back":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"right":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"front":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"left":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"top":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"bottom":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0}},"unwrapMode":"custom","visible":true,"doubleSided":false,"shadingMode":"flat"},"children":[]},{"id":"9003","name":"Gear_Front_Bar2","position":{"x":0,"y":0,"z":0},"orientation":{"x":0,"y":0,"z":0.707107,"w":0.707107},"shape":{"type":"box","offset":{"x":0,"y":0,"z":0},"stretch":{"x":1,"y":1,"z":1},"settings":{"isPiece":false,"size":{"x":18,"y":4,"z":1.2},"isStaticBox":true},"textureLayout":{"back":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"right":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"front":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"left":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"top":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"bottom":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0}},"unwrapMode":"custom","visible":true,"doubleSided":false,"shadingMode":"flat"},"children":[]},{"id":"9004","name":"Gear_Front_Bar3","position":{"x":0,"y":0,"z":0},"orientation":{"x":0,"y":0,"z":0.923880,"w":0.382683},"shape":{"type":"box","offset":{"x":0,"y":0,"z":0},"stretch":{"x":1,"y":1,"z":1},"settings":{"isPiece":false,"size":{"x":18,"y":4,"z":1.3},"isStaticBox":true},"textureLayout":{"back":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"right":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"front":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"left":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"top":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0},"bottom":{"offset":{"x":64,"y":200},"mirror":{"x":false,"y":false},"angle":0}},"unwrapMode":"custom","visible":true,"doubleSided":false,"shadingMode":"flat"},"children":[]},{"id":"9005","name":"Gear_Front_Plate0","position":{"x":0,"y":0,"z":0},"orientation":{"x":0,"y":0,"z":0.000000,"w":1.000000},"shape":{"type":"box","offset":{"x":0,"y":0,"z":0},"stretch":{"x":1,"y":1,"z":1},"settings":{"isPiece":false,"size":{"x":10,"y":10,"z":2.0},"isStaticBox":true},"textureLayout":{"back":{"offset":{"x":64,"y":204},"mirror":{"x":false,"y":false},"angle":0},"right":{"offset":{"x":64,"y":204},"mirror":{"x":false,"y":false},"angle":0},"front":{"offset":{"x":64,"y":204},"mirror":{"x":false,"y":false},"angle":0},"left":{"offset":{"x":64,"y":204},"mirror":{"x":false,"y":false},"angle":0},"top":{"offset":{"x":64,"y":204},"mirror":{"x":false,"y":false},"angle":0},"bottom":{"offset":{"x":64,"y":204},"mirror":{"x":false,"y":false},"angle":0}},"unwrapMode":"custom","visible":true,"doubleSided":false,"shadingMode":"flat"},"children":[]},{"id":"9006","name":"Gear_Front_Plate1","position":{"x":0,"y":0,"z":0},"orientation":{"x":0,"y":0,"z":0.382683,"w":0.923880},"shape":{"type":"box","offset":{"x":0,"y":0,"z":0},"stretch":{"x":1,"y":1,"z":1},"settings":{"isPiece":false,"size":{"x":10,"y":10,"z":2.4},"isStaticBox":true},"textureLayout":{"back":{"offset":{"x":64,"y":204},"mirror":{"x":false,"y":false},"angle":0},"right":{"offset":{"x":64,"y":204},"mirror":{"x":false,"y":false},"angle":0},"front":{"offset":{"x":64,"y":204},"mirror":{"x":false,"y":false},"angle":0},"left":{"offset":{"x":64,"y":204},"mirror":{"x":false,"y":false},"angle":0},"top":{"offset":{"x":64,"y":204},"mirror":{"x":false,"y":false},"angle":0},"bottom":{"offset":{"x":64,"y":204},"mirror":{"x":false,"y":false},"angle":0}},"unwrapMode":"custom","visible":true,"doubleSided":false,"shadingMode":"flat"},"children":[]},{"id":"9007","name":"Gear_Front_Crystal","position":{"x":0,"y":0,"z":0},"orientation":{"x":0,"y":0,"z":0.382683,"w":0.923880},"shape":{"type":"box","offset":{"x":0,"y":0,"z":0},"stretch":{"x":1,"y":1,"z":1},"settings":{"isPiece":false,"size":{"x":4,"y":4,"z":3.6},"isStaticBox":true},"textureLayout":{"back":{"offset":{"x":74,"y":204},"mirror":{"x":false,"y":false},"angle":0},"right":{"offset":{"x":74,"y":204},"mirror":{"x":false,"y":false},"angle":0},"front":{"offset":{"x":74,"y":204},"mirror":{"x":false,"y":false},"angle":0},"left":{"offset":{"x":74,"y":204},"mirror":{"x":false,"y":false},"angle":0},"top":{"offset":{"x":74,"y":204},"mirror":{"x":false,"y":false},"angle":0},"bottom":{"offset":{"x":74,"y":204},"mirror":{"x":false,"y":false},"angle":0}},"unwrapMode":"custom","visible":true,"doubleSided":false,"shadingMode":"flat"},"children":[]}]},
     {
      "id": "301",
      "name": "Hull-Keel",
@@ -1173,10 +1173,7 @@
         "angle": 0
        },
        "right": {
-        "offset": {
-         "x": 128,
-         "y": 128
-        },
+        "offset": {"x":0,"y":220},
         "mirror": {
          "x": false,
          "y": false
@@ -1195,10 +1192,7 @@
         "angle": 0
        },
        "left": {
-        "offset": {
-         "x": 128,
-         "y": 128
-        },
+        "offset": {"x":0,"y":220},
         "mirror": {
          "x": false,
          "y": false
@@ -1206,10 +1200,7 @@
         "angle": 0
        },
        "top": {
-        "offset": {
-         "x": 128,
-         "y": 128
-        },
+        "offset": {"x":52,"y":128},
         "mirror": {
          "x": false,
          "y": false
@@ -1217,10 +1208,7 @@
         "angle": 0
        },
        "bottom": {
-        "offset": {
-         "x": 128,
-         "y": 128
-        },
+        "offset": {"x":52,"y":128},
         "mirror": {
          "x": false,
          "y": false
@@ -1282,10 +1270,7 @@
         "angle": 0
        },
        "right": {
-        "offset": {
-         "x": 128,
-         "y": 128
-        },
+        "offset": {"x":0,"y":220},
         "mirror": {
          "x": false,
          "y": false
@@ -1304,10 +1289,7 @@
         "angle": 0
        },
        "left": {
-        "offset": {
-         "x": 128,
-         "y": 128
-        },
+        "offset": {"x":0,"y":220},
         "mirror": {
          "x": false,
          "y": false
@@ -1315,10 +1297,7 @@
         "angle": 0
        },
        "top": {
-        "offset": {
-         "x": 128,
-         "y": 128
-        },
+        "offset": {"x":52,"y":128},
         "mirror": {
          "x": false,
          "y": false
@@ -1326,10 +1305,7 @@
         "angle": 0
        },
        "bottom": {
-        "offset": {
-         "x": 128,
-         "y": 128
-        },
+        "offset": {"x":52,"y":128},
         "mirror": {
          "x": false,
          "y": false

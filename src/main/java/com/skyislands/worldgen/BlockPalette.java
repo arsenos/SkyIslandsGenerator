@@ -61,7 +61,7 @@ public final class BlockPalette {
         public final boolean lush;         // green biome: moss, overgrowth
         /** V4 looks: loose gravel on slopes, hanging rock drips, a second grass for patches, moss on rock. */
         public int gravel, drip, dripLarge, grassAlt, mossRock;
-        /** Cave decor (batch 9): floor pieces (mushrooms, small crystals, stalagmites, loose rocks) and glowing ones. */
+        /** Cave decor (batch 9): floor pieces (mushrooms, small crystals, loose rocks) and glowing ones. */
         public int[] caveFloor = new int[0];
         public int caveGlow;
         /** V5 meadows: tall swaying grass and wildflowers (one colour per cluster). Empty = no meadows. */
@@ -419,7 +419,7 @@ public final class BlockPalette {
     }
 
     /**
-     * Cave decor, like the survival world's caves: mushrooms on damp floors, small crystals, stalagmites
+     * Cave decor, like the survival world's caves: mushrooms on damp floors, small crystals
      * and loose rocks, plus a glowing piece (glow mushroom or crystal) that lights the cave a little.
      * Names that don't exist on this server are skipped (id returns 0).
      */
@@ -427,14 +427,13 @@ public final class BlockPalette {
         int brown = id("Plant_Crop_Mushroom_Cap_Brown", "Plant_Mushroom_Brown");
         int red = id("Plant_Crop_Mushroom_Cap_Red");
         int glowShroom = id("Plant_Crop_Mushroom_Glowing_Blue", "Plant_Crop_Mushroom_Glowing_Green");
-        int stalagmite = id("Rock_Stone_Stalagmite_Small", "Rock_Stone_Stalagmites_Small");
         int blue = id("Rock_Crystal_Blue_Small");
         int purple = id("Rock_Crystal_Purple_Small");
         int redCrystal = id("Rock_Crystal_Red_Small");
         int white = id("Rock_Crystal_White_Small", "Rock_Crystal_Blue_Small");
         switch (biome) {
             case DESERT_OASIS, SAVANNA_MESA, BADLANDS, WHITE_BEACH -> {
-                d.caveFloor = pick(stalagmite, d.rubble, d.rubble, redCrystal);
+                d.caveFloor = pick(d.rubble, d.rubble, redCrystal);
                 d.caveGlow = or(redCrystal, blue);
             }
             case VOLCANIC_DEVASTATED, CHARRED_FOREST -> {
@@ -442,11 +441,11 @@ public final class BlockPalette {
                 d.caveGlow = or(redCrystal, glowShroom);
             }
             case FROZEN_TUNDRA, GLACIER -> {
-                d.caveFloor = pick(stalagmite, d.rubble, white, blue);
+                d.caveFloor = pick(d.rubble, white, blue);
                 d.caveGlow = or(blue, white);
             }
             default -> {
-                d.caveFloor = pick(brown, brown, red, stalagmite, d.rubble, d.lush ? glowShroom : purple);
+                d.caveFloor = pick(brown, brown, red, d.rubble, d.lush ? glowShroom : purple);
                 d.caveGlow = d.lush ? or(glowShroom, blue) : or(blue, glowShroom);
             }
         }

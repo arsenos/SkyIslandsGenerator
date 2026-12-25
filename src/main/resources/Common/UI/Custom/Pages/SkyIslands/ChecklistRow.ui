@@ -1,0 +1,44 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// One test in the Testing Checklist. The crystal says how it went: teal = OK, red = X, dark = not done.
+// Edit and Delete show only for tests added in the game; the item only when the test gives one.
+Group {
+  LayoutMode: Top;
+  Anchor: (Bottom: 6, Right: 6);
+  Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8);
+  Padding: (Left: 16, Right: 12, Top: 8, Bottom: 6);
+
+  Group {
+    LayoutMode: Left;
+    Anchor: (Height: 28);
+    Group {
+      Anchor: (Width: 24, Height: 24, Top: 2, Right: 10);
+      Group #GemOff { Anchor: (Full: 0); Background: "ClockGemOff.png"; }
+      Group #GemOk { Anchor: (Full: 0); Background: "ClockGemTeal.png"; Visible: false; }
+      Group #GemBad { Anchor: (Full: 0); Background: "ClockGemRed.png"; Visible: false; }
+    }
+    Label #Name { FlexWeight: 1; Style: (...$S.@InfoTitleLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+    Label #From { Anchor: (Width: 170); Style: (...$S.@HintLabel, HorizontalAlignment: End); }
+  }
+
+  Label #Expect { Anchor: (Top: 2, Bottom: 4); Style: (...$S.@HintWrapLabel, TextColor: $S.@Name); }
+
+  Group {
+    LayoutMode: Left;
+    Anchor: (Height: 48);
+    Group #ItemBox {
+      Anchor: (Width: 44, Height: 44, Top: 1, Right: 10);
+      Background: (TexturePath: "ClockInset.png", Border: 10);
+      Visible: false;
+      ItemIcon #Icon { Anchor: (Full: 6); }
+    }
+    Label #ItemName { FlexWeight: 1; Style: (...$S.@HintLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+    $S.@SmallGoldKey #Give { @Text = "Get it"; @Anchor = (Width: 120, Left: 6); Visible: false; }
+    $S.@SmallPurpleKey #Go { @Text = "Take me there"; @Anchor = (Width: 180, Left: 6); Visible: false; }
+    $S.@StepPurpleKey #Edit { @Text = "Edit"; @Anchor = (Width: 64, Left: 6); Visible: false; }
+    $S.@StepRedKey #Del { @Text = "Delete"; @Anchor = (Width: 84, Left: 6); Visible: false; }
+    $S.@StepTealKey #Tick { @Text = "OK"; @Anchor = (Width: 64, Left: 14); }
+    $S.@StepRedKey #Bad { @Text = "X"; @Anchor = (Width: 54, Left: 6); }
+  }
+}

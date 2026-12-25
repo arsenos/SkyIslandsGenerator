@@ -70,6 +70,7 @@ public final class IslandLicences {
     private static final Map<UUID, Integer> LAST_DUE = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> FULL_NOTICE = new ConcurrentHashMap<>();
     private static ScheduledExecutorService scheduler;
+    private static volatile IslandService islands;
     private static boolean warnedMissing;
 
     private IslandLicences() {
@@ -80,6 +81,7 @@ public final class IslandLicences {
                                @Nonnull ComponentRegistryProxy<EntityStore> registry) {
         OpenCustomUIInteraction.registerCustomPageSupplier(plugin, IslandLicences.class, PAGE,
                 (ref, accessor, player, context) -> onRightClick(service, player));
+        islands = service;
         registry.registerSystem(new NoDropRequest());
         registry.registerSystem(new NoDrop());
         scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -99,6 +101,15 @@ public final class IslandLicences {
 
     // ------------------------------------------------------------------ rules
 
+    /** Set in the plugin's start(): before that the game's items aren't read yet, so a missing one means nothing. */
+    private static volatile boolean loaded;
+
+    /** Plugin start: every item is read by now, so the log can say if the licence is missing. */
+    public static void itemsLoaded() {
+        loaded = true;
+        enabled();
+    }
+
     /** False when the licence item didn't load; then no licence is asked for. */
     public static boolean enabled() {
         try {
@@ -106,7 +117,7 @@ public final class IslandLicences {
         } catch (RuntimeException e) {
             LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Licence item lookup failed");
         }
-        if (!warnedMissing) {
+        if (loaded && !warnedMissing) {
             warnedMissing = true;
             LOG.at(Level.WARNING).log("[SkyIslands] The item " + ITEM + " didn't load: islands can be made without a licence.");
         }
@@ -166,6 +177,23 @@ public final class IslandLicences {
         }
     }
 
+    /**
+     * Pull #24, "Get it" of the Testing Checklist: a licence handed out loose is taken back within seconds, because the count
+     * no longer fits the account. So this asks for the player's own one. Returns what to tell the tester. World thread.
+     */
+    @Nonnull
+    public static String forTester(@Nonnull PlayerRef player) {
+        IslandService service = islands;
+        if (service == null || !enabled()) return "The licence item isn't in the game. The log has why.";
+        int before = held(player);
+        if (before == 0) refresh(service, player);
+        int now = held(player);
+        if (before > 0) return "You already have your Island licence. It's in your inventory.";
+        if (now > 0) return "Got your Island licence.";
+        return due(service, player) > 0 ? "Your inventory is full. Make room, then press Get it again."
+                : "You have no licence left: delete one of your islands first, then press Get it again.";
+    }
+
     // ------------------------------------------------------------------ keeping the count right
 
     private static void checkAll(IslandService service) {
@@ -202,14 +230,14 @@ public final class IslandLicences {
                     player.sendMessage(Fr.raw(player, PREFIX + "Island licences are tied to their owner's account, so the extra one is gone."));
                 }
             } else if (have < due) {
-                give(player, inv, ref, store, due - have);
+                give(service, player, inv, ref, store, due - have);
             }
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Licence check failed for " + player.getUsername());
         }
     }
 
-    private static void give(PlayerRef player, Inventory inv, Ref<EntityStore> ref, Store<EntityStore> store, int amount) {
+    private static void give(IslandService service, PlayerRef player, Inventory inv, Ref<EntityStore> ref, Store<EntityStore> store, int amount) {
         ItemStack stack = new ItemStack(ITEM, amount);
         boolean given = false;
         if (inv.getCombinedHotbarFirst().canAddItemStack(stack)) {
@@ -218,7 +246,12 @@ public final class IslandLicences {
         }
         if (given) {
             FULL_NOTICE.remove(player.getUuid());
-            player.sendMessage(Fr.raw(player, PREFIX + "You have an Island licence. Take it in your hand and right click to make your island."));
+            // Pull #21: after a delete the licence comes back at once, but the wait still counts, so say how long
+            long wait = service.waitLeft(player);
+            player.sendMessage(Fr.raw(player, PREFIX + (wait > 0
+                    ? "You have an Island licence again. You can make your next island in " + IslandService.formatWait(wait)
+                    + ": take it in your hand and right click."
+                    : "You have an Island licence. Take it in your hand and right click to make your island.")));
             return;
         }
         long now = System.currentTimeMillis();

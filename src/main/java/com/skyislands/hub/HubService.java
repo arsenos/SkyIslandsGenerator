@@ -86,6 +86,7 @@ public final class HubService {
     private static final Object LOCK = new Object();
 
     private static IslandService service;
+    private static SkyMarkers markers;
     private static Path file;
     private static State state = new State();
     private static ScheduledExecutorService scheduler;
@@ -365,6 +366,12 @@ public final class HubService {
                 bestPlayers = n;
             }
         }
+        try {
+            if (markers == null) markers = new SkyMarkers(service);
+            markers.tick(sky);   // Pull #26: our markers on Hytale's map
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Map markers tick failed");
+        }
         World cur = IslandService.currentSkyWorld();
         if (cur != null) busiest = cur;   // the new SkyIslands world hosts it
         if (trading != null && !trading.built() && busiest != null && !service.builder().isQueued(trading.id())) {
@@ -416,6 +423,13 @@ public final class HubService {
                 WaypointBoard board = BOARDS.computeIfAbsent(name, k -> new WaypointBoard());
                 board.update(store, pos, lines);
             }
+            // Pull #21: the French copy next to it
+            int[] fr = pos == null ? null : ensureFrenchBoard(w, sp);
+            if (fr != null) {
+                List<String> french = new ArrayList<>();
+                for (String l : lines) french.add(french(l));
+                BOARDS.computeIfAbsent(name + "|fr", k -> new WaypointBoard()).update(store, fr, french);
+            }
         }
         // --- market + merchants on the trading island
         if (trading != null && trading.built() && WorldSetup.isPresent(name, trading.id())) {
@@ -459,6 +473,36 @@ public final class HubService {
         save();
         LOG.at(Level.INFO).log("[SkyIslands] Waypoint board built at " + built[0] + ", " + built[1] + ", " + built[2] + " in " + name);
         return built;
+    }
+
+    /** Pull #21: World thread. The French waypoint board, built once per world; null while not loaded. */
+    @Nullable
+    private static int[] ensureFrenchBoard(World w, double[] sp) {
+        String key = w.getName() + "|fr";
+        synchronized (LOCK) {
+            int[] pos = state.board.get(key);
+            if (pos != null) return pos;
+        }
+        int[] built = MarketBuilder.buildBoard(w.getChunkStore(), sp, MarketBuilder.FRENCH_BOARD_EAST);
+        if (built == null) return null;
+        synchronized (LOCK) {
+            state.board.put(key, built);
+        }
+        save();
+        LOG.at(Level.INFO).log("[SkyIslands] French waypoint board built at " + built[0] + ", " + built[1] + ", " + built[2] + " in " + w.getName());
+        return built;
+    }
+
+    /** Pull #21: {x, floor y, z} of the waypoint boards standing in this world (English first), facing north. */
+    @Nonnull
+    public static List<int[]> waypointBoards(@Nonnull String world) {
+        List<int[]> out = new ArrayList<>();
+        synchronized (LOCK) {
+            int[] en = state.board.get(world), fr = state.board.get(world + "|fr");
+            if (en != null) out.add(en.clone());
+            if (fr != null) out.add(fr.clone());
+        }
+        return out;
     }
 
     /**
@@ -547,6 +591,26 @@ public final class HubService {
         return new String[]{"N", "NE", "E", "SE", "S", "SW", "W", "NW"}[(int) Math.round(bearing / 45.0) % 8];
     }
 
+    /** Pull #21: a waypoint line in French, for the French board and for French players' /island waypoints. */
+    @Nonnull
+    static String french(@Nonnull String line) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+) blocks (NE|NW|SE|SW|N|E|S|W)\\b").matcher(line);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) m.appendReplacement(sb, m.group(1) + " blocs " + m.group(2).replace("W", "O"));   // ouest
+        m.appendTail(sb);
+        return sb.toString()
+                .replace("~ Sky Waypoints (distance and direction from you) ~", "~ Repères du ciel (distance et direction depuis toi) ~")
+                .replace("~ Sky Waypoints ~", "~ Repères du ciel ~")
+                .replaceFirst("^Starter Lobby:", "Île de départ :")
+                .replaceFirst("^Market Island:", "Île du marché :")
+                .replace("  (being built)", "  (en construction)")
+                .replaceFirst("^" + java.util.regex.Pattern.quote("Survival Gate"), "Portail de survie")
+                .replace("(found by ", "(trouvé par ")
+                .replace("Gates: none found yet this week", "Portails : aucun trouvé cette semaine")
+                .replace("Top islands: no votes yet (/island vote)", "Meilleures îles : pas encore de votes (/island vote)")
+                .replaceFirst("^(#\\d+ )(.+)'s island( \\d+)? \\(", "$1L'île$3 de $2 (");
+    }
+
     private static String where(double[] from, double x, double z) {
         double dx = x - from[0], dz = z - from[2];
         return (int) Math.round(Math.hypot(dx, dz)) + " blocks " + compass(dx, dz);
@@ -612,7 +676,7 @@ public final class HubService {
     // ------------------------------------------------------------------ commands
 
     /** /i market, /island waypoints */
-    public static void addTo(@Nonnull AbstractCommandCollection island, @Nonnull IslandService svc) {
+    public static void addTo(@Nonnull com.hypixel.hytale.server.core.command.system.AbstractCommand island, @Nonnull IslandService svc) {
         island.addSubCommand(new Trade(svc));
         island.addSubCommand(new Waypoints());
     }
@@ -682,7 +746,11 @@ public final class HubService {
                 say(ctx, "No waypoints yet.");
                 return;
             }
-            for (String l : lines) say(ctx, l);
+            boolean fr = com.skyislands.social.Fr.isFrench(player);
+            // Pull #25: a page. The first line is the title of the lobby's board
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Where things are").sign(com.skyislands.ui.Sheet.Sign.MAP).hint("Distance and direction from you.").go("Island map", "island map");
+            for (String l : lines.subList(1, lines.size())) sheet.pair(fr ? french(l) : l);
+            sheet.open(ctx);
         }
     }
 

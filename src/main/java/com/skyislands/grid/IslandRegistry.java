@@ -198,7 +198,7 @@ public class IslandRegistry {
             // Pull #14 (item 13): a tight clockwise spiral from the lobby on the 100-block tile grid (the old rings on
             // the 500-block grid left big gaps between islands)
             int[] origin = null;
-            int[] spot = closestFreeSpotLocked(width);
+            int[] spot = closestFreeSpotLocked(width, List.of());
             if (spot != null) origin = tryCandidateAtBlock(spot[0], spot[1], spanBlocks, width, plots);
             for (int ring = 0; ring <= maxRing && origin == null; ring++) {   // fallback: the old search
                 origin = searchRing(ring, spanBlocks, width);
@@ -236,13 +236,22 @@ public class IslandRegistry {
      */
     @Nullable
     public synchronized int[] closestFreeSpot(int width) {
-        return closestFreeSpotLocked(width);
+        return closestFreeSpotLocked(width, List.of());
+    }
+
+    /**
+     * Pull #21: the same, leaving out the spots already shown ({x, z} each) and the ones that would mostly overlap
+     * them, so the map's "Closest free spot" button moves on to a really different place on every press.
+     */
+    @Nullable
+    public synchronized int[] closestFreeSpot(int width, @Nonnull List<int[]> shown) {
+        return closestFreeSpotLocked(width, shown);
     }
 
     private static final int SPIRAL_MAX_STEPS = 400 * 400;
 
     @Nullable
-    private int[] closestFreeSpotLocked(int width) {
+    private int[] closestFreeSpotLocked(int width, List<int[]> shown) {
         width = Math.clamp(width, SkyGrid.MIN_ISLAND_WIDTH, SkyGrid.ADMIN_MAX_ISLAND_WIDTH);
         int spanBlocks = SkyGrid.footprintTilesForWidth(width) * SkyGrid.TILE_SIZE;
         int cx = 0, cz = 0;
@@ -268,7 +277,7 @@ public class IslandRegistry {
                     if (best != null && (double) (ring - 1) * step > bestD) return best;
                     int bx = cx + x * step, bz = cz + z * step;
                     if (Math.abs(bx) > SkyGrid.MAX_COORD && Math.abs(bz) > SkyGrid.MAX_COORD) return best;
-                    if (tryCandidateAtBlock(bx, bz, spanBlocks, width, plots) != null) {
+                    if (!nearShown(bx, bz, width, shown) && tryCandidateAtBlock(bx, bz, spanBlocks, width, plots) != null) {
                         double dist = Math.hypot(bx - cx, bz - cz);
                         if (dist < bestD - 0.5) {
                             best = new int[]{bx, bz};
@@ -284,6 +293,14 @@ public class IslandRegistry {
             leg++;
         }
         return best;
+    }
+
+    private static boolean nearShown(int x, int z, int width, List<int[]> shown) {
+        int apart = Math.max(SkyGrid.TILE_SIZE, SkyGrid.reach(width));
+        for (int[] s : shown) {
+            if (Math.max(Math.abs(x - s[0]), Math.abs(z - s[1])) < apart) return true;
+        }
+        return false;
     }
 
     /** True if a {@code width}-wide island may be placed centred on map cell (cellX, cellZ) (cell = PLACEMENT_STEP). */

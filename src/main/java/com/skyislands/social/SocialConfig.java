@@ -32,7 +32,7 @@ public final class SocialConfig {
             "Vote for an island you like with /island vote; /island top shows this week's best.",
             "Neighbours can share the gap between their islands with /island partner.",
             "Tell staff about a problem with /report <player> <what happened>.",
-            "The survival portal is on the east side of the Starter Lobby. It resets every Monday.",
+            "The survival portal is on the east side of the Starter Lobby. It resets every week: the sign beside it says when.",
             "Sell while you're offline: /market claim gets you a stall on the market island.",
             "/island log shows who changed blocks on your island.",
             "Close your island to visitors with /island permissions visitsOpen off (trusted players still get in).",
@@ -40,6 +40,7 @@ public final class SocialConfig {
             "Choose where visitors arrive with /island setvisit.",
             "Show up to 2 titles in chat with /title. /achievements shows how to earn them.",
             "Talk only to the people on this island with /ic.",
+            "Talk in English with /en, in French with /fr, or to everyone with /all.",
             "Français? Tape /lang fr."));
     public List<String> tipsFr = new ArrayList<>(List.of(
             "Coincé dans le ciel? /unstuck te ramène chez toi.",
@@ -48,7 +49,7 @@ public final class SocialConfig {
             "Vote pour une île que tu aimes avec /island vote; /island top montre les meilleures de la semaine.",
             "Des voisins peuvent partager l'espace entre leurs îles avec /island partner.",
             "Signale un problème au personnel avec /report <joueur> <ce qui s'est passé>.",
-            "Le portail de survie est du côté est de l'île de départ. Il se réinitialise chaque lundi.",
+            "Le portail de survie est du côté est de l'île de départ. Il se réinitialise chaque semaine : le panneau à côté dit quand.",
             "Vends même hors ligne : /market claim te donne un kiosque sur l'île du marché.",
             "/island log montre qui a changé des blocs sur ton île.",
             "Ferme ton île aux visiteurs avec /island permissions visitsOpen off (les joueurs de confiance entrent quand même).",
@@ -56,6 +57,7 @@ public final class SocialConfig {
             "Choisis où arrivent les visiteurs avec /island setvisit.",
             "Affiche jusqu'à 2 titres dans le chat avec /title. /achievements explique comment les gagner.",
             "Parle seulement aux gens sur cette île avec /ic.",
+            "Parle en français avec /fr, en anglais avec /en, ou à tout le monde avec /all.",
             "English? Type /lang en."));
 
     public boolean dailyRestartEnabled = true;
@@ -65,6 +67,46 @@ public final class SocialConfig {
 
     /** Discord webhook for "server is up / down" posts; empty = off. Keep it out of GitHub. */
     public String discordStatusWebhook = "";
+    /** Pull #22: the same for the French channel; empty = no French post. */
+    public String discordStatusWebhookFr = "";
+
+    /**
+     * Pull #21: Discord webhook of the channel that gets the "what's new" of each new version; empty = off. Keep it out
+     * of GitHub. The version posted last is remembered in discordNewsPosted ("0.14.0+1": only its first message), so each goes out once.
+     */
+    public String discordNewsWebhook = "";
+    public String discordNewsPosted = "";
+    /** Pull #22: the French channel; empty = no French post. A channel never gets both languages. */
+    public String discordNewsWebhookFr = "";
+    public String discordNewsPostedFr = "";
+
+    /**
+     * Pull #22: number (id) of the Discord channel where players post pictures for their Island Card. When it's set, only
+     * picture links from that channel work, so staff see every picture there first; empty = nobody can load a picture.
+     */
+    public String discordPictureChannel = "";
+
+    /**
+     * Pull #22: pictures on the cards: the avatar on a Character Card, the island or the owner's own picture on an Island
+     * Card. Off = nothing is fetched, drawn or sent to players, and the cards show text only. The avatars come from
+     * crafthead.net, which gets the player's Hytale id (UUID) and nothing else. Restart after a change. On by itself
+     * since Pull #27 (Sam's wish); until a player's picture is there, their card shows a plain figure.
+     */
+    public boolean cardPictures = true;
+
+    /**
+     * Pull #22: the blue line just under the chat box that says which chat you talk in. Left and Bottom are its place
+     * (the chat box is 48 from the left; its lower edge is 256 from the bottom).
+     */
+    public boolean chatLineOnScreen = false;
+    /** Pull #25: small messages in the corner of the screen (vote, achievement, sale...); false = in the chat, as before. */
+    public boolean cornerMessages = true;
+    /** Pull #25: the big titles on a gold plate with a gear; false = Hytale's own title. */
+    public boolean clockworkTitles = true;
+    /** Pull #26: our gear markers on Hytale's map and compass (lobby, market, gate, your islands). */
+    public boolean mapMarkers = true;
+    public int chatLineLeft = 48;
+    public int chatLineBottom = 228;
 
     public boolean borderSparkles = true;
 
@@ -99,6 +141,7 @@ public final class SocialConfig {
     public static final List<String> DEFAULT_BASIC_PERMISSIONS = List.of(
             "essentialsplus.tpa", "essentialsplus.tpaaccept", "essentialsplus.tpaccept", "essentialsplus.tpadeny",
             "essentialsplus.tpdeny", "essentialsplus.tpahere", "essentialsplus.tpacancel",
+            "essentialsplus.discord",   // Pull #22: EssentialsPlus's /discord, for everyone
             "boffmedia.frames.upload");
     /** Pull #14 (item 11): the server's permission group every player is in (the Starter rank). */
     public String starterGroup = "Default";
@@ -130,14 +173,49 @@ public final class SocialConfig {
             for (String perm : DEFAULT_BASIC_PERMISSIONS) if (!c.basicPermissions.contains(perm)) c.basicPermissions.add(perm);
             if (c.tipsFr == null) c.tipsFr = new SocialConfig().tipsFr;
             if (c.discordStatusWebhook == null) c.discordStatusWebhook = "";
+            if (c.discordNewsWebhook == null) c.discordNewsWebhook = "";
+            if (c.discordNewsPosted == null) c.discordNewsPosted = "";
+            if (c.discordStatusWebhookFr == null) c.discordStatusWebhookFr = "";
+            if (c.discordNewsWebhookFr == null) c.discordNewsWebhookFr = "";
+            if (c.discordNewsPostedFr == null) c.discordNewsPostedFr = "";
+            if (c.discordPictureChannel == null) c.discordPictureChannel = "";
+            if (c.version < 21) {
+                // Pull #21: the reset is Sunday evening in Québec (Monday 00:00 UTC), so the "every Monday" tips were wrong
+                c.tipsEn = new ArrayList<>(c.tipsEn);
+                c.tipsFr = new ArrayList<>(c.tipsFr);
+                c.tipsEn.replaceAll(t -> t == null ? "" : t.replace("It resets every Monday.", "It resets every week: the sign beside it says when."));
+                c.tipsFr.replaceAll(t -> t == null ? "" : t.replace("Il se réinitialise chaque lundi.", "Il se réinitialise chaque semaine : le panneau à côté dit quand."));
+                SocialConfig d = new SocialConfig();
+                String en = d.tipsEn.get(d.tipsEn.size() - 2), fr = d.tipsFr.get(d.tipsFr.size() - 2);
+                // both lists or none: tip 5 in English and tip 5 in French have to stay the same tip
+                if (c.tipsEn.size() == c.tipsFr.size() && !c.tipsEn.contains(en)) {
+                    c.tipsEn.add(en);
+                    c.tipsFr.add(fr);
+                }
+                c.version = 21;
+            }
             c.afkTagMinutes = Math.max(1, c.afkTagMinutes);
             c.tipMinutes = Math.max(1, c.tipMinutes);
             c.dailyRestartHour = Math.floorMod(c.dailyRestartHour, 24);
             c.dailyRestartMinute = Math.floorMod(c.dailyRestartMinute, 60);
             Files.writeString(file, SocialStore.GSON.toJson(c), StandardCharsets.UTF_8);   // adds new keys
+            source = file;
         } catch (Exception e) {
             SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read social.json; using the defaults.");
         }
         current = c;
+    }
+
+    private static volatile Path source;
+
+    /** Pull #21: writes the settings back (after the "what's new" post). */
+    static synchronized void save() {
+        Path f = source;
+        if (f == null) return;   // the file couldn't be read: leave it alone
+        try {
+            Files.writeString(f, SocialStore.GSON.toJson(current), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not save social.json");
+        }
     }
 }

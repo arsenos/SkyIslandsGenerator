@@ -105,6 +105,7 @@ public final class PlayerJoinListener {
     }
 
     private void handleSkyJoin(PlayerRef player, World world) {
+        com.skyislands.worldgen.IslandWorldMaker.ready(world);   // Pull #21
         String uuid = player.getUuid().toString();
         Optional<IslandPlot> existing = service.registry().findByOwner(uuid);
         // Welcome (first join) or a short reminder, and the one-time starter kit for new players.
@@ -149,7 +150,10 @@ public final class PlayerJoinListener {
         if (!plot.ownerName().equals(player.getUsername())) {
             service.registry().replace(plot.withOwnerName(player.getUsername()));
         }
-        service.resumeBuildIfNeeded(world, plot, false);
-        com.skyislands.protect.ChestDelivery.resumeIfPending(world, plot);
+        // Pull #21: every island of theirs, not only the first (a restart during a build left a 2nd one unfinished)
+        for (IslandPlot mine : service.registry().findAllByOwner(uuid)) {
+            service.resumeBuildIfNeeded(world, mine, false);
+            com.skyislands.protect.ChestDelivery.resumeIfPending(world, mine);
+        }
     }
 }

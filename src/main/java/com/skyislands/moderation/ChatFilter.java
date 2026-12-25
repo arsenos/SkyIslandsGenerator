@@ -57,7 +57,7 @@ public final class ChatFilter {
     static final String[] DEFAULT_WORDS = {
             "# Sky Islands chat filter: one word or phrase per line. Lines starting with # are ignored.",
             "# Matching words are replaced with *** in chat. Matching ignores upper/lower case and",
-            "# catches simple tricks (f.u.c.k, sh1t). Edit this file, then run /islandadmin chatfilter reload.",
+            "# catches simple tricks (f.u.c.k, sh1t). Edit this file, then run /islandadmin chatfilter.",
             "fuck",
             "shit",
             "bitch",
@@ -79,6 +79,7 @@ public final class ChatFilter {
     /** uuid -> epoch millis when the mute ends (Long.MAX_VALUE = until unmuted). */
     private static final Map<String, Long> MUTES = new ConcurrentHashMap<>();
     private static final Map<String, String> MUTE_NAMES = new ConcurrentHashMap<>();
+    private static final java.util.Set<String> ENDED_WHILE_OFF = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, Deque<Long>> RECENT = new ConcurrentHashMap<>();
     private static final Map<UUID, Deque<Object[]>> RECENT_TEXT = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_WARN = new ConcurrentHashMap<>();
@@ -97,6 +98,7 @@ public final class ChatFilter {
         ensureWordsFile();
         reloadWords();
         loadMutes();
+        VoiceMute.restoreAll();   // Pull #22, item 13: the voice mutes come back after a restart
         try {
             hook(plugin);
         } catch (Throwable t) {
@@ -236,7 +238,14 @@ public final class ChatFilter {
         String clean = filter(text);
         if (!clean.equals(text) && setContent == null) {
             setCancelled.invoke(event, true);
-            warn(player, "Please keep chat friendly. See /rules.");
+            warn(player, "Please keep chat friendly. See /i rules.");
+            return;
+        }
+
+        // Pull #21: Y or N to "that chat is off for you, turn it on?"
+        if (com.skyislands.social.ChatChannels.enabled() && com.skyislands.social.ChatChannels.answered(player, text)) {
+            setCancelled.invoke(event, true);
+            noReaders(event);
             return;
         }
 
@@ -264,6 +273,26 @@ public final class ChatFilter {
         // sender's English titles to everyone.
         String prefixFr = com.skyislands.social.Chat.prefix(player, com.skyislands.social.Lang.FR);
         if (!prefix.isEmpty() && !prefix.equals(prefixFr)) wrapFormatter(event, prefix, prefixFr);
+    }
+
+    /**
+     * Pull #21: a line sent with a command (/en, /fr, /all) goes through the same checks as normal chat. Returns the
+     * filtered text, or null when it may not be sent (the player was told why).
+     */
+    @Nullable
+    public static String checkedLine(@Nonnull PlayerRef player, @Nonnull String text) {
+        Long until = MUTES.get(player.getUuid().toString());
+        if (until != null && until > System.currentTimeMillis()) {
+            warn(player, "You are muted" + (until == Long.MAX_VALUE ? "." : " for "
+                    + com.skyislands.IslandService.formatWait(until - System.currentTimeMillis()) + "."));
+            return null;
+        }
+        if (!IslandProtection.isAdmin(player) && isSpam(player.getUuid(), text)) {
+            warn(player, "Slow down: you're sending messages too fast (or repeating yourself).");
+            return null;
+        }
+        com.skyislands.social.Afk.activity(player);
+        return filter(text);
     }
 
     private static volatile boolean readersLogged;
@@ -341,7 +370,7 @@ public final class ChatFilter {
         Long last = LAST_WARN.get(player.getUuid());
         if (last != null && now - last < WARN_GAP_MS) return;
         LAST_WARN.put(player.getUuid(), now);
-        player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + text).color("#ff9c9c"));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + text).color(com.skyislands.social.Tone.NO.hex));
     }
 
     private static boolean isSpam(UUID id, String text) {
@@ -447,6 +476,39 @@ public final class ChatFilter {
         MUTES.put(uuid, until);
         MUTE_NAMES.put(uuid, name);
         saveMutes();
+        VoiceMute.apply(uuid, minutes);   // Pull #22: the voice is muted with the chat
+    }
+
+    /** When this player's chat mute ends (Long.MAX_VALUE = until unmuted), or null without one. */
+    @Nullable
+    static Long muteEnd(@Nonnull String uuid) {
+        return MUTES.get(uuid);
+    }
+
+    /** Mutes that ended while the server was off: Hytale kept the voice muted, so it still has to be lifted. */
+    static List<String> endedWhileOff() {
+        return List.copyOf(ENDED_WHILE_OFF);
+    }
+
+    /** Their voices are lifted: they leave muted.json too, so it isn't done again after the next restart. */
+    static void endedAreLifted() {
+        if (ENDED_WHILE_OFF.isEmpty()) return;
+        ENDED_WHILE_OFF.clear();
+        saveMutes();
+    }
+
+    /** True while a chat mute of this player is running (its end is in the future). */
+    static boolean muteActive(@Nonnull String uuid) {
+        Long until = MUTES.get(uuid);
+        return until != null && until > System.currentTimeMillis();
+    }
+
+    /** The running chat mutes: uuid -> epoch millis of the end (Long.MAX_VALUE = until unmuted). */
+    static Map<String, Long> activeMutes() {
+        long now = System.currentTimeMillis();
+        Map<String, Long> out = new java.util.HashMap<>();
+        for (var e : MUTES.entrySet()) if (e.getValue() > now) out.put(e.getKey(), e.getValue());
+        return out;
     }
 
     /** Returns true if the player was muted. */
@@ -454,6 +516,7 @@ public final class ChatFilter {
         boolean had = MUTES.remove(uuid) != null;
         MUTE_NAMES.remove(uuid);
         if (had) saveMutes();
+        VoiceMute.lift(uuid);
         return had;
     }
 
@@ -482,6 +545,7 @@ public final class ChatFilter {
     private static void loadMutes() {
         MUTES.clear();
         MUTE_NAMES.clear();
+        ENDED_WHILE_OFF.clear();
         try {
             if (!Files.exists(mutesFile)) return;
             JsonObject root = JsonParser.parseString(Files.readString(mutesFile, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -489,7 +553,10 @@ public final class ChatFilter {
             for (var e : root.entrySet()) {
                 JsonObject m = e.getValue().getAsJsonObject();
                 long until = m.get("until").getAsLong();
-                if (until <= now) continue;
+                if (until <= now) {
+                    ENDED_WHILE_OFF.add(e.getKey());
+                    continue;
+                }
                 MUTES.put(e.getKey(), until);
                 if (m.has("name")) MUTE_NAMES.put(e.getKey(), m.get("name").getAsString());
             }

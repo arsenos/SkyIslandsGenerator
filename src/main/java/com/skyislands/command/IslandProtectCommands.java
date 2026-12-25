@@ -268,7 +268,7 @@ public final class IslandProtectCommands {
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandPlot plot = targetIsland(service, ctx, player, false);
-            if (plot != null) IslandSettingsPage.open(service, player, ref, store, plot, false);   // batch 13 (item 25): a menu
+            if (plot != null) IslandSettingsPage.open(service, player, ref, store, plot, IslandSettingsPage.Tab.PERMS);   // batch 13 (item 25): a menu
         }
     }
 

@@ -1022,7 +1022,6 @@ public final class SkyWhales {
     }
 
     private static void warnRiders(World world, Pod p, List<Viewer> viewers) {
-        Message m = Message.raw(PREFIX + "The whale is leaving the islands. You will be set down shortly.");
         for (Viewer v : viewers) {
             try {
                 if (!RideService.isRiding(v.ref)) continue;

@@ -1,0 +1,33 @@
+# Pictures
+
+## Pictures that are in the mod
+- PNG with see-through parts, next to the `.ui` file, named inside it: `Background: "CardBig_COZY.png"`. **[ran]** (simple ones; the card borders **[not tested]**)
+- Path from Java: from `UI/Custom/`, so `"Pages/SkyIslands/X.png"`. Only the file name shows a red cross. **[jar]**
+
+## Pictures made while the server runs
+Hytale's own way for all assets: `CommonAssetModule` sends to **everyone** and lets every game rebuild. The Frames mod does that; it's too heavy for us.
+Our way sends to one player (`cards/PictureSender`; PartyPro uses the same messages):
+1. Per picture: `AssetInitialize(asset.toPacket(), size)`, one or more `AssetPart` (at most 2,621,440 bytes each), `AssetFinalize`.
+   Package `com.hypixel.hytale.protocol.packets.setup`.
+2. Per **batch**, once: `RequestCommonAssetsRebuild`. This is what costs the player: their game puts its UI pictures together again.
+3. The asset's name starts with `UI/Custom/...`; in a menu or HUD it's used without that part.
+
+**[jar]** for the names and the order. Whether it shows, and if it causes a hitch: **[not tested]**.
+
+- Name a picture by its hash (`CommonAsset.hash(bytes)`): a changed picture gets a new name, so no old one stays in the player's memory.
+- **A name the game doesn't have yet shows as a red cross.** Show the card without the picture, and set it about 1 s after sending.
+- Limits we chose (`PictureQueue`): 4 per batch, 3 s between batches, 1,000,000 pixels in all per login, each picture once.
+- A new login starts empty: remember what was sent per `PacketHandler`, not per player. `stillActive()` tells if the connection is alive.
+
+## Avatars
+- `https://crafthead.net/hytale/bust/{uuid}/{size}` gives the head and torso as a PNG. Also `/avatar/` and `/body/`. No key. Send only the UUID. **[outside]**
+- An unknown player also gets status 200, with a picture of a letter. Real ones have the header `X-Crafthead-Has-Skin: true`, and
+  `X-Crafthead-Renderer` without "fallback". **[outside]**
+- It keeps a picture for up to 24 hours, so a new outfit can take a day.
+- Head and upper torso (Sam's wish): the top 208 of 256 pixels, made 128 x 128, 13 to 23 KB. **[outside]**
+- Second choice, not used: hyvatar.io (the mod PlayerAvatarMarker uses it). The server has no call that draws an avatar. **[jar]**
+- Is it the player's real outfit? The server doesn't save outfits, so only Sam can tell. **[not tested]**
+- A saved avatar is never deleted or replaced by a failed one (Sam's wish).
+
+## Pictures from players
+- Only Discord's own picture addresses, no redirects, a size limit while reading, PNG or JPG, decoded and saved again by us (`cards/DiscordPicture`). **[outside]**

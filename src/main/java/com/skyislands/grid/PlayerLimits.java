@@ -25,6 +25,8 @@ public final class PlayerLimits {
     private final Map<String, Integer> limits = new ConcurrentHashMap<>();
     /** uuid -> epoch millis of the last island creation or deletion. */
     private final Map<String, Long> lastAction = new ConcurrentHashMap<>();
+    /** Pull #21: uuid -> how wide the last island they made was (the wait depends on it). */
+    private final Map<String, Integer> lastWidth = new ConcurrentHashMap<>();
 
     public PlayerLimits(@Nonnull Path file) {
         this.file = file;
@@ -33,6 +35,7 @@ public final class PlayerLimits {
     public void load() throws IOException {
         limits.clear();
         lastAction.clear();
+        lastWidth.clear();
         if (!Files.exists(file)) {
             return;
         }
@@ -44,6 +47,10 @@ public final class PlayerLimits {
         JsonObject cd = root.getAsJsonObject("lastIslandAction");
         if (cd != null) {
             cd.entrySet().forEach(e -> lastAction.put(e.getKey(), e.getValue().getAsLong()));
+        }
+        JsonObject w = root.getAsJsonObject("lastIslandWidth");
+        if (w != null) {
+            w.entrySet().forEach(e -> lastWidth.put(e.getKey(), e.getValue().getAsInt()));
         }
     }
 
@@ -73,9 +80,15 @@ public final class PlayerLimits {
         return Math.max(0, Math.min(left, cooldownMillis)); // clock moved back: never more than one cooldown
     }
 
-    /** Starts the creation cooldown now (called on island creation and deletion). Saved right away. */
-    public synchronized void markIslandAction(@Nonnull String uuid) {
+    /** Pull #21: how wide the last island this player made was, or 0 if it isn't known (made before this). */
+    public int lastWidth(@Nonnull String uuid) {
+        return lastWidth.getOrDefault(uuid, 0);
+    }
+
+    /** Starts the creation cooldown now (called when an island is made). Saved right away. */
+    public synchronized void markIslandAction(@Nonnull String uuid, int width) {
         lastAction.put(uuid, System.currentTimeMillis());
+        lastWidth.put(uuid, width);
         try {
             write();
         } catch (IOException ignored) {
@@ -92,6 +105,7 @@ public final class PlayerLimits {
         // Drop cooldowns older than a day so the file doesn't grow forever.
         long cutoff = System.currentTimeMillis() - 24L * 3600_000L;
         lastAction.values().removeIf(t -> t < cutoff);
+        lastWidth.keySet().retainAll(lastAction.keySet());
         JsonObject root = new JsonObject();
         JsonObject obj = new JsonObject();
         limits.forEach(obj::addProperty);
@@ -99,6 +113,9 @@ public final class PlayerLimits {
         JsonObject cd = new JsonObject();
         lastAction.forEach(cd::addProperty);
         root.add("lastIslandAction", cd);
+        JsonObject w = new JsonObject();
+        lastWidth.forEach(w::addProperty);
+        root.add("lastIslandWidth", w);
         Files.createDirectories(file.getParent());
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
         Files.writeString(tmp, new GsonBuilder().setPrettyPrinting().create().toJson(root), StandardCharsets.UTF_8);

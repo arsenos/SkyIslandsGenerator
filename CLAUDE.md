@@ -7,28 +7,63 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Last merged: Pull #15, version 0.9.0, PR #15 (Dec 22, 2026).
-- PR #16 only added this file. Pull #17, version 0.10.0 (Dec 24, 2026): island licence, pterodactyl fix,
-  creator menu and map fixes, new shapes. Not compiled or tested in game before the PR was opened.
-- Pull #18, version 0.11.0 (Dec 24, 2026): Pull B, land and decor (mountains, ravines, boulders, cave entrances, grass and
-  flowers, hanging plants, spawn areas), built on top of #17. Not compiled or tested in game before the PR was opened.
-- Pull #19, version 0.12.0 (Dec 24, 2026): Pull C (water, biomes, structures), built on top of #18. PR #19 holds all three:
-  Sam merges only that one, with a normal merge commit. Not compiled or tested in game before the PR was opened.
+- Last merged: Pulls #17 to #20, version 0.12.0 (Dec 24, 2026). It compiles and runs on Sam's server.
+- Pull #21, version 0.13.0 (Dec 24, 2026): creator defaults, "Use my last island", map fix, new places, bugs from the
+  Pull #19 tests, lobby, market and chat items. Not compiled or tested in game before the PR was opened.
+  Compiles with 0 errors on Sam's PC.
+- Pull #22, version 0.14.0, in two rounds on branch pull-22 (round 2: see `PULL-22-ROUND-2.md`). Round 1 (Dec 24, 2026): a Randomize button per creator section, the menu of
+  `/i` alone, `/mod` for moderators, the feature list on Discord, and the parts of the cards that need no Hytale names. Tested outside
+  the game only. Round 2 waits for the check of Hytale's files on Sam's PC (cards on screen, clicking a player, avatar picture, chat line,
+  market money, balloon stations, turkey egg, block names).
+- Pull #23, version 0.15.0 (Dec 25, 2026, branch pull-23): the Clockwork look, part 1 (shared pieces, main menu, island list). See `PULL-23-REPORT.md`.
+- Pull #24, version 0.16.0 (Dec 25, 2026, branch pull-24): part 2, every other menu and the Testing Checklist fixes. See `PULL-24-REPORT.md`. Both build and
+  start on the test copy; nobody has seen them in the game yet.
+- Pull #25, version 0.17.0 (Dec 25, 2026, branch pull-25): cards, corner messages, big titles, colored names, lists as pages. See `PULL-25-REPORT.md`.
+- Pull #27, version 0.19.0 (Dec 25, 2026, branch pull-27): lobby, market, gate, shrines, vehicles, new structures, cliff veins. See `PULL-27-REPORT.md`:
+  it says which admin commands put the new builds on a server that already has the old ones. Last pull of the Clockwork plan.
+- Pull #26, version 0.18.0 (Dec 25, 2026, branch pull-26): eggs, licence, map markers, effects, night sky. See `PULL-26-REPORT.md`. The
+  rest of the plan: `VISUAL-UPGRADES.md`.
+- What the pulls before it did: #17 island licence, creator menu and map fixes, new shapes. #18 land and decor (mountains, ravines,
+  boulders, cave entrances, plants, spawn areas). #19 water, biomes, structures. #20 build fix. #16 only added this file.
 
 ## Rules for any Claude working here (Sam's rules)
 - Execute no mod code changes until Sam says go.
-- Naming: say "Pull #N". Pull N must equal PR #N. 8 to 12 items per pull, one PR per pull.
+- Naming: say "Pull #N". Pull N must equal PR #N. One PR per pull. Sam's rule (Dec 25, 2026): 8 to 12 is only for splitting a bigger batch of work into pulls; a small pull can have fewer items.
 - Every PR gets a full plain-words description listing every item and what changed.
 - Every player-facing text in English and French.
+- A pull that adds or changes something for players also changes `src/main/resources/discord-features.json` (English and French, one
+  entry per feature with its own `icon` emoji; `state` ok, soon or off; `since` = the version) and the Notion page "Every feature". No staff tools in that file. The
+  mod edits its Discord posts from it at the next start (`social/FeaturePosts.java`), so never post that list by hand.
+- Every Discord channel exists twice, one English and one French (Dec 24, Sam; screenshots apart). Anything the mod posts there takes
+  one webhook link per language, and never mixes both languages in a channel.
 - Every in-game list should get a UI menu, not chat text, where possible.
 - Save usage: one thread per job, one agent, no helpers. Read this file, not old chats.
 - Sam has a short memory: keep decisions written down, and give short recaps when picking a
   topic back up.
 
+## The look: Clockwork (locked by Sam, Dec 25, 2026)
+Every new menu, button, card, icon and build follows this. Pixel art, blocky, night sky with small stars. Never flat or plain.
+- Main menu: round, inside one big gold gear with a purple crystal on top. Lists and cards: rectangles with a thick gold frame, small rivets,
+  a gear on top.
+- Gears: gold and copper, light edge, open spokes, a crystal in the center (purple, teal or gold). They turn in menus (`Sprite`). Small gear beside
+  a friend: green center = online, dark = away. Progress bars: teal fill that ends in a gear.
+- Buttons are thick raised metal keys: gold frame, bright face, light strip on top, dark thick side below, a rivet left and right, white text with a
+  dark outline (Hytale has no text shadow). Pointed at: rises, brighter, gold glow. Pressed: sinks, the side disappears.
+- Button colors: gold = main action, buying, and the picked tab; purple = travel and changing page; teal = friendly actions; red = danger; gray = locked.
+- Gold frame #D9A441, light edge #F6E3A8, dark gold #7A5520. Copper #C4703A, dark copper #6E3A1E, brass #B8862F. Crystals: purple #7A4FE0, teal #4FD1D9.
+- Panel navy #12133C, row #1B1B52, selected row #33258A, shadow #04051A.
+- Keys (face, light, side): purple #7B4DF0 #A98BFF #3D2196; teal #17A3B0 #7DF0EE #0A515E; gold #E8A92F #FFE39A #8A5312; red #D9435E #FF9BA9 #7A1830;
+  gray #3A3768 #5D5A94 #1C1A40.
+- Text: titles #FFE39A, names #FFF3D0, small text #B9B2E8, on buttons #FFFFFF.
+- How: `tools/clockwork/ClockworkArt.java` (menus) and `WorldArt.java` (items, map, effects, sky) draw every picture from these codes (change it there, never by hand). `UiPreview.java` draws a `.ui` file
+  as a picture and names texts that don't fit; `Previews.java` makes Sam's pictures. Shared pieces: `SkyStyle.ui`. What's done and what isn't: `VISUAL-UPGRADES.md`.
+
 ## Saving usage
 - Keep build and command output short: build with `gradlew -q build`, and pipe long output
   through `tail` so only the end and the errors show.
 - Name the exact files to change instead of searching the whole project.
+- Before Hytale work, read the skill `hytale-handy-finds-skillset` (`.claude/skills/`): its index, then only the category you need. Add new
+  confirmed finds to it at the end of each session.
 
 ## Repo layout (from a look on Dec 24, 2026)
 - `build.gradle`, `settings.gradle`, `gradlew`: Gradle build, Java 25 toolchain.
@@ -43,17 +78,37 @@ Builds and tests happen on Sam's PC.
 - Version is set in four places, keep them in step:
   `build.gradle` (`version`), `SkyIslandsPlugin.java` (`VERSION`, which also names the pull),
   `manifest.json` (`Version`) and `whatsnew.json` (`version`).
+- `PMBBSR.bat` (Sam's name: Pull, Merge, Backup, Build, Swap, Restart; code in `server-scripts/pmbbsr.ps1`): merges a pull with `Merge-Pull.bat`, zips
+  the server to `C:\HytaleBackups\manual`, installs with `C:\HytaleServerTest\Notes And Stuff\Update-Hytale-Mod.bat` and (re)starts the server. Puts the old mod
+  back when the new one doesn't start. Only when Sam asks. Each branch holds the ones before it, so only the last pull has to be merged.
 - `server-scripts/`: Windows scripts for running and backing up the server.
   `SERVER-GUIDE.md`: notes for running the public server. `tools/`: island preview tools.
 - No tests folder yet (`src/test` doesn't exist).
+- Testing Checklist (Pull #22, `/testlist` or F10, admins only). `give` takes several items: `Id*4, Id2`. Tests: `src/main/resources/testing-checklist.json`; add lines at the end of a group, never reuse an id. Ticks: `testing-checklist.json` in the mod's data folder (`plugin.getDataDirectory()`, next to `config.json` and `islands.json`). **Reports of an X** (what bug to fix): `<data folder>\test-reports\<test-id>.txt`, one file per test, rewritten by each X. Read these first when Sam reports a checklist failure. Code: `src/main/java/com/skyislands/checklist/`. Tests the admins add in the game ('Add a test'): `<data folder>\custom-tests.json`, kept apart from the built-in list so an update never erases them. Read it for bug reports on those tests; the built-in tests stay in the jar.
 - Probably not live source, leave alone unless Sam asks (unsure what each is for):
   the root `SkyIslandsPlugin.java`, `backup-src-*`, `src-myedits-*`, `src-old-*`, `_deploy/`,
   `ap*.txt`, `m2part*.txt` (these look like packed archives), `next-batch.md` (older notes).
-- Island terrain has versions, by the island's creation time: `terrainV17SinceMillis`, `terrainV18SinceMillis` and `terrainV19SinceMillis`
-  (`SkyGrid`, `config.json`). Older islands must keep generating exactly as before, because their terrain is made as
+- Island terrain has versions, by the island's creation time: `terrainV17SinceMillis`, `terrainV18SinceMillis`,
+  `terrainV19SinceMillis`, `terrainV21SinceMillis` and `terrainV27SinceMillis` (`SkyGrid`, `config.json`). Older islands must keep generating exactly as before, because their terrain is made as
   players walk into it. The Pull #18 land options live in `worldgen/LandV18.java`; `CreatorTerrain` calls it only for new islands.
   Pull #19 is in `worldgen/WaterV19.java` (rivers, lakes, ponds, sea), `MixV19.java` (biome mix) and `StructuresV19.java`.
+  Pull #21's changes to those files are behind the `v21` flag of `CreatorTerrain`.
 - A new biome: `CuratedBiome`, then every `switch` in `BlockPalette` (blocks, decor, plants, looks, meadows, tint), `noFlowers` in
   `IslandCreatorPage` and `snowOk` in `CreatorTerrain`, and its French name.
+- Cards (`cards/`): Character Cards and Island Cards are off while `Cards.screen` is null: no commands, no buttons, no files, no name in
+  chat. `CardStore`, `CardWatch`, `DiscordPicture`, `IslandViews`, `AvatarSource`, `AvatarPictures`, `PictureQueue` and `TextFit` are plain
+  Java, so test them outside the game (`tools/pull-22-tests`). Pictures are on since Pull #27 (`cardPictures` in `social.json` switches them off); until a player's own picture is there, the
+  card shows `AvatarNobody.png`. A saved avatar is
+  never deleted (Sam's wish). A picture made while the server runs goes through `PictureSender` only.
+- **A list for a player:** fill a `ui/Sheet` and `open(ctx)`: a page for players, text for the console. Never a long list in the chat. **A short message:** `social/Notice`
+  (corner of the screen, with a picture). **A chat color:** `social/Tone`, never a color code. **A name or floating text:** `util/Names`. **A big title:** `social/BigTitle`.
+  **Sparks at a place or on a player:** `util/Bursts`. **A marker on the map:** `hub/SkyMarkers`.
+- **Something we build in the world:** its plan is a list of `util/Clockwork` parts (plain Java, `BuildPreview.java` draws it), `util/Builds` places it. Building it twice must never stack it:
+  find the ground with `Builds.groundUnder`, which skips our own metal.
+- Name a mod picture inside the `.ui` file and switch it on from Java with `Visible`: a path set from Java starts at `UI/Custom/`. A
+  late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
 - New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in
   `normalized()`, a `Field`, a row, help and values in `IslandCreatorPage`, and the French in `lang/fr-ui.txt`.
+- The Hytale jar can't be downloaded in Claude's cloud, so a guessed API name breaks Sam's build (it did in #19). Use only calls
+  that are already in the repo, or look a new one up by reflection with a fallback (`arrival/ArrivalCamera`, `protect/WorldPvp`,
+  `PortalFrames.rotationAt`) and say in the PR that it isn't confirmed.

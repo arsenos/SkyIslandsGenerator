@@ -84,7 +84,10 @@ public record IslandSettings(
         Double blendAmount,                // share of the ground the second biome gets
         Ruins ruins2,                      // a second kind of structure
         Double ruinAmount,
-        Double ruinDecay                   // 0 = almost whole, 1 = mostly rubble
+        Double ruinDecay,                  // 0 = almost whole, 1 = mostly rubble
+        // Pull #21, boxed for the same reason
+        RiverSpots riverSpots,
+        PondPlace pondPlace
 ) {
     public enum Archways { NONE, OCCASIONAL, MANY }
     public enum Caves { NONE, SPARSE_CAVERNS, SWISS_CHEESE_HOLLOW }
@@ -97,18 +100,28 @@ public record IslandSettings(
     public enum HangingPlacement { RIM, EVERYWHERE, CURTAINS, MIDDLE }
     /** The first three are from the first creator; the rest came with Pull #19. */
     public enum Ruins { NONE, WEATHERED_PILLARS, OVERGROWN_RUINS, WATCHTOWERS, TEMPLES, PYRAMIDS, VILLAGE, GRAVEYARDS,
-        OLD_BRIDGES, ARENAS, STONE_GATES, GIANT_HEADS, OBELISKS, SKY_SHIPS, SKELETONS, MIXED }
+        OLD_BRIDGES, ARENAS, STONE_GATES, GIANT_HEADS, OBELISKS, SKY_SHIPS, SKELETONS, MIXED,
+        /** Pull #27, only on islands made since then. */
+        CLOCKWORK_TOWERS, GIANT_GEARS }
     /** What fills rivers, lakes, ponds and the sea. BIOME: water, or lava on volcanic islands. */
     public enum WaterKind { BIOME, WATER, FROZEN, LAVA, WATER_LAVA_PONDS, LAVA_WATER_PONDS, TAR, SLIME }
     public enum RiverShape { GENTLE, STRAIGHT, WINDING, FORKED, BRAIDED, FROM_SPRING, LOOP, RANDOM }
     public enum LakeShape { NATURAL, ROUND, LONG, CURVED, FINGERS, WITH_ISLET, RANDOM }
-    public enum LakePlace { MIDDLE, SCATTERED, ONE_SIDE, NEAR_EDGE, HIGH_GROUND }
+    /** The first five came with Pull #19, the rest with Pull #21. */
+    public enum LakePlace { MIDDLE, SCATTERED, ONE_SIDE, NEAR_EDGE, HIGH_GROUND, NORTH_SIDE, EAST_SIDE, SOUTH_SIDE, WEST_SIDE,
+        CRATERS, MOUNTAIN_FOOT, ALONG_RIVERS, RING }
+    /** Pull #21: which way the rivers run. */
+    public enum RiverSpots { ANY, NORTH_SOUTH, EAST_WEST, SIDE_BY_SIDE, CROSSING, FROM_MOUNTAINS }
+    /** Pull #21: where the ponds go. */
+    public enum PondPlace { ALL_OVER, AROUND_SPAWN, GROUPS, NEAR_EDGE, NEAR_WATER, MOUNTAIN_FOOT }
     public enum SeaStyle { ONE_SIDE, TWO_SIDES, BAYS }
     /** FLAT_30_BLOCK_PLAZA is the paved plaza; since Pull #18 its size comes from spawnSize. */
     public enum SpawnClearing { NATURAL, FLAT_30_BLOCK_PLAZA, GRASSY_CLEARING, FLOWER_GARDEN, STONE_CIRCLE, RUINED_COURT, TREE_RING }
     public enum SpawnPlace { MIDDLE, HIGHEST_POINT, CLIFF_EDGE, WATERSIDE, RANDOM }
     public enum MountainShape { NATURAL, SHARP, ROUNDED, FLAT_TOP, CRATER, STEPPED }
-    public enum MountainLayout { SCATTERED, ONE_CENTER, CLUSTER_CENTER, CLUSTER_SIDE, RING, RANGE_CENTER, RANGE_SIDE, TWO_SIDES }
+    /** The first eight came with Pull #18, the rest with Pull #21. */
+    public enum MountainLayout { SCATTERED, ONE_CENTER, CLUSTER_CENTER, CLUSTER_SIDE, RING, RANGE_CENTER, RANGE_SIDE, TWO_SIDES,
+        NORTH_SIDE, EAST_SIDE, SOUTH_SIDE, WEST_SIDE, HALF_RING, BIG_AND_SMALL, TALL_TO_LOW }
     /** NETWORK is the look the "Shattered canyon" shape always had: many canyons that run into each other. */
     public enum RavineStyle { WINDING, STRAIGHT, FORKED, FROM_MIDDLE, NETWORK }
     public enum BoulderStyle { ROUNDED, MOSSY, POINTED, STACKED, SLABS, SPLIT, MIXED }
@@ -206,7 +219,46 @@ public record IslandSettings(
                 Math.clamp(c01Or(blendAmount, 0.4), MIN_BLEND, 1 - MIN_BLEND),
                 ruins2 == null ? Ruins.NONE : ruins2,
                 c01Or(ruinAmount, 0.4),
-                c01Or(ruinDecay, 0.5));
+                c01Or(ruinDecay, 0.5),
+                riverSpots == null ? RiverSpots.ANY : riverSpots,
+                pondPlace == null ? PondPlace.ALL_OVER : pondPlace);
+    }
+
+    // ------------------------------------------------------------------ Pull #21: places that need something else
+    /** True if there is a mountain to stand beside. */
+    public boolean hasMountains() { return mountainHeight > 0.01; }
+
+    /** Lakes in craters need mountains with a crater on top. */
+    public boolean hasCraters() { return hasMountains() && mountainShape == MountainShape.CRATER; }
+
+    /** True if a river runs through the land (a ring river and an island of islets count too). */
+    public boolean hasRivers() { return riverCount != null && riverCount > 0; }
+
+    /** True if this lake place can do what it says with the other settings. */
+    public boolean works(@Nonnull LakePlace p) {
+        return switch (p) {
+            case CRATERS -> hasCraters();
+            case MOUNTAIN_FOOT -> hasMountains();
+            case ALONG_RIVERS -> hasRivers();
+            default -> true;
+        };
+    }
+
+    public boolean works(@Nonnull RiverSpots p) {
+        return switch (p) {
+            case CROSSING -> riverCount != null && riverCount > 1;
+            case FROM_MOUNTAINS -> hasMountains();
+            default -> true;
+        };
+    }
+
+    public boolean works(@Nonnull PondPlace p) {
+        return switch (p) {
+            case AROUND_SPAWN -> spawnPlace != SpawnPlace.WATERSIDE;   // there the water comes first
+            case NEAR_WATER -> hasRivers() || lakeCount != null && lakeCount > 0;
+            case MOUNTAIN_FOOT -> hasMountains();
+            default -> true;
+        };
     }
 
     /**
@@ -218,7 +270,7 @@ public record IslandSettings(
         int n = b.mountainCount == null ? 2 : b.mountainCount;
         b.mountainCount = switch (layout) {
             case ONE_CENTER -> 1;
-            case SCATTERED -> n;
+            case SCATTERED, NORTH_SIDE, EAST_SIDE, SOUTH_SIDE, WEST_SIDE -> n;
             case TWO_SIDES -> Math.max(2, n);
             default -> Math.max(3, n);
         };
@@ -251,7 +303,36 @@ public record IslandSettings(
                 0.5, 0.5, HangingFlora.NONE, HydrologyMode.NONE, 0.2, Ruins.NONE, SpawnClearing.NATURAL, 0.0, false, 0L,
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
                 null, null,
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null).normalized();
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null).normalized();
+    }
+
+    /**
+     * Pull #21: what the island creator opens with, the same every time. A green round island with two low mountains, one
+     * lake, a few caverns and nothing in the way of building. Not {@link #defaults}: that one is what islands from before
+     * the creator look like, so it may never change.
+     */
+    @Nonnull
+    public static IslandSettings creatorDefaults(int minWidth, int maxWidth) {
+        Builder b = defaults(Math.clamp(300, Math.min(minWidth, maxWidth), Math.max(minWidth, maxWidth)), CuratedBiome.EMERALD_FOREST,
+                Math.clamp(108, ELEVATION_MIN, ELEVATION_MAX)).toBuilder();
+        b.spawnClearing = SpawnClearing.NATURAL; b.spawnPlace = SpawnPlace.MIDDLE; b.spawnSize = 30;
+        b.shape = IslandShapePreset.ROUND; b.edgeJaggedness = 0.4; b.undersideSpireDepth = 0.6; b.satelliteCount = 4;
+        b.mountainHeight = 0.35; b.mountainCount = 2; b.mountainLayout = MountainLayout.SCATTERED; b.mountainSize = 0.5;
+        b.mountainShape = MountainShape.NATURAL; b.mountainRuggedness = 0.5;
+        b.roughness = 0.35; b.terracing = 0; b.ravineCount = 0; b.ravineStyle = RavineStyle.WINDING; b.ravineWidth = 12;
+        b.ravineDepth = 0.7; b.archways = Archways.NONE; b.caves = Caves.SPARSE_CAVERNS; b.caveEntrances = 2; b.undersideHoles = false;
+        b.secondaryBiome = null; b.blendPattern = BlendPattern.PATCHY_POCKETS; b.blendAmount = 0.4;
+        b.treeDensity = 0.4; b.floraDensity = 0.5; b.flowerDensity = 0.35;
+        b.hangingFlora = HangingFlora.SPARSE_VINES; b.hangingAmount = 0.3; b.hangingLength = 6; b.hangingPlacement = HangingPlacement.RIM;
+        b.waterKind = WaterKind.BIOME; b.riverCount = 0; b.riverShape = RiverShape.RANDOM; b.riverSpots = RiverSpots.ANY;
+        b.riverWidth = 11; b.riverPlace = 0.3; b.riverMouth = 0.2;
+        b.lakeCount = 1; b.lakeSize = 0.4; b.lakeShape = LakeShape.RANDOM; b.lakePlace = LakePlace.SCATTERED;
+        b.pondCount = 0; b.pondSize = 0.4; b.pondPlace = PondPlace.ALL_OVER;
+        b.seaAmount = 0.0; b.seaReach = 0.5; b.seaStyle = SeaStyle.ONE_SIDE;
+        b.boulderDensity = 0.15; b.boulderSize = 0.3; b.boulderStyle = BoulderStyle.ROUNDED; b.boulderPlacement = BoulderPlacement.SCATTERED;
+        b.ruins = Ruins.NONE; b.ruins2 = Ruins.NONE; b.ruinAmount = 0.4; b.ruinDecay = 0.5;
+        return b.build().normalized();
     }
 
     /** A fully random island ("Randomize island" button). */
@@ -277,7 +358,9 @@ public record IslandSettings(
         HANGING_AMOUNT, HANGING_LENGTH, HANGING_PLACEMENT, SPAWN_PLACE, SPAWN_SIZE,
         // Pull #19 (these replaced the one "Water / lava" list)
         WATER_KIND, RIVER_COUNT, RIVER_SHAPE, RIVER_WIDTH, RIVER_PLACE, RIVER_MOUTH, LAKE_COUNT, LAKE_SIZE, LAKE_SHAPE, LAKE_PLACE,
-        POND_COUNT, POND_SIZE, SEA_AMOUNT, SEA_REACH, SEA_STYLE, BLEND_AMOUNT, RUINS_2, RUIN_AMOUNT, RUIN_DECAY
+        POND_COUNT, POND_SIZE, SEA_AMOUNT, SEA_REACH, SEA_STYLE, BLEND_AMOUNT, RUINS_2, RUIN_AMOUNT, RUIN_DECAY,
+        // Pull #21
+        RIVER_SPOTS, POND_PLACE
     }
 
     /**
@@ -286,9 +369,30 @@ public record IslandSettings(
      */
     @Nonnull
     public IslandSettings rerollAll(@Nonnull Random r, int minWidth, int maxWidth) {
+        return reroll(java.util.List.of(Field.values()), r, minWidth, maxWidth);
+    }
+
+    /**
+     * Pull #22: only these controls re-rolled (one section of the creator), each to a value different from this one's.
+     * Every other control keeps its value. The canyon shape is the only one that touches another section (it brings its
+     * ravines along), so without the ravines in the list they are put back, and the canyon isn't picked with none.
+     */
+    @Nonnull
+    public IslandSettings reroll(@Nonnull java.util.List<Field> fields, @Nonnull Random r, int minWidth, int maxWidth) {
+        boolean keepRavines = !fields.contains(Field.RAVINE_COUNT);
         IslandSettings s = this;
-        for (Field f : Field.values()) {
-            s = s.randomize(f, r, minWidth, maxWidth);
+        for (Field f : fields) {
+            IslandSettings next = s.randomize(f, r, minWidth, maxWidth);
+            if (f == Field.SHAPE && keepRavines) {
+                for (int i = 0; i < 64 && next.shape == IslandShapePreset.SHATTERED_CANYON && ravineCount == 0; i++) {
+                    next = s.randomize(f, r, minWidth, maxWidth);
+                }
+                Builder b = next.toBuilder();
+                b.ravineCount = ravineCount;
+                b.ravineStyle = ravineStyle;
+                next = b.build().normalized();
+            }
+            s = next;
         }
         return s;
     }
@@ -370,6 +474,8 @@ public record IslandSettings(
             case RUINS_2 -> o.ruins2 != ruins2;
             case RUIN_AMOUNT -> far(o.ruinAmount, ruinAmount, 1.0);
             case RUIN_DECAY -> far(o.ruinDecay, ruinDecay, 1.0);
+            case RIVER_SPOTS -> o.riverSpots != riverSpots;
+            case POND_PLACE -> o.pondPlace != pondPlace;
         };
     }
 
@@ -439,7 +545,10 @@ public record IslandSettings(
             case LAKE_COUNT -> b.lakeCount = r.nextBoolean() ? 0 : 1 + r.nextInt(3);
             case LAKE_SIZE -> b.lakeSize = round2(r.nextDouble());
             case LAKE_SHAPE -> b.lakeShape = pick(r, LakeShape.values());
-            case LAKE_PLACE -> b.lakePlace = pick(r, LakePlace.values());
+            // Pull #21: random only picks places that work with the rest of the island
+            case LAKE_PLACE -> {
+                do { b.lakePlace = pick(r, LakePlace.values()); } while (!works(b.lakePlace));
+            }
             case POND_COUNT -> b.pondCount = r.nextInt(3) == 0 ? 0 : 1 + r.nextInt(8);
             case POND_SIZE -> b.pondSize = round2(r.nextDouble());
             case SEA_AMOUNT -> b.seaAmount = r.nextInt(3) > 0 ? 0 : round2(0.1 + 0.5 * r.nextDouble());
@@ -449,6 +558,12 @@ public record IslandSettings(
             case RUINS_2 -> b.ruins2 = r.nextBoolean() ? Ruins.NONE : pick(r, Ruins.values());
             case RUIN_AMOUNT -> b.ruinAmount = round2(r.nextDouble());
             case RUIN_DECAY -> b.ruinDecay = round2(r.nextDouble());
+            case RIVER_SPOTS -> {
+                do { b.riverSpots = pick(r, RiverSpots.values()); } while (!works(b.riverSpots));
+            }
+            case POND_PLACE -> {
+                do { b.pondPlace = pick(r, PondPlace.values()); } while (!works(b.pondPlace));
+            }
         }
         return b.build().normalized();
     }
@@ -477,6 +592,7 @@ public record IslandSettings(
         b.lakeShape = lakeShape; b.lakePlace = lakePlace; b.pondCount = pondCount; b.pondSize = pondSize;
         b.seaAmount = seaAmount; b.seaReach = seaReach; b.seaStyle = seaStyle; b.blendAmount = blendAmount;
         b.ruins2 = ruins2; b.ruinAmount = ruinAmount; b.ruinDecay = ruinDecay;
+        b.riverSpots = riverSpots; b.pondPlace = pondPlace;
         return b;
     }
 
@@ -514,6 +630,9 @@ public record IslandSettings(
         public LakePlace lakePlace;
         public SeaStyle seaStyle;
         public Ruins ruins2;
+        // Pull #21: the same
+        public RiverSpots riverSpots;
+        public PondPlace pondPlace;
 
         @Nonnull
         public IslandSettings build() {
@@ -524,7 +643,8 @@ public record IslandSettings(
                     ravineWidth, ravineDepth, ravineStyle, boulderSize, boulderStyle, boulderPlacement, caveEntrances,
                     flowerDensity, hangingAmount, hangingLength, hangingPlacement, spawnPlace, spawnSize,
                     waterKind, riverCount, riverShape, riverWidth, riverPlace, riverMouth, lakeCount, lakeSize, lakeShape,
-                    lakePlace, pondCount, pondSize, seaAmount, seaReach, seaStyle, blendAmount, ruins2, ruinAmount, ruinDecay);
+                    lakePlace, pondCount, pondSize, seaAmount, seaReach, seaStyle, blendAmount, ruins2, ruinAmount, ruinDecay,
+                    riverSpots, pondPlace);
         }
     }
 

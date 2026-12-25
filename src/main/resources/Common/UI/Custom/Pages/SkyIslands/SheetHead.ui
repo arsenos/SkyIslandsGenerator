@@ -1,0 +1,8 @@
+$S = "SkyStyle.ui";
+
+// A heading in the list page. The Java finds #Title by id.
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 44, Top: 6, Bottom: 4);
+  $S.@SectionPlate { @Anchor = (Width: 600, Top: 2); }
+}

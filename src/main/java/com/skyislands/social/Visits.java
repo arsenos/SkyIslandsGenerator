@@ -26,7 +26,8 @@ import java.util.regex.Pattern;
 public final class Visits {
 
     static final int LOG_SIZE = 50;
-    private static final Pattern NAME_OK = Pattern.compile("[\\p{L}\\p{N} '\\-]{2,24}");
+    public static final int NAME_MAX = 24;
+    private static final Pattern NAME_OK = Pattern.compile("[\\p{L}\\p{N} '\\-]{2," + NAME_MAX + "}");
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.ROOT)
             .withZone(ZoneId.systemDefault());
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.ROOT)
@@ -53,6 +54,14 @@ public final class Visits {
     }
 
     /** True if the name is allowed: 2 to 24 letters, numbers, spaces, ' or -, and no filtered word. */
+    /** Pull #22: a typed name without the quotes some players put around it; ' stays inside a name (L'Auberge). */
+    @Nonnull
+    public static String withoutQuotes(@Nonnull String name) {
+        String n = name.replace('\u2019', '\'').replaceAll("[\"\u201c\u201d\u201e\u00ab\u00bb`]", " ").replaceAll("\\s+", " ").strip();
+        while (n.length() > 1 && n.startsWith("'") && n.endsWith("'")) n = n.substring(1, n.length() - 1).strip();
+        return n;
+    }
+
     public static boolean nameAllowed(@Nonnull String name) {
         String n = name.strip();
         if (!NAME_OK.matcher(n).matches()) return false;
@@ -113,8 +122,7 @@ public final class Visits {
         o.visitsReceived++;
         PlayerRef owner = IslandService.onlinePlayer(plot.ownerUuid());
         if (owner != null) {
-            owner.sendMessage(com.skyislands.social.Fr.raw(owner, SocialStore.PREFIX + Lang.t(owner, "visit.notice", visitor.getUsername(), label))
-                    .color("#9fd3ff"));
+            Notice.VISITOR.show(owner, Lang.t(owner, "visit.notice", visitor.getUsername(), label));
         } else {
             o.awayVisits++;
         }
@@ -235,7 +243,7 @@ public final class Visits {
     /** Sends the card when a visitor arrives on an island (not their own). */
     public static void showCardOnArrival(@Nonnull PlayerRef reader, @Nonnull IslandPlot plot, @Nonnull String fallbackLabel) {
         for (String line : infoCard(reader, plot, fallbackLabel)) {
-            reader.sendMessage(com.skyislands.social.Fr.raw(reader, "  " + line).color("#cfe3ff"));
+            reader.sendMessage(com.skyislands.social.Fr.raw(reader, "  " + line).color(Tone.HELP.hex));
         }
     }
 }

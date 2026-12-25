@@ -16,7 +16,10 @@ import java.util.logging.Level;
  */
 public final class Moderation {
 
-    /** Staff permission: sees and handles /reports and gets report notices. Admins/ops have it implicitly. */
+    /**
+     * Staff permission: sees and handles /reports, gets report notices and, since Pull #22, may mute and roll back with
+     * /mod ({@link ModCommand}). Admins/ops have it implicitly.
+     */
     public static final String MODERATOR_PERMISSION = "skyislands.moderator";
 
     private Moderation() {

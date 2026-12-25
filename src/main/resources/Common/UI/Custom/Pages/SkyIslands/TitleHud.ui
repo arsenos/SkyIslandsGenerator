@@ -1,0 +1,17 @@
+$S = "SkyStyle.ui";
+
+// Pull #25: the big title in the middle of the screen (Welcome, The Starter Lobby): a gold plate under a turning gear.
+Group #TitleRoot {
+  Anchor: (Top: 110, Width: 760, Height: 184);
+
+  Group { Anchor: (Left: 0, Right: 0, Top: 34, Height: 150); Background: (TexturePath: "ClockFrame.png", Border: 44); }
+  Label #BigTitle {
+    Anchor: (Left: 40, Right: 40, Top: 88, Height: 40);
+    Style: (...$S.@TitleLabel, FontSize: 28, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 14);
+  }
+  Label #BigTitleSecond {
+    Anchor: (Left: 40, Right: 40, Top: 128, Height: 28);
+    Style: (...$S.@HintLabel, FontSize: 16, TextColor: $S.@Name, HorizontalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10);
+  }
+  $S.@TopGears {}
+}

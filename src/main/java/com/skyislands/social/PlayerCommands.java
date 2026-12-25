@@ -30,17 +30,22 @@ public final class PlayerCommands {
 
     /** /title, /title <title>, /title clear */
     public static final class Title extends AbstractPlayerCommand {
-        private final OptionalArg<String> which;
-
         public Title() {
             super("title", "Show up to 2 of your titles in chat / Afficher jusqu'à 2 de tes titres");
             setPermissionGroup(GameMode.Adventure);
-            this.which = withOptionalArg("title", "A title you earned, or clear", ArgTypes.STRING);
+            // an optional argument would need --title= in front
+            com.skyislands.command.MultiWord.addTo(this, "Show or hide a title you earned, or clear", "title", 6,
+                    (ctx, store, ref, player, world, text) -> title(player, text));
         }
 
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            title(player, "");
+        }
+
+        /** {@code arg}: a title, "clear", or "" to only show what's there. */
+        private static void title(PlayerRef player, String arg) {
             SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
             String lang = Lang.of(player);
             List<String> earned = Achievements.earnedTitles(d, lang);
@@ -48,12 +53,11 @@ public final class PlayerCommands {
                 Lang.say(player, "title.none");
                 return;
             }
-            if (!ctx.provided(which)) {
+            if (arg.isBlank()) {
                 Lang.say(player, "title.shown", Achievements.chatPrefix(player).isBlank() ? "-" : Achievements.chatPrefix(player).strip());
-                line(player, "  " + String.join(", ", earned), "#e8d6a0");
+                line(player, "  " + String.join(", ", earned), Tone.TEXT.hex);
                 return;
             }
-            String arg = ctx.get(which).strip();
             if (arg.equalsIgnoreCase("clear") || arg.equalsIgnoreCase("none") || arg.equalsIgnoreCase("aucun")) {
                 d.shownTitles.clear();
                 SocialStore.savePlayers();
@@ -91,48 +95,40 @@ public final class PlayerCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
             String lang = Lang.of(player);
-            line(player, SocialStore.PREFIX + (Lang.FR.equals(lang) ? "Succès (" : "Achievements (")
-                    + d.achievements.size() + "/" + Achievements.ALL.size() + "):", "#ffd27f");
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Achievements").sign(com.skyislands.ui.Sheet.Sign.TROPHY).hint("Each achievement gives you a title for the chat: /title")
+                    .progress(d.achievements.size(), Achievements.ALL.size());
             for (Achievements.Achievement a : Achievements.ALL.values()) {
-                boolean got = d.achievements.contains(a.id());
-                line(player, "  " + (got ? "[x] " : "[ ] ") + a.name(lang) + " - " + a.how(lang)
-                        + (got ? "  (" + (Lang.FR.equals(lang) ? "titre" : "title") + ": " + a.title(lang) + ")" : ""),
-                        got ? "#e8d6a0" : "#9aa3b0");
+                sheet.line(d.achievements.contains(a.id()) ? com.skyislands.ui.Sheet.Gem.TEAL : com.skyislands.ui.Sheet.Gem.OFF,
+                        a.name(lang) + " - " + a.how(lang), a.title(lang));
             }
+            sheet.open(player);
         }
     }
 
     /** /stats [player] */
     public static final class Stats extends AbstractPlayerCommand {
-        private final OptionalArg<String> who;
 
         public Stats() {
             super("stats", "Player stats / Statistiques du joueur");
             setPermissionGroup(GameMode.Adventure);
-            this.who = withOptionalArg("player", "Player name (default: you)", ArgTypes.STRING);
+            com.skyislands.command.MultiWord.addTo(this, "Another player's stats", "name", 1,
+                    (ctx, store, ref, player, world, text) -> other(player, text));
         }
 
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            String uuid = player.getUuid().toString();
-            String name = player.getUsername();
-            if (ctx.provided(who)) {
-                String wanted = ctx.get(who).strip();
-                uuid = null;
-                for (Map.Entry<String, SocialStore.PlayerData> e : SocialStore.players().entrySet()) {
-                    if (e.getValue().name.equalsIgnoreCase(wanted)) {
-                        uuid = e.getKey();
-                        name = e.getValue().name;
-                        break;
-                    }
-                }
-                if (uuid == null) {
-                    line(player, SocialStore.PREFIX + (Lang.FR.equals(Lang.of(player)) ? "Joueur inconnu : " : "Unknown player: ") + wanted, "#ff9c9c");
+            Stats.send(player, player.getUuid().toString(), player.getUsername());
+        }
+
+        private static void other(PlayerRef player, String wanted) {
+            for (Map.Entry<String, SocialStore.PlayerData> e : SocialStore.players().entrySet()) {
+                if (e.getValue().name.equalsIgnoreCase(wanted)) {
+                    Stats.send(player, e.getKey(), e.getValue().name);
                     return;
                 }
             }
-            Stats.send(player, uuid, name);
+            line(player, SocialStore.PREFIX + (Lang.FR.equals(Lang.of(player)) ? "Joueur inconnu : " : "Unknown player: ") + wanted, Tone.NO.hex);
         }
 
         static void send(PlayerRef reader, String uuid, String name) {
@@ -140,15 +136,23 @@ public final class PlayerCommands {
             boolean fr = Lang.FR.equals(Lang.of(reader));
             long hours = d.playedMillis / 3_600_000L;
             long mins = (d.playedMillis / 60_000L) % 60;
-            line(reader, SocialStore.PREFIX + Lang.t(reader, "stats.head", name), "#9fd3ff");
-            line(reader, "  " + (fr ? "Temps de jeu : " : "Time played: ") + hours + " h " + mins + " min", "#ece4d0");
-            line(reader, "  " + (fr ? "Îles visitées : " : "Islands visited: ") + d.islandsVisited, "#ece4d0");
-            line(reader, "  " + (fr ? "Blocs posés : " : "Blocks placed: ") + d.blocksPlaced, "#ece4d0");
-            line(reader, "  " + (fr ? "Boss battus : " : "Bosses beaten: ") + d.bossesBeaten, "#ece4d0");
-            line(reader, "  " + (fr ? "Votes reçus : " : "Votes received: ") + d.votesReceived, "#ece4d0");
-            line(reader, "  " + (fr ? "Visites reçues : " : "Visits received: ") + d.visitsReceived, "#ece4d0");
-            line(reader, "  " + (fr ? "Succès : " : "Achievements: ") + d.achievements.size() + "/" + Achievements.ALL.size()
-                    + (d.streak > 1 ? "   " + (fr ? "Série : " : "Login streak: ") + d.streak : ""), "#ece4d0");
+            boolean self = uuid.equals(reader.getUuid().toString());
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet(self ? "My stats" : "Player stats").sign(com.skyislands.ui.Sheet.Sign.STATS).head(Lang.t(reader, "stats.head", name).replaceAll(" ?:$", ""))
+                    .pair((fr ? "Temps de jeu : " : "Time played: ") + hours + " h " + mins + " min")
+                    .pair((fr ? "Îles visitées : " : "Islands visited: ") + d.islandsVisited)
+                    .pair((fr ? "Blocs posés : " : "Blocks placed: ") + d.blocksPlaced)
+                    .pair((fr ? "Boss battus : " : "Bosses beaten: ") + d.bossesBeaten)
+                    .pair((fr ? "Votes reçus : " : "Votes received: ") + d.votesReceived)
+                    .pair((fr ? "Visites reçues : " : "Visits received: ") + d.visitsReceived)
+                    .pair((fr ? "Succès : " : "Achievements: ") + d.achievements.size() + " / " + Achievements.ALL.size())
+                    .pair((fr ? "Jours de suite : " : "Login streak: ") + d.streak);
+            if (self) {
+                int top = DailyReward.days();
+                if (top > 0) sheet.hint("Your daily rewards grow with your login streak: " + Math.min(d.streak, top) + " of " + top + " days.")
+                        .progress(Math.min(d.streak, top), top);
+                sheet.go("Achievements", "achievements");
+            }
+            sheet.open(reader);
         }
     }
 
@@ -162,7 +166,7 @@ public final class PlayerCommands {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            Checklist.show(player);
+            Checklist.sheet(player).open(player);
         }
     }
 
@@ -216,6 +220,35 @@ public final class PlayerCommands {
             }
             ChatChannels.set(player.getUuid(), ch, on);
             player.sendMessage(Fr.raw(player, "[Sky Islands] " + ChatChannels.status(player.getUuid())));
+        }
+    }
+
+    /** Pull #21: /en, /fr, /all. Alone: that is your chat now. With a message: only that line goes there. */
+    public static final class TalkCmd extends AbstractPlayerCommand {
+        private final String channel;
+
+        public TalkCmd(String channel) {
+            super(channel, Lang.EN.equals(channel) ? "Talk in the English chat, or /en <message> for one line / Parler dans le chat anglais"
+                    : Lang.FR.equals(channel) ? "Talk in the French chat, or /fr <message> for one line / Parler dans le chat français"
+                    : "Talk in both chats, or /all <message> for one line / Parler dans les deux chats");
+            this.channel = channel;
+            setPermissionGroup(GameMode.Adventure);
+            com.skyislands.command.MultiWord.addTo(this, "Send one message to that chat", "message", 20,
+                    (ctx, store, ref, player, world, text) -> {
+                        if (on(player)) ChatChannels.sendOnce(player, channel, text);
+                    });
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            if (on(player)) ChatChannels.switchTo(player, channel);
+        }
+
+        private static boolean on(PlayerRef player) {
+            if (ChatChannels.enabled()) return true;
+            player.sendMessage(Fr.raw(player, "[Sky Islands] The English and French chats are off on this server."));
+            return false;
         }
     }
 

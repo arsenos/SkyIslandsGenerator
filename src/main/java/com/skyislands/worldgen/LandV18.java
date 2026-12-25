@@ -94,6 +94,36 @@ final class LandV18 {
                         at.add(new double[]{ux * side - uz * along, uz * side + ux * along, r * (0.85 + 0.3 * rnd.nextDouble())});
                     }
                 }
+                // Pull #21
+                case NORTH_SIDE, EAST_SIDE, SOUTH_SIDE, WEST_SIDE -> {
+                    double[] q = side(layout.ordinal() - IslandSettings.MountainLayout.NORTH_SIDE.ordinal());
+                    cluster(at, rnd, n, r1, q[0] * R * 0.46, q[1] * R * 0.46, 0.52 * R);
+                }
+                case HALF_RING -> {
+                    double d = 0.56 * R, r = n < 2 ? r1 : Math.clamp(Math.PI * d / n * 0.95, Math.min(r1 * 0.8, 0.3 * R), 0.42 * R);
+                    for (int i = 0; i < n; i++) {
+                        double a = dir + (n < 2 ? 0 : (i / (n - 1.0) - 0.5) * Math.PI * 1.02) + (rnd.nextDouble() - 0.5) * 0.12;
+                        at.add(new double[]{Math.cos(a) * d, Math.sin(a) * d, r * (0.85 + 0.3 * rnd.nextDouble())});
+                    }
+                }
+                case BIG_AND_SMALL -> {
+                    double big = R * (0.24 + 0.3 * size), off = 0.12 * R * rnd.nextDouble();
+                    double small = Math.min(big * 0.5, R * 0.2), bx = ux * off, bz = uz * off;
+                    at.add(new double[]{bx, bz, big, 1});
+                    for (int i = 1; i < n; i++) {
+                        double a = dir + i * Math.PI * 2 / (n - 1) + (rnd.nextDouble() - 0.5) * 0.4;
+                        double d = Math.min(0.74 * R, big + small * (0.75 + 0.6 * rnd.nextDouble()));
+                        at.add(new double[]{bx + Math.cos(a) * d, bz + Math.sin(a) * d, small * (0.8 + 0.4 * rnd.nextDouble()), 0.3 + 0.2 * rnd.nextDouble()});
+                    }
+                }
+                case TALL_TO_LOW -> {
+                    double half = 0.62 * R, step = n > 1 ? 2 * half / (n - 1) : 0;
+                    double r = Math.min(n > 1 ? Math.clamp(r1, step * 0.7, Math.max(step * 0.7, step * 1.3)) : r1, 0.55 * R);
+                    for (int i = 0; i < n; i++) {
+                        double f = n > 1 ? i / (n - 1.0) : 0, along = n > 1 ? -half + i * step : 0, side = (rnd.nextDouble() - 0.5) * 0.12 * R;
+                        at.add(new double[]{ux * along - uz * side, uz * along + ux * side, r * (1.1 - 0.5 * f), 1 - 0.78 * f});
+                    }
+                }
                 default -> {   // SCATTERED: each one goes to the emptiest of a few random spots
                     for (int i = 0; i < n; i++) {
                         double bx = 0, bz = 0, bestD = -1;
@@ -127,7 +157,7 @@ final class LandV18 {
         for (int i = 0; i < mountains.length; i++) {
             double[] m = at.get(i);
             double r = Math.max(8, m[2]);
-            double h = Math.min(amp * (i == 0 ? 1 : 0.68 + 0.3 * rnd.nextDouble()), r * steep);
+            double h = Math.min(amp * (m.length > 3 ? m[3] : i == 0 ? 1 : 0.68 + 0.3 * rnd.nextDouble()), r * steep);
             mountains[i] = new Mountain(m[0], m[1], r, h, 40 + 23.7 * i);
             tallest = Math.max(tallest, h);
         }
@@ -157,13 +187,32 @@ final class LandV18 {
             case TWO_SIDES -> b -> -Math.abs(b.x() * ux + b.z() * uz) - b.r();
             case RANGE_CENTER -> b -> Math.abs(b.x() * ux + b.z() * uz) - b.r();
             case CLUSTER_CENTER, ONE_CENTER -> b -> Math.hypot(b.x() - home.x(), b.z() - home.z()) - b.r();
-            case RING, SCATTERED -> b -> -b.r();
+            case NORTH_SIDE, EAST_SIDE, SOUTH_SIDE, WEST_SIDE -> {
+                double[] q = side(layout.ordinal() - IslandSettings.MountainLayout.NORTH_SIDE.ordinal());
+                yield b -> -(b.x() * q[0] + b.z() * q[1]) - b.r();
+            }
+            default -> b -> -b.r();
         };
         order.sort(java.util.Comparator.comparingDouble(rank));
         for (int i = 0; i < n && i < order.size(); i++) {
             CreatorTerrain.Blob b = order.get(i);
             at.add(new double[]{b.x(), b.z(), b.r() * (0.4 + 0.45 * size)});
         }
+    }
+
+    /** Pull #21: the direction of a side of the island as {x, z}: 0 north, 1 east, 2 south, 3 west (north is up on the map). */
+    static double[] side(int k) {
+        return switch (k) {
+            case 0 -> new double[]{0, -1};
+            case 1 -> new double[]{1, 0};
+            case 2 -> new double[]{0, 1};
+            default -> new double[]{-1, 0};
+        };
+    }
+
+    /** Pull #21: {x, z, radius} of every mountain, for the lakes, rivers and ponds that belong to one. */
+    double[][] mountainSpots() {
+        return Arrays.stream(mountains).map(m -> new double[]{m.x, m.z, m.r}).toArray(double[][]::new);
     }
 
     private double inland(double x, double z) {
@@ -453,6 +502,14 @@ final class LandV18 {
 
     /** The boulder's block at (x, y, z), or 0. */
     int rockBlock(Rock b, int x, int y, int z) {
+        int id = rockPart(b, x, y, z);
+        // Pull #21: the rounding can leave one corner block that touches nothing
+        if (id > 0 && t.v21 && y > b.y + 1 && rockPart(b, x, y - 1, z) == 0 && rockPart(b, x, y + 1, z) == 0 && rockPart(b, x - 1, y, z) == 0
+                && rockPart(b, x + 1, y, z) == 0 && rockPart(b, x, y, z - 1) == 0 && rockPart(b, x, y, z + 1) == 0) return 0;
+        return id;
+    }
+
+    private int rockPart(Rock b, int x, int y, int z) {
         double dx = x + 0.5 - b.x, dz = z + 0.5 - b.z, dy = y - b.y;   // dy 1 = the first block above the ground
         double turn = ((b.h >>> 32) & 0xFF) / 256.0 * Math.PI * 2, c = Math.cos(turn), sn = Math.sin(turn);
         double px = dx * c + dz * sn, pz = dz * c - dx * sn;
@@ -529,10 +586,19 @@ final class LandV18 {
         boolean caves = s.caves() != IslandSettings.Caves.NONE;
         for (int i = 0; i < n; i++) {
             Shaft best = null;
-            for (int tries = 0; tries < 220; tries++) {
+            int most = t.v21 ? 700 : 220;   // Pull #21: from try 220 on, smaller ones for thin ground, closer together
+            for (int tries = 0; tries < most; tries++) {
+                if (tries >= 220 && best != null) break;
                 double a = rnd.nextDouble() * Math.PI * 2, d = Math.sqrt(rnd.nextDouble()) * t.mainR * 0.85;
-                double gap = tries < 100 ? Math.max(24, t.mainR * 0.3) : 18;
-                Shaft q = dig(rnd, t.bodyX * 0.5 + Math.cos(a) * d, t.bodyZ * 0.5 + Math.sin(a) * d, list, gap, caves);
+                double gap = tries < 100 ? Math.max(24, t.mainR * 0.3) : tries < 220 ? 18 : 14;
+                double x = t.bodyX * 0.5 + Math.cos(a) * d, z = t.bodyZ * 0.5 + Math.sin(a) * d;
+                if (tries >= 220 && t.blobs.length > 0) {   // on a cluster, aim at the islets and not between them
+                    CreatorTerrain.Blob b = t.blobs[rnd.nextInt(t.blobs.length)];
+                    double e = Math.sqrt(rnd.nextDouble()) * b.r() * 0.6;
+                    x = b.x() + Math.cos(a) * e;
+                    z = b.z() + Math.sin(a) * e;
+                }
+                Shaft q = dig(rnd, x, z, list, gap, caves, tries >= 220);
                 if (q == null) continue;
                 if (best == null || q.joined) best = q;
                 if (!caves || q.joined || tries > 120) break;
@@ -544,39 +610,40 @@ final class LandV18 {
     }
 
     @Nullable
-    private Shaft dig(SplittableRandom rnd, double x, double z, List<Shaft> others, double gap, boolean caves) {
+    private Shaft dig(SplittableRandom rnd, double x, double z, List<Shaft> others, double gap, boolean caves, boolean small) {
         int ix = (int) Math.round(x), iz = (int) Math.round(z);
         // cheap tests first
         if (Math.hypot(x - t.spawnX, z - t.spawnZ) < Math.max(t.clearR + 12, 28)) return null;
         for (Shaft o : others) if (Math.hypot(o.x[0] - x, o.z[0] - z) < gap) return null;
         CreatorTerrain.Ground g = t.eval(ix, iz);
-        if (!g.land || g.wet || g.plaza || g.ravine || g.t < 0.12 || g.toEdge < 10) return null;
-        if (g.top - g.bottom < 18) return null;
+        if (!g.land || g.wet || g.plaza || g.ravine || g.t < (small ? 0.05 : 0.12) || g.toEdge < (small ? 6 : 10)) return null;
+        if (g.top - g.bottom < (small ? 12 : 18)) return null;
         // into the hillside if there is one, so it looks like a cave mouth and not like a pit
         double gx = 0, gz = 0;
         for (int i = 0; i < 8; i++) {
             double a = i * Math.PI / 4;
-            CreatorTerrain.Ground e = t.eval((int) Math.round(x + Math.cos(a) * 7), (int) Math.round(z + Math.sin(a) * 7));
+            CreatorTerrain.Ground e = t.eval((int) Math.round(x + Math.cos(a) * (small ? 5 : 7)), (int) Math.round(z + Math.sin(a) * (small ? 5 : 7)));
             if (!e.land || e.wet) return null;
             gx += Math.cos(a) * e.top;
             gz += Math.sin(a) * e.top;
         }
-        double rise = Math.hypot(gx, gz) / 4 / 7;   // blocks up per block along the steepest way
+        double rise = Math.hypot(gx, gz) / 4 / (small ? 5 : 7);   // blocks up per block along the steepest way
         double yaw = rise > 0.15 ? Math.atan2(gz, gx) : rnd.nextDouble() * Math.PI * 2;
         double drop = Math.clamp(0.62 - rise * 0.4, 0.3, 0.62);
-        double depth = 14 + rnd.nextDouble() * 16;
+        double depth = small ? 6 + rnd.nextDouble() * 5 : 14 + rnd.nextDouble() * 16;
         double bend = (rnd.nextDouble() - 0.5) * 0.09;
-        double size = 2.3 + 0.9 * rnd.nextDouble();
+        double size = small ? 1.9 + 0.3 * rnd.nextDouble() : 2.3 + 0.9 * rnd.nextDouble();
+        double uneven = t.v21 ? 0.05 : 0.16;   // Pull #21: a floor that never drops two blocks at once
         List<double[]> path = new ArrayList<>();
         double px = x, pz = z, py = g.top + 1.2;
         int open = 0, after = -1;
         boolean joined = false;
         for (int i = 0; i < 70; i++) {
             CreatorTerrain.Ground e = t.eval((int) Math.round(px), (int) Math.round(pz));
-            double r = (i < 3 ? size + 0.6 : size) * (0.92 + 0.16 * rnd.nextDouble());
-            if (!e.land || e.wet || e.ravine || e.toEdge < r + 4 || py - r < e.bottom + 4) {
+            double r = (i < 3 ? size + (small ? 0.3 : 0.6) : size) * (1 - uneven / 2 + uneven * rnd.nextDouble());
+            if (!e.land || e.wet || e.ravine || e.toEdge < r + (small ? 2.5 : 4) || py - r < e.bottom + (small ? 3 : 4)) {
                 // out of rock: fine if it is already deep enough to be a cave
-                if (e.land && !e.wet && !e.ravine && g.top - py > 9 && path.size() > 8) break;
+                if (e.land && !e.wet && !e.ravine && g.top - py > (small ? 5 : 9) && path.size() > (small ? 5 : 8)) break;
                 return null;
             }
             double roof = e.top - (py + r);
@@ -598,11 +665,11 @@ final class LandV18 {
             pz += Math.sin(yaw) * 1.5;
             py -= drop * 1.5;
         }
-        if (path.size() < 8 || open == 0 || open >= path.size() - 2) return null;
+        if (path.size() < (small ? 6 : 8) || open == 0 || open >= path.size() - 2) return null;
         if (!joined) {   // a cave of its own at the end
             double[] e = path.get(path.size() - 1);
             CreatorTerrain.Ground eg = t.eval((int) Math.round(e[0]), (int) Math.round(e[2]));
-            double r = Math.min(5.0 + 2 * rnd.nextDouble(), Math.min(e[1] - eg.bottom - 3, eg.top - e[1] - 5));
+            double r = Math.min((small ? 3.0 : 5.0) + 2 * rnd.nextDouble(), Math.min(e[1] - eg.bottom - 3, eg.top - e[1] - 5));
             if (r > e[3] + 0.5) path.add(new double[]{e[0] + Math.cos(yaw) * r * 0.6, e[1] - e[3] * 0.8 + r * 0.8, e[2] + Math.sin(yaw) * r * 0.6, r});
         }
         Shaft q = new Shaft();
@@ -617,14 +684,84 @@ final class LandV18 {
         q.midX = (q.x[0] + q.x[n - 1]) / 2;
         q.midZ = (q.z[0] + q.z[n - 1]) / 2;
         for (int i = 0; i < n; i++) q.reach = Math.max(q.reach, Math.hypot(q.x[i] - q.midX, q.z[i] - q.midZ) + q.r[i] + 1);
-        return q;
+        return t.v21 && !sound(q) ? null : q;
+    }
+
+    /**
+     * Pull #21: looks at every column the entrance cuts, not only along its middle. No water beside a cut (it would drain
+     * into the cave), no ruin or other building over the mouth, and a way out on foot, one block up at a time.
+     */
+    private boolean sound(Shaft q) {
+        int x0 = (int) Math.floor(q.midX - q.reach) - 1, z0 = (int) Math.floor(q.midZ - q.reach) - 1, w = (int) Math.ceil(q.reach * 2) + 4;
+        int[] lo = new int[w * w], hi = new int[w * w];
+        CreatorTerrain.Ground[] at = new CreatorTerrain.Ground[w * w];
+        Shaft[] one = {q};
+        for (int i = 0; i < w * w; i++) {
+            int x = x0 + i / w, z = z0 + i % w;
+            lo[i] = Integer.MAX_VALUE;
+            boolean near = false;   // cheap test first
+            for (int k = 0; k < q.x.length && !near; k++) near = Math.abs(x - q.x[k]) <= q.r[k] + 2 && Math.abs(z - q.z[k]) <= q.r[k] + 2;
+            if (!near) continue;
+            CreatorTerrain.Ground g = at[i] = t.eval(x, z);
+            if (!g.land) continue;
+            int[] c = cuts(one, x, z, g.top, g.bottom);
+            if (c == null) continue;
+            lo[i] = c[0];
+            hi[i] = c[1];
+            if (c[1] >= g.top && t.extras.containsKey(CreatorTerrain.key(x, z))) return false;
+        }
+        for (int i = 0; i < w * w; i++) {
+            if (lo[i] == Integer.MAX_VALUE) continue;
+            int x = i / w, z = i % w;
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (x + dx < 0 || z + dz < 0 || x + dx >= w || z + dz >= w) continue;
+                    CreatorTerrain.Ground g = at[(x + dx) * w + z + dz];
+                    // water from top + 1 up: it needs two blocks of rock under and beside it
+                    if (g != null && g.land && g.fluidHi >= g.fluidLo && hi[i] >= g.top - 1) return false;
+                    if (g != null && !g.land) return false;
+                }
+            }
+        }
+        // on foot from the deepest point of the path to open ground
+        int n = q.x.length, start = -1;
+        for (int k = n - 1; k >= 0 && start < 0; k--) {
+            int i = ((int) Math.round(q.x[k]) - x0) * w + (int) Math.round(q.z[k]) - z0;
+            if (i >= 0 && i < w * w && lo[i] != Integer.MAX_VALUE) start = i;
+        }
+        if (start < 0) return false;
+        boolean[] seen = new boolean[w * w];
+        java.util.ArrayDeque<Integer> todo = new java.util.ArrayDeque<>();
+        seen[start] = true;
+        todo.add(start);
+        int[] step = {w, -w, 1, -1};
+        while (!todo.isEmpty()) {
+            int i = todo.poll();
+            for (int d : step) {
+                int j = i + d;
+                if (j < 0 || j >= w * w || d == 1 && j % w == 0 || d == -1 && i % w == 0 || seen[j] || at[j] == null) continue;
+                if (lo[j] == Integer.MAX_VALUE) {
+                    if (at[j].land && hi[i] >= at[i].top && at[j].top + 1 - lo[i] <= 1) return true;   // out on the grass
+                    continue;
+                }
+                if (Math.abs(lo[j] - lo[i]) > 1 || Math.min(hi[i], hi[j]) - Math.max(lo[i], lo[j]) < 1) continue;
+                seen[j] = true;
+                todo.add(j);
+            }
+        }
+        return false;
     }
 
     /** What the entrances cut out of this column as {lo, hi} pairs, or null. {@code hi == top} opens the surface. */
     @Nullable
     int[] cuts(int x, int z, int top, int bottom) {
+        return cuts(shafts, x, z, top, bottom);
+    }
+
+    @Nullable
+    private static int[] cuts(Shaft[] all, int x, int z, int top, int bottom) {
         int[] out = null;
-        for (Shaft q : shafts) {
+        for (Shaft q : all) {
             if (Math.hypot(x - q.midX, z - q.midZ) > q.reach) continue;
             double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
             for (int i = 0; i < q.x.length; i++) {

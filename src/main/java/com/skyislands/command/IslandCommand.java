@@ -8,7 +8,6 @@ import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.command.system.arguments.system.OptionalArg;
 import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredArg;
 import com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes;
-import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -26,8 +25,13 @@ import java.util.Optional;
  *
  * <p>Registered twice: as /island and as the short alias /i (same subcommands). Every subcommand must
  * be added in the constructor below so both copies get it.
+ *
+ * <p>Pull #22: typed alone it opens the island menu ({@link IslandMenuPage}), so it's a player command with
+ * subcommands now instead of a plain collection (which answers with its usage).
  */
-public final class IslandCommand extends AbstractCommandCollection {
+public final class IslandCommand extends AbstractPlayerCommand {
+
+    private final IslandService service;
 
     public IslandCommand(@Nonnull IslandService service) {
         this(service, "island", "Your floating island in the shared sky");
@@ -36,6 +40,7 @@ public final class IslandCommand extends AbstractCommandCollection {
     /** Same command under another name (used for the /i alias). Subcommand constructors must stay free of side effects. */
     public IslandCommand(@Nonnull IslandService service, @Nonnull String name, @Nonnull String description) {
         super(name, description);
+        this.service = service;
         // GUESS: makes the command available to regular (Adventure mode) players, not just operators.
         setPermissionGroup(GameMode.Adventure);
         addSubCommand(new Create(service));
@@ -62,8 +67,17 @@ public final class IslandCommand extends AbstractCommandCollection {
         addSubCommand(new com.skyislands.social.LangCommand());
         addSubCommand(new UnstuckCommand(service));
         addSubCommand(new com.skyislands.arrival.WelcomeCommand(service));
+        IslandCardCommands.addTo(this, service);   // Pull #22: nothing until the cards are on
         addSubCommand(new Help());   // Pull #14 (item 6): /i help and /island help
         addSubCommand(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // /i chat, in case another mod owns /chat
+        addSubCommand(new com.skyislands.social.DiscordInvite.Cmd());   // Pull #22: /i discord (EssentialsPlus's invite)
+    }
+
+    /** Pull #22: /i or /island alone. */
+    @Override
+    protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                           @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+        IslandMenuPage.open(service, player, ref, store, ctx.sender());
     }
 
     /** Pull #14 (item 6): every /i command a player can use, grouped, in the player's language. */
@@ -76,9 +90,9 @@ public final class IslandCommand extends AbstractCommandCollection {
             "Keeping order: /i kick, /i ban, /i unban, /i bans, /i log",
             "Votes and bounties: /i vote, /i top, /i bounties, /i turnin, /i bountytop",
             // Pull #15 (item 19): every player command the mod registers is listed now
-            "Market stalls: /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings",
+            "Market stalls: /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings, /market help",
             "You: /title, /achievements, /stats, /checklist",
-            "Other: /i rules, /i lang, /i copy, /i chat (English and French chats), /ic (island chat), /report, /skip (during the arrival ride), /i help",
+            "Other: /i (the island menu), /i rules, /i lang, /i copy, /en, /fr and /all (pick your chat), /i chat (chats on or off), /i discord (our Discord), /ic (island chat), /report, /skip (during the arrival ride), /i help",
     };
 
     static final class Help extends com.hypixel.hytale.server.core.command.system.basecommands.CommandBase {
@@ -89,12 +103,19 @@ public final class IslandCommand extends AbstractCommandCollection {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            for (String line : HELP_LINES) ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, line));
+            // Pull #25: a page with a heading per group, where the chat used to fill up
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("All commands").sign(com.skyislands.ui.Sheet.Sign.HELP).hint("You can write /i or /island.");
+            for (int i = 1; i < HELP_LINES.length; i++) {
+                String[] part = com.skyislands.social.Fr.text(ctx, HELP_LINES[i]).split(" ?: ", 2);
+                if (part.length == 2) sheet.head(part[0]);
+                sheet.line(part[part.length - 1]);
+            }
+            sheet.open(ctx);
         }
     }
 
     static void say(CommandContext ctx, String text) {
-        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "[Sky Islands] " + text));
+        ctx.sendMessage(com.skyislands.social.Tone.TEXT.raw(ctx, "[Sky Islands] " + text));
     }
 
     /** /island create : opens the island creator menu; its settings drive generation. */
@@ -260,25 +281,30 @@ public final class IslandCommand extends AbstractCommandCollection {
     /** /island delete <number> : type it twice within 30 seconds to delete one of your own islands. */
     static final class Delete extends AbstractPlayerCommand {
         private final IslandService service;
-        private final RequiredArg<Integer> number;
 
         Delete(IslandService service) {
             super("delete", "Delete one of your own islands (type it twice to confirm)");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.number = withRequiredArg("number", "Which of your islands (see /island list)", ArgTypes.INTEGER);
+            MultiWord.addTo(this, "Delete one of your islands by its number (see /island list)", "number", 1,
+                    (ctx, store, ref, player, world, text) -> delete(ctx, player, world, MultiWord.number(text)));
         }
 
+        /** Alone: the only island they have. With more islands a number has to be typed. */
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            int have = service.registry().findAllByOwner(player.getUuid().toString()).size();
+            delete(ctx, player, world, have == 1 ? 1 : 0);
+        }
+
+        private void delete(CommandContext ctx, PlayerRef player, World world, int n) {
             if (!IslandService.isSkyWorld(world)) {
                 say(ctx, "Go to the sky world first, then delete your island from there.");
                 return;
             }
             String uuid = player.getUuid().toString();
             List<IslandPlot> mine = service.registry().findAllByOwner(uuid);
-            int n = ctx.get(number);
             if (mine.isEmpty()) {
                 say(ctx, "You don't have an island to delete.");
                 return;

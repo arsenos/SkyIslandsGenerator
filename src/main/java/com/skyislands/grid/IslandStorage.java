@@ -48,6 +48,8 @@ public final class IslandStorage {
             if (o.has("trustedPlayers")) {
                 o.getAsJsonArray("trustedPlayers").forEach(t -> trusted.add(t.getAsString()));
             }
+            // Pull #21: it was being deleted when the server stopped; IslandService.resumeDeletes finishes that
+            if (o.has("deleting") && o.get("deleting").getAsBoolean()) IslandRegistry.DELETING.add(o.get("id").getAsString());
             result.add(new IslandPlot(
                     o.get("id").getAsString(),
                     o.get("ownerUuid").getAsString(),
@@ -99,6 +101,7 @@ public final class IslandStorage {
             o.add("trustedPlayers", trusted);
             o.addProperty("built", p.built());
             o.addProperty("createdAtMillis", p.createdAtMillis());
+            if (!p.isStarter() && IslandRegistry.DELETING.contains(p.id())) o.addProperty("deleting", true);
             if (p.offsetX() != 0 || p.offsetZ() != 0) {
                 o.addProperty("offsetX", p.offsetX());
                 o.addProperty("offsetZ", p.offsetZ());

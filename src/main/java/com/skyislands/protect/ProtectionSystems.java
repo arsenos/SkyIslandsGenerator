@@ -512,7 +512,13 @@ public final class ProtectionSystems {
             if (t == null) return;
             Vector3d pos = t.getPosition();
             IslandPlot plot = protection.plotAt((int) Math.floor(pos.x), (int) Math.floor(pos.z));
-            if (plot == null) return;
+            if (plot == null) {
+                // Pull #21: the world's PvP switch is on now, so the open sky between islands has to be closed here
+                damage.setCancelled(true);
+                PlayerRef who = buffer.getComponent(attacker, PlayerRef.getComponentType());
+                if (who != null) protection.tell(who, "You can't fight in the open sky, only on islands with PvP on.");
+                return;
+            }
             if (plot.isStarter() || !IslandFlags.get().get(plot.id(), IslandFlags.Flag.PVP)) {
                 damage.setCancelled(true);
                 PlayerRef who = buffer.getComponent(attacker, PlayerRef.getComponentType());

@@ -1,0 +1,22 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// One card. The gear is green and the row is bright while the card is in use.
+Group {
+  Anchor: (Height: 54);
+  Group #Plain { Anchor: (Left: 0, Right: 0, Top: 2, Height: 50); Background: (TexturePath: "ClockRow.png", HorizontalBorder: 14, VerticalBorder: 8); }
+  Group #Bright { Anchor: (Left: 0, Right: 0, Top: 2, Height: 50); Background: (TexturePath: "ClockRowSelected.png", HorizontalBorder: 14, VerticalBorder: 8); Visible: false; }
+
+  Group {
+    LayoutMode: Left;
+    Anchor: (Full: 0);
+    Padding: (Left: 14, Right: 10);
+    Group { Anchor: (Width: 36, Height: 36, Top: 9, Right: 8); Group #Online { Anchor: (Full: 0); Background: "GearOnline.png"; Visible: false; } Group #Away { Anchor: (Full: 0); Background: "GearAway.png"; } }
+    Label #Name { Anchor: (Width: 250); Style: (...$S.@InfoTitleLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+    Label #Info { FlexWeight: 1; Style: (...$S.@HintLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+    Label #InUse { Anchor: (Width: 120); Style: (...$S.@RowLabel, TextColor: $S.@Teal, HorizontalAlignment: Center); }
+    $S.@SmallGoldKey #Use { @Text = "Use"; @Anchor = (Width: 120, Top: 4, Right: 4); }
+    $S.@SmallPurpleKey #Edit { @Text = "Change"; @Anchor = (Width: 132, Top: 4, Right: 4); }
+    $S.@SmallRedKey #Delete { @Text = "Delete"; @Anchor = (Width: 140, Top: 4); }
+  }
+}

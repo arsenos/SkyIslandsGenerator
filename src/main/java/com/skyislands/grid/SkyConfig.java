@@ -27,6 +27,8 @@ import java.nio.file.Path;
  *   "terrainV17SinceMillis": ...,  // filled in automatically: islands made after this get the Pull #17 shapes
  *   "terrainV18SinceMillis": ...,  // filled in automatically: islands made after this get the Pull #18 land options
  *   "terrainV19SinceMillis": ...,  // filled in automatically: islands made after this get the Pull #19 water and structures
+ *   "terrainV21SinceMillis": ...,  // filled in automatically: islands made after this get the Pull #21 water and cave fixes
+ *   "terrainV27SinceMillis": ...,  // filled in automatically: islands made after this get the Pull #27 towers, gears and veins
  *   "autoIslandOnFirstJoin": false, // true = new players get a random island right away (old behaviour)
  *   "operatorAllowlist": ["YourName"], // ops lockdown: only these players get full rights from the op sync
  *   "tiers": [                     // rank tiers; a player gets the highest tier whose permission
@@ -42,6 +44,16 @@ public final class SkyConfig {
 
     public static long createCooldownMillis() {
         return CREATE_COOLDOWN_SECONDS * 1000L;
+    }
+
+    /** Pull #21: the shorter wait when the last island was at most {@link #SMALL_ISLAND_WIDTH} blocks wide. */
+    public static volatile int CREATE_COOLDOWN_SMALL_SECONDS = 300;
+    public static final int SMALL_ISLAND_WIDTH = 600;
+
+    /** The wait after making an island this wide. 0 = the width isn't known: the long wait. */
+    public static long createCooldownMillis(int lastWidth) {
+        boolean small = lastWidth > 0 && lastWidth <= SMALL_ISLAND_WIDTH;
+        return small ? Math.min(CREATE_COOLDOWN_SMALL_SECONDS, CREATE_COOLDOWN_SECONDS) * 1000L : createCooldownMillis();
     }
 
     /**
@@ -69,6 +81,8 @@ public final class SkyConfig {
         int perPlayer = clamp(get(o, "maxIslandsPerPlayer", 1), 0, 1000);
         int cooldown = clamp(get(o, "islandCreateCooldownSeconds", 600), 0, 7 * 24 * 3600);
         CREATE_COOLDOWN_SECONDS = cooldown;
+        int cooldownSmall = clamp(get(o, "islandCreateCooldownSmallSeconds", 300), 0, 7 * 24 * 3600);
+        CREATE_COOLDOWN_SMALL_SECONDS = cooldownSmall;
         int buffer = clamp(get(o, "bufferBlocksPerSide", SkyGrid.BUFFER_BLOCKS_PER_SIDE), 20, 5000);
         // Top height of NEW islands. Sky left above = 319 - top; depth for the underside = top - 8.
         int elevMin = clamp(get(o, "elevationMin", IslandSettings.ELEVATION_MIN),
@@ -99,6 +113,10 @@ public final class SkyConfig {
         SkyGrid.TERRAIN_V18_SINCE_MILLIS = v18Since;
         long v19Since = o.has("terrainV19SinceMillis") ? o.get("terrainV19SinceMillis").getAsLong() : System.currentTimeMillis();
         SkyGrid.TERRAIN_V19_SINCE_MILLIS = v19Since;
+        long v21Since = o.has("terrainV21SinceMillis") ? o.get("terrainV21SinceMillis").getAsLong() : System.currentTimeMillis();
+        SkyGrid.TERRAIN_V21_SINCE_MILLIS = v21Since;
+        long v27Since = o.has("terrainV27SinceMillis") ? o.get("terrainV27SinceMillis").getAsLong() : System.currentTimeMillis();
+        SkyGrid.TERRAIN_V27_SINCE_MILLIS = v27Since;
         IslandSettings.ELEVATION_MIN = elevMin;
         IslandSettings.ELEVATION_MAX = elevMax;
 
@@ -146,12 +164,15 @@ public final class SkyConfig {
         out.addProperty("elevationMin", elevMin);
         out.addProperty("elevationMax", elevMax);
         out.addProperty("islandCreateCooldownSeconds", cooldown);
+        out.addProperty("islandCreateCooldownSmallSeconds", cooldownSmall);
         out.addProperty("terrainV7SinceMillis", v7Since);
         out.addProperty("cavesV9SinceMillis", v9Caves);
         out.addProperty("cavePoolsSinceMillis", poolsSince);
         out.addProperty("terrainV17SinceMillis", v17Since);
         out.addProperty("terrainV18SinceMillis", v18Since);
         out.addProperty("terrainV19SinceMillis", v19Since);
+        out.addProperty("terrainV21SinceMillis", v21Since);
+        out.addProperty("terrainV27SinceMillis", v27Since);
         out.addProperty("autoIslandOnFirstJoin", autoIsland);
         com.google.gson.JsonArray allowArr = new com.google.gson.JsonArray();
         allow.forEach(allowArr::add);

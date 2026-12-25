@@ -2,6 +2,7 @@ package com.skyislands.worldgen;
 
 import com.skyislands.grid.IslandSettings;
 import com.skyislands.grid.IslandSettings.Ruins;
+import com.skyislands.util.Clockwork;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayDeque;
@@ -43,6 +44,9 @@ final class StructuresV19 {
     private static final Ruins[] ALL = {Ruins.WEATHERED_PILLARS, Ruins.OVERGROWN_RUINS, Ruins.WATCHTOWERS, Ruins.TEMPLES,
             Ruins.PYRAMIDS, Ruins.VILLAGE, Ruins.GRAVEYARDS, Ruins.OLD_BRIDGES, Ruins.ARENAS, Ruins.STONE_GATES,
             Ruins.GIANT_HEADS, Ruins.OBELISKS, Ruins.SKY_SHIPS, Ruins.SKELETONS};
+    /** Pull #27: the mix of an island made since then. The old list stays as it is, so older islands never change. */
+    private static final Ruins[] ALL27 = java.util.stream.Stream.concat(java.util.Arrays.stream(ALL),
+            java.util.stream.Stream.of(Ruins.CLOCKWORK_TOWERS, Ruins.GIANT_GEARS)).toArray(Ruins[]::new);
 
     /** Half the width it needs, in blocks. */
     private double room(Ruins k) {
@@ -58,6 +62,8 @@ final class StructuresV19 {
             case ARENAS -> 3 + 10 * scale;
             case VILLAGE -> 14;
             case OLD_BRIDGES -> 6;   // only its middle: the pillars reach down to any ground
+            case CLOCKWORK_TOWERS -> 5.5;
+            case GIANT_GEARS -> 6 + 6 * scale;
             default -> 6;
         };
     }
@@ -67,7 +73,7 @@ final class StructuresV19 {
         return switch (k) {
             case VILLAGE -> 9;   // every house looks for flat ground itself
             case OLD_BRIDGES -> 30;
-            case WATCHTOWERS, OBELISKS, GIANT_HEADS, PYRAMIDS -> 5;
+            case WATCHTOWERS, OBELISKS, GIANT_HEADS, PYRAMIDS, CLOCKWORK_TOWERS, GIANT_GEARS -> 5;
             default -> 4;
         };
     }
@@ -82,7 +88,8 @@ final class StructuresV19 {
         int n = Math.clamp((int) Math.round(Math.PI * R * R / 15000.0 * (0.25 + 2.4 * amount)), kinds.size(), 6 + (int) Math.round(24 * amount));
         for (int i = 0; i < n; i++) {
             Ruins k = kinds.get(i % kinds.size());
-            if (k == Ruins.MIXED) k = ALL[rnd.nextInt(ALL.length)];
+            Ruins[] all = t.v27 ? ALL27 : ALL;
+            if (k == Ruins.MIXED) k = all[rnd.nextInt(all.length)];
             double need = room(k);
             for (int tries = 0; tries < 160; tries++) {
                 double a = rnd.nextDouble() * Math.PI * 2, d = Math.sqrt(rnd.nextDouble()) * R * 0.9;
@@ -137,6 +144,8 @@ final class StructuresV19 {
             case OBELISKS -> obelisk();
             case SKY_SHIPS -> ship();
             case SKELETONS -> skeleton();
+            case CLOCKWORK_TOWERS -> clockworkTower();
+            case GIANT_GEARS -> giantGears();
             default -> { return false; }
         }
         return true;
@@ -519,6 +528,48 @@ final class StructuresV19 {
     }
 
     /** A tall stone needle with glowing crystal in it, on a small square. */
+    /** Pull #27: a copper tower with a gear for a clock on every side, a stair inside and a crystal on its roof. */
+    private void clockworkTower() {
+        int base = highest(-4, -4, 4, 4), h = 12 + rnd.nextInt(4), foot = BlockPalette.id(Clockwork.Part.STONE.names);
+        for (int u = -4; u <= 4; u++) for (int v = -4; v <= 4; v++) if (Math.hypot(u, v) <= 3.7) fill(u, base, v, foot);
+        for (Clockwork.Cell c : Clockwork.tower(h)) {
+            // a wall broken off here takes the roof and the clock over it along
+            if (c.y() > left(Math.clamp(c.x(), -3, 3), Math.clamp(c.z(), -3, 3), h) && (c.y() <= h || decay > 0.2 && worn(c.x(), c.z()) > 1 - decay)) continue;
+            put(c.x(), base + c.y(), c.z(), BlockPalette.id(c.part().names));
+        }
+    }
+
+    /** Pull #27: two huge gears that stand half in the ground, tooth in tooth, and a small one that lies beside them. */
+    private void giantGears() {
+        double r1 = Math.round(4.4 + 4 * scale), r2 = Math.round(2.4 + 2 * scale);
+        int m1 = (int) -r2, m2 = (int) (r1 - 1);
+        int y1 = highest(m1 - 2, 0, m1 + 2, 1) + (int) Math.round(r1 * 0.45), y2 = highest(m2 - 1, 0, m2 + 1, 1) + (int) Math.round(r2 * 0.5);
+        wheel(m1, y1, r1 + 0.4, Clockwork.Part.PURPLE);
+        wheel(m2, y2, r2 + 0.4, Clockwork.Part.TEAL);
+        int fv = -4, flat = highest(-3, fv - 3, 3, fv + 3) + 1, under = BlockPalette.id(Clockwork.Part.RIVETS.names);
+        for (int u = -3; u <= 3; u++) {
+            for (int v = -3; v <= 3; v++) {
+                Clockwork.Part p = Clockwork.gear(u, v, 3.7, Clockwork.Part.GOLD);
+                if (p == null || gone(u, v)) continue;
+                fill(u, flat - 1, fv + v, under);
+                put(u, flat, fv + v, BlockPalette.id(p.names));
+            }
+        }
+    }
+
+    private void wheel(int u, int y, double radius, Clockwork.Part crystal) {
+        for (Clockwork.Cell c : Clockwork.wheel(radius, crystal)) {
+            if (gone(c.x() + u, c.y())) continue;
+            boolean old = c.part() == Clockwork.Part.COPPER && Noise.random01(seed ^ 0x27C2L, wx(c.x() + u, c.z()), c.y(), wz(c.x() + u, c.z())) < 0.3;
+            put(u + c.x(), y + c.y(), c.z(), BlockPalette.id((old ? Clockwork.Part.RIVETS : c.part()).names));
+        }
+    }
+
+    /** True where a piece of a gear has broken off. */
+    private boolean gone(int a, int b) {
+        return worn(a, b) > 1.12 - 0.62 * decay;
+    }
+
     private void obelisk() {
         int base = highest(-3, -3, 3, 3), h = 9 + rnd.nextInt(6);
         int top = h - (int) Math.round(decay * h * 0.45 * rnd.nextDouble());

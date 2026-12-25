@@ -7,6 +7,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.WorldConfig;
 import com.skyislands.IslandService;
 
+import javax.annotation.Nonnull;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.Executors;
@@ -29,7 +30,10 @@ public final class IslandWorldMaker {
     private IslandWorldMaker() {
     }
 
-    public static synchronized void install() {
+    private static IslandService service;
+
+    public static synchronized void install(@Nonnull IslandService islands) {
+        service = islands;
         stop();
         timer = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "SkyIslands-WorldMaker");
@@ -49,7 +53,9 @@ public final class IslandWorldMaker {
             Universe u = Universe.get();
             if (u == null) return;
             for (World w : u.getWorlds().values()) {
-                if (IslandService.isSkyWorld(w)) return;   // there is an island world: nothing to do
+                if (!IslandService.isSkyWorld(w)) continue;
+                ready(w);
+                return;   // there is an island world: nothing to make
             }
             Path path = u.validateWorldPath(NAME);
             if (Files.exists(path)) {
@@ -75,12 +81,26 @@ public final class IslandWorldMaker {
         }
     }
 
+    /** Pull #21: what has to happen once there is an island world: its PvP switch, and deletes a restart cut short. */
+    public static void ready(@Nonnull World w) {
+        IslandService s = service;
+        if (s == null) return;
+        try {
+            com.skyislands.protect.WorldPvp.turnOn(w);
+            World now = IslandService.currentSkyWorld();
+            if (w == now) w.execute(() -> s.resumeDeletes(w));
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not finish setting up " + w.getName());
+        }
+    }
+
     private static void done(World w, Throwable err) {
         if (err != null || w == null) {
             LOG.at(Level.WARNING).withCause(err).log("[SkyIslands] The new island world " + NAME + " didn't start");
         } else {
             LOG.at(Level.INFO).log("[SkyIslands] Island world " + w.getName() + " is up. New players are sent there"
                     + " from the server's default world; the Starter Lobby, market and boards are built in it.");
+            ready(w);
         }
     }
 }

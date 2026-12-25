@@ -1,0 +1,10 @@
+{
+  "Spawners": [
+    { "SpawnerId": "SkyIslands_Burst_Gold_Local" },
+    { "SpawnerId": "SkyIslands_BurstGear_Local" }
+  ],
+  "LifeSpan": 1.6,
+  "CullDistance": 64,
+  "BoundingRadius": 3,
+  "IsImportant": true
+}

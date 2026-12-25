@@ -1,0 +1,154 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+$C.@PageOverlay {}
+
+// The main menu (/i): one big gold gear with a purple crystal on top. The four small gears on its rim pick the group of keys
+// in the middle; the picked one is gold, lit, and turns. The Java shows one group (#Page0 to #Page3) and one lit gear.
+@PlateLabel = LabelStyle(...$S.@SectionLabel, FontSize: 13, HorizontalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8);
+
+@TabGear = Group {
+  @Anchor = Anchor();
+  @Off = "ClockTab0.png";
+  Anchor: (...@Anchor, Width: 214, Height: 164);
+};
+
+Group #Frame {
+  Anchor: (Width: 1420, Height: 1040);
+
+  Group { Anchor: (Left: 230, Top: 74, Width: 960, Height: 960); Background: "ClockMenu.png"; }
+  Group { Anchor: (Left: 632, Top: 0, Width: 156, Height: 184); Background: "ClockCrystal.png"; }
+  Sprite { Anchor: (Left: 520, Top: 300, Width: 14, Height: 14); TexturePath: "ClockTwinkle.png"; Frame: (Width: 14, Height: 14, PerRow: 6, Count: 6); FramesPerSecond: 3; }
+  Sprite { Anchor: (Left: 902, Top: 282, Width: 14, Height: 14); TexturePath: "ClockTwinkle.png"; Frame: (Width: 14, Height: 14, PerRow: 6, Count: 6); FramesPerSecond: 4; }
+  Sprite { Anchor: (Left: 560, Top: 850, Width: 14, Height: 14); TexturePath: "ClockTwinkle.png"; Frame: (Width: 14, Height: 14, PerRow: 6, Count: 6); FramesPerSecond: 3; }
+
+  // the four small gears
+  Group #Tab0 {
+    Anchor: (Left: 70, Top: 270, Width: 214, Height: 168);
+    Button #TabGear0 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab0.png"), Hovered: (Background: "ClockTab0Hovered.png"), Pressed: (Background: "ClockTab0Hovered.png"), Sounds: $C.@ButtonSounds); Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignHome.png"; } }
+    Group #TabOn0 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Visible: false; Sprite { Anchor: (Full: 0); TexturePath: "ClockTab0On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; } Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignHome.png"; } }
+    Group { Anchor: (Left: 0, Top: 122, Width: 214, Height: 40); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); Padding: (Horizontal: 26); Label #ColIsland { Anchor: (Full: 0); Text: "Your island"; Style: @PlateLabel; } }
+  }
+  Group #Tab1 {
+    Anchor: (Left: 70, Top: 670, Width: 214, Height: 168);
+    Button #TabGear1 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab1.png"), Hovered: (Background: "ClockTab1Hovered.png"), Pressed: (Background: "ClockTab1Hovered.png"), Sounds: $C.@ButtonSounds); Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignMap.png"; } }
+    Group #TabOn1 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Visible: false; Sprite { Anchor: (Full: 0); TexturePath: "ClockTab1On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; } Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignMap.png"; } }
+    Group { Anchor: (Left: 0, Top: 122, Width: 214, Height: 40); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); Padding: (Horizontal: 26); Label #ColExplore { Anchor: (Full: 0); Text: "Explore"; Style: @PlateLabel; } }
+  }
+  Group #Tab2 {
+    Anchor: (Left: 1136, Top: 270, Width: 214, Height: 168);
+    Button #TabGear2 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab2.png"), Hovered: (Background: "ClockTab2Hovered.png"), Pressed: (Background: "ClockTab2Hovered.png"), Sounds: $C.@ButtonSounds); Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignGift.png"; } }
+    Group #TabOn2 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Visible: false; Sprite { Anchor: (Full: 0); TexturePath: "ClockTab2On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; } Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignGift.png"; } }
+    Group { Anchor: (Left: 0, Top: 122, Width: 214, Height: 40); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); Padding: (Horizontal: 26); Label #ColRewards { Anchor: (Full: 0); Text: "Votes and rewards"; Style: @PlateLabel; } }
+  }
+  Group #Tab3 {
+    Anchor: (Left: 1136, Top: 670, Width: 214, Height: 168);
+    Button #TabGear3 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab3.png"), Hovered: (Background: "ClockTab3Hovered.png"), Pressed: (Background: "ClockTab3Hovered.png"), Sounds: $C.@ButtonSounds); Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignHelp.png"; } }
+    Group #TabOn3 { Anchor: (Left: 47, Top: 0, Width: 120, Height: 120); Visible: false; Sprite { Anchor: (Full: 0); TexturePath: "ClockTab3On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; } Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignHelp.png"; } }
+    Group { Anchor: (Left: 0, Top: 122, Width: 214, Height: 40); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); Padding: (Horizontal: 26); Label #ColHelp { Anchor: (Full: 0); Text: "Help"; Style: @PlateLabel; } }
+  }
+
+  // the night disc: title, hint, keys, close
+  Label #PageTitle { Anchor: (Left: 550, Top: 246, Width: 320, Height: 34); Text: "Island menu"; Style: $S.@TitleLabel; }
+  Group { Anchor: (Left: 450, Top: 282, Width: 520, Height: 22); Background: "ClockRule.png"; }
+  Label #Hint { Anchor: (Left: 460, Top: 306, Width: 500, Height: 40); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
+
+  Group #Page0 {
+    Anchor: (Left: 426, Top: 358, Width: 568, Height: 368);
+    Visible: false;
+    // for a player without an island: one big key
+    $S.@GoldKey #MakeBig { @Text = "Make my island"; @Anchor = (Left: 74, Top: 70, Width: 420); Visible: false; }
+    Group {
+      LayoutMode: Top;
+      Anchor: (Left: 0, Top: 0, Width: 283, Height: 276);
+      $S.@SmallPurpleKey #Home { @Text = "Go home"; }
+      $S.@SmallTealKey #Info { @Text = "Island info"; }
+      $S.@SmallTealKey #Perms { @Text = "Visitor settings"; }
+      $S.@SmallTealKey #Trust { @Text = "Trusted players"; }
+      $S.@SmallTealKey #Partners { @Text = "Partners"; }
+      $S.@SmallTealKey #Name { @Text = "Name and arrival"; }
+    }
+    Group {
+      LayoutMode: Top;
+      Anchor: (Right: 0, Top: 0, Width: 283, Height: 276);
+      $S.@SmallGoldKey #Make { @Text = "Make my island"; }
+      $S.@SmallTealKey #Visitors { @Text = "Who visited"; }
+      $S.@SmallTealKey #Log { @Text = "Block log"; }
+      $S.@SmallTealKey #Border { @Text = "Show my border"; }
+      $S.@SmallTealKey #Characters { @Text = "Character Cards"; }
+      $S.@SmallTealKey #Card { @Text = "Island Cards"; }
+    }
+    Group {
+      LayoutMode: Top;
+      Anchor: (Left: 0, Right: 0, Top: 276, Height: 92);
+      $S.@SmallTealKey #SetVisit { @Text = "Visitors arrive where I stand"; }
+      $S.@SmallTealKey #SetVisitSpawn { @Text = "Visitors arrive at the island spawn"; }
+    }
+  }
+
+  Group #Page1 {
+    Anchor: (Left: 426, Top: 358, Width: 568, Height: 360);
+    LayoutMode: Top;
+    Visible: false;
+    $S.@PurpleKey #List { @Text = "Islands to visit"; @Anchor = (Left: 74, Width: 420); }
+    $S.@PurpleKey #Map { @Text = "Sky map"; @Anchor = (Left: 74, Width: 420); }
+    $S.@PurpleKey #Market { @Text = "Market island"; @Anchor = (Left: 74, Width: 420); }
+    $S.@PurpleKey #Lobby { @Text = "Starter lobby"; @Anchor = (Left: 74, Width: 420); }
+    $S.@TealKey #Waypoints { @Text = "Where things are"; @Anchor = (Left: 74, Width: 420); }
+    $S.@RedKey #Stuck { @Text = "I'm stuck"; @Anchor = (Left: 74, Width: 420); }
+  }
+
+  Group #Page2 {
+    Anchor: (Left: 426, Top: 358, Width: 568, Height: 360);
+    Visible: false;
+    Group {
+    LayoutMode: Top;
+    Anchor: (Left: 0, Right: 0, Top: 0, Height: 180);
+    $S.@GoldKey #Vote { @Text = "Vote for this island"; @Anchor = (Left: 74, Width: 420); }
+    $S.@TealKey #Bounties { @Text = "Sky Bounties"; @Anchor = (Left: 74, Width: 420); }
+    $S.@TealKey #TurnIn { @Text = "Hand in items"; @Anchor = (Left: 74, Width: 420); }
+    }
+    Group {
+      LayoutMode: Top;
+      Anchor: (Left: 0, Top: 190, Width: 283, Height: 92);
+      $S.@SmallTealKey #Top { @Text = "Top islands"; }
+      $S.@SmallTealKey #BountyTop { @Text = "Bounty ranking"; }
+    }
+    Group {
+      LayoutMode: Top;
+      Anchor: (Right: 0, Top: 190, Width: 283, Height: 92);
+      $S.@SmallTealKey #Achievements { @Text = "Achievements"; }
+      $S.@SmallTealKey #Stats { @Text = "My stats"; }
+    }
+  }
+
+  Group #Page3 {
+    Anchor: (Left: 426, Top: 358, Width: 568, Height: 360);
+    Visible: false;
+    Group {
+    LayoutMode: Top;
+    Anchor: (Left: 0, Right: 0, Top: 0, Height: 60);
+    $S.@GoldKey #Checklist { @Text = "First steps"; @Anchor = (Left: 74, Width: 420); }
+    }
+    Group {
+      LayoutMode: Top;
+      Anchor: (Left: 0, Top: 70, Width: 283, Height: 184);
+      $S.@SmallTealKey #Welcome { @Text = "Replay the arrival"; }
+      $S.@SmallTealKey #MarketHelp { @Text = "Market guide"; }
+      $S.@SmallTealKey #Rules { @Text = "Server rules"; }
+      $S.@SmallTealKey #Commands { @Text = "All commands"; }
+    }
+    Group {
+      LayoutMode: Top;
+      Anchor: (Right: 0, Top: 70, Width: 283, Height: 184);
+      $S.@SmallTealKey #Lang { @Text = "Language"; }
+      $S.@SmallTealKey #ChatEn { @Text = "English chat"; }
+      $S.@SmallTealKey #ChatFr { @Text = "French chat"; }
+      $S.@SmallPurpleKey #Discord { @Text = "Our Discord"; }
+    }
+  }
+
+  $S.@PurpleKey #Close { @Text = "Close"; @Anchor = (Left: 600, Top: 736, Width: 220); }
+}
+
+$C.@BackButton {}

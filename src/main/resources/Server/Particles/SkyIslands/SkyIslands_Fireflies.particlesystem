@@ -2,7 +2,9 @@
   "Spawners": [
     {
       "SpawnerId": "SkyIslands_Fireflies_Local"
-    }
+    },
+    { "SpawnerId": "SkyIslands_Fireflies_Gold_Local" },
+    { "SpawnerId": "SkyIslands_Fireflies_Teal_Local" }
   ],
   "LifeSpan": 7,
   "CullDistance": 48,

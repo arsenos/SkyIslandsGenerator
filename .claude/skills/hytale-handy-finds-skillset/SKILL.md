@@ -1,0 +1,51 @@
+---
+name: hytale-handy-finds-skillset
+description: Checked Hytale server facts for this mod (class, method and event names, .ui rules, pictures, economy, moderation, blocks, other mods, build and tests). Use before writing or checking Hytale plugin code, .ui files or assets in this repo.
+---
+
+# HytaleHandyFindsSkillset
+
+An index. Read "Traps everywhere", then **only the category you need**. Don't read them all.
+
+Checked on **Hytale server 0.8.3** (revision 0c944668). After a Hytale update, check a name again before trusting it.
+
+## Categories
+
+| File | What's in it | Our code that uses it |
+|---|---|---|
+| [finds/menus-hud.md](finds/menus-hud.md) | Menus (pages), layers on screen (HUD), `.ui` files, late updates, text sizes | `ui`, `command/*Page`, `cards/CardHuds`, `cards/CardScreen`, `social/ChatLine`, `arrival/WelcomePage` |
+| [finds/pictures.md](finds/pictures.md) | PNGs in the mod, pictures made while the server runs, avatars | `cards/PictureSender`, `PictureQueue`, `AvatarSource`, `AvatarPictures`, `DiscordPicture` |
+| [finds/events-clicks.md](finds/events-clicks.md) | Which events fire, which never do, clicks on players, threads | `protect`, `cards/CharacterCard`, `PlayerJoinListener`, `moderation/ChatFilter` |
+| [finds/commands-permissions.md](finds/commands-permissions.md) | Arguments, quotes, running a command from code, permissions | `command`, `moderation/ModCommand`, `social/Ranks` |
+| [finds/economy-market.md](finds/economy-market.md) | EssentialsPlus money, safe purchases | `market` |
+| [finds/moderation-voice.md](finds/moderation-voice.md) | Kick, tempban, ban list, voice chat and voice mute, PvP switch | `moderation`, `social/VoiceChat`, `protect/WorldPvp` |
+| [finds/blocks-assets.md](finds/blocks-assets.md) | Block names, NPC roles, particles (system or spawner), how `Assets.zip` is laid out | `worldgen/BlockPalette`, `eggs`, `ArrivalService` (landing sparkles), `src/main/resources/Server` |
+| [finds/other-mods.md](finds/other-mods.md) | What the installed mods do and how we may use them | everything reached by reflection |
+| [finds/build-tests.md](finds/build-tests.md) | Build, tests, looking a name up fast, decompiling | `tools/pull-22-tests`, `build.gradle` |
+| [friend-from-zip/README-FROM-A-FRIEND.md](friend-from-zip/README-FROM-A-FRIEND.md) | Notes from a friend's zip (Dec 25, 2026). **From a friend, not checked.** Notes only, nothing run | nothing yet |
+
+## Marks
+
+- **[ran]** in version 0.12.0, which runs on Sam's server
+- **[jar]** read in `HytaleServer.jar`, `Assets.zip` or the other mod's jar; not seen in game
+- **[outside]** tried outside the game (a test, or the real web service)
+- **[not tested]** a conclusion or a design nobody has tried in game
+
+## Traps everywhere
+
+1. **Never guess a name.** `scripts/find.sh Name` shows the class and its methods in a second. A guessed name broke Sam's build in Pull #19.
+2. **The world thread:** touch players, entities, blocks, menus and HUDs only inside `world.execute(...)`. Files, internet, pictures and other
+   mods' answers go on a thread of their own, never waiting on the world thread.
+3. **A late answer needs a check:** the player may have left, changed world or closed the menu. For a menu: `OpenPages.isOpen`, else say it
+   in chat. An update to a closed menu can make the next menu's buttons dead.
+4. **A picture's path set from Java starts at `UI/Custom/`**, but inside a `.ui` file it starts at that file's folder.
+5. **`PlayerInteractEvent` exists but is never fired.** A class in the jar is no proof that it's used: look for who creates it.
+6. **Another mod's class: reflection only**, with a fallback, so our mod still loads without it.
+7. **A timer can come a few ms early.** Compare the time again, and set the timer again if it isn't over.
+8. **Money and items:** a purchase ends in one way only (`market/Sale`). A payment without an answer is never sent again by itself.
+
+## Keeping this useful
+
+At the end of a session, add what was newly confirmed to its category: one or two lines, with its mark. Fix or remove what turned out wrong. When
+Sam has tested something in game, change its mark. Our own words and names only: no code from Hytale or other mods, no Hytale files, no
+passwords, links with keys, or players' ids. A new category gets a line in the table above.

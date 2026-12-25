@@ -5,60 +5,56 @@ $C.@PageOverlay {}
 
 // Welcome page after the arrival (and /welcome): three short panels, then "Create my island".
 Group #Frame {
-  Anchor: (Width: 860, Height: 640);
-  Background: (Color: #c9a85a(0.75));
-  Padding: (Full: 1);
+  Anchor: (Width: 940, Height: 740);
+  $S.@Frame {}
 
   Group #Panel {
     LayoutMode: Top;
-    Background: (Color: #0d1322(0.96));
-    Padding: (Full: 18, Top: 10);
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
 
-    Group #TitleBar {
-      LayoutMode: Center;
-      Anchor: (Height: 40);
-      Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
-      Label #PageTitle { Text: "Welcome to Sky Islands"; Style: $S.@TitleLabel; }
-      Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
-    }
+    Label #PageTitle { Anchor: (Height: 34); Text: "Welcome to Sky Islands"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 8); }
 
-    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 10); }
-
+    // One gear for each page: the one you're on is gold and turns
     Group {
       LayoutMode: Left;
-      Anchor: (Height: 28);
-      Label #Heading { FlexWeight: 1; Style: $S.@SectionLabel; }
-      Label #StepLabel { Anchor: (Width: 80); Style: (...$S.@HintLabel, HorizontalAlignment: End); }
+      Anchor: (Height: 40, Bottom: 8);
+      $S.@SectionPlate #HeadingPlate { @Anchor = (Width: 640); }
+      Group { FlexWeight: 1; }
+      Group #Dot0 { Anchor: (Width: 36, Height: 36, Top: 2, Right: 4); Group #Off0 { Anchor: (Full: 0); Background: "GearAway.png"; } Sprite #On0 { Anchor: (Left: -2, Top: -2, Width: 40, Height: 40); TexturePath: "ClockGearTop.png"; Frame: (Width: 88, Height: 88, PerRow: 4, Count: 12); FramesPerSecond: 4; Visible: false; } }
+      Group #Dot1 { Anchor: (Width: 36, Height: 36, Top: 2, Right: 4); Group #Off1 { Anchor: (Full: 0); Background: "GearAway.png"; } Sprite #On1 { Anchor: (Left: -2, Top: -2, Width: 40, Height: 40); TexturePath: "ClockGearTop.png"; Frame: (Width: 88, Height: 88, PerRow: 4, Count: 12); FramesPerSecond: 4; Visible: false; } }
+      Group #Dot2 { Anchor: (Width: 36, Height: 36, Top: 2, Right: 4); Group #Off2 { Anchor: (Full: 0); Background: "GearAway.png"; } Sprite #On2 { Anchor: (Left: -2, Top: -2, Width: 40, Height: 40); TexturePath: "ClockGearTop.png"; Frame: (Width: 88, Height: 88, PerRow: 4, Count: 12); FramesPerSecond: 4; Visible: false; } }
+      Label #StepLabel { Anchor: (Width: 60); Style: (...$S.@HintLabel, HorizontalAlignment: End); }
     }
-    $S.@ThinRule { @Anchor = (Top: 4, Bottom: 10); }
 
     Group #ContentArea {
       FlexWeight: 1;
       LayoutMode: TopScrolling;
-      ScrollbarStyle: $C.@DefaultScrollbarStyle;
+      ScrollbarStyle: $S.@ClockScrollbar;
       Padding: (Left: 6, Right: 6);
 
       Group #Rows { LayoutMode: Top; }
     }
 
-    Label #StatusText {
-      Anchor: (Height: 24, Top: 4);
-      Style: (...$S.@StatusLabel, TextColor: #dcc07e);
-    }
-
-    $S.@ThinRule { @Anchor = (Top: 4); }
+    Label #StatusText { Anchor: (Height: 24, Top: 4); Style: (...$S.@ValueLabel, FontSize: 14, HorizontalAlignment: Center); }
 
     Group #Footer {
       LayoutMode: Left;
-      Anchor: (Height: 42, Top: 10);
+      Anchor: (Height: 60);
 
-      $S.@CancelButton #Back { @Text = "Back"; @Anchor = (Width: 140); }
+      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 170); }
       Group { FlexWeight: 1; }
-      $S.@CancelButton #Later { @Text = "Later"; @Anchor = (Width: 140, Right: 12); }
-      $S.@PrimaryButton #Next { @Text = "Next"; @Anchor = (Width: 180); }
-      $S.@PrimaryButton #Create { @Text = "Create my island"; @Anchor = (Width: 240); }
+      // Pull #22, item 4: hidden while EssentialsPlus has no Discord invite (the Java sets its visibility)
+      $S.@SmallTealKey #Discord { @Text = "Our Discord"; @Anchor = (Width: 190, Top: 7, Right: 4); }
+      $S.@SmallPurpleKey #Later { @Text = "Later"; @Anchor = (Width: 150, Top: 7, Right: 4); }
+      $S.@GoldKey #Next { @Text = "Next"; @Anchor = (Width: 190); }
+      $S.@GoldKey #Create { @Text = "Create my island"; @Anchor = (Width: 330); }
     }
   }
+
+  $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignHome.png"; }
 }
 
 $C.@BackButton {}

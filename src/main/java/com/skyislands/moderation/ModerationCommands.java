@@ -53,21 +53,46 @@ public final class ModerationCommands {
             super("mute", "Mute a player in chat: <player> [minutes] (no minutes = until unmuted)");
             this.player = withRequiredArg("player", "An online player", ArgTypes.PLAYER_REF);
             this.minutes = withOptionalArg("minutes", "How long, in minutes", ArgTypes.INTEGER);
+            addUsageVariant(new MuteFor());   // "mute Sam 10" without --minutes=
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            PlayerRef target = ctx.get(player);
-            if (IslandProtection.isAdmin(target)) {
-                say(ctx, target.getUsername() + " is an admin and can't be muted.");
-                return;
-            }
-            int min = ctx.provided(minutes) ? ctx.get(minutes) : 0;
-            ChatFilter.mute(target.getUuid().toString(), target.getUsername(), min);
-            String how = min > 0 ? " for " + min + " minute(s)" : " until unmuted";
-            say(ctx, target.getUsername() + " is muted" + how + "." + offNote());
-            target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] You have been muted" + how + ". See /rules.").color("#ff9c9c"));
+            adminMute(ctx, ctx.get(player), ctx.provided(minutes) ? ctx.get(minutes) : 0);
         }
+    }
+
+    /** /islandadmin mute <player> <minutes> */
+    static final class MuteFor extends CommandBase {
+        private final RequiredArg<PlayerRef> player;
+        private final RequiredArg<Integer> minutes;
+
+        MuteFor() {
+            super("Mute a player in chat for some minutes");
+            this.player = withRequiredArg("player", "An online player", ArgTypes.PLAYER_REF);
+            this.minutes = withRequiredArg("minutes", "How long, in minutes", ArgTypes.INTEGER);
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            adminMute(ctx, ctx.get(player), ctx.get(minutes));
+        }
+    }
+
+    private static void adminMute(CommandContext ctx, PlayerRef target, int min) {
+        if (IslandProtection.isAdmin(target)) {
+            say(ctx, target.getUsername() + " is an admin and can't be muted.");
+            return;
+        }
+        mute(ctx, target, min);
+    }
+
+    /** Shared by /islandadmin mute and /mod mute; 0 minutes = until unmuted. */
+    static void mute(CommandContext ctx, PlayerRef target, int min) {
+        ChatFilter.mute(target.getUuid().toString(), target.getUsername(), min);
+        String how = min > 0 ? " for " + min + " minute(s)" : " until unmuted";
+        say(ctx, target.getUsername() + " is muted" + how + "." + offNote());
+        target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] You have been muted" + how + ". See /i rules.").color(com.skyislands.social.Tone.NO.hex));
     }
 
     static final class Unmute extends CommandBase {
@@ -80,23 +105,27 @@ public final class ModerationCommands {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String arg = ctx.get(name).trim();
-            String uuid = ChatFilter.mutedUuidByName(arg);
-            if (uuid == null) {
-                try {
-                    uuid = UUID.fromString(arg).toString();
-                } catch (IllegalArgumentException ignored) {
-                    // not a UUID
-                }
-            }
-            if (uuid == null || !ChatFilter.unmute(uuid)) {
-                say(ctx, arg + " isn't muted. See /islandadmin mutes.");
-                return;
-            }
-            say(ctx, arg + " can chat again.");
-            PlayerRef online = com.skyislands.IslandService.onlinePlayer(uuid);
-            if (online != null) online.sendMessage(com.skyislands.social.Fr.raw(online, "[Sky Islands] You can chat again."));
+            unmute(ctx, ctx.get(name).trim());
         }
+    }
+
+    /** Shared by /islandadmin unmute and /mod unmute. */
+    static void unmute(CommandContext ctx, String arg) {
+        String uuid = ChatFilter.mutedUuidByName(arg);
+        if (uuid == null) {
+            try {
+                uuid = UUID.fromString(arg).toString();
+            } catch (IllegalArgumentException ignored) {
+                // not a UUID
+            }
+        }
+        if (uuid == null || !ChatFilter.unmute(uuid)) {
+            say(ctx, arg + " isn't muted.");
+            return;
+        }
+        say(ctx, arg + " can chat again.");
+        PlayerRef online = com.skyislands.IslandService.onlinePlayer(uuid);
+        if (online != null) online.sendMessage(com.skyislands.social.Fr.raw(online, "[Sky Islands] You can chat again."));
     }
 
     static final class Mutes extends CommandBase {
@@ -106,9 +135,13 @@ public final class ModerationCommands {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            List<String> list = ChatFilter.muteList();
-            say(ctx, list.isEmpty() ? "Nobody is muted." + offNote() : "Muted: " + String.join(", ", list) + offNote());
+            mutes(ctx);
         }
+    }
+
+    static void mutes(CommandContext ctx) {
+        List<String> list = ChatFilter.muteList();
+        say(ctx, list.isEmpty() ? "Nobody is muted." + offNote() : "Muted: " + String.join(", ", list) + offNote());
     }
 
     static final class ReloadFilter extends CommandBase {
@@ -147,48 +180,51 @@ public final class ModerationCommands {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String arg = ctx.get(name).trim();
-            int min = ctx.get(minutes);
-            if (min < 1 || min > GriefLog.KEEP_DAYS * 24 * 60) {
-                say(ctx, "Minutes must be from 1 to " + (GriefLog.KEEP_DAYS * 24 * 60) + ".");
-                return;
-            }
-            String uuid = null;
-            String shown = arg;
-            PlayerRef online = null;
-            try {
-                online = com.hypixel.hytale.server.core.universe.Universe.get()
-                        .getPlayerByUsername(arg, com.hypixel.hytale.server.core.NameMatching.EXACT_IGNORE_CASE);
-            } catch (RuntimeException ignored) {
-                // offline
-            }
-            if (online != null) {
-                uuid = online.getUuid().toString();
-                shown = online.getUsername();
-            }
-            if (uuid == null) uuid = GriefLog.uuidByName(arg);
-            if (uuid == null) uuid = ModIO.uuidOrNull(arg);
-            if (uuid == null) {
-                say(ctx, "No player called " + arg + " in the grief log (last " + GriefLog.KEEP_DAYS + " days).");
-                return;
-            }
-            String known = GriefLog.nameOfPlayer(uuid);
-            if (known != null) shown = known;
-            PlayerRef staff = null;
-            try {
-                if (ctx.isPlayer()) staff = com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(ctx.sender().getUuid());
-            } catch (RuntimeException ignored) {
-                // console
-            }
-            final PlayerRef to = staff;
-            final String who = shown;
-            ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + senderName(ctx) + " started a rollback of "
-                    + who + " (" + min + " min)");
-            GriefLog.rollback(uuid, min, line -> {
-                String text = "Rollback " + who + ": " + line;
-                if (to != null) to.sendMessage(com.skyislands.social.Fr.raw(to, "[Sky Islands] " + text));
-                else ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + text);
-            });
+            rollback(ctx, ctx.get(name).trim(), ctx.get(minutes));
         }
+    }
+
+    /** Shared by /islandadmin rollback and /mod rollback. */
+    static void rollback(CommandContext ctx, String arg, int min) {
+        if (min < 1 || min > GriefLog.KEEP_DAYS * 24 * 60) {
+            say(ctx, "Minutes must be from 1 to " + (GriefLog.KEEP_DAYS * 24 * 60) + ".");
+            return;
+        }
+        String uuid = null;
+        String shown = arg;
+        PlayerRef online = null;
+        try {
+            online = com.hypixel.hytale.server.core.universe.Universe.get()
+                    .getPlayerByUsername(arg, com.hypixel.hytale.server.core.NameMatching.EXACT_IGNORE_CASE);
+        } catch (RuntimeException ignored) {
+            // offline
+        }
+        if (online != null) {
+            uuid = online.getUuid().toString();
+            shown = online.getUsername();
+        }
+        if (uuid == null) uuid = GriefLog.uuidByName(arg);
+        if (uuid == null) uuid = ModIO.uuidOrNull(arg);
+        if (uuid == null) {
+            say(ctx, "No player called " + arg + " in the grief log (last " + GriefLog.KEEP_DAYS + " days).");
+            return;
+        }
+        String known = GriefLog.nameOfPlayer(uuid);
+        if (known != null) shown = known;
+        PlayerRef staff = null;
+        try {
+            if (ctx.isPlayer()) staff = com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(ctx.sender().getUuid());
+        } catch (RuntimeException ignored) {
+            // console
+        }
+        final PlayerRef to = staff;
+        final String who = shown;
+        ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + senderName(ctx) + " started a rollback of "
+                + who + " (" + min + " min)");
+        GriefLog.rollback(uuid, min, line -> {
+            String text = "Rollback " + who + ": " + line;
+            if (to != null) to.sendMessage(com.skyislands.social.Fr.raw(to, "[Sky Islands] " + text));
+            else ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + text);
+        });
     }
 }

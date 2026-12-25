@@ -1,0 +1,69 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Pull #25: the list page. Every menu button that used to answer with a long list in the chat opens this one:
+// island info, visitors, block log, places, top islands, bounties and their ranking, achievements, stats, first steps,
+// rules and commands. ui/SheetPage fills it.
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 900, Height: 860);
+  $S.@Frame {}
+
+  Group #Panel {
+    LayoutMode: Top;
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
+
+    Label #PageTitle { Anchor: (Height: 34); Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 6); }
+    Label #Hint { Anchor: (Height: 40, Bottom: 4); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); Visible: false; }
+    Group #Goal {
+      LayoutMode: Left;
+      Anchor: (Height: 36, Bottom: 8);
+      Visible: false;
+      $S.@ClockBar #Progress { @Anchor = (Width: 700); }
+      Label #GoalText { FlexWeight: 1; Style: (...$S.@ValueLabel, HorizontalAlignment: End); }
+    }
+
+    Group #Rows {
+      LayoutMode: TopScrolling;
+      ScrollbarStyle: $S.@ClockScrollbar;
+      FlexWeight: 1;
+    }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 60, Top: 8);
+      $S.@PurpleKey #Close { @Text = "Close"; @Anchor = (Width: 160); }
+      $S.@PurpleKey #Menu { @Text = "Menu"; @Anchor = (Width: 160, Left: 8); }
+      Group { FlexWeight: 1; }
+      Group #Pager {
+        LayoutMode: Left;
+        Anchor: (Width: 366);
+        Visible: false;
+        $S.@SmallPurpleKey #Prev { @Text = "Previous"; @Anchor = (Width: 136, Top: 7); }
+        Label #PageLabel { Anchor: (Width: 94); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
+        $S.@SmallPurpleKey #Next { @Text = "Next"; @Anchor = (Width: 136, Top: 7); }
+      }
+      $S.@GoldKey #Go { @Anchor = (Width: 270); Visible: false; }
+    }
+  }
+
+  $S.@TopGears {}
+  // the list's own sign, in the middle of the top gear: Java shows one
+  Group #SignHelp { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignHelp.png"; Visible: false; }
+  Group #SignStar { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignStar.png"; Visible: false; }
+  Group #SignStats { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignStats.png"; Visible: false; }
+  Group #SignBounty { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignBounty.png"; Visible: false; }
+  Group #SignTrophy { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignTrophy.png"; Visible: false; }
+  Group #SignMap { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignMap.png"; Visible: false; }
+  Group #SignMarket { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignMarket.png"; Visible: false; }
+  Group #SignLog { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignLog.png"; Visible: false; }
+  Group #SignVisitor { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignVisitor.png"; Visible: false; }
+  Group #SignRules { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignRules.png"; Visible: false; }
+  Group #SignCheck { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignCheck.png"; Visible: false; }
+  Group #SignHome { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignHome.png"; Visible: false; }
+}
+
+$C.@BackButton {}

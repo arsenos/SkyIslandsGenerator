@@ -56,7 +56,7 @@ public final class PortalService {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static final String PREFIX = "[Sky Islands] ";
-    private static final String ANNOUNCE_COLOR = "#d9b65c";
+    private static final String ANNOUNCE_COLOR = com.skyislands.social.Tone.NEWS.hex;
 
     public static final String WORLD_A = "SkyPortal_A";
     /** Older layout's second world: never created, loaded or entered now. */
@@ -692,6 +692,7 @@ public final class PortalService {
             if (p.shortcutBuilt) verifyShortcut(host, p, now);
             if (!p.shortcutBuilt) buildShortcut(host, p);
             else copyLobbyGate(host, p);
+            if (p.shortcutBuilt) resetSign(host, p);   // Pull #21
             World sw = Universe.get().getWorld(p.survivalWorld);
             if (sw != null) {
                 if (!p.spawnKnown) findSpawn(sw, p);
@@ -700,6 +701,26 @@ public final class PortalService {
             }
         }
         clearStaleGates();
+    }
+
+    /** Pull #21: the sign with the next reset time beside the lobby gate, in every sky world that has the gate. */
+    private static void resetSign(World host, PortalState.Portal p) {
+        long next = state.nextResetMillis;
+        List<World> worlds = new ArrayList<>(otherSkyWorlds(host));
+        worlds.removeIf(w -> !p.shortcutIn(w.getName()));
+        worlds.add(host);
+        for (World w : worlds) {
+            if (w.getPlayerCount() <= 0) continue;
+            String job = "sign:" + w.getName();
+            if (!claim(job)) continue;
+            if (!postToWorld(w, () -> {
+                try {
+                    ResetSign.update(w, p.shortcutX, p.shortcutY, p.shortcutZ, next);
+                } finally {
+                    JOBS.remove(job);
+                }
+            })) JOBS.remove(job);
+        }
     }
 
     private static volatile long lastVerify;
@@ -991,6 +1012,8 @@ public final class PortalService {
                     return;
                 }
                 if (floor == PortalFrames.NONE) floor = top;
+                int standing = PortalFrames.standingFloor(cs, sx, sz, top + 30, top - 30);
+                if (standing != PortalFrames.NONE) floor = standing;   // repair it where it is, never one on top of it
                 if (!PortalFrames.build(cs, sx, floor, sz)) {
                     waiting("lobby gate", PortalFrames.problem);
                     return;
@@ -1195,6 +1218,19 @@ public final class PortalService {
 
     // ------------------------------------------------------------------ Pull #14: lit gates
 
+    /** Pull #26: the block under the survival gate on this world's Starter Lobby, or null when there is none. Any thread. */
+    @Nullable
+    public static int[] lobbyGate(@Nonnull World world) {
+        synchronized (LOCK) {
+            if (state == null || !state.enabled || state.weekIndex <= 0) return null;
+            boolean host = world.getName().equalsIgnoreCase(state.hostWorld);
+            for (PortalState.Portal p : state.portals) {
+                if (KEY.equalsIgnoreCase(p.key) && p.shortcutBuilt && (host || p.shortcutIn(world.getName()))) return new int[]{p.shortcutX, p.shortcutY, p.shortcutZ};
+            }
+        }
+        return null;
+    }
+
     /** Swirl in the opening of each built gate, so it looks lit (Sam: "add a swirl and glow to the portal"). */
     // Pull #15 (item 6): sky-blue see-through fill with a slow swirl; no green sparkle fallback any more (Sam: "the
     // sparkles look awful"). If the fill particle is missing the gate just shows no fill, and the log says so.
@@ -1296,6 +1332,7 @@ public final class PortalService {
             return;
         }
         discover(pr, p);
+        com.skyislands.util.Bursts.on(pr, com.skyislands.util.Bursts.PURPLE);   // Pull #26: for the players who stay behind
         IslandService.teleport(pr, sw, new Transform(p.spawnX, p.spawnY, p.spawnZ));
         com.skyislands.social.Checklist.tick(pr, com.skyislands.social.Checklist.PORTAL);
     }
@@ -1319,6 +1356,7 @@ public final class PortalService {
             pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + "The way back is closed for now. Try /island lobby."));
             return;
         }
+        com.skyislands.util.Bursts.on(pr, com.skyislands.util.Bursts.PURPLE);
         IslandService.teleport(pr, w, lobbyGateArrival(p));
     }
 

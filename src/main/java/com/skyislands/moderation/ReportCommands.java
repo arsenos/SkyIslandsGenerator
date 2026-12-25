@@ -159,7 +159,10 @@ public final class ReportCommands {
             super("reports", "Staff: list and handle player reports");
             setPermissionGroup(GameMode.Adventure);
             addUsageVariant(new ReportsAction());
-            addUsageVariant(new ReportsActionNote());
+            com.skyislands.command.MultiWord.addTo(this, "Staff: close a report with a note", java.util.List.of("action", "id"), "note", 1, 20,
+                    (ctx, store, ref, player, world, lead, text) -> {
+                        if (!denied(ctx, player)) action(ctx, player, lead.get(0), lead.get(1), text);
+                    });
         }
 
         @Override
@@ -187,29 +190,6 @@ public final class ReportCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             if (denied(ctx, player)) return;
             action(ctx, player, ctx.get(action), ctx.get(id), "");
-        }
-    }
-
-    /** /reports close <id> <note> */
-    static final class ReportsActionNote extends AbstractPlayerCommand {
-        private final RequiredArg<String> action;
-        private final RequiredArg<String> id;
-        private final RequiredArg<String> note;
-
-        ReportsActionNote() {
-            super("Staff: close a report with a note");
-            setPermissionGroup(GameMode.Adventure);
-            this.action = withRequiredArg("action", "close", ArgTypes.STRING);
-            this.id = withRequiredArg("id", "Report number", ArgTypes.STRING);
-            this.note = withRequiredArg("note", "What was done", ArgTypes.STRING);
-            CommandText.allowExtraWords(this);
-        }
-
-        @Override
-        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
-                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            if (denied(ctx, player)) return;
-            action(ctx, player, ctx.get(action), ctx.get(id), CommandText.rest(ctx, "reports", 2, ctx.get(note)));
         }
     }
 }

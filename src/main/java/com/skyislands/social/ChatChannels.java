@@ -25,10 +25,25 @@ import java.util.logging.Level;
  * chats until they turn one off with /chat en off or /chat fr off (saved in chat-channels.json). The mod sends each
  * reader their own line, so rank and titles show in the reader's language (the server's own line is cancelled,
  * which also keeps EssentialsPlus from sending a second copy). Island chat (/ic) is unchanged.
+ * <p>
+ * Pull #21: /en, /fr and /all pick the chat a player talks in (and turn the other one off or on); with a message they
+ * send just that one line there. The pick is saved in the same file as "talk:en", "talk:fr" or "talk:all".
  */
 public final class ChatChannels {
 
     private static final Map<UUID, Set<String>> OFF = new ConcurrentHashMap<>();
+    /** Pull #21: talking to both chats at once. */
+    public static final String ALL = "all";
+    private static final String TALK = "talk:";
+    static final String BLUE = "#5aa9ff", RED = Tone.NO.hex;
+    /** The chat each player picked with /en, /fr or /all; nobody here = the chat of their language, as before. */
+    private static final Map<UUID, String> TALKS = new ConcurrentHashMap<>();
+    /** Players who were just asked "turn that chat on?": which chat, and until when Y or N counts. */
+    private record Asked(String channel, long until) {
+    }
+
+    private static final Map<UUID, Asked> ASKED = new ConcurrentHashMap<>();
+    private static final long ASK_MS = 60_000L;
     private static volatile Path file;
 
     private ChatChannels() {
@@ -37,12 +52,17 @@ public final class ChatChannels {
     static void load(@Nonnull Path f) {
         file = f;
         OFF.clear();
+        TALKS.clear();
         try {
             if (!Files.exists(f)) return;
             JsonObject o = JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject();
             for (var e : o.entrySet()) {
                 Set<String> s = ConcurrentHashMap.newKeySet();
-                for (var v : e.getValue().getAsJsonArray()) s.add(v.getAsString());
+                for (var v : e.getValue().getAsJsonArray()) {
+                    String word = v.getAsString();
+                    if (word.startsWith(TALK)) TALKS.put(UUID.fromString(e.getKey()), word.substring(TALK.length()));
+                    else s.add(word);
+                }
                 if (!s.isEmpty()) OFF.put(UUID.fromString(e.getKey()), s);
             }
         } catch (Exception e) {
@@ -50,17 +70,19 @@ public final class ChatChannels {
         }
     }
 
-    private static void save() {
+    private static synchronized void save() {
         Path f = file;
         if (f == null) return;
         try {
             JsonObject o = new JsonObject();
-            OFF.forEach((id, s) -> {
-                if (s.isEmpty()) return;
+            Set<UUID> ids = new java.util.HashSet<>(OFF.keySet());
+            ids.addAll(TALKS.keySet());
+            for (UUID id : ids) {
                 var arr = new com.google.gson.JsonArray();
-                s.forEach(arr::add);
-                o.add(id.toString(), arr);
-            });
+                OFF.getOrDefault(id, Set.of()).forEach(arr::add);
+                if (TALKS.containsKey(id)) arr.add(TALK + TALKS.get(id));
+                if (!arr.isEmpty()) o.add(id.toString(), arr);
+            }
             Files.writeString(f, SocialStore.GSON.toJson(o), StandardCharsets.UTF_8);
         } catch (Exception e) {
             SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not save chat-channels.json");
@@ -90,14 +112,26 @@ public final class ChatChannels {
      * line to everyone who hears that language's chat; the caller cancels the server's own line.
      */
     public static void send(@Nonnull PlayerRef sender, @Nonnull String text) {
-        String channel = Lang.FR.equals(Lang.of(sender)) ? Lang.FR : Lang.EN;
-        String tag = channel.equals(Lang.FR) ? "[FR] " : "[EN] ";
+        send(sender, text, talksIn(sender));
+    }
+
+    /** Pull #21: the chat this player's normal lines go to: "en", "fr" or "all". */
+    @Nonnull
+    public static String talksIn(@Nonnull PlayerRef p) {
+        String t = TALKS.get(p.getUuid());
+        return t != null ? t : Lang.FR.equals(Lang.of(p)) ? Lang.FR : Lang.EN;
+    }
+
+    private static void send(PlayerRef sender, String text, String channel) {
+        boolean all = ALL.equals(channel);
+        String tag = all ? "[EN+FR] " : channel.equals(Lang.FR) ? "[FR] " : "[EN] ";
         String color = channel.equals(Lang.FR) ? "#bfe3ff" : "#ffffff";
         String en = Chat.prefix(sender, Lang.EN), fr = Chat.prefix(sender, Lang.FR);
         for (PlayerRef reader : Universe.get().getPlayers()) {
             try {
                 boolean self = reader.getUuid().equals(sender.getUuid());
-                if (!self && !hears(reader.getUuid(), channel)) continue;
+                boolean hears = all ? hears(reader.getUuid(), Lang.EN) || hears(reader.getUuid(), Lang.FR) : hears(reader.getUuid(), channel);
+                if (!self && !hears) continue;
                 String prefix = Lang.FR.equals(Lang.of(reader)) ? fr : en;
                 reader.sendMessage(Message.raw(tag + prefix + sender.getUsername() + ": " + text).color(color));
             } catch (RuntimeException ignored) {
@@ -105,6 +139,68 @@ public final class ChatChannels {
             }
         }
         SocialStore.LOG.at(Level.INFO).log("[Chat] " + tag + sender.getUsername() + ": " + text);
+    }
+
+    /** Pull #21: /en, /fr or /all on its own: talk in that chat from now on; the other one goes off (/all: both on). */
+    static void switchTo(@Nonnull PlayerRef p, @Nonnull String channel) {
+        UUID id = p.getUuid();
+        ASKED.remove(id);
+        TALKS.put(id, channel);
+        Chat.forget(id);   // out of island chat, or the next line would still go there
+        set(id, Lang.EN, !channel.equals(Lang.FR));
+        set(id, Lang.FR, !channel.equals(Lang.EN));
+        showWhere(p);
+    }
+
+    /** Pull #21: /en hello: only this line goes there, nothing switches. */
+    static void sendOnce(@Nonnull PlayerRef p, @Nonnull String channel, @Nonnull String raw) {
+        String text = com.skyislands.moderation.ChatFilter.checkedLine(p, raw);
+        if (text == null) return;   // muted or too fast; they were told
+        send(p, text, channel);
+        if (!ALL.equals(channel) && !hears(p.getUuid(), channel)) {
+            ASKED.put(p.getUuid(), new Asked(channel, System.currentTimeMillis() + ASK_MS));
+            p.sendMessage(Fr.raw(p, Lang.FR.equals(channel)
+                    ? "The French chat is off for you, so you won't see the answers. Turn it on? Type Y or N."
+                    : "The English chat is off for you, so you won't see the answers. Turn it on? Type Y or N.").color(RED));
+        }
+    }
+
+    /** Pull #21: a chat line that answers the question above. True if it was one (then nobody else sees it). */
+    public static boolean answered(@Nonnull PlayerRef p, @Nonnull String text) {
+        Asked a = ASKED.get(p.getUuid());
+        if (a == null) return false;
+        if (System.currentTimeMillis() > a.until()) {
+            ASKED.remove(p.getUuid());
+            return false;
+        }
+        boolean yes, no;
+        switch (text.strip().toLowerCase(Locale.ROOT)) {
+            case "y", "yes", "o", "oui" -> { yes = true; no = false; }
+            case "n", "no", "non" -> { yes = false; no = true; }
+            default -> { yes = false; no = false; }
+        }
+        if (!yes && !no) return false;
+        ASKED.remove(p.getUuid());
+        if (yes) set(p.getUuid(), a.channel(), true);
+        p.sendMessage(Fr.raw(p, yes ? "It's on now." : "It stays off.").color(BLUE));
+        if (yes) showWhere(p);
+        return true;
+    }
+
+    /** Pull #21: the small blue line that says which chat you're in. Shown on joining and on every switch. */
+    public static void showWhere(@Nonnull PlayerRef p) {
+        if (!enabled()) return;
+        p.sendMessage(Fr.raw(p, where(p)).color(BLUE));
+        p.sendMessage(Fr.raw(p, "Switch with /en, /fr or /all.").color(BLUE));
+    }
+
+    /** Which chat this player talks in and sees, in English. */
+    static String where(@Nonnull PlayerRef p) {
+        String t = talksIn(p);
+        boolean en = hears(p.getUuid(), Lang.EN), fr = hears(p.getUuid(), Lang.FR);
+        return ALL.equals(t) ? "You're in both chats, English and French."
+                : Lang.FR.equals(t) ? (en ? "You're in the French chat. You see the English one too." : "You're in the French chat. The English one is off.")
+                : fr ? "You're in the English chat. You see the French one too." : "You're in the English chat. The French one is off.";
     }
 
     /** "/chat": what this player hears. */

@@ -1,0 +1,75 @@
+# Menus and HUD
+
+Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud` (HUD), `...server.core.ui` and `.ui.builder`.
+
+## Menus (pages)
+- Base classes `CustomUIPage` and `InteractiveCustomUIPage`; opened with `player.getPageManager().openCustomPage(ref, store, page)`. **[ran]**
+- `getPageManager().getCustomPage()` is the page that's open now, or null. `ui/OpenPages.isOpen(player, page)` wraps it. **[jar]**
+- `sendUpdate(cmd, false)` changes parts of an open page and keeps the rest, also what the player has typed. **[ran]**
+- **Late updates:** the server counts each page update and waits for the game to confirm it. One sent to a closed page is never confirmed, and
+  then clicks in the next menu are ignored. So check `isOpen` first. **[jar]**
+- Buttons: `events.addEventBinding(CustomUIEventBindingType.Activating, "#Button", EventData, false)`. A field's text comes along by naming
+  `"#Field.Value"` in the event data. Setting `.Value` of a text field or dropdown from Java works. **[ran]**
+- A button can run a command as the player: `CommandManager.get().handleCommand(sender, "island home")`; `PlayerRef` is a `CommandSender`. **[jar]**
+
+## Layers on screen (HUD)
+- Extend `CustomUIHud(player, key, zOrder)`, fill `build(cmd)`. `getHudManager().addCustomHud(player, hud)` shows it (no own `show()` needed),
+  `removeCustomHud(player, key)` takes it away, `getCustomHud(key)` is the one shown now. **[jar]**
+- Change it while shown: `hud.update(false, cmd)`. `true` would clear it first. Check first that `getCustomHud(key)` is still the same object
+  (`cards/CardHuds.change`). **[jar]**
+- A HUD takes no clicks. Each has its own key. Ours: Island Card zOrder 10, Character Card 11, chat line 9. **[not tested]**
+- Fading: nothing found.
+- **The chat box's place isn't in Hytale's files.** The blue chat line uses `chatLineLeft` and `chatLineBottom` in `social.json`. **[not tested]**
+
+## `.ui` files
+- Ours are in `src/main/resources/Common/UI/Custom/Pages/SkyIslands/`. From Java: `cmd.append("Pages/SkyIslands/Name.ui")`. **[ran]**
+- Shared pieces come from Hytale's common file as `$C.@Name`: `@PageOverlay`, `@BackButton`, `@TextField`, `@DropdownBox`, `@FloatSlider`. **[ran]**
+- **Several looks:** put one hidden `Group` per look in the `.ui` file (`Visible: false`) and set only `.Visible` from Java. Safer than a
+  path from Java. See `CharacterHud.ui`. **[jar]**
+- A plain colour from Java: `cmd.setObject("#X.Background", new PatchStyle().setColor(Value.of("#RRGGBB")))`. **[jar]**
+- A fixed picture isn't stretched when the `Group` has exactly its size. Ours are drawn at twice the size they're shown at. **[not tested]**
+- `LabelStyle`: `Wrap`, `ShrinkTextToFit` with `MinShrinkTextToFitFontSize` (for text on one line). Long wrapped text isn't shrunk, so we keep a second
+  label with smaller letters and pick one with `cards/TextFit`. **[not tested]**
+- The game's letters are Nunito Sans. `TextFit` has the average widths; the longest French texts were measured with it. **[outside]**
+
+## Texts for players
+- English in Java; the French line goes in `lang/fr-ui.txt` or `lang/fr-messages.txt` as `English => French`, `{}` for each changing part. A
+  missing line shows in English without an error, so search the file for every new text.
+- `Message.raw`, `Message.translation`, `Message.join`, and `.link(url)` for a clickable link. **[jar]**
+
+## Pictures and movement in menus (Dec 25, 2026)
+- **Moving picture:** `Sprite { TexturePath; Frame: (Width, Height, PerRow, Count); FramesPerSecond; }`, all frames in one PNG. Hytale's
+  `@DefaultSpinner` is one. `Frame` counts in shown pixels: half the size of an `X@2x.png`. `RepeatCount: 0` is forever; `Angle` turns it. **[jar]**, look **[not tested]**
+- **`X@2x.png`:** name `X.png` in the `.ui` file; the game takes the `@2x` one, at half its size. **[jar]**
+- **Button states:** `Default`, `Hovered`, `Pressed`, `Disabled`, each with `Background` and (for `TextButton`) `LabelStyle`. A text that moves with the
+  key: `VerticalAlignment` `Start`, `Center`, `End` in a box a bit taller than the line. **[jar]**, movement **[not tested]**
+- **Stretch without bending corners:** `(TexturePath, Border)` or `HorizontalBorder` and `VerticalBorder`. The middle stretches, so put rivets on their own. **[jar]**
+- `LabelStyle` has `OutlineColor`; Hytale uses it in the game's own `BossBar.ui` and `CombatText.ui`. No shadow. **[jar]**, look **[not tested]**
+- A `Sprite` whose `Anchor` differs from its `Frame` size is scaled (`GoblinBreach.ui`). **[jar]**
+- `ProgressBar`: `BarTexturePath`, and a picture at its end with `EffectTexturePath`, `EffectWidth`, `EffectHeight`, `EffectOffset`. **[jar]**
+- `tools/clockwork/UiPreview.java` draws a `.ui` file without the game and names texts that don't fit. **[outside]**
+- **Best place to check a `.ui` name:** the game's own 231 menu files, `%APPDATA%/Hytale/install/release/package/game/latest/Client/Data/Game/Interface`, and
+  the 166 server menus in `Assets.zip` (`Common/UI/Custom`). A name that's only in the documentation is a guess: `SliderStyle.Fill` is one.
+- **An item's picture:** `ItemIcon #Icon { Anchor; }`, then `cmd.set("#Icon.ItemId", id)`. Hytale's barter shop does it. An unknown id: use `"Unknown"`
+  (`ItemModule.exists(id)`). `ui/Clock.item` wraps it. **[jar]**
+- **An item's name in the player's language:** `cmd.set("#X.Text", Message.translation(item.getTranslationKey()))`. Check the key first with
+  `I18nModule.get().getMessage(I18nModule.DEFAULT_LANGUAGE, key)`, or a bare key can show. `ui/Clock.name` wraps it. **[jar]**
+- `ScrollbarStyle`: `Size`, `Spacing`, `OnlyVisibleWhenHovered`, `Background`, `Handle`, `HoveredHandle`, `DraggedHandle`. **[jar]**
+- A `Label` with `Wrap: true` and no height grows with its text inside a `LayoutMode: Top` group. **[jar]**
+- A key can't change its colour from Java: put it in the file once per colour and switch `Visible` (`ui/Clock.tab`, `Clock.key`).
+- The documentation: hytalemodding.dev, "Official Documentation", "Custom UI", "Type Documentation".
+
+## Messages on the screen
+- `NotificationUtil.sendNotification...(title, second line, icon, style)`; `EventTitleUtil.showEventTitleToPlayer(player, title, second line, major, icon,
+  duration, fade in, fade out)`. Both take an icon's path, **but the game's own title files (`InGame/Hud/EventTitle`) have no place for it**: only the notification shows one
+  (48 by 48). The version with a `boolean` is going away; use `EventTitleStyle.Major`. **[jar]**
+- A notification's icon path starts below `Common/`: `"NotificationIcons/SkyIslands/Vote.png"` for `Common/NotificationIcons/SkyIslands/Vote@2x.png` (Hytale does the
+  same with `Icons/AssetNotifications/...`). `player.getPacketHandler()` is its first argument. See `social/Notice`. **[jar]**
+- **Color of a name or floating text:** `nameplate.setColor(new Color(r, g, b))` (bytes), or one of 11 `NameColor`s. It's sent with the text. `new Nameplate(text)` on a player
+  drops the color they had. See `util/Names`. **[jar]**, look **[not tested]**
+- **Letters:** nameplates use the game's own letter set, without signs like a diamond, star, dot or arrow; `»` and accents exist (`Client/Data/Shared/NunitoSans-VariableFontGlyphs.json`). **[jar]**
+- `ItemContainer.countItemStacks(test)` adds up the amounts, not the number of stacks. **[jar]**
+- `MapMarker` has `markerImage` and `compassImage`. **[jar]**
+- **Own markers on the map (M) and compass:** `world.getWorldMapManager().addMarkerProvider(key, provider)`; `provider.update(world, player, collector)` is asked often, once per
+  player, so keep the list for a few seconds. `new MapMarkerBuilder(id, "X.png", transform).withName(Message).build()`, then `collector.addIgnoreViewDistance(marker)` (always) or
+  `add` (only nearby). The picture is `Common/UI/WorldMap/MapMarkers/X.png`, 64 by 64. See `hub/SkyMarkers`. **[jar]**, loads **[server]**, look **[not tested]**

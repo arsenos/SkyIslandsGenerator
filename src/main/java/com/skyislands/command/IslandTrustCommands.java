@@ -29,7 +29,7 @@ import java.util.UUID;
  * {@link IslandProtectCommands} (whose /island permissions is still used as is):
  *
  * /island trust &lt;player&gt; [build|visit|chest]  (invite = same; default build, as before)
- * /island chest list | done                     (which chests chest-level players may open)
+ * /island chest menu | list | done              (which chests chest-level players may open; menu since Pull #21)
  * /island untrust &lt;player&gt;                     (removes either level)
  * /island trusted                               (lists both levels)
  *
@@ -110,9 +110,12 @@ public final class IslandTrustCommands {
         // CHEST: pick which chests by opening them
         IslandTrust.addChestPlayer(fresh.id(), tUuid, target.getUsername());
         IslandTrust.startPicking(player.getUuid(), fresh.id(), tUuid, target.getUsername());
-        IslandCommand.say(ctx, "Now open each chest on " + where + " that " + target.getUsername()
-                + " may use (opening one again takes it back). You have " + (IslandTrust.PICK_MS / 1000)
-                + " seconds; /island chest done to finish. " + (isBuild ? "They can't build any more." : ""));
+        // Pull #21: a menu with every chest on the island; opening them one by one works as before
+        IslandCommand.say(ctx, "Tick the chests on " + where + " that " + target.getUsername() + " may open. "
+                + "Or close the menu and open each chest yourself in the next " + (IslandTrust.PICK_MS / 1000)
+                + " seconds (opening one again takes it back).");
+        if (isBuild) IslandCommand.say(ctx, target.getUsername() + " can't build any more.");
+        IslandChestsPage.open(service, player, fresh, tUuid);
     }
 
     /** /island trust <player> (build) */
@@ -132,7 +135,7 @@ public final class IslandTrustCommands {
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
-            if (plot != null) IslandSettingsPage.open(service, player, ref, store, plot, true);
+            if (plot != null) IslandSettingsPage.open(service, player, ref, store, plot, IslandSettingsPage.Tab.TRUST);
         }
     }
 
@@ -252,7 +255,7 @@ public final class IslandTrustCommands {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
             IslandPlot fresh = service.registry().findById(plot.id()).orElse(plot);
-            IslandSettingsPage.open(service, player, ref, store, fresh, true);   // batch 13 (item 29): the menu, plus the text below
+            IslandSettingsPage.open(service, player, ref, store, fresh, IslandSettingsPage.Tab.TRUST);   // batch 13 (item 29): the menu, plus the text below
             String where = IslandProtectCommands.label(service, fresh);
             Map<String, String> visit = IslandTrust.visitPlayers(fresh.id());
             Map<String, String> chest = IslandTrust.chestPlayers(fresh.id());
@@ -285,19 +288,23 @@ public final class IslandTrustCommands {
     /** /island chest list | done : chests shared with chest-level players. */
     static final class ChestCmd extends AbstractPlayerCommand {
         private final IslandService service;
-        private final RequiredArg<String> action;
 
         ChestCmd(IslandService service) {
-            super("chest", "Chests shared with chest-trusted players: list, or done to stop picking");
+            super("chest", "Chests shared with chest-trusted players: menu, list, or done to stop picking");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.action = withRequiredArg("action", "list or done", ArgTypes.STRING);
+            MultiWord.addTo(this, "menu, list, or done to stop picking", "action", 1,
+                    (ctx, store, ref, player, world, text) -> chest(ctx, player, text.toLowerCase(java.util.Locale.ROOT)));
         }
 
+        /** Alone: the menu. */
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            String a = ctx.get(action).trim().toLowerCase(java.util.Locale.ROOT);
+            chest(ctx, player, "menu");
+        }
+
+        private void chest(CommandContext ctx, PlayerRef player, String a) {
             if (a.equals("done")) {
                 IslandTrust.Pick p = IslandTrust.picking(player.getUuid());
                 IslandTrust.stopPicking(player.getUuid());
@@ -306,6 +313,10 @@ public final class IslandTrustCommands {
             }
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
+            if (a.equals("menu")) {   // Pull #21
+                IslandChestsPage.open(service, player, plot, null);
+                return;
+            }
             Map<String, String> chest = IslandTrust.chestPlayers(plot.id());
             if (chest.isEmpty()) {
                 IslandCommand.say(ctx, "No chests are shared. Use /island trust <player> chest, then open the chests to share.");

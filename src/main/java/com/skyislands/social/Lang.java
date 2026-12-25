@@ -45,6 +45,7 @@ public final class Lang {
         t("name.cleared", "Your island's name was removed.", "Le nom de ton île a été retiré.");
         t("name.bad", "That name isn't allowed. Use 2 to 24 letters, numbers or spaces, and no rude words.",
                 "Ce nom n'est pas permis. Utilise de 2 à 24 lettres, chiffres ou espaces, sans gros mots.");
+        t("name.long", "That name is too long: %s characters. It can have %s at most.", "Ce nom est trop long : %s caractères. Il peut en avoir %s au maximum.");
         // info card
         t("info.head", "Island: %s", "Île : %s");
         t("info.owner", "Owner: %s", "Propriétaire : %s");
@@ -143,7 +144,7 @@ public final class Lang {
 
     /** Sends a "[Sky Islands] ..." line in the player's language. */
     public static void say(@Nonnull PlayerRef player, @Nonnull String key, Object... args) {
-        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + t(player, key, args)));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + t(player, key, args)).color(Tone.TEXT.hex));
     }
 
     /** Sends the line to every online player, each in their own language. */

@@ -12,7 +12,6 @@ import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.core.util.EventTitleUtil;
 import com.skyislands.protect.StarterChest;
 
 import javax.annotation.Nonnull;
@@ -75,6 +74,7 @@ public final class WelcomeService {
             "Creator tools: staff only; don't try to get or use them as a player.",
             "Ranks: player, moderator and admin; don't pretend to be staff or ask staff for ranks.",
             "Rollbacks: staff can roll back griefing; rollbacks may not restore every item or block rotation.",
+            "Voice chat: the same rules count when you talk. No shouting, loud music or sounds to annoy people.",
             "## If rules are broken",
             "Staff go step by step: warning, mute, kick, temporary ban, permanent ban. Serious offences like cheating, hate speech or heavy griefing can skip steps.",
     };
@@ -110,6 +110,7 @@ public final class WelcomeService {
             "Outils de création : réservés à l'équipe; n'essaie pas de les obtenir comme joueur.",
             "Rangs : joueur, modérateur et admin; ne te fais pas passer pour l'équipe et ne demande pas de rang.",
             "Retours en arrière : l'équipe peut annuler un grief; tous les objets ou l'orientation des blocs ne reviennent pas toujours.",
+            "Chat vocal : les mêmes règles comptent quand tu parles. Pas de cris, de musique forte ni de sons pour déranger.",
             "## Si une règle n'est pas respectée",
             "L'équipe y va par étapes : avertissement, mise en sourdine, expulsion, bannissement temporaire, bannissement permanent. Les fautes graves comme la triche, les propos haineux ou un gros grief peuvent sauter des étapes.",
     };
@@ -195,12 +196,12 @@ public final class WelcomeService {
         }
         if (first && arrivalTakesOver) {
             player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Welcome! Your boat to the Starter Lobby is on its way."
-                    + (needKit ? " A glider, food and torches are in your inventory." : "")).color("#ffd84a"));
+                    + (needKit ? " A glider, food and torches are in your inventory." : "")).color(com.skyislands.social.Tone.NEWS.hex));
         } else if (first) {
             sendWelcome(player, needKit);
         } else {
-            player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Welcome back! /island create, /island list, /island map, /rules")
-                    .color("#7fd4ff"));
+            player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Welcome back! /island create, /island list, /island map, /i rules")
+                    .color(com.skyislands.social.Tone.HELP.hex));
         }
         if (needKit) {
             if (world != null) {
@@ -213,16 +214,12 @@ public final class WelcomeService {
     }
 
     private static void sendWelcome(PlayerRef player, boolean kit) {
-        try {
-            EventTitleUtil.showEventTitleToPlayer(player, com.skyislands.social.Fr.raw(player, "Welcome to The Floating Isles"),
-                    com.skyislands.social.Fr.raw(player, "Type /island create to make your island"), true);
-        } catch (RuntimeException e) {
-            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Welcome title failed");
-        }
+        com.skyislands.social.BigTitle.show(player, "Welcome to The Floating Isles",
+                "Take your Island licence in your hand and right click to make your island");
         String[] lines = {
                 "=== Welcome to The Floating Isles! ===",
                 "You're in the Starter Lobby, floating high above the clouds.",
-                "/island create - design and build your own floating island",
+                "Island licence - take it in your hand and right click to design and build your own floating island",
                 "/island list - your islands (teleport home)",
                 "/island map - map of all islands in the sky",
                 "/island visit <player> - visit someone's island",
@@ -230,12 +227,12 @@ public final class WelcomeService {
                 "/island permissions - choose what visitors can do on your island",
                 "/island bounties - weekly goals with rewards",
                 "Tip: /i is short for /island (e.g. /i home)",
-                "/rules - server rules. Please read them!",
+                "/i rules - server rules. Please read them!",
                 kit ? "A glider, food and torches were put in your inventory. Have fun!" : "Have fun!",
         };
         for (int i = 0; i < lines.length; i++) {
             Message m = com.skyislands.social.Fr.raw(player, lines[i]);
-            player.sendMessage(i == 0 ? m.color("#ffd84a").bold(true) : m.color(i == lines.length - 1 ? "#9cff9c" : "#ffffff"));
+            player.sendMessage(i == 0 ? m.color(com.skyislands.social.Tone.NEWS.hex).bold(true) : m.color(i == lines.length - 1 ? com.skyislands.social.Tone.GOOD.hex : com.skyislands.social.Tone.TEXT.hex));
         }
     }
 

@@ -44,17 +44,39 @@ public final class IslandPartnerCommands {
         IslandCommand.say(ctx, text);
     }
 
-    /** /island partner <player|accept|end|list> [player] */
+    /**
+     * /island partner (alone): opens the Partners tab (Pull #22, item 1). With one word or two, a usage variant
+     * ({@link PartnerOne}, {@link PartnerTwo}), so every command still works as before.
+     */
     static final class Partner extends AbstractPlayerCommand {
+        private final IslandService service;
+
+        Partner(IslandService service) {
+            super("partner", "Share the sky between your island and a neighbour's: partner (alone opens the Partners tab) | <player> | accept [player] | deny [player] | end <player> | list");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+            addUsageVariant(new PartnerOne(service));
+            addUsageVariant(new PartnerTwo(service));
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
+            if (plot != null) IslandSettingsPage.open(service, player, ref, store, plot, IslandSettingsPage.Tab.PARTNERS);
+        }
+    }
+
+    /** /island partner <player|accept|end|list|deny|help> */
+    static final class PartnerOne extends AbstractPlayerCommand {
         private final IslandService service;
         private final RequiredArg<String> first;
 
-        Partner(IslandService service) {
-            super("partner", "Share the sky between your island and a neighbour's: partner <player> | accept [player] | deny [player] | end <player> | list");
+        PartnerOne(IslandService service) {
+            super("Ask a neighbour to partner up, or accept, deny, end, list or help");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
             this.first = withRequiredArg("player", "A neighbour's name, or accept, deny, end, list", ArgTypes.STRING);
-            addUsageVariant(new PartnerTwo(service));
         }
 
         @Override

@@ -98,14 +98,15 @@ public final class Achievements {
         if (d.shownTitles.size() < 2 && !d.shownTitles.contains(a.id())) d.shownTitles.add(a.id());
         SocialStore.savePlayers();
         String lang = Lang.of(player);
-        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + Lang.text(lang, "ach.got", a.name(lang), a.title(lang)))
-                .color("#ffd27f"));
+        String[] got = Lang.text(lang, "ach.got", a.name(lang), a.title(lang)).split("(?<=!) ", 2);   // "unlocked: X!", "New title: ..."
+        Notice.TROPHY.show(player, got[0], got.length == 2 ? got[1] : "");
+        com.skyislands.util.Bursts.on(player, com.skyislands.util.Bursts.GOLD);
         try {
             for (PlayerRef other : Universe.get().getPlayers()) {
                 if (other.getUuid().equals(player.getUuid())) continue;
                 String l = Lang.of(other);
                 other.sendMessage(com.skyislands.social.Fr.raw(other, SocialStore.PREFIX + Lang.text(l, "ach.broadcast", player.getUsername(), a.name(l)))
-                        .color("#e8d6a0"));
+                        .color(Tone.TEXT.hex));
             }
         } catch (RuntimeException ignored) {
             // nobody else online

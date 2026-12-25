@@ -40,6 +40,11 @@ public final class Chat {
         return true;
     }
 
+    /** Pull #22: this player's normal lines go to the island they're on. */
+    static boolean inIslandChat(@Nonnull UUID id) {
+        return ISLAND_CHAT.contains(id);
+    }
+
     public static void forget(@Nonnull UUID id) {
         ISLAND_CHAT.remove(id);
         NOWHERE_WARN.remove(id);
@@ -54,7 +59,7 @@ public final class Chat {
 
     /** The island whose protected square this player stands in (sky worlds only), or null. */
     @Nullable
-    static IslandPlot islandUnder(@Nonnull PlayerRef player) {
+    public static IslandPlot islandUnder(@Nonnull PlayerRef player) {
         IslandProtection p = protection;
         if (p == null) return null;
         try {
@@ -90,11 +95,11 @@ public final class Chat {
         if (heard == 0) player.sendMessage(islandLine(player, label, player, text));
     }
 
-    /** Batch 13: the island chat line in the reader's language (label and titles). */
+    /** Batch 13: the island chat line in the reader's language (label and titles). Pull #22: with the sender's character. */
     private static Message islandLine(PlayerRef reader, String label, PlayerRef sender, String text) {
         String lang = Lang.of(reader);
         String l = Lang.FR.equals(lang) ? Fr.toFrench(label) : label;
-        return Message.raw("[" + l + "] " + prefix(sender, lang) + sender.getUsername() + ": " + text).color("#b8f0c8");
+        return Message.raw("[" + l + "] " + prefix(sender, lang) + com.skyislands.cards.Cards.chatName(sender) + ": " + text).color("#b8f0c8");
     }
 
     /** "[Admin] [Raider] " etc. for the start of a chat line (empty for a Starter with no titles shown). */

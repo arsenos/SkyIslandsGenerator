@@ -1,0 +1,53 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 860, Height: 860);
+  $S.@Frame {}
+
+  Group #Panel {
+    LayoutMode: Top;
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
+
+    Label #PageTitle { Anchor: (Height: 34); Text: "Shared chests"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 6); }
+
+    Group {
+      LayoutMode: Left;
+      Anchor: (Height: 46, Bottom: 2);
+      Group { Anchor: (Width: 36, Height: 36, Top: 5, Right: 8); Group #Online { Anchor: (Full: 0); Background: "GearOnline.png"; Visible: false; } Group #Away { Anchor: (Full: 0); Background: "GearAway.png"; Visible: false; } }
+      Label #Friend { FlexWeight: 1; Style: $S.@InfoTitleLabel; }
+      $S.@SmallPurpleKey #OtherFriend { @Text = "Next friend"; @Anchor = (Width: 210); Visible: false; }
+    }
+    Label #Hint { Anchor: (Height: 24, Bottom: 4); Style: $S.@HintLabel; }
+
+    Group {
+      LayoutMode: Left;
+      Anchor: (Height: 24);
+      Label #ColChest { Anchor: (Left: 16, Width: 360); Text: "Chest"; Style: $S.@SectionLabel; }
+      Label #ColWhere { FlexWeight: 1; Text: "Where"; Style: $S.@SectionLabel; }
+      Label #ColOpen { Anchor: (Width: 170); Text: "Can open it"; Style: (...$S.@SectionLabel, HorizontalAlignment: Center); }
+    }
+    $S.@ThinRule { @Anchor = (Top: 2, Bottom: 6); }
+
+    Group #Rows { LayoutMode: Top; FlexWeight: 1; }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 60);
+      $S.@PurpleKey #Close { @Text = "Close"; @Anchor = (Width: 180); }
+      Group { FlexWeight: 1; }
+      $S.@SmallPurpleKey #Prev { @Text = "Previous"; @Anchor = (Width: 160, Top: 7); }
+      Label #PageLabel { Anchor: (Width: 110); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
+      $S.@SmallPurpleKey #Next { @Text = "Next"; @Anchor = (Width: 140, Top: 7); }
+    }
+  }
+
+  $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignChest.png"; }
+}
+
+$C.@BackButton {}

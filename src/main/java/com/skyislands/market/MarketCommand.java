@@ -39,6 +39,7 @@ public final class MarketCommand extends AbstractCommandCollection {
         addSubCommand(new Shop());
         addSubCommand(new Npc());
         addSubCommand(new Earnings());
+        addSubCommand(new Help());   // Pull #21
     }
 
     /** For /islandadmin: market status | release <stall number> | reload. */
@@ -62,6 +63,19 @@ public final class MarketCommand extends AbstractCommandCollection {
         Sub(String name, String description) {
             super(name, description);
             setPermissionGroup(GameMode.Adventure);
+        }
+    }
+
+    /** Pull #21: the guide, three short pages. */
+    static final class Help extends Sub {
+        Help() {
+            super("help", "How to rent a stall, sell and buy / Louer un kiosque, vendre et acheter");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            MarketGuidePage.open(player, ref, store, -1);
         }
     }
 
@@ -115,23 +129,16 @@ public final class MarketCommand extends AbstractCommandCollection {
                 say(ctx, "The " + MarketService.ISLAND + " isn't ready yet. Try again in a minute.");
                 return;
             }
-            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "=== Market island stalls (" + all.size() + " of " + g.count() + " taken) ===")
-                    .color("#ffd84a").bold(true));
-            if (all.isEmpty()) {
-                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "None yet. /market claim takes one."));
-                return;
-            }
+            // Pull #25: a page, and all stalls instead of the first 20
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Market stalls").sign(com.skyislands.ui.Sheet.Sign.MARKET).progress(all.size(), g.count())
+                    .hint(all.isEmpty() ? "None yet. /market claim takes one." : "Browse one: /market shop <number>. Get there: /i market.")
+                    .go("Go to the market", "island market");
             double[] pos = MarketService.position(player);
-            int shown = 0;
             for (MarketService.Stall s : all) {
-                if (shown++ >= 20) {
-                    ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "... and " + (all.size() - 20) + " more."));
-                    break;
-                }
-                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "#" + (s.index + 1) + " " + s.ownerName + ": " + s.prices.size()
-                        + (s.prices.size() == 1 ? " offer" : " offers") + "  (" + MarketService.where(g, s.index, pos) + ")"));
+                sheet.line(com.skyislands.ui.Sheet.Gem.TEAL, "#" + (s.index + 1) + " " + s.ownerName + ": " + s.prices.size()
+                        + (s.prices.size() == 1 ? " offer" : " offers"), MarketService.where(g, s.index, pos));
             }
-            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "Browse one: /market shop <number>. Get there: /i market.").color("#7fd4ff"));
+            sheet.open(ctx);
         }
     }
 
@@ -192,24 +199,28 @@ public final class MarketCommand extends AbstractCommandCollection {
     }
 
     static final class Shop extends Sub {
-        private final OptionalArg<Integer> number;
-
         Shop() {
             super("shop", "Browse a stall: the one you stand at, or /market shop <number>");
-            number = withOptionalArg("number", "Stall number (see /market list)", ArgTypes.INTEGER);
+            com.skyislands.command.MultiWord.addTo(this, "Browse a stall by its number (see /market list)", "number", 1,
+                    (ctx, store, ref, player, world, text) -> shop(ctx, player, world, text));
         }
 
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            shop(ctx, player, world, "");
+        }
+
+        /** {@code number}: a stall's number, or "" for the one the player stands at. */
+        private static void shop(CommandContext ctx, PlayerRef player, World world, String number) {
             StallGrid g = MarketService.ensureGrid();
             if (g == null) {
                 say(ctx, "The " + MarketService.ISLAND + " isn't ready yet. Try again in a minute.");
                 return;
             }
             int idx;
-            if (ctx.provided(number)) {
-                idx = ctx.get(number) - 1;
+            if (!number.isEmpty()) {
+                idx = com.skyislands.command.MultiWord.number(number) - 1;
                 if (idx < 0 || idx >= g.count()) {
                     say(ctx, "Stall numbers go from 1 to " + g.count() + ".");
                     return;
@@ -249,6 +260,24 @@ public final class MarketCommand extends AbstractCommandCollection {
         }
     }
 
+    /** /islandadmin market release <stall number> */
+    static final class AdminNumber extends CommandBase {
+        private final RequiredArg<String> action;
+        private final RequiredArg<Integer> number;
+
+        AdminNumber() {
+            super("Take a stall back from its owner: release <stall number>");
+            action = withRequiredArg("action", "release", ArgTypes.STRING);
+            number = withRequiredArg("number", "Stall number", ArgTypes.INTEGER);
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            if (ctx.get(action).trim().equalsIgnoreCase("release")) say(ctx, MarketService.release(ctx.get(number)));
+            else say(ctx, "Usage: /islandadmin market release <stall number>");
+        }
+    }
+
     /** /islandadmin market <status|release|reload> [stall number] */
     static final class Admin extends CommandBase {
         private final RequiredArg<String> action;
@@ -258,6 +287,7 @@ public final class MarketCommand extends AbstractCommandCollection {
             super("market", "Player market: status | release <stall number> | reload (market-config.json)");
             action = withRequiredArg("action", "status, release or reload", ArgTypes.STRING);
             number = withOptionalArg("number", "Stall number for release", ArgTypes.INTEGER);
+            addUsageVariant(new AdminNumber());   // "release 3" without --number=
         }
 
         @Override

@@ -35,6 +35,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadLocalRandom;
@@ -115,9 +116,13 @@ public final class SocialService {
                 + ", daily restart " + (c.dailyRestartEnabled ? String.format("%02d:%02d", c.dailyRestartHour, c.dailyRestartMinute) : "off")
                 + ", Discord status " + (c.discordStatusWebhook.isBlank() ? "off (no webhook in social.json)" : "on") + ".");
         postStatus(true);
+        postNews();
+        syncFeatures(dir);
+        ChatLine.install();   // Pull #22
     }
 
     public static synchronized void stop() {
+        ChatLine.stop();
         ScheduledExecutorService s = scheduler;
         scheduler = null;
         if (s != null) {
@@ -152,13 +157,14 @@ public final class SocialService {
             if (firstJoin && SocialConfig.get().welcomeNewPlayers) {
                 for (PlayerRef other : Universe.get().getPlayers()) {
                     if (other.getUuid().equals(player.getUuid())) continue;
-                    other.sendMessage(com.skyislands.social.Fr.raw(other, SocialStore.PREFIX + Lang.t(other, "welcome.new", player.getUsername())).color("#ffd27f"));
+                    other.sendMessage(com.skyislands.social.Fr.raw(other, SocialStore.PREFIX + Lang.t(other, "welcome.new", player.getUsername())).color(Tone.NEWS.hex));
                 }
             }
             if (!firstJoin) {
                 Visits.awaySummary(player);
                 whatsNew(player, d);
                 resetLine(player);
+                ChatChannels.showWhere(player);   // Pull #21
                 if (!Checklist.finished(player) && hasIsland) Checklist.show(player);
             } else {
                 d.lastWhatsNew = whatsNewVersion;   // new players don't need old news
@@ -212,9 +218,9 @@ public final class SocialService {
         // batch 13 (item 7): shown on every login (Sam), not once per version
         if (!SocialConfig.get().whatsNewOnJoin || whatsNewVersion.isEmpty()) return;
         String lang = Lang.of(player);
-        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + Lang.text(lang, "news.head", whatsNewVersion)).color("#ffd27f"));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + Lang.text(lang, "news.head", whatsNewVersion)).color(Tone.NEWS.hex));
         for (String line : Lang.FR.equals(lang) ? whatsNewFr : whatsNewEn) {
-            player.sendMessage(com.skyislands.social.Fr.raw(player, "  - " + line).color("#ece4d0"));
+            player.sendMessage(com.skyislands.social.Fr.raw(player, "  - " + line).color(Tone.TEXT.hex));
         }
         d.lastWhatsNew = whatsNewVersion;
         SocialStore.savePlayers();
@@ -252,7 +258,7 @@ public final class SocialService {
             for (PlayerRef p : online) {
                 List<String> tips = Lang.FR.equals(Lang.of(p)) ? c.tipsFr : c.tipsEn;
                 if (tips.isEmpty()) continue;
-                p.sendMessage(com.skyislands.social.Fr.raw(p, (Lang.FR.equals(Lang.of(p)) ? "[Astuce] " : "[Tip] ") + tips.get(i % tips.size())).color("#9fb4c8"));
+                p.sendMessage(com.skyislands.social.Fr.raw(p, (Lang.FR.equals(Lang.of(p)) ? "[Astuce] " : "[Tip] ") + tips.get(i % tips.size())).color(Tone.HELP.hex));
             }
         }
         // sparkles and snow
@@ -376,6 +382,12 @@ public final class SocialService {
                     sendParticle(sys, b[0], y, b[1] + a, 1.0f, List.of(p));
                     sendParticle(sys, b[2] + 1, y, b[1] + a, 1.0f, List.of(p));
                 }
+                // Pull #26: a turning gear on each corner
+                if (ParticleSystem.getAssetMap().getAsset(com.skyislands.util.Bursts.CORNER) != null) {
+                    for (int cx : new int[]{b[0], b[2] + 1}) for (int cz : new int[]{b[1], b[3] + 1}) {
+                        sendParticle(com.skyislands.util.Bursts.CORNER, cx, y + 1, cz, 1.6f, List.of(p));
+                    }
+                }
             } catch (RuntimeException e) {
                 ex.shutdown();
             }
@@ -461,7 +473,7 @@ public final class SocialService {
             if (left <= mins * 60_000L && left > (mins - 1) * 60_000L - 2_000L && RESTART_WARNED.add(mins)) {
                 for (PlayerRef p : Universe.get().getPlayers()) {
                     p.sendMessage(com.skyislands.social.Fr.raw(p, SocialStore.PREFIX + Lang.t(p, "restart.warn", duration(mins * 60_000L, Lang.of(p))))
-                            .color("#ffb38a"));
+                            .color(Tone.NO.hex));
                 }
             }
         }
@@ -493,27 +505,103 @@ public final class SocialService {
 
     // ------------------------------------------------------------------ Discord status (item 8)
 
+    /** Pull #22: each language in its own channel. Without a French link there's no French post. */
     private static void postStatus(boolean up) {
-        String url = SocialConfig.get().discordStatusWebhook;
-        if (url == null || url.isBlank() || !url.startsWith("https://")) return;
-        String text = up ? ":green_circle: The Floating Isles is online. Come play!"
-                : ":red_circle: The Floating Isles is going offline (restart or maintenance).";
-        JsonObject body = new JsonObject();
-        body.addProperty("content", text);
-        HttpRequest req = HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofSeconds(4))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8))
-                .build();
+        SocialConfig c = SocialConfig.get();
+        List<CompletableFuture<?>> sent = new ArrayList<>();
+        postStatus(sent, "discordStatusWebhook", c.discordStatusWebhook, up ? ":green_circle: The Floating Isles is online. Come play!"
+                : ":red_circle: The Floating Isles is going offline (restart or maintenance).");
+        postStatus(sent, "discordStatusWebhookFr", c.discordStatusWebhookFr, up ? ":green_circle: The Floating Isles est en ligne. Viens jouer !"
+                : ":red_circle: The Floating Isles va s'arrêter (redémarrage ou entretien).");
+        if (up || sent.isEmpty()) return;
         try {
-            if (up) {
-                HTTP.sendAsync(req, HttpResponse.BodyHandlers.discarding());
-            } else {
-                HTTP.send(req, HttpResponse.BodyHandlers.discarding());   // shutting down: wait (max 4 s)
-            }
+            CompletableFuture.allOf(sent.toArray(new CompletableFuture[0])).get(4, TimeUnit.SECONDS);   // shutting down: wait (max 4 s)
         } catch (Exception e) {
-            SocialStore.LOG.at(Level.INFO).withCause(e).log("[SkyIslands] Discord status post failed.");
+            SocialStore.LOG.at(Level.INFO).log("[SkyIslands] Discord status post failed (" + e.getClass().getSimpleName() + ").");
         }
+    }
+
+    private static void postStatus(List<CompletableFuture<?>> sent, String setting, String url, String text) {
+        if (!DiscordNews.usable(url)) return;
+        try {
+            sent.add(HTTP.sendAsync(DiscordNews.request(url, text, 4), HttpResponse.BodyHandlers.discarding()).handle((r, e) -> {
+                if (e != null || r.statusCode() / 100 != 2) {
+                    SocialStore.LOG.at(Level.WARNING).log("[SkyIslands] Discord didn't take the online/offline post of " + setting
+                            + " (" + (e != null ? e.getClass().getSimpleName() : "answer " + r.statusCode()) + "). Check that link in social.json.");
+                }
+                return null;
+            }));
+        } catch (Exception e) {
+            // no address in the log: the message of an exception can hold it
+            SocialStore.LOG.at(Level.INFO).log("[SkyIslands] Discord status post failed (" + e.getClass().getSimpleName() + ").");
+        }
+    }
+
+    /**
+     * Pull #21: the "what's new" of this version to the changelog channel. Pull #22: English and French each to their own
+     * channel (see {@link DiscordNews}). Once per version and channel: it's marked as posted only after Discord accepted
+     * every part, so a failed post is tried at the next start, and one channel never holds up the other.
+     */
+    private static void postNews() {
+        SocialConfig c = SocialConfig.get();
+        String version = whatsNewVersion;
+        List<DiscordNews.Target> targets = DiscordNews.plan(c.discordNewsWebhook, c.discordNewsWebhookFr, c.discordNewsPosted, c.discordNewsPostedFr, version);
+        if (targets.isEmpty()) return;
+        List<String> en = newsPosts("**The Floating Isles " + version + ": what's new**", whatsNewEn);
+        List<String> fr = newsPosts("**The Floating Isles " + version + " : quoi de neuf**", whatsNewFr);
+        Thread t = new Thread(() -> {
+            for (DiscordNews.Target target : targets) {
+                List<String> posts = target.fr() ? fr : en;
+                String which = target.fr() ? "French" : "English";
+                try {
+                    int code = DiscordNews.send(HTTP, target.link(), posts, target.from(), 1_000L, n -> {
+                        // after every part, so a stop halfway never makes doubles
+                        String upTo = n >= posts.size() ? version : DiscordNews.partly(version, n);
+                        if (target.fr()) c.discordNewsPostedFr = upTo;
+                        else c.discordNewsPosted = upTo;
+                        SocialConfig.save();
+                    });
+                    if (code / 100 != 2) {
+                        SocialStore.LOG.at(Level.WARNING).log("[SkyIslands] Discord refused the what's new post (" + which + ", answer " + code + "). Check "
+                                + (target.fr() ? "discordNewsWebhookFr" : "discordNewsWebhook") + " in social.json. It's tried again at the next start.");
+                        continue;
+                    }
+                    SocialStore.LOG.at(Level.INFO).log("[SkyIslands] What's new " + version + " posted to Discord (" + which + ").");
+                } catch (Exception e) {
+                    // no address in the log: the message of an exception can hold it
+                    SocialStore.LOG.at(Level.WARNING).log("[SkyIslands] The what's new post to Discord failed (" + which + ", " + e.getClass().getSimpleName()
+                            + "). It's tried again at the next start.");
+                }
+            }
+        }, "SkyIslands-DiscordNews");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Pull #22: the feature list on Discord, edited in place when this version's texts differ from what's there. */
+    private static void syncFeatures(Path dir) {
+        try (InputStream in = SocialService.class.getResourceAsStream(FeaturePosts.RESOURCE)) {
+            if (in == null) return;
+            new FeaturePosts(dir.resolve(FeaturePosts.LINK_FILE), line -> SocialStore.LOG.at(Level.INFO).log("[SkyIslands] " + line))
+                    .syncInBackground(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read discord-features.json from the plugin jar.");
+        }
+    }
+
+    /** Title and lines as messages of at most 1,900 characters (Discord stops at 2,000). */
+    static List<String> newsPosts(String title, List<String> lines) {
+        List<String> out = new ArrayList<>();
+        StringBuilder sb = new StringBuilder(title);
+        for (String l : lines) {
+            if (sb.length() + l.length() + 3 > 1_900) {
+                out.add(sb.toString());
+                sb.setLength(0);
+            }
+            sb.append(sb.isEmpty() ? "" : "\n").append("- ").append(l);
+        }
+        if (!sb.isEmpty()) out.add(sb.toString());
+        return out;
     }
 
     @Nullable

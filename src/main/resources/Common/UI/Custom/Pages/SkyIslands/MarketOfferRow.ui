@@ -1,15 +1,20 @@
 $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
+// One thing for sale: its own picture in a gold box, and a gold key to buy it. ItemIcon is Hytale's own (its barter shop uses it).
 Group {
-  LayoutMode: Left;
-  Anchor: (Height: 40, Bottom: 4);
-  Background: (Color: #161e33(0.85));
-  Padding: (Horizontal: 8);
+  Anchor: (Height: 58);
+  Group { Anchor: (Left: 0, Right: 0, Top: 2, Height: 54); Background: (TexturePath: "ClockRow.png", HorizontalBorder: 14, VerticalBorder: 8); }
 
-  Label #Name { Anchor: (Width: 292); Style: $S.@RowLabel; }
-  Label #Price { Anchor: (Width: 160); Style: $S.@ValueLabel; }
-  Label #Stock { Anchor: (Width: 100); Style: $S.@HintLabel; }
-  Group { FlexWeight: 1; }
-  $S.@SmallButton #Buy { @Text = "Buy 1"; @Anchor = (Width: 180, Top: 6); }
+  Group {
+    LayoutMode: Left;
+    Anchor: (Full: 0);
+    Padding: (Left: 14, Right: 10);
+    Group { Anchor: (Width: 46, Height: 46, Top: 6, Right: 12); Background: (TexturePath: "ClockInset.png", Border: 10); ItemIcon #Icon { Anchor: (Full: 6); } }
+    Label #Name { Anchor: (Width: 286); Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+    Label #Price { Anchor: (Width: 160); Style: $S.@ValueLabel; }
+    Label #Stock { Anchor: (Width: 100); Style: $S.@HintLabel; }
+    Group { FlexWeight: 1; }
+    $S.@SmallGoldKey #Buy { @Text = "Buy 1"; @Anchor = (Width: 190, Top: 6); }
+  }
 }

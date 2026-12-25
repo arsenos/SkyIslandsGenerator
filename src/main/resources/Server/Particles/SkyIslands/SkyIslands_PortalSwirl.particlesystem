@@ -1,11 +1,11 @@
 {
   "Spawners": [
-    {
-      "SpawnerId": "SkyIslands_PortalSheet_Local"
-    },
-    {
-      "SpawnerId": "SkyIslands_PortalSwirl_Local"
-    }
+    { "SpawnerId": "SkyIslands_PortalSheet_Local" },
+    { "SpawnerId": "SkyIslands_PortalSwirl_Local" },
+    { "SpawnerId": "SkyIslands_PortalGear_Local", "PositionOffset": { "X": -1.55, "Y": 2.05, "Z": 0 } },
+    { "SpawnerId": "SkyIslands_PortalGear_Local", "PositionOffset": { "X": 1.55, "Y": 2.05, "Z": 0 } },
+    { "SpawnerId": "SkyIslands_PortalGear_Local", "PositionOffset": { "X": -1.55, "Y": -2.05, "Z": 0 } },
+    { "SpawnerId": "SkyIslands_PortalGear_Local", "PositionOffset": { "X": 1.55, "Y": -2.05, "Z": 0 } }
   ],
   "LifeSpan": 2.5,
   "CullDistance": 96,

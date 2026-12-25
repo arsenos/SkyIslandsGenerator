@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.12.0 (Pull #19)";
+    public static final String VERSION = "0.19.0 (Pull #27)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -77,20 +77,34 @@ public class SkyIslandsPlugin extends JavaPlugin {
 
         builder = new IslandBuilder();
         service = new IslandService(registry, storage, builder, limits);
+        // Pull #21: "Use my last island" in the creator
+        com.skyislands.grid.LastIslands lastIslands = new com.skyislands.grid.LastIslands(getDataDirectory().resolve("last-islands.json"));
+        try {
+            lastIslands.load();
+        } catch (Exception e) {
+            com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
+                    .log("[SkyIslands] Could not read last-islands.json; players' last islands start over.");
+        }
+        service.setLastIslands(lastIslands);
         registry.setChangeListener(service::save);
         service.save();
         com.skyislands.social.Fr.install(this);                 // batch 13: French for chat messages
         com.skyislands.welcome.WelcomeService.install(this);   // first-join welcome, starter kit, /rules
         com.skyislands.moderation.ChatFilter.install(this);    // chat word filter, anti-spam, mutes
+        com.skyislands.moderation.ModBans.install(getDataDirectory());   // Pull #22, item 7: a Moderator's temporary bans
         com.skyislands.economy.Bounties.install(this);         // weekly Sky Bounties
         com.skyislands.vote.VoteService.install(this, service);
         com.skyislands.lore.ShrineService.install(this, service);
         com.skyislands.events.SkyEvents.install(this, service);
         com.skyislands.licence.IslandLicences.install(this, service, getEntityStoreRegistry());   // Pull #17: island licence
+        com.skyislands.eggs.AnimalEggs.install(this, service);   // Pull #21
         com.skyislands.ride.RideService.install(this, service);
         com.skyislands.arrival.ArrivalService.install(this, service);   // first-join flying-boat arrival + Welcome page
+        com.skyislands.checklist.ChecklistService.install(this);   // staff only: /testlist, the Testing Checklist
         com.skyislands.social.SocialService.install(this, service);    // batch 11: languages, stats, AFK, tips, restart...
         com.skyislands.moderation.Moderation.install(this, service);    // grief log, trust levels, bans, reports
+        com.skyislands.cards.Cards.install(this, service);              // Pull #22: Character Cards and Island Cards
+        com.skyislands.social.VoiceChat.turnOn();                       // Pull #22: Hytale's nearby voice chat stays on
         com.skyislands.whales.SkyWhales.install(this, service);
         com.skyislands.balloons.BalloonService.install(this, service);
         com.skyislands.hub.HubService.install(this, service);
@@ -118,36 +132,38 @@ public class SkyIslandsPlugin extends JavaPlugin {
         );
 
         // 3. Commands and events.
-        getCommandRegistry().registerCommand(new IslandCommand(service));
-        try {
-            // /i: short alias for /island, a second copy of the same command tree.
-            getCommandRegistry().registerCommand(new IslandCommand(service, "i", "Short for /island"));
-        } catch (RuntimeException e) {
-            // another plugin may already own /i: keep /island working and carry on loading
-            com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
-                    .log("[SkyIslands] Could not register /i (another plugin may have it). /island still works.");
-        }
-        getCommandRegistry().registerCommand(new CreateIslandCommand(service));
-        getCommandRegistry().registerCommand(new IslandAdminCommand(service));
-        getCommandRegistry().registerCommand(new com.skyislands.market.MarketCommand());
-        getCommandRegistry().registerCommand(new com.skyislands.command.UnstuckCommand(service));
-        getCommandRegistry().registerCommand(new com.skyislands.social.LangCommand());
-        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.Title());
-        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.AchievementsCmd());
-        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.Stats());
-        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.ChecklistCmd());
-        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.IslandChatCmd());
-        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // Pull #14
-        getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.Report());
-        getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.ReportsCmd());
+        // Pull #22: through OwnCommands, so a name that another command takes later can be taken back in start()
+        own(() -> new IslandCommand(service));
+        own(() -> new IslandCommand(service, "i", "Short for /island"));   // a second copy of the same command tree
+        own(() -> new CreateIslandCommand(service));
+        own(() -> new IslandAdminCommand(service));
+        own(com.skyislands.market.MarketCommand::new);
+        own(() -> new com.skyislands.command.UnstuckCommand(service));
+        own(com.skyislands.social.LangCommand::new);
+        own(com.skyislands.social.PlayerCommands.Title::new);
+        own(com.skyislands.social.PlayerCommands.AchievementsCmd::new);
+        own(com.skyislands.social.PlayerCommands.Stats::new);
+        own(com.skyislands.social.PlayerCommands.ChecklistCmd::new);
+        own(com.skyislands.social.PlayerCommands.IslandChatCmd::new);
+        own(() -> new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // Pull #14
+        for (String chat : new String[]{"en", "fr", "all"}) own(() -> new com.skyislands.social.PlayerCommands.TalkCmd(chat));   // Pull #21
+        own(com.skyislands.moderation.ReportCommands.Report::new);
+        own(com.skyislands.moderation.ReportCommands.ReportsCmd::new);
+        own(com.skyislands.moderation.ModCommand::new);   // Pull #22
         PlayerJoinListener joinListener = new PlayerJoinListener(service);
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, joinListener::onPlayerReady);
     }
 
+    private void own(java.util.function.Supplier<com.hypixel.hytale.server.core.command.system.AbstractCommand> command) {
+        com.skyislands.command.OwnCommands.register(this, command);
+    }
+
     @Override
     protected void start() {
+        com.skyislands.command.OwnCommands.takeBack(this);
+        com.skyislands.licence.IslandLicences.itemsLoaded();
         builder.start();
-        com.skyislands.worldgen.IslandWorldMaker.install();   // Pull #14 (item 20): no island world? make one
+        com.skyislands.worldgen.IslandWorldMaker.install(service);   // Pull #14 (item 20): no island world? make one
         getLogger().atInfo().log("SkyIslandsGenerator " + VERSION + " is running.");
     }
 
@@ -158,6 +174,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.lore.ShrineService.stop();
         com.skyislands.events.SkyEvents.stop();
         com.skyislands.licence.IslandLicences.stop();
+        com.skyislands.checklist.ErrorTail.stop();
         com.skyislands.whales.SkyWhales.stop();
         com.skyislands.balloons.BalloonService.stop();
         com.skyislands.clouds.CloudService.stop();
@@ -168,6 +185,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.market.MarketService.stop();
         com.skyislands.market.StallSetup.stop();
         com.skyislands.events.WorldEventGuard.stop();
+        com.skyislands.cards.Cards.stop();
         com.skyislands.social.SocialService.stop();
         com.skyislands.moderation.Moderation.stop();
         com.skyislands.arrival.ArrivalService.stop();

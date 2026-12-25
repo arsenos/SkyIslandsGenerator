@@ -64,6 +64,7 @@ import java.util.logging.Level;
  * /islandadmin stall list       every hand-made stall, its area and renter
  * /islandadmin stall delete &lt;n&gt; takes stall n down (its renter, if any, loses it; the number isn't reused)
  * /islandadmin stall cancel     forget the corners picked so far
+ * /islandadmin stall turn       turn every post and picture frame a quarter (Pull #21)
  * </pre>
  * The first stall made this way replaces the automatic stall grid (claimed grid stalls are released then).
  * Players rent a stall by hitting or using its sign; /market claim still takes the nearest free one.
@@ -96,6 +97,8 @@ public final class StallSetup {
         boolean floored;
         /** Pull #15 (items 11, 14): rented, so the rent sign is down and the wall post with its picture frame stands there. */
         boolean decorated;
+        /** Pull #21: the sign or post was put right on top of the stall's floor, with solid floor under it. */
+        boolean seated;
     }
 
     /** Pull #15 (item 11): the post under the stall's picture frame, and the frame (Online Picture Frames mod). */
@@ -108,6 +111,8 @@ public final class StallSetup {
     static final class FileData {
         String help = "Market stalls set up with /islandadmin stall. A stall's number is its place in this list (+1); "
                 + "deleted ones keep their place so numbers never change.";
+        /** Pull #21: quarter turns added to every stall post and picture frame (/islandadmin stall turn). */
+        int postTurn;
         List<Custom> stalls = new ArrayList<>();
     }
 
@@ -345,6 +350,7 @@ public final class StallSetup {
         c.floorY = floor;
         c.sign = sign;
         c.floored = layFloor(world, c);   // Pull #15 (item 12); retried by the sign tick if not loaded yet
+        if (c.floored) c.seated = seatSign(world, c);   // Pull #21
         int number;
         synchronized (LOCK) {
             data.stalls.add(c);
@@ -617,6 +623,10 @@ public final class StallSetup {
                 c.floored = true;
                 dirty = true;
             }
+            if (c.floored && !c.seated && seatSign(w, c)) {
+                c.seated = true;
+                dirty = true;
+            }
             String renter = MarketService.ownerNameOf(i);
             if (renter != null && !c.decorated) {
                 FloatingText old = TEXTS.remove(i);
@@ -639,7 +649,7 @@ public final class StallSetup {
                 }
             }
             if (renter != null) continue;   // rented: no floating text
-            List<String> lines = List.of("Stall #" + (i + 1) + ": click to rent", "Étal n°" + (i + 1) + " : clique pour louer");
+            List<String> lines = List.of("Stall #" + (i + 1) + ": click to rent", "Kiosque n°" + (i + 1) + " : clique pour louer");
             double ox = 0, oz = 0;
             if (c.rect != null) {
                 double cx = (c.rect[0] + c.rect[2] + 1) / 2.0, cz = (c.rect[1] + c.rect[3] + 1) / 2.0;
@@ -660,8 +670,77 @@ public final class StallSetup {
     private static int walkwayYaw(Custom c) {
         double cx = (c.rect[0] + c.rect[2] + 1) / 2.0, cz = (c.rect[1] + c.rect[3] + 1) / 2.0;
         double dx = c.sign[0] + 0.5 - cx, dz = c.sign[2] + 0.5 - cz;
-        if (Math.abs(dx) > Math.abs(dz)) return dx > 0 ? 1 : 3;
-        return dz > 0 ? 0 : 2;
+        if (Math.abs(dx) > Math.abs(dz)) return Math.floorMod((dx > 0 ? 1 : 3) + data.postTurn, 4);
+        return Math.floorMod((dz > 0 ? 0 : 2) + data.postTurn, 4);
+    }
+
+    /**
+     * Pull #21: puts the rent sign (or the post) on top of the stall's floor. The floor used to be laid under the sign
+     * wherever the sign stood, one block lower than the rest when the sign had ended up in the floor itself, which left a
+     * hole there. Now the sign's own column gets the same floor at the same height, solid underneath. False if not loaded.
+     */
+    private static boolean seatSign(World w, Custom c) {
+        var cs = w.getChunkStore();
+        int x = c.sign[0], z = c.sign[2];
+        if (!PortalFrames.ensureLoaded(cs, c.rect[0], c.floorY - 8, c.rect[1], c.rect[2], c.floorY + 8, c.rect[3])) return false;
+        int floor = PortalFrames.blockIdByName(FLOOR_BLOCKS);
+        if (floor <= 0) return true;   // no floor on this server, so nothing to line up with
+        java.util.Map<Integer, Integer> levels = new java.util.HashMap<>();
+        for (int fx = c.rect[0]; fx <= c.rect[2]; fx++) {
+            for (int fz = c.rect[1]; fz <= c.rect[3]; fz++) {
+                if (fx == x && fz == z) continue;
+                for (int y = c.floorY + 1; y >= c.floorY - 2; y--) {
+                    if (PortalFrames.blockAt(cs, fx, y, fz) == floor) {
+                        levels.merge(y, 1, Integer::sum);
+                        break;
+                    }
+                }
+            }
+        }
+        if (levels.isEmpty()) return true;
+        int level = java.util.Collections.max(levels.entrySet(), java.util.Map.Entry.comparingByValue()).getKey();
+        boolean moves = c.sign[1] != level + 1;
+        if (moves) {
+            if (c.decorated) {
+                if (!removePost(w, c)) return false;
+            } else if (PortalFrames.blockAt(cs, x, c.sign[1], z) == signBlock()) {
+                PortalFrames.setAt(cs, x, c.sign[1], z, 0);
+            }
+        }
+        for (int y = level; y > level - 6; y--) {
+            int b = PortalFrames.blockAt(cs, x, y, z);
+            if (y < level && b > 0 && b != signBlock() && !isPlant(b)) break;
+            if (b != floor) PortalFrames.setAt(cs, x, y, z, floor);
+        }
+        if (moves) {
+            int from = c.sign[1];
+            c.sign[1] = level + 1;
+            if (c.decorated) placePost(w, c);
+            else if (signBlock() > 0 && PortalFrames.blockAt(cs, x, level + 1, z) <= 0) PortalFrames.setAt(cs, x, level + 1, z, signBlock());
+            LOG.at(Level.INFO).log("[SkyIslands] Market: the sign spot at " + x + ", " + z + " moved from y " + from + " to y " + (level + 1)
+                    + ", on top of the stall's floor.");
+        }
+        return true;
+    }
+
+    /** Pull #21: /islandadmin stall turn. World thread. Turns every post and picture frame a quarter further. */
+    static String turnPosts(World w) {
+        int turn;
+        synchronized (LOCK) {
+            turn = data.postTurn = Math.floorMod(data.postTurn + 1, 4);
+        }
+        save();
+        int post = PortalFrames.blockIdByName(POST_BLOCKS), frame = PortalFrames.blockIdByName(FRAME_BLOCKS), n = 0;
+        var cs = w.getChunkStore();
+        for (Custom c : all()) {
+            if (c.deleted || !c.decorated || c.sign == null || !w.getName().equals(c.world)) continue;
+            for (int dy = 0; dy <= 2; dy++) {
+                int b = PortalFrames.blockAt(cs, c.sign[0], c.sign[1] + dy, c.sign[2]);
+                if (b > 0 && (b == post || b == frame)) PortalFrames.setAtRotated(cs, c.sign[0], c.sign[1] + dy, c.sign[2], b, walkwayYaw(c));
+            }
+            n++;
+        }
+        return "Stall posts and frames are turned a quarter further (" + turn + " of 3). Changed " + n + " rented stall(s) near you; new ones follow.";
     }
 
     /** Pull #15 (item 11): rent sign down, two wall blocks and the picture frame up. False if not loaded / missing blocks. */
@@ -789,6 +868,7 @@ public final class StallSetup {
             addSubCommand(new ListCmd());
             addSubCommand(new Delete());
             addSubCommand(new Cancel());
+            addSubCommand(new Turn());   // Pull #21
         }
     }
 
@@ -869,6 +949,19 @@ public final class StallSetup {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             int n = ctx.get(number);
             world.execute(() -> player.sendMessage(com.skyislands.social.Fr.raw(player, MarketService.PREFIX + delete(world, n))));
+        }
+    }
+
+    /** Pull #21 */
+    static final class Turn extends AbstractPlayerCommand {
+        Turn() {
+            super("turn", "Turn every stall post and picture frame a quarter, if they face the wrong way");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            world.execute(() -> say(ctx, turnPosts(world)));
         }
     }
 

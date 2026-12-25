@@ -73,6 +73,12 @@ public final class MultiWord extends AbstractPlayerCommand {
         }
     }
 
+    /** A typed number, or 0 when it isn't one (no island, stall or page has number 0). */
+    public static int number(@Nonnull String text) {
+        String s = text.strip();
+        return s.matches("#?[0-9]{1,6}") ? Integer.parseInt(s.replace("#", "")) : 0;
+    }
+
     /** Adds usage variants with the leading words and then from..max words of text. */
     public static void addTo(@Nonnull AbstractCommand cmd, @Nonnull String description, @Nonnull List<String> leadLabels,
                              @Nonnull String label, int from, int max, @Nonnull LeadHandler handler) {

@@ -36,7 +36,6 @@ import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.core.util.EventTitleUtil;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.skyislands.IslandService;
@@ -498,9 +497,9 @@ public final class ArrivalService {
         }
         if (!third) {
             p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Tip: press your camera view key to see yourself on the boat. "
-                    + "Type /skip to go straight to the lobby.").color("#7fd4ff"));
+                    + "Type /skip to go straight to the lobby.").color(com.skyislands.social.Tone.HELP.hex));
         } else {
-            p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Type /skip to go straight to the lobby.").color("#7fd4ff"));
+            p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Type /skip to go straight to the lobby.").color(com.skyislands.social.Tone.HELP.hex));
         }
     }
 
@@ -559,7 +558,7 @@ public final class ArrivalService {
                 LOG.at(Level.INFO).withCause(e).log("[SkyIslands] Arrival: jump push unavailable, players just drop");
             }
         }
-        p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Jump!").color("#ffd84a"));
+        p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Jump!").color(com.skyislands.social.Tone.NEWS.hex));
     }
 
     private static void tickFall(Flight f, PlayerRef p, Ref<EntityStore> pref, Store<EntityStore> store, long now) {
@@ -644,6 +643,7 @@ public final class ArrivalService {
             // not seated
         }
         removeBoat(f);
+        ArrivalCamera.restore(p);   // Pull #21
         NO_FALL.put(f.player, System.currentTimeMillis() + 10_000L);
         finish(f);
         p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Your arrival ride stopped. Type /welcome to see the welcome again."));
@@ -662,10 +662,13 @@ public final class ArrivalService {
 
     // ------------------------------------------------------------------ boat
 
-    /** Where the passenger sits: on the deck (16 model units up, 64 units a block at scale 1). */
+    /**
+     * Where the passenger sits: on the deck (16 model units up, 64 units a block at scale 1). Pull #21: 8 units to the
+     * right of the mast (the boat's right side is -x); in the middle, the mast stood right in front of them.
+     */
     @Nonnull
     private static Vector3f seatOffset() {
-        return new Vector3f(0f, (float) (16.0 / 64.0 * config.scaleClamped()), 0f);
+        return new Vector3f((float) (-8.0 / 64.0 * config.scaleClamped()), (float) (16.0 / 64.0 * config.scaleClamped()), 0f);
     }
 
     private static boolean hasBoatRole() {
@@ -861,12 +864,14 @@ public final class ArrivalService {
     // ------------------------------------------------------------------ effects
 
     private static void title(PlayerRef p, String title, String sub) {
-        try {
-            EventTitleUtil.showEventTitleToPlayer(p, com.skyislands.social.Fr.raw(p, title), com.skyislands.social.Fr.raw(p, sub), true);
-        } catch (RuntimeException | LinkageError e) {
-            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Arrival title failed");
-        }
+        com.skyislands.social.BigTitle.show(p, title, sub);   // Pull #25: on a gold plate, with a gear
     }
+
+    /**
+     * Pull #23 (visual upgrade 1): a gold sparkle burst a little above the landing spot, on top of the ring.
+     * "Magic_Sparks_GS" is a particle system in Hytale's own Assets.zip (checked by name, not seen in game).
+     */
+    private static final String LANDING_SPARKLES = "Magic_Sparks_GS";
 
     /** World thread. Particle ring + sound at the landing spot (each skipped when its id is "" or unknown). */
     private static void impact(PlayerRef p, Store<EntityStore> store, Vector3d at) {
@@ -896,6 +901,15 @@ public final class ArrivalService {
                 }
             } catch (RuntimeException | LinkageError e) {
                 LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Arrival: landing particle failed");
+            }
+            try {
+                // Pull #26: three gears turn flat on the ground, inside the ring
+                if (com.hypixel.hytale.server.core.asset.type.particle.config.ParticleSystem.getAssetMap().getAsset(com.skyislands.util.Bursts.LANDING) != null)
+                    ParticleUtil.spawnParticleEffect(com.skyislands.util.Bursts.LANDING, at.x, at.y + 0.08, at.z, 0f, 0f, 0f, scale, null, null, to, store);
+                ParticleUtil.spawnParticleEffect(LANDING_SPARKLES, at.x, at.y + 1.2, at.z, 0f, 0f, 0f, scale, null,
+                        null, to, store);
+            } catch (RuntimeException | LinkageError e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Arrival: landing sparkles failed");
             }
         }
         if (c.landingSound != null && !c.landingSound.isBlank()) {

@@ -3,6 +3,8 @@ package com.skyislands.portals;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.skyislands.util.Builds;
+import com.skyislands.util.Clockwork;
 
 import java.util.Map;
 import java.util.Set;
@@ -19,9 +21,6 @@ final class SpawnTorches {
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static final String[] TORCHES = {"Furniture_Crude_Torch", "Furniture_Torch", "Furniture_Village_Torch",
             "Deco_Torch", "Torch"};
-    private static final String[] POSTS = {"Wood_Oak_Trunk", "Wood_Hardwood_Planks", "Rock_Stone_Brick"};
-    /** Pull #15 (item 22): a stone brick base under the wooden post (base, post, torch: 3 high). */
-    private static final String[] BASES = {"Rock_Stone_Brick", "Rock_Basalt_Brick", "Rock_Stone"};
 
     /** "world#week" -> ring points already done (or found done) since this start. */
     private static final Map<String, Set<Integer>> DONE = new ConcurrentHashMap<>();
@@ -58,13 +57,15 @@ final class SpawnTorches {
      * Pull #15 (item 22): Sam saw a few posts missing, likely sunk into the terrain. The old ground search skipped
      * every block that isn't drawn as a full cube, so on some hills it went past the real surface and found a cave
      * or the inside of the hill. Now the surface is the first block from the top that isn't air, a plant, leaves or
-     * a tree trunk, whatever its shape; plants on the spot are cleared. Posts are now a stone brick base, a wooden
-     * post and the torch on top. Posts from Pull #14 (post and torch) are rebuilt in the new style.
+     * a tree trunk, whatever its shape; plants on the spot are cleared.
      */
     private static void place(World sw, String key, int radius, int spacing, double sx, double sy, double sz) {
-        int torch = torchBlock();
-        int post = PortalFrames.blockIdByName(POSTS);
-        int base = PortalFrames.blockIdByName(BASES);
+        // Pull #27: a gold foot, a copper pipe and a crystal; a torch from before (base, post, torch) stays until the
+        // world is new
+        int old = torchBlock(), lamp = Builds.id(Clockwork.Part.TEAL_TIP);
+        int torch = lamp > 0 ? lamp : old;
+        int post = Builds.id(Clockwork.Part.PIPE);
+        int base = Builds.id(Clockwork.Part.GOLD);
         if (torch <= 0 || post <= 0) {
             FINISHED.add(key);
             LOG.at(Level.INFO).log("[SkyIslands] Spawn torches: no torch or post block on this server; none placed.");
@@ -90,16 +91,7 @@ final class SpawnTorches {
                 continue;
             }
             int top = PortalFrames.blockAt(cs, x, g, z);
-            if (top == torch) {
-                // a post is already here: Pull #15 style (base, post, torch) is left alone; a Pull #14 one
-                // (post, torch) gets its base: post becomes base, torch becomes post, torch goes on top
-                int below = PortalFrames.blockAt(cs, x, g - 1, z);
-                int below2 = PortalFrames.blockAt(cs, x, g - 2, z);
-                if (below == post && below2 != base && PortalFrames.blockAt(cs, x, g + 1, z) == 0) {
-                    PortalFrames.setAt(cs, x, g - 1, z, base);
-                    PortalFrames.setAt(cs, x, g, z, post);
-                    PortalFrames.setAt(cs, x, g + 1, z, torch);
-                }
+            if (top == torch || top > 0 && top == old) {   // a light already stands here
                 done.add(i);
                 continue;
             }
@@ -121,8 +113,8 @@ final class SpawnTorches {
                 done.add(i);
                 continue;
             }
-            if (PortalFrames.setAt(cs, x, g + 1, z, base) && PortalFrames.setAt(cs, x, g + 2, z, post)
-                    && PortalFrames.setAt(cs, x, g + 3, z, torch)) {
+            if (PortalFrames.put(cs, x, g + 1, z, base) && PortalFrames.put(cs, x, g + 2, z, post)
+                    && PortalFrames.put(cs, x, g + 3, z, torch)) {
                 done.add(i);
                 placedNow++;
             }

@@ -44,16 +44,35 @@ public final class TierAdminCommands {
             this.service = service;
             this.player = withRequiredArg("player", "An online player", ArgTypes.PLAYER_REF);
             this.tierName = withOptionalArg("tierName", "Tier name, or default", ArgTypes.STRING);
+            addUsageVariant(new Named());   // "tier Sam vip" without --tierName=
+        }
+
+        /** /islandadmin tier <player> <tier> */
+        private final class Named extends CommandBase {
+            private final RequiredArg<PlayerRef> who;
+            private final RequiredArg<String> tier;
+
+            Named() {
+                super("Set a player's rank tier");
+                this.who = withRequiredArg("player", "An online player", ArgTypes.PLAYER_REF);
+                this.tier = withRequiredArg("tier", "Tier name, or default", ArgTypes.STRING);
+            }
+
+            @Override
+            protected void executeSync(@Nonnull CommandContext ctx) {
+                set(ctx, ctx.get(who), ctx.get(tier));
+            }
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             PlayerRef target = ctx.get(player);
-            if (!ctx.provided(tierName)) {
-                show(ctx, target);
-                return;
-            }
-            String name = ctx.get(tierName).trim().toLowerCase(java.util.Locale.ROOT);
+            if (ctx.provided(tierName)) set(ctx, target, ctx.get(tierName));
+            else show(ctx, target);
+        }
+
+        private void set(CommandContext ctx, PlayerRef target, String text) {
+            String name = text.trim().toLowerCase(java.util.Locale.ROOT);
             Tiers.Tier wanted = Tiers.byName(name);
             if (wanted == null) {
                 StringBuilder names = new StringBuilder();

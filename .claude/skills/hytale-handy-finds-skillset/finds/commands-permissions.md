@@ -1,0 +1,23 @@
+# Commands and permissions
+
+## Arguments
+- A usage counts its words; there's no "rest of the line" argument. Free text with spaces: one usage per word count (`command/MultiWord`). **[ran]**
+- `withOptionalArg` needs `--name=value` when typed. For `/mod mute Sam 10`, use `addUsageVariant(...)` instead. **[ran]**
+- A command that should do something alone and also with words: the plain command, plus usage variants (`IslandTrustCommands.Trust`). **[ran]**
+- Quotes: `"` or `'` at the **start** of a word opens a quoted text. A `'` inside a word (`L'Auberge`) is fine. In a command made by code,
+  write `\'`. **[outside]** (tried with Hytale's own `Tokenizer`)
+- `--name="several words"` stays one piece, and the quotes are taken off. **[outside]**
+
+## Running a command from code
+- As the player: `CommandManager.get().handleCommand(sender, "island home")`, without the `/`. **[jar]**
+- As the console: `handleCommand(ConsoleSender.INSTANCE, "...")`. Skips the player's permissions. **[ran]**
+- It returns a `CompletableFuture<Void>`: finished means the command ran, **not** that it did what you wanted. Check the result yourself.
+- Clean every text from a player before it goes in a console command: no quotes, backslashes, `<` `>` or line breaks (`ModCommand.cleanReason`), and names only from
+  the list of players online.
+
+## Permissions
+- Everyone may use a command: `setPermissionGroup(GameMode.Adventure)`. Without it, only operators. **[ran]**
+- `player.hasPermission("...")`, and `PermissionsModule.get().addUserPermission(uuid, ...)` to give one. **[ran]**
+- Never give moderators EssentialsPlus's own permissions: they come with `/kick all` and bans of any length. Use our `/mod` commands.
+- Two mods with the same command name fight. Look at the installed mods first (`/discord` belongs to EssentialsPlus).
+- Can a player's name have a space? No rule found. Our `/mod` commands take one word. **[not tested]**

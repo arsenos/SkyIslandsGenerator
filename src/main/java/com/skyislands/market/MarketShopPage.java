@@ -65,6 +65,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
         }
         Ref<EntityStore> ref = player.getReference();
         if (ref == null || !ref.isValid()) return;
+        MarketService.refreshBalance(player.getUuid());   // Pull #22: read in the background, shown on the next refresh
         IslandMapPage.show(world.getEntityStore().getStore(), ref, new MarketShopPage(player, stallIndex));
     }
 
@@ -92,6 +93,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
+        com.skyislands.social.Fr.ui(cmd, player, "#Guide.Text", "How it works");   // Pull #21
         fill(cmd, events, store);
     }
 
@@ -108,17 +110,17 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
         boolean fr = com.skyislands.social.Fr.isFrench(player);
         com.skyislands.social.Fr.ui(cmd, player, "#ColItem.Text", "Item", "#ColPrice.Text", "Price each", "#ColStock.Text", "In stock",
                 "#Close.Text", "Close", "#Prev.Text", "Previous", "#Next.Text", "Next");
-        cmd.set("#ShopTitle.Text", s == null ? (fr ? "Étal libre n°" : "Free stall #") + (stallIndex + 1)
-                : fr ? "Étal n°" + (stallIndex + 1) + " de " + s.ownerName : s.ownerName + "'s stall #" + (stallIndex + 1));
+        cmd.set("#ShopTitle.Text", s == null ? (fr ? "Kiosque libre n°" : "Free stall #") + (stallIndex + 1)
+                : fr ? "Kiosque n°" + (stallIndex + 1) + " de " + s.ownerName : s.ownerName + "'s stall #" + (stallIndex + 1));
         String hint;
-        if (s == null) hint = fr ? "Personne ne vend ici pour l'instant. /market claim te donne ton propre étal."
+        if (s == null) hint = fr ? "Personne ne vend ici pour l'instant. /market claim te donne ton propre kiosque."
                 : "Nobody sells here right now. /market claim gets you a stall of your own.";
-        else if (own) hint = fr ? "C'est ton étal. Remplis ton coffre d'étal ; fixe les prix avec /market price (/market stock liste le coffre)."
+        else if (own) hint = fr ? "C'est ton kiosque. Remplis son coffre ; fixe les prix avec /market price (/market stock liste le coffre)."
                 : "This is your stall. Stock your stall chest; set prices with /market price (/market stock lists the chest).";
         else if (!cur.enabled()) hint = fr ? "Les achats ouvrent bientôt. Les prix sont affichés pour que tu puisses prévoir."
                 : "Buying opens soon. Prices are shown so you can plan.";
         else {
-            long bal = cur.balance(player.getUuid());
+            long bal = MarketService.cachedBalance(player.getUuid());   // Pull #22: never waits on the payment system
             hint = fr ? "Prix à l'unité. Les ventes restent ouvertes même quand le vendeur est absent." + (bal >= 0 ? "  Ton solde : " + cur.format(bal) + "." : "")
                     : "Prices are per item. Sales are open even when the owner is away." + (bal >= 0 ? "  Your balance: " + cur.format(bal) + "." : "");
         }
@@ -128,10 +130,12 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
         cmd.set("#EmptyText.Visible", all.isEmpty());
         cmd.set("#EmptyText.Text", s == null ? "" : own
                 ? (fr ? "Tu n'as encore rien en vente : /market price <objet> <prix>." : "You have no offers yet: /market price <item> <price>.")
-                : (fr ? "Cet étal n'a encore rien à vendre." : "This stall has nothing for sale yet."));
+                : (fr ? "Ce kiosque n'a encore rien à vendre." : "This stall has nothing for sale yet."));
         cmd.clear("#Rows");
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Close",
                 new EventData().append(Data.KEY_ACTION, "close"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Guide",
+                new EventData().append(Data.KEY_ACTION, "guide"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Prev",
                 new EventData().append(Data.KEY_ACTION, "prev"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Next",
@@ -142,7 +146,8 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
             Offer o = all.get(from + i);
             String row = "#Rows[" + i + "]";
             cmd.append("#Rows", ROW_UI);
-            cmd.set(row + " #Name.Text", MarketService.pretty(o.item));
+            cmd.set(row + " #Name.Text", com.skyislands.ui.Clock.name(o.item, MarketService.pretty(o.item)));   // Pull #24: in the player's language
+            cmd.set(row + " #Icon.ItemId", com.skyislands.ui.Clock.item(o.item));   // Pull #24: the item's own picture
             cmd.set(row + " #Price.Text", cur.format(o.price));
             cmd.set(row + " #Stock.Text", o.stock < 0 ? "?" : o.stock == 0 ? (fr ? "Épuisé" : "Sold out") : String.valueOf(o.stock));
             boolean canBuy = !own && cur.enabled() && o.stock != 0;
@@ -164,6 +169,10 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
             close();
             return;
         }
+        if (a.equals("guide")) {
+            MarketGuidePage.open(player, ref, store, stallIndex);
+            return;
+        }
         if (a.equals("prev")) page--;
         else if (a.equals("next")) page++;
         else if (a.startsWith("buy:")) {
@@ -179,11 +188,26 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
                     // bad event
                 }
             }
-            status = item == null || item.isEmpty() ? "" : MarketService.buy(player, ref, store, stallIndex, item, price);
+            // Pull #22: the payment is waited for in the background; the result comes back through this callback
+            status = item == null || item.isEmpty() ? "" : MarketService.buy(player, ref, store, stallIndex, item, price,
+                    msg -> {
+                        status = msg;
+                        if (com.skyislands.ui.OpenPages.isOpen(player, this)) refreshFrom(store);
+                        else if (player.isValid()) player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] " + msg));
+                    });
         }
-        UICommandBuilder cmd = new UICommandBuilder();
-        UIEventBuilder events = new UIEventBuilder();
-        fill(cmd, events, store);
-        sendUpdate(cmd, events, false);
+        refreshFrom(store);
+    }
+
+    /** Redraws the page. World thread, and only while it's open ({@link com.skyislands.ui.OpenPages}). */
+    private void refreshFrom(Store<EntityStore> store) {
+        try {
+            UICommandBuilder cmd = new UICommandBuilder();
+            UIEventBuilder events = new UIEventBuilder();
+            fill(cmd, events, store);
+            sendUpdate(cmd, events, false);
+        } catch (RuntimeException ignored) {
+            // the page was closed before the answer came
+        }
     }
 }
