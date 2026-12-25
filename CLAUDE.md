@@ -11,6 +11,8 @@ Builds and tests happen on Sam's PC.
   start; the look is not tested in the game yet. #22 still says "open" on GitHub because it pointed at pull-21, but all of it is in main.
 - Pull #28, version 0.20.0 (Dec 25, 2026, branch pull-28): the Language button, and buttons for typed commands (Visitors tab, My stall, My titles, Report a player, Skip), Back and X on every page, the /testlist crash, dead buttons, plus the
   `PMBBSR.bat` and `Merge-Pull.bat` fix. Not merged, not tried in the game. See `PULL-28-REPORT.md`.
+- Pull #29, version 0.21.0 (Dec 25, 2026, branch pull-29, holds #28 too): `/iadmin` is the staff command's name (`/islandadmin` still works, permissions keep the old name), and
+  one big Return to lobby button in the menu. Not merged, not tried in the game. See `PULL-29-REPORT.md`.
 - Before that: Pulls #17 to #20, version 0.12.0 (Dec 24, 2026).
 - Pull #21, version 0.13.0 (Dec 24, 2026): creator defaults, "Use my last island", map fix, new places, bugs from the
   Pull #19 tests, lobby, market and chat items. Not compiled or tested in game before the PR was opened.

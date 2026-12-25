@@ -100,6 +100,9 @@ public class NextMenuTest {
         check(files > 12 && noWayOut.isEmpty(), files + " pages with a frame, each with Back and X " + noWayOut);
         check(boxes.isEmpty(), "no text has the outline that shows as dark boxes " + boxes);
         
+        String menuUi = Files.readString(ui.resolve("IslandMenuPage.ui"));
+        check(menuUi.indexOf("#Lobby") == menuUi.lastIndexOf("#Lobby") && menuUi.indexOf("#Lobby") > menuUi.indexOf("#Page3"), "one lobby button, outside the four groups, so it always shows");
+
         // Back: the page before, not every step in between
         var from = Class.forName("com.skyislands.ui.OpenPages").getDeclaredMethod("cameFrom", com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class,
                 com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class);

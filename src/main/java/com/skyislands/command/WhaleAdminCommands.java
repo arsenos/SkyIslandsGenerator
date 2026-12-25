@@ -11,7 +11,7 @@ import com.skyislands.whales.SkyWhales;
 import javax.annotation.Nonnull;
 import java.util.Locale;
 
-/** /islandadmin whales &lt;spawn|clear|list&gt; - manage the ambient sky whales. */
+/** /iadmin whales &lt;spawn|clear|list&gt; - manage the ambient sky whales. */
 public final class WhaleAdminCommands {
 
     private WhaleAdminCommands() {

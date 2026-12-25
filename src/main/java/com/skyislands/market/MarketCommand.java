@@ -21,7 +21,7 @@ import java.util.Locale;
 
 /**
  * /market claim | unclaim | where | list | chest | stock | price | unprice | shop | npc | earnings, and the
- * admin part (/islandadmin market status | release | reload) via {@link #adminCommand()}.
+ * admin part (/iadmin market status | release | reload) via {@link #adminCommand()}.
  */
 public final class MarketCommand extends AbstractCommandCollection {
 
@@ -42,7 +42,7 @@ public final class MarketCommand extends AbstractCommandCollection {
         addSubCommand(new Help());   // Pull #21
     }
 
-    /** For /islandadmin: market status | release <stall number> | reload. */
+    /** For /iadmin: market status | release <stall number> | reload. */
     @Nonnull
     public static CommandBase adminCommand() {
         return new Admin();
@@ -260,7 +260,7 @@ public final class MarketCommand extends AbstractCommandCollection {
         }
     }
 
-    /** /islandadmin market release <stall number> */
+    /** /iadmin market release <stall number> */
     static final class AdminNumber extends CommandBase {
         private final RequiredArg<String> action;
         private final RequiredArg<Integer> number;
@@ -274,11 +274,11 @@ public final class MarketCommand extends AbstractCommandCollection {
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             if (ctx.get(action).trim().equalsIgnoreCase("release")) say(ctx, MarketService.release(ctx.get(number)));
-            else say(ctx, "Usage: /islandadmin market release <stall number>");
+            else say(ctx, "Usage: /iadmin market release <stall number>");
         }
     }
 
-    /** /islandadmin market <status|release|reload> [stall number] */
+    /** /iadmin market <status|release|reload> [stall number] */
     static final class Admin extends CommandBase {
         private final RequiredArg<String> action;
         private final OptionalArg<Integer> number;
@@ -296,7 +296,7 @@ public final class MarketCommand extends AbstractCommandCollection {
             switch (a) {
                 case "release" -> {
                     if (!ctx.provided(number)) {
-                        say(ctx, "Usage: /islandadmin market release <stall number>");
+                        say(ctx, "Usage: /iadmin market release <stall number>");
                         return;
                     }
                     say(ctx, MarketService.release(ctx.get(number)));

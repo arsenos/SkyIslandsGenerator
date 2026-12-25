@@ -739,11 +739,11 @@
      "icon": "🚀",
      "en": {
       "name": "Quick trips",
-      "text": "`/i lobby` and `/i market` take you there. `/i waypoints` shows where the top islands are."
+      "text": "`/i lobby` and `/i market` take you there. The menu (`/i`) has a big Return to lobby button. `/i waypoints` shows where the top islands are."
      },
      "fr": {
       "name": "Trajets rapides",
-      "text": "`/i lobby` et `/i market` t'y amènent. `/i waypoints` montre où sont les meilleures îles."
+      "text": "`/i lobby` et `/i market` t'y amènent. Le menu (`/i`) a un gros bouton Retour à l'île de départ. `/i waypoints` montre où sont les meilleures îles."
      },
      "state": "ok"
     },

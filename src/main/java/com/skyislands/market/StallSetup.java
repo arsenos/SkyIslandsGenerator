@@ -58,13 +58,13 @@ import java.util.logging.Level;
  * Batch 12: market stalls set up by hand.
  *
  * <pre>
- * /islandadmin stall select     then hit two blocks: the two opposite corners of the stall (blocks aren't broken)
- * /islandadmin stall corner     use the block under your feet as the next corner instead
- * /islandadmin stall create     saves the stall between the two corners and puts up its rent sign
- * /islandadmin stall list       every hand-made stall, its area and renter
- * /islandadmin stall delete &lt;n&gt; takes stall n down (its renter, if any, loses it; the number isn't reused)
- * /islandadmin stall cancel     forget the corners picked so far
- * /islandadmin stall turn       turn every post and picture frame a quarter (Pull #21)
+ * /iadmin stall select     then hit two blocks: the two opposite corners of the stall (blocks aren't broken)
+ * /iadmin stall corner     use the block under your feet as the next corner instead
+ * /iadmin stall create     saves the stall between the two corners and puts up its rent sign
+ * /iadmin stall list       every hand-made stall, its area and renter
+ * /iadmin stall delete &lt;n&gt; takes stall n down (its renter, if any, loses it; the number isn't reused)
+ * /iadmin stall cancel     forget the corners picked so far
+ * /iadmin stall turn       turn every post and picture frame a quarter (Pull #21)
  * </pre>
  * The first stall made this way replaces the automatic stall grid (claimed grid stalls are released then).
  * Players rent a stall by hitting or using its sign; /market claim still takes the nearest free one.
@@ -109,9 +109,9 @@ public final class StallSetup {
     private static volatile boolean postWarned, frameWarned, floorWarned;
 
     static final class FileData {
-        String help = "Market stalls set up with /islandadmin stall. A stall's number is its place in this list (+1); "
+        String help = "Market stalls set up with /iadmin stall. A stall's number is its place in this list (+1); "
                 + "deleted ones keep their place so numbers never change.";
-        /** Pull #21: quarter turns added to every stall post and picture frame (/islandadmin stall turn). */
+        /** Pull #21: quarter turns added to every stall post and picture frame (/iadmin stall turn). */
         int postTurn;
         List<Custom> stalls = new ArrayList<>();
     }
@@ -303,18 +303,18 @@ public final class StallSetup {
             int[] a = s.corners.get(0);
             int w = Math.abs(a[0] - x) + 1, d = Math.abs(a[2] - z) + 1;
             return "Corner 2 set at " + x + ", " + y + ", " + z + " (" + w + " x " + d + " blocks). "
-                    + "/islandadmin stall create saves the stall.";
+                    + "/iadmin stall create saves the stall.";
         }
     }
 
-    /** /islandadmin stall create. World thread. Returns the message. */
+    /** /iadmin stall create. World thread. Returns the message. */
     static String create(PlayerRef player, World world) {
         Selection s = SELECTIONS.get(player.getUuid());
         int[] a, b;
-        if (s == null) return "Pick two corners first: /islandadmin stall select, then hit the two corner blocks.";
+        if (s == null) return "Pick two corners first: /iadmin stall select, then hit the two corner blocks.";
         synchronized (s) {
             if (s.corners.size() < 2 || !world.getName().equals(s.world)) {
-                return "Pick two corners first: /islandadmin stall select, then hit the two corner blocks.";
+                return "Pick two corners first: /iadmin stall select, then hit the two corner blocks.";
             }
             a = s.corners.get(0);
             b = s.corners.get(1);
@@ -336,7 +336,7 @@ public final class StallSetup {
             Custom c = existing.get(i);
             if (c.deleted || !world.getName().equals(c.world)) continue;
             if (minX <= c.rect[2] && maxX >= c.rect[0] && minZ <= c.rect[3] && maxZ >= c.rect[1]) {
-                return "That area overlaps stall #" + (i + 1) + ". Pick other corners, or /islandadmin stall delete " + (i + 1) + " first.";
+                return "That area overlaps stall #" + (i + 1) + ". Pick other corners, or /iadmin stall delete " + (i + 1) + " first.";
             }
         }
         int floor = Math.max(a[1], b[1]);
@@ -404,7 +404,7 @@ public final class StallSetup {
         return new int[]{x, y, z};
     }
 
-    /** /islandadmin stall delete n. World thread. */
+    /** /iadmin stall delete n. World thread. */
     static String delete(World world, int number) {
         int idx = number - 1;
         Custom c;
@@ -442,7 +442,7 @@ public final class StallSetup {
                     + " (" + (c.rect[2] - c.rect[0] + 1) + " x " + (c.rect[3] - c.rect[1] + 1) + "), "
                     + (renter == null ? "free" : "rented by " + renter));
         }
-        out.addFirst(live == 0 ? "No stalls set up by hand yet; the market uses its automatic grid. /islandadmin stall select starts one."
+        out.addFirst(live == 0 ? "No stalls set up by hand yet; the market uses its automatic grid. /iadmin stall select starts one."
                 : live + " stall(s) set up by hand:");
         return out;
     }
@@ -723,7 +723,7 @@ public final class StallSetup {
         return true;
     }
 
-    /** Pull #21: /islandadmin stall turn. World thread. Turns every post and picture frame a quarter further. */
+    /** Pull #21: /iadmin stall turn. World thread. Turns every post and picture frame a quarter further. */
     static String turnPosts(World w) {
         int turn;
         synchronized (LOCK) {
@@ -850,7 +850,7 @@ public final class StallSetup {
 
     // ------------------------------------------------------------------ commands
 
-    /** Adds "stall" to /islandadmin. */
+    /** Adds "stall" to /iadmin. */
     public static void addToAdmin(@Nonnull AbstractCommandCollection admin) {
         admin.addSubCommand(new StallCmd());
     }
@@ -888,7 +888,7 @@ public final class StallSetup {
                 s.lastBlock = null;
             }
             say(ctx, "Hit the first corner block of the stall, then the opposite corner (the blocks won't break). "
-                    + "Then /islandadmin stall create. /islandadmin stall cancel stops.");
+                    + "Then /iadmin stall create. /iadmin stall cancel stops.");
         }
     }
 
@@ -941,7 +941,7 @@ public final class StallSetup {
 
         Delete() {
             super("delete", "Take a hand-made stall down (its renter loses it)");
-            number = withRequiredArg("number", "Stall number (see /islandadmin stall list)", ArgTypes.INTEGER);
+            number = withRequiredArg("number", "Stall number (see /iadmin stall list)", ArgTypes.INTEGER);
         }
 
         @Override

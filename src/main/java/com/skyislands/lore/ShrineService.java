@@ -94,7 +94,7 @@ public final class ShrineService {
     private static Path file;
     /** Recorded shrine positions per sky world (each world has its own copy of the lobby island). */
     private static final Map<String, List<Pos>> BY_WORLD = new ConcurrentHashMap<>();
-    /** Worlds whose shrines are complete for this server run (cleared by /islandadmin shrines rebuild). */
+    /** Worlds whose shrines are complete for this server run (cleared by /iadmin shrines rebuild). */
     private static final java.util.Set<String> DONE = ConcurrentHashMap.newKeySet();
     private static ScheduledExecutorService ticker;
     private static int tickCount;
@@ -168,7 +168,7 @@ public final class ShrineService {
         }
     }
 
-    /** Adds /islandadmin shrines rebuild. */
+    /** Adds /iadmin shrines rebuild. */
     public static void addToAdmin(@Nonnull AbstractCommandCollection admin, @Nonnull IslandService s) {
         admin.addSubCommand(new ShrinesAdmin());
     }

@@ -14,7 +14,7 @@ import com.skyislands.portals.PortalService;
 
 import javax.annotation.Nonnull;
 
-/** /islandadmin portals &lt;status|reset|place|tp|coords&gt; - manage the weekly survival portal on the Starter Lobby. */
+/** /iadmin portals &lt;status|reset|place|tp|coords&gt; - manage the weekly survival portal on the Starter Lobby. */
 public final class PortalAdminCommands {
 
     private PortalAdminCommands() {
@@ -48,7 +48,7 @@ public final class PortalAdminCommands {
                 IslandCommand.say(ctx, p.gateName() + " on the Starter Lobby at " + p.x() + ", " + p.y() + ", " + p.z()
                         + " in " + p.hostWorld() + ", leads to " + p.survivalWorld()
                         + (p.found() ? " (first in this week: " + p.finder() + ")" : " (nobody in yet this week)")
-                        + ". /islandadmin portals tp to go there.");
+                        + ". /iadmin portals tp to go there.");
             }
         }
     }

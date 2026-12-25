@@ -133,7 +133,7 @@ public class FrenchTest {
     static final Set<String> STAFF = Set.of("ReportCommands.java:list", "ReportCommands.java:action", "ReportCommands.java:view",
             "ReportCommands.java:tp", "ReportCommands.java:close", "Ranks.java:RankCmd", "ShrineService.java:Rebuild",
             "VoteCommands.java:VoteReset", "VoteCommands.java:TrophyCmd",
-            // /islandadmin's test delivery
+            // /iadmin's test delivery
             "ChestDelivery.java:spawnHeld", "ChestDelivery.java:step", "ChestDelivery.java:frozen", "ChestDelivery.java:waitForPlayer");
 
     static List<ExpressionTree> sinkArgs(MethodInvocationTree m, TreePath at) {

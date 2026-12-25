@@ -16,6 +16,8 @@
   the list of players online.
 
 ## Permissions
+- **Renaming a command changes its permission name**, which is made from the command's name. Keep the old one with `generatePermissionNode()`. **[jar]**
+- **A second name for a command:** `addAliases("old")` in the constructor; subcommands work under it too. **[ran]** on the test copy.
 - Everyone may use a command: `setPermissionGroup(GameMode.Adventure)`. Without it, only operators. **[ran]**
 - `player.hasPermission("...")`, and `PermissionsModule.get().addUserPermission(uuid, ...)` to give one. **[ran]**
 - Never give moderators EssentialsPlus's own permissions: they come with `/kick all` and bans of any length. Use our `/mod` commands.

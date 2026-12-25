@@ -63,7 +63,7 @@ import java.util.logging.Level;
  * can see them any more. At most maxPods (4) per player (world cap = 4 x players in it), a new one per player about every 75 s
  * (passIntervalSec) and never two within 40 s in one world. They climb smoothly over islands on their
  * path (look-ahead) and the entity stays while any player is within ~1000 blocks. Each carries a rope-hung deck with an invisible Barrier
- * floor (DeckPlatform) players can stand on and are carried smoothly (velocity carry); the whale slows to\n * deckSpeed while a player is near it. Speed 0 (/islandadmin whalespeed 0) makes every whale hover in place.
+ * floor (DeckPlatform) players can stand on and are carried smoothly (velocity carry); the whale slows to\n * deckSpeed while a player is near it. Speed 0 (/iadmin whalespeed 0) makes every whale hover in place.
  * <p>
  * The whales are frozen NPCs (role Sky_Whale: no AI tick, no gravity) moved only by this class: one
  * daemon scheduler posts a tick to each sky world's thread at most 5 times per second. Pods far
@@ -234,7 +234,7 @@ public final class SkyWhales {
                 // world gone
             }
         }
-        return "Removing " + n + " sky whale(s). Automatic spawning is paused until '/islandadmin whales spawn'.";
+        return "Removing " + n + " sky whale(s). Automatic spawning is paused until '/iadmin whales spawn'.";
     }
 
     @Nonnull

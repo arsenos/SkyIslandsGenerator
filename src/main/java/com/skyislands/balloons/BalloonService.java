@@ -253,7 +253,7 @@ public final class BalloonService {
                 // world gone
             }
         }
-        return "Removing " + n + " balloon(s). Automatic launching is paused until '/islandadmin balloons spawn'.";
+        return "Removing " + n + " balloon(s). Automatic launching is paused until '/iadmin balloons spawn'.";
     }
 
     @Nonnull
@@ -547,7 +547,7 @@ public final class BalloonService {
                 // spawned into a non-ticking section the engine stashes the entity in the section
                 // ("Unable to handle non-spawned entity"), spawnEntity returns null and the copy only
                 // comes back later as an untracked stray - so the balloon was never really there.
-                // (a test balloon from '/islandadmin balloons test' spawns in plain view on purpose)
+                // (a test balloon from '/iadmin balloons test' spawns in plain view on purpose)
                 if (now >= b.nextSpawnTryAt && (hidden || b.test) && chunkLoaded(world, b.x, b.z)) {
                     b.nextSpawnTryAt = now + 1_000L;   // section still loading: look again soon
                     boolean ticking = com.skyislands.clouds.CloudService.ensureTicking(world, b.x, b.y, b.z);

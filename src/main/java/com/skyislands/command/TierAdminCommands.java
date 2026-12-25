@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * /islandadmin tier &lt;player&gt; [tierName|default]
+ * /iadmin tier &lt;player&gt; [tierName|default]
  *
  * <p>Without a tier name: shows the player's rank tier and limits. With one: grants that tier by
  * adding the permission "skyislands.tier.&lt;name&gt;" to the player (and removing their other
@@ -47,7 +47,7 @@ public final class TierAdminCommands {
             addUsageVariant(new Named());   // "tier Sam vip" without --tierName=
         }
 
-        /** /islandadmin tier <player> <tier> */
+        /** /iadmin tier <player> <tier> */
         private final class Named extends CommandBase {
             private final RequiredArg<PlayerRef> who;
             private final RequiredArg<String> tier;
@@ -131,7 +131,7 @@ public final class TierAdminCommands {
                         .append(x.maxIslands()).append(" islands);");
             }
             IslandCommand.say(ctx, sb.toString());
-            IslandCommand.say(ctx, "Grant with: /islandadmin tier <player> <tier>, or /perm user add <uuid> skyislands.tier.<tier>, "
+            IslandCommand.say(ctx, "Grant with: /iadmin tier <player> <tier>, or /perm user add <uuid> skyislands.tier.<tier>, "
                     + "or for a group /perm group add <group> skyislands.tier.<tier>.");
         }
 

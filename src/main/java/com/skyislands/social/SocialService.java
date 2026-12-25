@@ -405,7 +405,7 @@ public final class SocialService {
         return (float) (size * clamp(far / 20, 1, 20));
     }
 
-    /** Batch 13: staff test, /islandadmin particle <name>: plays any particle system in front of them. */
+    /** Batch 13: staff test, /iadmin particle <name>: plays any particle system in front of them. */
     @javax.annotation.Nullable
     public static String testParticle(@Nonnull PlayerRef p, @Nonnull String name) {
         if (ParticleSystem.getAssetMap().getAsset(name) == null) return "No particle system named " + name + " on this server.";
@@ -506,7 +506,7 @@ public final class SocialService {
         }
     }
 
-    /** For /islandadmin restart status. */
+    /** For /iadmin restart status. */
     public static String restartStatus() {
         SocialConfig c = SocialConfig.get();
         if (!c.dailyRestartEnabled) return "Daily restart is off (social.json).";

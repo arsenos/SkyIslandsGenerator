@@ -72,7 +72,7 @@ public class CommandsTest {
         return left == 0 ? "needs more words" : "\"" + w.get(i) + "\" isn't taken by " + c.getFullyQualifiedName() + " with " + left + " word(s)";
     }
 
-    static final String NAMES = "i|island|market|mod|islandadmin|lang|chat|en|fr|all|ic|title|achievements|stats|checklist"
+    static final String NAMES = "i|island|market|mod|iadmin|islandadmin|lang|chat|en|fr|all|ic|title|achievements|stats|checklist"
             + "|report|reports|unstuck|skip|createisland|welcome";
 
     public static void main(String[] args) throws Exception {
@@ -98,15 +98,21 @@ public class CommandsTest {
 
         // the ones that were refused before Dec 25
         for (String ok : new String[]{"title clear", "title Sky Lord", "title", "stats Sam", "stats", "market shop 3", "market shop",
-                "islandadmin market release 3", "islandadmin tier Sam vip", "islandadmin tier Sam", "islandadmin mute Sam 10",
-                "islandadmin mute Sam", "i chest", "i chest list", "i delete", "i delete 2", "lang fr", "unstuck",
+                "iadmin market release 3", "iadmin tier Sam vip", "iadmin tier Sam", "iadmin mute Sam 10",
+                "iadmin mute Sam", "i chest", "i chest list", "i delete", "i delete 2", "lang fr", "unstuck",
                 "mod kick Sam", "mod kick Sam be nice please", "mod tempban Sam 10m", "mod tempban Sam 10m breaking things again",
                 "reports list 2", "reports close 1", "reports close 1 all good now", "report Sam broke my house"}) {
             String p = problem(ok);
             check("/" + ok + (p == null ? "" : ": " + p), p == null);
         }
+        // Pull #29: /iadmin is the name, /islandadmin still works, and the rights keep their old name
+        AbstractCommand admin = ROOTS.get("iadmin");
+        var node = AbstractCommand.class.getDeclaredMethod("generatePermissionNode");
+        node.setAccessible(true);
+        check("/islandadmin still works for /iadmin", admin.getAliases().contains("islandadmin"));
+        check("the permission of /iadmin is still the one of /islandadmin", "islandadmin".equals(node.invoke(admin)));
         check("a wrong name is seen", problem("island nosuchthing") != null);
-        check("a word too many is seen", problem("islandadmin chatfilter reload") != null);
+        check("a word too many is seen", problem("iadmin chatfilter reload") != null);
 
         check("number: 12", MultiWord.number("12") == 12);
         check("number: #3", MultiWord.number(" #3 ") == 3);

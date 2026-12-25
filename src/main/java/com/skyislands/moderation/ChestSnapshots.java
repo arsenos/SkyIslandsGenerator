@@ -19,7 +19,7 @@ import java.util.logging.Level;
 
 /**
  * Batch 11, item 4: what was inside a container when someone broke it, kept for the grief log's
- * 7 days in grief-log/chests.json, so /islandadmin rollback can put the items back. Key:
+ * 7 days in grief-log/chests.json, so /iadmin rollback can put the items back. Key:
  * "world|x|y|z|time of the break".
  */
 final class ChestSnapshots {

@@ -14,9 +14,9 @@ import javax.annotation.Nonnull;
 import java.util.Locale;
 
 /**
- * /islandadmin arrival &lt;test|page|status|reload&gt;: test = ride the arrival boat yourself now (works
+ * /iadmin arrival &lt;test|page|status|reload&gt;: test = ride the arrival boat yourself now (works
  * even if you have an island), page = just the Welcome page, status = who's riding, reload = re-read
- * arrival.json. Added to /islandadmin with {@code addSubCommand(new ArrivalAdminCommand())}.
+ * arrival.json. Added to /iadmin with {@code addSubCommand(new ArrivalAdminCommand())}.
  */
 public final class ArrivalAdminCommand extends CommandBase {
 
@@ -55,7 +55,7 @@ public final class ArrivalAdminCommand extends CommandBase {
                     say(ctx, ArrivalService.start(player, world, true));
                 }
             }
-            default -> say(ctx, "Use: /islandadmin arrival test|page|status|reload");
+            default -> say(ctx, "Use: /iadmin arrival test|page|status|reload");
         }
     }
 

@@ -315,7 +315,7 @@ An egg only hatches on an island where you may build. => Un œuf éclot seulemen
 This animal doesn't exist on this server. You keep the egg. => Cet animal n'existe pas sur ce serveur. Tu gardes l'œuf.
 There's no room for an animal here. Stand on open, flat ground. => Il n'y a pas de place pour un animal ici. Mets-toi sur un sol plat et dégagé.
 The animal couldn't come out here. You keep the egg. => L'animal n'a pas pu sortir ici. Tu gardes l'œuf.
-Animal eggs: {}. Example: /islandadmin egg cow 5 => Œufs d'animaux : {}. Exemple : /islandadmin egg cow 5
+Animal eggs: {}. Example: /iadmin egg cow 5 => Œufs d'animaux : {}. Exemple : /iadmin egg cow 5
 Not on this server: {}. => Pas sur ce serveur : {}.
 There's no egg called {}. Pick one of: {}. => Il n'y a pas d'œuf {}. Choisis parmi : {}.
 This server has no animal called {}, so its egg can't be made. => Ce serveur n'a pas d'animal {}, donc son œuf ne peut pas être fait.
@@ -329,7 +329,7 @@ You are muted for {}. => Tu es en sourdine pendant {}.
 Island licence - take it in your hand and right click to design and build your own floating island => Licence d'île - prends-la en main et fais un clic droit pour dessiner et construire ta propre île flottante
 # Pull #22: /mod for moderators
 You don't have permission to use this command. => Tu n'as pas la permission d'utiliser cette commande.
-This command is for players. From the console, use /islandadmin. => Cette commande est pour les joueurs. Dans la console, utilise /islandadmin.
+This command is for players. From the console, use /iadmin. => Cette commande est pour les joueurs. Dans la console, utilise /iadmin.
 {} is staff. Ask an admin. => {} fait partie de l'équipe. Demande à un admin.
 No online player called {}. => Aucun joueur en ligne nommé {}.
 {} is an admin and can't be muted. => {} est admin et ne peut pas être mis en sourdine.

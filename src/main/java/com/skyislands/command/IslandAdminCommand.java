@@ -22,17 +22,26 @@ import java.io.IOException;
  * Admin-only commands. No permission group is set, so only operators (or players given this
  * command's permission) can run them.
  *
- * /islandadmin limit <player> [number]  - show or set how many islands a player may own
+ * /iadmin limit <player> [number]  - show or set how many islands a player may own
  *                                         (number -1 resets to the default)
- * /islandadmin chestoffset [down back]  - show or set where the pterodactyl holds the starter chest
- * /islandadmin testdelivery             - a pterodactyl brings you a test chest (no chest is placed)
- * /islandadmin pterohold                - freeze the test pterodactyl in the air, or show a still one in
+ * /iadmin chestoffset [down back]  - show or set where the pterodactyl holds the starter chest
+ * /iadmin testdelivery             - a pterodactyl brings you a test chest (no chest is placed)
+ * /iadmin pterohold                - freeze the test pterodactyl in the air, or show a still one in
  *                                         front of you; run again to release / remove it
  */
 public final class IslandAdminCommand extends AbstractCommandCollection {
 
+    /** Pull #29: the name before 0.21.0. It still works, and the permissions keep it, so nobody's rights change. */
+    private static final String OLD_NAME = "islandadmin";
+
+    @Override
+    protected String generatePermissionNode() {
+        return OLD_NAME;
+    }
+
     public IslandAdminCommand(@Nonnull IslandService service) {
-        super("islandadmin", "Sky Islands admin tools");
+        super("iadmin", "Sky Islands admin tools");
+        addAliases(OLD_NAME);
         addSubCommand(new Limit(service));
         addSubCommand(new MapInfo());
         addSubCommand(new ChestOffset());
@@ -62,7 +71,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         com.skyislands.market.StallSetup.addToAdmin(this);            // batch 12: stall
     }
 
-    /** /islandadmin mapinfo : what the server's in-game map offers (to wire the map redraw after builds). */
+    /** /iadmin mapinfo : what the server's in-game map offers (to wire the map redraw after builds). */
     static final class MapInfo extends CommandBase {
         MapInfo() {
             super("mapinfo", "Show the in-game map's server methods (for fixing islands that show late on the map)");
@@ -83,7 +92,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         }
     }
 
-    /** /islandadmin chestoffset [down back] : where the delivery pterodactyl holds the chest, live (not saved). */
+    /** /iadmin chestoffset [down back] : where the delivery pterodactyl holds the chest, live (not saved). */
     static final class ChestOffset extends CommandBase {
         ChestOffset() {
             super("chestoffset", "Show where the pterodactyl holds the starter chest (below, behind, to its right)");
@@ -98,14 +107,14 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
             IslandCommand.say(ctx, "Chest is held " + o[0] + " blocks below, " + o[1] + " blocks behind and " + o[2]
                     + " blocks to the right of the pterodactyl (defaults " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_DOWN
                     + ", " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_BACK + ", " + com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_SIDE
-                    + "). Move it with /islandadmin chestoffset up|down|left|right|forward|back, put it back with "
-                    + "/islandadmin chestoffset reset, or set it with /islandadmin chestoffset <down> <back> <right> (negative = above, in front, left), "
-                    + "then check it with /islandadmin pterohold or /islandadmin testdelivery.");
+                    + "). Move it with /iadmin chestoffset up|down|left|right|forward|back, put it back with "
+                    + "/iadmin chestoffset reset, or set it with /iadmin chestoffset <down> <back> <right> (negative = above, in front, left), "
+                    + "then check it with /iadmin pterohold or /iadmin testdelivery.");
         }
     }
 
     /**
-     * Pull #14 (item 18): /islandadmin chestoffset reset (back to the default) or one step of 0.25 block:
+     * Pull #14 (item 18): /iadmin chestoffset reset (back to the default) or one step of 0.25 block:
      * up, down, left, right, forward, back. Sam's numbers made it worse with no way back.
      */
     static final class ChestOffsetStep extends CommandBase {
@@ -147,7 +156,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         }
     }
 
-    /** /islandadmin chestoffset <down> <back> */
+    /** /iadmin chestoffset <down> <back> */
     static final class ChestOffsetSet extends CommandBase {
         private final RequiredArg<Double> down;
         private final RequiredArg<Double> back;
@@ -172,7 +181,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
                 + " to the right. A frozen or held pterodactyl updates right away. Saved, so it stays after a restart.");
     }
 
-    /** Batch 13 (item 14): /islandadmin chestoffset <down> <back> <right> */
+    /** Batch 13 (item 14): /iadmin chestoffset <down> <back> <right> */
     static final class ChestOffsetSet3 extends CommandBase {
         private final RequiredArg<Double> down;
         private final RequiredArg<Double> back;
@@ -192,7 +201,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         }
     }
 
-    /** Batch 13: /islandadmin particle <name> plays a particle system next to you (to find what shows). */
+    /** Batch 13: /iadmin particle <name> plays a particle system next to you (to find what shows). */
     static final class ParticleTest extends AbstractPlayerCommand {
         private final RequiredArg<String> name;
 
@@ -210,7 +219,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         }
     }
 
-    /** /islandadmin chestframe <world|local|none> : how the carried chest's offset is applied (testing). */
+    /** /iadmin chestframe <world|local|none> : how the carried chest's offset is applied (testing). */
     static final class ChestFrame extends CommandBase {
         private final RequiredArg<String> mode;
 
@@ -229,11 +238,11 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
                 return;
             }
             IslandCommand.say(ctx, "Chest offset mode is now " + v.toLowerCase(java.util.Locale.ROOT)
-                    + " (until restart). Try it with /islandadmin testdelivery.");
+                    + " (until restart). Try it with /iadmin testdelivery.");
         }
     }
 
-    /** /islandadmin pterofreeze : the delivery bird's own AI off (default) or on, from the next delivery. */
+    /** /iadmin pterofreeze : the delivery bird's own AI off (default) or on, from the next delivery. */
     static final class PteroFreeze extends CommandBase {
         PteroFreeze() {
             super("pterofreeze", "Switch the delivery pterodactyl's own AI off (default) or on, to compare how it holds the chest");
@@ -247,7 +256,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         }
     }
 
-    /** /islandadmin chestdebug : prints the bird's heading, rotation and the chest offset during deliveries. */
+    /** /iadmin chestdebug : prints the bird's heading, rotation and the chest offset during deliveries. */
     static final class ChestDebug extends CommandBase {
         ChestDebug() {
             super("chestdebug", "Toggle chat lines with the pterodactyl's heading and the chest offset during deliveries");
@@ -291,7 +300,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         return new Object[]{player, w};
     }
 
-    /** /islandadmin testdelivery : a pterodactyl brings the caller a test chest where they stand (none is placed). */
+    /** /iadmin testdelivery : a pterodactyl brings the caller a test chest where they stand (none is placed). */
     static final class TestDelivery extends CommandBase {
         TestDelivery(IslandService service) {
             super("testdelivery", "A pterodactyl flies a test chest to where you stand (no chest is placed)");
@@ -306,7 +315,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         }
     }
 
-    /** /islandadmin pterohold : freeze the test pterodactyl, or show a still one in front of you; again to undo. */
+    /** /iadmin pterohold : freeze the test pterodactyl, or show a still one in front of you; again to undo. */
     static final class PteroHold extends CommandBase {
         PteroHold() {
             super("pterohold", "Freeze the test pterodactyl in the air (or show a still one in front of you); run again to release");
@@ -341,7 +350,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         }
     }
 
-    /** /islandadmin limit <player> <number> */
+    /** /iadmin limit <player> <number> */
     static final class LimitSet extends CommandBase {
         private final IslandService service;
         private final RequiredArg<PlayerRef> player;

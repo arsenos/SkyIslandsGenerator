@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
 
 /**
  * Chat moderation for the public server: a word filter (chat-filter.txt), simple anti-spam and
- * mutes (muted.json, set with /islandadmin mute). All files live in the plugin data folder.
+ * mutes (muted.json, set with /iadmin mute). All files live in the plugin data folder.
  *
  * <p>The chat event is hooked by reflection on purpose: if the server's chat event ever changes
  * name, the plugin still loads (and logs that the filter is off) instead of failing to start.
@@ -57,7 +57,7 @@ public final class ChatFilter {
     static final String[] DEFAULT_WORDS = {
             "# Sky Islands chat filter: one word or phrase per line. Lines starting with # are ignored.",
             "# Matching words are replaced with *** in chat. Matching ignores upper/lower case and",
-            "# catches simple tricks (f.u.c.k, sh1t). Edit this file, then run /islandadmin chatfilter.",
+            "# catches simple tricks (f.u.c.k, sh1t). Edit this file, then run /iadmin chatfilter.",
             "fuck",
             "shit",
             "bitch",

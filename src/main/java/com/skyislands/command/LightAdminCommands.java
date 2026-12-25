@@ -11,7 +11,7 @@ import com.skyislands.build.LightTools;
 
 import javax.annotation.Nonnull;
 
-/** /islandadmin lightprobe|relight &lt;world&gt; &lt;x&gt; &lt;z&gt; ... - check and fix sky light (works from the console). */
+/** /iadmin lightprobe|relight &lt;world&gt; &lt;x&gt; &lt;z&gt; ... - check and fix sky light (works from the console). */
 public final class LightAdminCommands {
 
     private LightAdminCommands() {
@@ -25,8 +25,8 @@ public final class LightAdminCommands {
         admin.addSubCommand(new CloudFillCmd(service));
     }
 
-    /** /islandadmin rebuild <islandId> - run the builder again (for fresh islands with missing chunks; overwrites terrain). */
-    /** /islandadmin cloudfill <world> <margin>: one-time cloud bed fill into old chunks around every island. */
+    /** /iadmin rebuild <islandId> - run the builder again (for fresh islands with missing chunks; overwrites terrain). */
+    /** /iadmin cloudfill <world> <margin>: one-time cloud bed fill into old chunks around every island. */
     static final class CloudFillCmd extends CommandBase {
         private final com.skyislands.IslandService service;
         private final RequiredArg<String> worldArg;
@@ -74,7 +74,7 @@ public final class LightAdminCommands {
         }
     }
 
-    /** /islandadmin testisland <biome> <width> <x> <z> <ownerName> - a random island of one biome near a spot (console ok). */
+    /** /iadmin testisland <biome> <width> <x> <z> <ownerName> - a random island of one biome near a spot (console ok). */
     static final class TestIsland extends CommandBase {
         private final com.skyislands.IslandService service;
         private final RequiredArg<String> biomeArg;

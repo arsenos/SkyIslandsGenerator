@@ -268,7 +268,7 @@ public final class PortalFrames {
         return n.startsWith("Plant_") || n.contains("Leaves") || n.startsWith("Wood_") && (n.contains("Trunk") || n.contains("Branch") || n.contains("Roots"));
     }
 
-    /** Pull #14 (item 9): why the last build() returned false, for the log and /islandadmin portals status. */
+    /** Pull #14 (item 9): why the last build() returned false, for the log and /iadmin portals status. */
     static volatile String problem = "";
 
     /** Builds (or repairs) a frame with its floor at y. False if a section wasn't loaded; call again. */

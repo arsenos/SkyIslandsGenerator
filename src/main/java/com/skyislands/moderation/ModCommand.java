@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
  * <p>Kick and temporary ban run EssentialsPlus's own commands as the console, after our rank and staff checks, so
  * Moderators never get EssentialsPlus's raw permissions (kick all, longer bans). A permanent ban stays with operators.
  *
- * <p>/islandadmin stays for operators only. Like /reports, this command is open at the command level and checks the rank
+ * <p>/iadmin stays for operators only. Like /reports, this command is open at the command level and checks the rank
  * itself; anyone else gets the usual "no permission" answer. Moderators can't use it on other staff.
  */
 public final class ModCommand extends AbstractCommandCollection {
@@ -164,7 +164,7 @@ public final class ModCommand extends AbstractCommandCollection {
             // not a player
         }
         if (p == null) {
-            say(ctx, "This command is for players. From the console, use /islandadmin.");
+            say(ctx, "This command is for players. From the console, use /iadmin.");
             return null;
         }
         return ReportCommands.denied(ctx, p) ? null : p;

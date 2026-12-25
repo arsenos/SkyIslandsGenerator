@@ -156,7 +156,7 @@ public final class Bounties {
         island.addSubCommand(new Top());
     }
 
-    /** /islandadmin bountyreset : posts a fresh set of bounties now (claims cleared, renown kept). */
+    /** /iadmin bountyreset : posts a fresh set of bounties now (claims cleared, renown kept). */
     public static void addToAdmin(@Nonnull AbstractCommandCollection admin) {
         admin.addSubCommand(new Reset());
     }
@@ -449,7 +449,7 @@ public final class Bounties {
         }
     }
 
-    /** /islandadmin bountyreset */
+    /** /iadmin bountyreset */
     static final class Reset extends CommandBase {
         Reset() {
             super("bountyreset", "Post a fresh set of Sky Bounties now (this week's claims are cleared, renown is kept)");

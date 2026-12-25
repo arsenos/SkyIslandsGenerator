@@ -681,7 +681,7 @@ public final class HubService {
         island.addSubCommand(new Waypoints());
     }
 
-    /** /islandadmin hub status|rebuild|refresh */
+    /** /iadmin hub status|rebuild|refresh */
     public static void addToAdmin(@Nonnull AbstractCommandCollection admin, @Nonnull IslandService svc) {
         admin.addSubCommand(new Admin());
     }

@@ -61,7 +61,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             new Entry("#List", "Islands to visit", "island list"),
             new Entry("#Map", "Sky map", "island map"),
             new Entry("#Market", "Market island", "island market"),
-            new Entry("#Lobby", "Starter lobby", "island lobby"),
+            new Entry("#Lobby", "Return to lobby", "island lobby"),
             new Entry("#Waypoints", "Where things are", "island waypoints"),
             new Entry("#Stuck", "I'm stuck", "island unstuck"),
             new Entry("#Vote", "Vote for this island", "island vote"),

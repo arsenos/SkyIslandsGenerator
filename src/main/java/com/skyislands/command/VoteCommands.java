@@ -21,7 +21,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** /island visit &lt;player&gt; [number], /island vote, /island top, /islandadmin voteReset. */
+/** /island visit &lt;player&gt; [number], /island vote, /island top, /iadmin voteReset. */
 public final class VoteCommands {
 
     private VoteCommands() {
@@ -257,7 +257,7 @@ public final class VoteCommands {
 
     // ------------------------------------------------------------------ admin
 
-    /** /islandadmin voteReset */
+    /** /iadmin voteReset */
     static final class VoteReset extends CommandBase {
         VoteReset() {
             super("voteReset", "Close the current vote week now, announce the winner and clear all votes");
@@ -270,7 +270,7 @@ public final class VoteCommands {
         }
     }
 
-    /** /islandadmin trophy &lt;islandId&gt;: place a vote trophy now (testing / repairs). */
+    /** /iadmin trophy &lt;islandId&gt;: place a vote trophy now (testing / repairs). */
     static final class TrophyCmd extends com.hypixel.hytale.server.core.command.system.basecommands.CommandBase {
         private final IslandService service;
         private final RequiredArg<String> id;

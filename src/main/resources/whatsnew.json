@@ -1,6 +1,7 @@
 {
-  "version": "0.20.0",
+  "version": "0.21.0",
   "en": [
+    "The menu (/i) has a big Return to lobby button, whichever group you're on.",
     "Pages opened from the menu work again, and so does the Language button. Every page has Back, and an X to close it.",
     "Island settings have a Visitors tab: kick, ban or unban someone with a button.",
     "My stall, in the Market guide: set prices, collect your money and manage your chest with buttons.",
@@ -8,6 +9,7 @@
     "/i visit alone opens the list of islands, and Show my border can be seen from far away."
   ],
   "fr": [
+    "Le menu (/i) a un gros bouton Retour à l'île de départ, dans tous les groupes.",
     "Les pages ouvertes depuis le menu marchent de nouveau, et le bouton Langue aussi. Chaque page a Retour, et un X pour la fermer.",
     "Les réglages de l'île ont un onglet Visiteurs : expulse, bannis ou débannis quelqu'un avec un bouton.",
     "Mon kiosque, dans le Guide du marché : fixe tes prix, prends ton argent et gère ton coffre avec des boutons.",

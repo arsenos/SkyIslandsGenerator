@@ -36,7 +36,7 @@ import java.util.logging.Level;
  * Who broke or placed what on each island: a rolling log per island (last {@link #KEEP_DAYS} days, at
  * most {@link #MAX_PER_ISLAND} edits), kept in memory and in plugin-folder/grief-log/&lt;island&gt;.log
  * (one tab-separated line per edit, written in the background). Used by /island log and
- * /islandadmin rollback.
+ * /iadmin rollback.
  *
  * <p>Every entry keeps the block before and after the edit, so a rollback puts back "before" only
  * where the block is still "after" (nobody changed it since).

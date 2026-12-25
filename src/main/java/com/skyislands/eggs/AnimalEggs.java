@@ -35,7 +35,7 @@ import java.util.logging.Level;
 
 /**
  * Pull #21: animal eggs, for selling at the market. Hold one on an island where you may build and right click: the
- * animal comes out next to you and the egg is used up. Only staff can make them (/islandadmin egg).
+ * animal comes out next to you and the egg is used up. Only staff can make them (/iadmin egg).
  *
  * <p>The right click works like the Island licence's: the item asks for a page, and the page answers with none after
  * starting the hatching. The animals' role names aren't confirmed against the server; the names below are tried in order,
@@ -97,7 +97,7 @@ public final class AnimalEggs {
         return String.join(", ", ALL.stream().map(Animal::name).toList());
     }
 
-    /** The animals this server doesn't have, for /islandadmin egg list. */
+    /** The animals this server doesn't have, for /iadmin egg list. */
     @Nonnull
     public static List<String> missing() {
         List<String> out = new ArrayList<>();
@@ -123,7 +123,7 @@ public final class AnimalEggs {
         return null;
     }
 
-    /** /islandadmin egg. World thread. Puts eggs in this staff member's inventory; returns what to tell them. */
+    /** /iadmin egg. World thread. Puts eggs in this staff member's inventory; returns what to tell them. */
     @Nonnull
     public static String make(@Nonnull PlayerRef player, @Nonnull String animal, int amount) {
         Animal a = byName(animal);
