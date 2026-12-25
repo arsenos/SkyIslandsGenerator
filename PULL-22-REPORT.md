@@ -2,145 +2,137 @@
 
 Branch `pull-22`, on top of `pull-21`. **Not merged.** No PR opened.
 
-**Build:** `gradlew -q build --offline` passes with 0 errors on this PC (the Hytale jar is in `libs/`).
-**Tests:** `tools/pull-22-tests`, all pass (exit 0): CardsTest (41 ok lines), DiscordTest (23 ok), RandomizeTest,
-ModTimeTest (13 ok), MarketMoneyTest (20 checks, all ok, new), ModMuteTest (all ok, new).
-**In game:** nothing has been run in game. Nothing on the running server, its folder or its mods was touched, and
-the mod was not installed. No Hytale files are in Git.
+**Build:** `gradlew -q build --offline` passes with 0 errors on Sam's PC.
+**Tests:** `tools/pull-22-tests`, all pass: CardsTest (41 checks), PicturesTest (49, new), DiscordTest (23), RandomizeTest,
+ModTimeTest (13), MarketMoneyTest (27), ModMuteTest (46).
+**In game: nothing has been tried yet.** The running server, its folder and its mods were not touched, and the mod was not
+installed. No Hytale files are in Git. Everything below that says "works" means: it builds and passes its tests.
 
-Commits on `pull-22` (base `f86cf74`):
+## 1. Last session, part A: pictures
 
-| Commit | Part |
+**All pictures are off** until `"cardPictures": true` is in `social.json` (then restart the server).
+
+| What | State |
 |---|---|
-| `1de90e8` | Part A: fixes to round 2 (market money, moderation, voice mute, feature text) |
-| `b187d8a` | Part B1: Partners and Name and arrival buttons in the `/i` menu |
-| `3bc9184` | Part B2: Character Card on a click on a player |
-| `c8254f8` | Part B3: pixel-art card frames and ornaments (generator in `tools/card-art/`) |
-| `5ab626a` | Part B4: Our Discord button on the Welcome page |
+| Avatar picture, fetched by itself on the first join | Works. Tried with the real service (Crafthead) for the 2 players saved on the test server: both came back as 128 x 128 pictures of about 13 and 23 KB, each with its own hair, clothes and face |
+| Zoomed in: head and upper torso | Works |
+| A saved picture is never lost | Works. Kept in `card-pictures/avatars/`. When the service is down, the card keeps the picture it has. Only a player who never had one gets a card without |
+| "Update my picture" in the card menu | Works. Once every 5 minutes. The player is told when the picture is still the same (the service can take a day) |
+| A picture reaches the game while the server runs | Built, **only a test in game can prove it** |
+| Island Card picture: 5 views of the island, or the owner's own from Discord | Works up to the point above. The owner's own needs `discordPictureChannel` in `social.json`. Empty = nobody can load one |
+| Staff remove a picture | `/mod cardpicture`, standing on the island. It's written to the server log |
+| Blue chat line on screen | Built, off. `chatLineOnScreen`, `chatLineLeft` and `chatLineBottom` in `social.json`. It sits just under the chat box |
 
-## 1. Part A: the fixes to round 2 (each checked by reading the code first)
+- **Only the player's Hytale id is sent** to Crafthead, nothing else.
+- **Is it the real outfit?** The pictures look like two real, different characters, but the server doesn't save outfits, so
+  there was nothing to compare with. Sam has to look (test 5).
+- **What a picture costs players.** The Frames mod sends each picture to everyone online. We send it only to the player who
+  is about to see it, the way PartyPro does. After each batch, that player's game puts its menu pictures together again;
+  that is the part that could give a short hitch, and it **can't be measured without the game**. So: small pictures, 4 at a
+  time, 3 seconds apart, each one once, and about 36 at most until the player logs in again.
+- **Why not PartyPro's own pictures?** Its picture folder on the test server is empty, its pictures expire after 24 hours,
+  it sends the player's name to another website, and our cards would break if PartyPro is removed.
+- **No red cross:** a card is shown without the picture first. The picture comes in when the game has had time to get it.
 
-Market money (`1de90e8`):
-1. A slow answer from EssentialsPlus is not a failure at once. After 10 s the buyer is told "EssentialsPlus is slow to
-   answer...". The purchase is not cancelled: if the money is taken late, the item is refunded, so nothing is lost.
-2. Nothing waits on a world thread. `Currency` now returns futures; the item is handed out on the world thread only
-   after the money really moved.
-3. A failed refund or payout goes to the owed list (pending) and is paid later. A late success is never paid twice.
-4. Availability is checked when it's needed (`isAvailable` each time). Missing EssentialsPlus means buying stays off.
-5. A refused `decreaseBalance` (null, or a failed future) gives no item. Currency stays `none` by default.
+## 2. Last session, part B: the 9 fixes
 
-Moderation (`1de90e8`):
-6. `/mod untempban <name>` takes one plain name (letters, digits, `_`, `.`, `-`; 32 characters at most).
-7. A moderator can only end a ban that a moderator gave. The record is kept in `mod-tempbans.json` (`ModBans`). Permanent
-   bans and operator bans are refused: "...so only an operator can end that ban."
-8. The moderator gets the result in chat: "Kicked {}." / "Couldn't kick {}." / "Banned {} for {}." / "Couldn't ban {}." /
-   "Unbanned {}." / "Couldn't end the ban on {}.". The EssentialsPlus reply goes to the console, not to the moderator.
-   The success check is `target.isValid()` for a kick, and EssentialsPlus's `isTempBanned` for a ban.
-9. `all` and prefix matches are refused ("Name not allowed."). The name must be exact.
-10. The reason has no backslashes, control or format characters, `< >` or quotes. It is cut to 120 characters.
-11. The moderator's name goes only into the server log, not into the reason shown to the player.
+All 9 were real. None was skipped.
 
-Voice mute (`1de90e8`):
-12. An old timer no longer ends a newer or longer mute (`VoiceMute.liftIfEnded` checks `ChatFilter.muteActive`).
-13. Voice mutes are restored after a restart (`VoiceMute.restoreAll`, retried every 10 s, up to 12 times, until voice is up).
+1. **Purchase:** ends in one way only. Either the buyer has the item, or the item and the money go back, once. The stall must
+   still have the same owner and price, else the money goes back.
+2. **`/mod untempban`:** the end of the ban must be the same as in EssentialsPlus's list (5 seconds apart at most). If an
+   operator changed it, or the list can't be read, it's refused.
+3. **Late answers** only redraw a menu that is still open. Otherwise the buyer is told in chat. (A late redraw of a closed
+   menu could make the buttons of the next menu dead.)
+4. **Voice mute:** the timer is set again when it comes a little early. A mute counts after leaving and coming back, because
+   Hytale keeps its list by player id. Also fixed: a mute that ended while the server was off stayed on for good.
+5. **Card pictures' paths:** the names set from Java were wrong, so no border would have shown. They are now named inside
+   the `.ui` files, and Java only switches them on.
+6. **`PlayerInteractEvent` is never fired by the server**, so the Character Card could never show. It now reads the message
+   the game sends for each use or click, without changing it.
+   **It is the Use key (F).** With empty hands the game has no right-click action, so a right-click likely sends nothing. A
+   right-click with an item that has a right-click action should work too. The texts for players say F.
+7. **A payment without an answer:** after 2 minutes the buyer may buy again, and the log says who and how much. The same for
+   refunds, stall sales and payouts. Those are **not** paid again by themselves, or they could be paid twice.
+8. **Kick and tempban** check again after a second. "Banned" is only said when it's true.
+9. **Name box:** quotes are taken out, and a name over 24 characters says how long it is.
 
-Text (`1de90e8`):
-14. The feature "Island menu" now says "almost every island command" (EN) and "presque chaque commande d'île" (FR).
+Found on the way: **the reason of `/mod kick` and `/mod tempban` was thrown away** by EssentialsPlus. Fixed.
 
-## 2. Part B: the missing parts
+## 3. Last session, part C: borders
 
-**B1, `/i` menu buttons (`b187d8a`).** Two buttons in "Your island": **Partners** (opens Settings, Partners tab: the
-partners, requests with Accept and Decline, online neighbours with Ask, and End, which needs a second press) and **Name and
-arrival** (opens Settings, Name tab: a text box with Save and Remove, and the two arrival buttons). Typing `partner` or `name`
-alone opens the same tabs; the old chat forms still work. No kick, ban, unban or bans in the menu, as asked.
-The buttons run the same commands as the player would type. **Not confirmed in game.**
+- The 45 pictures of `pull-22-card-art` are in, at half size, fixed and not stretched: 420 x 220, 230 x 55 and 250 x 260.
+- The ornament is gone from the card on screen (it's in the border) and stands beside the moods in the card menu.
+- The longest texts fit, measured with the game's own font. Very wide texts, like all capitals, get a smaller size. The game
+  may space lines a little differently.
+- The colour edge only shows when a border picture is missing from the mod's file.
+- The character card no longer has the line "Frame: Golden". The frame shows it, and the story needed the room.
 
-**B2, Character Card (`3bc9184`).** A right-click (`InteractionType.Use`) on another player who has a Character Card shows
-the card top right for 10 s: name, role, homeland and story, text only, read only, in the frame's colour. The click is
-**not cancelled**, so the click does what it did before. A newer card replaces the old one. Nobody has to have a card (no
-card, no picture). The listener is `CharacterCard.install`, called from `Cards.install`. Viewer side only.
-**Not confirmed:** whether a click on a player arrives as `Use` in game. A left-click (attack) is not used.
-Not checked in game: that the card does not block other clicks.
+## 4. Not done, and why
 
-**B3, frames and ornaments (`c8254f8`).** Made by `tools/card-art/MakeCardArt.java` (our own drawing, no Hytale art):
-- 13 big frames (840×440) and 13 small frames (460×110) for the Island Card, one per mood (NONE plus the 12 moods): navy
-  inside, a band in the mood's colour, a thin gold line, corners cut in steps. Used with a 12 px nine-slice border.
-- 13 ornaments (64×64): one pixel motif per mood (NONE plus 12; the brief said 12, the extra one is for NONE). Shown above
-  the Island Card's title.
-- 6 character frames (500×520), one per material: navy with a band in the material's colour, gold line and four gold rivets.
-  Used with a 14 px border on the Character Card.
-- Colours are read from `CardLook` by the generator, so they stay in step. Corners outside the cut are see-through; the
-  navy interior is slightly see-through (alpha 0xE8).
-- The colour edge stays underneath. If a texture doesn't load, the card still shows the colour edge.
-**Not confirmed in game:** that the textures show and stretch (the repo already uses `TexturePath` with `Border` in
-SkyStyle, so the syntax is the same as shipped UI). Not checked: how the 64 px ornament looks at the HUD's scale.
+- **Tests in game:** see the list below. Until then both card lines stay `soon` in `discord-features.json`, and
+  `whatsnew.json` says nothing about cards. **After the test: set both to `ok` and add the whatsnew lines.**
+- **A second picture service** (hyvatar.io) isn't used: Crafthead worked.
+- **Payouts and a crash:** if the server crashes in the second between taking money from "waiting earnings" and EssentialsPlus's
+  answer, that payout can be lost or paid twice. It was like that before; the log line helps to find it.
+- **The server's `rules.txt` and `rules-fr.txt`** still need the voice chat line. The mod doesn't change them.
+- **Names with a space** can't be used in the `/mod` commands: they take one word.
+- **Still open from earlier rounds:** balloon stations (the fare is Orbis's own setting), the turkey egg (removed), the
+  stalagmite block names (no such block in the game).
 
-**B4, Welcome page (`5ab626a`).** An "Our Discord" button in the Welcome page footer. It is hidden while
-`DiscordInvite.link()` is null, and it runs `/island discord` as the player. French text: "Notre Discord".
+## 5. Decisions made here (Sam can change them)
 
-## 3. Not done, and why
+- Pictures from Discord only work from the server's own pictures channel. Before, an empty setting meant any channel.
+- "Update my picture": once every 5 minutes. A failed first fetch is tried once more after 10 minutes, then at the next
+  server start, or with the button.
+- The small Island Card has no picture, only the border and the title.
 
-- **Character Card in game:** the click type (`Use`) and the look (text sizes, the frame texture) are not checked. The two
-  Card feature lines stay **`soon`** in `discord-features.json`, and no whatsnew line was added for the Character Card,
-  because "works" can't be confirmed here. Set both to `ok` after the game test.
-- **Avatar picture** and **the player pictures on the Island Card**: left alone, as the brief asked (another session does
-  them).
-- **On-screen blue chat line**: left alone, as the brief asked.
-- **Notion "Every feature" page** (CLAUDE.md rule): **not updated.** No Notion call was made in this session. Do it by
-  hand or ask for it in a new session.
-- **Names with a space:** still not confirmed in EssentialsPlus or the server; the `/mod` wrappers take one word.
-- **Voice mutes after a restart:** restored (item 13), but only once voice is up; a mute made by a timer that ends
-  during a restart is lifted at the next start.
-- **The server's `rules.txt` and `rules-fr.txt`** still need the voice line. The mod does not change them.
-- **Items from round 1 and 2 still open** (from the old report, unchanged): the blue chat line place, balloon stations
-  (nothing to add to `/i help`; the fare is Orbis's own setting), the turkey egg (removed; old eggs in bags have no
-  definition), the stalagmite block names (no game block exists, nothing changed).
+## 6. In-game test list for all of Pull #22
 
-## 4. Decisions made here (Sam can redirect)
+Use a copy of the server, not the live one. **2** = needs two accounts.
 
-- "Frames with gold edges": the frame is navy with a band in the mood colour and a thin gold line inside. Gold is the edge
-  line; the mood colour is the band.
-- 13 ornaments, not 12 (NONE has one too).
-- A right-click (`Use`) shows the Character Card. Left-click is not used, because it attacks.
-- Whatsnew: two lines were added (Partners and Name and arrival; the Welcome Discord button). The Character Card line
-  waits for the game test.
-- `Our Discord` stays `ok` in the feature list (from round 2).
+**Cards, with pictures off (as installed)**
+1. Make a character (card menu), pick a frame, save. **2:** the other account looks at you and presses **F**. The card shows
+   top right for 10 seconds, with its frame, and no text runs over the border. Try a right-click too, with empty hands and with an
+   item, and write down which one works.
+2. While the card shows: you can still walk, click, hit and open menus. A player without a card shows nothing.
+3. Make an Island Card and visit the island with another account (**2**). The big card shows top left for 30 seconds the first time
+   (10 later), then the small one. Try 2 or 3 moods: border and ornament are right, also in the menu when you pick a mood.
+4. Make the longest texts the menu accepts, in capitals too. They stay inside the border.
 
-## 5. In-game test list for all of Pull #22
+**Pictures: `"cardPictures": true` in `social.json`, restart**
 
-Test on a server copy, not the live one. Use two accounts where it says so.
+5. Join. In the card menu, **your avatar's picture** shows after a few seconds. Is it really your outfit? Head and upper torso?
+6. **2:** press F on a player: the card comes first, their picture a second or two later. **Is there a hitch at that moment?**
+   A red cross anywhere? That's the most important thing to report.
+7. "Update my picture": it answers. Press again at once: it asks you to wait.
+8. Island Card: the picture is a view of the island. Then set `discordPictureChannel`, load your own from Discord, and remove it
+   as a moderator with `/mod cardpicture`.
 
-1. `/i` (or `/island`) alone opens the menu. "Your island" has **Partners** and **Name and arrival**. Neither has kick, ban,
-   unban or bans. The Help column has the chat buttons and **Our Discord**.
-2. **Partners:** the tab lists partners and requests. Ask a neighbour (online), accept it, then End (press twice). Test
-   `/island partner` alone too.
-3. **Name and arrival:** set a name with the text box, clear it with Remove, press both arrival buttons (where I stand,
-   island spawn). Test `/island name` alone too.
-4. **Character Card:** with a character card, right-click that player from a second account. The card shows top right
-   for about 10 s, with the right name, role, homeland, story and colour. Check that you can still click, open a
-   menu, or hit things while it shows. A player with no card shows nothing. Note whether the click type is right
-   (`Use`); if not, report what click shows it.
-5. **Frames and ornaments:** the Island Card (visit an island with a card) shows a navy frame with a mood band and a gold
-   line, and a small ornament above the title. The Character Card shows the frame of its material. If the textures do
-   not show, the colour edge should still show; report which.
-6. **Welcome page:** the Our Discord button shows only while EssentialsPlus has an invite. With no link it is hidden. With
-   a link, it posts the invite in chat.
-7. **Market:** stays off (`none`) until Sam sets `essentialsplus`. Then one sale with a second account. Check a slow
-   answer (the "slow to answer" message), and that a refused payment gives no item.
-8. **`/mod kick`, `/mod tempban`, `/mod untempban`:** a moderator kicks a player, bans for 10m, then ends that ban. A
-   moderator cannot end a permanent or operator ban. `all` is refused. A reason with quotes or `<>` is cleaned.
-9. **Voice mute:** a muted player can't be heard on voice (two accounts). A new, longer mute is not ended by an older
-   timer. After a server restart the voice mute is still on.
-10. **Feature text:** "Island menu" says "almost every island command" (English and French).
-11. `/egg` no longer offers the turkey egg.
+**Chat line: `"chatLineOnScreen": true` in `social.json`, restart**
 
-## 6. Files
+9. The blue line is under the chat box and doesn't cover it. It changes with `/en`, `/fr`, `/all`, `/ic` and `/lang`, and it
+   is still there after a trip to the survival world. Wrong place? Change `chatLineLeft` and `chatLineBottom`.
 
-New: `cards/CharacterCard.java`, `cards/CardLook`-based art in `Common/UI/.../SkyIslands/Card*.png` and `CharFrame_*.png`,
-`CharacterHud.ui`, `tools/card-art/MakeCardArt.java`, `market/` (EssentialsPlus adapter, `FakeEconomyProvider` in tests),
-`moderation/ModBans.java`, `tools/pull-22-tests/MarketMoneyTest.java`, `tools/pull-22-tests/ModMuteTest.java`.
-Changed (main): `Cards.java`, `CardScreen.java`, `CardHud.ui`, `IslandSettingsPage` (.java and .ui), `IslandMenuPage` (.java and .ui),
-`IslandPartnerCommands`, `IslandSocialCommands`, `IslandProtectCommands`, `IslandTrustCommands`, `WelcomePage` (.java and .ui),
-`ModCommand`, `VoiceMute`, `ChatFilter`, `SkyIslandsPlugin` (ModBans.install), `Currency`, `EssentialsPlusCurrency`,
-`OrbisHorizonCurrency`, `MarketService`, `MarketShopPage`, `discord-features.json`, `whatsnew.json`, `fr-messages.txt`,
-`fr-ui.txt`, `tools/pull-22-tests/README.md`.
+**Menus**
+
+10. `/i` alone opens the menu. **Partners** and **Name and arrival** open their tabs. **2:** ask a neighbour, accept, End (press twice).
+11. Island name: type `"My Island"` with the quotes: they're gone. Type a name over 24 characters: it says how long it is.
+    Try `L'Auberge`. Remove the name. Try both arrival buttons.
+12. The Randomize button of a creator section only changes that section.
+13. The Welcome page has the Our Discord button only while EssentialsPlus has an invite.
+14. `/egg` doesn't offer the turkey egg.
+
+**Moderators (2)**
+
+15. `/mod kick` with a reason in quotes: the player is gone, **the player sees the reason**, and you read "Kicked".
+16. `/mod tempban <name> 10m "reason"`, then `/mod untempban`: both answer right.
+17. Tempban a player as a moderator. An operator ends it and gives a longer one. `/mod untempban` as a moderator is refused.
+18. `/mod mute <name> 1`: chat and voice stop. After a minute both work again. Mute for 2 minutes, let the player leave and come back: still
+    muted. Mute for 1 minute, stop the server, wait 2 minutes, start: the voice works.
+
+**Market (2), with `"currency": "essentialsplus"`**
+
+19. Buy an item: money, item and the owner's payment are right. With a full inventory or not enough money: nothing is lost.
+20. Press Buy and close the shop at once: the answer comes in chat, and the next menu's buttons work.
+21. Change the price while the other player has the shop open, then let them buy: no sale at the old price.

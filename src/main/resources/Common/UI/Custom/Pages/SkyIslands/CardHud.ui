@@ -90,7 +90,7 @@ Group #CardRoot {
     Group #SmallROWDY { Anchor: (Left: 0, Top: 0, Width: 230, Height: 55); Background: "CardSmall_ROWDY.png"; Visible: false; }
 
     Label #SmallTitle {
-      Anchor: (Left: 52, Top: 15, Width: 164, Height: 25);
+      Anchor: (Left: 52, Top: 15, Width: 158, Height: 25);
       Style: (FontSize: 14, RenderBold: true, TextColor: #E2B65B, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 7);
     }
   }

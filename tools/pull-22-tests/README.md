@@ -10,5 +10,7 @@ not tried on Windows. DiscordTest uses a pretend Discord on this computer and ne
 Round 3 (fixes): `com.skyislands.market.MarketMoneyTest` (the EssentialsPlus money adapter, with `FakeEconomyProvider` standing in for
 EssentialsPlus: a slow answer is kept, a refusal is a failure, nothing blocks) and `com.skyislands.moderation.ModMuteTest` (names,
 the reason clean-up, the chat mute that the voice follows, and the Moderator's saved temporary bans across a restart). Both print
-"all ok". Run them with the same two commands as above, with the class names changed. The purchase and payout steps of
+"all ok". The last session added the end of a purchase (`Sale`), silent payments, an operator's ban, the voice timer and the name box to
+these two, and `PicturesTest` (avatars with a pretend service, pictures to the game, text sizes, and the `.ui` files against the Java
+and the pictures; run it from the repo's folder). Run them with the same two commands as above, with the class names changed. The purchase and payout steps of
 `MarketService` need the server and are not covered here.

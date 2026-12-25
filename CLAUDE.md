@@ -65,8 +65,11 @@ Builds and tests happen on Sam's PC.
 - A new biome: `CuratedBiome`, then every `switch` in `BlockPalette` (blocks, decor, plants, looks, meadows, tint), `noFlowers` in
   `IslandCreatorPage` and `snowOk` in `CreatorTerrain`, and its French name.
 - Cards (`cards/`): Character Cards and Island Cards are off while `Cards.screen` is null: no commands, no buttons, no files, no name in
-  chat. `CardStore`, `CardWatch`, `DiscordPicture` and `IslandViews` are plain Java, so test them outside the game. What still has to
-  be filled in is written at the top of `Cards.java`.
+  chat. `CardStore`, `CardWatch`, `DiscordPicture`, `IslandViews`, `AvatarSource`, `AvatarPictures`, `PictureQueue` and `TextFit` are plain
+  Java, so test them outside the game (`tools/pull-22-tests`). Pictures are off until `cardPictures` in `social.json`. A saved avatar is
+  never deleted (Sam's wish). A picture made while the server runs goes through `PictureSender` only.
+- Name a mod picture inside the `.ui` file and switch it on from Java with `Visible`: a path set from Java starts at `UI/Custom/`. A
+  late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
 - New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in
   `normalized()`, a `Field`, a row, help and values in `IslandCreatorPage`, and the French in `lang/fr-ui.txt`.
 - The Hytale jar can't be downloaded in Claude's cloud, so a guessed API name breaks Sam's build (it did in #19). Use only calls
