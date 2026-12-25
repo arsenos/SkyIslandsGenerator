@@ -474,6 +474,7 @@ public final class ChatFilter {
         MUTES.put(uuid, until);
         MUTE_NAMES.put(uuid, name);
         saveMutes();
+        VoiceMute.apply(uuid, minutes);   // Pull #22: the voice is muted with the chat
     }
 
     /** Returns true if the player was muted. */
@@ -481,6 +482,7 @@ public final class ChatFilter {
         boolean had = MUTES.remove(uuid) != null;
         MUTE_NAMES.remove(uuid);
         if (had) saveMutes();
+        VoiceMute.lift(uuid);
         return had;
     }
 

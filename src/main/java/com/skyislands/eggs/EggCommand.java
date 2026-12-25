@@ -40,7 +40,7 @@ public final class EggCommand extends AbstractPlayerCommand {
 
         One() {
             super("Make one egg of this animal");
-            animal = withRequiredArg("animal", "cow, pig, sheep, chicken, goat, horse, rabbit or turkey", ArgTypes.STRING);
+            animal = withRequiredArg("animal", "cow, pig, sheep, chicken, goat, horse or rabbit", ArgTypes.STRING);
         }
 
         @Override
@@ -56,7 +56,7 @@ public final class EggCommand extends AbstractPlayerCommand {
 
         Many() {
             super("Make several eggs of this animal");
-            animal = withRequiredArg("animal", "cow, pig, sheep, chicken, goat, horse, rabbit or turkey", ArgTypes.STRING);
+            animal = withRequiredArg("animal", "cow, pig, sheep, chicken, goat, horse or rabbit", ArgTypes.STRING);
             amount = withRequiredArg("amount", "How many, 1 to " + AnimalEggs.MAX_STACK, ArgTypes.INTEGER);
         }
 

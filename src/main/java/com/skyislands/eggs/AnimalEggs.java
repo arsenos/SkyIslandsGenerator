@@ -63,7 +63,6 @@ public final class AnimalEggs {
     private static final class Goat { }
     private static final class Horse { }
     private static final class Rabbit { }
-    private static final class Turkey { }
 
     private static final List<Animal> ALL = List.of(
             new Animal(Cow.class, "Cow", "cow", "Cow", "Cow_Adult", "Livestock_Cow"),
@@ -72,8 +71,7 @@ public final class AnimalEggs {
             new Animal(Chicken.class, "Chicken", "chicken", "Chicken", "Chicken_Adult", "Livestock_Chicken"),
             new Animal(Goat.class, "Goat", "goat", "Goat", "Goat_Adult", "Livestock_Goat"),
             new Animal(Horse.class, "Horse", "horse", "Horse", "Horse_Adult", "Livestock_Horse"),
-            new Animal(Rabbit.class, "Rabbit", "rabbit", "Rabbit", "Bunny", "Livestock_Rabbit"),
-            new Animal(Turkey.class, "Turkey", "turkey", "Turkey", "Turkey_Adult", "Livestock_Turkey"));
+            new Animal(Rabbit.class, "Rabbit", "rabbit", "Rabbit", "Bunny", "Livestock_Rabbit"));
 
     private static final Map<UUID, Long> LAST_CLICK = new ConcurrentHashMap<>();
     private static IslandProtection protection;

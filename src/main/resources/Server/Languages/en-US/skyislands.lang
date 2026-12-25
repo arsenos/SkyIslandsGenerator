@@ -14,5 +14,3 @@ items.egg_horse.name = Horse Egg
 items.egg_horse.description = Hold it on an island where you may build and right click: a horse comes out. One egg, one animal.
 items.egg_rabbit.name = Rabbit Egg
 items.egg_rabbit.description = Hold it on an island where you may build and right click: a rabbit comes out. One egg, one animal.
-items.egg_turkey.name = Turkey Egg
-items.egg_turkey.description = Hold it on an island where you may build and right click: a turkey comes out. One egg, one animal.

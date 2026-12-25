@@ -16,6 +16,8 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.IslandService;
+import com.skyislands.social.ChatChannels;
+import com.skyislands.social.DiscordInvite;
 import com.skyislands.social.Fr;
 
 import javax.annotation.Nonnull;
@@ -73,11 +75,21 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
             new Entry("#MarketHelp", "Market guide", "market help"),
             new Entry("#Rules", "Server rules", "island rules"),
             new Entry("#Lang", "Language", "island lang"),
-            new Entry("#Commands", "All commands", "island help"));
+            new Entry("#Commands", "All commands", "island help"),
+            // Pull #22, item 7: the last commands that had no button
+            new Entry("#Welcome", "Replay the arrival", "island welcome"),
+            new Entry("#Discord", "Our Discord", "island discord"),
+            new Entry("#SetVisit", "Visitors arrive where I stand", "island setvisit"),
+            new Entry("#SetVisitSpawn", "Visitors arrive at the island spawn", "island setvisit clear"));
     /** Only for players who own an island. */
-    private static final List<String> OWNERS = List.of("#Home", "#Perms", "#Trust", "#Visitors", "#Log", "#Border", "#Card");
+    private static final List<String> OWNERS = List.of("#Home", "#Perms", "#Trust", "#Visitors", "#Log", "#Border", "#Card",
+            "#SetVisit", "#SetVisitSpawn");
     /** Hidden until the cards are on. */
     private static final List<String> CARDS = List.of("#Characters", "#Card");
+    /** Hidden while EssentialsPlus has no Discord invite. */
+    private static final List<String> NEEDS_DISCORD = List.of("#Discord");
+    /** The two chat buttons: button id, chat language, English label. Hidden when chats are off. */
+    private static final String[][] CHATS = {{"#ChatEn", "en", "English chat"}, {"#ChatFr", "fr", "French chat"}};
 
     private final IslandService service;
     private final PlayerRef player;
@@ -116,17 +128,43 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
                 cmd.set(e.id() + ".Visible", false);
                 continue;
             }
+            if (NEEDS_DISCORD.contains(e.id()) && DiscordInvite.link() == null) {
+                cmd.set(e.id() + ".Visible", false);
+                continue;
+            }
             if (OWNERS.contains(e.id())) cmd.set(e.id() + ".Visible", owner);
             bind(events, e.id(), e.id());
         }
+        chatButtons(cmd, events);
         cmd.set("#Make.Visible", service.canCreateAnother(player));
         bind(events, "#Make", "make");
         bind(events, "#Close", "close");
     }
 
+    /** Pull #22, item 7: the two chat buttons say whether that chat is on. They change in place and the menu stays open. */
+    private void chatButtons(UICommandBuilder cmd, UIEventBuilder events) {
+        boolean on = ChatChannels.enabled();
+        for (String[] c : CHATS) {
+            cmd.set(c[0] + ".Visible", on);
+            if (!on) continue;
+            boolean hears = ChatChannels.hears(player.getUuid(), c[1]);
+            cmd.set(c[0] + ".Text", Fr.text(player, c[2] + ": " + (hears ? "on" : "off")));
+            bind(events, c[0], "chat-" + c[1]);
+        }
+    }
+
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         if (done || data.action == null) return;   // a double click would run the command twice
+        if (data.action.startsWith("chat-")) {     // Pull #22, item 7: flip one chat, keep the menu open
+            String lang = data.action.substring("chat-".length());
+            ChatChannels.set(player.getUuid(), lang, !ChatChannels.hears(player.getUuid(), lang));
+            UICommandBuilder cmd = new UICommandBuilder();
+            UIEventBuilder events = new UIEventBuilder();
+            chatButtons(cmd, events);
+            sendUpdate(cmd, events, false);
+            return;
+        }
         if (data.action.equals("close")) {
             done = true;
             close();

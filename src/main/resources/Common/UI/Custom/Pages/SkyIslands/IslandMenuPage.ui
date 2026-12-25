@@ -5,7 +5,7 @@ $C.@PageOverlay {}
 
 // Pull #22: what /i alone opens. Four columns of buttons; the Java sets every text and hides what doesn't apply.
 Group #Frame {
-  Anchor: (Width: 1010, Height: 520);
+  Anchor: (Width: 1010, Height: 680);
   Background: (Color: #c9a85a(0.75));
   Padding: (Full: 1);
 
@@ -46,6 +46,9 @@ Group #Frame {
         // Pull #22: hidden until the cards are on
         $S.@SmallButton #Characters { @Text = "Character Cards"; @Anchor = (Bottom: 6); }
         $S.@SmallButton #Card { @Text = "Island Cards"; @Anchor = (Bottom: 6); }
+        // Pull #22, item 7: owners set where visitors arrive
+        $S.@SmallButton #SetVisit { @Text = "Visitors arrive where I stand"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #SetVisitSpawn { @Text = "Visitors arrive at the island spawn"; @Anchor = (Bottom: 6); }
       }
 
       Group {
@@ -88,6 +91,11 @@ Group #Frame {
         $S.@SmallButton #Rules { @Text = "Server rules"; @Anchor = (Bottom: 6); }
         $S.@SmallButton #Lang { @Text = "Language"; @Anchor = (Bottom: 6); }
         $S.@SmallButton #Commands { @Text = "All commands"; @Anchor = (Bottom: 6); }
+        // Pull #22, item 7: the arrival, the chats and the Discord; their texts are set by the Java
+        $S.@SmallButton #Welcome { @Text = "Replay the arrival"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #ChatEn { @Text = "English chat"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #ChatFr { @Text = "French chat"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Discord { @Text = "Our Discord"; @Anchor = (Bottom: 6); }
       }
     }
 

@@ -70,6 +70,7 @@ public final class IslandCommand extends AbstractPlayerCommand {
         IslandCardCommands.addTo(this, service);   // Pull #22: nothing until the cards are on
         addSubCommand(new Help());   // Pull #14 (item 6): /i help and /island help
         addSubCommand(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // /i chat, in case another mod owns /chat
+        addSubCommand(new com.skyislands.social.DiscordInvite.Cmd());   // Pull #22: /i discord (EssentialsPlus's invite)
     }
 
     /** Pull #22: /i or /island alone. */
@@ -91,7 +92,7 @@ public final class IslandCommand extends AbstractPlayerCommand {
             // Pull #15 (item 19): every player command the mod registers is listed now
             "Market stalls: /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings, /market help",
             "You: /title, /achievements, /stats, /checklist",
-            "Other: /i (the island menu), /i rules, /i lang, /i copy, /en, /fr and /all (pick your chat), /i chat (chats on or off), /ic (island chat), /report, /skip (during the arrival ride), /i help",
+            "Other: /i (the island menu), /i rules, /i lang, /i copy, /en, /fr and /all (pick your chat), /i chat (chats on or off), /i discord (our Discord), /ic (island chat), /report, /skip (during the arrival ride), /i help",
     };
 
     static final class Help extends com.hypixel.hytale.server.core.command.system.basecommands.CommandBase {

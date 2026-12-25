@@ -102,6 +102,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.social.SocialService.install(this, service);    // batch 11: languages, stats, AFK, tips, restart...
         com.skyislands.moderation.Moderation.install(this, service);    // grief log, trust levels, bans, reports
         com.skyislands.cards.Cards.install(this, service);              // Pull #22: Character Cards and Island Cards
+        com.skyislands.social.VoiceChat.turnOn();                       // Pull #22: Hytale's nearby voice chat stays on
         com.skyislands.whales.SkyWhales.install(this, service);
         com.skyislands.balloons.BalloonService.install(this, service);
         com.skyislands.hub.HubService.install(this, service);

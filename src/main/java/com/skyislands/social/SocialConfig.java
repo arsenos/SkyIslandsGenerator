@@ -119,6 +119,7 @@ public final class SocialConfig {
     public static final List<String> DEFAULT_BASIC_PERMISSIONS = List.of(
             "essentialsplus.tpa", "essentialsplus.tpaaccept", "essentialsplus.tpaccept", "essentialsplus.tpadeny",
             "essentialsplus.tpdeny", "essentialsplus.tpahere", "essentialsplus.tpacancel",
+            "essentialsplus.discord",   // Pull #22: EssentialsPlus's /discord, for everyone
             "boffmedia.frames.upload");
     /** Pull #14 (item 11): the server's permission group every player is in (the Starter rank). */
     public String starterGroup = "Default";

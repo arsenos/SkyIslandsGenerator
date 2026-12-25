@@ -75,6 +75,7 @@ public final class WelcomeService {
             "Creator tools: staff only; don't try to get or use them as a player.",
             "Ranks: player, moderator and admin; don't pretend to be staff or ask staff for ranks.",
             "Rollbacks: staff can roll back griefing; rollbacks may not restore every item or block rotation.",
+            "Voice chat: the same rules count when you talk. No shouting, loud music or sounds to annoy people.",
             "## If rules are broken",
             "Staff go step by step: warning, mute, kick, temporary ban, permanent ban. Serious offences like cheating, hate speech or heavy griefing can skip steps.",
     };
@@ -110,6 +111,7 @@ public final class WelcomeService {
             "Outils de création : réservés à l'équipe; n'essaie pas de les obtenir comme joueur.",
             "Rangs : joueur, modérateur et admin; ne te fais pas passer pour l'équipe et ne demande pas de rang.",
             "Retours en arrière : l'équipe peut annuler un grief; tous les objets ou l'orientation des blocs ne reviennent pas toujours.",
+            "Chat vocal : les mêmes règles comptent quand tu parles. Pas de cris, de musique forte ni de sons pour déranger.",
             "## Si une règle n'est pas respectée",
             "L'équipe y va par étapes : avertissement, mise en sourdine, expulsion, bannissement temporaire, bannissement permanent. Les fautes graves comme la triche, les propos haineux ou un gros grief peuvent sauter des étapes.",
     };

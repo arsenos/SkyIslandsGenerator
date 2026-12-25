@@ -36,9 +36,9 @@ public final class Cards {
     static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static final long TICK_MS = 1_000L;
 
-    /** Draws the Island Cards on players' screens. Null = the cards are off. */
+    /** Draws the Island Cards on players' screens (Pull #22, item 1). Null would switch the cards off. */
     @Nullable
-    private static final CardWatch.Screen screen = null;
+    private static final CardWatch.Screen screen = new CardScreen();
 
     private static volatile CardStore store;
     private static volatile IslandProtection protection;

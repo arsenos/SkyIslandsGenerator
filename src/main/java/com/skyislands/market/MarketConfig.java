@@ -43,7 +43,8 @@ final class MarketConfig {
     /** /market shop (no number) opens the stall you're in or within this many blocks of. */
     int shopRange = 8;
 
-    /** "none" (buying off: "Buying opens soon") or "orbis" (Orbis Horizon balance, see OrbisHorizonCurrency). */
+    /** "none" (buying off: "Buying opens soon"), "orbis" (Orbis Horizon balance, see OrbisHorizonCurrency) or
+     *  "essentialsplus" (EssentialsPlus balance, see EssentialsPlusCurrency). Default none: Sam switches it on. */
     String currency = "none";
     /** TODO Thursday: Orbis Horizon's balance class and methods (see OrbisHorizonCurrency). */
     String orbisClass = "";
@@ -98,6 +99,7 @@ final class MarketConfig {
     Currency makeCurrency() {
         String c = currency.trim().toLowerCase(java.util.Locale.ROOT);
         if (c.equals("orbis") || c.equals("orbishorizon") || c.equals("orbis_horizon")) return new OrbisHorizonCurrency(this);
+        if (c.equals("essentialsplus") || c.equals("essentials")) return new EssentialsPlusCurrency();   // Pull #22, item 3
         return new Currency.None();
     }
 }
