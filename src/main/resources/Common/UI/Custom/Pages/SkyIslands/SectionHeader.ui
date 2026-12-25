@@ -1,8 +1,18 @@
 $S = "SkyStyle.ui";
 
-// The Java sets "#Rows[i].Text" on this element, so the root must stay a Label.
-Label {
+// One section title in the island creator. The Java finds #Title and #RandomizeSection by id ("#Rows[i] #Title").
+Group {
+  LayoutMode: Left;
   Anchor: (Height: 34, Top: 14, Bottom: 8);
-  Padding: (Left: 6);
-  Style: $S.@SectionLabel;
+
+  Label #Title {
+    Anchor: (Width: 602, Left: 6);
+    Style: $S.@SectionLabel;
+  }
+
+  // Pull #22: rolls this section only; its right edge lines up with the rows' own Randomize buttons
+  $S.@SmallButton #RandomizeSection {
+    @Text = "Randomize this section";
+    @Anchor = (Width: 230, Top: 3);
+  }
 }

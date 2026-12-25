@@ -1,0 +1,149 @@
+package com.skyislands.command;
+
+import com.hypixel.hytale.codec.Codec;
+import com.hypixel.hytale.codec.KeyedCodec;
+import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
+import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
+import com.hypixel.hytale.server.core.command.system.CommandManager;
+import com.hypixel.hytale.server.core.command.system.CommandSender;
+import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
+import com.hypixel.hytale.server.core.ui.builder.EventData;
+import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.skyislands.IslandService;
+import com.skyislands.social.Fr;
+
+import javax.annotation.Nonnull;
+import java.util.List;
+
+/**
+ * Pull #22: the island menu, opened by /i or /island alone (the lobby boards promised it). Every button closes the menu
+ * and runs the command it stands for as the player who opened it, so it can do exactly what that player may type.
+ */
+final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> {
+
+    static final String PAGE_UI = "Pages/SkyIslands/IslandMenuPage.ui";
+
+    public static final class Data {
+        static final String KEY_ACTION = "Action";
+        public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
+                .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
+                .build();
+        /** "close", "make" or a button's id. */
+        String action;
+
+        public Data() {
+        }
+    }
+
+    /** A button of the .ui file, its English text and the command it runs. */
+    private record Entry(String id, String text, String command) {
+    }
+
+    /** /island and not /i: another mod may own /i. */
+    private static final List<Entry> ENTRIES = List.of(
+            new Entry("#Home", "Go home", "island home"),
+            new Entry("#Info", "Island info", "island info"),
+            new Entry("#Perms", "Visitor settings", "island permissions"),
+            new Entry("#Trust", "Trusted players", "island trust"),
+            new Entry("#Visitors", "Who visited", "island visitors"),
+            new Entry("#Log", "Block log", "island log"),
+            new Entry("#Border", "Show my border", "island border"),
+            new Entry("#Characters", "Character Cards", "island character"),
+            new Entry("#Card", "Island Cards", "island card"),
+            new Entry("#List", "Islands to visit", "island list"),
+            new Entry("#Map", "Sky map", "island map"),
+            new Entry("#Market", "Market island", "island market"),
+            new Entry("#Lobby", "Starter lobby", "island lobby"),
+            new Entry("#Waypoints", "Where things are", "island waypoints"),
+            new Entry("#Stuck", "I'm stuck", "island unstuck"),
+            new Entry("#Vote", "Vote for this island", "island vote"),
+            new Entry("#Top", "Top islands", "island top"),
+            new Entry("#Bounties", "Sky Bounties", "island bounties"),
+            new Entry("#TurnIn", "Hand in items", "island turnin"),
+            new Entry("#BountyTop", "Bounty ranking", "island bountytop"),
+            new Entry("#Achievements", "Achievements", "achievements"),
+            new Entry("#Stats", "My stats", "stats"),
+            new Entry("#Checklist", "First steps", "checklist"),
+            new Entry("#MarketHelp", "Market guide", "market help"),
+            new Entry("#Rules", "Server rules", "island rules"),
+            new Entry("#Lang", "Language", "island lang"),
+            new Entry("#Commands", "All commands", "island help"));
+    /** Only for players who own an island. */
+    private static final List<String> OWNERS = List.of("#Home", "#Perms", "#Trust", "#Visitors", "#Log", "#Border", "#Card");
+    /** Hidden until the cards are on. */
+    private static final List<String> CARDS = List.of("#Characters", "#Card");
+
+    private final IslandService service;
+    private final PlayerRef player;
+    private final Object sender;
+    private boolean done;
+
+    private IslandMenuPage(IslandService service, PlayerRef player, Object sender) {
+        super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
+        this.service = service;
+        this.player = player;
+        this.sender = sender;
+    }
+
+    /** World thread. {@code sender} is who typed the command; the buttons run theirs in the same name. */
+    static void open(@Nonnull IslandService service, @Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref,
+                     @Nonnull Store<EntityStore> store, @Nonnull Object sender) {
+        com.skyislands.ui.IslandMapPage.show(store, ref, new IslandMenuPage(service, player, sender));
+    }
+
+    private static void bind(UIEventBuilder events, String selector, String action) {
+        events.addEventBinding(CustomUIEventBindingType.Activating, selector, new EventData().append(Data.KEY_ACTION, action), false);
+    }
+
+    @Override
+    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+                      @Nonnull Store<EntityStore> store) {
+        cmd.append(PAGE_UI);
+        Fr.ui(cmd, player, "#PageTitle.Text", "Island menu", "#Close.Text", "Close", "#Make.Text", "Make my island",
+                "#ColIsland.Text", "Your island", "#ColExplore.Text", "Explore", "#ColRewards.Text", "Votes and rewards", "#ColHelp.Text", "Help");
+        boolean owner = !service.registry().findAllByOwner(player.getUuid().toString()).isEmpty();
+        cmd.set("#Hint.Text", Fr.text(player, owner ? "Pick what you want to do. You can also type the commands: see All commands."
+                : "You don't have an island yet. Press Make my island to start."));
+        for (Entry e : ENTRIES) {
+            Fr.ui(cmd, player, e.id() + ".Text", e.text());
+            if (CARDS.contains(e.id()) && !com.skyislands.cards.Cards.ready()) {
+                cmd.set(e.id() + ".Visible", false);
+                continue;
+            }
+            if (OWNERS.contains(e.id())) cmd.set(e.id() + ".Visible", owner);
+            bind(events, e.id(), e.id());
+        }
+        cmd.set("#Make.Visible", service.canCreateAnother(player));
+        bind(events, "#Make", "make");
+        bind(events, "#Close", "close");
+    }
+
+    @Override
+    public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
+        if (done || data.action == null) return;   // a double click would run the command twice
+        if (data.action.equals("close")) {
+            done = true;
+            close();
+            return;
+        }
+        if (data.action.equals("make")) {
+            done = true;
+            close();
+            com.skyislands.ui.IslandCreatorPage.openFromButton(service, player, ref, store, store.getExternalData().getWorld());
+            return;
+        }
+        for (Entry e : ENTRIES) {
+            if (!e.id().equals(data.action)) continue;
+            done = true;
+            close();
+            if (sender instanceof CommandSender s) CommandManager.get().handleCommand(s, e.command());
+            return;
+        }
+    }
+}

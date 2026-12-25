@@ -116,6 +116,7 @@ public final class SocialService {
                 + ", Discord status " + (c.discordStatusWebhook.isBlank() ? "off (no webhook in social.json)" : "on") + ".");
         postStatus(true);
         postNews();
+        syncFeatures(dir);
     }
 
     public static synchronized void stop() {
@@ -556,6 +557,17 @@ public final class SocialService {
         }, "SkyIslands-DiscordNews");
         t.setDaemon(true);
         t.start();
+    }
+
+    /** Pull #22: the feature list on Discord, edited in place when this version's texts differ from what's there. */
+    private static void syncFeatures(Path dir) {
+        try (InputStream in = SocialService.class.getResourceAsStream(FeaturePosts.RESOURCE)) {
+            if (in == null) return;
+            new FeaturePosts(dir.resolve(FeaturePosts.LINK_FILE), line -> SocialStore.LOG.at(Level.INFO).log("[SkyIslands] " + line))
+                    .syncInBackground(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read discord-features.json from the plugin jar.");
+        }
     }
 
     /** Title and lines as messages of at most 1,900 characters (Discord stops at 2,000). */

@@ -27,7 +27,7 @@ public final class VoteCommands {
     private VoteCommands() {
     }
 
-    public static void addTo(@Nonnull AbstractCommandCollection island, @Nonnull IslandService service) {
+    public static void addTo(@Nonnull com.hypixel.hytale.server.core.command.system.AbstractCommand island, @Nonnull IslandService service) {
         island.addSubCommand(new Visit(service));
         island.addSubCommand(new Vote(service));
         island.addSubCommand(new Top(service));

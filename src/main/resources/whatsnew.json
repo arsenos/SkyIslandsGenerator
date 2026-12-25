@@ -1,29 +1,11 @@
 {
-  "version": "0.13.0",
+  "version": "0.14.0",
   "en": [
-    "The island creator opens with calm, ready-made settings, and the spawn area comes first in the list.",
-    "New button in the creator: Use my last island. It brings back the settings of the last island you made, even if you deleted it.",
-    "New places for mountains, lakes, rivers and ponds, like north side, half ring, in craters, along the rivers or around the spawn area.",
-    "Rivers, lakes and ponds are no longer all alike: each one has its own width, size and shape.",
-    "On the map, Closest free spot shows the next free spot each time you press it. The wait between two islands is 5 minutes instead of 10 for islands up to 600 blocks wide.",
-    "PvP works on islands whose owner turned it on.",
-    "Pick your chat with /en, /fr or /all, or send one message with /en hello.",
-    "New market guide: type /market help. Look out for animal eggs at the market: each one brings a farm animal to your island.",
-    "Pick the chests you share from a list: /island trust <player> chest.",
-    "A sign beside the survival portal says when that world resets, and the lobby boards have a tidy place with paths and flowers.",
-    "On the arrival boat you now stand beside the mast, not behind it."
+    "Type /i alone to open the island menu: every island command, one click away.",
+    "The island creator has a new button in each section: Randomize this section. It changes only that section and leaves the rest of your island as it is."
   ],
   "fr": [
-    "Le créateur d'île s'ouvre avec des réglages calmes déjà prêts, et la zone d'arrivée est la première de la liste.",
-    "Nouveau bouton dans le créateur : Reprendre ma dernière île. Il ramène les réglages de la dernière île que tu as faite, même si tu l'as supprimée.",
-    "Nouveaux endroits pour les montagnes, lacs, rivières et étangs, comme côté nord, demi-anneau, dans les cratères, le long des rivières ou autour de la zone d'arrivée.",
-    "Les rivières, lacs et étangs ne se ressemblent plus tous : chacun a sa largeur, sa taille et sa forme.",
-    "Sur la carte, Place libre la plus proche montre la place suivante à chaque clic. L'attente entre deux îles est de 5 minutes au lieu de 10 pour les îles jusqu'à 600 blocs de large.",
-    "Le PvP marche sur les îles dont le propriétaire l'a activé.",
-    "Choisis ton chat avec /en, /fr ou /all, ou envoie un seul message avec /fr bonjour.",
-    "Nouveau guide du marché : tape /market help. Surveille les œufs d'animaux au marché : chacun amène un animal de ferme sur ton île.",
-    "Choisis les coffres que tu partages dans une liste : /island trust <joueur> chest.",
-    "Un panneau à côté du portail de survie dit quand ce monde est remis à zéro, et les panneaux de l'île de départ ont un bel endroit avec des chemins et des fleurs.",
-    "Sur le bateau d'arrivée, tu es maintenant à côté du mât, plus derrière."
+    "Tape /i tout seul pour ouvrir le menu d'île : toutes les commandes d'île à portée de clic.",
+    "Le créateur d'île a un nouveau bouton dans chaque section : Cette section au hasard. Il ne change que cette section et laisse le reste de ton île tel quel."
   ]
 }

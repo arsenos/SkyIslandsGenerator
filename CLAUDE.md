@@ -10,6 +10,11 @@ Builds and tests happen on Sam's PC.
 - Last merged: Pulls #17 to #20, version 0.12.0 (Dec 24, 2026). It compiles and runs on Sam's server.
 - Pull #21, version 0.13.0 (Dec 24, 2026): creator defaults, "Use my last island", map fix, new places, bugs from the
   Pull #19 tests, lobby, market and chat items. Not compiled or tested in game before the PR was opened.
+  Compiles with 0 errors on Sam's PC.
+- Pull #22, version 0.14.0, in two rounds on branch pull-22. Round 1 (Dec 24, 2026): a Randomize button per creator section, the menu of
+  `/i` alone, `/mod` for moderators, the feature list on Discord, and the parts of the cards that need no Hytale names. Tested outside
+  the game only. Round 2 waits for the check of Hytale's files on Sam's PC (cards on screen, clicking a player, avatar picture, chat line,
+  market money, balloon stations, turkey egg, block names).
 - What the pulls before it did: #17 island licence, creator menu and map fixes, new shapes. #18 land and decor (mountains, ravines,
   boulders, cave entrances, plants, spawn areas). #19 water, biomes, structures. #20 build fix. #16 only added this file.
 
@@ -18,6 +23,9 @@ Builds and tests happen on Sam's PC.
 - Naming: say "Pull #N". Pull N must equal PR #N. 8 to 12 items per pull, one PR per pull.
 - Every PR gets a full plain-words description listing every item and what changed.
 - Every player-facing text in English and French.
+- A pull that adds or changes something for players also changes `src/main/resources/discord-features.json` (English and French, one
+  entry per feature; `state` ok, soon or off; `since` = the version) and the Notion page "Every feature". No staff tools in that file. The
+  mod edits its Discord posts from it at the next start (`social/FeaturePosts.java`), so never post that list by hand.
 - Every in-game list should get a UI menu, not chat text, where possible.
 - Save usage: one thread per job, one agent, no helpers. Read this file, not old chats.
 - Sam has a short memory: keep decisions written down, and give short recaps when picking a
@@ -54,6 +62,9 @@ Builds and tests happen on Sam's PC.
   Pull #21's changes to those files are behind the `v21` flag of `CreatorTerrain`.
 - A new biome: `CuratedBiome`, then every `switch` in `BlockPalette` (blocks, decor, plants, looks, meadows, tint), `noFlowers` in
   `IslandCreatorPage` and `snowOk` in `CreatorTerrain`, and its French name.
+- Cards (`cards/`): Character Cards and Island Cards are off while `Cards.screen` is null: no commands, no buttons, no files, no name in
+  chat. `CardStore`, `CardWatch`, `DiscordPicture` and `IslandViews` are plain Java, so test them outside the game. What still has to
+  be filled in is written at the top of `Cards.java`.
 - New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in
   `normalized()`, a `Field`, a row, help and values in `IslandCreatorPage`, and the French in `lang/fr-ui.txt`.
 - The Hytale jar can't be downloaded in Claude's cloud, so a guessed API name breaks Sam's build (it did in #19). Use only calls

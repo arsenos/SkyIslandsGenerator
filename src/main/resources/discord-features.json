@@ -1,0 +1,1120 @@
+{
+ "version": "0.14.0",
+ "soon": {
+  "en": "🔜 Soon",
+  "fr": "🔜 Bientôt"
+ },
+ "categories": [
+  {
+   "id": "start",
+   "color": 16761738,
+   "en": {
+    "title": "⛵ Your first minutes"
+   },
+   "fr": {
+    "title": "⛵ Tes premières minutes"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "Flying boat",
+      "text": "You arrive over the lobby on a flying boat. Jump off, the landing never hurts. `/skip` skips the ride."
+     },
+     "fr": {
+      "name": "Bateau volant",
+      "text": "Tu arrives au-dessus de l'île de départ sur un bateau volant. Saute, l'atterrissage ne fait jamais mal. `/skip` passe le voyage."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Your language",
+      "text": "Pick English or French when you land. Change it anytime with `/i lang`."
+     },
+     "fr": {
+      "name": "Ta langue",
+      "text": "Choisis l'anglais ou le français en arrivant. Change quand tu veux avec `/i lang`."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Welcome page",
+      "text": "What the server is, what you can do and the rules, with a button to make your island. See it again with `/i welcome`."
+     },
+     "fr": {
+      "name": "Page de bienvenue",
+      "text": "Ce qu'est le serveur, quoi y faire et les règles, avec un bouton pour créer ton île. Revois-la avec `/i welcome`."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Starter kit",
+      "text": "A glider, a grappling hook, bread, apples and torches."
+     },
+     "fr": {
+      "name": "Trousse de départ",
+      "text": "Un planeur, un grappin, du pain, des pommes et des torches."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "First steps",
+      "text": "`/checklist` shows 5 things to try. It ticks them off as you do them."
+     },
+     "fr": {
+      "name": "Premiers pas",
+      "text": "`/checklist` montre 5 choses à essayer. Elles se cochent toutes seules."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Island menu",
+      "text": "`/i` alone opens a menu with a button for almost everything: home, islands to visit, votes, rewards and help."
+     },
+     "fr": {
+      "name": "Menu d'île",
+      "text": "`/i` tout seul ouvre un menu avec un bouton pour presque tout : ta maison, les îles à visiter, les votes, les récompenses et l'aide."
+     },
+     "since": "0.14.0",
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Help",
+      "text": "`/i help` lists every command, in groups."
+     },
+     "fr": {
+      "name": "Aide",
+      "text": "`/i help` montre toutes les commandes, par groupes."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "What's new",
+      "text": "A short list of what changed shows when you join."
+     },
+     "fr": {
+      "name": "Nouveautés",
+      "text": "Une courte liste des changements s'affiche quand tu te connectes."
+     },
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "make",
+   "color": 7651404,
+   "en": {
+    "title": "🏝️ Making your island"
+   },
+   "fr": {
+    "title": "🏝️ Créer ton île"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "Island licence",
+      "text": "Hold it and right click to open the island creator. One licence makes one island. You get it back if you lose it or delete your island."
+     },
+     "fr": {
+      "name": "Licence d'île",
+      "text": "Tiens-la et fais un clic droit pour ouvrir le créateur d'île. Une licence donne une île. Elle revient si tu la perds ou si tu supprimes ton île."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Island creator",
+      "text": "61 settings to shape your land. Each one has a **?** that explains it."
+     },
+     "fr": {
+      "name": "Créateur d'île",
+      "text": "61 réglages pour façonner ta terre. Chacun a un **?** qui l'explique."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Randomize",
+      "text": "Let luck choose one setting, one section, or the whole island."
+     },
+     "fr": {
+      "name": "Au hasard",
+      "text": "Laisse la chance choisir un réglage, une section, ou toute l'île."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Use my last island",
+      "text": "One button brings back the settings of the last island you made, even if you deleted it."
+     },
+     "fr": {
+      "name": "Reprendre ma dernière île",
+      "text": "Un bouton ramène les réglages de ta dernière île, même si tu l'as supprimée."
+     },
+     "since": "0.13.0",
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Island codes",
+      "text": "Every island has a 6-character code. Ask a friend for theirs and type `/i copy` with the code to get the same land."
+     },
+     "fr": {
+      "name": "Codes d'île",
+      "text": "Chaque île a un code de 6 caractères. Demande celui d'un ami et tape `/i copy` avec le code pour avoir la même terre."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Pick your spot",
+      "text": "Choose where your island goes on a map of the sky. \"Closest free spot\" finds one for you."
+     },
+     "fr": {
+      "name": "Choisis ta place",
+      "text": "Choisis où va ton île sur une carte du ciel. « Place libre la plus proche » en trouve une pour toi."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Watch it being built",
+      "text": "Float high above and see your island appear."
+     },
+     "fr": {
+      "name": "Regarde la construction",
+      "text": "Flotte très haut et vois ton île apparaître."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Starter chest",
+      "text": "A pterodactyl flies in with tools, a sword, seeds, saplings, food and blocks."
+     },
+     "fr": {
+      "name": "Coffre de départ",
+      "text": "Un ptérodactyle t'apporte des outils, une épée, des graines, de jeunes arbres, de la nourriture et des blocs."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Size and wait",
+      "text": "One island each, up to 800 blocks wide. After making one, you wait 5 to 10 minutes before the next."
+     },
+     "fr": {
+      "name": "Taille et attente",
+      "text": "Une île chacun, jusqu'à 800 blocs de large. Après en avoir créé une, tu attends 5 à 10 minutes avant la prochaine."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Start over",
+      "text": "`/i delete` removes your island for good. Type it twice to confirm."
+     },
+     "fr": {
+      "name": "Recommencer",
+      "text": "`/i delete` supprime ton île pour toujours. Tape-la deux fois pour confirmer."
+     },
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "shape",
+   "color": 5808354,
+   "en": {
+    "title": "🎛️ What you can shape"
+   },
+   "fr": {
+    "title": "🎛️ Ce que tu peux façonner"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "Spawn area",
+      "text": "6 styles, like a flower garden or a stone circle, in 5 places."
+     },
+     "fr": {
+      "name": "Zone d'arrivée",
+      "text": "6 styles, comme un jardin de fleurs ou un cercle de pierres, à 5 endroits."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Shape",
+      "text": "Round, crescent moon, cluster of islets or shattered canyon. Add up to 50 mini-islands around it."
+     },
+     "fr": {
+      "name": "Forme",
+      "text": "Ronde, croissant de lune, groupe d'îlots ou canyon éclaté. Ajoute jusqu'à 50 mini-îles autour."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Mountains",
+      "text": "Up to 12, in 6 shapes and 15 layouts, from sharp needles to craters."
+     },
+     "fr": {
+      "name": "Montagnes",
+      "text": "Jusqu'à 12, en 6 formes et 15 dispositions, des aiguilles pointues aux cratères."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Ravines, arches and caves",
+      "text": "Up to 8 ravines and 12 cave entrances. Caves go from a few caverns to a maze of tunnels."
+     },
+     "fr": {
+      "name": "Ravins, arches et grottes",
+      "text": "Jusqu'à 8 ravins et 12 entrées de grotte. Les grottes vont de quelques cavernes à un labyrinthe de tunnels."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Biomes",
+      "text": "21 to choose from, like bamboo, desert, glacier or giant mushrooms. Mix two with 14 patterns."
+     },
+     "fr": {
+      "name": "Biomes",
+      "text": "21 au choix, comme le bambou, le désert, le glacier ou les champignons géants. Mélanges-en deux avec 14 motifs."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Plants",
+      "text": "Set the trees, grass and flowers. Hang vines, crystals or icicles under your island."
+     },
+     "fr": {
+      "name": "Plantes",
+      "text": "Règle les arbres, l'herbe et les fleurs. Suspends des lianes, des cristaux ou des glaçons sous ton île."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Water",
+      "text": "Up to 5 rivers, 6 lakes and 30 ponds, plus a sea on the edge. You can use ice, lava, tar or slime instead."
+     },
+     "fr": {
+      "name": "Eau",
+      "text": "Jusqu'à 5 rivières, 6 lacs et 30 étangs, plus une mer sur le bord. Tu peux mettre de la glace, de la lave, du goudron ou du slime à la place."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Boulders",
+      "text": "7 styles, from small rocks to some as big as a house."
+     },
+     "fr": {
+      "name": "Rochers",
+      "text": "7 styles, des petites pierres aux rochers gros comme une maison."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Ruins",
+      "text": "14 kinds, like temples, an abandoned village, crashed sky ships or giant skeletons. You choose how broken they are."
+     },
+     "fr": {
+      "name": "Ruines",
+      "text": "14 sortes, comme des temples, un village abandonné, des navires volants écrasés ou des squelettes géants. Tu choisis à quel point elles sont brisées."
+     },
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "color": 3066993,
+   "en": {
+    "title": "🏡 Living on your island"
+   },
+   "fr": {
+    "title": "🏡 La vie sur ton île"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "Go home",
+      "text": "`/i home` takes you back anytime."
+     },
+     "fr": {
+      "name": "Rentrer chez toi",
+      "text": "`/i home` te ramène quand tu veux."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Name it",
+      "text": "`/i name My Sky Garden` names your island everywhere: lists, map and votes."
+     },
+     "fr": {
+      "name": "Nomme-la",
+      "text": "`/i name Mon jardin` nomme ton île partout : listes, carte et votes."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Info card",
+      "text": "`/i info` shows the size, style, votes and, on your own island, its code."
+     },
+     "fr": {
+      "name": "Fiche de l'île",
+      "text": "`/i info` montre la taille, le style, les votes et, sur ton île, son code."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Where visitors arrive",
+      "text": "Stand where you want them and type `/i setvisit`."
+     },
+     "fr": {
+      "name": "Où arrivent les visiteurs",
+      "text": "Place-toi au bon endroit et tape `/i setvisit`."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Your visitors",
+      "text": "You get a message when someone comes by. `/i visitors` shows who came, and you see your visits and votes when you return."
+     },
+     "fr": {
+      "name": "Tes visiteurs",
+      "text": "Tu reçois un message quand quelqu'un passe. `/i visitors` montre qui est venu, et tu vois tes visites et tes votes à ton retour."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Your border",
+      "text": "`/i border` makes it sparkle for 10 seconds."
+     },
+     "fr": {
+      "name": "Ta bordure",
+      "text": "`/i border` la fait briller 10 secondes."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Block log",
+      "text": "`/i log` shows who placed or broke blocks in the last 7 days."
+     },
+     "fr": {
+      "name": "Journal des blocs",
+      "text": "`/i log` montre qui a posé ou brisé des blocs ces 7 derniers jours."
+     },
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "friends",
+   "color": 11759564,
+   "en": {
+    "title": "🤝 Friends and visitors"
+   },
+   "fr": {
+    "title": "🤝 Amis et visiteurs"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "Safe by default",
+      "text": "Only you and the players you trust can build on your island or open your chests."
+     },
+     "fr": {
+      "name": "Protégée au départ",
+      "text": "Seuls toi et tes joueurs de confiance pouvez construire sur ton île ou ouvrir tes coffres."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Trust a friend",
+      "text": "`/i trust` opens a menu. Let someone build, or let them visit while your island is closed."
+     },
+     "fr": {
+      "name": "Fais confiance à un ami",
+      "text": "`/i trust` ouvre un menu. Laisse quelqu'un construire, ou te visiter même quand ton île est fermée."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Share some chests only",
+      "text": "Type `/i trust`, your friend's name, then `chest`, and tick the chests they may open."
+     },
+     "fr": {
+      "name": "Partage seulement certains coffres",
+      "text": "Tape `/i trust`, le nom de ton ami, puis `chest`, et coche les coffres qu'il peut ouvrir."
+     },
+     "since": "0.13.0",
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Visitor settings",
+      "text": "`/i permissions` opens a menu: doors, chests, lamps, picking up items, PvP, and open or closed to visitors."
+     },
+     "fr": {
+      "name": "Réglages des visiteurs",
+      "text": "`/i permissions` ouvre un menu : portes, coffres, lampes, ramassage d'objets, PvP, et île ouverte ou fermée."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "PvP",
+      "text": "Off unless the owner turns it on for their island. Always off in the lobby and at the market."
+     },
+     "fr": {
+      "name": "PvP",
+      "text": "Désactivé, sauf si le propriétaire l'active sur son île. Toujours désactivé sur l'île de départ et au marché."
+     },
+     "since": "0.13.0",
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Unwanted guests",
+      "text": "`/i kick` sends a visitor away. `/i ban` keeps them off your island."
+     },
+     "fr": {
+      "name": "Invités indésirables",
+      "text": "`/i kick` renvoie un visiteur. `/i ban` l'empêche de revenir sur ton île."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Safe animals",
+      "text": "Visitors can't hurt your animals or ride your mounts."
+     },
+     "fr": {
+      "name": "Animaux à l'abri",
+      "text": "Les visiteurs ne peuvent pas blesser tes animaux ni monter tes montures."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Partners",
+      "text": "Neighbours can share the sky between their islands and build bridges. Ask with `/i partner` and their name."
+     },
+     "fr": {
+      "name": "Partenaires",
+      "text": "Deux voisins peuvent partager le ciel entre leurs îles et bâtir des ponts. Demande avec `/i partner` et son nom."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Stuck?",
+      "text": "`/unstuck` takes you back to your island, or to the lobby."
+     },
+     "fr": {
+      "name": "Coincé ?",
+      "text": "`/unstuck` te ramène à ton île, ou à l'île de départ."
+     },
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "cards",
+   "color": 13215834,
+   "en": {
+    "title": "🎭 Characters and stories"
+   },
+   "fr": {
+    "title": "🎭 Personnages et histoires"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "Character Cards",
+      "text": "Create up to 5 characters, with a name, a role, a homeland and a story. Pick one, or none, and change whenever you like. Only the name is needed. Click a player to see their card."
+     },
+     "fr": {
+      "name": "Cartes de personnage",
+      "text": "Crée jusqu'à 5 personnages, avec un nom, un rôle, une terre natale et une histoire. Choisis-en un, ou aucun, et change quand tu veux. Seul le nom est nécessaire. Clique sur un joueur pour voir sa carte."
+     },
+     "since": "0.14.0",
+     "state": "soon"
+    },
+    {
+     "en": {
+      "name": "Island Cards",
+      "text": "Give your island a story: a title, a mood, the story and the roles you're looking for, with a picture. Visitors see it when they arrive, and nobody has to play along. Up to 3 cards per island."
+     },
+     "fr": {
+      "name": "Cartes d'île",
+      "text": "Donne une histoire à ton île : un titre, une ambiance, l'histoire et les rôles recherchés, avec une image. Les visiteurs la voient en arrivant, et personne n'est obligé de jouer le jeu. Jusqu'à 3 cartes par île."
+     },
+     "since": "0.14.0",
+     "state": "soon"
+    }
+   ]
+  },
+  {
+   "id": "travel",
+   "color": 3589839,
+   "en": {
+    "title": "🐋 Exploring the sky"
+   },
+   "fr": {
+    "title": "🐋 Explorer le ciel"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "Visit islands",
+      "text": "`/i list` shows every island, with buttons to visit and vote. Know the name? `/i visit` and the player."
+     },
+     "fr": {
+      "name": "Visite des îles",
+      "text": "`/i list` montre toutes les îles, avec des boutons pour visiter et voter. Tu connais le nom ? `/i visit` et le joueur."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Sky map",
+      "text": "`/i map` shows all the islands and where you are."
+     },
+     "fr": {
+      "name": "Carte du ciel",
+      "text": "`/i map` montre toutes les îles et où tu es."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Quick trips",
+      "text": "`/i lobby` and `/i market` take you there. `/i waypoints` shows where the top islands are."
+     },
+     "fr": {
+      "name": "Trajets rapides",
+      "text": "`/i lobby` et `/i market` t'y amènent. `/i waypoints` montre où sont les meilleures îles."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Sky whales",
+      "text": "Giant whales cross the sky with a deck on them. Catch one with your grappling hook and ride along."
+     },
+     "fr": {
+      "name": "Baleines du ciel",
+      "text": "Des baleines géantes traversent le ciel avec un pont accroché. Attrape-en une avec ton grappin et voyage dessus."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Hot air balloons",
+      "text": "6 colours, drifting from island to island. Climb in the basket."
+     },
+     "fr": {
+      "name": "Montgolfières",
+      "text": "6 couleurs, qui flottent d'île en île. Monte dans la nacelle."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Wind lanes",
+      "text": "Wind between neighbouring islands pushes your glider along."
+     },
+     "fr": {
+      "name": "Courants de vent",
+      "text": "Le vent entre les îles voisines pousse ton planeur."
+     },
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "sky",
+   "color": 4951488,
+   "en": {
+    "title": "🌩️ A living sky"
+   },
+   "fr": {
+    "title": "🌩️ Un ciel vivant"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "Clouds and fireflies",
+      "text": "Soft clouds drift by, and fireflies come out at night."
+     },
+     "fr": {
+      "name": "Nuages et lucioles",
+      "text": "Des nuages passent doucement, et les lucioles sortent la nuit."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Falling",
+      "text": "The fog at the bottom of the sky breaks your fall."
+     },
+     "fr": {
+      "name": "Tomber",
+      "text": "La brume au fond du ciel amortit ta chute."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Sky events",
+      "text": "One happens every 30 to 60 minutes while people play."
+     },
+     "fr": {
+      "name": "Événements du ciel",
+      "text": "Il y en a un toutes les 30 à 60 minutes quand il y a des joueurs."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Storm",
+      "text": "Strong wind and lightning. Hold on to your glider."
+     },
+     "fr": {
+      "name": "Tempête",
+      "text": "Vent fort et éclairs. Tiens bien ton planeur."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Meteor shower",
+      "text": "Pieces with ore inside land on islands."
+     },
+     "fr": {
+      "name": "Pluie de météores",
+      "text": "Des morceaux avec du minerai tombent sur les îles."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Great creature",
+      "text": "Something huge circles in the sky for 3 minutes."
+     },
+     "fr": {
+      "name": "Grande créature",
+      "text": "Quelque chose d'énorme tourne dans le ciel pendant 3 minutes."
+     },
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "rewards",
+   "color": 16762941,
+   "en": {
+    "title": "🏆 Votes and rewards"
+   },
+   "fr": {
+    "title": "🏆 Votes et récompenses"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "Island of the week",
+      "text": "Vote with `/i vote` on an island you like, once a week. `/i top` shows who leads. The winner gets a trophy and a title."
+     },
+     "fr": {
+      "name": "Île de la semaine",
+      "text": "Vote avec `/i vote` sur une île que tu aimes, une fois par semaine. `/i top` montre qui est en tête. Le gagnant reçoit un trophée et un titre."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Sky Bounties",
+      "text": "3 deliveries every week, from easy to hard. See them with `/i bounties`, hand items in with `/i turnin`, and earn an item and points."
+     },
+     "fr": {
+      "name": "Primes du ciel",
+      "text": "3 livraisons par semaine, de facile à difficile. Vois-les avec `/i bounties`, remets les objets avec `/i turnin`, et gagne un objet et des points."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Bounty ranking",
+      "text": "`/i bountytop` shows who has the most points."
+     },
+     "fr": {
+      "name": "Classement des primes",
+      "text": "`/i bountytop` montre qui a le plus de points."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Daily reward",
+      "text": "A gift each day you play. It grows when you come back several days in a row."
+     },
+     "fr": {
+      "name": "Récompense du jour",
+      "text": "Un cadeau chaque jour où tu joues. Il grandit si tu reviens plusieurs jours de suite."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Achievements and titles",
+      "text": "10 to earn, each with a title. See them with `/achievements`, and show up to 2 titles in chat with `/title`."
+     },
+     "fr": {
+      "name": "Succès et titres",
+      "text": "10 à gagner, chacun avec un titre. Vois-les avec `/achievements`, et montre jusqu'à 2 titres dans le chat avec `/title`."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Your stats",
+      "text": "`/stats` shows your play time, visits, blocks placed, bosses and votes."
+     },
+     "fr": {
+      "name": "Tes statistiques",
+      "text": "`/stats` montre ton temps de jeu, tes visites, tes blocs posés, tes boss et tes votes."
+     },
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "market",
+   "color": 15896912,
+   "en": {
+    "title": "🛒 The market"
+   },
+   "fr": {
+    "title": "🛒 Le marché"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "Rent a stall",
+      "text": "Click the sign of a free one, or type `/market claim`. One each, and only you can build in it."
+     },
+     "fr": {
+      "name": "Loue un kiosque",
+      "text": "Clique sur le panneau d'un kiosque libre, ou tape `/market claim`. Un chacun, et toi seul peux y construire."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Fill it",
+      "text": "Put a chest in your stall, type `/market chest`, then set prices with `/market price`. `/market stock` shows what you have."
+     },
+     "fr": {
+      "name": "Remplis-le",
+      "text": "Mets un coffre dans ton kiosque, tape `/market chest`, puis fixe tes prix avec `/market price`. `/market stock` montre ce que tu as."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Make it yours",
+      "text": "A shopkeeper stands where you type `/market npc`, and a picture frame shows your image."
+     },
+     "fr": {
+      "name": "Mets-le à ton goût",
+      "text": "Un vendeur se place où tu tapes `/market npc`, et un cadre montre ton image."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Browse",
+      "text": "Open a stall's chest or type `/market shop` to see items and prices. `/market list` shows every rented stall."
+     },
+     "fr": {
+      "name": "Regarde",
+      "text": "Ouvre le coffre d'un kiosque ou tape `/market shop` pour voir les objets et les prix. `/market list` montre tous les kiosques loués."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Buying from players",
+      "text": "Not open yet."
+     },
+     "fr": {
+      "name": "Acheter aux joueurs",
+      "text": "Pas encore ouvert."
+     },
+     "state": "soon"
+    },
+    {
+     "en": {
+      "name": "Merchants",
+      "text": "Two merchants in the middle of the market trade items with you."
+     },
+     "fr": {
+      "name": "Marchands",
+      "text": "Deux marchands au centre du marché échangent des objets avec toi."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Animal eggs",
+      "text": "Each egg brings one animal to your island: cow, pig, sheep, chicken, goat, horse or rabbit."
+     },
+     "fr": {
+      "name": "Œufs d'animaux",
+      "text": "Chaque œuf amène un animal sur ton île : vache, cochon, mouton, poule, chèvre, cheval ou lapin."
+     },
+     "since": "0.13.0",
+     "state": "off"
+    },
+    {
+     "en": {
+      "name": "Market guide",
+      "text": "`/market help` explains it all in 3 short pages."
+     },
+     "fr": {
+      "name": "Guide du marché",
+      "text": "`/market help` explique tout en 3 courtes pages."
+     },
+     "since": "0.13.0",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "survival",
+   "color": 14506591,
+   "en": {
+    "title": "⚔️ Survival world"
+   },
+   "fr": {
+    "title": "⚔️ Monde de survie"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "The portal",
+      "text": "A gate in the lobby leads to a full Hytale world to explore, mine and fight in."
+     },
+     "fr": {
+      "name": "Le portail",
+      "text": "Une porte sur l'île de départ mène à un vrai monde Hytale à explorer, à miner et à combattre."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "New every week",
+      "text": "It resets on Sunday evening, Québec time. A sign beside the gate shows when."
+     },
+     "fr": {
+      "name": "Nouveau chaque semaine",
+      "text": "Il se réinitialise le dimanche soir, heure du Québec. Un panneau près de la porte dit quand."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "You keep your items",
+      "text": "Warnings come from 1 hour before. If you're still inside, you go back to the lobby with everything you carry. What you built or left there is gone."
+     },
+     "fr": {
+      "name": "Tu gardes tes objets",
+      "text": "Des avertissements arrivent dès 1 heure avant. Si tu y es encore, tu reviens à l'île de départ avec ce que tu portes. Ce que tu y as construit ou laissé disparaît."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Weekly boss",
+      "text": "The Hollow Warden hides somewhere new each week. The first to beat it gets a chest of rare items."
+     },
+     "fr": {
+      "name": "Boss de la semaine",
+      "text": "The Hollow Warden se cache à un nouvel endroit chaque semaine. Le premier à le battre reçoit un coffre d'objets rares."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Safe start",
+      "text": "Nobody can build or break near the spawn. Torches show where that ends."
+     },
+     "fr": {
+      "name": "Départ protégé",
+      "text": "Personne ne peut construire ni briser près du point d'arrivée. Des torches montrent où ça finit."
+     },
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "chat",
+   "color": 16767083,
+   "en": {
+    "title": "💬 Chat and help"
+   },
+   "fr": {
+    "title": "💬 Chat et aide"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "English and French chat",
+      "text": "Both are on. Talk in one with `/en` or `/fr`, or to everyone with `/all`."
+     },
+     "fr": {
+      "name": "Chat anglais et français",
+      "text": "Les deux sont actifs. Parle dans l'un avec `/en` ou `/fr`, ou à tous avec `/all`."
+     },
+     "since": "0.13.0",
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Hide a chat",
+      "text": "`/chat en off` or `/chat fr off`. Use `on` to bring it back."
+     },
+     "fr": {
+      "name": "Cache un chat",
+      "text": "`/chat en off` ou `/chat fr off`. Mets `on` pour le ramener."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Island chat",
+      "text": "`/ic` talks only to people on the same island."
+     },
+     "fr": {
+      "name": "Chat d'île",
+      "text": "`/ic` parle seulement aux gens sur la même île."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Tips",
+      "text": "A short tip shows every 15 minutes."
+     },
+     "fr": {
+      "name": "Astuces",
+      "text": "Une courte astuce apparaît toutes les 15 minutes."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Away",
+      "text": "[AFK] shows over your head after 5 minutes without moving. After 15, you're disconnected."
+     },
+     "fr": {
+      "name": "Absent",
+      "text": "[AFK] apparaît au-dessus de ta tête après 5 minutes sans bouger. Après 15, tu es déconnecté."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Rules and reports",
+      "text": "`/i rules` shows the rules. `/report`, the player and what happened tells the staff."
+     },
+     "fr": {
+      "name": "Règles et signalements",
+      "text": "`/i rules` montre les règles. `/report`, le joueur et ce qui s'est passé avertit l'équipe."
+     },
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "lobby",
+   "color": 10466503,
+   "en": {
+    "title": "🏛️ Starter Lobby"
+   },
+   "fr": {
+    "title": "🏛️ Île de départ"
+   },
+   "lines": [
+    {
+     "en": {
+      "name": "Boards",
+      "text": "Welcome, rules, quick start and commands, in English and French."
+     },
+     "fr": {
+      "name": "Panneaux",
+      "text": "Bienvenue, règles, premiers pas et commandes, en anglais et en français."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Top islands",
+      "text": "A board shows the best voted islands of the week."
+     },
+     "fr": {
+      "name": "Meilleures îles",
+      "text": "Un panneau montre les îles les plus votées de la semaine."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Four shrines",
+      "text": "Walk up to one to read the story of the sky, and a hint about the weekly boss."
+     },
+     "fr": {
+      "name": "Quatre sanctuaires",
+      "text": "Approche-toi pour lire l'histoire du ciel, et un indice sur le boss de la semaine."
+     },
+     "state": "ok"
+    },
+    {
+     "en": {
+      "name": "Winter snow",
+      "text": "It snows from December 1 to January 7."
+     },
+     "fr": {
+      "name": "Neige d'hiver",
+      "text": "Il neige du 1er décembre au 7 janvier."
+     },
+     "state": "ok"
+    }
+   ]
+  }
+ ]
+}

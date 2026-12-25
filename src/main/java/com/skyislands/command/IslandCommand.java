@@ -8,7 +8,6 @@ import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.command.system.arguments.system.OptionalArg;
 import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredArg;
 import com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes;
-import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -26,8 +25,13 @@ import java.util.Optional;
  *
  * <p>Registered twice: as /island and as the short alias /i (same subcommands). Every subcommand must
  * be added in the constructor below so both copies get it.
+ *
+ * <p>Pull #22: typed alone it opens the island menu ({@link IslandMenuPage}), so it's a player command with
+ * subcommands now instead of a plain collection (which answers with its usage).
  */
-public final class IslandCommand extends AbstractCommandCollection {
+public final class IslandCommand extends AbstractPlayerCommand {
+
+    private final IslandService service;
 
     public IslandCommand(@Nonnull IslandService service) {
         this(service, "island", "Your floating island in the shared sky");
@@ -36,6 +40,7 @@ public final class IslandCommand extends AbstractCommandCollection {
     /** Same command under another name (used for the /i alias). Subcommand constructors must stay free of side effects. */
     public IslandCommand(@Nonnull IslandService service, @Nonnull String name, @Nonnull String description) {
         super(name, description);
+        this.service = service;
         // GUESS: makes the command available to regular (Adventure mode) players, not just operators.
         setPermissionGroup(GameMode.Adventure);
         addSubCommand(new Create(service));
@@ -62,8 +67,16 @@ public final class IslandCommand extends AbstractCommandCollection {
         addSubCommand(new com.skyislands.social.LangCommand());
         addSubCommand(new UnstuckCommand(service));
         addSubCommand(new com.skyislands.arrival.WelcomeCommand(service));
+        IslandCardCommands.addTo(this, service);   // Pull #22: nothing until the cards are on
         addSubCommand(new Help());   // Pull #14 (item 6): /i help and /island help
         addSubCommand(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // /i chat, in case another mod owns /chat
+    }
+
+    /** Pull #22: /i or /island alone. */
+    @Override
+    protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                           @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+        IslandMenuPage.open(service, player, ref, store, ctx.sender());
     }
 
     /** Pull #14 (item 6): every /i command a player can use, grouped, in the player's language. */
@@ -78,7 +91,7 @@ public final class IslandCommand extends AbstractCommandCollection {
             // Pull #15 (item 19): every player command the mod registers is listed now
             "Market stalls: /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings, /market help",
             "You: /title, /achievements, /stats, /checklist",
-            "Other: /i rules, /i lang, /i copy, /en, /fr and /all (pick your chat), /i chat (chats on or off), /ic (island chat), /report, /skip (during the arrival ride), /i help",
+            "Other: /i (the island menu), /i rules, /i lang, /i copy, /en, /fr and /all (pick your chat), /i chat (chats on or off), /ic (island chat), /report, /skip (during the arrival ride), /i help",
     };
 
     static final class Help extends com.hypixel.hytale.server.core.command.system.basecommands.CommandBase {

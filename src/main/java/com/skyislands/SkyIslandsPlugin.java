@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.13.0 (Pull #21)";
+    public static final String VERSION = "0.14.0 (Pull #22)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -101,6 +101,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.arrival.ArrivalService.install(this, service);   // first-join flying-boat arrival + Welcome page
         com.skyislands.social.SocialService.install(this, service);    // batch 11: languages, stats, AFK, tips, restart...
         com.skyislands.moderation.Moderation.install(this, service);    // grief log, trust levels, bans, reports
+        com.skyislands.cards.Cards.install(this, service);              // Pull #22: Character Cards and Island Cards
         com.skyislands.whales.SkyWhales.install(this, service);
         com.skyislands.balloons.BalloonService.install(this, service);
         com.skyislands.hub.HubService.install(this, service);
@@ -158,6 +159,12 @@ public class SkyIslandsPlugin extends JavaPlugin {
         }
         getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.Report());
         getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.ReportsCmd());
+        try {
+            getCommandRegistry().registerCommand(new com.skyislands.moderation.ModCommand());   // Pull #22
+        } catch (RuntimeException e) {
+            com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
+                    .log("[SkyIslands] Could not register /mod (another mod may have it).");
+        }
         PlayerJoinListener joinListener = new PlayerJoinListener(service);
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, joinListener::onPlayerReady);
     }
@@ -186,6 +193,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.market.MarketService.stop();
         com.skyislands.market.StallSetup.stop();
         com.skyislands.events.WorldEventGuard.stop();
+        com.skyislands.cards.Cards.stop();
         com.skyislands.social.SocialService.stop();
         com.skyislands.moderation.Moderation.stop();
         com.skyislands.arrival.ArrivalService.stop();

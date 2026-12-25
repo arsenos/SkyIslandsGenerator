@@ -1,0 +1,103 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+$C.@PageOverlay {}
+
+// Pull #22: what /i alone opens. Four columns of buttons; the Java sets every text and hides what doesn't apply.
+Group #Frame {
+  Anchor: (Width: 1010, Height: 520);
+  Background: (Color: #c9a85a(0.75));
+  Padding: (Full: 1);
+
+  Group #Panel {
+    LayoutMode: Top;
+    Background: (Color: #0d1322(0.96));
+    Padding: (Full: 18, Top: 10);
+
+    Group #TitleBar {
+      LayoutMode: Center;
+      Anchor: (Height: 40);
+      Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
+      Label #PageTitle { Text: "Island menu"; Style: $S.@TitleLabel; }
+      Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
+    }
+
+    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 6); }
+    Label #Hint { Anchor: (Height: 22, Bottom: 8); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
+
+    Group #Columns {
+      LayoutMode: Left;
+      FlexWeight: 1;
+
+      Group {
+        LayoutMode: Top;
+        Anchor: (Width: 236, Right: 9);
+        Background: (Color: #161e33(0.85));
+        Padding: (Full: 10, Top: 6);
+        Label #ColIsland { Anchor: (Height: 28, Bottom: 6); Text: "Your island"; Style: $S.@SectionLabel; }
+        $S.@SmallButton #Home { @Text = "Go home"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Make { @Text = "Make my island"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Info { @Text = "Island info"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Perms { @Text = "Visitor settings"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Trust { @Text = "Trusted players"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Visitors { @Text = "Who visited"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Log { @Text = "Block log"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Border { @Text = "Show my border"; @Anchor = (Bottom: 6); }
+        // Pull #22: hidden until the cards are on
+        $S.@SmallButton #Characters { @Text = "Character Cards"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Card { @Text = "Island Cards"; @Anchor = (Bottom: 6); }
+      }
+
+      Group {
+        LayoutMode: Top;
+        Anchor: (Width: 236, Right: 9);
+        Background: (Color: #161e33(0.85));
+        Padding: (Full: 10, Top: 6);
+        Label #ColExplore { Anchor: (Height: 28, Bottom: 6); Text: "Explore"; Style: $S.@SectionLabel; }
+        $S.@SmallButton #List { @Text = "Islands to visit"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Map { @Text = "Sky map"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Market { @Text = "Market island"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Lobby { @Text = "Starter lobby"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Waypoints { @Text = "Where things are"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Stuck { @Text = "I'm stuck"; @Anchor = (Bottom: 6); }
+      }
+
+      Group {
+        LayoutMode: Top;
+        Anchor: (Width: 236, Right: 9);
+        Background: (Color: #161e33(0.85));
+        Padding: (Full: 10, Top: 6);
+        Label #ColRewards { Anchor: (Height: 28, Bottom: 6); Text: "Votes and rewards"; Style: $S.@SectionLabel; }
+        $S.@SmallButton #Vote { @Text = "Vote for this island"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Top { @Text = "Top islands"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Bounties { @Text = "Sky Bounties"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #TurnIn { @Text = "Hand in items"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #BountyTop { @Text = "Bounty ranking"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Achievements { @Text = "Achievements"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Stats { @Text = "My stats"; @Anchor = (Bottom: 6); }
+      }
+
+      Group {
+        LayoutMode: Top;
+        Anchor: (Width: 236);
+        Background: (Color: #161e33(0.85));
+        Padding: (Full: 10, Top: 6);
+        Label #ColHelp { Anchor: (Height: 28, Bottom: 6); Text: "Help"; Style: $S.@SectionLabel; }
+        $S.@SmallButton #Checklist { @Text = "First steps"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #MarketHelp { @Text = "Market guide"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Rules { @Text = "Server rules"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Lang { @Text = "Language"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Commands { @Text = "All commands"; @Anchor = (Bottom: 6); }
+      }
+    }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 44, Top: 8);
+      $S.@CancelButton #Close { @Text = "Close"; @Anchor = (Width: 150); }
+      Group { FlexWeight: 1; }
+    }
+  }
+}
+
+$C.@BackButton {}

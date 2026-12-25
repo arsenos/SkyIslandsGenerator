@@ -669,7 +669,7 @@ public final class HubService {
     // ------------------------------------------------------------------ commands
 
     /** /i market, /island waypoints */
-    public static void addTo(@Nonnull AbstractCommandCollection island, @Nonnull IslandService svc) {
+    public static void addTo(@Nonnull com.hypixel.hytale.server.core.command.system.AbstractCommand island, @Nonnull IslandService svc) {
         island.addSubCommand(new Trade(svc));
         island.addSubCommand(new Waypoints());
     }

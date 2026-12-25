@@ -367,9 +367,30 @@ public record IslandSettings(
      */
     @Nonnull
     public IslandSettings rerollAll(@Nonnull Random r, int minWidth, int maxWidth) {
+        return reroll(java.util.List.of(Field.values()), r, minWidth, maxWidth);
+    }
+
+    /**
+     * Pull #22: only these controls re-rolled (one section of the creator), each to a value different from this one's.
+     * Every other control keeps its value. The canyon shape is the only one that touches another section (it brings its
+     * ravines along), so without the ravines in the list they are put back, and the canyon isn't picked with none.
+     */
+    @Nonnull
+    public IslandSettings reroll(@Nonnull java.util.List<Field> fields, @Nonnull Random r, int minWidth, int maxWidth) {
+        boolean keepRavines = !fields.contains(Field.RAVINE_COUNT);
         IslandSettings s = this;
-        for (Field f : Field.values()) {
-            s = s.randomize(f, r, minWidth, maxWidth);
+        for (Field f : fields) {
+            IslandSettings next = s.randomize(f, r, minWidth, maxWidth);
+            if (f == Field.SHAPE && keepRavines) {
+                for (int i = 0; i < 64 && next.shape == IslandShapePreset.SHATTERED_CANYON && ravineCount == 0; i++) {
+                    next = s.randomize(f, r, minWidth, maxWidth);
+                }
+                Builder b = next.toBuilder();
+                b.ravineCount = ravineCount;
+                b.ravineStyle = ravineStyle;
+                next = b.build().normalized();
+            }
+            s = next;
         }
         return s;
     }

@@ -75,6 +75,12 @@ public final class SocialConfig {
     public String discordNewsWebhook = "";
     public String discordNewsPosted = "";
 
+    /**
+     * Pull #22: number (id) of the Discord channel where players post pictures for their Island Card. When it's set, only
+     * picture links from that channel work, so staff see every picture there first; empty = any Discord channel.
+     */
+    public String discordPictureChannel = "";
+
     public boolean borderSparkles = true;
 
     public boolean holidaySnow = true;
@@ -141,6 +147,7 @@ public final class SocialConfig {
             if (c.discordStatusWebhook == null) c.discordStatusWebhook = "";
             if (c.discordNewsWebhook == null) c.discordNewsWebhook = "";
             if (c.discordNewsPosted == null) c.discordNewsPosted = "";
+            if (c.discordPictureChannel == null) c.discordPictureChannel = "";
             if (c.version < 21) {
                 // Pull #21: the reset is Sunday evening in Québec (Monday 00:00 UTC), so the "every Monday" tips were wrong
                 c.tipsEn = new ArrayList<>(c.tipsEn);

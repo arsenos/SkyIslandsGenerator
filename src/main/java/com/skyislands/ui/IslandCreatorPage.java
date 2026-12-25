@@ -342,7 +342,12 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
             if (c.tab() != lastTab) {
                 lastTab = c.tab();
                 cmd.append("#Rows", SECTION_UI);
-                cmd.set("#Rows[" + headerIndex(lastTab) + "].Text", t(TAB_TITLES[lastTab]));
+                String header = "#Rows[" + headerIndex(lastTab) + "]";
+                cmd.set(header + " #Title.Text", t(TAB_TITLES[lastTab]));
+                // Pull #22: one Randomize button per section
+                com.skyislands.social.Fr.ui(cmd, playerRef, header + " #RandomizeSection.Text", "Randomize this section");
+                events.addEventBinding(CustomUIEventBindingType.Activating, header + " #RandomizeSection",
+                        EventData.of(IslandCreatorEventData.KEY_ACTION, "randTab:" + lastTab), false);
             }
             String container = "#Rows";
             String row = rowSelector(c);
@@ -430,6 +435,19 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
             if (f != null) {
                 IslandSettings before = settings;
                 settings = settings.randomize(f, ThreadLocalRandom.current(), randomMinWidth(), randomMaxWidth());
+                UICommandBuilder cmd = new UICommandBuilder();
+                dropCopy(cmd);
+                chosenSeed = null; // randomizing always means a new seed
+                pushChanged(cmd, before);
+                clearStatus(cmd);
+                sendUpdate(cmd, false);
+            }
+        } else if (action.startsWith("randTab:")) {
+            // Pull #22: only this section's settings, each to a value different from what it shows now
+            List<Field> fields = fieldsOf(action.substring(8));
+            if (!fields.isEmpty()) {
+                IslandSettings before = settings;
+                settings = settings.reroll(fields, ThreadLocalRandom.current(), randomMinWidth(), randomMaxWidth());
                 UICommandBuilder cmd = new UICommandBuilder();
                 dropCopy(cmd);
                 chosenSeed = null; // randomizing always means a new seed
@@ -860,6 +878,13 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
             index++;
         }
         return index;
+    }
+
+    /** Pull #22: the settings of one section, by its number as the button sends it; empty when it isn't one. */
+    private static List<Field> fieldsOf(String tab) {
+        List<Field> out = new ArrayList<>();
+        for (Control c : CONTROLS) if (String.valueOf(c.tab()).equals(tab)) out.add(c.field());
+        return out;
     }
 
     private static Control control(Field f) {

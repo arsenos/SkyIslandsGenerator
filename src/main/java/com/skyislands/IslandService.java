@@ -245,6 +245,7 @@ public final class IslandService {
                 com.skyislands.protect.Partners.forgetIsland(done.id());
                 com.skyislands.social.SocialStore.forgetIsland(done.id());
                 com.skyislands.moderation.IslandTrust.forgetIsland(done.id());
+                com.skyislands.cards.Cards.forgetIsland(done.id());   // Pull #22
             } catch (Throwable t) {
                 LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Could not clear partners/trust of " + done.id());
             }

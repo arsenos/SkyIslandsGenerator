@@ -1,0 +1,125 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+$C.@PageOverlay {}
+
+// Pull #22: Character Cards and Island Cards share this menu. #ListBox and #EditBox take turns; the Java sets every text.
+Group #Frame {
+  Anchor: (Width: 960, Height: 640);
+  Background: (Color: #c9a85a(0.75));
+  Padding: (Full: 1);
+
+  Group #Panel {
+    LayoutMode: Top;
+    Background: (Color: #0d1322(0.96));
+    Padding: (Full: 18, Top: 10);
+
+    Group #TitleBar {
+      LayoutMode: Center;
+      Anchor: (Height: 40);
+      Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
+      Label #PageTitle { Text: "Character Cards"; Style: $S.@TitleLabel; }
+      Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
+    }
+
+    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 8); }
+    Label #Hint { Anchor: (Height: 22, Bottom: 8); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
+
+    Group #ListBox {
+      LayoutMode: Top;
+      FlexWeight: 1;
+
+      Group #Rows { LayoutMode: Top; FlexWeight: 1; }
+
+      Group #ListFooter {
+        LayoutMode: Left;
+        Anchor: (Height: 44, Top: 6);
+        $S.@CancelButton #Close { @Text = "Close"; @Anchor = (Width: 150); }
+        Group { FlexWeight: 1; }
+        $S.@SmallButton #None { @Text = "Use no card"; @Anchor = (Width: 180, Right: 12, Top: 6); }
+        $S.@PrimaryButton #New { @Text = "New card"; @Anchor = (Width: 200); }
+      }
+    }
+
+    Group #EditBox {
+      LayoutMode: Top;
+      FlexWeight: 1;
+      Visible: false;
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 40);
+        Label #Label0 { Anchor: (Width: 160); Style: $S.@RowLabel; }
+        $C.@TextField #Box0 { @Anchor = (Width: 750); }
+      }
+      Label #Hint0 { Anchor: (Height: 20, Left: 170, Bottom: 6); Style: $S.@HintLabel; }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 40);
+        Label #Label1 { Anchor: (Width: 160); Style: $S.@RowLabel; }
+        $C.@TextField #Box1 { @Anchor = (Width: 750); }
+      }
+      Label #Hint1 { Anchor: (Height: 20, Left: 170, Bottom: 6); Style: $S.@HintLabel; }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 40);
+        Label #Label2 { Anchor: (Width: 160); Style: $S.@RowLabel; }
+        $C.@TextField #Box2 { @Anchor = (Width: 750); }
+      }
+      Label #Hint2 { Anchor: (Height: 20, Left: 170, Bottom: 6); Style: $S.@HintLabel; }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 40);
+        Label #Label3 { Anchor: (Width: 160); Style: $S.@RowLabel; }
+        $C.@TextField #Box3 { @Anchor = (Width: 750); }
+      }
+      Label #Hint3 { Anchor: (Height: 20, Left: 170, Bottom: 6); Style: $S.@HintLabel; }
+
+      Group #PictureBox {
+        LayoutMode: Top;
+        Visible: false;
+
+        Group {
+          LayoutMode: Left;
+          Anchor: (Height: 34, Top: 4);
+          Label #PictureLabel { Anchor: (Width: 160); Text: "Picture"; Style: $S.@RowLabel; }
+          $S.@SmallButton #Pic0 { @Text = ""; @Anchor = (Width: 120, Right: 6, Top: 3); }
+          $S.@SmallButton #Pic1 { @Text = ""; @Anchor = (Width: 120, Right: 6, Top: 3); }
+          $S.@SmallButton #Pic2 { @Text = ""; @Anchor = (Width: 120, Right: 6, Top: 3); }
+          $S.@SmallButton #Pic3 { @Text = ""; @Anchor = (Width: 120, Right: 6, Top: 3); }
+          $S.@SmallButton #Pic4 { @Text = ""; @Anchor = (Width: 120, Right: 6, Top: 3); }
+          $S.@SmallButton #Pic5 { @Text = ""; @Anchor = (Width: 120, Top: 3); }
+        }
+
+        Group {
+          LayoutMode: Left;
+          Anchor: (Height: 40, Top: 6);
+          Label #LinkLabel { Anchor: (Width: 160); Text: "Or your own"; Style: $S.@RowLabel; }
+          $C.@TextField #Link { @Anchor = (Width: 624, Right: 6); }
+          $S.@SmallButton #Load { @Text = "Load"; @Anchor = (Width: 120, Top: 5); }
+        }
+        Label #LinkHint { Anchor: (Height: 20, Left: 170); Style: $S.@HintLabel; }
+      }
+
+      Group { FlexWeight: 1; }
+
+      Group #EditFooter {
+        LayoutMode: Left;
+        Anchor: (Height: 44, Top: 6);
+        $S.@CancelButton #Back { @Text = "Back"; @Anchor = (Width: 150); }
+        Group { FlexWeight: 1; }
+        $S.@PrimaryButton #Save { @Text = "Save"; @Anchor = (Width: 200); }
+      }
+    }
+
+    Label #StatusText {
+      Anchor: (Height: 24, Top: 6);
+      Style: (...$S.@StatusLabel, TextColor: #dcc07e, HorizontalAlignment: Center);
+    }
+  }
+}
+
+$C.@BackButton {}
