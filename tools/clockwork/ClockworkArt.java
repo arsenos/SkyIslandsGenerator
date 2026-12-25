@@ -1,0 +1,598 @@
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.*;
+
+/**
+ * Draws every picture of the CLOCKWORK style (locked by Sam, Dec 25, 2026) from its color codes, pixel by pixel.
+ * One art pixel is 2 x 2 on the screen (4 x 4 on the big gear), and the files are twice that size, named X@2x.png the way
+ * Hytale names its own. Nothing is drawn by hand: change a color or a size here and run it again.
+ *
+ * java tools/clockwork/ClockworkArt.java [folder]      (from the repo's folder)
+ */
+public class ClockworkArt {
+
+    // ---------------------------------------------------------------- the locked colors
+    static final int GOLD = 0xD9A441, GOLD_LIGHT = 0xF6E3A8, GOLD_DARK = 0x7A5520, COPPER = 0xC4703A, COPPER_DARK = 0x6E3A1E,
+            BRASS = 0xB8862F, PURPLE = 0x7A4FE0, TEAL = 0x4FD1D9, NAVY = 0x12133C, ROW = 0x1B1B52, SELECTED = 0x33258A,
+            SHADOW = 0x04051A, NAME = 0xFFF3D0, SMALL_TEXT = 0xB9B2E8;
+    /** face, light strip, side */
+    static final int[] KEY_PURPLE = {0x7B4DF0, 0xA98BFF, 0x3D2196}, KEY_TEAL = {0x17A3B0, 0x7DF0EE, 0x0A515E},
+            KEY_GOLD = {0xE8A92F, 0xFFE39A, 0x8A5312}, KEY_RED = {0xD9435E, 0xFF9BA9, 0x7A1830}, KEY_GRAY = {0x3A3768, 0x5D5A94, 0x1C1A40};
+    /** light edge, face, dark edge */
+    static final int[] M_GOLD = {GOLD_LIGHT, GOLD, GOLD_DARK}, M_COPPER = {0xEBA877, COPPER, COPPER_DARK}, M_BRASS = {0xE3BE72, BRASS, 0x5E4212},
+            M_IRON = {0x8481B8, 0x4A477C, 0x24224C};
+    /** highlight, light, middle, dark */
+    static final int[] C_PURPLE = {0xE9DDFF, 0xA98BFF, PURPLE, 0x3D2196}, C_TEAL = {0xE4FFFF, 0x9CF1F3, TEAL, 0x146B78},
+            C_GOLD = {0xFFFBE6, 0xFFE39A, 0xE8A92F, 0x8A5312}, C_GREEN = {0xEDFFE4, 0xA8F59A, 0x4CD964, 0x1C7A35},
+            C_DARK = {0x5D5A94, 0x3A3768, 0x24224C, 0x100F2C}, C_RED = {0xFFE1E5, 0xFF9BA9, 0xD9435E, 0x7A1830};
+
+    // ---------------------------------------------------------------- a small canvas
+    static final class Pix {
+        final int w, h;
+        final int[] a;
+
+        Pix(int w, int h) {
+            this.w = w;
+            this.h = h;
+            a = new int[w * h];
+        }
+
+        void set(int x, int y, int rgb) {
+            if (x >= 0 && y >= 0 && x < w && y < h) a[y * w + x] = 0xFF000000 | rgb;
+        }
+
+        void soft(int x, int y, int rgb, int alpha) {
+            if (x >= 0 && y >= 0 && x < w && y < h && a[y * w + x] >>> 24 == 0) a[y * w + x] = alpha << 24 | rgb;
+        }
+
+        void clear(int x, int y) {
+            if (x >= 0 && y >= 0 && x < w && y < h) a[y * w + x] = 0;
+        }
+
+        boolean on(int x, int y) {
+            return x >= 0 && y >= 0 && x < w && y < h && a[y * w + x] >>> 24 == 255;
+        }
+
+        void rect(int x, int y, int rw, int rh, int rgb) {
+            for (int j = y; j < y + rh; j++) for (int i = x; i < x + rw; i++) set(i, j, rgb);
+        }
+
+        void put(Pix p, int x, int y) {
+            for (int j = 0; j < p.h; j++) for (int i = 0; i < p.w; i++) {
+                int c = p.a[j * p.w + i], al = c >>> 24;
+                if (al == 0 || x + i < 0 || y + j < 0 || x + i >= w || y + j >= h) continue;
+                int at = (y + j) * w + x + i, under = a[at];
+                if (al == 255 || under >>> 24 == 0) a[at] = c;
+                else a[at] = 0xFF000000 | mix(under & 0xFFFFFF, c & 0xFFFFFF, al / 255.0);
+            }
+        }
+
+        BufferedImage scale(int k) {
+            BufferedImage b = new BufferedImage(w * k, h * k, BufferedImage.TYPE_INT_ARGB);
+            for (int y = 0; y < h * k; y++) for (int x = 0; x < w * k; x++) b.setRGB(x, y, a[y / k * w + x / k]);
+            return b;
+        }
+    }
+
+    static int mix(int a, int b, double t) {
+        int r = 0;
+        for (int s = 0; s <= 16; s += 8) r |= (int) Math.round((a >> s & 255) * (1 - t) + (b >> s & 255) * t) << s;
+        return r;
+    }
+
+    // ---------------------------------------------------------------- gears
+    /** Is this point metal? Teeth, ring, open spokes, hub. */
+    static boolean metal(double dx, double dy, Gear g, double turn) {
+        double r = Math.hypot(dx, dy), t = Math.atan2(dy, dx) - turn;
+        if (r > g.out) return false;
+        if (r > g.root) {
+            double pitch = 2 * Math.PI / g.teeth, f = Math.abs(Math.IEEEremainder(t, pitch)) * r;
+            double half = pitch * g.root * (g.size < 32 ? 0.33 : 0.27) * (1 - 0.22 * (r - g.root) / (g.out - g.root));
+            return f <= half;
+        }
+        if (r >= g.ring || r <= g.hub) return true;
+        double step = 2 * Math.PI / g.spokes, d = Math.abs(Math.sin(Math.IEEEremainder(t, step))) * r;
+        return Math.abs(Math.IEEEremainder(t, step)) < Math.PI / 2 && d <= g.spoke / 2;
+    }
+
+    record Gear(int size, int teeth, double out, double root, double ring, double hub, int spokes, double spoke) {
+    }
+
+    static Pix gear(Gear g, double turn, int[] m, int[] crystal) {
+        Pix p = new Pix(g.size, g.size);
+        double c = g.size / 2.0;
+        boolean[][] s = new boolean[g.size + 2][g.size + 2];
+        for (int y = 0; y < g.size; y++) for (int x = 0; x < g.size; x++) {
+            int n = 0;
+            for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) if (metal(x + (i + 0.5) / 3 - c, y + (j + 0.5) / 3 - c, g, turn)) n++;
+            s[y + 1][x + 1] = n >= 5;
+        }
+        for (int y = 0; y < g.size; y++) for (int x = 0; x < g.size; x++) {
+            boolean me = s[y + 1][x + 1], up = s[y][x + 1], left = s[y + 1][x], down = s[y + 2][x + 1], right = s[y + 1][x + 2];
+            if (!me) {
+                if (up || left || down || right) p.set(x, y, SHADOW);
+                continue;
+            }
+            double r = Math.hypot(x + 0.5 - c, y + 0.5 - c), groove = (g.ring + g.root) / 2;
+            int col = m[1];
+            if (!down || !right) col = m[2];
+            if (!up || !left) col = m[0];
+            else if (g.root - g.ring > 4 && Math.abs(r - groove) < 0.55) col = mix(m[1], m[2], 0.6);
+            else if (g.size > 100 && col == m[1]) {
+                double low = Math.max(0, Math.min(1, (x + y + 1 - g.size * 0.62) / (g.size * 0.75)));
+                col = mix(col, m[2], Math.floor(low * 5) / 5 * 0.42);
+                if (r < g.ring + 3.2) col = mix(col, m[2], 0.45);
+                else if (r > g.root - 2.6 && r < g.root - 0.6) col = mix(col, m[0], 0.40);
+                else if (r > g.root + 1) col = mix(col, m[0], 0.14);
+            } else if (y + 0.5 - c > 0 && col == m[1] && (x + y) % 2 == 0 && r > g.ring) col = mix(m[1], m[2], 0.22);
+            p.set(x, y, col);
+        }
+        if (crystal != null) p.put(gem((int) Math.max(5, Math.round(g.hub * 1.5)) | 1, crystal), (int) (c - (((int) Math.max(5, Math.round(g.hub * 1.5)) | 1) / 2.0)),
+                (int) (c - (((int) Math.max(5, Math.round(g.hub * 1.5)) | 1) / 2.0)));
+        return p;
+    }
+
+    /** A cut gem in a dark setting, n x n. */
+    static Pix gem(int n, int[] k) {
+        Pix p = new Pix(n, n);
+        double c = (n - 1) / 2.0;
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            double dx = x - c, dy = y - c, d = Math.max(Math.max(Math.abs(dx), Math.abs(dy)), (Math.abs(dx) + Math.abs(dy)) * 0.72);
+            if (d > c + 0.3) continue;
+            int col;
+            if (d > c - 0.8) col = SHADOW;
+            else if (Math.abs(dx) + Math.abs(dy) < c * 0.45) col = k[1];
+            else if (dx + dy < 0) col = dy < dx ? k[1] : k[2];
+            else col = dy > dx ? k[3] : k[2];
+            p.set(x, y, col);
+        }
+        int q = (int) Math.round(c - c * 0.35);
+        p.set(q, q, k[0]);
+        if (n > 9) {
+            p.set(q + 1, q, k[0]);
+            p.set(q, q + 1, k[0]);
+        }
+        return p;
+    }
+
+    /** A tall crystal, point up, with facets. */
+    static Pix crystal(int w, int h, int[] k) {
+        Pix p = new Pix(w, h);
+        double c = (w - 1) / 2.0;
+        int top = (int) Math.round(h * 0.34), foot = (int) Math.round(h * 0.80);
+        for (int y = 0; y < h; y++) {
+            double half = y < top ? c * (0.12 + 0.88 * y / top) : y < foot ? c : c * (1 - 0.62 * (y - foot) / (double) (h - foot));
+            for (int x = 0; x < w; x++) {
+                double d = x - c;
+                if (Math.abs(d) > half + 0.25) continue;
+                boolean edge = Math.abs(d) > half - 0.75 || y == 0 || y == h - 1;
+                double ridge = c * 0.30;
+                int col = d < -ridge ? k[1] : d < ridge ? (y < top ? k[1] : k[2]) : k[3];
+                if (d >= -ridge && d < ridge && y < top) col = mix(k[0], k[1], (double) y / top);
+                if (d < -ridge && y > foot) col = k[2];
+                if (d >= ridge && y < top) col = k[2];
+                if (d >= -ridge - 0.6 && d < -ridge + 0.4 && y > 2 && y < foot) col = k[0];
+                p.set(x, y, edge ? SHADOW : col);
+            }
+        }
+        for (int i = 0; i < Math.max(2, h / 9); i++) p.set((int) (c - c * 0.62), top + 2 + i, k[0]);
+        return p;
+    }
+
+    // ---------------------------------------------------------------- the keys (buttons)
+    /**
+     * A thick raised metal key. state: 0 waiting, 1 pointed at (rises, brighter, glows), 2 pressed (sinks, no side), 3 locked.
+     * Only the middle is stretched sideways; a key is always shown at its own height, so the rivets stay round.
+     */
+    static final int KEY_BORDER = 14;
+
+    static Pix key(int h, int[] k, int state, boolean small) {
+        int w = KEY_BORDER * 2 + 8, side = small ? 3 : 4, rise = small ? 1 : 2;
+        int body = h - 2 - side - rise - 1;                       // frame + face
+        int top = state == 1 ? 1 : state == 2 ? 1 + rise + side - 1 : 1 + rise;
+        int deep = state == 1 ? side + rise - 1 : state == 2 ? 1 : side;
+        Pix p = new Pix(w, h);
+        int face = k[0], strip = k[1], dark = k[2];
+        int[] gold = state == 3 ? new int[]{0x77749F, 0x55527F, 0x2C2A52} : new int[]{GOLD_LIGHT, GOLD, GOLD_DARK};
+        if (state == 1) {
+            face = mix(face, strip, 0.38);
+            strip = mix(strip, 0xFFFFFF, 0.45);
+            gold = new int[]{0xFFF7D8, 0xF3C765, 0x9A6E2C};
+        }
+        if (state == 2) {
+            face = mix(face, dark, 0.35);
+            strip = mix(k[0], k[1], 0.25);
+        }
+        // side, then outline around body and side
+        p.rect(1, top - 1 + 1, w - 2, body + deep, SHADOW);
+        p.rect(2, top - 1, w - 4, body + deep + 2, SHADOW);
+        for (int y = 0; y < deep; y++) {
+            int c = y == 0 ? mix(gold[2], SHADOW, 0.25) : y == deep - 1 ? mix(dark, SHADOW, 0.45) : dark;
+            p.rect(2, top + body + y, w - 4, 1, c);
+            p.set(2, top + body + y, mix(gold[2], SHADOW, 0.35));
+            p.set(3, top + body + y, gold[2]);
+            p.set(w - 3, top + body + y, mix(gold[2], SHADOW, 0.35));
+            p.set(w - 4, top + body + y, gold[2]);
+        }
+        // gold frame, 2 thick
+        p.rect(2, top, w - 4, body, gold[1]);
+        p.rect(3, top, w - 6, 1, gold[0]);
+        p.rect(2, top + 1, 1, body - 2, gold[0]);
+        p.rect(2, top + body - 1, w - 4, 1, gold[2]);
+        p.rect(w - 3, top + 1, 1, body - 1, mix(gold[1], gold[2], 0.5));
+        // face with its light strip
+        int fx = 4, fy = top + 2, fw = w - 8, fh = body - 4;
+        p.rect(fx, fy, fw, fh, mix(dark, SHADOW, 0.25));
+        p.rect(fx + 1, fy, fw - 2, fh, face);
+        p.rect(fx, fy + 1, fw, fh - 1, face);
+        p.rect(fx + 1, fy, fw - 2, small ? 1 : 2, strip);
+        p.rect(fx, fy + 1, 1, fh / 2, mix(face, strip, 0.6));
+        p.rect(fx + 1, fy + fh - 1, fw - 2, 1, mix(face, dark, 0.65));
+        p.rect(fx + fw - 1, fy + 2, 1, fh - 2, mix(face, dark, 0.45));
+        // a rivet left and right
+        int ry = fy + fh / 2 - 1;
+        for (int rx : new int[]{fx + 3, fx + fw - 6}) rivet(p, rx, ry, gold, dark);
+        if (state == 1) glow(p, 0xFFD77A, 170, 70);
+        return p;
+    }
+
+    static void rivet(Pix p, int x, int y, int[] m, int under) {
+        p.rect(x - 1, y, 5, 3, mix(under, SHADOW, 0.2));
+        p.rect(x, y - 1, 3, 5, mix(under, SHADOW, 0.2));
+        p.rect(x, y, 3, 3, m[1]);
+        p.set(x, y, m[0]);
+        p.set(x + 1, y, m[0]);
+        p.set(x, y + 1, m[0]);
+        p.set(x + 2, y + 2, m[2]);
+        p.set(x + 1, y + 2, mix(m[1], m[2], 0.6));
+        p.set(x + 2, y + 1, mix(m[1], m[2], 0.6));
+    }
+
+    static void glow(Pix p, int rgb, int near, int far) {
+        boolean[] on = new boolean[p.w * p.h];
+        for (int i = 0; i < on.length; i++) on[i] = p.a[i] >>> 24 == 255;
+        for (int y = 0; y < p.h; y++) for (int x = 0; x < p.w; x++) {
+            if (on[y * p.w + x]) continue;
+            int d = 9;
+            for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
+                int a = x + i, b = y + j;
+                if (a >= 0 && b >= 0 && a < p.w && b < p.h && on[b * p.w + a]) d = Math.min(d, Math.abs(i) + Math.abs(j));
+            }
+            if (d <= 2) p.soft(x, y, rgb, d == 1 ? near : far);
+        }
+    }
+
+    // ---------------------------------------------------------------- frames, rows, fields
+    /** Thick gold frame with corner plates and rivets around the night panel. Border: 22 art pixels = 44 on screen. */
+    static final int FRAME_BORDER = 22;
+
+    static Pix frame(int w, int h, int inside, int[] m, int[] rivet, boolean mid) {
+        Pix p = new Pix(w, h);
+        int[] ring = {SHADOW, m[0], m[1], m[1], m[1], m[2], mix(m[2], SHADOW, 0.55), SHADOW};
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int d = Math.min(Math.min(x, y), Math.min(w - 1 - x, h - 1 - y));
+            if (d >= ring.length) {
+                p.set(x, y, d == ring.length ? mix(inside, SHADOW, 0.5) : inside);
+                continue;
+            }
+            boolean low = Math.min(x, y) > Math.min(w - 1 - x, h - 1 - y);
+            int c = ring[d];
+            if (low && d == 1) c = mix(m[1], m[2], 0.35);
+            if (low && d == 5) c = mix(m[0], m[1], 0.5);
+            if (low && (d == 3 || d == 4)) c = mix(m[1], m[2], 0.25);
+            p.set(x, y, c);
+        }
+        int s = 13;
+        for (int[] at : new int[][]{{0, 0}, {w - s, 0}, {0, h - s}, {w - s, h - s}}) {
+            for (int y = 0; y < s; y++) for (int x = 0; x < s; x++) {
+                int d = Math.min(Math.min(x, y), Math.min(s - 1 - x, s - 1 - y));
+                int c = d == 0 ? SHADOW : d == 1 ? (x + y < s ? m[0] : m[2]) : m[1];
+                if (d == 0 && (x == 0 || x == s - 1) && (y == 0 || y == s - 1)) {
+                    boolean corner = (at[0] == 0) == (x == 0) && (at[1] == 0) == (y == 0);
+                    if (corner) p.clear(at[0] + x, at[1] + y);
+                    continue;
+                }
+                p.set(at[0] + x, at[1] + y, c);
+            }
+            bolt(p, at[0] + 4, at[1] + 4, rivet);
+        }
+        // a small rivet on each edge, close to the corners (inside the part that isn't stretched)
+        for (int x : new int[]{16, w - 18}) for (int y : new int[]{3, h - 5}) dot(p, x, y, m);
+        for (int y : new int[]{16, h - 18}) for (int x : new int[]{3, w - 5}) dot(p, x, y, m);
+        if (mid) for (int x = 34; x < w - 34; x += 18) for (int y : new int[]{3, h - 5}) dot(p, x, y, m);
+        return p;
+    }
+
+    static void bolt(Pix p, int x, int y, int[] m) {
+        p.rect(x, y, 5, 5, SHADOW);
+        p.rect(x + 1, y, 3, 5, m[1]);
+        p.rect(x, y + 1, 5, 3, m[1]);
+        p.rect(x + 1, y, 2, 1, m[0]);
+        p.rect(x, y + 1, 1, 2, m[0]);
+        p.set(x + 1, y + 1, m[0]);
+        p.rect(x + 2, y + 4, 2, 1, m[2]);
+        p.rect(x + 4, y + 2, 1, 2, m[2]);
+        p.set(x + 3, y + 3, m[2]);
+    }
+
+    static void dot(Pix p, int x, int y, int[] m) {
+        p.rect(x, y, 2, 2, m[2]);
+        p.set(x, y, m[0]);
+        p.set(x - 1, y + 1, mix(m[1], m[2], 0.5));
+        p.set(x + 1, y + 2, mix(m[1], m[2], 0.7));
+    }
+
+    /** A row of a list: navy plate, light top edge, a small rivet at each end. */
+    static Pix row(int h, int face, int light, int edge, boolean rivets) {
+        Pix p = new Pix(36, h);
+        p.rect(0, 1, 36, h - 2, SHADOW);
+        p.rect(1, 0, 34, h, SHADOW);
+        p.rect(1, 1, 34, h - 3, edge);
+        p.rect(2, 2, 32, h - 5, face);
+        p.rect(2, 2, 32, 1, light);
+        p.rect(1, h - 2, 34, 1, mix(face, SHADOW, 0.6));
+        if (rivets) for (int x : new int[]{4, 30}) {
+            p.rect(x, h / 2 - 1, 2, 2, GOLD);
+            p.set(x, h / 2 - 1, GOLD_LIGHT);
+            p.set(x + 1, h / 2, GOLD_DARK);
+        }
+        return p;
+    }
+
+    /** A sunk metal field: text boxes, dropdowns, tracks. */
+    static Pix field(int w, int h, int face, int[] m) {
+        Pix p = new Pix(w, h);
+        p.rect(0, 1, w, h - 2, SHADOW);
+        p.rect(1, 0, w - 2, h, SHADOW);
+        p.rect(1, 1, w - 2, h - 2, m[1]);
+        p.rect(1, 1, w - 2, 1, m[2]);
+        p.rect(1, h - 2, w - 2, 1, m[0]);
+        p.rect(2, 2, w - 4, h - 4, SHADOW);
+        p.rect(3, 4, w - 6, h - 7, face);
+        p.rect(3, 3, w - 6, 1, mix(face, SHADOW, 0.6));
+        return p;
+    }
+
+    /** The plate a title or a name stands on. */
+    static Pix plate(int h) {
+        int w = 44;
+        Pix p = new Pix(w, h);
+        p.rect(0, 2, w, h - 4, SHADOW);
+        p.rect(2, 0, w - 4, h, SHADOW);
+        p.rect(1, 1, w - 2, h - 2, SHADOW);
+        p.rect(1, 3, w - 2, h - 6, GOLD);
+        p.rect(3, 1, w - 6, h - 2, GOLD);
+        p.rect(2, 2, w - 4, h - 4, GOLD);
+        p.rect(3, 1, w - 6, 1, GOLD_LIGHT);
+        p.rect(1, 3, 1, h - 6, GOLD_LIGHT);
+        p.rect(3, h - 2, w - 6, 1, GOLD_DARK);
+        p.rect(w - 2, 3, 1, h - 6, GOLD_DARK);
+        p.rect(4, 4, w - 8, h - 8, GOLD_DARK);
+        p.rect(5, 5, w - 10, h - 10, ROW);
+        p.rect(5, 5, w - 10, 1, mix(ROW, SHADOW, 0.6));
+        for (int x : new int[]{8, w - 10}) {
+            p.rect(x, h / 2 - 1, 2, 2, GOLD);
+            p.set(x, h / 2 - 1, GOLD_LIGHT);
+            p.set(x + 1, h / 2, GOLD_DARK);
+        }
+        return p;
+    }
+
+    /** Gold rule with a small gear in the middle; the ends fade. */
+    static Pix rule() {
+        Pix p = new Pix(260, 11);
+        for (int x = 0; x < 260; x++) {
+            int al = (int) Math.min(255, Math.min(x, 259 - x) * 5.0);
+            p.a[5 * 260 + x] = al << 24 | GOLD;
+            p.a[4 * 260 + x] = al << 24 | GOLD_LIGHT;
+            p.a[6 * 260 + x] = al << 24 | GOLD_DARK;
+        }
+        for (int x : new int[]{66, 193}) for (int y = -2; y <= 2; y++) for (int i = -2 + Math.abs(y); i <= 2 - Math.abs(y); i++) p.set(x + i, 5 + y, i + y < 0 ? GOLD_LIGHT : GOLD);
+        Pix g = gear(new Gear(11, 6, 5.4, 3.7, 3.7, 3.7, 3, 1), 0, M_COPPER, null);
+        p.put(g, 124, 0);
+        p.put(gem(5, C_TEAL), 127, 3);
+        return p;
+    }
+
+    // ---------------------------------------------------------------- night sky
+    static Pix stars(int w, int h, long seed, int many) {
+        Pix p = new Pix(w, h);
+        java.util.Random r = new java.util.Random(seed);
+        for (int i = 0; i < many; i++) star(p, 2 + r.nextInt(w - 4), 2 + r.nextInt(h - 4), r.nextInt(12), r);
+        return p;
+    }
+
+    static void star(Pix p, int x, int y, int kind, java.util.Random r) {
+        int c = r.nextInt(6) == 0 ? TEAL : r.nextInt(3) == 0 ? SMALL_TEXT : NAME;
+        int al = 70 + r.nextInt(110);
+        if (kind == 0) {
+            p.soft(x, y, c, 235);
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) p.soft(x + d[0], y + d[1], c, 90);
+        } else p.soft(x, y, c, al);
+    }
+
+    /** One star that twinkles: 6 pictures side by side. */
+    static Pix twinkle() {
+        Pix p = new Pix(7 * 6, 7);
+        int[] big = {0, 0, 1, 2, 1, 0};
+        for (int f = 0; f < 6; f++) {
+            int cx = f * 7 + 3;
+            p.soft(cx, 3, NAME, f == 0 ? 110 : 255);
+            for (int i = 1; i <= big[f] + (f == 1 || f == 5 ? 0 : 0); i++) for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+                p.soft(cx + d[0] * i, 3 + d[1] * i, i == 1 ? GOLD_LIGHT : GOLD, i == 1 ? 220 : 130);
+        }
+        return p;
+    }
+
+    // ---------------------------------------------------------------- the main menu: one big gear
+    static final Gear MAIN = new Gear(240, 20, 119, 107, 94, 0, 1, 0);
+
+    static Pix mainGear() {
+        int n = 240;
+        Pix p = gear(MAIN, Math.PI / 20, M_GOLD, null);
+        double c = n / 2.0;
+        // the night disc inside the ring, with small stars
+        Pix sky = stars(n, n, 77, 230);
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            double r = Math.hypot(x + 0.5 - c, y + 0.5 - c);
+            if (r >= 93.2) continue;
+            double t = Math.max(0, Math.min(1, (y - 32) / 176.0));
+            int col = r > 92 ? SHADOW : r > 90.6 ? mix(COPPER_DARK, SHADOW, 0.2) : r > 89.2 ? COPPER : r > 88 ? SHADOW
+                    : mix(mix(NAVY, 0x2A1C6B, 0.55), mix(NAVY, SHADOW, 0.35), Math.floor(t * 9) / 9);
+            p.set(x, y, col);
+            int s = sky.a[y * n + x];
+            if (r < 86 && s >>> 24 > 0) p.set(x, y, mix(col, s & 0xFFFFFF, (s >>> 24) / 255.0));
+        }
+        // bolts around the ring
+        for (int i = 0; i < 20; i++) {
+            double t = Math.PI * 2 * i / 20 + Math.PI / 20;
+            bolt(p, (int) Math.round(c + Math.cos(t) * 101.5) - 2, (int) Math.round(c + Math.sin(t) * 101.5) - 2, M_COPPER);
+        }
+        return p;
+    }
+
+    /** The purple crystal in its gold claw, on top of the main menu. */
+    static Pix crown() {
+        Pix p = new Pix(39, 46);
+        p.put(crystal(25, 36, C_PURPLE), 7, 0);
+        for (int side = 0; side < 2; side++) for (int y = 0; y < 14; y++) {
+            int wide = 4 + Math.max(0, y - 6) / 2, in = Math.max(0, y - 5) * 5 / 4;
+            for (int i = 0; i < wide; i++) {
+                int x = 5 + in / 2 + i, c = i == 0 ? GOLD_LIGHT : i == wide - 1 ? GOLD_DARK : GOLD;
+                p.set(side == 0 ? x : 38 - x, 26 + y, c);
+                if (i == 0) p.set(side == 0 ? x - 1 : 39 - x, 26 + y, SHADOW);
+                if (y == 0) p.set(side == 0 ? x : 38 - x, 25, SHADOW);
+            }
+        }
+        p.rect(5, 37, 29, 9, SHADOW);
+        p.rect(6, 38, 27, 7, GOLD);
+        p.rect(6, 38, 27, 1, GOLD_LIGHT);
+        p.rect(6, 44, 27, 1, GOLD_DARK);
+        for (int x : new int[]{8, 26}) bolt(p, x, 39, M_COPPER);
+        p.put(gem(7, C_TEAL), 16, 38);
+        return p;
+    }
+
+    // ---------------------------------------------------------------- strips of pictures (Hytale's Sprite)
+    static Pix strip(Gear g, int frames, int perRow, int[] m, int[] crystal, int way) {
+        Pix p = new Pix(g.size * perRow, g.size * ((frames + perRow - 1) / perRow));
+        for (int f = 0; f < frames; f++) p.put(gear(g, way * 2 * Math.PI / g.spokes * f / frames + (way < 0 ? Math.PI / g.teeth : 0), m, crystal), f % perRow * g.size, f / perRow * g.size);
+        return p;
+    }
+
+    static final Gear TOP = new Gear(44, 12, 21.4, 16.8, 11.6, 6.6, 4, 3.4), TAB = new Gear(60, 12, 29.4, 23.6, 17.4, 11, 4, 4.4),
+            MINI = new Gear(18, 8, 8.7, 6.7, 5, 5, 4, 1), SIDE = new Gear(30, 8, 14.6, 11, 7.6, 4.6, 4, 3);
+
+    /** 9-slice pieces, whole pictures and strips, all in one folder. */
+    static Path out;
+    static int count;
+
+    static void save(Pix p, String name, int k) throws IOException {
+        ImageIO.write(p.scale(k), "png", out.resolve(name + ".png").toFile());
+        count++;
+    }
+
+    public static void main(String[] args) throws IOException {
+        out = Path.of(args.length > 0 ? args[0] : "tools/clockwork/draft/Common/UI/Custom/Pages/SkyIslands");
+        Files.createDirectories(out);
+        String[] names = {"Purple", "Teal", "Gold", "Red"}, states = {"", "Hovered", "Pressed"};
+        int[][] keys = {KEY_PURPLE, KEY_TEAL, KEY_GOLD, KEY_RED};
+        for (int i = 0; i < 4; i++) for (int s = 0; s < 3; s++) {
+            save(key(26, keys[i], s, false), "Key" + names[i] + states[s] + "@2x", 4);
+            save(key(19, keys[i], s, true), "KeySmall" + names[i] + states[s] + "@2x", 4);
+        }
+        save(key(26, KEY_GRAY, 3, false), "KeyLocked@2x", 4);
+        save(key(19, KEY_GRAY, 3, true), "KeySmallLocked@2x", 4);
+
+        save(frame(64, 64, NAVY, M_GOLD, M_COPPER, false), "ClockFrame@2x", 4);
+        save(row(21, ROW, mix(ROW, 0x5D5A94, 0.45), 0x2B2A6B, true), "ClockRow@2x", 4);
+        save(row(21, SELECTED, 0x5A45C8, GOLD, true), "ClockRowSelected@2x", 4);
+        save(row(16, mix(ROW, SHADOW, 0.35), 0x2B2A6B, 0x2B2A6B, false), "ClockBox@2x", 4);
+        save(field(24, 19, 0x0B0C2A, M_BRASS), "ClockField@2x", 4);
+        save(plate(20), "ClockPlate@2x", 4);
+        save(rule(), "ClockRule@2x", 4);
+        save(stars(120, 90, 5, 46), "ClockStarsA@2x", 4);
+        save(stars(120, 90, 9, 40), "ClockStarsB@2x", 4);
+        save(twinkle(), "ClockTwinkle@2x", 4);
+
+        save(mainGear(), "ClockMenu", 4);
+        save(crown(), "ClockCrystal", 4);
+        save(strip(TOP, 12, 4, M_GOLD, C_PURPLE, 1), "ClockGearTop@2x", 4);
+        save(strip(SIDE, 12, 4, M_COPPER, C_TEAL, -1), "ClockGearSide@2x", 4);
+        int[][] gems = {C_PURPLE, C_TEAL, C_GOLD, C_GREEN};
+        for (int i = 0; i < 4; i++) {
+            save(gear(TAB, 0, M_COPPER, dim(gems[i])), "ClockTab" + i + "@2x", 4);
+            Pix lit = gear(TAB, 0, new int[]{0xFFD9B0, 0xDE8A50, 0x8A4A26}, gems[i]);
+            save(lit, "ClockTab" + i + "Hovered@2x", 4);
+            save(strip(TAB, 12, 4, M_GOLD, gems[i], 1), "ClockTab" + i + "On@2x", 4);
+        }
+        save(gear(MINI, 0, M_GOLD, C_GREEN), "GearOnline@2x", 4);
+        save(gear(MINI, 0, M_IRON, C_DARK), "GearAway@2x", 4);
+
+        Pix fill = new Pix(8, 6);
+        fill.rect(0, 0, 8, 6, 0x17A3B0);
+        fill.rect(0, 0, 8, 1, 0x7DF0EE);
+        fill.rect(0, 1, 8, 1, 0x4FD1D9);
+        fill.rect(0, 5, 8, 1, 0x0A515E);
+        save(fill, "ClockBarFill@2x", 4);
+        save(field(24, 13, 0x0B0C2A, M_GOLD), "ClockBarTrack@2x", 4);
+        save(gear(new Gear(18, 8, 8.8, 6.4, 4.4, 3.6, 4, 1.6), 0, M_GOLD, C_TEAL), "ClockBarGear@2x", 4);
+
+        cards();
+        System.out.println(count + " pictures in " + out);
+    }
+
+    static int[] dim(int[] k) {
+        int[] d = new int[k.length];
+        for (int i = 0; i < k.length; i++) d[i] = mix(k[i], SHADOW, 0.35);
+        return d;
+    }
+
+    // ---------------------------------------------------------------- cards
+    /** Preview of the card look: the clockwork frame, with the mood's color in the gems, the inner line and the sky. */
+    static void cards() throws IOException {
+        card("CardBig_COZY", 210, 110, 0xF2A541, "bricks");
+        card("CardBig_FROSTY", 210, 110, 0xA8E6FF, "ice");
+        charFrame("CharFrame_GOLDEN", M_GOLD, C_RED, 0xD9A441);
+        charFrame("CharFrame_CRYSTAL", new int[]{0xE6FBFF, 0x6FC9F2, 0x1F5F8A}, C_TEAL, 0x6FC9F2);
+    }
+
+    static void card(String name, int w, int h, int mood, String pattern) throws IOException {
+        Pix p = new Pix(w, h);
+        int top = 12;
+        int[] k = {mix(mood, 0xFFFFFF, 0.75), mix(mood, 0xFFFFFF, 0.35), mood, mix(mood, SHADOW, 0.55)};
+        Pix f = frame(w, h - top, NAVY, M_GOLD, M_COPPER, true);
+        tint(f, mood, pattern);
+        p.put(f, 0, top);
+        p.put(gear(new Gear(28, 10, 13.6, 10.4, 7, 4.8, 4, 2.6), 0, M_GOLD, k), w / 2 - 14, 1);
+        for (int[] at : new int[][]{{4, top + 4}, {w - 9, top + 4}, {4, h - 9}, {w - 9, h - 9}}) p.put(gem(5, k), at[0], at[1]);
+        save(p, name, 4);
+    }
+
+    static void charFrame(String name, int[] metal, int[] gems, int mood) throws IOException {
+        Pix p = new Pix(125, 130);
+        Pix f = frame(125, 120, NAVY, metal, M_COPPER, true);
+        tint(f, mood, "");
+        p.put(f, 0, 10);
+        p.put(gear(new Gear(26, 10, 12.6, 9.6, 6.6, 4.8, 4, 2.6), 0, metal, gems), 49, 0);
+        for (int[] at : new int[][]{{4, 14}, {116, 14}, {4, 121}, {116, 121}}) p.put(gem(5, gems), at[0], at[1]);
+        save(p, name, 4);
+    }
+
+    /** Inside a card: an inner line in the mood's color, a faint pattern and stars. */
+    static void tint(Pix f, int mood, String pattern) {
+        Pix sky = stars(f.w, f.h, f.w * 31L + mood, f.w * f.h / 330);
+        for (int y = 9; y < f.h - 9; y++) for (int x = 9; x < f.w - 9; x++) {
+            int d = Math.min(Math.min(x, y), Math.min(f.w - 1 - x, f.h - 1 - y));
+            if (d < 9 || Math.min(x, f.w - 1 - x) < 14 && Math.min(y, f.h - 1 - y) < 14) continue;
+            int col = mix(mix(NAVY, mood, 0.16), mix(NAVY, SHADOW, 0.35), Math.floor(8.0 * y / f.h) / 8);
+            if (pattern.equals("bricks") && (y % 7 == 0 || x % 14 == (y / 7 % 2) * 7)) col = mix(col, mood, 0.10);
+            if (pattern.equals("ice") && ((x + y) % 17 == 0 || (x - y + 400) % 23 == 0)) col = mix(col, mood, 0.10);
+            int s = sky.a[y * f.w + x];
+            if (s >>> 24 > 0) col = mix(col, s & 0xFFFFFF, (s >>> 24) / 330.0);
+            if (d == 10) col = mix(mood, SHADOW, 0.35);
+            f.set(x, y, col);
+        }
+    }
+}
