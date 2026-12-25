@@ -79,6 +79,7 @@ public final class ChatFilter {
     /** uuid -> epoch millis when the mute ends (Long.MAX_VALUE = until unmuted). */
     private static final Map<String, Long> MUTES = new ConcurrentHashMap<>();
     private static final Map<String, String> MUTE_NAMES = new ConcurrentHashMap<>();
+    private static final java.util.Set<String> ENDED_WHILE_OFF = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, Deque<Long>> RECENT = new ConcurrentHashMap<>();
     private static final Map<UUID, Deque<Object[]>> RECENT_TEXT = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_WARN = new ConcurrentHashMap<>();
@@ -478,6 +479,24 @@ public final class ChatFilter {
         VoiceMute.apply(uuid, minutes);   // Pull #22: the voice is muted with the chat
     }
 
+    /** When this player's chat mute ends (Long.MAX_VALUE = until unmuted), or null without one. */
+    @Nullable
+    static Long muteEnd(@Nonnull String uuid) {
+        return MUTES.get(uuid);
+    }
+
+    /** Mutes that ended while the server was off: Hytale kept the voice muted, so it still has to be lifted. */
+    static List<String> endedWhileOff() {
+        return List.copyOf(ENDED_WHILE_OFF);
+    }
+
+    /** Their voices are lifted: they leave muted.json too, so it isn't done again after the next restart. */
+    static void endedAreLifted() {
+        if (ENDED_WHILE_OFF.isEmpty()) return;
+        ENDED_WHILE_OFF.clear();
+        saveMutes();
+    }
+
     /** True while a chat mute of this player is running (its end is in the future). */
     static boolean muteActive(@Nonnull String uuid) {
         Long until = MUTES.get(uuid);
@@ -526,6 +545,7 @@ public final class ChatFilter {
     private static void loadMutes() {
         MUTES.clear();
         MUTE_NAMES.clear();
+        ENDED_WHILE_OFF.clear();
         try {
             if (!Files.exists(mutesFile)) return;
             JsonObject root = JsonParser.parseString(Files.readString(mutesFile, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -533,7 +553,10 @@ public final class ChatFilter {
             for (var e : root.entrySet()) {
                 JsonObject m = e.getValue().getAsJsonObject();
                 long until = m.get("until").getAsLong();
-                if (until <= now) continue;
+                if (until <= now) {
+                    ENDED_WHILE_OFF.add(e.getKey());
+                    continue;
+                }
                 MUTES.put(e.getKey(), until);
                 if (m.has("name")) MUTE_NAMES.put(e.getKey(), m.get("name").getAsString());
             }

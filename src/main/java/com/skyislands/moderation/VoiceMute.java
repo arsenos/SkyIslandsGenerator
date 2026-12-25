@@ -4,6 +4,7 @@ import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.modules.voice.VoiceModule;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Executors;
@@ -18,6 +19,8 @@ import java.util.logging.Level;
  *
  * <p>Pull #22, items 12 and 13: a timer lifts the voice only when no chat mute is still running (a newer or longer
  * mute keeps it muted). After a restart the voice mutes are put back from the saved chat mutes ({@link #restoreAll}).
+ * Hytale keeps its list by player id and saves it, so a mute still counts after leaving and coming back; that's also why
+ * a mute that ended while the server was off has to be lifted at the next start.
  */
 final class VoiceMute {
 
@@ -57,17 +60,31 @@ final class VoiceMute {
             if (voice == null) return;
             voice.mutePlayer(id);
             if (until != Long.MAX_VALUE) {
-                long delay = Math.max(0L, until - System.currentTimeMillis());
-                timers().schedule(() -> liftIfEnded(uuid), delay, TimeUnit.MILLISECONDS);
+                liftLater(uuid, Math.max(0L, until - System.currentTimeMillis()));
             }
         } catch (Throwable t) {
             LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Could not mute the voice of " + uuid);
         }
     }
 
-    /** A timer of an earlier mute ends: the voice speaks again only if no chat mute is still running. */
+    private static void liftLater(String uuid, long delay) {
+        timers().schedule(() -> liftIfEnded(uuid), delay, TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * A timer ends: the voice speaks again only if no chat mute is still running. When one is (the clock was a little
+     * behind, or there is a newer mute), the timer is set again for its end, so the voice never stays muted for good.
+     */
     private static void liftIfEnded(@Nonnull String uuid) {
-        if (!ChatFilter.muteActive(uuid)) lift(uuid);
+        long wait = stillMuted(ChatFilter.muteEnd(uuid), System.currentTimeMillis());
+        if (wait < 0) lift(uuid);
+        else if (wait != Long.MAX_VALUE) liftLater(uuid, wait);
+    }
+
+    /** How long the mute that ends at {@code until} still runs (a little more, never 0), MAX_VALUE = no end, -1 = it's over. */
+    static long stillMuted(@Nullable Long until, long now) {
+        if (until == null || until <= now) return -1;
+        return until == Long.MAX_VALUE ? Long.MAX_VALUE : until - now + 20;
     }
 
     /** The chat mute ended or was lifted: the voice may speak again. */
@@ -102,6 +119,8 @@ final class VoiceMute {
                         for (Map.Entry<String, Long> e : ChatFilter.activeMutes().entrySet()) {
                             applyUntil(e.getKey(), e.getValue());
                         }
+                        ChatFilter.endedWhileOff().stream().filter(id -> !ChatFilter.muteActive(id)).forEach(VoiceMute::lift);
+                        ChatFilter.endedAreLifted();
                         LOG.at(Level.INFO).log("[SkyIslands] Voice mutes restored from the chat mutes.");
                     } else if (left > 1) {
                         restoreAttempt(left - 1);

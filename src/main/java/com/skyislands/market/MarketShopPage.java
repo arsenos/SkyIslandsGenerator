@@ -191,13 +191,14 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
             status = item == null || item.isEmpty() ? "" : MarketService.buy(player, ref, store, stallIndex, item, price,
                     msg -> {
                         status = msg;
-                        refreshFrom(store);
+                        if (com.skyislands.ui.OpenPages.isOpen(player, this)) refreshFrom(store);
+                        else if (player.isValid()) player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] " + msg));
                     });
         }
         refreshFrom(store);
     }
 
-    /** Redraws the page. World thread (the payment's result is sent there). A closed page is skipped. */
+    /** Redraws the page. World thread, and only while it's open ({@link com.skyislands.ui.OpenPages}). */
     private void refreshFrom(Store<EntityStore> store) {
         try {
             UICommandBuilder cmd = new UICommandBuilder();

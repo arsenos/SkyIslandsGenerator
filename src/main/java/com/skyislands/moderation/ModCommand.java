@@ -106,6 +106,33 @@ public final class ModCommand extends AbstractCommandCollection {
         return s.length() > 120 ? s.substring(0, 120).strip() : s;
     }
 
+    /** The reason as EssentialsPlus's commands read it: as plain words behind the name it is thrown away. */
+    static String reasonArgument(@Nonnull String why) {
+        return why.isEmpty() ? "" : " --reason=\"" + why + "\"";
+    }
+
+    /** Runs this after about a second: a player who is kicked needs a moment to be gone. */
+    private static void aMomentLater(Runnable check) {
+        CompletableFuture.delayedExecutor(1, java.util.concurrent.TimeUnit.SECONDS).execute(check);
+    }
+
+    /** True when this player isn't on the server any more. */
+    private static boolean gone(PlayerRef target) {
+        try {
+            return !target.isValid() || Universe.get().getPlayer(target.getUuid()) == null;
+        } catch (RuntimeException e) {
+            return !target.isValid();
+        }
+    }
+
+    /**
+     * Whether the player is banned, from EssentialsPlus's list ({@code listed}, null = it can't be read), or without a
+     * list only when the command worked and the player is really gone.
+     */
+    static boolean banWorked(@Nullable Boolean listed, boolean commandWorked, boolean gone) {
+        return listed != null ? listed : commandWorked && gone;
+    }
+
     /** Pull #22, item 6: one plain name (letters, digits, _, . and - inside, no dash at the start, no spaces or quotes). */
     private static final Pattern PLAIN_NAME = Pattern.compile("[\\p{L}\\p{N}_][\\p{L}\\p{N}_.\\-]{0,31}");
     private static final String NAME_HELP = "Type one player name, with no spaces, quotes or dashes at the start.";
@@ -327,12 +354,12 @@ public final class ModCommand extends AbstractCommandCollection {
         if (target == null) return;
         String exact = target.getUsername();
         String why = cleanReason(reason);
-        String cmd = "kick " + exact + (why.isEmpty() ? "" : " \"" + why + "\"");
+        String cmd = "kick " + exact + reasonArgument(why);
         ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + caller.getUsername() + " kicks " + exact
                 + (why.isEmpty() ? "" : ": " + why));
         asConsole(cmd).whenComplete((v, err) -> {
-            boolean gone = err == null && !target.isValid();
-            reply(caller, gone ? "Kicked " + exact + "." : "Couldn't kick " + exact + ".");
+            if (err == null && gone(target)) reply(caller, "Kicked " + exact + ".");
+            else aMomentLater(() -> reply(caller, err == null && gone(target) ? "Kicked " + exact + "." : "Couldn't kick " + exact + "."));
         });
     }
 
@@ -400,21 +427,30 @@ public final class ModCommand extends AbstractCommandCollection {
         String exact = target.getUsername();
         String time = timeText.strip().toLowerCase(Locale.ROOT);
         String why = cleanReason(reason);
-        String cmd = "tempban " + exact + " " + time + (why.isEmpty() ? "" : " \"" + why + "\"");
+        String cmd = "tempban " + exact + " " + time + reasonArgument(why);
         long until = System.currentTimeMillis() + ms;
         ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + caller.getUsername() + " temp-bans " + exact
                 + " for " + time + (why.isEmpty() ? "" : ": " + why));
         asConsole(cmd).whenComplete((v, err) -> {
-            // EssentialsPlus answers to the console, so the result is read from its own list
-            Boolean banned = ModBans.tempBanned(exact);
-            boolean ok = banned == null ? err == null : banned;
-            if (ok) {
-                ModBans.put(new ModBans.Ban(exact, until, caller.getUsername()));
-                reply(caller, "Banned " + exact + " for " + time + ".");
-            } else {
-                reply(caller, "Couldn't ban " + exact + ".");
-            }
+            if (Boolean.TRUE.equals(ModBans.tempBanned(exact))) banned(caller, target, exact, time, until);
+            else aMomentLater(() -> {
+                if (banWorked(ModBans.tempBanned(exact), err == null, gone(target))) banned(caller, target, exact, time, until);
+                else reply(caller, "Couldn't ban " + exact + ".");
+            });
         });
+    }
+
+    /** The ban is real. Its end is kept as EssentialsPlus has it, so a ban an operator gives later can be told apart. */
+    private static void banned(PlayerRef caller, PlayerRef target, String exact, String time, long until) {
+        String uuid = target.getUuid().toString();
+        Long end = ModBans.banEnd(exact, uuid);
+        // another end: someone else banned the player first and EssentialsPlus refused ours, so it isn't this Moderator's ban
+        if (end != null && end != ModBans.NOT_BANNED && Math.abs(end - until) > 60_000L) {
+            reply(caller, "Couldn't ban " + exact + ".");
+            return;
+        }
+        ModBans.put(new ModBans.Ban(exact, end == null || end <= 0 ? until : end, caller.getUsername(), uuid));
+        reply(caller, "Banned " + exact + " for " + time + ".");
     }
 
     /**
@@ -455,6 +491,13 @@ public final class ModCommand extends AbstractCommandCollection {
         }
         // the exact name from the saved ban, so EssentialsPlus can't match a longer name by its start
         String exact = ban.name();
+        Long end = ModBans.banEnd(exact, ban.uuid());
+        String no = ModBans.refusal(ban, end);
+        if (no != null) {
+            if (end != null && end == ModBans.NOT_BANNED) ModBans.remove(exact);
+            say(ctx, no);
+            return;
+        }
         asConsole("untempban " + exact).whenComplete((v, err) -> {
             Boolean still = ModBans.tempBanned(exact);
             boolean ended = still == null ? err == null : !still;

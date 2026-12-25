@@ -17,6 +17,46 @@ public class MarketMoneyTest {
         if (!ok) failures++;
     }
 
+    /** Last session, B1 and B7: a sale ends in one way only, and a silent payment is noticed. */
+    static void sales() {
+        int[] back = {0}, money = {0};
+        Sale s = new Sale(() -> back[0]++, () -> money[0]++);
+        check("undone before the item was taken: only the money goes back", s.undo() && back[0] == 0 && money[0] == 1);
+        check("a second undo does nothing", !s.undo() && money[0] == 1);
+        s = new Sale(() -> back[0]++, () -> money[0]++);
+        s.taken();
+        check("undone after it was taken: item and money go back, once", s.undo() && !s.undo() && back[0] == 1 && money[0] == 2);
+        s = new Sale(() -> back[0]++, () -> money[0]++);
+        s.taken();
+        s.given();
+        check("nothing is undone once the item is given", !s.undo() && back[0] == 1 && money[0] == 2);
+        s = new Sale(() -> {
+            throw new IllegalStateException("chest gone");
+        }, () -> money[0]++);
+        s.taken();
+        try {
+            s.undo();
+        } catch (IllegalStateException expected) {
+            // the money is what counts
+        }
+        check("the money goes back even if the item can't", money[0] == 3);
+
+        check("a payment that throws is a failed answer", Sale.start(() -> {
+            throw new IllegalStateException();
+        }).isCompletedExceptionally());
+        CompletableFuture<Boolean> open = new CompletableFuture<>();
+        CompletableFuture<Void> noticed = new CompletableFuture<>();
+        int[] wrong = {0};
+        Sale.ifSilent(CompletableFuture.completedFuture(true), 50, () -> wrong[0]++);
+        Sale.ifSilent(open, 100, () -> noticed.complete(null));
+        try {
+            noticed.get(5, java.util.concurrent.TimeUnit.SECONDS);
+            check("a payment without an answer is noticed, one with an answer isn't", wrong[0] == 0 && !open.isDone());
+        } catch (Exception e) {
+            check("a payment without an answer is noticed", false);
+        }
+    }
+
     /** The answer if it's there now, else null (never waits). */
     static Boolean now(CompletableFuture<Boolean> f) {
         return f.getNow(null);
@@ -83,6 +123,8 @@ public class MarketMoneyTest {
         check("no EssentialsPlus: deposit FALSE, no error", Boolean.FALSE.equals(now(missing.deposit(who, 5))));
 
         check("the default is off (None)", !new Currency.None().enabled() && Boolean.FALSE.equals(now(new Currency.None().withdraw(who, 1))));
+
+        sales();
 
         System.out.println(failures == 0 ? "all ok" : failures + " failed");
         if (failures != 0) System.exit(1);

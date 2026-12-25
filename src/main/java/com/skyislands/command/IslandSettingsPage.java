@@ -373,12 +373,15 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         String command;
         if (a.equals("name:save")) {
             String text = data.nameText == null ? "" : data.nameText.strip();
-            if (text.isEmpty()) {
-                status = fr(player, "Type a name first.");
+            String plain = Visits.withoutQuotes(text);
+            int n = plain.codePointCount(0, plain.length());
+            if (plain.isEmpty() || n > Visits.NAME_MAX) {
+                status = plain.isEmpty() ? fr(player, "Type a name first.")
+                        : fr(player, "That name is too long: " + n + " characters. It can have " + Visits.NAME_MAX + " at most.");
                 redraw(store);
                 return;
             }
-            command = "island name " + text;
+            command = "island name " + plain.replace("'", "\\'");   // a ' in front of a word would open a quote
         } else if (a.equals("name:remove")) {
             command = "island name clear";
         } else if (a.equals("arrive:here")) {
@@ -418,8 +421,9 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         }
     }
 
-    /** Redraws the page. World thread (the command's answer is sent there). A closed page is skipped. */
+    /** Redraws the page. World thread (the command's answer is sent there). A closed page is skipped: the answer is in the chat. */
     private void redraw(Store<EntityStore> store) {
+        if (!com.skyislands.ui.OpenPages.isOpen(player, this)) return;
         try {
             UICommandBuilder cmd = new UICommandBuilder();
             UIEventBuilder events = new UIEventBuilder();

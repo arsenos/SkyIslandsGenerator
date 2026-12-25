@@ -50,7 +50,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -945,7 +944,7 @@ public final class MarketService {
             if (owed <= 0) return;
             state.pending.remove(me);
         }
-        currency.deposit(id, owed).whenComplete((ok, err) -> {
+        pay(id, owner.getUsername(), owed, "stall earnings").whenComplete((ok, err) -> {
             if (err == null && Boolean.TRUE.equals(ok)) {
                 saveAsync();
                 owner.sendMessage(com.skyislands.social.Fr.raw(owner, PREFIX + "Paid out " + currency.format(owed) + " from your stall sales.").color("#9cff9c"));
@@ -956,10 +955,25 @@ public final class MarketService {
     }
 
     /** Gives money back to a buyer. A refund that fails goes to the buyer's pending earnings (tried again later). */
-    private static void refund(@Nonnull UUID who, long amount) {
-        currency.deposit(who, amount).whenComplete((ok, err) -> {
+    private static void refund(@Nonnull UUID who, @Nonnull String name, long amount) {
+        pay(who, name, amount, "a refund").whenComplete((ok, err) -> {
             if (!(err == null && Boolean.TRUE.equals(ok))) addPending(who.toString(), amount);
         });
+    }
+
+    /**
+     * Every payment to a player goes through here. Never throws. One that has no answer after 2 minutes is written to the
+     * log with the player and the amount, so staff can check it; it isn't paid again by itself, or it could be paid twice.
+     */
+    private static CompletableFuture<Boolean> pay(@Nonnull UUID who, @Nonnull String name, long amount, @Nonnull String what) {
+        CompletableFuture<Boolean> f = Sale.start(() -> currency.deposit(who, amount));
+        Sale.ifSilent(f, SILENT_MS, () -> silent("paying " + what + " to", name, who, amount));
+        return f;
+    }
+
+    private static void silent(String what, String name, UUID who, long amount) {
+        LOG.at(Level.WARNING).log("[SkyIslands] Market: no answer after 2 minutes, " + what + " " + name + " (" + who + "): "
+                + currency.format(amount) + ". Check their balance.");
     }
 
     private static void deliverNotes(PlayerRef player) {
@@ -993,8 +1007,11 @@ public final class MarketService {
 
     // ------------------------------------------------------------------ buying (world thread, from the shop page)
 
-    /** Buyers with a purchase still running: a second click waits, so one click never pays twice. */
-    private static final Set<UUID> BUYING = ConcurrentHashMap.newKeySet();
+    /** Buyers with a purchase still running (each has its own mark): a second click waits, so one click never pays twice. */
+    private static final Map<UUID, Object> BUYING = new ConcurrentHashMap<>();
+
+    /** A payment without an answer for this long is logged, and its buyer may buy again. */
+    static final long SILENT_MS = 120_000L;
 
     /** After this long the buyer is told the payment is still being checked. Nothing is cancelled. */
     static final long PAY_WAIT_MS = 10_000L;
@@ -1015,7 +1032,7 @@ public final class MarketService {
         if (s == null) return "That stall is free now.";
         UUID me = buyer.getUuid();
         if (s.owner.equals(me.toString())) return "That's your own stall.";
-        if (BUYING.contains(me)) return "Your last purchase is still running. Wait a moment.";
+        if (BUYING.containsKey(me)) return "Your last purchase is still running. Wait a moment.";
         Long price = s.prices.get(item);
         if (price == null) return "That item isn't for sale any more.";
         if (price != shownPrice) return "The price just changed to " + currency.format(price) + ". Check and buy again.";
@@ -1030,7 +1047,9 @@ public final class MarketService {
         Player p = store.getComponent(ref, Player.getComponentType());
         if (p == null || p.getInventory() == null) return "Your inventory isn't available right now.";
         if (!p.getInventory().getCombinedHotbarFirst().canAddItemStack(new ItemStack(item, 1))) return "Your inventory is full.";
-        if (!BUYING.add(me)) return "Your last purchase is still running. Wait a moment.";
+        Object mark = new Object();
+        if (BUYING.putIfAbsent(me, mark) != null) return "Your last purchase is still running. Wait a moment.";
+        String seller = s.owner;
 
         Consumer<String> safeTold = msg -> {
             try {
@@ -1043,8 +1062,8 @@ public final class MarketService {
         CompletableFuture<Boolean> take;
         try {
             take = currency.withdraw(me, price);
-        } catch (RuntimeException e) {
-            BUYING.remove(me);
+        } catch (RuntimeException | LinkageError e) {
+            BUYING.remove(me, mark);
             return "Payment didn't go through. Nothing was taken.";
         }
         // a slow answer is not a failure: the purchase waits for it, and the buyer is told it is still being checked
@@ -1054,96 +1073,121 @@ public final class MarketService {
                 safeTold.accept("EssentialsPlus is slow to answer. If the payment goes through late, it is given back.");
             }
         });
+        Sale.ifSilent(take, SILENT_MS, () -> {
+            late.set(true);
+            BUYING.remove(me, mark);   // the buyer isn't locked out for good; a late payment is still given back
+            silent("taking money from", buyer.getUsername(), me, price);
+        });
         take.whenComplete((paid, err) -> {
             boolean ok = err == null && Boolean.TRUE.equals(paid);
             try {
-                world.execute(() -> finishBuy(buyer, ref, store, world, index, item, price, ok, late.get(), told));
+                world.execute(() -> {
+                    try {
+                        finishBuy(buyer, ref, store, world, index, item, price, seller, ok, late.get(), told);
+                    } finally {
+                        BUYING.remove(me, mark);
+                    }
+                });
             } catch (RuntimeException e) {
                 // world shutting down: the money can't be used, so it goes back
-                if (ok) refund(me, price);
-                BUYING.remove(me);
+                if (ok) refund(me, buyer.getUsername(), price);
+                BUYING.remove(me, mark);
             }
         });
         return "Paying " + currency.format(price) + " for 1 " + pretty(item) + "...";
     }
 
-    /** World thread of {@code world}: the payment answered. Gives the item (or refunds) and tells the buyer. */
+    /**
+     * World thread of {@code world}: the payment answered. Gives the item (or puts everything back) and tells the buyer.
+     * {@code seller} and {@code price} are what the buyer agreed to: a stall that changed hands or price meanwhile sells
+     * nothing.
+     */
     private static void finishBuy(PlayerRef buyer, Ref<EntityStore> ref, Store<EntityStore> store, World world, int index,
-                                  String item, long price, boolean paid, boolean late, Consumer<String> told) {
+                                  String item, long price, String seller, boolean paid, boolean late, Consumer<String> told) {
         UUID me = buyer.getUuid();
+        if (!paid) {
+            told.accept("You don't have " + currency.format(price) + ", or the payment didn't go through. Nothing was taken.");
+            return;
+        }
+        SimpleItemContainer[] chest = {null};
+        Sale sale = new Sale(() -> putBack(chest[0], item, index), () -> refund(me, buyer.getUsername(), price));
+        String answer;
         try {
-            if (!paid) {
-                told.accept("You don't have " + currency.format(price) + ", or the payment didn't go through. Nothing was taken.");
-                return;
-            }
-            if (late) {
-                refund(me, price);
-                told.accept("The payment came back too late, so nothing was bought. It has been given back to you.");
-                return;
-            }
-            Stall s = stall(index);
-            SimpleItemContainer chest = s == null || s.chest == null ? null
-                    : ChestAccess.container(world, s.chest[0], s.chest[1], s.chest[2]);
-            if (s == null || chest == null) {
-                refund(me, price);
-                told.accept("The stall's chest can't be reached from here. Walk closer. Your money was given back.");
-                return;
-            }
-            if (!ChestAccess.take(chest, item, 1)) {
-                refund(me, price);
-                told.accept("Sold out. Your money was given back.");
-                return;
-            }
-            ChestAccess.markDirty(world, s.chest[0], s.chest[1], s.chest[2]);
-            Player p = ref.isValid() ? store.getComponent(ref, Player.getComponentType()) : null;
-            ItemStack one = new ItemStack(item, 1);
-            boolean given = false;
-            if (p != null && p.getInventory() != null) {
-                try {
-                    var tx = Player.giveItem(one, ref, store);
-                    given = tx != null && tx.succeeded();
-                } catch (RuntimeException e) {
-                    given = false;
-                }
-            }
-            if (!given) {
-                if (!ChestAccess.put(chest, new ItemStack(item, 1))) {
-                    LOG.at(Level.WARNING).log("[SkyIslands] Market: sale undo could not put 1 x " + item + " back in stall #" + (index + 1));
-                }
-                refund(me, price);
-                told.accept("Your inventory is full. Your money was given back.");
-                return;
-            }
-            // the owner: paid now if online, else kept as pending earnings (a real failure only)
-            String line = buyer.getUsername() + " bought 1 " + pretty(item) + " for " + currency.format(price) + ".";
-            PlayerRef owner = null;
-            try {
-                owner = Universe.get().getPlayer(UUID.fromString(s.owner));
-            } catch (RuntimeException ignored) {
-                // offline
-            }
-            if (owner == null) {
-                synchronized (LOCK) {
-                    state.pending.merge(s.owner, price, Long::sum);
-                    List<String> notes = state.notes.computeIfAbsent(s.owner, k -> new ArrayList<>());
-                    notes.add(line);
-                    while (notes.size() > MAX_NOTES) notes.removeFirst();
-                }
-                saveAsync();
-            } else {
-                PlayerRef o = owner;
-                currency.deposit(o.getUuid(), price).whenComplete((ok, err) -> {
-                    boolean done = err == null && Boolean.TRUE.equals(ok);
-                    if (!done) addPending(s.owner, price);
-                    o.sendMessage(com.skyislands.social.Fr.raw(o, PREFIX + "Stall sale: " + line + (done ? "" : " (kept for you: /market earnings)")).color("#9cff9c"));
-                });
-            }
-            LOG.at(Level.INFO).log("[SkyIslands] Market sale at stall #" + (index + 1) + ": " + line);
-            com.skyislands.social.Stats.marketSale(s.owner);   // batch 11: Merchant achievement
+            answer = late ? "The payment came back too late, so nothing was bought. It has been given back to you."
+                    : hand(buyer, ref, store, world, index, item, price, seller, chest, sale);
+        } catch (Throwable t) {
+            LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Market: a purchase of " + buyer.getUsername() + " at stall #" + (index + 1) + " stopped halfway");
+            answer = "Something went wrong with this purchase. Your money was given back.";
+        }
+        if (answer != null) {
+            sale.undo();
+        } else {
+            answer = "Bought 1 " + pretty(item) + " for " + currency.format(price) + ".";
+            paySeller(buyer.getUsername() + " bought 1 " + pretty(item) + " for " + currency.format(price) + ".", seller, price, index);
             refreshBalance(me);
-            told.accept("Bought 1 " + pretty(item) + " for " + currency.format(price) + ".");
-        } finally {
-            BUYING.remove(me);
+        }
+        told.accept(answer);
+    }
+
+    private static void putBack(SimpleItemContainer chest, String item, int index) {
+        boolean back = false;
+        try {
+            back = chest != null && ChestAccess.put(chest, new ItemStack(item, 1));
+        } catch (RuntimeException | LinkageError e) {
+            // told below
+        }
+        if (!back) LOG.at(Level.WARNING).log("[SkyIslands] Market: sale undo could not put 1 x " + item + " back in stall #" + (index + 1));
+    }
+
+    /** From the chest to the buyer. Null when the buyer has it, else why not; the caller then undoes the sale. */
+    private static String hand(PlayerRef buyer, Ref<EntityStore> ref, Store<EntityStore> store, World world, int index, String item,
+                               long price, String seller, SimpleItemContainer[] chest, Sale sale) {
+        Stall s = stall(index);
+        if (s == null || !seller.equals(s.owner) || !Long.valueOf(price).equals(s.prices.get(item))) {
+            return "The stall changed while you were paying. Your money was given back.";
+        }
+        chest[0] = s.chest == null || !world.getName().equals(s.chestWorld) ? null : ChestAccess.container(world, s.chest[0], s.chest[1], s.chest[2]);
+        if (chest[0] == null) return "The stall's chest can't be reached from here. Walk closer. Your money was given back.";
+        if (!ChestAccess.take(chest[0], item, 1)) return "Sold out. Your money was given back.";
+        sale.taken();
+        ChestAccess.markDirty(world, s.chest[0], s.chest[1], s.chest[2]);
+        Player p = ref.isValid() ? store.getComponent(ref, Player.getComponentType()) : null;
+        if (p == null || p.getInventory() == null) return "Your inventory isn't available right now. Your money was given back.";
+        var tx = Player.giveItem(new ItemStack(item, 1), ref, store);
+        if (tx == null || !tx.succeeded()) return "Your inventory is full. Your money was given back.";
+        sale.given();
+        return null;
+    }
+
+    /** The owner: paid now if online, else kept as pending earnings. The buyer has the item, so nothing here may stop the sale. */
+    private static void paySeller(String line, String seller, long price, int index) {
+        PlayerRef owner = null;
+        try {
+            owner = Universe.get().getPlayer(UUID.fromString(seller));
+        } catch (RuntimeException ignored) {
+            // offline
+        }
+        if (owner == null) {
+            synchronized (LOCK) {
+                state.pending.merge(seller, price, Long::sum);
+                List<String> notes = state.notes.computeIfAbsent(seller, k -> new ArrayList<>());
+                notes.add(line);
+                while (notes.size() > MAX_NOTES) notes.removeFirst();
+            }
+            saveAsync();
+        } else {
+            PlayerRef o = owner;
+            pay(o.getUuid(), o.getUsername(), price, "a stall sale").whenComplete((ok, err) -> {
+                boolean done = err == null && Boolean.TRUE.equals(ok);
+                if (!done) addPending(seller, price);
+                o.sendMessage(com.skyislands.social.Fr.raw(o, PREFIX + "Stall sale: " + line + (done ? "" : " (kept for you: /market earnings)")).color("#9cff9c"));
+            });
+        }
+        LOG.at(Level.INFO).log("[SkyIslands] Market sale at stall #" + (index + 1) + ": " + line);
+        try {
+            com.skyislands.social.Stats.marketSale(seller);   // batch 11: Merchant achievement
+        } catch (RuntimeException e) {
+            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Market: the sale isn't counted for the achievement");
         }
     }
 

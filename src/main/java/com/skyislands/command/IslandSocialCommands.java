@@ -71,6 +71,12 @@ public final class IslandSocialCommands {
                 Lang.say(player, "name.cleared");
                 return;
             }
+            text = Visits.withoutQuotes(text);   // Pull #22: "My island" and My island are the same name
+            int n = text.codePointCount(0, text.length());
+            if (n > Visits.NAME_MAX) {
+                Lang.say(player, "name.long", n, Visits.NAME_MAX);
+                return;
+            }
             if (!Visits.nameAllowed(text)) {
                 Lang.say(player, "name.bad");
                 return;

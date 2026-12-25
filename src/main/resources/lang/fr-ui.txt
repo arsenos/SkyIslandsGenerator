@@ -634,3 +634,12 @@ Ask => Demander
 Accept => Accepter
 Decline => Refuser
 From => Origine
+
+# Pull #22, last session: market, bans, island name
+The stall changed while you were paying. Your money was given back. => Le kiosque a changé pendant ton paiement. Ton argent t'a été rendu.
+Something went wrong with this purchase. Your money was given back. => Quelque chose s'est mal passé avec cet achat. Ton argent t'a été rendu.
+Your inventory isn't available right now. Your money was given back. => Ton inventaire n'est pas disponible en ce moment. Ton argent t'a été rendu.
+That name is too long: {} characters. It can have {} at most. => Ce nom est trop long : {} caractères. Il peut en avoir {} au maximum.
+The ban list can't be read right now, so only an operator can end that ban. => La liste des bannissements ne peut pas être lue en ce moment, donc seul un opérateur peut mettre fin à ce bannissement.
+{} isn't banned any more. => {} n'est plus banni.
+An operator changed that ban, so only an operator can end it. => Un opérateur a changé ce bannissement, donc seul un opérateur peut y mettre fin.
