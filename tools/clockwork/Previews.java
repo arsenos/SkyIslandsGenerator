@@ -48,7 +48,7 @@ public class Previews {
     static UiPreview menu(int page) throws IOException {
         UiPreview ui = new UiPreview(ROOTS, 1500, 1080);
         ui.append(P + "IslandMenuPage.ui");
-        ui.set("#Hint.Text", page == 0 ? "Pick what you want to do. You can also type the commands: see All commands." : "Pick where you want to go.");
+        ui.set("#Hint.Text", new String[]{"Pick what you want to do. You can also type the commands: see All commands.", "Pick where you want to go.", "Vote, do bounties, and see how you rank.", "New here? Start with the first steps."}[page]);
         ui.set("#Page" + page + ".Visible", true).set("#TabOn" + page + ".Visible", true).set("#TabGear" + page + ".Visible", false);
         return ui;
     }
@@ -58,7 +58,7 @@ public class Previews {
         ui.append(P + "IslandListPage.ui");
         ui.set("#WeekLabel.Text", "The weekly vote ends in 3 days. Vote for the island you like the most!");
         ui.set("#WinnerLabel.Text", "Last week's winner: Glassreach");
-        ui.set("#TabAll.Text", "> All islands").set("#PageLabel.Text", "Page 1 / 3").set("#Prev.Visible", false).set("#P3.Visible", false).set("#P4.Visible", false).set("#P0.Text", "[1]");
+        ui.set("#TabAll.Visible", false).set("#TabAllOn.Visible", true).set("#PageLabel.Text", "Page 1 / 3").set("#Prev.Visible", false).set("#P3.Visible", false).set("#P4.Visible", false).set("#P0.Visible", false).set("#P0On.Visible", true);
         Object[][] rows = {{"1. Glassreach", "Crystal, 180 wide", 14, true}, {"2. Puffrise Isle", "Cloud meadow, 140 wide", 11, true}, {"3. My first island  (yours)", "Oak forest, 160 wide", 9, true},
                 {"4. Sunspire", "Desert, 200 wide", 7, false}, {"5. Verdant Drift", "Jungle, 220 wide", 6, true}, {"6. Caldera Rock", "Volcanic, 150 wide", 4, false},
                 {"7. Driftwood Reach", "Autumn forest, 130 wide", 3, false}, {"8. The Quiet Garden", "Cherry, 120 wide", 3, true}, {"9. Frosthollow", "Snowy pines, 170 wide", 2, false},
@@ -87,12 +87,12 @@ public class Previews {
         // two cards share their ids, so the second one's story is set through its own root
         ui.set("#CharRoot #PlainRole.Text", "Island Guard").set("#CharRoot #PlainStory.Visible", true);
         ui.set("#CharRoot #PlainStory.Text", "Keeps the lamps lit at the sky gate and waves to every new arrival, even the ones who fall asleep on the glider.");
-        ui.set("#CharRoot.Anchor", java.util.Map.of("Left", 520.0, "Top", 40.0, "Width", 250.0, "Height", 260.0));
+        ui.set("#CharRoot.Anchor", java.util.Map.of("Left", 520.0, "Top", 40.0, "Width", 250.0, "Height", 276.0));
         return ui;
     }
 
     static UiPreview keys() throws IOException {
-        UiPreview ui = new UiPreview(List.of(Path.of("tools/clockwork/preview"), ROOTS.get(0), ROOTS.get(1)), 1240, 900);
+        UiPreview ui = new UiPreview(List.of(Path.of("tools/clockwork/preview"), ROOTS.get(0), ROOTS.get(1)), 1240, 812);
         ui.append(P + "PreviewKeys.ui");
         String[] c = {"Gold", "Purple", "Teal", "Red"};
         for (String k : c) {
@@ -162,11 +162,32 @@ public class Previews {
         return new java.awt.image.IndexColorModel(8, 256, r, g, b);
     }
 
+    /** The menu players have today (from src/main/resources) beside the new one. */
+    static void beforeAfter(Path file) throws IOException {
+        UiPreview old = new UiPreview(List.of(Path.of("src/main/resources/Common")), 1500, 1080);
+        old.append(P + "IslandMenuPage.ui");
+        BufferedImage a = old.render(1, sky(1500, 1080)), b = menu(0).render(1, sky(1500, 1080));
+        BufferedImage both = new BufferedImage(2 * 1500 + 20, 1130, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = both.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.drawImage(a, 0, 50, null);
+        g.drawImage(b, 1520, 50, null);
+        g.setFont(new Font("SansSerif", Font.BOLD, 30));
+        g.setColor(new Color(0xFFE39A));
+        g.drawString("BEFORE", 690, 36);
+        g.drawString("AFTER", 2220, 36);
+        g.dispose();
+        ImageIO.write(both, "png", file.toFile());
+    }
+
     public static void main(String[] args) throws Exception {
         Path out = Path.of(args.length > 0 ? args[0] : "build/clockwork-previews");
         Files.createDirectories(out);
+        beforeAfter(out.resolve("0 - Before and after.png"));
         save(menu(0), out, "1 - Main menu.png", 1.5);
         save(menu(1), out, "2 - Main menu, Explore.png", 1.5);
+        save(menu(2), out, "2b - Main menu, Votes and rewards.png", 1.5);
+        save(menu(3), out, "2c - Main menu, Help.png", 1.5);
         save(list(), out, "3 - Island list.png", 1.5);
         save(cards(), out, "4 - Cards.png", 2);
         save(keys(), out, "5 - Buttons and gears.png", 1.5);

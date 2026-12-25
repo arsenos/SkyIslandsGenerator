@@ -185,10 +185,12 @@ public class ClockworkArt {
      * A thick raised metal key. state: 0 waiting, 1 pointed at (rises, brighter, glows), 2 pressed (sinks, no side), 3 locked.
      * Only the middle is stretched sideways; a key is always shown at its own height, so the rivets stay round.
      */
-    static final int KEY_BORDER = 14;
+    static final int KEY_BORDER = 15;
+    /** See-through margin above and below a key (one less at the sides): the room for the glow. */
+    static final int KEY_MARGIN = 2;
 
     static Pix key(int h, int[] k, int state, boolean small) {
-        int w = KEY_BORDER * 2 + 8, side = small ? 3 : 4, rise = small ? 1 : 2;
+        int w = KEY_BORDER * 2 + 8 - 2 * (KEY_MARGIN - 1), side = small ? 3 : 4, rise = small ? 1 : 2;
         int body = h - 2 - side - rise - 1;                       // frame + face
         int top = state == 1 ? 1 : state == 2 ? 1 + rise + side - 1 : 1 + rise;
         int deep = state == 1 ? side + rise - 1 : state == 2 ? 1 : side;
@@ -233,8 +235,10 @@ public class ClockworkArt {
         // a rivet left and right
         int ry = fy + fh / 2 - 1;
         for (int rx : new int[]{fx + 3, fx + fw - 6}) rivet(p, rx, ry, gold, dark);
-        if (state == 1) glow(p, 0xFFD77A, 170, 70);
-        return p;
+        Pix all = new Pix(w + 2 * (KEY_MARGIN - 1), h + 2 * KEY_MARGIN);
+        all.put(p, KEY_MARGIN - 1, KEY_MARGIN);
+        if (state == 1) glow(all, 0xFFD25E, 235, 120);
+        return all;
     }
 
     static void rivet(Pix p, int x, int y, int[] m, int under) {
@@ -269,7 +273,10 @@ public class ClockworkArt {
 
     static Pix frame(int w, int h, int inside, int[] m, int[] rivet, boolean mid) {
         Pix p = new Pix(w, h);
-        int[] ring = {SHADOW, m[0], m[1], m[1], m[1], m[2], mix(m[2], SHADOW, 0.55), SHADOW};
+        // the cards' frame (mid) is 8 thick; the lists' is 12, with a copper line on its inner side
+        int[] ring = mid ? new int[]{SHADOW, m[0], m[1], m[1], m[1], m[2], mix(m[2], SHADOW, 0.55), SHADOW}
+                : new int[]{SHADOW, m[0], m[0], m[1], m[1], m[1], m[1], m[2], SHADOW, COPPER, COPPER_DARK, SHADOW};
+        int last = mid ? 5 : 7;
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
             int d = Math.min(Math.min(x, y), Math.min(w - 1 - x, h - 1 - y));
             if (d >= ring.length) {
@@ -279,11 +286,12 @@ public class ClockworkArt {
             boolean low = Math.min(x, y) > Math.min(w - 1 - x, h - 1 - y);
             int c = ring[d];
             if (low && d == 1) c = mix(m[1], m[2], 0.35);
-            if (low && d == 5) c = mix(m[0], m[1], 0.5);
-            if (low && (d == 3 || d == 4)) c = mix(m[1], m[2], 0.25);
+            if (low && d == 2 && !mid) c = m[1];
+            if (low && d == last) c = mix(m[0], m[1], 0.5);
+            if (low && d >= 3 && d < last) c = mix(m[1], m[2], 0.25);
             p.set(x, y, c);
         }
-        int s = 13;
+        int s = mid ? 13 : 17;
         for (int[] at : new int[][]{{0, 0}, {w - s, 0}, {0, h - s}, {w - s, h - s}}) {
             for (int y = 0; y < s; y++) for (int x = 0; x < s; x++) {
                 int d = Math.min(Math.min(x, y), Math.min(s - 1 - x, s - 1 - y));
@@ -295,12 +303,19 @@ public class ClockworkArt {
                 }
                 p.set(at[0] + x, at[1] + y, c);
             }
-            bolt(p, at[0] + 4, at[1] + 4, rivet);
+            bolt(p, at[0] + s / 2 - 2, at[1] + s / 2 - 2, rivet);
         }
         // a small rivet on each edge, close to the corners (inside the part that isn't stretched)
-        for (int x : new int[]{16, w - 18}) for (int y : new int[]{3, h - 5}) dot(p, x, y, m);
-        for (int y : new int[]{16, h - 18}) for (int x : new int[]{3, w - 5}) dot(p, x, y, m);
+        if (mid) for (int x : new int[]{16, w - 18}) for (int y : new int[]{3, h - 5}) dot(p, x, y, m);
+        if (mid) for (int y : new int[]{16, h - 18}) for (int x : new int[]{3, w - 5}) dot(p, x, y, m);
         if (mid) for (int x = 34; x < w - 34; x += 18) for (int y : new int[]{3, h - 5}) dot(p, x, y, m);
+        return p;
+    }
+
+    /** One rivet of the list frame, on its own see-through picture. */
+    static Pix stud() {
+        Pix p = new Pix(7, 7);
+        bolt(p, 1, 1, M_BRASS);
         return p;
     }
 
@@ -442,7 +457,7 @@ public class ClockworkArt {
                     : mix(mix(NAVY, 0x2A1C6B, 0.55), mix(NAVY, SHADOW, 0.35), Math.floor(t * 9) / 9);
             p.set(x, y, col);
             int s = sky.a[y * n + x];
-            if (r < 86 && s >>> 24 > 0) p.set(x, y, mix(col, s & 0xFFFFFF, (s >>> 24) / 255.0));
+            if (r < 86 && s >>> 24 > 0 && !(y > 40 && y < 70 && x > 52 && x < 188)) p.set(x, y, mix(col, s & 0xFFFFFF, (s >>> 24) / 255.0));
         }
         // bolts around the ring
         for (int i = 0; i < 20; i++) {
@@ -506,6 +521,7 @@ public class ClockworkArt {
         save(key(19, KEY_GRAY, 3, true), "KeySmallLocked@2x", 4);
 
         save(frame(64, 64, NAVY, M_GOLD, M_COPPER, false), "ClockFrame@2x", 4);
+        save(stud(), "ClockRivet@2x", 4);
         save(row(21, ROW, mix(ROW, 0x5D5A94, 0.45), 0x2B2A6B, true), "ClockRow@2x", 4);
         save(row(21, SELECTED, 0x5A45C8, GOLD, true), "ClockRowSelected@2x", 4);
         save(row(16, mix(ROW, SHADOW, 0.35), 0x2B2A6B, 0x2B2A6B, false), "ClockBox@2x", 4);
@@ -565,33 +581,33 @@ public class ClockworkArt {
         Pix f = frame(w, h - top, NAVY, M_GOLD, M_COPPER, true);
         tint(f, mood, pattern);
         p.put(f, 0, top);
-        p.put(gear(new Gear(28, 10, 13.6, 10.4, 7, 4.8, 4, 2.6), 0, M_GOLD, k), w / 2 - 14, 1);
+        p.put(gear(new Gear(24, 10, 11.6, 8.8, 6, 4.4, 4, 2.2), 0, M_GOLD, k), w / 2 - 12, 1);
         for (int[] at : new int[][]{{4, top + 4}, {w - 9, top + 4}, {4, h - 9}, {w - 9, h - 9}}) p.put(gem(5, k), at[0], at[1]);
         save(p, name, 4);
     }
 
     static void charFrame(String name, int[] metal, int[] gems, int mood) throws IOException {
-        Pix p = new Pix(125, 130);
-        Pix f = frame(125, 120, NAVY, metal, M_COPPER, true);
+        Pix p = new Pix(125, 138);
+        Pix f = frame(125, 128, NAVY, metal, M_COPPER, true);
         tint(f, mood, "");
         p.put(f, 0, 10);
-        p.put(gear(new Gear(26, 10, 12.6, 9.6, 6.6, 4.8, 4, 2.6), 0, metal, gems), 49, 0);
-        for (int[] at : new int[][]{{4, 14}, {116, 14}, {4, 121}, {116, 121}}) p.put(gem(5, gems), at[0], at[1]);
+        p.put(gear(new Gear(23, 10, 11.1, 8.4, 5.8, 4.4, 4, 2.2), 0, metal, gems), 51, 0);
+        for (int[] at : new int[][]{{4, 14}, {116, 14}, {4, 129}, {116, 129}}) p.put(gem(5, gems), at[0], at[1]);
         save(p, name, 4);
     }
 
     /** Inside a card: an inner line in the mood's color, a faint pattern and stars. */
     static void tint(Pix f, int mood, String pattern) {
         Pix sky = stars(f.w, f.h, f.w * 31L + mood, f.w * f.h / 330);
-        for (int y = 9; y < f.h - 9; y++) for (int x = 9; x < f.w - 9; x++) {
+        for (int y = 8; y < f.h - 8; y++) for (int x = 8; x < f.w - 8; x++) {
             int d = Math.min(Math.min(x, y), Math.min(f.w - 1 - x, f.h - 1 - y));
-            if (d < 9 || Math.min(x, f.w - 1 - x) < 14 && Math.min(y, f.h - 1 - y) < 14) continue;
+            if (Math.min(x, f.w - 1 - x) < 14 && Math.min(y, f.h - 1 - y) < 14) continue;
             int col = mix(mix(NAVY, mood, 0.16), mix(NAVY, SHADOW, 0.35), Math.floor(8.0 * y / f.h) / 8);
             if (pattern.equals("bricks") && (y % 7 == 0 || x % 14 == (y / 7 % 2) * 7)) col = mix(col, mood, 0.10);
             if (pattern.equals("ice") && ((x + y) % 17 == 0 || (x - y + 400) % 23 == 0)) col = mix(col, mood, 0.10);
             int s = sky.a[y * f.w + x];
-            if (s >>> 24 > 0) col = mix(col, s & 0xFFFFFF, (s >>> 24) / 330.0);
-            if (d == 10) col = mix(mood, SHADOW, 0.35);
+            if (s >>> 24 > 0) col = mix(col, s & 0xFFFFFF, (s >>> 24) / 520.0);
+            if (d == 8) col = mix(mood, SHADOW, 0.35);
             f.set(x, y, col);
         }
     }

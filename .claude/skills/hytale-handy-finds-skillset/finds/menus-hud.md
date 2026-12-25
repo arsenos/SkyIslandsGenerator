@@ -36,3 +36,20 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
 - English in Java; the French line goes in `lang/fr-ui.txt` or `lang/fr-messages.txt` as `English => French`, `{}` for each changing part. A
   missing line shows in English without an error, so search the file for every new text.
 - `Message.raw`, `Message.translation`, `Message.join`, and `.link(url)` for a clickable link. **[jar]**
+
+## Pictures and movement in menus (Dec 25, 2026)
+- **Moving picture:** `Sprite { TexturePath; Frame: (Width, Height, PerRow, Count); FramesPerSecond; }`, all frames in one PNG. Hytale's
+  `@DefaultSpinner` is one. `Frame` counts in shown pixels: half the size of an `X@2x.png`. `RepeatCount: 0` is forever; `Angle` turns it. **[jar]**, look **[not tested]**
+- **`X@2x.png`:** name `X.png` in the `.ui` file; the game takes the `@2x` one, at half its size. **[jar]**
+- **Button states:** `Default`, `Hovered`, `Pressed`, `Disabled`, each with `Background` and (for `TextButton`) `LabelStyle`. A text that moves with the
+  key: `VerticalAlignment` `Start`, `Center`, `End` in a box a bit taller than the line. **[jar]**, movement **[not tested]**
+- **Stretch without bending corners:** `(TexturePath, Border)` or `HorizontalBorder` and `VerticalBorder`. The middle stretches, so put rivets on their own. **[jar]**
+- `LabelStyle` has `OutlineColor` (documentation; Hytale never uses it on a text itself) but no shadow. **[not tested]**
+- `ProgressBar`: `BarTexturePath`, and a picture at its end with `EffectTexturePath`, `EffectWidth`, `EffectHeight`, `EffectOffset`. **[jar]**
+- `tools/clockwork/UiPreview.java` draws a `.ui` file without the game and names texts that don't fit. **[outside]**
+- The documentation: hytalemodding.dev, "Official Documentation", "Custom UI", "Type Documentation".
+
+## Messages on the screen
+- `NotificationUtil.sendNotification...(title, second line, icon, style)`; `EventTitleUtil.showEventTitleToPlayer(player, title, second line, major, icon,
+  duration, fade in, fade out)`. Both take an icon's path. **[jar]**
+- `MapMarker` has `markerImage` and `compassImage`. **[jar]**

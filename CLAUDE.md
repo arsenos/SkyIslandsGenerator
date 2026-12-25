@@ -33,6 +33,23 @@ Builds and tests happen on Sam's PC.
 - Sam has a short memory: keep decisions written down, and give short recaps when picking a
   topic back up.
 
+## The look: Clockwork (locked by Sam, Dec 25, 2026)
+Every new menu, button, card, icon and build follows this. Pixel art, blocky, night sky with small stars. Never flat or plain.
+- Main menu: round, inside one big gold gear with a purple crystal on top. Lists and cards: rectangles with a thick gold frame, small rivets,
+  a gear on top.
+- Gears: gold and copper, light edge, open spokes, a crystal in the center (purple, teal or gold). They turn in menus (`Sprite`). Small gear beside
+  a friend: green center = online, dark = away. Progress bars: teal fill that ends in a gear.
+- Buttons are thick raised metal keys: gold frame, bright face, light strip on top, dark thick side below, a rivet left and right, white text with a
+  dark outline (Hytale has no text shadow). Pointed at: rises, brighter, gold glow. Pressed: sinks, the side disappears.
+- Button colors: gold = main action, buying, and the picked tab; purple = travel and changing page; teal = friendly actions; red = danger; gray = locked.
+- Gold frame #D9A441, light edge #F6E3A8, dark gold #7A5520. Copper #C4703A, dark copper #6E3A1E, brass #B8862F. Crystals: purple #7A4FE0, teal #4FD1D9.
+- Panel navy #12133C, row #1B1B52, selected row #33258A, shadow #04051A.
+- Keys (face, light, side): purple #7B4DF0 #A98BFF #3D2196; teal #17A3B0 #7DF0EE #0A515E; gold #E8A92F #FFE39A #8A5312; red #D9435E #FF9BA9 #7A1830;
+  gray #3A3768 #5D5A94 #1C1A40.
+- Text: titles #FFE39A, names #FFF3D0, small text #B9B2E8, on buttons #FFFFFF.
+- How: `tools/clockwork/ClockworkArt.java` draws every picture from these codes (change it there, never by hand). `UiPreview.java` draws a `.ui` file
+  as a picture and names texts that don't fit; `Previews.java` makes Sam's pictures. Shared pieces: `SkyStyle.ui`. What's done and what isn't: `VISUAL-UPGRADES.md`.
+
 ## Saving usage
 - Keep build and command output short: build with `gradlew -q build`, and pipe long output
   through `tail` so only the end and the errors show.

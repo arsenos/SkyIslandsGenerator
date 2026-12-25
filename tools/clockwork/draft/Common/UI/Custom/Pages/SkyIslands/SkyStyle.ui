@@ -37,80 +37,130 @@ $C = "../../Common.ui";
 @SmallKeyDown = LabelStyle(...@SmallKeyLabel, VerticalAlignment: End, TextColor: #E6E0FF);
 @SmallKeyOff = LabelStyle(...@SmallKeyLabel, TextColor: #8F8BC0);
 
-@KeyLocked = PatchStyle(TexturePath: "KeyLocked.png", HorizontalBorder: 28, VerticalBorder: 10);
-@SmallKeyLocked = PatchStyle(TexturePath: "KeySmallLocked.png", HorizontalBorder: 28, VerticalBorder: 8);
+@KeyLocked = PatchStyle(TexturePath: "KeyLocked.png", HorizontalBorder: 30, VerticalBorder: 14);
+@SmallKeyLocked = PatchStyle(TexturePath: "KeySmallLocked.png", HorizontalBorder: 30, VerticalBorder: 12);
 
 // Gold: the main action, and buying
 @GoldKeyStyle = TextButtonStyle(
-  Default: (Background: (TexturePath: "KeyGold.png", HorizontalBorder: 28, VerticalBorder: 10), LabelStyle: @KeyLabel),
-  Hovered: (Background: (TexturePath: "KeyGoldHovered.png", HorizontalBorder: 28, VerticalBorder: 10), LabelStyle: @KeyUp),
-  Pressed: (Background: (TexturePath: "KeyGoldPressed.png", HorizontalBorder: 28, VerticalBorder: 10), LabelStyle: @KeyDown),
+  Default: (Background: (TexturePath: "KeyGold.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
+  Hovered: (Background: (TexturePath: "KeyGoldHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
+  Pressed: (Background: (TexturePath: "KeyGoldPressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyDown),
   Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
   Sounds: $C.@ButtonSounds,
 );
 // Purple: travel, and going from one page to another
 @PurpleKeyStyle = TextButtonStyle(
-  Default: (Background: (TexturePath: "KeyPurple.png", HorizontalBorder: 28, VerticalBorder: 10), LabelStyle: @KeyLabel),
-  Hovered: (Background: (TexturePath: "KeyPurpleHovered.png", HorizontalBorder: 28, VerticalBorder: 10), LabelStyle: @KeyUp),
-  Pressed: (Background: (TexturePath: "KeyPurplePressed.png", HorizontalBorder: 28, VerticalBorder: 10), LabelStyle: @KeyDown),
+  Default: (Background: (TexturePath: "KeyPurple.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
+  Hovered: (Background: (TexturePath: "KeyPurpleHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
+  Pressed: (Background: (TexturePath: "KeyPurplePressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyDown),
   Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
   Sounds: $C.@ButtonSounds,
 );
 // Teal: friendly actions
 @TealKeyStyle = TextButtonStyle(
-  Default: (Background: (TexturePath: "KeyTeal.png", HorizontalBorder: 28, VerticalBorder: 10), LabelStyle: @KeyLabel),
-  Hovered: (Background: (TexturePath: "KeyTealHovered.png", HorizontalBorder: 28, VerticalBorder: 10), LabelStyle: @KeyUp),
-  Pressed: (Background: (TexturePath: "KeyTealPressed.png", HorizontalBorder: 28, VerticalBorder: 10), LabelStyle: @KeyDown),
+  Default: (Background: (TexturePath: "KeyTeal.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
+  Hovered: (Background: (TexturePath: "KeyTealHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
+  Pressed: (Background: (TexturePath: "KeyTealPressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyDown),
   Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
   Sounds: $C.@ButtonSounds,
 );
 // Red: danger
 @RedKeyStyle = TextButtonStyle(
-  Default: (Background: (TexturePath: "KeyRed.png", HorizontalBorder: 28, VerticalBorder: 10), LabelStyle: @KeyLabel),
-  Hovered: (Background: (TexturePath: "KeyRedHovered.png", HorizontalBorder: 28, VerticalBorder: 10), LabelStyle: @KeyUp),
-  Pressed: (Background: (TexturePath: "KeyRedPressed.png", HorizontalBorder: 28, VerticalBorder: 10), LabelStyle: @KeyDown),
+  Default: (Background: (TexturePath: "KeyRed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
+  Hovered: (Background: (TexturePath: "KeyRedHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
+  Pressed: (Background: (TexturePath: "KeyRedPressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyDown),
   Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
   Sounds: $C.@ButtonsCancel,
 );
 @SmallGoldKeyStyle = TextButtonStyle(
-  Default: (Background: (TexturePath: "KeySmallGold.png", HorizontalBorder: 28, VerticalBorder: 8), LabelStyle: @SmallKeyLabel),
-  Hovered: (Background: (TexturePath: "KeySmallGoldHovered.png", HorizontalBorder: 28, VerticalBorder: 8), LabelStyle: @SmallKeyUp),
-  Pressed: (Background: (TexturePath: "KeySmallGoldPressed.png", HorizontalBorder: 28, VerticalBorder: 8), LabelStyle: @SmallKeyDown),
+  Default: (Background: (TexturePath: "KeySmallGold.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyLabel),
+  Hovered: (Background: (TexturePath: "KeySmallGoldHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyUp),
+  Pressed: (Background: (TexturePath: "KeySmallGoldPressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyDown),
   Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
   Sounds: $C.@ButtonSounds,
 );
 @SmallPurpleKeyStyle = TextButtonStyle(
-  Default: (Background: (TexturePath: "KeySmallPurple.png", HorizontalBorder: 28, VerticalBorder: 8), LabelStyle: @SmallKeyLabel),
-  Hovered: (Background: (TexturePath: "KeySmallPurpleHovered.png", HorizontalBorder: 28, VerticalBorder: 8), LabelStyle: @SmallKeyUp),
-  Pressed: (Background: (TexturePath: "KeySmallPurplePressed.png", HorizontalBorder: 28, VerticalBorder: 8), LabelStyle: @SmallKeyDown),
+  Default: (Background: (TexturePath: "KeySmallPurple.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyLabel),
+  Hovered: (Background: (TexturePath: "KeySmallPurpleHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyUp),
+  Pressed: (Background: (TexturePath: "KeySmallPurplePressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyDown),
   Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
   Sounds: $C.@ButtonSounds,
 );
 @SmallTealKeyStyle = TextButtonStyle(
-  Default: (Background: (TexturePath: "KeySmallTeal.png", HorizontalBorder: 28, VerticalBorder: 8), LabelStyle: @SmallKeyLabel),
-  Hovered: (Background: (TexturePath: "KeySmallTealHovered.png", HorizontalBorder: 28, VerticalBorder: 8), LabelStyle: @SmallKeyUp),
-  Pressed: (Background: (TexturePath: "KeySmallTealPressed.png", HorizontalBorder: 28, VerticalBorder: 8), LabelStyle: @SmallKeyDown),
+  Default: (Background: (TexturePath: "KeySmallTeal.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyLabel),
+  Hovered: (Background: (TexturePath: "KeySmallTealHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyUp),
+  Pressed: (Background: (TexturePath: "KeySmallTealPressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyDown),
   Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
   Sounds: $C.@ButtonSounds,
 );
 @SmallRedKeyStyle = TextButtonStyle(
-  Default: (Background: (TexturePath: "KeySmallRed.png", HorizontalBorder: 28, VerticalBorder: 8), LabelStyle: @SmallKeyLabel),
-  Hovered: (Background: (TexturePath: "KeySmallRedHovered.png", HorizontalBorder: 28, VerticalBorder: 8), LabelStyle: @SmallKeyUp),
-  Pressed: (Background: (TexturePath: "KeySmallRedPressed.png", HorizontalBorder: 28, VerticalBorder: 8), LabelStyle: @SmallKeyDown),
+  Default: (Background: (TexturePath: "KeySmallRed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyLabel),
+  Hovered: (Background: (TexturePath: "KeySmallRedHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyUp),
+  Pressed: (Background: (TexturePath: "KeySmallRedPressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyDown),
   Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
   Sounds: $C.@ButtonsCancel,
 );
 
-@GoldKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @GoldKeyStyle; Anchor: (...@Anchor, Height: 52); Padding: (Horizontal: 32, Top: 9, Bottom: 15); Text: @Text; };
-@PurpleKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @PurpleKeyStyle; Anchor: (...@Anchor, Height: 52); Padding: (Horizontal: 32, Top: 9, Bottom: 15); Text: @Text; };
-@TealKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @TealKeyStyle; Anchor: (...@Anchor, Height: 52); Padding: (Horizontal: 32, Top: 9, Bottom: 15); Text: @Text; };
-@RedKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @RedKeyStyle; Anchor: (...@Anchor, Height: 52); Padding: (Horizontal: 32, Top: 9, Bottom: 15); Text: @Text; };
-@SmallGoldKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallGoldKeyStyle; Anchor: (...@Anchor, Height: 38); Padding: (Horizontal: 27, Top: 6, Bottom: 12); Text: @Text; };
-@SmallPurpleKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallPurpleKeyStyle; Anchor: (...@Anchor, Height: 38); Padding: (Horizontal: 27, Top: 6, Bottom: 12); Text: @Text; };
-@SmallTealKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallTealKeyStyle; Anchor: (...@Anchor, Height: 38); Padding: (Horizontal: 27, Top: 6, Bottom: 12); Text: @Text; };
-@SmallRedKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallRedKeyStyle; Anchor: (...@Anchor, Height: 38); Padding: (Horizontal: 27, Top: 6, Bottom: 12); Text: @Text; };
+@GoldKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @GoldKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
+@PurpleKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @PurpleKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
+@TealKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @TealKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
+@RedKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @RedKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
+@SmallGoldKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallGoldKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
+@SmallPurpleKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallPurpleKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
+@SmallTealKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallTealKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
+@SmallRedKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallRedKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
 
 // ---------------------------------------------------------------- the frame of every list and card page
+// Rivets along the edges of the frame: spread evenly, whatever the size of the page.
+@RivetsAcross = Group {
+  @Anchor = Anchor();
+  LayoutMode: Left;
+  Anchor: (...@Anchor, Height: 14);
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+};
+@RivetsDown = Group {
+  @Anchor = Anchor();
+  LayoutMode: Top;
+  Anchor: (...@Anchor, Width: 14);
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+  Group { Anchor: (Width: 14, Height: 14); Background: "ClockRivet.png"; }
+  Group { FlexWeight: 1; }
+};
+
 // Lay these three over each other in a Group without a LayoutMode: @Frame, your content, @TopGears.
 @Frame = Group {
   Anchor: (Left: 0, Right: 0, Top: 34, Bottom: 0);
@@ -119,10 +169,13 @@ $C = "../../Common.ui";
   Group { Anchor: (Right: 26, Top: 26, Width: 240, Height: 180); Background: "ClockStarsB.png"; }
   Group { Anchor: (Left: 26, Bottom: 26, Width: 240, Height: 180); Background: "ClockStarsB.png"; }
   Group { Anchor: (Right: 26, Bottom: 26, Width: 240, Height: 180); Background: "ClockStarsA.png"; }
-  Group { Anchor: (Top: 26, Width: 240, Height: 180); Background: "ClockStarsA.png"; }
   Group { Anchor: (Bottom: 26, Width: 240, Height: 180); Background: "ClockStarsA.png"; }
   Sprite { Anchor: (Left: 74, Top: 52, Width: 14, Height: 14); TexturePath: "ClockTwinkle.png"; Frame: (Width: 14, Height: 14, PerRow: 6, Count: 6); FramesPerSecond: 3; }
   Sprite { Anchor: (Right: 92, Top: 64, Width: 14, Height: 14); TexturePath: "ClockTwinkle.png"; Frame: (Width: 14, Height: 14, PerRow: 6, Count: 6); FramesPerSecond: 4; }
+  @RivetsAcross { @Anchor = (Left: 44, Right: 44, Top: 3); }
+  @RivetsAcross { @Anchor = (Left: 44, Right: 44, Bottom: 3); }
+  @RivetsDown { @Anchor = (Left: 3, Top: 44, Bottom: 44); }
+  @RivetsDown { @Anchor = (Right: 3, Top: 44, Bottom: 44); }
 };
 
 // Three gears that turn together on the top edge: a big gold one, a small copper one on each side.

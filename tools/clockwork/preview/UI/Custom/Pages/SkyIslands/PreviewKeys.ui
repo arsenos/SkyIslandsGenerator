@@ -4,53 +4,53 @@ $S = "SkyStyle.ui";
 @Col = LabelStyle(...$S.@SectionLabel, HorizontalAlignment: Center);
 
 Group #Frame {
-  Anchor: (Width: 1200, Height: 870);
+  Anchor: (Width: 1200, Height: 792);
   $S.@Frame {}
   Label { Anchor: (Left: 0, Right: 0, Top: 92, Height: 34); Text: "Buttons and gears"; Style: $S.@TitleLabel; }
   Label { Anchor: (Left: 50, Top: 136, Width: 270, Height: 24); Text: "Waiting"; Style: @Col; }
   Label { Anchor: (Left: 330, Top: 136, Width: 270, Height: 24); Text: "Pointed at"; Style: @Col; }
   Label { Anchor: (Left: 610, Top: 136, Width: 270, Height: 24); Text: "Pressed"; Style: @Col; }
   Label { Anchor: (Left: 890, Top: 136, Width: 270, Height: 24); Text: "What it means"; Style: @Col; }
-  $S.@GoldKey #GoldUp { @Text = "Buy for 250"; @Anchor = (Left: 50, Top: 166, Width: 270); }
-  $S.@GoldKey #GoldOver { @Text = "Buy for 250"; @Anchor = (Left: 330, Top: 166, Width: 270); }
-  $S.@GoldKey #GoldDown { @Text = "Buy for 250"; @Anchor = (Left: 610, Top: 166, Width: 270); }
-  Label { Anchor: (Left: 900, Top: 166, Width: 260, Height: 44); Text: "Main action, and buying"; Style: $S.@RowLabel; }
-  $S.@PurpleKey #PurpleUp { @Text = "Go home"; @Anchor = (Left: 50, Top: 226, Width: 270); }
-  $S.@PurpleKey #PurpleOver { @Text = "Go home"; @Anchor = (Left: 330, Top: 226, Width: 270); }
-  $S.@PurpleKey #PurpleDown { @Text = "Go home"; @Anchor = (Left: 610, Top: 226, Width: 270); }
-  Label { Anchor: (Left: 900, Top: 226, Width: 260, Height: 44); Text: "Travel, and changing page"; Style: $S.@RowLabel; }
-  $S.@TealKey #TealUp { @Text = "Add friend"; @Anchor = (Left: 50, Top: 286, Width: 270); }
-  $S.@TealKey #TealOver { @Text = "Add friend"; @Anchor = (Left: 330, Top: 286, Width: 270); }
-  $S.@TealKey #TealDown { @Text = "Add friend"; @Anchor = (Left: 610, Top: 286, Width: 270); }
-  Label { Anchor: (Left: 900, Top: 286, Width: 260, Height: 44); Text: "Friendly actions"; Style: $S.@RowLabel; }
-  $S.@RedKey #RedUp { @Text = "Delete island"; @Anchor = (Left: 50, Top: 346, Width: 270); }
-  $S.@RedKey #RedOver { @Text = "Delete island"; @Anchor = (Left: 330, Top: 346, Width: 270); }
-  $S.@RedKey #RedDown { @Text = "Delete island"; @Anchor = (Left: 610, Top: 346, Width: 270); }
-  Label { Anchor: (Left: 900, Top: 346, Width: 260, Height: 44); Text: "Danger"; Style: $S.@RowLabel; }
-  $S.@GoldKey #Locked { @Text = "Locked"; @Anchor = (Left: 50, Top: 406, Width: 270); }
-  Label { Anchor: (Left: 900, Top: 406, Width: 260, Height: 44); Text: "Locked for now"; Style: $S.@RowLabel; }
-  Label { Anchor: (Left: 340, Top: 406, Width: 540, Height: 44); Text: "The small keys, for rows and tabs:"; Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
-  $S.@SmallGoldKey #SmallGoldUp { @Text = "Buy 1"; @Anchor = (Left: 50, Top: 470, Width: 130); }
-  $S.@SmallGoldKey #SmallGoldOver { @Text = "Buy 1"; @Anchor = (Left: 50, Top: 514, Width: 130); }
-  $S.@SmallGoldKey #SmallGoldDown { @Text = "Buy 1"; @Anchor = (Left: 50, Top: 558, Width: 130); }
-  $S.@SmallPurpleKey #SmallPurpleUp { @Text = "Visit"; @Anchor = (Left: 190, Top: 470, Width: 130); }
-  $S.@SmallPurpleKey #SmallPurpleOver { @Text = "Visit"; @Anchor = (Left: 190, Top: 514, Width: 130); }
-  $S.@SmallPurpleKey #SmallPurpleDown { @Text = "Visit"; @Anchor = (Left: 190, Top: 558, Width: 130); }
-  $S.@SmallTealKey #SmallTealUp { @Text = "Vote"; @Anchor = (Left: 330, Top: 470, Width: 130); }
-  $S.@SmallTealKey #SmallTealOver { @Text = "Vote"; @Anchor = (Left: 330, Top: 514, Width: 130); }
-  $S.@SmallTealKey #SmallTealDown { @Text = "Vote"; @Anchor = (Left: 330, Top: 558, Width: 130); }
-  $S.@SmallRedKey #SmallRedUp { @Text = "Delete"; @Anchor = (Left: 470, Top: 470, Width: 130); }
-  $S.@SmallRedKey #SmallRedOver { @Text = "Delete"; @Anchor = (Left: 470, Top: 514, Width: 130); }
-  $S.@SmallRedKey #SmallRedDown { @Text = "Delete"; @Anchor = (Left: 470, Top: 558, Width: 130); }
-  $S.@SmallGoldKey #SmallLocked { @Text = "Locked"; @Anchor = (Left: 610, Top: 470, Width: 130); }
-  Group { Anchor: (Left: 760, Top: 470, Width: 36, Height: 36); Background: "GearOnline.png"; }
-  Label { Anchor: (Left: 806, Top: 470, Width: 330, Height: 36); Text: "Friend online"; Style: $S.@RowLabel; }
-  Group { Anchor: (Left: 760, Top: 514, Width: 36, Height: 36); Background: "GearAway.png"; }
-  Label { Anchor: (Left: 806, Top: 514, Width: 330, Height: 36); Text: "Friend away"; Style: $S.@RowLabel; }
-  $S.@ClockBar { @Anchor = (Left: 760, Top: 560, Width: 390); @Value = 0.65; }
+  $S.@GoldKey #GoldUp { @Text = "Buy for 250"; @Anchor = (Left: 50, Top: 158, Width: 270); }
+  $S.@GoldKey #GoldOver { @Text = "Buy for 250"; @Anchor = (Left: 330, Top: 158, Width: 270); }
+  $S.@GoldKey #GoldDown { @Text = "Buy for 250"; @Anchor = (Left: 610, Top: 158, Width: 270); }
+  Label { Anchor: (Left: 900, Top: 158, Width: 260, Height: 44); Text: "Main action, and buying"; Style: $S.@RowLabel; }
+  $S.@PurpleKey #PurpleUp { @Text = "Go home"; @Anchor = (Left: 50, Top: 218, Width: 270); }
+  $S.@PurpleKey #PurpleOver { @Text = "Go home"; @Anchor = (Left: 330, Top: 218, Width: 270); }
+  $S.@PurpleKey #PurpleDown { @Text = "Go home"; @Anchor = (Left: 610, Top: 218, Width: 270); }
+  Label { Anchor: (Left: 900, Top: 218, Width: 260, Height: 44); Text: "Travel, and changing page"; Style: $S.@RowLabel; }
+  $S.@TealKey #TealUp { @Text = "Add friend"; @Anchor = (Left: 50, Top: 278, Width: 270); }
+  $S.@TealKey #TealOver { @Text = "Add friend"; @Anchor = (Left: 330, Top: 278, Width: 270); }
+  $S.@TealKey #TealDown { @Text = "Add friend"; @Anchor = (Left: 610, Top: 278, Width: 270); }
+  Label { Anchor: (Left: 900, Top: 278, Width: 260, Height: 44); Text: "Friendly actions"; Style: $S.@RowLabel; }
+  $S.@RedKey #RedUp { @Text = "Delete island"; @Anchor = (Left: 50, Top: 338, Width: 270); }
+  $S.@RedKey #RedOver { @Text = "Delete island"; @Anchor = (Left: 330, Top: 338, Width: 270); }
+  $S.@RedKey #RedDown { @Text = "Delete island"; @Anchor = (Left: 610, Top: 338, Width: 270); }
+  Label { Anchor: (Left: 900, Top: 338, Width: 260, Height: 44); Text: "Danger"; Style: $S.@RowLabel; }
+  $S.@GoldKey #Locked { @Text = "Locked"; @Anchor = (Left: 50, Top: 398, Width: 270); }
+  Label { Anchor: (Left: 900, Top: 398, Width: 260, Height: 44); Text: "Locked for now"; Style: $S.@RowLabel; }
+  Label { Anchor: (Left: 340, Top: 398, Width: 540, Height: 44); Text: "The small keys, for rows and tabs:"; Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
+  $S.@SmallGoldKey #SmallGoldUp { @Text = "Buy 1"; @Anchor = (Left: 50, Top: 462, Width: 130); }
+  $S.@SmallGoldKey #SmallGoldOver { @Text = "Buy 1"; @Anchor = (Left: 50, Top: 508, Width: 130); }
+  $S.@SmallGoldKey #SmallGoldDown { @Text = "Buy 1"; @Anchor = (Left: 50, Top: 554, Width: 130); }
+  $S.@SmallPurpleKey #SmallPurpleUp { @Text = "Visit"; @Anchor = (Left: 190, Top: 462, Width: 130); }
+  $S.@SmallPurpleKey #SmallPurpleOver { @Text = "Visit"; @Anchor = (Left: 190, Top: 508, Width: 130); }
+  $S.@SmallPurpleKey #SmallPurpleDown { @Text = "Visit"; @Anchor = (Left: 190, Top: 554, Width: 130); }
+  $S.@SmallTealKey #SmallTealUp { @Text = "Vote"; @Anchor = (Left: 330, Top: 462, Width: 130); }
+  $S.@SmallTealKey #SmallTealOver { @Text = "Vote"; @Anchor = (Left: 330, Top: 508, Width: 130); }
+  $S.@SmallTealKey #SmallTealDown { @Text = "Vote"; @Anchor = (Left: 330, Top: 554, Width: 130); }
+  $S.@SmallRedKey #SmallRedUp { @Text = "Delete"; @Anchor = (Left: 470, Top: 462, Width: 130); }
+  $S.@SmallRedKey #SmallRedOver { @Text = "Delete"; @Anchor = (Left: 470, Top: 508, Width: 130); }
+  $S.@SmallRedKey #SmallRedDown { @Text = "Delete"; @Anchor = (Left: 470, Top: 554, Width: 130); }
+  $S.@SmallGoldKey #SmallLocked { @Text = "Locked"; @Anchor = (Left: 610, Top: 462, Width: 130); }
+  Group { Anchor: (Left: 760, Top: 462, Width: 36, Height: 36); Background: "GearOnline.png"; }
+  Label { Anchor: (Left: 806, Top: 462, Width: 330, Height: 36); Text: "Friend online"; Style: $S.@RowLabel; }
+  Group { Anchor: (Left: 760, Top: 508, Width: 36, Height: 36); Background: "GearAway.png"; }
+  Label { Anchor: (Left: 806, Top: 508, Width: 330, Height: 36); Text: "Friend away"; Style: $S.@RowLabel; }
+  $S.@ClockBar { @Anchor = (Left: 760, Top: 558, Width: 390); @Value = 0.65; }
   Group { Anchor: (Left: 60, Top: 612, Width: 120, Height: 120); Background: "ClockTab0.png"; }
   Group { Anchor: (Left: 200, Top: 612, Width: 120, Height: 120); Background: "ClockTab1Hovered.png"; }
   Sprite { Anchor: (Left: 340, Top: 612, Width: 120, Height: 120); TexturePath: "ClockTab2On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; }
-  Label { Anchor: (Left: 490, Top: 630, Width: 640, Height: 80); Text: "The gears of the main menu: waiting, pointed at, and picked. The picked one is gold and turns. So do the gears on top of every list."; Style: (...$S.@HintWrapLabel, FontSize: 16, VerticalAlignment: Center); }
+  Label { Anchor: (Left: 490, Top: 636, Width: 640, Height: 72); Text: "The gears of the main menu: waiting, pointed at, and picked. The picked one is gold and turns. So do the gears on top of every list."; Style: (...$S.@HintWrapLabel, FontSize: 16, VerticalAlignment: Center); }
   $S.@TopGears {}
 }
