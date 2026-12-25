@@ -1,15 +1,13 @@
 $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
-// One paragraph of the Welcome page (wraps onto a second line when long).
+// One paragraph of the Welcome page and the market guide (wraps onto a second line when long), with a gem in front.
 Group {
-  LayoutMode: Left;
-  Anchor: (Height: 52, Bottom: 6);
-  Background: (Color: #161e33(0.85));
-  Padding: (Horizontal: 12, Vertical: 6);
-
+  Anchor: (Height: 62);
+  Group { Anchor: (Left: 0, Right: 0, Top: 2, Height: 58); Background: (TexturePath: "ClockBox.png", Border: 10); }
+  Group { Anchor: (Left: 16, Top: 22, Width: 18, Height: 18); Background: "ClockGemTeal.png"; }
   Label #Text {
-    FlexWeight: 1;
-    Style: (...$S.@HintWrapLabel, FontSize: 15, TextColor: #ece4d0);
+    Anchor: (Left: 46, Right: 16, Top: 4, Height: 54);
+    Style: (...$S.@HintWrapLabel, FontSize: 15, TextColor: $S.@Name, VerticalAlignment: Center);
   }
 }

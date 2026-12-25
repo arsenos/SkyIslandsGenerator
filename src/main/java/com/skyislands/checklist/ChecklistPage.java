@@ -10,6 +10,8 @@ import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.hypixel.hytale.server.core.entity.entities.Player;
@@ -26,7 +28,10 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.TargetUtil;
+import com.skyislands.licence.IslandLicences;
+import com.skyislands.portals.PortalFrames;
 import com.skyislands.protect.IslandProtection;
+import com.skyislands.ui.Clock;
 import org.joml.Vector3d;
 import org.joml.Vector3i;
 
@@ -164,8 +169,12 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         List<String> all = data.tests().stream().map(t -> t.id).toList();
         int[] c = progress.counts(all);
         cmd.set("#Count.Text", c[0] + " good, " + c[1] + " with an X, " + c[2] + " left");
-        cmd.set("#OnlyLeft.Text", onlyLeft ? "Show all" : "Only what's left");
+        cmd.set("#Progress #Bar.Value", all.isEmpty() ? 0f : c[0] / (float) all.size());
+        cmd.set("#Looking.Text", "You look at: " + lookedAt(ref, store));
+        cmd.set("#OnlyLeft.Visible", !onlyLeft);
+        cmd.set("#OnlyLeftOn.Visible", onlyLeft);
         bind(events, "#OnlyLeft", "only");
+        bind(events, "#OnlyLeftOn", "only");
         bind(events, "#Add", "add");
         cmd.set("#Add.Visible", !formOpen);
         bind(events, "#Close", "close");
@@ -179,18 +188,23 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
             List<ChecklistData.Test> tests = data.inCategory(cat.id);
             List<String> ids = tests.stream().map(t -> t.id).toList();
             int[] k = progress.counts(ids);
-            String row = "#Cats[" + i + "] #Cat";
+            String row = "#Cats[" + i + "]";
             cmd.append("#Cats", CAT_UI);
-            cmd.set(row + ".Text", (k[1] > 0 ? "X  " : "") + cat.title + "  (" + k[0] + " of " + tests.size()
-                    + (k[1] > 0 ? ", " + k[1] + " X" : "") + ")");
-            bind(events, row, "cat:" + cat.id);
+            boolean picked = !formOpen && cat.id.equals(category);
+            Clock.tab(cmd, row + " #Cat", cat.title, picked);
+            bind(events, row + (picked ? " #CatOn" : " #Cat"), "cat:" + cat.id);
+            boolean done = k[0] == tests.size();
+            String num = k[1] > 0 ? " #NumBad" : done ? " #NumDone" : " #Num";
+            cmd.set(row + num + ".Text", k[1] > 0 ? k[1] + " X" : k[0] + " / " + tests.size());
+            cmd.set(row + num + ".Visible", true);
         }
 
         // The form, or the tests of the chosen group.
         cmd.set("#Form.Visible", formOpen);
         cmd.set("#RowsArea.Visible", !formOpen);
         ChecklistData.Category current = categoryOf(category);
-        cmd.set("#CatTitle.Text", current == null ? "" : current.title);
+        cmd.set("#CatPlate #Title.Text", formOpen ? formEditing == null ? "Add a test" : "Change this test"
+                : current == null ? "" : current.title);
         if (formOpen) {
             fillForm(ref, store, cmd, events);
         } else {
@@ -207,8 +221,8 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
             int i = 1;
             for (Map.Entry<String, String> r : REASONS.entrySet()) {
                 boolean picked = x.reasons.contains(r.getKey());
-                cmd.set("#R" + i + ".Text", (picked ? "> " : "") + r.getValue());
-                bind(events, "#R" + i, "reason:" + r.getKey());
+                Clock.tab(cmd, "#R" + i, r.getValue(), picked);
+                bind(events, "#R" + i + (picked ? "On" : ""), "reason:" + r.getKey());
                 i++;
             }
         }
@@ -224,14 +238,21 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
             if (onlyLeft && ChecklistProgress.OK.equals(state)) continue;
             String row = "#Rows[" + n + "]";
             cmd.append("#Rows", ROW_UI);
-            cmd.set(row + " #Mark.Text", ChecklistProgress.OK.equals(state) ? "OK" : ChecklistProgress.BAD.equals(state) ? "X" : "");
-            String from = t.own() ? "added in game" : "pull #" + t.pull + ", " + t.version;
-            cmd.set(row + " #Name.Text", t.name + "   (" + from + ")");
+            if (ChecklistProgress.OK.equals(state)) cmd.set(row + " #GemOk.Visible", true);
+            if (ChecklistProgress.BAD.equals(state)) cmd.set(row + " #GemBad.Visible", true);
+            cmd.set(row + " #From.Text", t.own() ? "added in game" : "pull #" + t.pull + ", " + t.version);
+            cmd.set(row + " #Name.Text", t.name);
             cmd.set(row + " #Expect.Text", t.expect + (t.guess ? "  Claude couldn't check this in Hytale's files, so it's more likely to fail." : ""));
             bind(events, row + " #Tick", "ok:" + t.id);
             bind(events, row + " #Bad", "bad:" + t.id);
-            cmd.set(row + " #Give.Visible", t.give != null);
-            if (t.give != null) bind(events, row + " #Give", "give:" + t.id);
+            List<ChecklistData.Give> gives = t.gives();
+            cmd.set(row + " #Give.Visible", !gives.isEmpty());
+            cmd.set(row + " #ItemBox.Visible", !gives.isEmpty());
+            if (!gives.isEmpty()) {
+                bind(events, row + " #Give", "give:" + t.id);
+                cmd.set(row + " #Icon.ItemId", Clock.item(gives.get(0).item()));
+                cmd.set(row + " #ItemName.Text", itemNames(gives));
+            }
             boolean canGo = t.go != null || t.place != null;
             cmd.set(row + " #Go.Visible", canGo);
             if (canGo) bind(events, row + " #Go", "go:" + t.id);
@@ -244,13 +265,12 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
             }
             n++;
         }
-        if (n == 0) cmd.set("#CatTitle.Text", (current == null ? "" : current.title) + (onlyLeft ? "  (all done here)" : ""));
+        if (n == 0) cmd.set("#CatPlate #Title.Text", (current == null ? "" : current.title) + (onlyLeft ? "  (all done here)" : ""));
     }
 
     private void fillForm(Ref<EntityStore> ref, Store<EntityStore> store, UICommandBuilder cmd, UIEventBuilder events) {
-        cmd.set("#FormTitle.Text", formEditing == null ? "Add a test" : "Change this test");
-        cmd.set("#Name.Value", formName);
-        cmd.set("#Expect.Value", formExpect);
+        cmd.set("#Form #Name.Value", formName);
+        cmd.set("#Form #Expect.Value", formExpect);
         cmd.set("#NewGroup.Value", formNewGroup);
         List<DropdownEntryInfo> groups = new ArrayList<>();
         for (ChecklistData.Category c : data.categories()) {
@@ -261,27 +281,38 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         // The hand and the place are read now, and again at Save.
         String held = heldItem(ref, store);
         boolean hasHeld = !"nothing".equals(held) && !held.startsWith("could not");
-        cmd.set("#SaveItem.Visible", hasHeld);
-        cmd.set("#SaveItem.Text", "Save the item in my hand (" + held + "): " + (formSaveItem ? "yes" : "no"));
-        cmd.set("#SavePlace.Text", "Save this place (" + position() + "): " + (formSavePlace ? "yes" : "no"));
+        cmd.set("#ItemLine.Visible", hasHeld);
+        cmd.set("#ItemText.Text", "Save the item in my hand (" + held + ")");
+        cmd.set("#PlaceText.Text", "Save this place (" + position() + ")");
+        Clock.tab(cmd, "#SaveItem", formSaveItem ? "Yes" : "No", formSaveItem);
+        Clock.tab(cmd, "#SavePlace", formSavePlace ? "Yes" : "No", formSavePlace);
         cmd.set("#FormHint.Text", "Saving the hand gives the item with Get it. Saving the place makes Take me there go here, in this world only.");
         cmd.set("#FormSave.Text", formEditing == null ? "Add it" : "Save changes");
-        EventData formFields = new EventData()
-                .append(Data.KEY_NAME, "#Name.Value")
-                .append(Data.KEY_EXPECT, "#Expect.Value")
-                .append(Data.KEY_GROUP, "#Group.Value")
-                .append(Data.KEY_NEW_GROUP, "#NewGroup.Value");
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#SaveItem",
-                withFields(formFields, "tog:item"), false);
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#SavePlace",
-                withFields(formFields, "tog:place"), false);
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#FormSave",
-                withFields(formFields, "save"), false);
+        bindForm(events, "#SaveItem" + (formSaveItem ? "On" : ""), "tog:item");
+        bindForm(events, "#SavePlace" + (formSavePlace ? "On" : ""), "tog:place");
+        bindForm(events, "#FormSave", "save");
         bind(events, "#FormCancel", "formcancel");
     }
 
-    private static EventData withFields(EventData fields, String action) {
-        return fields.append(Data.KEY_ACTION, action);
+    /** A button of the form: what is typed comes along. */
+    private static void bindForm(UIEventBuilder events, String selector, String action) {
+        events.addEventBinding(CustomUIEventBindingType.Activating, selector, new EventData()
+                .append(Data.KEY_NAME, "#Form #Name.Value")
+                .append(Data.KEY_EXPECT, "#Form #Expect.Value")
+                .append(Data.KEY_GROUP, "#Form #Group.Value")
+                .append(Data.KEY_NEW_GROUP, "#Form #NewGroup.Value")
+                .append(Data.KEY_ACTION, action), false);
+    }
+
+    /** "2 x Bread, Cow Egg", each name in the tester's own language: the game puts the names in from its own list. */
+    private static Message itemNames(List<ChecklistData.Give> gives) {
+        List<Message> parts = new ArrayList<>();
+        for (ChecklistData.Give g : gives) {
+            String before = (parts.isEmpty() ? "" : ", ") + (g.amount() > 1 ? g.amount() + " x " : "");
+            if (!before.isEmpty()) parts.add(Message.raw(before));
+            parts.add(Clock.name(g.item(), g.item()));
+        }
+        return Message.join(parts.toArray(new Message[0]));
     }
 
     private ChecklistData.Category categoryOf(String id) {
@@ -437,20 +468,27 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         status = "Saved: " + saved.name + ".";
     }
 
-    /** Gives one item to the tester (inventory full: says so, gives nothing). */
+    /** Gives the test's items to the tester. Says which one didn't fit; an item that doesn't exist is never guessed. */
     private String give(Ref<EntityStore> ref, Store<EntityStore> store, ChecklistData.Test t) {
-        if (t == null || t.give == null) return "";
-        try {
-            if (Item.getAssetMap() != null && Item.getAssetMap().getAsset(t.give) == null) {
-                return "The item " + t.give + " isn't in the game. Tell Claude.";
+        if (t == null || t.gives().isEmpty()) return "";
+        List<String> got = new ArrayList<>();
+        for (ChecklistData.Give g : t.gives()) {
+            if (IslandLicences.ITEM.equals(g.item())) return IslandLicences.forTester(player);   // a loose one is taken back
+            try {
+                if (Item.getAssetMap() != null && Item.getAssetMap().getAsset(g.item()) == null) {
+                    return "The item " + g.item() + " isn't in the game. Tell Claude.";
+                }
+                var tx = Player.giveItem(new ItemStack(g.item(), g.amount()), ref, store);
+                if (tx == null || !tx.succeeded()) {
+                    return (got.isEmpty() ? "" : "Got " + String.join(", ", got) + ". ") + "Your inventory is full. Make room, then press Get it again.";
+                }
+                got.add(g.amount() > 1 ? g.item() + " x" + g.amount() : g.item());
+            } catch (RuntimeException | LinkageError e) {
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Testing Checklist: Get it failed for " + g.item());
+                return "Could not give " + g.item() + ". The log has why.";
             }
-            var tx = Player.giveItem(new ItemStack(t.give, 1), ref, store);
-            if (tx == null || !tx.succeeded()) return "Your inventory is full. Make room, then press Get it again.";
-            return "Got " + t.give + ".";
-        } catch (RuntimeException | LinkageError e) {
-            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Testing Checklist: Get it failed for " + t.give);
-            return "Could not give " + t.give + ". The log has why.";
         }
+        return "Got " + String.join(", ", got) + ".";
     }
 
     /** "Take me there": runs the test's command, or teleports to its saved place in the same world. */
@@ -523,7 +561,10 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         try {
             Vector3i b = TargetUtil.getTargetBlock(ref, REACH, store);
             if (b == null) return "nothing within " + (int) REACH + " blocks";
-            return "block " + b.x + " " + b.y + " " + b.z + " (the block's name is not read yet)";
+            World world = store.getExternalData().getWorld();
+            int id = PortalFrames.blockAt(world.getChunkStore(), b.x, b.y, b.z);
+            BlockType type = id < 0 ? null : BlockType.getAssetMap().getAsset(id);
+            return (type == null ? "a block that could not be read" : type.getId()) + " (" + b.x + " " + b.y + " " + b.z + ")";
         } catch (RuntimeException | LinkageError e) {
             return "could not read";
         }

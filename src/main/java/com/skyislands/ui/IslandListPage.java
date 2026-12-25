@@ -12,7 +12,6 @@ import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
-import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.IslandService;
@@ -24,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
 /**
  * /island list: every built island with Visit, Vote and (own islands) Delete buttons, and this week's vote counts.
@@ -125,9 +123,9 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
                 : (fr ? "Trophée : " : "Trophy: ") + last);
         cmd.set("#PageLabel.Text", "Page " + (page + 1) + " / " + pages);
         // Pull #23: the picked tab and page are gold keys (a second button with "On" behind its name)
-        key(cmd, "#TabMine", fr ? "Tes îles" : "Your islands", true, !allTab && mineTab);
-        key(cmd, "#TabOthers", fr ? "Îles des autres joueurs" : "Other players' islands", true, !allTab && !mineTab);
-        key(cmd, "#TabAll", fr ? "Toutes les îles" : "All islands", true, allTab);
+        Clock.tab(cmd, "#TabMine", fr ? "Tes îles" : "Your islands", !allTab && mineTab);
+        Clock.tab(cmd, "#TabOthers", fr ? "Îles des autres joueurs" : "Other players' islands", !allTab && !mineTab);
+        Clock.tab(cmd, "#TabAll", fr ? "Toutes les îles" : "All islands", allTab);
         cmd.set("#Sort.Text", alphabetical ? (fr ? "Tri : A à Z" : "Sort: A to Z") : (fr ? "Tri : plus de votes" : "Sort: most votes"));
         // numbered page buttons: up to 5 around the current page, the arrows move one page
         int first = Math.max(0, Math.min(page - 2, pages - 5));
@@ -189,9 +187,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
             com.skyislands.social.Fr.ui(cmd, player, row + " #Visit.Text", "Visit", row + " #Vote.Text", "Vote", row + " #Delete.Text", "Delete");
             cmd.set(row + " #Votes.Text", String.valueOf(votes));
             // Pull #23: a green gear while the owner is online, a dark one while away; your own islands stand out
-            boolean online = online(p.ownerUuid());
-            cmd.set(row + " #Online.Visible", online);
-            cmd.set(row + " #Away.Visible", !online);
+            Clock.gear(cmd, row, Clock.online(p.ownerUuid()));
             cmd.set(row + " #Mine.Visible", own);
             cmd.set(row + " #Plain.Visible", !own);
             cmd.set(row + " #Vote.Visible", !own && !votedHere);
@@ -212,14 +208,6 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         cmd.set(id + ".Visible", shown && !picked);
         cmd.set(id + "On.Visible", shown && picked);
         cmd.set(id + (picked ? "On" : "") + ".Text", text);
-    }
-
-    private static boolean online(String uuid) {
-        try {
-            return Universe.get().getPlayer(UUID.fromString(uuid)) != null;
-        } catch (IllegalArgumentException | NullPointerException e) {
-            return false;   // an island without a real owner
-        }
     }
 
     private static String displayName(IslandPlot p) {

@@ -1,4 +1,12 @@
 $S = "SkyStyle.ui";
 
-// One group in the left column of the Testing Checklist (its text says the progress).
-$S.@SmallButton #Cat { @Anchor = (Height: 34, Bottom: 6); }
+// One group in the left column of the Testing Checklist: gold when it is open, and how far it is (red when a test in it has an X).
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 48);
+  $S.@SmallPurpleKey #Cat { @Anchor = (Width: 244); }
+  $S.@SmallGoldKey #CatOn { @Anchor = (Width: 244); Visible: false; }
+  Label #Num { Anchor: (Left: 6, Width: 60); Style: (...$S.@HintLabel, HorizontalAlignment: Center); Visible: false; }
+  Label #NumDone { Anchor: (Left: 6, Width: 60); Style: (...$S.@RowLabel, FontSize: 14, TextColor: $S.@Teal, HorizontalAlignment: Center); Visible: false; }
+  Label #NumBad { Anchor: (Left: 6, Width: 60); Style: (...$S.@RowLabel, FontSize: 14, TextColor: #FF9BA9, HorizontalAlignment: Center); Visible: false; }
+}

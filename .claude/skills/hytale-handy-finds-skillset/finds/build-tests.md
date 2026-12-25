@@ -22,3 +22,8 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 - Files have mixed line ends (CRLF and LF). Git's warnings about them are harmless.
 - `.idea/vcs.xml` isn't ours to commit.
 - What Sam must test in game is in `PULL-22-REPORT.md`, section 6.
+
+## Reading the server's log from the mod
+- Hytale's logger never reaches `java.util.logging` handlers. `HytaleLoggerBackend.subscribe(CopyOnWriteArrayList<LogRecord>)` adds every line of the
+  whole server to that list, so give it a subclass whose `add` filters and keeps nothing (`checklist/ErrorTail`). `unsubscribe` at the stop. **[ran]** (ChecklistTest)
+- An Island Licence handed out loose is taken back within 5 seconds: use `IslandLicences.forTester`.

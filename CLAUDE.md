@@ -15,6 +15,9 @@ Builds and tests happen on Sam's PC.
   `/i` alone, `/mod` for moderators, the feature list on Discord, and the parts of the cards that need no Hytale names. Tested outside
   the game only. Round 2 waits for the check of Hytale's files on Sam's PC (cards on screen, clicking a player, avatar picture, chat line,
   market money, balloon stations, turkey egg, block names).
+- Pull #23, version 0.15.0 (Dec 25, 2026, branch pull-23): the Clockwork look, part 1 (shared pieces, main menu, island list). See `PULL-23-REPORT.md`.
+- Pull #24, version 0.16.0 (Dec 25, 2026, branch pull-24): part 2, every other menu and the Testing Checklist fixes. See `PULL-24-REPORT.md`. Both build and
+  start on the test copy; nobody has seen them in the game yet. The rest of the plan (#25 to #27): `VISUAL-UPGRADES.md`.
 - What the pulls before it did: #17 island licence, creator menu and map fixes, new shapes. #18 land and decor (mountains, ravines,
   boulders, cave entrances, plants, spawn areas). #19 water, biomes, structures. #20 build fix. #16 only added this file.
 
@@ -73,7 +76,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - `server-scripts/`: Windows scripts for running and backing up the server.
   `SERVER-GUIDE.md`: notes for running the public server. `tools/`: island preview tools.
 - No tests folder yet (`src/test` doesn't exist).
-- Testing Checklist (Pull #22, `/testlist`, admins only). Tests: `src/main/resources/testing-checklist.json`; add lines at the end of a group, never reuse an id. Ticks: `testing-checklist.json` in the mod's data folder (`plugin.getDataDirectory()`, next to `config.json` and `islands.json`). **Reports of an X** (what bug to fix): `<data folder>\test-reports\<test-id>.txt`, one file per test, rewritten by each X. Read these first when Sam reports a checklist failure. Code: `src/main/java/com/skyislands/checklist/`. Tests the admins add in the game ('Add a test'): `<data folder>\custom-tests.json`, kept apart from the built-in list so an update never erases them. Read it for bug reports on those tests; the built-in tests stay in the jar.
+- Testing Checklist (Pull #22, `/testlist` or F10, admins only). `give` takes several items: `Id*4, Id2`. Tests: `src/main/resources/testing-checklist.json`; add lines at the end of a group, never reuse an id. Ticks: `testing-checklist.json` in the mod's data folder (`plugin.getDataDirectory()`, next to `config.json` and `islands.json`). **Reports of an X** (what bug to fix): `<data folder>\test-reports\<test-id>.txt`, one file per test, rewritten by each X. Read these first when Sam reports a checklist failure. Code: `src/main/java/com/skyislands/checklist/`. Tests the admins add in the game ('Add a test'): `<data folder>\custom-tests.json`, kept apart from the built-in list so an update never erases them. Read it for bug reports on those tests; the built-in tests stay in the jar.
 - Probably not live source, leave alone unless Sam asks (unsure what each is for):
   the root `SkyIslandsPlugin.java`, `backup-src-*`, `src-myedits-*`, `src-old-*`, `_deploy/`,
   `ap*.txt`, `m2part*.txt` (these look like packed archives), `next-batch.md` (older notes).

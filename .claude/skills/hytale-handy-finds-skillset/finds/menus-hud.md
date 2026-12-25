@@ -44,9 +44,19 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
 - **Button states:** `Default`, `Hovered`, `Pressed`, `Disabled`, each with `Background` and (for `TextButton`) `LabelStyle`. A text that moves with the
   key: `VerticalAlignment` `Start`, `Center`, `End` in a box a bit taller than the line. **[jar]**, movement **[not tested]**
 - **Stretch without bending corners:** `(TexturePath, Border)` or `HorizontalBorder` and `VerticalBorder`. The middle stretches, so put rivets on their own. **[jar]**
-- `LabelStyle` has `OutlineColor` (documentation; Hytale never uses it on a text itself) but no shadow. **[not tested]**
+- `LabelStyle` has `OutlineColor`; Hytale uses it in the game's own `BossBar.ui` and `CombatText.ui`. No shadow. **[jar]**, look **[not tested]**
+- A `Sprite` whose `Anchor` differs from its `Frame` size is scaled (`GoblinBreach.ui`). **[jar]**
 - `ProgressBar`: `BarTexturePath`, and a picture at its end with `EffectTexturePath`, `EffectWidth`, `EffectHeight`, `EffectOffset`. **[jar]**
 - `tools/clockwork/UiPreview.java` draws a `.ui` file without the game and names texts that don't fit. **[outside]**
+- **Best place to check a `.ui` name:** the game's own 231 menu files, `%APPDATA%/Hytale/install/release/package/game/latest/Client/Data/Game/Interface`, and
+  the 166 server menus in `Assets.zip` (`Common/UI/Custom`). A name that's only in the documentation is a guess: `SliderStyle.Fill` is one.
+- **An item's picture:** `ItemIcon #Icon { Anchor; }`, then `cmd.set("#Icon.ItemId", id)`. Hytale's barter shop does it. An unknown id: use `"Unknown"`
+  (`ItemModule.exists(id)`). `ui/Clock.item` wraps it. **[jar]**
+- **An item's name in the player's language:** `cmd.set("#X.Text", Message.translation(item.getTranslationKey()))`. Check the key first with
+  `I18nModule.get().getMessage(I18nModule.DEFAULT_LANGUAGE, key)`, or a bare key can show. `ui/Clock.name` wraps it. **[jar]**
+- `ScrollbarStyle`: `Size`, `Spacing`, `OnlyVisibleWhenHovered`, `Background`, `Handle`, `HoveredHandle`, `DraggedHandle`. **[jar]**
+- A `Label` with `Wrap: true` and no height grows with its text inside a `LayoutMode: Top` group. **[jar]**
+- A key can't change its colour from Java: put it in the file once per colour and switch `Visible` (`ui/Clock.tab`, `Clock.key`).
 - The documentation: hytalemodding.dev, "Official Documentation", "Custom UI", "Type Documentation".
 
 ## Messages on the screen

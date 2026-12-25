@@ -192,7 +192,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         // Pull #15 (item 21): the map page in French for French players
         com.skyislands.social.Fr.ui(cmd, playerRef, "#PageTitle.Text", "Choose your island's spot",
                 "#ZoomIn.Text", "Zoom in", "#ZoomOut.Text", "Zoom out", "#PanNorth.Text", "North", "#PanSouth.Text", "South",
-                "#PanWest.Text", "W", "#PanEast.Text", "E", "#LegendTitle.Text", "Legend", "#PickTitle.Text", "Your pick",
+                "#PanWest.Text", "W", "#PanEast.Text", "E", "#LegendPlate #Title.Text", "Legend", "#PickPlate #Title.Text", "Your pick",
                 "#CenterMe.Text", "Centre on me", "#CenterLobby.Text", "Centre on lobby", "#AutoPlace.Text", "Closest free spot",
                 "#WatchNo.Text", "No, just build it", "#WatchYes.Text", "Yes, watch it build");
 
@@ -254,7 +254,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         bind(events, "#WatchYes", "watchYes");
         bind(events, "#WatchNo", "watchNo");
 
-        cmd.set("#AutoPlaceBox.Visible", fromCreator);
+        cmd.set("#AutoPlace.Visible", fromCreator);
         cmd.set("#Back.Text", t(fromCreator ? "Back to creator" : "Close"));
         cmd.set("#Build.Text", t(fromCreator ? "Build here" : "Design island here"));
         pushInfo(cmd);

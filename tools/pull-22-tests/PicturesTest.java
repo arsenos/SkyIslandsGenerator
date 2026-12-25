@@ -183,7 +183,7 @@ public class PicturesTest {
     /** The pictures are twice the size they're shown at, they exist, and Java only names things that are in the layout. */
     static void layouts() throws Exception {
         Path ui = Path.of("src/main/resources/Common/UI/Custom/Pages/SkyIslands"), java = Path.of("src/main/java/com/skyislands");
-        Pattern border = Pattern.compile("Group #(\\w+) \\{ Anchor: \\(Left: 0, Top: 0, Width: (\\d+), Height: (\\d+)\\); Background: \"([\\w.]+)\"; Visible: false; }");
+        Pattern border = Pattern.compile("Group #(\\w+) \\{ Anchor: \\(Left: \\d, Top: \\d, Width: (\\d+), Height: (\\d+)\\); Background: \"([\\w.]+)\"; Visible: false; }");
         for (String f : new String[]{"CardHud.ui", "CharacterHud.ui", "CardsPage.ui"}) {
             String text = Files.readString(ui.resolve(f));
             Matcher m = border.matcher(text);

@@ -298,6 +298,7 @@ public class UiPreview {
                 Map<String, Object> m = new LinkedHashMap<>();
                 for (Object[] q : o.parts()) {
                     Object v = eval((Expr) q[1], sc);
+                    if (v instanceof String s && s.endsWith(".png") && !s.contains("/Custom/")) v = resolve(sc.doc.path, s);   // next to the file that names it
                     if (q[0] != null) m.put((String) q[0], v);
                     else m.putAll((Map<String, Object>) v);
                 }
@@ -465,6 +466,10 @@ public class UiPreview {
         return this;
     }
 
+    public void clear(String selector) {
+        find(selector).kids.clear();
+    }
+
     public UiPreview state(String selector, String state) {
         find(selector).state = state;
         return this;
@@ -477,7 +482,8 @@ public class UiPreview {
             String id = part.substring(1, b < 0 ? part.length() : b);
             El f = byId(at, id);
             if (f == null) throw new IllegalStateException("no element " + part + " in " + selector);
-            at = b < 0 ? f : f.kids.get(Integer.parseInt(part.substring(b + 1, part.length() - 1)));
+            at = f;
+            if (b >= 0) for (String n : part.substring(b + 1, part.length() - 1).split("]\\[")) at = at.kids.get(Integer.parseInt(n));
         }
         return at;
     }
@@ -561,7 +567,7 @@ public class UiPreview {
             for (El k : e.kids) {
                 if (!seen(k)) continue;
                 Box kb = box(k.p.get("Anchor"));
-                double[] s = want(k, room - pw);
+                double[] s = want(k, (Double.isNaN(w) ? room : w) - pw);
                 double kw = s[0] + z(kb.l) + z(kb.r), kh = s[1] + z(kb.t) + z(kb.b);
                 if (mode.startsWith("Top") || mode.startsWith("Middle") || mode.startsWith("Bottom")) {
                     cw = Math.max(cw, kw);
@@ -670,6 +676,14 @@ public class UiPreview {
                 int per = ((Double) f.get("PerRow")).intValue(), n = tick % ((Double) f.get("Count")).intValue();
                 BufferedImage im = ((BufferedImage) p[0]).getSubimage((int) (n % per * fw * k), (int) (n / per * fh * k), (int) (fw * k), (int) (fh * k));
                 image(im, x, y, w, h);
+            }
+        }
+        if (e.type.equals("ItemIcon") && e.p.get("ItemId") instanceof String id && System.getProperty("icons") != null) {
+            java.io.File f = new java.io.File(System.getProperty("icons"), id + ".png");   // -Dicons=[Icons/ItemsGenerated of Assets.zip]
+            try {
+                if (f.exists()) image(javax.imageio.ImageIO.read(f), x, y, w, h);
+            } catch (IOException ex) {
+                problems.add("can't read " + f);
             }
         }
         if (e.type.equals("ProgressBar")) {

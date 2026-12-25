@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.15.0 (Pull #23)";
+    public static final String VERSION = "0.16.0 (Pull #24)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -174,6 +174,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.lore.ShrineService.stop();
         com.skyislands.events.SkyEvents.stop();
         com.skyislands.licence.IslandLicences.stop();
+        com.skyislands.checklist.ErrorTail.stop();
         com.skyislands.whales.SkyWhales.stop();
         com.skyislands.balloons.BalloonService.stop();
         com.skyislands.clouds.CloudService.stop();

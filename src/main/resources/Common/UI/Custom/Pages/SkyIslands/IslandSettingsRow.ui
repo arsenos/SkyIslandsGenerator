@@ -1,16 +1,25 @@
 $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
+// One line of the island settings. The gear is green for on (or a player who is online). Each button is there in teal (allow)
+// and in red (take away); the Java shows the one it needs (ui/Clock.java).
 Group {
-  LayoutMode: Left;
-  Anchor: (Height: 40, Bottom: 4);
-  Background: (Color: #161e33(0.85));
-  Padding: (Horizontal: 8);
+  Anchor: (Height: 46);
+  Group { Anchor: (Left: 0, Right: 0, Top: 2, Height: 42); Background: (TexturePath: "ClockRow.png", HorizontalBorder: 14, VerticalBorder: 8); }
 
-  Label #Name { Anchor: (Width: 230); Style: $S.@RowLabel; }
-  Label #Info { FlexWeight: 1; Style: $S.@HintLabel; }
-  Label #Value { Anchor: (Width: 60); Style: $S.@ValueLabel; }
-  $S.@SmallButton #A { @Text = ""; @Anchor = (Width: 100, Right: 6, Top: 6); }
-  $S.@SmallButton #B { @Text = ""; @Anchor = (Width: 100, Right: 6, Top: 6); }
-  $S.@SmallButton #C { @Text = ""; @Anchor = (Width: 100, Top: 6); }
+  Group {
+    LayoutMode: Left;
+    Anchor: (Full: 0);
+    Padding: (Left: 16, Right: 10);
+    Group { Anchor: (Width: 36, Height: 36, Top: 5, Right: 8); Group #Online { Anchor: (Full: 0); Background: "GearOnline.png"; Visible: false; } Group #Away { Anchor: (Full: 0); Background: "GearAway.png"; } }
+    Label #Name { Anchor: (Width: 204); Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+    Label #Info { FlexWeight: 1; Style: (...$S.@HintLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+    Label #Value { Anchor: (Width: 58, Left: 6); Style: $S.@ValueLabel; }
+    $S.@SmallTealKey #A { @Text = ""; @Anchor = (Width: 148); Visible: false; }
+    $S.@SmallRedKey #ARed { @Text = ""; @Anchor = (Width: 148); Visible: false; }
+    $S.@SmallTealKey #B { @Text = ""; @Anchor = (Width: 156); Visible: false; }
+    $S.@SmallRedKey #BRed { @Text = ""; @Anchor = (Width: 156); Visible: false; }
+    $S.@SmallTealKey #C { @Text = ""; @Anchor = (Width: 128); Visible: false; }
+    $S.@SmallRedKey #CRed { @Text = ""; @Anchor = (Width: 128); Visible: false; }
+  }
 }

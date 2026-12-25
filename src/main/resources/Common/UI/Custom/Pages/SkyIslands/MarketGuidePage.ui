@@ -4,46 +4,44 @@ $S = "SkyStyle.ui";
 $C.@PageOverlay {}
 
 Group #Frame {
-  Anchor: (Width: 820, Height: 480);
-  Background: (Color: #c9a85a(0.75));
-  Padding: (Full: 1);
+  Anchor: (Width: 860, Height: 640);
+  $S.@Frame {}
 
   Group #Panel {
     LayoutMode: Top;
-    Background: (Color: #0d1322(0.96));
-    Padding: (Full: 18, Top: 10);
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
 
-    Group #TitleBar {
-      LayoutMode: Center;
-      Anchor: (Height: 40);
-      Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
-      Label #PageTitle { Text: "How the market works"; Style: $S.@TitleLabel; }
-      Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
-    }
-
-    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 8); }
+    Label #PageTitle { Anchor: (Height: 34); Text: "How the market works"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 6); }
 
     Group #Tabs {
       LayoutMode: Left;
-      Anchor: (Height: 34, Bottom: 8);
-      $S.@SmallButton #Tab0 { @Text = "Rent a stall"; @Anchor = (Width: 230, Right: 8); }
-      $S.@SmallButton #Tab1 { @Text = "Sell"; @Anchor = (Width: 160, Right: 8); }
-      $S.@SmallButton #Tab2 { @Text = "Buy"; @Anchor = (Width: 160); }
+      Anchor: (Height: 46, Bottom: 6);
+      Group { FlexWeight: 1; }
+      $S.@SmallPurpleKey #Tab0 { @Text = "Rent a stall"; @Anchor = (Width: 260, Right: 4); }
+      $S.@SmallGoldKey #Tab0On { @Text = "Rent a stall"; @Anchor = (Width: 260, Right: 4); Visible: false; }
+      $S.@SmallPurpleKey #Tab1 { @Text = "Sell"; @Anchor = (Width: 180, Right: 4); }
+      $S.@SmallGoldKey #Tab1On { @Text = "Sell"; @Anchor = (Width: 180, Right: 4); Visible: false; }
+      $S.@SmallPurpleKey #Tab2 { @Text = "Buy"; @Anchor = (Width: 180); }
+      $S.@SmallGoldKey #Tab2On { @Text = "Buy"; @Anchor = (Width: 180); Visible: false; }
       Group { FlexWeight: 1; }
     }
-    $S.@ThinRule { @Anchor = (Top: 2, Bottom: 8); }
+    $S.@ThinRule { @Anchor = (Bottom: 8); }
 
     Group #Rows { LayoutMode: Top; FlexWeight: 1; }
 
     Group #Footer {
       LayoutMode: Left;
-      Anchor: (Height: 44, Top: 6);
-      $S.@CancelButton #Close { @Text = "Close"; @Anchor = (Width: 150); }
+      Anchor: (Height: 60);
+      $S.@PurpleKey #Close { @Text = "Close"; @Anchor = (Width: 180); }
       Group { FlexWeight: 1; }
-      $S.@SmallButton #Shop { @Text = "Back to the shop"; @Anchor = (Width: 240, Right: 12, Top: 6); Visible: false; }
-      $S.@SmallButton #Next { @Text = "Next"; @Anchor = (Width: 130, Top: 6); }
+      $S.@TealKey #Shop { @Text = "Back to the shop"; @Anchor = (Width: 320, Right: 12); Visible: false; }
+      $S.@GoldKey #Next { @Text = "Next"; @Anchor = (Width: 200); }
     }
   }
+
+  $S.@TopGears {}
 }
 
 $C.@BackButton {}

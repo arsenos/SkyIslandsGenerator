@@ -1008,6 +1008,19 @@
      },
      "since": "0.13.0",
      "state": "ok"
+    },
+    {
+     "icon": "🔎",
+     "en": {
+      "name": "Pictures at the stalls",
+      "text": "Each item for sale shows its own picture, its price and how many are left."
+     },
+     "fr": {
+      "name": "Images aux kiosques",
+      "text": "Chaque objet à vendre montre son image, son prix et combien il en reste."
+     },
+     "state": "ok",
+     "since": "0.16.0"
     }
    ]
   },

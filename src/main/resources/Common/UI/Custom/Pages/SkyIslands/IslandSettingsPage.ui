@@ -4,75 +4,72 @@ $S = "SkyStyle.ui";
 $C.@PageOverlay {}
 
 Group #Frame {
-  Anchor: (Width: 1010, Height: 700);
-  Background: (Color: #c9a85a(0.75));
-  Padding: (Full: 1);
+  Anchor: (Width: 1040, Height: 800);
+  $S.@Frame {}
 
   Group #Panel {
     LayoutMode: Top;
-    Background: (Color: #0d1322(0.96));
-    Padding: (Full: 18, Top: 10);
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
 
-    Group #TitleBar {
-      LayoutMode: Center;
-      Anchor: (Height: 40);
-      Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
-      Label #Title { Text: "Island settings"; Style: $S.@TitleLabel; }
-      Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
-    }
+    Label #Title { Anchor: (Height: 34); Text: "Island settings"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 6); }
 
-    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 8); }
-
+    // The picked tab is gold: two keys in one place, the Java shows one of them.
     Group #Tabs {
       LayoutMode: Left;
-      Anchor: (Height: 34, Bottom: 8);
-      $S.@SmallButton #TabPerms { @Text = "Visitor permissions"; @Anchor = (Width: 200, Right: 8); }
-      $S.@SmallButton #TabTrust { @Text = "Trusted players"; @Anchor = (Width: 200, Right: 8); }
+      Anchor: (Height: 46, Bottom: 4);
+      $S.@SmallPurpleKey #TabPerms { @Text = "Visitor permissions"; @Anchor = (Width: 262, Right: 4); }
+      $S.@SmallGoldKey #TabPermsOn { @Text = "Visitor permissions"; @Anchor = (Width: 262, Right: 4); Visible: false; }
+      $S.@SmallPurpleKey #TabTrust { @Text = "Trusted players"; @Anchor = (Width: 236, Right: 4); }
+      $S.@SmallGoldKey #TabTrustOn { @Text = "Trusted players"; @Anchor = (Width: 236, Right: 4); Visible: false; }
       // Pull #22, item 1: the name box and the partners
-      $S.@SmallButton #TabName { @Text = "Name and arrival"; @Anchor = (Width: 200, Right: 8); }
-      $S.@SmallButton #TabPartners { @Text = "Partners"; @Anchor = (Width: 200); }
-      Group { FlexWeight: 1; }
+      $S.@SmallPurpleKey #TabName { @Text = "Name and arrival"; @Anchor = (Width: 246, Right: 4); }
+      $S.@SmallGoldKey #TabNameOn { @Text = "Name and arrival"; @Anchor = (Width: 246, Right: 4); Visible: false; }
+      $S.@SmallPurpleKey #TabPartners { @Text = "Partners"; @Anchor = (Width: 208); }
+      $S.@SmallGoldKey #TabPartnersOn { @Text = "Partners"; @Anchor = (Width: 208); Visible: false; }
     }
 
-    Label #Hint { Anchor: (Height: 22, Bottom: 6); Style: $S.@HintLabel; }
-    $S.@ThinRule { @Anchor = (Top: 2, Bottom: 6); }
+    Label #Hint { Anchor: (Height: 24); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
+    $S.@ThinRule { @Anchor = (Top: 4, Bottom: 8); }
 
     // Pull #22, item 1: the "Name and arrival" tab. Shown only on that tab (the Java sets it).
     Group #NamePanel {
       LayoutMode: Top;
       Visible: false;
-      Anchor: (Bottom: 8);
+      Anchor: (Top: 6);
+      Padding: (Horizontal: 20);
 
-      Label #NameLabel { Anchor: (Height: 24, Bottom: 6); Style: $S.@RowLabel; }
+      Label #NameLabel { Anchor: (Height: 26, Bottom: 4); Style: $S.@SectionLabel; }
+      $S.@ClockTextField #NameInput { @Anchor = (Bottom: 6); }
       Group {
         LayoutMode: Left;
-        Anchor: (Height: 40, Bottom: 8);
-        $C.@TextField #NameInput { @Anchor = (Width: 520, Right: 8); }
-        $S.@SmallButton #NameSave { @Text = "Save name"; @Anchor = (Width: 150, Right: 8, Top: 6); }
-        $S.@SmallButton #NameRemove { @Text = "Remove name"; @Anchor = (Width: 150, Top: 6); }
+        Anchor: (Height: 60, Bottom: 14);
+        $S.@GoldKey #NameSave { @Text = "Save name"; @Anchor = (Width: 260, Right: 12); }
+        $S.@RedKey #NameRemove { @Text = "Remove name"; @Anchor = (Width: 260); }
       }
+      $S.@ThinRule { @Anchor = (Bottom: 14); }
       Group {
         LayoutMode: Left;
-        Anchor: (Height: 40, Bottom: 8);
-        $S.@SmallButton #ArriveHere { @Text = "Visitors arrive where I stand"; @Anchor = (Width: 300, Right: 8, Top: 6); }
-        $S.@SmallButton #ArriveSpawn { @Text = "Visitors arrive at the island spawn"; @Anchor = (Width: 300, Top: 6); }
+        Anchor: (Height: 60);
+        $S.@TealKey #ArriveHere { @Text = "Visitors arrive where I stand"; @Anchor = (Width: 450, Right: 12); }
+        $S.@TealKey #ArriveSpawn { @Text = "Visitors arrive at the island spawn"; @Anchor = (Width: 460); }
       }
     }
 
     Group #Rows { LayoutMode: Top; FlexWeight: 1; }
 
-    Label #StatusText {
-      Anchor: (Height: 24, Top: 4);
-      Style: (...$S.@StatusLabel, TextColor: #dcc07e);
-    }
+    Label #StatusText { Anchor: (Height: 24, Top: 4); Style: (...$S.@ValueLabel, FontSize: 14, HorizontalAlignment: Center); }
 
     Group #Footer {
       LayoutMode: Left;
-      Anchor: (Height: 44, Top: 6);
-      $S.@CancelButton #Close { @Text = "Close"; @Anchor = (Width: 150); }
+      Anchor: (Height: 60);
+      $S.@PurpleKey #Close { @Text = "Close"; @Anchor = (Width: 180); }
       Group { FlexWeight: 1; }
     }
   }
+
+  $S.@TopGears {}
 }
 
 $C.@BackButton {}

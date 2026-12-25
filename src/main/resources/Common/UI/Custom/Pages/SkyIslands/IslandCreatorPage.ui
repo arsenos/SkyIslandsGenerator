@@ -3,126 +3,89 @@ $S = "SkyStyle.ui";
 
 $C.@PageOverlay {}
 
-// 1px antique-gold frame around a deep midnight panel.
 Group #Frame {
-  Anchor: (Width: 980, Height: 820);
-  Background: (Color: #c9a85a(0.75));
-  Padding: (Full: 1);
+  Anchor: (Width: 1010, Height: 980);
+  $S.@Frame {}
 
   Group #Panel {
     LayoutMode: Top;
-    Background: (Color: #0d1322(0.96));
-    Padding: (Full: 18, Top: 10);
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
 
     // Pull #21: the button at the top right, with as much empty room on the left so the title stays in the middle
     Group #TitleBar {
       LayoutMode: Left;
-      Anchor: (Height: 40);
-
-      Group { Anchor: (Width: 236); }
-
-      Group {
-        FlexWeight: 1;
-        LayoutMode: Center;
-
-        Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
-        Label #PageTitle { Text: "Island Creator"; Style: $S.@TitleLabel; }
-        Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
-      }
-
-      $S.@SmallButton #LastIsland { @Text = "Use my last island"; @Anchor = (Width: 236, Top: 6); }
+      Anchor: (Height: 46);
+      Group { Anchor: (Width: 280); }
+      Label #PageTitle { FlexWeight: 1; Text: "Island Creator"; Style: $S.@TitleLabel; }
+      $S.@SmallTealKey #LastIsland { @Text = "Use my last island"; @Anchor = (Width: 280); }
     }
-
-    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 6); }
+    $S.@GearRule { @Anchor = (Bottom: 2); }
 
     // Pull #17: how many island licences the player holds
-    Label #LicenceInfo {
-      Anchor: (Height: 22, Bottom: 4);
-      Style: (...$S.@HintLabel, HorizontalAlignment: Center);
-      Text: "";
-    }
+    Label #LicenceInfo { Anchor: (Height: 24, Bottom: 4); Style: (...$S.@ValueLabel, FontSize: 14, HorizontalAlignment: Center); Text: ""; }
 
     // Pull #17: copy another island's settings from its code
     Group #CodeRow {
-      LayoutMode: Left;
-      Anchor: (Height: 46, Bottom: 6);
-      Background: (Color: #161e33(0.85));
-      Padding: (Horizontal: 10);
-      Label #CodeLabel { Anchor: (Width: 200); Text: "Copy an island"; Style: $S.@RowLabel; }
-      Label #CodeHint { FlexWeight: 1; Text: "Type an island's 6-character code."; Style: $S.@HintLabel; }
-      $C.@TextField #CodeInput { @Anchor = (Width: 150, Top: 4, Right: 12); }
-      $S.@SmallButton #CopyCode { @Text = "Copy"; @Anchor = (Width: 150, Top: 9); }
+      Anchor: (Height: 54);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 50); Background: (TexturePath: "ClockBox.png", Border: 10); }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Left: 16, Right: 8, Top: 2, Height: 46);
+        Label #CodeLabel { Anchor: (Width: 220); Text: "Copy an island"; Style: $S.@RowLabel; }
+        Label #CodeHint { FlexWeight: 1; Text: "Type an island's 6-character code."; Style: $S.@HintLabel; }
+        $S.@ClockTextField #CodeInput { @Anchor = (Width: 150, Top: 4, Right: 8); }
+        $S.@SmallTealKey #CopyCode { @Text = "Copy"; @Anchor = (Width: 190); }
+      }
     }
 
     // Pull #14 (item 8): the hint on two full lines, the state on its own, space before the button
     Group #PvpRow {
-      LayoutMode: Left;
-      Anchor: (Height: 54, Bottom: 6);
-      Background: (Color: #161e33(0.85));
-      Padding: (Horizontal: 10);
-      Label #PvpLabel { Anchor: (Width: 200); Text: "PvP on this island"; Style: $S.@RowLabel; }
+      Anchor: (Height: 60);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 56); Background: (TexturePath: "ClockBox.png", Border: 10); }
       Group {
-        FlexWeight: 1;
-        LayoutMode: Top;
-        Padding: (Top: 6);
-        Label #PvpHint1 { Anchor: (Height: 20); Text: "Can players hurt each other here?"; Style: $S.@HintLabel; }
-        Label #PvpHint2 { Anchor: (Height: 20); Text: "You can change it later in /i permissions."; Style: $S.@HintLabel; }
+        LayoutMode: Left;
+        Anchor: (Left: 16, Right: 8, Top: 0, Height: 56);
+        Label #PvpLabel { Anchor: (Width: 220); Text: "PvP on this island"; Style: $S.@RowLabel; }
+        Group {
+          FlexWeight: 1;
+          LayoutMode: Top;
+          Padding: (Top: 8);
+          Label #PvpHint1 { Anchor: (Height: 20); Text: "Can players hurt each other here?"; Style: $S.@HintLabel; }
+          Label #PvpHint2 { Anchor: (Height: 20); Text: "You can change it later in /i permissions."; Style: $S.@HintLabel; }
+        }
+        Label #PvpValue { Anchor: (Width: 70, Right: 8); Text: "(OFF)"; Style: $S.@ValueLabel; }
+        // red turns the danger on, teal turns it off; the Java shows one of them
+        $S.@SmallRedKey #PvpRed { @Text = "Turn PvP on"; @Anchor = (Width: 230, Top: 5); }
+        $S.@SmallTealKey #Pvp { @Text = "Turn PvP off"; @Anchor = (Width: 230, Top: 5); Visible: false; }
       }
-      Label #PvpValue { Anchor: (Width: 70, Right: 16); Text: "(OFF)"; Style: $S.@ValueLabel; }
-      $S.@SmallButton #Pvp { @Text = "Turn PvP on"; @Anchor = (Width: 150, Top: 13); }
     }
 
     Group #ContentArea {
       FlexWeight: 1;
       LayoutMode: TopScrolling;
-      ScrollbarStyle: $C.@DefaultScrollbarStyle;
-      Padding: (Left: 10, Right: 5);
+      ScrollbarStyle: $S.@ClockScrollbar;
+      Padding: (Left: 4, Right: 2);
 
-      Label #CopyInfo {
-        Anchor: (Height: 24, Top: 6, Bottom: 4);
-        Style: $S.@HintLabel;
-        Visible: false;
-      }
+      Label #CopyInfo { Anchor: (Height: 24, Top: 4); Style: (...$S.@ValueLabel, FontSize: 14); Visible: false; }
 
       Group #Rows { LayoutMode: Top; }
     }
 
-    $S.@ThinRule { @Anchor = (Top: 8); }
-
-    Label #StatusText {
-      Anchor: (Height: 24, Top: 6);
-      Style: $S.@StatusLabel;
-      Visible: false;
-    }
+    $S.@ThinRule { @Anchor = (Top: 6); }
+    Label #StatusText { Anchor: (Height: 24, Top: 4); Style: (...$S.@StatusLabel, HorizontalAlignment: Center); Visible: false; }
 
     Group #Footer {
       LayoutMode: Left;
-      Anchor: (Height: 42, Top: 10);
-
-      Group {
-        Anchor: (Width: 232, Height: 40);
-        Background: (Color: #c9a85a(0.75));
-        Padding: (Full: 1);
-
-        $S.@SecondaryButton #RandomizeAll {
-          @Text = "Randomize island";
-          @Anchor = (Width: 230);
-        }
-      }
-
+      Anchor: (Height: 60, Top: 4);
+      $S.@PurpleKey #RandomizeAll { @Text = "Randomize island"; @Anchor = (Width: 300); }
       Group { FlexWeight: 1; }
-
-      $S.@CancelButton #Cancel {
-        @Text = "Cancel";
-        @Anchor = (Width: 160, Right: 12);
-      }
-
-      $S.@PrimaryButton #Create {
-        @Text = "Next: pick a spot";
-        @Anchor = (Width: 240);
-      }
+      $S.@PurpleKey #Cancel { @Text = "Cancel"; @Anchor = (Width: 190, Right: 8); }
+      $S.@GoldKey #Create { @Text = "Next: pick a spot"; @Anchor = (Width: 340); }
     }
   }
+
+  $S.@TopGears {}
 }
 
 $C.@BackButton {}

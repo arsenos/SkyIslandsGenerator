@@ -108,7 +108,7 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
         topic = Math.clamp(topic, 0, all.size() - 1);
         Fr.ui(cmd, player, "#PageTitle.Text", "How the market works", "#Close.Text", "Close", "#Shop.Text", "Back to the shop", "#Next.Text", "Next");
         for (int i = 0; i < all.size(); i++) {
-            cmd.set("#Tab" + i + ".Text", (i == topic ? "> " : "") + all.get(i).title());
+            com.skyislands.ui.Clock.tab(cmd, "#Tab" + i, all.get(i).title(), i == topic);
             bind(events, "#Tab" + i, "tab:" + i);
         }
         cmd.clear("#Rows");

@@ -14,3 +14,5 @@ items.egg_horse.name = Œuf de cheval
 items.egg_horse.description = Prends-le en main sur une île où tu peux construire et fais un clic droit : un cheval en sort. Un œuf, un animal.
 items.egg_rabbit.name = Œuf de lapin
 items.egg_rabbit.description = Prends-le en main sur une île où tu peux construire et fais un clic droit : un lapin en sort. Un œuf, un animal.
+keys.testing_checklist.name = Sky Islands : liste de tests
+keys.testing_checklist.description = Ouvre la liste de tests. Ne marche que pour les admins du serveur.

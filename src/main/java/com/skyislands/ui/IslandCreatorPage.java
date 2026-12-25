@@ -397,6 +397,8 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
 
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Pvp",
                 EventData.of(IslandCreatorEventData.KEY_ACTION, "pvp"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#PvpRed",
+                EventData.of(IslandCreatorEventData.KEY_ACTION, "pvp"), false);
         pushPvp(cmd);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#RandomizeAll",
                 EventData.of(IslandCreatorEventData.KEY_ACTION, "randAll"), false);
@@ -557,7 +559,7 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
             return;
         }
         cmd.set("#StatusText.Text", t(hint));
-        cmd.set("#StatusText.Style.TextColor", "#d9898f");
+        cmd.set("#StatusText.Style.TextColor", "#FF9BA9");
         cmd.set("#StatusText.Visible", true);
     }
 
@@ -677,7 +679,7 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
         pushCopyInfo(cmd);
         if (copyNote != null) {
             cmd.set("#StatusText.Text", t(copyNote));
-            cmd.set("#StatusText.Style.TextColor", "#d9898f");
+            cmd.set("#StatusText.Style.TextColor", "#FF9BA9");
             cmd.set("#StatusText.Visible", true);
         } else {
             clearStatus(cmd);
@@ -784,7 +786,10 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
         cmd.set("#PvpLabel.Text", com.skyislands.social.Fr.text(playerRef, "PvP on this island"));
         cmd.set("#PvpHint1.Text", com.skyislands.social.Fr.text(playerRef, "Can players hurt each other here?"));
         cmd.set("#PvpHint2.Text", com.skyislands.social.Fr.text(playerRef, "You can change it later in /i permissions."));
-        cmd.set("#Pvp.Text", com.skyislands.social.Fr.text(playerRef, pvp ? "Turn PvP off" : "Turn PvP on"));
+        cmd.set("#Pvp.Text", com.skyislands.social.Fr.text(playerRef, "Turn PvP off"));
+        cmd.set("#PvpRed.Text", com.skyislands.social.Fr.text(playerRef, "Turn PvP on"));
+        cmd.set("#Pvp.Visible", pvp);
+        cmd.set("#PvpRed.Visible", !pvp);
     }
 
     private void pushCopyInfo(UICommandBuilder cmd) {
@@ -820,7 +825,7 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
     private void showStatus(String text) {
         UICommandBuilder cmd = new UICommandBuilder();
         cmd.set("#StatusText.Text", t(text));
-        cmd.set("#StatusText.Style.TextColor", "#d9898f");
+        cmd.set("#StatusText.Style.TextColor", "#FF9BA9");
         cmd.set("#StatusText.Visible", true);
         sendUpdate(cmd, false);
     }

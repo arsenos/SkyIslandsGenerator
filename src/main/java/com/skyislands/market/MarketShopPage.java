@@ -146,7 +146,8 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
             Offer o = all.get(from + i);
             String row = "#Rows[" + i + "]";
             cmd.append("#Rows", ROW_UI);
-            cmd.set(row + " #Name.Text", MarketService.pretty(o.item));
+            cmd.set(row + " #Name.Text", com.skyislands.ui.Clock.name(o.item, MarketService.pretty(o.item)));   // Pull #24: in the player's language
+            cmd.set(row + " #Icon.ItemId", com.skyislands.ui.Clock.item(o.item));   // Pull #24: the item's own picture
             cmd.set(row + " #Price.Text", cur.format(o.price));
             cmd.set(row + " #Stock.Text", o.stock < 0 ? "?" : o.stock == 0 ? (fr ? "Épuisé" : "Sold out") : String.valueOf(o.stock));
             boolean canBuy = !own && cur.enabled() && o.stock != 0;

@@ -41,7 +41,7 @@ public final class ChecklistData {
     }
 
     /**
-     * One test. {@code give} (an item id for "Get it"), {@code go} (a command without the slash for "Take me there")
+     * One test. {@code give} (the items for "Get it": ids with a comma between them, "id*4" for four), {@code go} (a command without the slash for "Take me there")
      * and {@code place} (a spot) are optional.
      */
     public static final class Test {
@@ -57,10 +57,36 @@ public final class ChecklistData {
         public Place place;
         public String source;
 
+        /** The items of "Get it", in order. Empty when the test needs none. */
+        public List<Give> gives() {
+            List<Give> out = new ArrayList<>();
+            if (give == null) return out;
+            for (String part : give.split(",")) {
+                String p = part.trim();
+                if (p.isEmpty()) continue;
+                int star = p.indexOf('*');
+                int amount = 1;
+                if (star > 0) {
+                    try {
+                        amount = Math.clamp(Integer.parseInt(p.substring(star + 1).trim()), 1, 64);
+                    } catch (NumberFormatException e) {
+                        amount = 1;
+                    }
+                    p = p.substring(0, star).trim();
+                }
+                out.add(new Give(p, amount));
+            }
+            return out;
+        }
+
         /** True for a test added in the game (it can be edited and removed there). */
         public boolean own() {
             return id != null && id.startsWith(OWN_PREFIX);
         }
+    }
+
+    /** One item of "Get it". */
+    public record Give(String item, int amount) {
     }
 
     private static final class File {

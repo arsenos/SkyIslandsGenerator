@@ -23,6 +23,7 @@ import com.skyislands.cards.CardStore.Picture;
 import com.skyislands.grid.IslandPlot;
 import com.skyislands.protect.IslandProtection;
 import com.skyislands.social.Fr;
+import com.skyislands.ui.Clock;
 import com.skyislands.ui.OpenPages;
 
 import javax.annotation.Nonnull;
@@ -149,7 +150,10 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         cmd.set("#Ornaments.Visible", island);
         cmd.set("#PictureBox.Visible", island && Cards.pictures());
         cmd.set("#AvatarBox.Visible", !island && Cards.pictures());
-        for (int i = 0; i < PICTURE_NAMES.length; i++) bindTyped(events, "#Pic" + i, "pic:" + i);
+        for (int i = 0; i < PICTURE_NAMES.length; i++) {   // gold (On) for the picked one, purple for the others
+            bindTyped(events, "#Pic" + i, "pic:" + i);
+            bindTyped(events, "#Pic" + i + "On", "pic:" + i);
+        }
         bindTyped(events, "#Save", "save");
         bindTyped(events, "#Load", "load");
         bindTyped(events, "#UpdatePicture", "avatar");
@@ -202,6 +206,9 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
             cmd.set(row + " #Info.Text", !island ? c.lines[1] : c.mood == CardLook.Mood.NONE ? "" : t(c.mood.label));
             cmd.set(row + " #InUse.Text", on ? t("In use") : "");
             cmd.set(row + " #Use.Visible", !on);
+            cmd.set(row + " #Plain.Visible", !on);
+            cmd.set(row + " #Bright.Visible", on);
+            Clock.gear(cmd, row, on);
             cmd.set(row + " #Use.Text", t("Use"));
             cmd.set(row + " #Edit.Text", t("Change"));
             cmd.set(row + " #Delete.Text", t(c.id.equals(sure) ? "Sure?" : "Delete"));
@@ -239,8 +246,11 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
     private void fillPictures(UICommandBuilder cmd) {
         if (!island || !Cards.pictures()) return;
         Card saved = editing.isEmpty() ? null : Cards.store().card(true, owner, editing);
-        for (int i = 0; i < PICTURE_NAMES.length; i++) cmd.set("#Pic" + i + ".Text", (picture.ordinal() == i ? "> " : "") + t(PICTURE_NAMES[i]));
-        cmd.set("#Pic5.Visible", saved != null && !saved.pictureFrom.isEmpty());
+        for (int i = 0; i < PICTURE_NAMES.length; i++) Clock.tab(cmd, "#Pic" + i, t(PICTURE_NAMES[i]), picture.ordinal() == i);
+        if (saved == null || saved.pictureFrom.isEmpty()) {   // no picture of their own yet
+            cmd.set("#Pic5.Visible", false);
+            cmd.set("#Pic5On.Visible", false);
+        }
         cmd.set("#LinkHint.Text", t(editing.isEmpty() ? "Save the card first, then you can load your own picture."
                 : "Post it on our Discord, copy its link and paste it here."));
         cmd.set("#Load.Visible", !editing.isEmpty() && !loading);

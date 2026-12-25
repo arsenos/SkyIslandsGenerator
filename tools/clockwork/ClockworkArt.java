@@ -185,12 +185,17 @@ public class ClockworkArt {
      * A thick raised metal key. state: 0 waiting, 1 pointed at (rises, brighter, glows), 2 pressed (sinks, no side), 3 locked.
      * Only the middle is stretched sideways; a key is always shown at its own height, so the rivets stay round.
      */
-    static final int KEY_BORDER = 15;
+    static final int KEY_BORDER = 15, STEP_BORDER = 8;
     /** See-through margin above and below a key (one less at the sides): the room for the glow. */
     static final int KEY_MARGIN = 2;
 
     static Pix key(int h, int[] k, int state, boolean small) {
-        int w = KEY_BORDER * 2 + 8 - 2 * (KEY_MARGIN - 1), side = small ? 3 : 4, rise = small ? 1 : 2;
+        return key(h, k, state, small, true);
+    }
+
+    /** Without rivets a key can be narrow: the square keys for -, +, ? and page numbers. */
+    static Pix key(int h, int[] k, int state, boolean small, boolean rivets) {
+        int w = (rivets ? KEY_BORDER : STEP_BORDER) * 2 + 8 - 2 * (KEY_MARGIN - 1), side = small ? 3 : 4, rise = small ? 1 : 2;
         int body = h - 2 - side - rise - 1;                       // frame + face
         int top = state == 1 ? 1 : state == 2 ? 1 + rise + side - 1 : 1 + rise;
         int deep = state == 1 ? side + rise - 1 : state == 2 ? 1 : side;
@@ -234,7 +239,7 @@ public class ClockworkArt {
         p.rect(fx + fw - 1, fy + 2, 1, fh - 2, mix(face, dark, 0.45));
         // a rivet left and right
         int ry = fy + fh / 2 - 1;
-        for (int rx : new int[]{fx + 3, fx + fw - 6}) rivet(p, rx, ry, gold, dark);
+        if (rivets) for (int rx : new int[]{fx + 3, fx + fw - 6}) rivet(p, rx, ry, gold, dark);
         Pix all = new Pix(w + 2 * (KEY_MARGIN - 1), h + 2 * KEY_MARGIN);
         all.put(p, KEY_MARGIN - 1, KEY_MARGIN);
         if (state == 1) glow(all, 0xFFD25E, 235, 120);
@@ -410,6 +415,55 @@ public class ClockworkArt {
         return p;
     }
 
+    // ---------------------------------------------------------------- dropdowns, sliders, scrollbars
+    static void controls() throws IOException {
+        int[] bright = {0xFFF7D8, 0xF3C765, 0x9A6E2C};
+        save(field(24, 19, 0x0B0C2A, M_GOLD), "ClockDropdown@2x", 4);
+        save(field(24, 19, SELECTED, bright), "ClockDropdownHovered@2x", 4);
+        save(field(24, 19, SHADOW, M_BRASS), "ClockDropdownPressed@2x", 4);
+        save(field(24, 24, NAVY, M_GOLD), "ClockDropdownPanel@2x", 4);
+        save(caret(), "ClockCaret@2x", 4);
+        save(field(24, 6, 0x0B0C2A, M_BRASS), "ClockSliderTrack@2x", 4);
+        save(gear(new Gear(17, 8, 8.3, 6.3, 4.4, 4, 4, 1.6), 0, M_GOLD, C_TEAL), "ClockSliderGear@2x", 4);
+        Pix track = new Pix(6, 24);
+        track.rect(0, 1, 6, 22, SHADOW);
+        track.rect(1, 0, 4, 24, SHADOW);
+        track.rect(1, 1, 4, 22, 0x0B0C2A);
+        track.rect(1, 1, 1, 22, 0x2B2A6B);
+        save(track, "ClockScroll@2x", 4);
+        save(scrollHandle(M_GOLD), "ClockScrollHandle@2x", 4);
+        save(scrollHandle(bright), "ClockScrollHandleHovered@2x", 4);
+        save(scrollHandle(new int[]{0x7DF0EE, 0x17A3B0, 0x0A515E}), "ClockScrollHandleDragged@2x", 4);
+        // a small frame: the map, a picture, an item
+        save(field(24, 24, 0x0B0C2A, M_GOLD), "ClockInset@2x", 4);
+        save(frame(48, 48, 0x070B1A, M_BRASS, M_COPPER, true), "ClockMapFrame@2x", 4);
+        save(gem(9, C_TEAL), "ClockGemTeal@2x", 4);
+        save(gem(9, C_GOLD), "ClockGemGold@2x", 4);
+        save(gem(9, C_DARK), "ClockGemOff@2x", 4);
+        save(gem(9, C_RED), "ClockGemRed@2x", 4);
+    }
+
+    static Pix scrollHandle(int[] m) {
+        Pix p = new Pix(6, 24);
+        p.rect(0, 1, 6, 22, SHADOW);
+        p.rect(1, 0, 4, 24, SHADOW);
+        p.rect(1, 1, 4, 22, m[1]);
+        p.rect(1, 1, 1, 22, m[0]);
+        p.rect(1, 1, 4, 1, m[0]);
+        p.rect(4, 2, 1, 21, m[2]);
+        p.rect(1, 22, 4, 1, m[2]);
+        return p;
+    }
+
+    /** The small arrow of a dropdown. */
+    static Pix caret() {
+        Pix p = new Pix(9, 7);
+        for (int y = 0; y < 5; y++) for (int x = y; x < 9 - y; x++) p.set(x, y + 1, SHADOW);
+        for (int y = 0; y < 3; y++) for (int x = y + 1; x < 8 - y; x++) p.set(x, y + 1, y == 0 ? GOLD_LIGHT : x > 4 ? GOLD_DARK : GOLD);
+        p.set(4, 4, GOLD_DARK);
+        return p;
+    }
+
     // ---------------------------------------------------------------- night sky
     static Pix stars(int w, int h, long seed, int many) {
         Pix p = new Pix(w, h);
@@ -516,17 +570,22 @@ public class ClockworkArt {
         for (int i = 0; i < 4; i++) for (int s = 0; s < 3; s++) {
             save(key(26, keys[i], s, false), "Key" + names[i] + states[s] + "@2x", 4);
             save(key(19, keys[i], s, true), "KeySmall" + names[i] + states[s] + "@2x", 4);
+            save(key(19, keys[i], s, true, false), "KeyStep" + names[i] + states[s] + "@2x", 4);
         }
         save(key(26, KEY_GRAY, 3, false), "KeyLocked@2x", 4);
         save(key(19, KEY_GRAY, 3, true), "KeySmallLocked@2x", 4);
+        save(key(19, KEY_GRAY, 3, true, false), "KeyStepLocked@2x", 4);
 
         save(frame(64, 64, NAVY, M_GOLD, M_COPPER, false), "ClockFrame@2x", 4);
         save(stud(), "ClockRivet@2x", 4);
         save(row(21, ROW, mix(ROW, 0x5D5A94, 0.45), 0x2B2A6B, true), "ClockRow@2x", 4);
         save(row(21, SELECTED, 0x5A45C8, GOLD, true), "ClockRowSelected@2x", 4);
+        save(row(21, ROW, mix(ROW, 0x5D5A94, 0.45), 0x2B2A6B, false), "ClockRowTall@2x", 4);   // tall rows: rivets would be stretched into bars
+        save(row(21, SELECTED, 0x5A45C8, GOLD, false), "ClockRowTallSelected@2x", 4);
         save(row(16, mix(ROW, SHADOW, 0.35), 0x2B2A6B, 0x2B2A6B, false), "ClockBox@2x", 4);
         save(field(24, 19, 0x0B0C2A, M_BRASS), "ClockField@2x", 4);
         save(plate(20), "ClockPlate@2x", 4);
+        controls();
         save(rule(), "ClockRule@2x", 4);
         save(stars(120, 90, 5, 46), "ClockStarsA@2x", 4);
         save(stars(120, 90, 9, 40), "ClockStarsB@2x", 4);

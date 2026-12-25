@@ -24,6 +24,7 @@ import com.skyislands.moderation.IslandTrust;
 import com.skyislands.protect.IslandFlags;
 import com.skyislands.protect.Partners;
 import com.skyislands.social.Visits;
+import com.skyislands.ui.Clock;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -120,10 +121,10 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         bind(events, "#TabTrust", "tab:trust");
         bind(events, "#TabName", "tab:name");
         bind(events, "#TabPartners", "tab:partners");
-        cmd.set("#TabPerms.Text", (tab == Tab.PERMS ? "> " : "") + fr(player, "Visitor permissions"));
-        cmd.set("#TabTrust.Text", (tab == Tab.TRUST ? "> " : "") + fr(player, "Trusted players"));
-        cmd.set("#TabName.Text", (tab == Tab.NAME ? "> " : "") + fr(player, "Name and arrival"));
-        cmd.set("#TabPartners.Text", (tab == Tab.PARTNERS ? "> " : "") + fr(player, "Partners"));
+        Clock.tab(cmd, "#TabPerms", fr(player, "Visitor permissions"), tab == Tab.PERMS);
+        Clock.tab(cmd, "#TabTrust", fr(player, "Trusted players"), tab == Tab.TRUST);
+        Clock.tab(cmd, "#TabName", fr(player, "Name and arrival"), tab == Tab.NAME);
+        Clock.tab(cmd, "#TabPartners", fr(player, "Partners"), tab == Tab.PARTNERS);
         cmd.set("#StatusText.Text", fr(player, status));
         com.skyislands.social.Fr.ui(cmd, player, "#Close.Text", "Close");   // Pull #15 (item 21)
         cmd.clear("#Rows");
@@ -153,11 +154,9 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
                 cmd.append("#Rows", ROW_UI);
                 cmd.set(row + " #Name.Text", IslandProtectCommands.settingName(f));
                 cmd.set(row + " #Info.Text", fr(player, f.description));
-                cmd.set(row + " #Value.Text", on ? "ON" : "OFF");
-                cmd.set(row + " #A.Text", on ? fr(player, "Turn off") : fr(player, "Turn on"));
-                cmd.set(row + " #B.Visible", false);
-                cmd.set(row + " #C.Visible", false);
-                bind(events, row + " #A", "flag:" + f.name());
+                cmd.set(row + " #Value.Text", fr(player, on ? "ON" : "OFF"));
+                Clock.gear(cmd, row, on);
+                bind(events, Clock.key(cmd, row, "#A", fr(player, on ? "Turn off" : "Turn on"), on), "flag:" + f.name());
                 i++;
             }
             return;
@@ -179,14 +178,11 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             cmd.set(row + " #Name.Text", e.getValue()[0]);
             cmd.set(row + " #Info.Text", fr(player, "Trusted"));
             cmd.set(row + " #Value.Text", e.getValue()[1]);
-            cmd.set(row + " #A.Text", fr(player, "Remove"));
-            bind(events, row + " #A", "untrust:" + e.getKey());
+            Clock.gear(cmd, row, Clock.online(e.getKey()));
+            bind(events, Clock.key(cmd, row, "#A", fr(player, "Remove"), true), "untrust:" + e.getKey());
             boolean build = "build".equals(e.getValue()[1]);
-            cmd.set(row + " #B.Text", build ? fr(player, "Visit only") : fr(player, "Build"));
-            bind(events, row + " #B", (build ? "visit:" : "build:") + e.getKey());
-            cmd.set(row + " #C.Text", fr(player, "Chests"));   // Pull #21
-            cmd.set(row + " #C.Visible", !build);
-            if (!build) bind(events, row + " #C", "chests:" + e.getKey());
+            bind(events, Clock.key(cmd, row, "#B", fr(player, build ? "Visit only" : "Build"), build), (build ? "visit:" : "build:") + e.getKey());
+            if (!build) bind(events, Clock.key(cmd, row, "#C", fr(player, "Chests"), false), "chests:" + e.getKey());   // Pull #21
             i++;
         }
         // online players who could be trusted, closest first
@@ -205,12 +201,10 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             cmd.set(row + " #Name.Text", p.getUsername());
             cmd.set(row + " #Info.Text", fr(player, "Online, not trusted"));
             cmd.set(row + " #Value.Text", "");
-            cmd.set(row + " #A.Text", fr(player, "Build"));
-            bind(events, row + " #A", "build:" + p.getUuid());
-            cmd.set(row + " #B.Text", fr(player, "Visit"));
-            bind(events, row + " #B", "visit:" + p.getUuid());
-            cmd.set(row + " #C.Text", fr(player, "Chests"));
-            bind(events, row + " #C", "chests:" + p.getUuid());
+            Clock.gear(cmd, row, true);
+            bind(events, Clock.key(cmd, row, "#A", fr(player, "Build"), false), "build:" + p.getUuid());
+            bind(events, Clock.key(cmd, row, "#B", fr(player, "Visit"), false), "visit:" + p.getUuid());
+            bind(events, Clock.key(cmd, row, "#C", fr(player, "Chests"), false), "chests:" + p.getUuid());
             i++;
         }
         if (i == 0) cmd.set("#Hint.Text", fr(player, "Nobody is trusted yet, and nobody else is online in this world."));
@@ -257,26 +251,20 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             cmd.append("#Rows", ROW_UI);
             cmd.set(row + " #Name.Text", name);
             cmd.set(row + " #Value.Text", "");
-            cmd.set(row + " #B.Visible", false);
-            cmd.set(row + " #C.Visible", false);
             switch (r[1]) {
                 case "partner" -> {
                     cmd.set(row + " #Info.Text", fr(player, "Partner"));
-                    cmd.set(row + " #A.Text", fr(player, pendingEnd.equals(name) ? "Press again to end" : "End"));
-                    bind(events, row + " #A", "pend:" + name);
+                    bind(events, Clock.key(cmd, row, "#A", fr(player, pendingEnd.equals(name) ? "Press again to end" : "End"), true), "pend:" + name);
                 }
                 case "request" -> {
                     cmd.set(row + " #Info.Text", fr(player, "Asks to partner up"));
-                    cmd.set(row + " #A.Text", fr(player, "Accept"));
-                    bind(events, row + " #A", "paccept:" + name);
-                    cmd.set(row + " #B.Text", fr(player, "Decline"));
-                    cmd.set(row + " #B.Visible", true);
-                    bind(events, row + " #B", "pdeny:" + name);
+                    bind(events, Clock.key(cmd, row, "#A", fr(player, "Accept"), false), "paccept:" + name);
+                    bind(events, Clock.key(cmd, row, "#B", fr(player, "Decline"), true), "pdeny:" + name);
                 }
                 default -> {
                     cmd.set(row + " #Info.Text", fr(player, "Online neighbour, not partners yet"));
-                    cmd.set(row + " #A.Text", fr(player, "Ask"));
-                    bind(events, row + " #A", "pask:" + name);
+                    Clock.gear(cmd, row, true);
+                    bind(events, Clock.key(cmd, row, "#A", fr(player, "Ask"), false), "pask:" + name);
                 }
             }
             i++;

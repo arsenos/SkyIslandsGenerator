@@ -1,11 +1,13 @@
 package com.skyislands.checklist;
 
+import com.hypixel.hytale.logger.HytaleLogger;
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Logger;
+import java.util.logging.Level;
 
 /** The Testing Checklist: the test list file, the ticks, the X report and the error tail. Plain Java, no server. */
 public class ChecklistTest {
@@ -90,15 +92,33 @@ public class ChecklistTest {
         ErrorTail.install();
         ErrorTail.install();
         ErrorTail.clear();
-        Logger.getLogger("some.other.mod").warning("another mod says hello");
-        Logger.getLogger("skyislands.test").warning("[SkyIslands] a warning of ours");
+        // through Hytale's real logger, the one the mod writes with
+        HytaleLogger log = HytaleLogger.getLogger();
+        log.at(Level.WARNING).log("another mod says hello");
+        log.at(Level.INFO).log("[SkyIslands] just news");
+        log.at(Level.WARNING).withCause(new IllegalStateException("why")).log("[SkyIslands] a warning of ours with %s", "a value");
         List<String> lines = ErrorTail.recent();
-        check("our warning is kept", lines.stream().anyMatch(l -> l.contains("a warning of ours")));
+        check("our warning is kept, once, with its value and its cause", lines.stream().filter(l -> l.contains("a warning of ours with a value") && l.contains("why")).count() == 1);
+        check("news is left out", lines.stream().noneMatch(l -> l.contains("just news")));
         check("another mod's warning is left out", lines.stream().noneMatch(l -> l.contains("another mod says hello")));
         ErrorTail.clear();
         for (int i = 0; i < ErrorTail.KEEP + 5; i++) ErrorTail.add("line " + i);
         List<String> kept = new ArrayList<>(ErrorTail.recent());
         check("only the last 20 lines are kept", kept.size() == ErrorTail.KEEP && kept.get(0).equals("line 5"));
+
+        ErrorTail.stop();
+        ErrorTail.clear();
+        log.at(Level.WARNING).log("[SkyIslands] after the stop");
+        check("nothing is kept after the stop", ErrorTail.recent().isEmpty());
+
+        // Get it: one or more items, each with a number
+        ChecklistData.Test g = new ChecklistData.Test();
+        check("no item: nothing to give", g.gives().isEmpty());
+        g.give = "Food_Bread";
+        check("one item", g.gives().equals(List.of(new ChecklistData.Give("Food_Bread", 1))));
+        g.give = "Rock_Stone_Cobble_Stairs*4, Furniture_Crude_Door,, Food_Bread*x";
+        check("several items", g.gives().equals(List.of(new ChecklistData.Give("Rock_Stone_Cobble_Stairs", 4), new ChecklistData.Give("Furniture_Crude_Door", 1),
+                new ChecklistData.Give("Food_Bread", 1))));
 
         // Tests added in the game: add, edit, remove, saved, merged, built-in ones never removed.
         Path custFile = dir.resolve(CustomTests.FILE);

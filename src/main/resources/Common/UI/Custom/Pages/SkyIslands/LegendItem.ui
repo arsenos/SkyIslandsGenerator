@@ -1,22 +1,18 @@
-$C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
+// One color of the map, set like a gem in a gold box with a light corner. The color is the one the map uses.
 Group {
   LayoutMode: Left;
-  Anchor: (Height: 22, Bottom: 4);
+  Anchor: (Height: 24, Bottom: 2);
 
   Group {
-    Anchor: (Width: 16, Height: 16, Right: 10, Top: 3);
-    Background: (Color: #c9a85a(0.6));
-    Padding: (Full: 1);
-
-    Group #Swatch {
-      Anchor: (Full: 0);
-      Background: (Color: #1b2433);
-    }
+    Anchor: (Width: 22, Height: 22, Right: 10, Top: 1);
+    Background: (Color: $S.@GoldDark);
+    Group { Anchor: (Left: 0, Top: 0, Width: 20, Height: 20); Background: (Color: $S.@Gold); }
+    Group { Anchor: (Full: 2); Background: (Color: $S.@Night); }
+    Group #Swatch { Anchor: (Full: 4); Background: (Color: #1B2433); }
+    Group { Anchor: (Left: 5, Top: 5, Width: 4, Height: 4); Background: (Color: #FFFFFF(0.55)); }
   }
 
-  Label #Text {
-    Style: (...$S.@HintLabel, TextColor: #d8d0bc);
-  }
+  Label #Text { Style: (...$S.@HintLabel, TextColor: $S.@Name); }
 }

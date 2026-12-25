@@ -20,7 +20,11 @@ public final class ChecklistService {
     }
 
     public static void install(SkyIslandsPlugin plugin) {
-        ErrorTail.install();
+        try {
+            ErrorTail.install();
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The Testing Checklist can't read the log, so its reports show no errors.");
+        }
         Path dir = plugin.getDataDirectory();
         ChecklistData builtIn;
         try {
@@ -46,5 +50,6 @@ public final class ChecklistService {
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not register /testlist (another plugin may have it).");
         }
+        ChecklistKey.install(plugin, dir, builtIn, custom, progress);
     }
 }

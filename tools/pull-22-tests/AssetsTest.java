@@ -247,12 +247,14 @@ public class AssetsTest {
             if (t != null) ui.append(t);
         }
         if (ui.isEmpty()) return;
+        if (ui.indexOf("$S.@") >= 0) ui.append(text(UI.resolve("Pages/SkyIslands/SkyStyle.ui")));   // the ids inside the shared pieces (#Title of a plate, #Bar)
         // the pages that build on another class' file
         for (Path f : pages()) if (Pattern.compile("\\b" + f.getFileName().toString().replace(".java", "") + "\\.\\w").matcher(text(p)).find()) {
             for (String s : literals(f)) if (s.endsWith(".ui") && Files.exists(UI.resolve(s))) ui.append(text(UI.resolve(s)));
         }
         Matcher m;
         for (String s : all) {
+            if (s.matches("#[0-9A-Fa-f]{6}")) continue;   // a color
             m = Pattern.compile("(?<![\\w&])#([A-Z][A-Za-z0-9]*)").matcher(s);
             while (m.find()) {
                 boolean cut = m.end() == s.length();   // "#Tab" + name

@@ -144,6 +144,7 @@ final class IslandChestsPage extends InteractiveCustomUIPage<IslandChestsPage.Da
                 "#Close.Text", "Close", "#Prev.Text", "Previous", "#Next.Text", "Next", "#OtherFriend.Text", "Next friend");
         cmd.set("#Friend.Text", friend == null ? "" : t("For " + friendName));
         cmd.set("#OtherFriend.Visible", friends.size() > 1);
+        if (friend != null) com.skyislands.ui.Clock.gear(cmd, "#Panel", com.skyislands.ui.Clock.online(friend));
         bind(events, "#Close", "close");
         bind(events, "#Prev", "prev");
         bind(events, "#Next", "next");
@@ -166,8 +167,10 @@ final class IslandChestsPage extends InteractiveCustomUIPage<IslandChestsPage.Da
             cmd.append("#Rows", ROW_UI);
             cmd.set(row + " #Name.Text", c.name().isEmpty() ? t("Chest (not loaded)") : c.name());
             cmd.set(row + " #Where.Text", c.x() + ", " + c.y() + ", " + c.z());
-            cmd.set(row + " #Tick.Text", given.contains(c.key()) ? "X" : " ");
-            bind(events, row + " #Tick", "tick:" + c.key());
+            boolean may = given.contains(c.key());
+            com.skyislands.ui.Clock.tab(cmd, row + " #Tick", t(may ? "Yes" : "No"), may);
+            com.skyislands.ui.Clock.gear(cmd, row, may);
+            bind(events, row + (may ? " #TickOn" : " #Tick"), "tick:" + c.key());
         }
     }
 

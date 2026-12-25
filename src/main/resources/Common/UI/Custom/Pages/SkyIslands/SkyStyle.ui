@@ -110,6 +110,111 @@ $C = "../../Common.ui";
 @SmallTealKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallTealKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
 @SmallRedKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallRedKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
 
+// Square keys for short things: -, +, ?, <, >, OK, X, a page number. No rivets, so they can be narrow.
+@StepLabel = LabelStyle(...@KeyLabel, FontSize: 14, LetterSpacing: 0, MinShrinkTextToFitFontSize: 9);
+@StepUp = LabelStyle(...@StepLabel, VerticalAlignment: Start);
+@StepDown = LabelStyle(...@StepLabel, VerticalAlignment: End, TextColor: #E6E0FF);
+@StepOff = LabelStyle(...@StepLabel, TextColor: #8F8BC0);
+@StepLocked = PatchStyle(TexturePath: "KeyStepLocked.png", HorizontalBorder: 16, VerticalBorder: 12);
+@StepGoldKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyStepGold.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepLabel),
+  Hovered: (Background: (TexturePath: "KeyStepGoldHovered.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepUp),
+  Pressed: (Background: (TexturePath: "KeyStepGoldPressed.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepDown),
+  Disabled: (Background: @StepLocked, LabelStyle: @StepOff),
+  Sounds: $C.@ButtonSounds,
+);
+@StepPurpleKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyStepPurple.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepLabel),
+  Hovered: (Background: (TexturePath: "KeyStepPurpleHovered.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepUp),
+  Pressed: (Background: (TexturePath: "KeyStepPurplePressed.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepDown),
+  Disabled: (Background: @StepLocked, LabelStyle: @StepOff),
+  Sounds: $C.@ButtonSounds,
+);
+@StepTealKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyStepTeal.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepLabel),
+  Hovered: (Background: (TexturePath: "KeyStepTealHovered.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepUp),
+  Pressed: (Background: (TexturePath: "KeyStepTealPressed.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepDown),
+  Disabled: (Background: @StepLocked, LabelStyle: @StepOff),
+  Sounds: $C.@ButtonSounds,
+);
+@StepRedKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyStepRed.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepLabel),
+  Hovered: (Background: (TexturePath: "KeyStepRedHovered.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepUp),
+  Pressed: (Background: (TexturePath: "KeyStepRedPressed.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepDown),
+  Disabled: (Background: @StepLocked, LabelStyle: @StepOff),
+  Sounds: $C.@ButtonsCancel,
+);
+@StepGoldKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepGoldKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
+@StepPurpleKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepPurpleKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
+@StepTealKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepTealKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
+@StepRedKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepRedKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
+
+// ---------------------------------------------------------------- text fields, dropdowns, sliders, scrollbars
+// Hytale draws the letters and the cursor of a text field itself: only the box around them is ours.
+@ClockTextField = TextField {
+  @Anchor = Anchor();
+  Style: InputFieldStyle(TextColor: @Name);
+  PlaceholderStyle: InputFieldStyle(TextColor: #8F8BC0);
+  Background: (TexturePath: "ClockField.png", Border: 10);
+  Anchor: (...@Anchor, Height: 38);
+  Padding: (Horizontal: 12);
+};
+
+@ClockScrollbar = ScrollbarStyle(
+  Spacing: 6,
+  Size: 12,
+  Background: (TexturePath: "ClockScroll.png", Border: 4),
+  Handle: (TexturePath: "ClockScrollHandle.png", Border: 4),
+  HoveredHandle: (TexturePath: "ClockScrollHandleHovered.png", Border: 4),
+  DraggedHandle: (TexturePath: "ClockScrollHandleDragged.png", Border: 4)
+);
+
+@ClockSliderStyle = SliderStyle(
+  Background: (TexturePath: "ClockSliderTrack.png", Border: 5),
+  Handle: "ClockSliderGear.png",
+  HandleWidth: 34,
+  HandleHeight: 34
+);
+
+@DropdownLabel = LabelStyle(FontSize: 14, TextColor: @Name, RenderBold: true, VerticalAlignment: Center);
+@DropdownEntryLabel = LabelStyle(FontSize: 14, TextColor: @Small, VerticalAlignment: Center);
+@ClockDropdownStyle = DropdownBoxStyle(
+  ...$C.@DefaultDropdownBoxStyle,
+  DefaultBackground: (TexturePath: "ClockDropdown.png", Border: 10),
+  HoveredBackground: (TexturePath: "ClockDropdownHovered.png", Border: 10),
+  PressedBackground: (TexturePath: "ClockDropdownPressed.png", Border: 10),
+  DefaultArrowTexturePath: "ClockCaret.png",
+  HoveredArrowTexturePath: "ClockCaret.png",
+  PressedArrowTexturePath: "ClockCaret.png",
+  ArrowWidth: 18,
+  ArrowHeight: 14,
+  LabelStyle: @DropdownLabel,
+  EntryLabelStyle: @DropdownEntryLabel,
+  SelectedEntryLabelStyle: (...@DropdownEntryLabel, TextColor: @Title, RenderBold: true),
+  HorizontalPadding: 12,
+  PanelBackground: (TexturePath: "ClockDropdownPanel.png", Border: 10),
+  PanelPadding: 10,
+  PanelScrollbarStyle: @ClockScrollbar,
+  HoveredEntryBackground: (Color: #33258A),
+  PressedEntryBackground: (Color: #04051A),
+  FocusOutlineColor: #D9A441(0.6)
+);
+@ClockDropdown = DropdownBox {
+  @Anchor = Anchor();
+  Anchor: (...@Anchor, Height: 38);
+  Style: @ClockDropdownStyle;
+};
+
+// The title of a section inside a page: a gold plate with a turning gear at its left end.
+@SectionPlate = Group {
+  @Anchor = Anchor();
+  @Text = "";
+  Anchor: (...@Anchor, Height: 40);
+  Group { Anchor: (Left: 18, Right: 0, Top: 2, Height: 36); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); }
+  Sprite { Anchor: (Left: 0, Top: 0, Width: 40, Height: 40); TexturePath: "ClockGearSide.png"; Frame: (Width: 60, Height: 60, PerRow: 4, Count: 12); FramesPerSecond: 6; }
+  Label #Title { Anchor: (Left: 52, Right: 26, Top: 0, Height: 40); Text: @Text; Style: (...@SectionLabel, FontSize: 15, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+};
+
 // ---------------------------------------------------------------- the frame of every list and card page
 // Rivets along the edges of the frame: spread evenly, whatever the size of the page.
 @RivetsAcross = Group {
@@ -213,114 +318,4 @@ $C = "../../Common.ui";
     EffectOffset: 18;
     Value: @Value;
   }
-};
-
-// ================================================================ the pages that aren't reworked yet (Pull #24 removes this part)
-@GoldBright = #FFE39A;
-@Ivory = #FFF3D0;
-@Ink = #12133C;
-@PrimaryButtonLabel = LabelStyle(FontName: "Secondary", FontSize: 15, TextColor: @Ink, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9);
-@GoldButtonLabel = LabelStyle(...@PrimaryButtonLabel, TextColor: @Title);
-@IvoryButtonLabel = LabelStyle(...@PrimaryButtonLabel, TextColor: #FFFFFF);
-@DisabledButtonLabel = LabelStyle(...@PrimaryButtonLabel, TextColor: #8F8BC0);
-@SmallButtonLabel = LabelStyle(...@GoldButtonLabel, FontSize: 12);
-@SmallDisabledButtonLabel = LabelStyle(...@DisabledButtonLabel, FontSize: 12);
-@PrimaryButtonStyle = TextButtonStyle(
-  Default: (Background: #E8A92F, LabelStyle: @PrimaryButtonLabel),
-  Hovered: (Background: #FFE39A, LabelStyle: @PrimaryButtonLabel),
-  Pressed: (Background: #8A5312, LabelStyle: @PrimaryButtonLabel),
-  Disabled: (Background: #3A3768, LabelStyle: @DisabledButtonLabel),
-  Sounds: $C.@ButtonSounds,
-);
-@SecondaryButtonStyle = TextButtonStyle(
-  Default: (Background: #1B1B52, LabelStyle: @GoldButtonLabel),
-  Hovered: (Background: #33258A, LabelStyle: @GoldButtonLabel),
-  Pressed: (Background: #04051A, LabelStyle: @GoldButtonLabel),
-  Disabled: (Background: #1C1A40, LabelStyle: @DisabledButtonLabel),
-  Sounds: $C.@ButtonSounds,
-);
-@CancelButtonStyle = TextButtonStyle(
-  Default: (Background: #3D2196, LabelStyle: @IvoryButtonLabel),
-  Hovered: (Background: #7B4DF0, LabelStyle: @IvoryButtonLabel),
-  Pressed: (Background: #04051A, LabelStyle: @IvoryButtonLabel),
-  Disabled: (Background: #3A3768, LabelStyle: @DisabledButtonLabel),
-  Sounds: $C.@ButtonsCancel,
-);
-@SmallButtonStyle = TextButtonStyle(
-  Default: (Background: #1B1B52, LabelStyle: @SmallButtonLabel),
-  Hovered: (Background: #33258A, LabelStyle: @SmallButtonLabel),
-  Pressed: (Background: #04051A, LabelStyle: @SmallButtonLabel),
-  Disabled: (Background: #1C1A40, LabelStyle: @SmallDisabledButtonLabel),
-  Sounds: $C.@ButtonSounds,
-);
-@PrimaryButton = TextButton {
-  @Anchor = Anchor();
-  @Text = "";
-  Style: @PrimaryButtonStyle;
-  Anchor: (...@Anchor, Height: 40);
-  Padding: (Horizontal: 18);
-  Text: @Text;
-};
-
-@SecondaryButton = TextButton {
-  @Anchor = Anchor();
-  @Text = "";
-  Style: @SecondaryButtonStyle;
-  Anchor: (...@Anchor, Height: 38);
-  Padding: (Horizontal: 16);
-  Text: @Text;
-};
-
-@CancelButton = TextButton {
-  @Anchor = Anchor();
-  @Text = "";
-  Style: @CancelButtonStyle;
-  Anchor: (...@Anchor, Height: 40);
-  Padding: (Horizontal: 16);
-  Text: @Text;
-};
-
-@SmallButton = TextButton {
-  @Anchor = Anchor();
-  @Text = "";
-  Style: @SmallButtonStyle;
-  Anchor: (...@Anchor, Height: 28);
-  Padding: (Horizontal: 10);
-  Text: @Text;
-};
-
-// ---------------------------------------------------------------- slider
-@GoldSliderStyle = SliderStyle(
-  Background: (Color: #c9a85a(0.40)),
-  Handle: "GoldHandle.png",
-  HandleWidth: 16,
-  HandleHeight: 16
-);
-
-// ---------------------------------------------------------------- dropdown
-@DropdownLabel = LabelStyle(FontSize: 13, TextColor: @Ivory, RenderUppercase: true, VerticalAlignment: Center);
-@DropdownEntryLabel = LabelStyle(FontSize: 13, TextColor: #d8d0bc, RenderUppercase: true, VerticalAlignment: Center);
-
-@GoldDropdownStyle = DropdownBoxStyle(
-  ...$C.@DefaultDropdownBoxStyle,
-  DefaultBackground: (TexturePath: "SkyDropdown.png", Border: 4),
-  HoveredBackground: (TexturePath: "SkyDropdownHovered.png", Border: 4),
-  PressedBackground: (TexturePath: "SkyDropdownPressed.png", Border: 4),
-  DefaultArrowTexturePath: "SkyCaret.png",
-  HoveredArrowTexturePath: "SkyCaret.png",
-  PressedArrowTexturePath: "SkyCaret.png",
-  LabelStyle: @DropdownLabel,
-  EntryLabelStyle: @DropdownEntryLabel,
-  SelectedEntryLabelStyle: (...@DropdownEntryLabel, TextColor: @GoldBright, RenderBold: true),
-  PanelBackground: (TexturePath: "SkyDropdownPanel.png", Border: 4),
-  HoveredEntryBackground: (Color: #1f2a46),
-  PressedEntryBackground: (Color: #0b111f),
-  FocusOutlineColor: #c9a85a(0.6)
-);
-
-// The old thin rule with a diamond
-@GoldRule = Group {
-  @Anchor = Anchor();
-  Anchor: (...@Anchor, Height: 7);
-  Background: "GoldRule.png";
 };

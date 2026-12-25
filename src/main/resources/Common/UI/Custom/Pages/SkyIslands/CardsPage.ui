@@ -3,27 +3,19 @@ $S = "SkyStyle.ui";
 
 $C.@PageOverlay {}
 
-// Pull #22: Character Cards and Island Cards share this menu. #ListBox and #EditBox take turns; the Java sets every text.
+// Character Cards and Island Cards share this menu. #ListBox and #EditBox take turns; the Java sets every text.
 Group #Frame {
-  Anchor: (Width: 960, Height: 640);
-  Background: (Color: #c9a85a(0.75));
-  Padding: (Full: 1);
+  Anchor: (Width: 1060, Height: 860);
+  $S.@Frame {}
 
   Group #Panel {
     LayoutMode: Top;
-    Background: (Color: #0d1322(0.96));
-    Padding: (Full: 18, Top: 10);
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
 
-    Group #TitleBar {
-      LayoutMode: Center;
-      Anchor: (Height: 40);
-      Group { Anchor: (Width: 96, Height: 32, Right: 14); Background: "WingLeft.png"; }
-      Label #PageTitle { Text: "Character Cards"; Style: $S.@TitleLabel; }
-      Group { Anchor: (Width: 96, Height: 32, Left: 14); Background: "WingRight.png"; }
-    }
-
-    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 8); }
-    Label #Hint { Anchor: (Height: 22, Bottom: 8); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
+    Label #PageTitle { Anchor: (Height: 34); Text: "Character Cards"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 4); }
+    Label #Hint { Anchor: (Height: 40, Bottom: 6); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
 
     Group #ListBox {
       LayoutMode: Top;
@@ -33,11 +25,11 @@ Group #Frame {
 
       Group #ListFooter {
         LayoutMode: Left;
-        Anchor: (Height: 44, Top: 6);
-        $S.@CancelButton #Close { @Text = "Close"; @Anchor = (Width: 150); }
+        Anchor: (Height: 60);
+        $S.@PurpleKey #Close { @Text = "Close"; @Anchor = (Width: 180); }
         Group { FlexWeight: 1; }
-        $S.@SmallButton #None { @Text = "Use no card"; @Anchor = (Width: 180, Right: 12, Top: 6); }
-        $S.@PrimaryButton #New { @Text = "New card"; @Anchor = (Width: 200); }
+        $S.@PurpleKey #None { @Text = "Use no card"; @Anchor = (Width: 280, Right: 12); }
+        $S.@GoldKey #New { @Text = "New card"; @Anchor = (Width: 260); }
       }
     }
 
@@ -49,26 +41,26 @@ Group #Frame {
       Group {
         LayoutMode: Left;
         Anchor: (Height: 40);
-        Label #Label0 { Anchor: (Width: 160); Style: $S.@RowLabel; }
-        $C.@TextField #Box0 { @Anchor = (Width: 750); }
+        Label #Label0 { Anchor: (Width: 170); Style: $S.@RowLabel; }
+        $S.@ClockTextField #Box0 { @Anchor = (Width: 820); }
       }
-      Label #Hint0 { Anchor: (Height: 20, Left: 170, Bottom: 6); Style: $S.@HintLabel; }
+      Label #Hint0 { Anchor: (Height: 22, Left: 174, Bottom: 4); Style: $S.@HintLabel; }
 
       Group {
         LayoutMode: Left;
         Anchor: (Height: 40);
-        Label #Label1 { Anchor: (Width: 160); Style: $S.@RowLabel; }
-        $C.@TextField #Box1 { @Anchor = (Width: 750); }
+        Label #Label1 { Anchor: (Width: 170); Style: $S.@RowLabel; }
+        $S.@ClockTextField #Box1 { @Anchor = (Width: 820); }
       }
-      Label #Hint1 { Anchor: (Height: 20, Left: 170, Bottom: 6); Style: $S.@HintLabel; }
+      Label #Hint1 { Anchor: (Height: 22, Left: 174, Bottom: 4); Style: $S.@HintLabel; }
 
       Group {
         LayoutMode: Left;
         Anchor: (Height: 40);
-        Label #Label2 { Anchor: (Width: 160); Style: $S.@RowLabel; }
-        $C.@TextField #Box2 { @Anchor = (Width: 750); }
+        Label #Label2 { Anchor: (Width: 170); Style: $S.@RowLabel; }
+        $S.@ClockTextField #Box2 { @Anchor = (Width: 820); }
       }
-      Label #Hint2 { Anchor: (Height: 20, Left: 170, Bottom: 6); Style: $S.@HintLabel; }
+      Label #Hint2 { Anchor: (Height: 22, Left: 174, Bottom: 4); Style: $S.@HintLabel; }
 
       // characters only: an Island Card has three lines
       Group #Line3 {
@@ -77,59 +69,57 @@ Group #Frame {
         Group {
           LayoutMode: Left;
           Anchor: (Height: 40);
-          Label #Label3 { Anchor: (Width: 160); Style: $S.@RowLabel; }
-          $C.@TextField #Box3 { @Anchor = (Width: 750); }
+          Label #Label3 { Anchor: (Width: 170); Style: $S.@RowLabel; }
+          $S.@ClockTextField #Box3 { @Anchor = (Width: 820); }
         }
-        Label #Hint3 { Anchor: (Height: 20, Left: 170, Bottom: 6); Style: $S.@HintLabel; }
+        Label #Hint3 { Anchor: (Height: 22, Left: 174, Bottom: 4); Style: $S.@HintLabel; }
       }
 
       // the mood of an Island Card with its ornament, the frame of a character
       Group {
         LayoutMode: Left;
-        Anchor: (Height: 64);
+        Anchor: (Height: 72);
 
         Group {
           LayoutMode: Left;
           FlexWeight: 1;
-          Anchor: (Top: 12, Height: 40);
-          Label #LookLabel { Anchor: (Width: 160); Style: $S.@RowLabel; }
-          $C.@DropdownBox #Look {
-            @Anchor = (Right: 12);
-            Style: $S.@GoldDropdownStyle;
-          }
-          Label #LookHint { FlexWeight: 1; Style: $S.@HintLabel; }
+          Anchor: (Top: 16, Height: 40);
+          Label #LookLabel { Anchor: (Width: 170); Style: $S.@RowLabel; }
+          $S.@ClockDropdown #Look { @Anchor = (Width: 300, Right: 14); }
+          Label #LookHint { FlexWeight: 1; Style: (...$S.@HintLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
         }
 
         Group #Ornaments {
-          Anchor: (Width: 64, Height: 64);
-          Group #OrnNONE { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_NONE.png"; Visible: false; }
-          Group #OrnCOZY { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_COZY.png"; Visible: false; }
-          Group #OrnSPOOKY { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_SPOOKY.png"; Visible: false; }
-          Group #OrnWILD { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_WILD.png"; Visible: false; }
-          Group #OrnMYSTERIOUS { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_MYSTERIOUS.png"; Visible: false; }
-          Group #OrnCHEERFUL { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_CHEERFUL.png"; Visible: false; }
-          Group #OrnDREAMY { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_DREAMY.png"; Visible: false; }
-          Group #OrnGRIM { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_GRIM.png"; Visible: false; }
-          Group #OrnPEACEFUL { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_PEACEFUL.png"; Visible: false; }
-          Group #OrnLONELY { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_LONELY.png"; Visible: false; }
-          Group #OrnFROSTY { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_FROSTY.png"; Visible: false; }
-          Group #OrnREGAL { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_REGAL.png"; Visible: false; }
-          Group #OrnROWDY { Anchor: (Left: 0, Top: 0, Width: 64, Height: 64); Background: "CardOrnament_ROWDY.png"; Visible: false; }
+          Anchor: (Width: 72, Height: 72);
+          Background: (TexturePath: "ClockInset.png", Border: 10);
+          Group #OrnNONE { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_NONE.png"; Visible: false; }
+          Group #OrnCOZY { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_COZY.png"; Visible: false; }
+          Group #OrnSPOOKY { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_SPOOKY.png"; Visible: false; }
+          Group #OrnWILD { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_WILD.png"; Visible: false; }
+          Group #OrnMYSTERIOUS { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_MYSTERIOUS.png"; Visible: false; }
+          Group #OrnCHEERFUL { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_CHEERFUL.png"; Visible: false; }
+          Group #OrnDREAMY { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_DREAMY.png"; Visible: false; }
+          Group #OrnGRIM { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_GRIM.png"; Visible: false; }
+          Group #OrnPEACEFUL { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_PEACEFUL.png"; Visible: false; }
+          Group #OrnLONELY { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_LONELY.png"; Visible: false; }
+          Group #OrnFROSTY { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_FROSTY.png"; Visible: false; }
+          Group #OrnREGAL { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_REGAL.png"; Visible: false; }
+          Group #OrnROWDY { Anchor: (Left: 4, Top: 4, Width: 64, Height: 64); Background: "CardOrnament_ROWDY.png"; Visible: false; }
         }
       }
 
       // characters only, and only while pictures are on: the player's avatar
       Group #AvatarBox {
         LayoutMode: Left;
-        Anchor: (Height: 68, Top: 4);
+        Anchor: (Height: 80, Top: 4);
         Visible: false;
-        Label #AvatarLabel { Anchor: (Width: 160); Text: "My picture"; Style: $S.@RowLabel; }
+        Label #AvatarLabel { Anchor: (Width: 170); Text: "My picture"; Style: $S.@RowLabel; }
         Group {
-          Anchor: (Width: 64, Height: 64, Right: 14);
-          Background: (Color: #161e33(0.85));
-          Group #AvatarPicture { Anchor: (Full: 0); Visible: false; }
+          Anchor: (Width: 76, Height: 76, Right: 14);
+          Background: (TexturePath: "ClockInset.png", Border: 10);
+          Group #AvatarPicture { Anchor: (Full: 6); Visible: false; }
         }
-        $S.@SmallButton #UpdatePicture { @Text = "Update my picture"; @Anchor = (Width: 210, Right: 12, Top: 18); }
+        $S.@SmallTealKey #UpdatePicture { @Text = "Update my picture"; @Anchor = (Width: 280, Right: 14, Top: 15); }
         Label #AvatarHint { FlexWeight: 1; Style: (...$S.@HintLabel, Wrap: true); }
       }
 
@@ -139,42 +129,47 @@ Group #Frame {
 
         Group {
           LayoutMode: Left;
-          Anchor: (Height: 34, Top: 4);
-          Label #PictureLabel { Anchor: (Width: 160); Text: "Picture"; Style: $S.@RowLabel; }
-          $S.@SmallButton #Pic0 { @Text = ""; @Anchor = (Width: 120, Right: 6, Top: 3); }
-          $S.@SmallButton #Pic1 { @Text = ""; @Anchor = (Width: 120, Right: 6, Top: 3); }
-          $S.@SmallButton #Pic2 { @Text = ""; @Anchor = (Width: 120, Right: 6, Top: 3); }
-          $S.@SmallButton #Pic3 { @Text = ""; @Anchor = (Width: 120, Right: 6, Top: 3); }
-          $S.@SmallButton #Pic4 { @Text = ""; @Anchor = (Width: 120, Right: 6, Top: 3); }
-          $S.@SmallButton #Pic5 { @Text = ""; @Anchor = (Width: 120, Top: 3); }
+          Anchor: (Height: 48, Top: 4);
+          Label #PictureLabel { Anchor: (Width: 170); Text: "Picture"; Style: $S.@RowLabel; }
+          $S.@StepPurpleKey #Pic0 { @Anchor = (Width: 133, Right: 4); }
+          $S.@StepGoldKey #Pic0On { @Anchor = (Width: 133, Right: 4); Visible: false; }
+          $S.@StepPurpleKey #Pic1 { @Anchor = (Width: 133, Right: 4); }
+          $S.@StepGoldKey #Pic1On { @Anchor = (Width: 133, Right: 4); Visible: false; }
+          $S.@StepPurpleKey #Pic2 { @Anchor = (Width: 133, Right: 4); }
+          $S.@StepGoldKey #Pic2On { @Anchor = (Width: 133, Right: 4); Visible: false; }
+          $S.@StepPurpleKey #Pic3 { @Anchor = (Width: 133, Right: 4); }
+          $S.@StepGoldKey #Pic3On { @Anchor = (Width: 133, Right: 4); Visible: false; }
+          $S.@StepPurpleKey #Pic4 { @Anchor = (Width: 133, Right: 4); }
+          $S.@StepGoldKey #Pic4On { @Anchor = (Width: 133, Right: 4); Visible: false; }
+          $S.@StepPurpleKey #Pic5 { @Anchor = (Width: 133); }
+          $S.@StepGoldKey #Pic5On { @Anchor = (Width: 133); Visible: false; }
         }
 
         Group {
           LayoutMode: Left;
-          Anchor: (Height: 40, Top: 6);
-          Label #LinkLabel { Anchor: (Width: 160); Text: "Or your own"; Style: $S.@RowLabel; }
-          $C.@TextField #Link { @Anchor = (Width: 624, Right: 6); }
-          $S.@SmallButton #Load { @Text = "Load"; @Anchor = (Width: 120, Top: 5); }
+          Anchor: (Height: 48, Top: 4);
+          Label #LinkLabel { Anchor: (Width: 170); Text: "Or your own"; Style: $S.@RowLabel; }
+          $S.@ClockTextField #Link { @Anchor = (Width: 660, Right: 10, Top: 3); }
+          $S.@SmallTealKey #Load { @Text = "Load"; @Anchor = (Width: 150); }
         }
-        Label #LinkHint { Anchor: (Height: 20, Left: 170); Style: $S.@HintLabel; }
+        Label #LinkHint { Anchor: (Height: 22, Left: 174); Style: $S.@HintLabel; }
       }
 
       Group { FlexWeight: 1; }
 
       Group #EditFooter {
         LayoutMode: Left;
-        Anchor: (Height: 44, Top: 6);
-        $S.@CancelButton #Back { @Text = "Back"; @Anchor = (Width: 150); }
+        Anchor: (Height: 60);
+        $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
         Group { FlexWeight: 1; }
-        $S.@PrimaryButton #Save { @Text = "Save"; @Anchor = (Width: 200); }
+        $S.@GoldKey #Save { @Text = "Save"; @Anchor = (Width: 260); }
       }
     }
 
-    Label #StatusText {
-      Anchor: (Height: 24, Top: 6);
-      Style: (...$S.@StatusLabel, TextColor: #dcc07e, HorizontalAlignment: Center);
-    }
+    Label #StatusText { Anchor: (Height: 26, Top: 4); Style: (...$S.@ValueLabel, HorizontalAlignment: Center); }
   }
+
+  $S.@TopGears {}
 }
 
 $C.@BackButton {}

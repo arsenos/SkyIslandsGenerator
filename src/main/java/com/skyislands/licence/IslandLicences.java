@@ -70,6 +70,7 @@ public final class IslandLicences {
     private static final Map<UUID, Integer> LAST_DUE = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> FULL_NOTICE = new ConcurrentHashMap<>();
     private static ScheduledExecutorService scheduler;
+    private static volatile IslandService islands;
     private static boolean warnedMissing;
 
     private IslandLicences() {
@@ -80,6 +81,7 @@ public final class IslandLicences {
                                @Nonnull ComponentRegistryProxy<EntityStore> registry) {
         OpenCustomUIInteraction.registerCustomPageSupplier(plugin, IslandLicences.class, PAGE,
                 (ref, accessor, player, context) -> onRightClick(service, player));
+        islands = service;
         registry.registerSystem(new NoDropRequest());
         registry.registerSystem(new NoDrop());
         scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -173,6 +175,23 @@ public final class IslandLicences {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Licence right click failed for " + player.getUsername());
             return null;
         }
+    }
+
+    /**
+     * Pull #24, "Get it" of the Testing Checklist: a licence handed out loose is taken back within seconds, because the count
+     * no longer fits the account. So this asks for the player's own one. Returns what to tell the tester. World thread.
+     */
+    @Nonnull
+    public static String forTester(@Nonnull PlayerRef player) {
+        IslandService service = islands;
+        if (service == null || !enabled()) return "The licence item isn't in the game. The log has why.";
+        int before = held(player);
+        if (before == 0) refresh(service, player);
+        int now = held(player);
+        if (before > 0) return "You already have your Island licence. It's in your inventory.";
+        if (now > 0) return "Got your Island licence.";
+        return due(service, player) > 0 ? "Your inventory is full. Make room, then press Get it again."
+                : "You have no licence left: delete one of your islands first, then press Get it again.";
     }
 
     // ------------------------------------------------------------------ keeping the count right

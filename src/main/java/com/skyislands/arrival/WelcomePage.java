@@ -166,7 +166,11 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
         boolean canCreate = service.canCreateAnother(player);
         cmd.set("#StepLabel.Text", (panel + 1) + " / " + PANELS);
         String lang = com.skyislands.social.Lang.of(player);
-        cmd.set("#Heading.Text", heading(panel, lang));
+        cmd.set("#HeadingPlate #Title.Text", heading(panel, lang));
+        for (int i = 0; i < PANELS; i++) {
+            cmd.set("#On" + i + ".Visible", i == panel);
+            cmd.set("#Off" + i + ".Visible", i != panel);
+        }
         cmd.clear("#Rows");
         List<String> rows = lines(panel, lang);
         for (int i = 0; i < rows.size(); i++) {

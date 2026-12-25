@@ -1,13 +1,19 @@
 $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
+// One chest. Its button is teal with a green gear while the friend may open it, purple with a dark gear while they may not.
 Group {
-  LayoutMode: Left;
-  Anchor: (Height: 36, Bottom: 4);
-  Background: (Color: #161e33(0.85));
-  Padding: (Horizontal: 8);
+  Anchor: (Height: 46);
+  Group { Anchor: (Left: 0, Right: 0, Top: 2, Height: 42); Background: (TexturePath: "ClockRow.png", HorizontalBorder: 14, VerticalBorder: 8); }
 
-  Label #Name { Anchor: (Width: 372); Style: $S.@RowLabel; }
-  Label #Where { FlexWeight: 1; Style: $S.@HintLabel; }
-  $S.@SmallButton #Tick { @Text = " "; @Anchor = (Width: 44, Right: 48, Top: 4); }
+  Group {
+    LayoutMode: Left;
+    Anchor: (Full: 0);
+    Padding: (Left: 16, Right: 10);
+    Label #Name { Anchor: (Width: 360); Style: $S.@RowLabel; }
+    Label #Where { FlexWeight: 1; Style: $S.@HintLabel; }
+    Group { Anchor: (Width: 36, Height: 36, Top: 5, Right: 4); Group #Online { Anchor: (Full: 0); Background: "GearOnline.png"; Visible: false; } Group #Away { Anchor: (Full: 0); Background: "GearAway.png"; } }
+    $S.@SmallPurpleKey #Tick { @Text = "No"; @Anchor = (Width: 120); }
+    $S.@SmallTealKey #TickOn { @Text = "Yes"; @Anchor = (Width: 120); Visible: false; }
+  }
 }

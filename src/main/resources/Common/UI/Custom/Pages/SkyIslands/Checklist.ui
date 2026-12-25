@@ -5,39 +5,35 @@ $S = "SkyStyle.ui";
 $C.@PageOverlay {}
 
 Group #Frame {
-  Anchor: (Width: 1020, Height: 690);
-  Background: (Color: #c9a85a(0.75));
-  Padding: (Full: 1);
+  Anchor: (Width: 1240, Height: 940);
+  $S.@Frame {}
 
   Group #Panel {
     LayoutMode: Top;
-    Background: (Color: #0d1322(0.96));
-    Padding: (Full: 16, Top: 10);
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
 
     Label #PageTitle { Anchor: (Height: 34); Text: "Testing Checklist"; Style: $S.@TitleLabel; }
-    Label #Subtitle {
-      Anchor: (Height: 22);
-      Text: "Tick it when it works, X it when it doesn't. Only you can see this.";
-      Style: (...$S.@HintLabel, HorizontalAlignment: Center);
-    }
+    $S.@GearRule { @Anchor = (Bottom: 2); }
 
-    Group #TopLine {
+    Group {
       LayoutMode: Left;
-      Anchor: (Height: 26, Top: 4);
-      Label #Count { FlexWeight: 1; Style: (...$S.@StatusLabel, TextColor: #dcc07e); }
-      Label #Version { Anchor: (Width: 260); Style: (...$S.@HintLabel, HorizontalAlignment: End); }
+      Anchor: (Height: 24);
+      Label #Count { FlexWeight: 1; Style: $S.@ValueLabel; }
+      Label #Version { Anchor: (Width: 300); Style: (...$S.@HintLabel, HorizontalAlignment: End); }
     }
-
-    $S.@GoldRule { @Anchor = (Top: 4, Bottom: 8); }
+    $S.@ClockBar #Progress { @Anchor = (Top: 2); }
+    // The block the tester looks at, by its name in the game's files: the same line goes into the report of an X.
+    Label #Looking { Anchor: (Height: 24, Bottom: 6); Style: $S.@HintLabel; }
 
     Group #Body {
       LayoutMode: Left;
       FlexWeight: 1;
 
       Group #CatsColumn {
-        Anchor: (Width: 250);
+        Anchor: (Width: 330);
         LayoutMode: TopScrolling;
-        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        ScrollbarStyle: $S.@ClockScrollbar;
         Group #Cats { LayoutMode: Top; }
       }
 
@@ -46,93 +42,102 @@ Group #Frame {
         LayoutMode: Top;
         Padding: (Left: 14);
 
-        Label #CatTitle { Anchor: (Height: 28); Style: $S.@SectionLabel; }
+        $S.@SectionPlate #CatPlate { @Anchor = (Bottom: 6); }
 
-        // The add and edit form (shown instead of the rows).
+        // The add and edit form (shown instead of the tests).
         Group #Form {
           Visible: false;
           LayoutMode: Top;
           FlexWeight: 1;
-          Background: (Color: #161e33(0.85));
-          Padding: (Full: 12);
+          Padding: (Horizontal: 10);
 
-          Label #FormTitle { Anchor: (Height: 28); Style: $S.@SectionLabel; }
-          Label { Anchor: (Height: 20); Text: "Name (up to 80 letters)"; Style: $S.@HintLabel; }
-          $C.@TextField #Name { @Anchor = (Height: 30, Bottom: 8); }
-          Label { Anchor: (Height: 20); Text: "What should happen (up to 300 letters)"; Style: $S.@HintLabel; }
-          $C.@TextField #Expect { @Anchor = (Height: 30, Bottom: 8); }
-          Label { Anchor: (Height: 20); Text: "Group: pick one from the list, or type a new one below"; Style: $S.@HintLabel; }
-          $C.@DropdownBox #Group { @Anchor = (Height: 30, Bottom: 8); Style: $S.@GoldDropdownStyle; }
-          Label { Anchor: (Height: 20); Text: "A new group (optional, up to 40 letters)"; Style: $S.@HintLabel; }
-          $C.@TextField #NewGroup { @Anchor = (Height: 30, Bottom: 8); }
-          Group {
+          Label { Anchor: (Height: 22); Text: "Name (up to 80 letters)"; Style: $S.@HintLabel; }
+          $S.@ClockTextField #Name { @Anchor = (Bottom: 8); }
+          Label { Anchor: (Height: 22); Text: "What should happen (up to 300 letters)"; Style: $S.@HintLabel; }
+          $S.@ClockTextField #Expect { @Anchor = (Bottom: 8); }
+          Label { Anchor: (Height: 22); Text: "Group: pick one from the list, or type a new one below"; Style: $S.@HintLabel; }
+          $S.@ClockDropdown #Group { @Anchor = (Bottom: 8); }
+          Label { Anchor: (Height: 22); Text: "A new group (optional, up to 40 letters)"; Style: $S.@HintLabel; }
+          $S.@ClockTextField #NewGroup { @Anchor = (Bottom: 10); }
+
+          Group #ItemLine {
             LayoutMode: Left;
-            Anchor: (Height: 32, Bottom: 8);
-            $S.@SmallButton #SaveItem { FlexWeight: 1; @Text = "Save the item in my hand"; }
-            $S.@SmallButton #SavePlace { FlexWeight: 1; @Text = "Save this place"; }
+            Anchor: (Height: 48);
+            Label #ItemText { FlexWeight: 1; Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+            $S.@SmallPurpleKey #SaveItem { @Text = "No"; @Anchor = (Width: 120); }
+            $S.@SmallGoldKey #SaveItemOn { @Text = "Yes"; @Anchor = (Width: 120); Visible: false; }
           }
-          Label #FormHint { FlexWeight: 1; Style: (...$S.@HintWrapLabel, FontSize: 13); }
           Group {
             LayoutMode: Left;
-            Anchor: (Height: 42, Top: 6);
+            Anchor: (Height: 48);
+            Label #PlaceText { FlexWeight: 1; Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+            $S.@SmallPurpleKey #SavePlace { @Text = "No"; @Anchor = (Width: 120); }
+            $S.@SmallGoldKey #SavePlaceOn { @Text = "Yes"; @Anchor = (Width: 120); Visible: false; }
+          }
+          Label #FormHint { FlexWeight: 1; Style: $S.@HintWrapLabel; }
+          Group {
+            LayoutMode: Left;
+            Anchor: (Height: 60);
+            $S.@PurpleKey #FormCancel { @Text = "Cancel"; @Anchor = (Width: 180); }
             Group { FlexWeight: 1; }
-            $S.@CancelButton #FormCancel { @Text = "Cancel"; @Anchor = (Width: 140, Right: 12); }
-            $S.@PrimaryButton #FormSave { @Text = "Add it"; @Anchor = (Width: 200); }
+            $S.@GoldKey #FormSave { @Text = "Add it"; @Anchor = (Width: 260); }
           }
         }
 
         Group #RowsArea {
           FlexWeight: 1;
           LayoutMode: TopScrolling;
-          ScrollbarStyle: $C.@DefaultScrollbarStyle;
-          Padding: (Left: 4, Right: 6);
+          ScrollbarStyle: $S.@ClockScrollbar;
           Group #Rows { LayoutMode: Top; }
         }
 
-        // Shown after an X: what's wrong with it. Each button picks one reason (picking again removes it).
+        // Shown after an X: what's wrong with it. A gold key is a picked reason (press it again to take it back).
         Group #Reasons {
           Visible: false;
           LayoutMode: Top;
-          Anchor: (Top: 6);
-          Background: (Color: #161e33(0.85));
-          Padding: (Full: 8);
+          Anchor: (Top: 6, Height: 142);
+          Background: (TexturePath: "ClockRowTallSelected.png", HorizontalBorder: 14, VerticalBorder: 8);
+          Padding: (Horizontal: 14, Top: 10);
 
-          Label #ReasonsTitle { Anchor: (Height: 22); Style: (...$S.@HintLabel, TextColor: #ece4d0); }
+          Label #ReasonsTitle { Anchor: (Height: 24, Bottom: 4); Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
           Group {
             LayoutMode: Left;
-            Anchor: (Height: 34, Top: 4);
-            $S.@SmallButton #R1 { FlexWeight: 1; @Text = "Looks wrong"; }
-            $S.@SmallButton #R2 { FlexWeight: 1; @Text = "Doesn't work"; }
-            $S.@SmallButton #R3 { FlexWeight: 1; @Text = "Wrong size or place"; }
+            Anchor: (Height: 50);
+            $S.@SmallPurpleKey #R1 { @Text = "Looks wrong"; @Anchor = (Width: 258, Right: 8); }
+            $S.@SmallGoldKey #R1On { @Text = "Looks wrong"; @Anchor = (Width: 258, Right: 8); Visible: false; }
+            $S.@SmallPurpleKey #R2 { @Text = "Doesn't work"; @Anchor = (Width: 258, Right: 8); }
+            $S.@SmallGoldKey #R2On { @Text = "Doesn't work"; @Anchor = (Width: 258, Right: 8); Visible: false; }
+            $S.@SmallPurpleKey #R3 { @Text = "Wrong size or place"; @Anchor = (Width: 258); }
+            $S.@SmallGoldKey #R3On { @Text = "Wrong size or place"; @Anchor = (Width: 258); Visible: false; }
           }
           Group {
             LayoutMode: Left;
-            Anchor: (Height: 34, Top: 4);
-            $S.@SmallButton #R4 { FlexWeight: 1; @Text = "Sound is off"; }
-            $S.@SmallButton #R5 { FlexWeight: 1; @Text = "Lag or crash"; }
-            $S.@SmallButton #R6 { FlexWeight: 1; @Text = "Not fun or confusing"; }
+            Anchor: (Height: 50);
+            $S.@SmallPurpleKey #R4 { @Text = "Sound is off"; @Anchor = (Width: 258, Right: 8); }
+            $S.@SmallGoldKey #R4On { @Text = "Sound is off"; @Anchor = (Width: 258, Right: 8); Visible: false; }
+            $S.@SmallPurpleKey #R5 { @Text = "Lag or crash"; @Anchor = (Width: 258, Right: 8); }
+            $S.@SmallGoldKey #R5On { @Text = "Lag or crash"; @Anchor = (Width: 258, Right: 8); Visible: false; }
+            $S.@SmallPurpleKey #R6 { @Text = "Not fun or confusing"; @Anchor = (Width: 258); }
+            $S.@SmallGoldKey #R6On { @Text = "Not fun or confusing"; @Anchor = (Width: 258); Visible: false; }
           }
         }
       }
     }
 
-    Label #StatusText {
-      Anchor: (Height: 22, Top: 4);
-      Style: (...$S.@StatusLabel, TextColor: #dcc07e);
-    }
-
-    $S.@ThinRule { @Anchor = (Top: 4); }
+    Label #StatusText { Anchor: (Height: 26, Top: 4); Style: (...$S.@ValueLabel, HorizontalAlignment: Center); }
 
     Group #Footer {
       LayoutMode: Left;
-      Anchor: (Height: 42, Top: 8);
-
-      $S.@SmallButton #OnlyLeft { @Text = "Only what's left"; @Anchor = (Width: 180); }
+      Anchor: (Height: 60);
+      $S.@PurpleKey #Close { @Text = "Close"; @Anchor = (Width: 180); }
       Group { FlexWeight: 1; }
-      $S.@SmallButton #Add { @Text = "Add a test"; @Anchor = (Width: 150, Right: 12); }
-      $S.@CancelButton #Close { @Text = "Close"; @Anchor = (Width: 160); }
+      $S.@PurpleKey #OnlyLeft { @Text = "Only what's left"; @Anchor = (Width: 300, Right: 12); }
+      $S.@PurpleKey #OnlyLeftOn { @Text = "Show all"; @Anchor = (Width: 300, Right: 12); Visible: false; }
+      $S.@GoldKey #Add { @Text = "Add a test"; @Anchor = (Width: 240); }
     }
   }
+
+  $S.@TopGears {}
 }
 
 $C.@BackButton {}
