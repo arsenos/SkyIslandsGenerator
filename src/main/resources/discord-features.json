@@ -1139,6 +1139,19 @@
       "text": "`/i rules` montre les règles. `/report`, le joueur et ce qui s'est passé avertit l'équipe."
      },
      "state": "ok"
+    },
+    {
+     "icon": "🔗",
+     "en": {
+      "name": "Our Discord",
+      "text": "`/discord` shows the invite to our Discord server."
+     },
+     "fr": {
+      "name": "Notre Discord",
+      "text": "`/discord` montre l'invitation à notre serveur Discord."
+     },
+     "since": "0.14.0",
+     "state": "soon"
     }
    ]
   },

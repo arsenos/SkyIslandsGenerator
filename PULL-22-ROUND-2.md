@@ -1,7 +1,7 @@
 # Pull #22, round 2: handoff for Claude Code on Sam's PC
 
 Delete this file when round 2 is done. Rules for working in this repo are in CLAUDE.md. Work on branch `pull-22` (draft PR #22, base `pull-21`), one agent,
-don't merge. Look every Hytale name up in the jar or Assets.zip before using it. Start with the check, then code, then build until 0 errors.
+don't merge. The pull has 14 items: the 11 of the final list, and parts 8, 9 and 10 below, which Sam added on Dec 24 at 9:41 PM. Look every Hytale name up in the jar or Assets.zip before using it. Start with the check, then code, then build until 0 errors.
 Every player text in English and French (`lang/fr-ui.txt`, `lang/fr-messages.txt`). Old islands and saves must keep working.
 
 ## Done in round 1 (tested outside the game only, never compiled against Hytale)
@@ -24,6 +24,11 @@ Every player text in English and French (`lang/fr-ui.txt`, `lang/fr-messages.txt
 7. Can it show a PNG that the server made or downloaded while running (island views, Discord pictures)? If not: how does the Online Picture Frames mod do it?
 8. A click on another player, without breaking what clicking does now.
 9. A picture of the player's own avatar, head and torso. If impossible: the live 3D player on the card, or an uploaded picture.
+10. **Kick and ban** (part 8): what do Hytale's own kick and ban do in code, and can our mod call them? Does a ban with an end time exist? `social/Afk.disconnect` already
+    disconnects a player with a reason, by reflection. Does EssentialsPlus have a temporary ban we should not double (SERVER-GUIDE.md speaks of its tempban)?
+11. **A link** (part 9): can a chat message or a menu show a link that the player can click, or a text they can copy?
+12. **Voice chat** (part 10): the real setting that turns Hytale's nearby voice chat on or off, and its default. One guide names `/voice enabled`, `/voice maxdistance` and
+    `/voice mute`: not checked. Does our mute (`ChatFilter.mute`) stop a player's voice too? If not, can the mod mute a voice?
 
 ## To code
 
@@ -129,10 +134,36 @@ Menu = `command/IslandMenuPage.java` + `.ui`. Settings = `command/IslandSettings
 - **Leave out:** the buttons that answer with a list in chat (info, visitors, log, waypoints, top, bounties, bountytop, rules, help) stay like that. Sam put that in a later pull.
 - Then `discord-features.json`, feature "Island menu": "almost everything" becomes "every island command", English and French, and add it to the `/i` line of `whatsnew.json`.
 
+### 8. Moderators can kick, and ban for a limited time (`moderation/ModCommand`)
+- `/mod kick <player> [reason]` and `/mod tempban <player> <time> [reason]`, next to mute and rollback, with the same rank check (`staff`) and never on other staff
+  (`protectedStaff`). A usage variant for the optional part, not an `OptionalArg` (that needs `--name=` on this server).
+- Build on Hytale's or EssentialsPlus's own ban if it has an end time. If not, keep our own list with the end times in a file, check it when a player joins, and make sure it
+  survives a restart. The player reads the reason and when they can come back, in English or French.
+- A moderator can also end a temporary ban, and see the list with who did it and why.
+- Defaults, Sam didn't choose them: 7 days at most, and **a permanent ban stays with operators**. Say so in the report.
+- Everything a moderator does here goes in the server log with their name. Staff tools never go in `discord-features.json`.
+
+### 9. `/discord`: the invite to the Discord server
+- `/discord` and `/i discord`, a button in the Help column of the `/i` menu, and a button or line on the Welcome page (`arrival/WelcomePage`).
+- The address comes from `social.json`, a new `discordInvite`, empty at first: the Discord server isn't made yet. Accept only `https://discord.gg/...` or
+  `https://discord.com/invite/...`. While it's empty the buttons are hidden and the command says it's coming.
+- One address for both languages, unless Sam wants two. The file that sets up the Discord server may be able to make the invite: that's another job, don't wait for it.
+  Our Discord => Notre Discord; Join us on Discord: {} => Rejoins-nous sur Discord : {}; Our Discord isn't open yet. Come back soon! => Notre Discord n'est pas encore
+  ouvert. Reviens bientôt !
+- Add `/discord` to the "Other" line of `/i help`. In `discord-features.json` the line "Our Discord" goes from `soon` to `ok`, and `whatsnew.json` gets a line.
+
+### 10. Hytale's own voice chat, near you
+- **On or off is Sam's choice, and it isn't made yet.** Look up point 12, report it, and change nothing until the answer is in the task or Sam tells you.
+- If on: a moderator's mute must also stop the voice, or say clearly in the report that it can't. Then a rule in the rules, in both languages. **Draft, Sam has to approve it:**
+  - English: "Voice chat: the same rules count when you talk. No shouting, loud music or sounds to annoy people, and don't record anyone without their yes."
+  - French: "Chat vocal : les mêmes règles comptent quand tu parles. Pas de cris, de musique forte ni de sons pour déranger, et n'enregistre personne sans son accord."
+  - The rules in `welcome/WelcomeService` are only written when `rules.txt` and `rules-fr.txt` don't exist, so the two files on the server need the line too.
+- If on, also a line in `discord-features.json`, category `chat`.
+
 ## Test
 - `tools/pull-22-tests/README.md`: the plain Java parts, without the server.
 - `gradlew -q build`: 0 errors. Then in game: `/i` and `/island` alone, a few of its buttons, `/i home`, the 9 new places in the menu, a section's Randomize, `/mod` as moderator and as normal player, the card menu, a visit with a
-  card (big, small, gone), a click on a player, one sale if EssentialsPlus is there.
+  card (big, small, gone), a click on a player, `/mod kick` and a 1 minute ban with a second account, `/discord` with and without an address, one sale if EssentialsPlus is there.
 - `/islandadmin mute <player> <minutes>` probably needs `--minutes=10`; `/mod mute <player> 10` shouldn't. Check both.
 
 ## Report at the end
