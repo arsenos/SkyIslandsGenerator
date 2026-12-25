@@ -1,0 +1,12 @@
+# FROM A FRIEND, NOT CHECKED. Not run. It overwrites PNG files in place. Renamed to .txt so it cannot be run by accident.
+"""Hytale needs texture sides to be multiples of 32 (min 32). Pad any smaller/odd texture with transparent pixels at the right/bottom; UVs stay valid."""
+import glob, os, sys
+from PIL import Image
+root = sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/Common"
+for p in glob.glob(os.path.join(root, "**/*.png"), recursive=True):
+    if "/Icons/" in p: continue
+    im = Image.open(p); w, h = im.size
+    W, H = max(32, -(-w // 32) * 32), max(32, -(-h // 32) * 32)
+    if (W, H) != (w, h):
+        out = Image.new("RGBA", (W, H), (0, 0, 0, 0)); out.paste(im.convert("RGBA"), (0, 0)); out.save(p)
+        print("padded", p, (w, h), "->", (W, H))
