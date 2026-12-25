@@ -5,7 +5,7 @@ $C.@PageOverlay {}
 
 // Batch 11: first thing after the arrival, pick English or French (also /lang).
 Group #Frame {
-  Anchor: (Width: 680, Height: 400);
+  Anchor: (Width: 680, Height: 460);
   $S.@Frame {}
 
   Group #Panel {
@@ -38,8 +38,10 @@ Group #Frame {
       $S.@GoldKey #French { @Text = "Français"; @Anchor = (Width: 250); }
       Group { FlexWeight: 1; }
     }
+    $S.@SmallPurpleKey #Back { @Text = "Back  |  Retour"; @Anchor = (Width: 250, Top: 10); }
   }
 
+  $S.@CloseKey #X {}
   $S.@TopGears {}
   Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignLanguage.png"; }
 }

@@ -1,0 +1,36 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Pull #28: the chat titles a player earned, each with a key to show or hide it (social/TitlesPage).
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 940, Height: 760);
+  $S.@Frame {}
+
+  Group #Panel {
+    LayoutMode: Top;
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
+
+    Label #PageTitle { Anchor: (Height: 34); Text: "My titles"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 6); }
+    Label #Hint { Anchor: (Height: 40, Bottom: 4); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
+    $S.@ThinRule { @Anchor = (Bottom: 8); }
+    Group #Rows { LayoutMode: TopScrolling; ScrollbarStyle: $S.@ClockScrollbar; FlexWeight: 1; }
+    Label #StatusText { Anchor: (Height: 40, Top: 4); Style: (...$S.@HintWrapLabel, TextColor: $S.@Title, HorizontalAlignment: Center, VerticalAlignment: Center); }
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 60, Top: 4);
+      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180, Right: 8); }
+      $S.@PurpleKey #Achievements { @Text = "Achievements"; @Anchor = (Width: 270); }
+      Group { FlexWeight: 1; }
+      $S.@RedKey #Clear { @Text = "Show no title"; @Anchor = (Width: 290); Visible: false; }
+    }
+  }
+
+  $S.@CloseKey #X {}
+  $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignStar.png"; }
+}
+

@@ -73,7 +73,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
             Store<EntityStore> store = ref.getStore();
             Player p = store.getComponent(ref, Player.getComponentType());
             if (p == null) return;
-            p.getPageManager().openCustomPage(ref, store, new WelcomePage(service, player));
+            com.skyislands.ui.OpenPages.show(store, ref, new WelcomePage(service, player));
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the Welcome page for " + player.getUsername());
             player.sendMessage(com.skyislands.social.Fr.raw(player, ArrivalService.PREFIX + "Welcome! Read the rules with /i rules, then take your "
@@ -178,6 +178,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
             cmd.set("#Rows[" + i + "] #Text.Text", rows.get(i));
         }
         cmd.set("#Back.Visible", panel > 0);
+        com.skyislands.ui.OpenPages.closeKey(events);
         cmd.set("#Next.Visible", !last);
         cmd.set("#Create.Visible", last && canCreate);
         cmd.set("#Later.Visible", last);
@@ -204,6 +205,10 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
             case "discord" -> {
                 // the same command as /i discord, as the player who pressed it
                 CommandManager.get().handleCommand(player, "island discord");
+                return;
+            }
+            case "close" -> {
+                close();
                 return;
             }
             case "later" -> {

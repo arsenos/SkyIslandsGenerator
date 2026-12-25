@@ -131,7 +131,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
         cmd.set("#PageTitle.Text", t(island ? "Island Cards" : "Character Cards"));
-        Fr.ui(cmd, player, "#Close.Text", "Close", "#New.Text", "New card", "#None.Text", "Use no card", "#Back.Text", "Back", "#Save.Text", "Save",
+        Fr.ui(cmd, player, "#Leave.Text", "Back", "#New.Text", "New card", "#None.Text", "Use no card", "#Back.Text", "Back", "#Save.Text", "Save",
                 "#PictureLabel.Text", "Picture", "#LinkLabel.Text", "Or your own", "#Load.Text", "Load",
                 "#AvatarLabel.Text", "My picture", "#UpdatePicture.Text", "Update my picture");
         String[] labels = island ? new String[]{"Title", "Story", "Roles wanted"} : new String[]{"Name", "Role", "Homeland", "Story"};
@@ -158,7 +158,8 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         bindTyped(events, "#Load", "load");
         bindTyped(events, "#UpdatePicture", "avatar");
         bind(events, "#Back", "back");
-        bind(events, "#Close", "close");
+        bind(events, "#Leave", "leave");   // Back on the list; #Back is the one of the form
+        OpenPages.closeKey(events);
         bind(events, "#New", "new");
         bind(events, "#None", "none");
         fill(cmd, events);
@@ -284,6 +285,10 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
+        if (a.equals("leave")) {
+            OpenPages.back(player, this);
+            return;
+        }
         if (a.equals("close") || !mayChange()) {
             close();
             return;

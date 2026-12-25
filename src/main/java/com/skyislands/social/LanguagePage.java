@@ -45,12 +45,16 @@ public final class LanguagePage extends InteractiveCustomUIPage<LanguagePage.Dat
     private final IslandService service;
     private final PlayerRef player;
     private final boolean thenWelcome;
+    /** What comes after the pick (the menu it was opened from), or null. */
+    @Nullable
+    private final Runnable then;
 
-    private LanguagePage(IslandService service, PlayerRef player, boolean thenWelcome) {
+    private LanguagePage(IslandService service, PlayerRef player, boolean thenWelcome, @Nullable Runnable then) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
         this.service = service;
         this.player = player;
         this.thenWelcome = thenWelcome;
+        this.then = then;
     }
 
     /**
@@ -67,13 +71,22 @@ public final class LanguagePage extends InteractiveCustomUIPage<LanguagePage.Dat
 
     /** World thread. Opens the picker (falls back to a chat line). */
     public static void open(@Nullable IslandService service, @Nonnull PlayerRef player, boolean thenWelcome) {
+        open(service, player, thenWelcome, null);
+    }
+
+    /** World thread. Opened from a menu: {@code then} opens that menu again after the pick, in the new language. */
+    public static void openThen(@Nullable IslandService service, @Nonnull PlayerRef player, @Nonnull Runnable then) {
+        open(service, player, false, then);
+    }
+
+    private static void open(@Nullable IslandService service, PlayerRef player, boolean thenWelcome, @Nullable Runnable then) {
         try {
             Ref<EntityStore> ref = player.getReference();
             if (ref == null || !ref.isValid()) return;
             Store<EntityStore> store = ref.getStore();
             Player p = store.getComponent(ref, Player.getComponentType());
             if (p == null) return;
-            p.getPageManager().openCustomPage(ref, store, new LanguagePage(service, player, thenWelcome));
+            com.skyislands.ui.OpenPages.show(store, ref, new LanguagePage(service, player, thenWelcome, then));
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the language page for " + player.getUsername());
             player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + "Type /lang en for English, or /lang fr pour le français."));
@@ -89,16 +102,29 @@ public final class LanguagePage extends InteractiveCustomUIPage<LanguagePage.Dat
                 new EventData().append(Data.KEY, Lang.EN), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#French",
                 new EventData().append(Data.KEY, Lang.FR), false);
+        // a new player picks first; from the menu they can go back or close without a pick
+        cmd.set("#Back.Visible", !thenWelcome);
+        cmd.set("#X.Visible", !thenWelcome);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Back", new EventData().append(Data.KEY, "back"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#X", new EventData().append(Data.KEY, "close"), false);
     }
 
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
-        String pick = Lang.FR.equals(data.lang) ? Lang.FR : Lang.EN;
+        if (!thenWelcome && com.skyislands.ui.OpenPages.nav(player, this, data.lang)) return;
+        if (!Lang.FR.equals(data.lang) && !Lang.EN.equals(data.lang)) {   // never save a language nobody picked
+            LOG.at(Level.WARNING).log("[SkyIslands] Language page: unreadable pick from " + player.getUsername());
+            return;
+        }
+        String pick = data.lang;
         Lang.set(player, pick);
+        LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " picked the language " + pick);
         Lang.say(player, "lang.set");
         if (thenWelcome) {
             // the Welcome page replaces this one
             com.skyislands.arrival.WelcomePage.open(service, player);
+        } else if (then != null) {
+            then.run();   // takes this page's place
         } else {
             close();
         }

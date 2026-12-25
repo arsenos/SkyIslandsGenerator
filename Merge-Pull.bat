@@ -166,14 +166,15 @@ if errorlevel 1 (
 )
 echo Merged PR #%PR% into main.
 
+rem Update main first, then switch: an old main may not have this file yet, and a batch file can't lose itself halfway.
+git fetch -q origin main:main
+if errorlevel 1 (
+  echo Merged, but main could not be updated here. Run: git checkout main, then git pull origin main
+  goto done
+)
 git checkout -q main
 if errorlevel 1 (
   echo Merged, but this folder could not switch to main. Run: git checkout main
-  goto done
-)
-git pull -q --ff-only origin main
-if errorlevel 1 (
-  echo Merged, but main could not be updated here. Run: git pull origin main
   goto done
 )
 echo This folder is on main now, with pull %PULL% in it.

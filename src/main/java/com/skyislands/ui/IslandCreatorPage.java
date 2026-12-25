@@ -270,7 +270,7 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
         }
         IslandCreatorPage page = forLicence(service, player);
         Player p = store.getComponent(ref, Player.getComponentType());
-        if (page != null && p != null) p.getPageManager().openCustomPage(ref, store, page);
+        if (page != null && p != null) OpenPages.show(store, ref, page);
     }
 
     /** Same, preloaded with an existing island's settings and seed when {@code copy} is given. */
@@ -303,7 +303,7 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
         if (copy != null) {
             page.copyOf(copy);
         }
-        p.getPageManager().openCustomPage(ref, store, page);
+        OpenPages.show(store, ref, page);
     }
 
     /** Pull #17: the page for a right click with a licence in hand, or null (with the reason in chat). World thread. */
@@ -330,7 +330,7 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
         openHelp = null; // every #HelpBox starts hidden
         // Pull #15 (item 21): the whole creator in French for French players
         com.skyislands.social.Fr.ui(cmd, playerRef, "#PageTitle.Text", "Island Creator",
-                "#RandomizeAll.Text", "Randomize island", "#Cancel.Text", "Cancel", "#Create.Text", "Next: pick a spot",
+                "#RandomizeAll.Text", "Randomize island", "#Create.Text", "Next: pick a spot",
                 "#LastIsland.Text", "Use my last island");   // Pull #21
         events.addEventBinding(CustomUIEventBindingType.Activating, "#LastIsland",
                 EventData.of(IslandCreatorEventData.KEY_ACTION, "last"), false);
@@ -404,8 +404,7 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
                 EventData.of(IslandCreatorEventData.KEY_ACTION, "randAll"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Create",
                 EventData.of(IslandCreatorEventData.KEY_ACTION, "create"), false);
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#Cancel",
-                EventData.of(IslandCreatorEventData.KEY_ACTION, "cancel"), false);
+        OpenPages.keys(cmd, events, playerRef);
     }
 
     // ------------------------------------------------------------------ events
@@ -475,8 +474,8 @@ Map.entry(Field.RAVINE_COUNT, "How many ravines cut into the ground, from none t
             sendUpdate(cmd, false);
         } else if (action.equals("create")) {
             onCreate(ref, store);
-        } else if (action.equals("cancel")) {
-            close();
+        } else {
+            OpenPages.nav(playerRef, this, action);
         }
     }
 

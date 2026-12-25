@@ -26,7 +26,7 @@ Group #Frame {
       Group #ListFooter {
         LayoutMode: Left;
         Anchor: (Height: 60);
-        $S.@PurpleKey #Close { @Text = "Close"; @Anchor = (Width: 180); }
+        $S.@PurpleKey #Leave { @Text = "Back"; @Anchor = (Width: 180); }
         Group { FlexWeight: 1; }
         $S.@PurpleKey #None { @Text = "Use no card"; @Anchor = (Width: 280, Right: 12); }
         $S.@GoldKey #New { @Text = "New card"; @Anchor = (Width: 260); }
@@ -170,8 +170,8 @@ Group #Frame {
     Label #StatusText { Anchor: (Height: 26, Top: 4); Style: (...$S.@ValueLabel, HorizontalAlignment: Center); }
   }
 
+  $S.@CloseKey #X {}
   $S.@TopGears {}
   Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignCard.png"; }
 }
 
-$C.@BackButton {}

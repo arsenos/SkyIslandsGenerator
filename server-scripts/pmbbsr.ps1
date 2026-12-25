@@ -86,7 +86,8 @@ foreach ($f in $mods, $UpdateTool, $Java) { if (-not (Test-Path -LiteralPath $f)
 if (-not $NoMerge) {
     Say '1. Pull and merge' Cyan
     $env:NO_INSTALL = '1'
-    & cmd.exe /d /c "`"$repo\Merge-Pull.bat`""
+    $env:PMBBSR_REPO = $repo
+    & cmd.exe /d /c 'call "%PMBBSR_REPO%\Merge-Pull.bat"'
     if ($LASTEXITCODE -ne 0) { Stop-Here 'The pull was not merged. The server was not touched.' }
     $here = & git -C $repo rev-parse --abbrev-ref HEAD
     if ($here -ne 'main' -or (& git -C $repo rev-parse HEAD) -ne (& git -C $repo rev-parse origin/main)) {
@@ -124,8 +125,10 @@ $before = @(Get-ModJar)
 $safe = Join-Path $env:TEMP ('pmbbsr-' + (Get-Date -Format 'yyyyMMddHHmmss'))
 New-Item -ItemType Directory -Path $safe | Out-Null
 $before | Copy-Item -Destination $safe
-$quoted = "`"`"$UpdateTool`" `"$repo`" < nul`""
-& cmd.exe /d /c $quoted
+# by name, so spaces in a path do no harm
+$env:PMBBSR_TOOL = $UpdateTool
+$env:PMBBSR_REPO = $repo
+& cmd.exe /d /c 'call "%PMBBSR_TOOL%" "%PMBBSR_REPO%" < nul'
 $now = @(Get-ModJar)
 if ($now.Count -ne 1 -or $now[0].Name -ne "SkyIslandsGenerator-$version.jar") { Stop-Here "The swap did not work: the server has $(@($now | ForEach-Object Name) -join ', '). The server is off. The backup is $zip" }
 

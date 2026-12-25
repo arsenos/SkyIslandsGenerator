@@ -140,12 +140,11 @@ final class IslandChestsPage extends InteractiveCustomUIPage<IslandChestsPage.Da
 
     private void fill(UICommandBuilder cmd, UIEventBuilder events) {
         List<String> friends = new ArrayList<>(IslandTrust.chestPlayers(plotId).keySet());
-        Fr.ui(cmd, player, "#PageTitle.Text", "Shared chests", "#ColChest.Text", "Chest", "#ColWhere.Text", "Where", "#ColOpen.Text", "Can open it",
-                "#Close.Text", "Close", "#Prev.Text", "Previous", "#Next.Text", "Next", "#OtherFriend.Text", "Next friend");
+        Fr.ui(cmd, player, "#PageTitle.Text", "Shared chests", "#ColChest.Text", "Chest", "#ColWhere.Text", "Where", "#ColOpen.Text", "Can open it", "#Prev.Text", "Previous", "#Next.Text", "Next", "#OtherFriend.Text", "Next friend");
         cmd.set("#Friend.Text", friend == null ? "" : t("For " + friendName));
         cmd.set("#OtherFriend.Visible", friends.size() > 1);
         if (friend != null) com.skyislands.ui.Clock.gear(cmd, "#Panel", com.skyislands.ui.Clock.online(friend));
-        bind(events, "#Close", "close");
+        com.skyislands.ui.OpenPages.keys(cmd, events, player);
         bind(events, "#Prev", "prev");
         bind(events, "#Next", "next");
         bind(events, "#OtherFriend", "friend");
@@ -178,7 +177,9 @@ final class IslandChestsPage extends InteractiveCustomUIPage<IslandChestsPage.Da
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
         IslandPlot plot = service.registry().findById(plotId).orElse(null);
-        if (a.equals("close") || plot == null) {
+        if (a.equals("close") || a.equals("back")) closed = true;
+        if (com.skyislands.ui.OpenPages.nav(player, this, a)) return;
+        if (plot == null) {
             closed = true;
             close();
             return;

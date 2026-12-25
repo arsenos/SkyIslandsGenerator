@@ -1,0 +1,39 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Pull #28: a report to the staff: who (a player who is online, or a typed name) and what happened (moderation/ReportPage).
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 940, Height: 820);
+  $S.@Frame {}
+
+  Group #Panel {
+    LayoutMode: Top;
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
+
+    Label #PageTitle { Anchor: (Height: 34); Text: "Report a player"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 6); }
+    Label #Hint { Anchor: (Height: 40, Bottom: 4); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
+    Label #NameLabel { Anchor: (Height: 26, Bottom: 4); Text: "Who"; Style: $S.@SectionLabel; }
+    $S.@ClockTextField #NameInput { @Anchor = (Bottom: 8); }
+    Label #ReasonLabel { Anchor: (Height: 26, Bottom: 4); Text: "What happened"; Style: $S.@SectionLabel; }
+    $S.@ClockTextField #ReasonInput { @Anchor = (Bottom: 8); }
+    $S.@ThinRule { @Anchor = (Bottom: 8); }
+    Group #Rows { LayoutMode: TopScrolling; ScrollbarStyle: $S.@ClockScrollbar; FlexWeight: 1; }
+    Label #StatusText { Anchor: (Height: 40, Top: 4); Style: (...$S.@HintWrapLabel, TextColor: $S.@Title, HorizontalAlignment: Center, VerticalAlignment: Center); }
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 60, Top: 4);
+      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
+      Group { FlexWeight: 1; }
+      $S.@GoldKey #Send { @Text = "Send to the staff"; @Anchor = (Width: 340); }
+    }
+  }
+
+  $S.@CloseKey #X {}
+  $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignLog.png"; }
+}
+

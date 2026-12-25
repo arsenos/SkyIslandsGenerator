@@ -7,7 +7,6 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
-import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
@@ -46,6 +45,11 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
         this.sheet = sheet;
     }
 
+    /** The same list, maybe another part of it. */
+    boolean sameList(SheetPage other) {
+        return sheet.title.equals(other.sheet.title);
+    }
+
     private String t(String english) {
         return Fr.text(player, english);
     }
@@ -58,7 +62,7 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(UI + "SheetPage.ui");
-        Fr.ui(cmd, player, "#Close.Text", "Close", "#Menu.Text", "Menu", "#Prev.Text", "Previous", "#Next.Text", "Next");
+        Fr.ui(cmd, player, "#Menu.Text", "Menu", "#Prev.Text", "Previous", "#Next.Text", "Next");
         cmd.set("#PageTitle.Text", t(sheet.title));
         if (sheet.sign != null) cmd.set("#Sign" + sheet.sign.name().charAt(0) + sheet.sign.name().substring(1).toLowerCase(java.util.Locale.ROOT) + ".Visible", true);
         if (!sheet.hint.isEmpty()) {
@@ -75,7 +79,9 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
             if (n >= MOST) break;
             row(cmd, "#Rows[" + n++ + "]", r);
         }
-        bind(events, "#Close", "close");
+        gone = false;   // Back can bring this page again
+        OpenPages.keys(cmd, events, player);
+        cmd.set("#Menu.Visible", OpenPages.hasPageBefore(this) && !OpenPages.backLeadsTo(this, com.skyislands.command.IslandMenuPage.class));
         bind(events, "#Menu", "menu");
         if (sheet.goCommand != null) {
             cmd.set("#Go.Text", t(sheet.goLabel));
@@ -120,7 +126,7 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
     private void goal(UICommandBuilder cmd, String at, Sheet.Goal g) {
         cmd.append("#Rows", UI + "SheetGoal.ui");
         cmd.set(at + " #Icon.ItemId", Clock.item(g.item()));
-        cmd.set(at + " #Name.Text", Clock.name(g.item(), g.itemName()));
+        cmd.set(at + " #Name.Text", Clock.name(player, g.item(), g.itemName()));
         int have = g.done() ? g.need() : Math.clamp(g.have(), 0, g.need());
         cmd.set(at + " #Progress #Bar.Value", g.need() <= 0 ? 1f : have / (float) g.need());
         cmd.set(at + " #Count.Text", !g.done() && g.have() < 0 ? "x" + g.need() : have + " / " + g.need());
@@ -138,6 +144,10 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         if (gone || data.action == null) return;   // a double click would run the command twice
+        if (OpenPages.nav(player, this, data.action)) {
+            gone = true;
+            return;
+        }
         String command = switch (data.action) {
             case "menu" -> "island";
             case "go" -> sheet.goCommand;
@@ -145,9 +155,8 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
             case "next" -> sheet.page < sheet.pages ? sheet.pageCommand + (sheet.page + 1) : null;
             default -> null;
         };
-        if (command == null && !data.action.equals("close")) return;
+        if (command == null) return;
         gone = true;
-        close();
-        if (command != null) CommandManager.get().handleCommand(player, command);
+        OpenPages.run(player, player, this, command);
     }
 }

@@ -73,6 +73,49 @@ public final class IslandModCommands {
         return u;
     }
 
+    // Pull #28: the typed commands and the Visitors tab of the island settings share these. Each returns what to say.
+
+    /** World thread. Sends a visitor off the island. */
+    @Nonnull
+    static String kick(IslandService service, IslandPlot plot, PlayerRef by, PlayerRef target) {
+        String where = IslandProtectCommands.label(service, plot);
+        if (target.getUuid().equals(by.getUuid()) || target.getUuid().toString().equals(plot.ownerUuid())) return "You can't kick the island's owner.";
+        if (Reports.isStaff(target)) return target.getUsername() + " is staff and can't be kicked. Use /report if there's a problem.";
+        if (!IslandBans.isInside(target, plot)) return target.getUsername() + " isn't on " + where + ".";
+        IslandBans.sendToLobby(target, by.getUsername() + " sent you off " + where + ".");
+        return target.getUsername() + " was sent to the Starter Lobby.";
+    }
+
+    /** World thread. Keeps a player off the island; {@code name} is used when they aren't online. */
+    @Nonnull
+    static String ban(IslandService service, IslandPlot plot, PlayerRef by, String uuid, String name) {
+        String where = IslandProtectCommands.label(service, plot);
+        if (uuid.equals(by.getUuid().toString()) || uuid.equals(plot.ownerUuid())) return "You can't ban the island's owner.";
+        PlayerRef online = IslandService.onlinePlayer(uuid);
+        if (online != null && Reports.isStaff(online)) return online.getUsername() + " is staff and can't be banned. Use /report if there's a problem.";
+        String shown = online != null ? online.getUsername() : name;
+        if (IslandBans.isBanned(plot, uuid)) return shown + " is already banned from " + where + ".";
+        // A banned player loses any trust on this island.
+        boolean hadTrust = false;
+        if (plot.trustedPlayers().contains(uuid)) {
+            Set<String> trusted = new HashSet<>(plot.trustedPlayers());
+            trusted.remove(uuid);
+            service.registry().replace(plot.withTrusted(trusted));
+            IslandFlags.get().forgetTrustedName(plot.id(), uuid);
+            hadTrust = true;
+        }
+        hadTrust |= IslandTrust.removeContainers(plot.id(), uuid);
+        IslandBans.ban(plot.id(), uuid, shown);
+        if (online != null) {
+            if (IslandBans.isInside(online, plot)) {
+                IslandBans.sendToLobby(online, "You are banned from " + where + ".");
+            } else {
+                online.sendMessage(com.skyislands.social.Fr.raw(online, "[Sky Islands] You are banned from " + where + "."));
+            }
+        }
+        return shown + " is banned from " + where + (hadTrust ? " (and no longer trusted)." : ".") + " Undo with /island unban " + shown + ".";
+    }
+
     /** /island kick <player> */
     static final class Kick extends AbstractPlayerCommand {
         private final IslandService service;
@@ -90,26 +133,12 @@ public final class IslandModCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
-            String where = IslandProtectCommands.label(service, plot);
             PlayerRef target = IslandProtectCommands.onlineByName(ctx.get(name));
             if (target == null) {
                 IslandCommand.say(ctx, "No online player called " + ctx.get(name) + ".");
                 return;
             }
-            if (target.getUuid().equals(player.getUuid()) || target.getUuid().toString().equals(plot.ownerUuid())) {
-                IslandCommand.say(ctx, "You can't kick the island's owner.");
-                return;
-            }
-            if (Reports.isStaff(target)) {
-                IslandCommand.say(ctx, target.getUsername() + " is staff and can't be kicked. Use /report if there's a problem.");
-                return;
-            }
-            if (!IslandBans.isInside(target, plot)) {
-                IslandCommand.say(ctx, target.getUsername() + " isn't on " + where + ".");
-                return;
-            }
-            IslandBans.sendToLobby(target, player.getUsername() + " sent you off " + where + ".");
-            IslandCommand.say(ctx, target.getUsername() + " was sent to the Starter Lobby.");
+            IslandCommand.say(ctx, kick(service, plot, player, target));
         }
     }
 
@@ -131,47 +160,13 @@ public final class IslandModCommands {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
             IslandPlot fresh = service.registry().findById(plot.id()).orElse(plot);
-            String where = IslandProtectCommands.label(service, fresh);
             String arg = ctx.get(name).trim();
             String tUuid = resolve(fresh, arg);
             if (tUuid == null) {
                 IslandCommand.say(ctx, "No player called " + arg + " found. They need to be online (or give their UUID).");
                 return;
             }
-            if (tUuid.equals(player.getUuid().toString()) || tUuid.equals(fresh.ownerUuid())) {
-                IslandCommand.say(ctx, "You can't ban the island's owner.");
-                return;
-            }
-            PlayerRef online = IslandService.onlinePlayer(tUuid);
-            if (online != null && Reports.isStaff(online)) {
-                IslandCommand.say(ctx, online.getUsername() + " is staff and can't be banned. Use /report if there's a problem.");
-                return;
-            }
-            String shown = online != null ? online.getUsername() : arg;
-            if (IslandBans.isBanned(fresh, tUuid)) {
-                IslandCommand.say(ctx, shown + " is already banned from " + where + ".");
-                return;
-            }
-            // A banned player loses any trust on this island.
-            boolean hadTrust = false;
-            if (fresh.trustedPlayers().contains(tUuid)) {
-                Set<String> trusted = new HashSet<>(fresh.trustedPlayers());
-                trusted.remove(tUuid);
-                service.registry().replace(fresh.withTrusted(trusted));
-                IslandFlags.get().forgetTrustedName(fresh.id(), tUuid);
-                hadTrust = true;
-            }
-            hadTrust |= IslandTrust.removeContainers(fresh.id(), tUuid);
-            IslandBans.ban(fresh.id(), tUuid, shown);
-            IslandCommand.say(ctx, shown + " is banned from " + where + (hadTrust ? " (and no longer trusted)." : ".")
-                    + " Undo with /island unban " + shown + ".");
-            if (online != null) {
-                if (IslandBans.isInside(online, fresh)) {
-                    IslandBans.sendToLobby(online, "You are banned from " + where + ".");
-                } else {
-                    online.sendMessage(com.skyislands.social.Fr.raw(online, "[Sky Islands] You are banned from " + where + "."));
-                }
-            }
+            IslandCommand.say(ctx, ban(service, fresh, player, tUuid, arg));
         }
     }
 

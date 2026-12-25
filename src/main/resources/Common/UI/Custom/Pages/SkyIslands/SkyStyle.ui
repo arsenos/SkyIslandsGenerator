@@ -15,9 +15,9 @@ $C = "../../Common.ui";
 @Teal = #4FD1D9;
 
 // ---------------------------------------------------------------- texts
-// Hytale has no text shadow, so every text on metal has a dark outline.
-@TitleLabel = LabelStyle(FontName: "Secondary", FontSize: 24, TextColor: @Title, OutlineColor: @Night, RenderUppercase: true, RenderBold: true, LetterSpacing: 2, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 14);
-@SectionLabel = LabelStyle(FontName: "Secondary", FontSize: 14, TextColor: @Title, OutlineColor: @Night, RenderUppercase: true, RenderBold: true, LetterSpacing: 1, VerticalAlignment: Center);
+// Never use OutlineColor, in the game it draws a dark box behind every word (Sam, Dec 25, 2026).
+@TitleLabel = LabelStyle(FontName: "Secondary", FontSize: 24, TextColor: @Title, RenderUppercase: true, RenderBold: true, LetterSpacing: 2, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 14);
+@SectionLabel = LabelStyle(FontName: "Secondary", FontSize: 14, TextColor: @Title, RenderUppercase: true, RenderBold: true, LetterSpacing: 1, VerticalAlignment: Center);
 @RowLabel = LabelStyle(FontSize: 15, TextColor: @Name, RenderBold: true, VerticalAlignment: Center);
 @ValueLabel = LabelStyle(FontSize: 15, TextColor: @Title, RenderBold: true, VerticalAlignment: Center);
 @HintLabel = LabelStyle(FontSize: 14, TextColor: @Small, VerticalAlignment: Center);
@@ -28,7 +28,7 @@ $C = "../../Common.ui";
 // ---------------------------------------------------------------- keys (buttons)
 // The text moves with the key: it sits at the start (pointed at, 4 higher), the center, or the end (pressed, 4 lower) of a
 // box that is a little taller than one line.
-@KeyLabel = LabelStyle(FontName: "Secondary", FontSize: 15, TextColor: #FFFFFF, OutlineColor: @Night, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9);
+@KeyLabel = LabelStyle(FontName: "Secondary", FontSize: 15, TextColor: #FFFFFF, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9);
 @KeyUp = LabelStyle(...@KeyLabel, VerticalAlignment: Start);
 @KeyDown = LabelStyle(...@KeyLabel, VerticalAlignment: End, TextColor: #E6E0FF);
 @KeyOff = LabelStyle(...@KeyLabel, TextColor: #8F8BC0);
@@ -148,6 +148,9 @@ $C = "../../Common.ui";
 @StepPurpleKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepPurpleKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
 @StepTealKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepTealKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
 @StepRedKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepRedKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
+
+// The X in the top right corner of every page: closes the menu (ui/OpenPages.keys binds it, and #Back at the bottom).
+@CloseKey = TextButton { Style: @StepPurpleKeyStyle; Anchor: (Right: 30, Top: 62, Width: 48, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: "X"; };
 
 // ---------------------------------------------------------------- text fields, dropdowns, sliders, scrollbars
 // Hytale draws the letters and the cursor of a text field itself: only the box around them is ours.

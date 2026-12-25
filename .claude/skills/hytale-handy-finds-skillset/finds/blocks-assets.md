@@ -54,3 +54,4 @@
 - `Stars` of a weather is one round dome picture, 2048 by 2048, not see-through; a night `SkyTopColors` with alpha 00 shows it fully. Own pictures go under `Common/Sky/`. **[jar]**, loads **[server]**
 - A `.blockymodel` box finds its picture with `textureLayout.<side>.offset` in pixels; a wider texture keeps the old offsets, so boxes can be added on the right. **[server]**
 - Reading Hytale's `Assets.zip`: Git Bash's `unzip` doesn't match folders with `*`. `C:/Windows/System32/tar.exe -xf Assets.zip -C out Server/Particles` unpacks a whole folder in 3 seconds.
+- **A particle system is only drawn within its `CullDistance`** (blocks from the player). Hytale uses 30 to 3000. Our border had 64, so nobody saw it from the middle of an island. `BlendAdd` hardly shows against a bright sky; `BlendLinear` does. **[jar]**, new look **[not tested]**

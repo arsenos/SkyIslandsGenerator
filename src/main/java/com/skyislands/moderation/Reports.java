@@ -165,6 +165,9 @@ public final class Reports {
         return out;
     }
 
+    /** What {@link #submit} answers when the report went through. */
+    static final String SENT_TEXT = "Report sent to the staff.";
+
     /** Files a report. Returns the one line to show the reporter. */
     @Nonnull
     public static String submit(@Nonnull PlayerRef reporter, @Nonnull String reportedName, @Nonnull String rawReason) {
@@ -239,7 +242,7 @@ public final class Reports {
         tellStaff("New report #" + r.id + ": " + r.reporter + " reported " + r.reported + ": \"" + reason
                 + "\". See /reports view " + r.id);
         postToDiscord(r, true);
-        return "Report sent to the staff.";
+        return SENT_TEXT;
     }
 
     // ------------------------------------------------------------------ staff actions

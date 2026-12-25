@@ -172,10 +172,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
 
     /** Opens any custom page for this player (also used by the market's shop page). */
     public static void show(Store<EntityStore> store, Ref<EntityStore> ref, InteractiveCustomUIPage<?> page) {
-        Player p = store.getComponent(ref, Player.getComponentType());
-        if (p != null) {
-            p.getPageManager().openCustomPage(ref, store, page);
-        }
+        OpenPages.show(store, ref, page);
     }
 
     // ------------------------------------------------------------------ build
@@ -249,13 +246,16 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         bind(events, "#CenterMe", "me");
         bind(events, "#CenterLobby", "lobby");
         bind(events, "#Back", "back");
+        OpenPages.closeKey(events);
+        done = false;   // Back can bring this map again
+        askingWatch = false;
         bind(events, "#AutoPlace", "auto");
         bind(events, "#Build", "build");
         bind(events, "#WatchYes", "watchYes");
         bind(events, "#WatchNo", "watchNo");
 
         cmd.set("#AutoPlace.Visible", fromCreator);
-        cmd.set("#Back.Text", t(fromCreator ? "Back to creator" : "Close"));
+        cmd.set("#Back.Text", t(fromCreator ? "Back to creator" : "Back"));
         cmd.set("#Build.Text", t(fromCreator ? "Build here" : "Design island here"));
         pushInfo(cmd);
     }
@@ -274,6 +274,10 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             return;
         }
         String a = data.action;
+        if ("close".equals(a)) {   // the X; a pick that wasn't answered is dropped
+            OpenPages.close(playerRef, this);
+            return;
+        }
         if (askingWatch) {
             if ("watchYes".equals(a) || "watchNo".equals(a)) {
                 onWatchAnswer(store, "watchYes".equals(a));
@@ -419,7 +423,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
 
     private void onBack(Ref<EntityStore> ref, Store<EntityStore> store) {
         if (!fromCreator) {
-            close();
+            OpenPages.back(playerRef, this);
             return;
         }
         done = true;
@@ -520,7 +524,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         askingWatch = false;
         cmd.set("#WatchButtons.Visible", false);
         cmd.set("#BuildButtons.Visible", true);
-        cmd.set("#Back.Text", t(fromCreator ? "Back to creator" : "Close"));
+        cmd.set("#Back.Text", t(fromCreator ? "Back to creator" : "Back"));
         cmd.set("#StatusText.Visible", false);
         pushInfo(cmd);
     }

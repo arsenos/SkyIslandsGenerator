@@ -1,10 +1,10 @@
 package com.skyislands.ui;
 
-import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.modules.i18n.I18nModule;
 import com.hypixel.hytale.server.core.modules.item.ItemModule;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 
 import javax.annotation.Nonnull;
@@ -50,19 +50,23 @@ public final class Clock {
     }
 
     /**
-     * The item's own name, in the language of each player's game: the game looks it up itself. An item without a name in the
-     * language files (some of the furniture packs) shows {@code otherwise} instead of a bare key.
+     * The item's own name, in the language of this player's game. Always plain text: a menu text made of several parts
+     * (Message.join) makes Hytale's game disconnect with "couldn't set value". An item without a name in the language files
+     * shows {@code otherwise}.
      */
     @Nonnull
-    public static Message name(@Nonnull String id, @Nonnull String otherwise) {
+    public static String name(@Nonnull PlayerRef player, @Nonnull String id, @Nonnull String otherwise) {
         try {
             Item item = Item.getAssetMap().getAsset(id);
             String key = item == null ? null : item.getTranslationKey();
-            if (key != null && I18nModule.get().getMessage(I18nModule.DEFAULT_LANGUAGE, key) != null) return Message.translation(key);
-        } catch (RuntimeException ignored) {
-            // the plain name below
+            if (key == null) return otherwise;
+            String lang = player.getLanguage();
+            String own = lang == null ? null : I18nModule.get().getMessage(lang, key);
+            if (own == null) own = I18nModule.get().getMessage(I18nModule.DEFAULT_LANGUAGE, key);
+            return own == null || own.isBlank() ? otherwise : own;
+        } catch (RuntimeException e) {
+            return otherwise;
         }
-        return Message.raw(otherwise);
     }
 
     /** True while that player is on the server. */

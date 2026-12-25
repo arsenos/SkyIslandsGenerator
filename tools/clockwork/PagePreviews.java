@@ -107,6 +107,77 @@ public class PagePreviews {
         ui.set("#Title.Text", "Puffrise Isle").set("#Hint.Text", t("The name shows to visitors. Remove name clears it."));
         ui.set("#NamePanel.Visible", true).set("#NameLabel.Text", t("Island name")).set("#NameInput.Value", "Puffrise Isle");
         save("settings 3 name");
+
+        open("IslandSettingsPage");
+        tab("#TabPerms", false);
+        tab("#TabVisitors", true);
+        ui.set("#Title.Text", "Puffrise Isle").set("#Hint.Text", t("Kick sends someone to the Starter Lobby. Ban also keeps them away."));
+        String[][] v = {{"Miri", "On this island now"}, {"SableQuinn", "Kick them: are you sure?"}, {"Tomo", "Banned from this island"}, {"CloudBaker", "Online"}, {"Pim", "Visited before"}};
+        for (int i = 0; i < v.length; i++) {
+            String r = row("#Rows", i, "IslandSettingsRow");
+            ui.set(r + "#Name.Text", v[i][0]).set(r + "#Info.Text", t(v[i][1]));
+            gear(r, i != 2 && i != 4);
+            if (i == 1) {
+                key(r, "#A", "Yes, kick", true);
+                key(r, "#B", "Cancel", false);
+            } else if (i == 2) {
+                key(r, "#A", "Unban", false);
+            } else {
+                if (i == 0) key(r, "#A", "Kick", true);
+                key(r, "#B", "Ban", true);
+            }
+        }
+        ui.set("#StatusText.Text", fr ? "Lark a été renvoyé à l'île de départ." : "Lark was sent to the Starter Lobby.");
+        save("settings 4 visitors");
+    }
+
+    /** Pull #28: the pages for what could only be typed. */
+    static void typed() throws IOException {
+        open("StallPage");
+        ui.set("#PageTitle.Text", fr ? "Mon kiosque n°4" : "My stall #4").set("#Tools.Visible", true).set("#PriceBar.Visible", true).set("#Unclaim.Visible", true);
+        ui.set("#Hint.Text", fr ? "Ton kiosque n°4 : x 512 à 523, z -300 à -289 (à 24 blocs au nord-est de toi), à n'importe quelle hauteur." : "Your stall #4: x 512 to 523, z -300 to -289 (24 blocks north-east of you), any height.");
+        ui.set("#ChestText.Text", t("Put what you sell in your chest, type a price, then press Set price next to the item.")).set("#PriceInput.Value", "25");
+        ui.set("#MoneyText.Text", fr ? "Pour toi : 1 240 pièces" : "Waiting for you: 1,240 coins");
+        String[][] it = {{"Copper Lantern", "12", "25", "Furniture_Village_Lantern"}, {"Wheat Bread", "64", "", "Food_Bread"}, {"Iron Pickaxe", "0", "120", "Tool_Pickaxe_Iron"}};
+        for (int i = 0; i < it.length; i++) {
+            String r = row("#Rows", i, "StallRow");
+            ui.set(r + "#Name.Text", it[i][0]).set(r + "#Stock.Text", i == 2 ? t("Sold out") : "x" + it[i][1]).set(r + "#Icon.ItemId", it[i][3]);
+            ui.set(r + "#Price.Text", i == 1 ? t("Not for sale") : it[i][2] + (fr ? " pièces" : " coins")).set(r + "#Stop.Visible", i != 1);
+        }
+        ui.set("#StatusText.Text", t("Your stall and its prices go. Press the red button again if you are sure."));
+        save("my stall");
+
+        open("StallPage");
+        ui.set("#Claim.Visible", true).set("#PageTitle.Text", t("My stall"));
+        ui.set("#Hint.Text", fr ? "Tu n'as pas de kiosque. Le plus proche de libre : n°7." : "You don't have a stall. Nearest free one: #7 at x 512 to 523, z -300 to -289 (24 blocks north-east of you). /market claim takes the nearest free stall.");
+        save("my stall none");
+
+        open("TitlesPage");
+        ui.set("#Hint.Text", t("Titles show in front of your name in the chat. You can show two at once.")).set("#Clear.Visible", true);
+        String[][] ti = fr ? new String[][]{{"Insulaire", "Fais apparaître ta première île"}, {"Explorateur", "Visite 10 îles différentes"}, {"Pilleur", "Sois le premier à battre un boss de survie"}}
+                : new String[][]{{"Islander", "Summon your first island"}, {"Explorer", "Visit 10 different islands"}, {"Raider", "Be first to beat a survival boss"}};
+        for (int i = 0; i < ti.length; i++) {
+            String r = row("#Rows", i, "IslandSettingsRow");
+            ui.set(r + "#Name.Text", ti[i][0]).set(r + "#Info.Text", ti[i][1]);
+            gear(r, i < 2);
+            key(r, "#A", i < 2 ? "Hide" : "Show", i < 2);
+        }
+        ui.set("#StatusText.Text", fr ? "Titres affichés : [Insulaire] [Explorateur]" : "Titles shown: [Islander] [Explorer]");
+        save("titles");
+
+        open("ReportPage");
+        ui.set("#Hint.Text", t("Only the staff sees it. Pick a player, or type the name of someone who left.")).set("#NameInput.Value", "Tomo").set("#ReasonInput.Value", fr ? "A cassé ma ferme" : "Broke my farm");
+        String[] on = {"CloudBaker", "Miri", "Tomo"};
+        for (int i = 0; i < on.length; i++) {
+            String r = row("#Rows", i, "IslandSettingsRow");
+            ui.set(r + "#Name.Text", on[i]).set(r + "#Info.Text", t("Online"));
+            gear(r, true);
+            key(r, "#A", "Pick", false);
+        }
+        save("report");
+
+        open("RideSkipPage");
+        save("skip");
     }
 
     static void chests() throws IOException {
@@ -139,7 +210,6 @@ public class PagePreviews {
                 : new String[]{"1. Go to the market island with /i market.", "2. Click the sign of a free stall. /market claim takes the nearest one for you instead.",
                 "3. The stall is yours: only you can build there. /market where tells you where it is.", "4. Done with it? Empty its chest, then /market unclaim."};
         for (int i = 0; i < l.length; i++) ui.set(row("#Rows", i, "WelcomeRow") + "#Text.Text", l[i]);
-        ui.set("#Shop.Visible", true);
         save("market guide");
 
         open("MarketShopPage");
@@ -400,6 +470,7 @@ public class PagePreviews {
         pages.put("chests", PagePreviews::chests);
         pages.put("language", PagePreviews::language);
         pages.put("market", PagePreviews::market);
+        pages.put("typed", PagePreviews::typed);
         pages.put("welcome", PagePreviews::welcome);
         pages.put("creator", PagePreviews::creator);
         pages.put("map", PagePreviews::map);

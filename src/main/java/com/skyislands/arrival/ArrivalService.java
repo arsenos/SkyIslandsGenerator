@@ -141,6 +141,8 @@ public final class ArrivalService {
         Vector3d boatPos;
         boolean approachTitle;
         long jumpedAt;
+        /** Pull #28: the Skip key on the screen, or null. */
+        RideSkipPage skipPage;
 
         Flight(UUID player, World world, boolean replay) {
             this.player = player;
@@ -501,6 +503,20 @@ public final class ArrivalService {
         } else {
             p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Type /skip to go straight to the lobby.").color(com.skyislands.social.Tone.HELP.hex));
         }
+        if (config.skipButton) {
+            try {
+                f.skipPage = RideSkipPage.open(p, pref, store);
+            } catch (RuntimeException | LinkageError e) {
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Arrival: the Skip button couldn't open; /skip still works");
+            }
+        }
+    }
+
+    /** World thread. Takes the Skip key off the screen, if it's still there. */
+    private static void hideSkip(Flight f, PlayerRef p) {
+        RideSkipPage page = f.skipPage;
+        f.skipPage = null;
+        if (page != null) com.skyislands.ui.OpenPages.close(p, page);
     }
 
     private static void tickFly(Flight f, PlayerRef p, Ref<EntityStore> pref, Store<EntityStore> store, long now) {
@@ -535,6 +551,7 @@ public final class ArrivalService {
     }
 
     private static void jump(Flight f, PlayerRef p, Ref<EntityStore> pref, Store<EntityStore> store, long now) {
+        hideSkip(f, p);
         RideService.dismount(p);   // on this thread: the mount is gone before the push below
         f.phase = Phase.FALL;
         f.phaseStart = now;
@@ -616,6 +633,7 @@ public final class ArrivalService {
      */
     private static void fallBack(Flight f, PlayerRef p, @Nullable String message) {
         FLIGHTS.remove(f.player, f);
+        hideSkip(f, p);
         try {
             if (f.boat != null && RideService.isSeatedOn(p, f.boat)) RideService.dismount(p);
         } catch (RuntimeException | LinkageError ignored) {
@@ -637,6 +655,7 @@ public final class ArrivalService {
     /** World thread. The ride stops where they are (they were moved elsewhere); no page. */
     private static void abort(Flight f, PlayerRef p) {
         FLIGHTS.remove(f.player, f);
+        hideSkip(f, p);
         try {
             if (f.boat != null && RideService.isSeatedOn(p, f.boat)) RideService.dismount(p);
         } catch (RuntimeException | LinkageError ignored) {
