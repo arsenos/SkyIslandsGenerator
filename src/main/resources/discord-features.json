@@ -422,11 +422,11 @@
      "icon": "🏚️",
      "en": {
       "name": "Ruins",
-      "text": "14 kinds, like temples, an abandoned village, crashed sky ships or giant skeletons. You choose how broken they are."
+      "text": "16 kinds, like temples, an abandoned village, crashed sky ships or giant skeletons. You choose how broken they are."
      },
      "fr": {
       "name": "Ruines",
-      "text": "14 sortes, comme des temples, un village abandonné, des navires volants écrasés ou des squelettes géants. Tu choisis à quel point elles sont brisées."
+      "text": "16 sortes, comme des temples, un village abandonné, des navires volants écrasés ou des squelettes géants. Tu choisis à quel point elles sont brisées."
      },
      "state": "ok"
     }
@@ -1229,11 +1229,11 @@
      "icon": "🔥",
      "en": {
       "name": "Safe start",
-      "text": "Nobody can build or break near the spawn. Torches show where that ends."
+      "text": "Nobody can build or break near the spawn. Crystal lights show where that ends."
      },
      "fr": {
       "name": "Départ protégé",
-      "text": "Personne ne peut construire ni briser près du point d'arrivée. Des torches montrent où ça finit."
+      "text": "Personne ne peut construire ni briser près du point d'arrivée. Des lampes de cristal montrent où ça finit."
      },
      "state": "ok"
     },
@@ -1433,6 +1433,19 @@
       "text": "Il neige du 1er décembre au 7 janvier."
      },
      "state": "ok"
+    },
+    {
+     "icon": "⚙️",
+     "en": {
+      "name": "A Clockwork lobby",
+      "text": "Boards in copper and gold, a big gear where you land, and four shrines with crystals."
+     },
+     "fr": {
+      "name": "Une île de départ mécanique",
+      "text": "Des tableaux en cuivre et en or, un grand engrenage où tu atterris, et quatre sanctuaires avec des cristaux."
+     },
+     "state": "ok",
+     "since": "0.19.0"
     }
    ]
   }

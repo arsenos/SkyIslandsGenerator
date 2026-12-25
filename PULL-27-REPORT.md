@@ -16,7 +16,7 @@ Branch `pull-27`, on top of `pull-26`. Not merged. This is the last pull of the 
 | 8 | Trophy of the island of the week | Marble with a cup | Copper and gold gear plinth with a purple crystal, the cup stays |
 | 9 | Starter chest | On the grass | On a gold block with copper around it. The bird that brings a delivery stays: it's Hytale's animal |
 | 10 | Balloons (6 colors), boat, gondola | Painted cloth and wood | Brass bands, rivets, crystal lanterns, a night-blue sail with a gold gear. The gear turns on the balloon and the boat |
-| 11 | Two new structures in the island creator | 15 kinds | Plus Clockwork towers (a gear on every side, a stair inside) and Giant gears. Only on islands made after this version |
+| 11 | Two new structures in the island creator | 14 kinds | Plus Clockwork towers (a gear on every side, a stair inside) and Giant gears. Only on islands made after this version |
 | 12 | Cliffs of new islands | Plain rock | Thin copper-colored veins with a few glowing crystals. It's red sandstone, not copper ore: islands still give no ore |
 
 Clouds and the sky whale stay as they are: they're the calm part of the sky.
@@ -45,7 +45,7 @@ By themselves: the reset sign at every start, the return gate and edge lights wi
 
 ## Texts
 
-English and French for every new text. New on the Discord feature list: five entries (towers and gears, veins, vehicles, market, gate). What's new: three lines. Testing Checklist: 15 new tests in "16. The Clockwork look".
+English and French for every new text. New on the Discord feature list: six entries (towers and gears, veins, vehicles, market, gate, lobby), and two old ones put right (16 kinds of ruins, crystal lights). What's new: three lines. Testing Checklist: 15 new tests in "16. The Clockwork look".
 
 ## Tests
 
