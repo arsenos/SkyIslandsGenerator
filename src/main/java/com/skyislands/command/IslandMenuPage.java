@@ -164,7 +164,10 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
         chatButtons(cmd, events);
         boolean make = service.canCreateAnother(player);
         cmd.set("#Make.Visible", make && owner);
-        cmd.set("#MakeBig.Visible", make && !owner);
+        // Pull #29: a row without keys takes no room, so what's left stays in the middle
+        cmd.set("#Row0.Visible", make && !owner);
+        for (String row : List.of("#Row1", "#Row3", "#Row4", "#Row5")) cmd.set(row + ".Visible", owner);
+        cmd.set("#Row6.Visible", com.skyislands.cards.Cards.ready());
         bind(events, "#Make", "make");
         bind(events, "#MakeBig", "make");
         bind(events, "#Close", "close");

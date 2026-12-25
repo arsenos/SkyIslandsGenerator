@@ -53,42 +53,26 @@ Group #Frame {
   Group { Anchor: (Left: 450, Top: 282, Width: 520, Height: 22); Background: "ClockRule.png"; }
   Label #Hint { Anchor: (Left: 460, Top: 306, Width: 500, Height: 40); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
 
+  // Pull #29: each group stands in the middle between the hint and Return to lobby, also when keys are hidden. In a row of two, a key alone stands in the middle.
   Group #Page0 {
-    Anchor: (Left: 426, Top: 358, Width: 568, Height: 368);
+    Anchor: (Left: 426, Top: 354, Width: 568, Height: 386);
+    LayoutMode: Middle;
     Visible: false;
     // for a player without an island: one big key
-    $S.@GoldKey #MakeBig { @Text = "Make my island"; @Anchor = (Left: 74, Top: 70, Width: 420); Visible: false; }
-    Group {
-      LayoutMode: Top;
-      Anchor: (Left: 0, Top: 0, Width: 283, Height: 276);
-      $S.@SmallPurpleKey #Home { @Text = "Go home"; }
-      $S.@SmallTealKey #Info { @Text = "Island info"; }
-      $S.@SmallTealKey #Perms { @Text = "Visitor settings"; }
-      $S.@SmallTealKey #Trust { @Text = "Trusted players"; }
-      $S.@SmallTealKey #Partners { @Text = "Partners"; }
-      $S.@SmallTealKey #Name { @Text = "Name and arrival"; }
-    }
-    Group {
-      LayoutMode: Top;
-      Anchor: (Right: 0, Top: 0, Width: 283, Height: 276);
-      $S.@SmallGoldKey #Make { @Text = "Make my island"; }
-      $S.@SmallTealKey #Visitors { @Text = "Who visited"; }
-      $S.@SmallTealKey #Log { @Text = "Block log"; }
-      $S.@SmallTealKey #Border { @Text = "Show my border"; }
-      $S.@SmallTealKey #Characters { @Text = "Character Cards"; }
-      $S.@SmallTealKey #Card { @Text = "Island Cards"; }
-    }
-    Group {
-      LayoutMode: Top;
-      Anchor: (Left: 0, Right: 0, Top: 276, Height: 92);
-      $S.@SmallTealKey #SetVisit { @Text = "Visitors arrive where I stand"; }
-      $S.@SmallTealKey #SetVisitSpawn { @Text = "Visitors arrive at the island spawn"; }
-    }
+    Group #Row0 { Anchor: (Height: 66); Visible: false; $S.@GoldKey #MakeBig { @Text = "Make my island"; @Anchor = (Left: 74, Top: 0, Width: 420); } }
+    Group #Row1 { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallPurpleKey #Home { @Text = "Go home"; @Anchor = (Width: 283); } $S.@SmallGoldKey #Make { @Text = "Make my island"; @Anchor = (Width: 283); } }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Info { @Text = "Island info"; @Anchor = (Width: 283); } $S.@SmallTealKey #Visitors { @Text = "Who visited"; @Anchor = (Width: 283); } }
+    Group #Row3 { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Perms { @Text = "Visitor settings"; @Anchor = (Width: 283); } $S.@SmallTealKey #Log { @Text = "Block log"; @Anchor = (Width: 283); } }
+    Group #Row4 { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Trust { @Text = "Trusted players"; @Anchor = (Width: 283); } $S.@SmallTealKey #Border { @Text = "Show my border"; @Anchor = (Width: 283); } }
+    Group #Row5 { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Partners { @Text = "Partners"; @Anchor = (Width: 283); } $S.@SmallTealKey #Name { @Text = "Name and arrival"; @Anchor = (Width: 283); } }
+    Group #Row6 { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Characters { @Text = "Character Cards"; @Anchor = (Width: 283); } $S.@SmallTealKey #Card { @Text = "Island Cards"; @Anchor = (Width: 283); } }
+    $S.@SmallTealKey #SetVisit { @Text = "Visitors arrive where I stand"; }
+    $S.@SmallTealKey #SetVisitSpawn { @Text = "Visitors arrive at the island spawn"; }
   }
 
   Group #Page1 {
-    Anchor: (Left: 426, Top: 358, Width: 568, Height: 360);
-    LayoutMode: Top;
+    Anchor: (Left: 426, Top: 354, Width: 568, Height: 386);
+    LayoutMode: Middle;
     Visible: false;
     $S.@PurpleKey #List { @Text = "Islands to visit"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #Map { @Text = "Island map"; @Anchor = (Left: 74, Width: 420); }
@@ -97,54 +81,29 @@ Group #Frame {
   }
 
   Group #Page2 {
-    Anchor: (Left: 426, Top: 358, Width: 568, Height: 360);
+    Anchor: (Left: 426, Top: 354, Width: 568, Height: 386);
+    LayoutMode: Middle;
     Visible: false;
-    Group {
-    LayoutMode: Top;
-    Anchor: (Left: 0, Right: 0, Top: 0, Height: 180);
     $S.@GoldKey #Vote { @Text = "Vote for this island"; @Anchor = (Left: 74, Width: 420); }
     $S.@TealKey #Bounties { @Text = "Sky Bounties"; @Anchor = (Left: 74, Width: 420); }
     $S.@TealKey #TurnIn { @Text = "Hand in items"; @Anchor = (Left: 74, Width: 420); }
-    }
-    Group {
-      LayoutMode: Top;
-      Anchor: (Left: 0, Top: 190, Width: 283, Height: 92);
-      $S.@SmallTealKey #Top { @Text = "Top islands"; }
-      $S.@SmallTealKey #BountyTop { @Text = "Bounty ranking"; }
-    }
-    Group {
-      LayoutMode: Top;
-      Anchor: (Right: 0, Top: 190, Width: 283, Height: 92);
-      $S.@SmallTealKey #Achievements { @Text = "Achievements"; }
-      $S.@SmallTealKey #Stats { @Text = "My stats"; }
-    }
+    Group { Anchor: (Height: 10); }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Top { @Text = "Top islands"; @Anchor = (Width: 283); } $S.@SmallTealKey #Achievements { @Text = "Achievements"; @Anchor = (Width: 283); } }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #BountyTop { @Text = "Bounty ranking"; @Anchor = (Width: 283); } $S.@SmallTealKey #Stats { @Text = "My stats"; @Anchor = (Width: 283); } }
   }
 
   Group #Page3 {
-    Anchor: (Left: 426, Top: 358, Width: 568, Height: 360);
+    Anchor: (Left: 426, Top: 354, Width: 568, Height: 386);
+    LayoutMode: Middle;
     Visible: false;
-    Group {
-    LayoutMode: Top;
-    Anchor: (Left: 0, Right: 0, Top: 0, Height: 60);
     $S.@GoldKey #Checklist { @Text = "First steps"; @Anchor = (Left: 74, Width: 420); }
-    }
-    Group {
-      LayoutMode: Top;
-      Anchor: (Left: 0, Top: 70, Width: 283, Height: 184);
-      $S.@SmallTealKey #Welcome { @Text = "Replay the arrival"; }
-      $S.@SmallTealKey #MarketHelp { @Text = "Market guide"; }
-      $S.@SmallTealKey #Rules { @Text = "Server rules"; }
-      $S.@SmallTealKey #Commands { @Text = "All commands"; }
-    }
-    Group {
-      LayoutMode: Top;
-      Anchor: (Right: 0, Top: 70, Width: 283, Height: 184);
-      $S.@SmallTealKey #Lang { @Text = "Language"; }
-      $S.@SmallTealKey #ChatEn { @Text = "English chat"; }
-      $S.@SmallTealKey #ChatFr { @Text = "French chat"; }
-      $S.@SmallPurpleKey #Discord { @Text = "Our Discord"; }
-    }
-    $S.@SmallRedKey #Report { @Text = "Report a player"; @Anchor = (Left: 142, Top: 262, Width: 284); }
+    Group { Anchor: (Height: 10); }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Welcome { @Text = "Replay the arrival"; @Anchor = (Width: 283); } $S.@SmallTealKey #Lang { @Text = "Language"; @Anchor = (Width: 283); } }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #MarketHelp { @Text = "Market guide"; @Anchor = (Width: 283); } $S.@SmallTealKey #ChatEn { @Text = "English chat"; @Anchor = (Width: 283); } }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Rules { @Text = "Server rules"; @Anchor = (Width: 283); } $S.@SmallTealKey #ChatFr { @Text = "French chat"; @Anchor = (Width: 283); } }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Commands { @Text = "All commands"; @Anchor = (Width: 283); } $S.@SmallPurpleKey #Discord { @Text = "Our Discord"; @Anchor = (Width: 283); } }
+    Group { Anchor: (Height: 8); }
+    $S.@SmallRedKey #Report { @Text = "Report a player"; @Anchor = (Left: 142, Width: 284); }
   }
 
   // Pull #29: under every group of keys, so the way back to the lobby is always in sight

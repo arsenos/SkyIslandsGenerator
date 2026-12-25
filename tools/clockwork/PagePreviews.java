@@ -376,6 +376,13 @@ public class PagePreviews {
             ui.set("#Page" + k + ".Visible", true).set("#TabOn" + k + ".Visible", true).set("#TabGear" + k + ".Visible", false).set("#Hint.Text", t(hints[k]));
             save("menu " + (k + 1));
         }
+        for (boolean make : new boolean[]{true, false}) {   // no island yet; an owner who can't make another
+            open("IslandMenuPage");
+            ui.set("#Page0.Visible", true).set("#TabOn0.Visible", true).set("#TabGear0.Visible", false).set("#Hint.Text", t(make ? "You don't have an island yet. Press Make my island to start." : hints[0]));
+            if (make) for (String id : new String[]{"#Row1", "#Row3", "#Row4", "#Row5", "#Visitors", "#Card", "#SetVisit", "#SetVisitSpawn"}) ui.set(id + ".Visible", false);
+            ui.set("#Row0.Visible", make).set("#Make.Visible", false);
+            save(make ? "menu 1 no island" : "menu 1 one island");
+        }
         open("IslandListPage");
         ui.append("#Rows", P + "IslandListRow.ui");
         ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("#Rows[0] #Votes.Text", "14").set("#Rows[0] #Info.Text", t("Crystal Caverns") + ", 180").set("#Rows[0] #Visit.Text", t("Visit")).set("#Rows[0] #Vote.Text", t("Vote"));

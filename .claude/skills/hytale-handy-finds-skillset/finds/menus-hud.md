@@ -65,6 +65,8 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
   We use plain Strings only. An item's name: `I18nModule.get().getMessage(player.getLanguage(), item.getTranslationKey())`, else `DEFAULT_LANGUAGE`. `ui/Clock.name` wraps it. **[jar]**
 - **A menu crash shows in the game's own log**, not the server's: `%APPDATA%/Hytale/UserData/Logs/*_client.log`, search "Disconnecting with error". **[ran]**
 - `ScrollbarStyle`: `Size`, `Spacing`, `OnlyVisibleWhenHovered`, `Background`, `Handle`, `HoveredHandle`, `DraggedHandle`. **[jar]**
+- **Centering:** `LayoutMode: Middle` stacks from top to bottom and centers the stack; `Center` does it from left to right. Hidden parts take no room, so what's left stays centered
+  (Hytale's own menus use both about 60 times). A row whose keys are all hidden must be hidden too. **[jar]**
 - A `Label` with `Wrap: true` and no height grows with its text inside a `LayoutMode: Top` group. **[jar]**
 - A key can't change its colour from Java: put it in the file once per colour and switch `Visible` (`ui/Clock.tab`, `Clock.key`).
 - The documentation: hytalemodding.dev, "Official Documentation", "Custom UI", "Type Documentation".
