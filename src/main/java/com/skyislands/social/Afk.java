@@ -52,7 +52,7 @@ public final class Afk {
         Seen s = LAST.get(id);
         if (s != null) LAST.put(id, new Seen(s.x, s.y, s.z, System.currentTimeMillis()));
         WARNED.remove(id);
-        if (TAGGED.remove(id)) setNameplate(player, player.getUsername());
+        if (TAGGED.remove(id)) setNameplate(player, false);
     }
 
     public static void forget(@Nonnull UUID id) {
@@ -80,6 +80,7 @@ public final class Afk {
         LAST.keySet().retainAll(now_);
         TAGGED.retainAll(now_);
         WARNED.retainAll(now_);
+        OWN.keySet().retainAll(now_);
         for (UUID id : now_) {
             if (!was.contains(id)) LAST.remove(id);
         }
@@ -103,7 +104,7 @@ public final class Afk {
                 continue;
             }
             long idle = Math.max(0L, now - s.since);
-            if (idle >= tagAfter && TAGGED.add(id)) setNameplate(p, "[AFK] " + p.getUsername());
+            if (idle >= tagAfter && TAGGED.add(id)) setNameplate(p, true);
             boolean staff = IslandProtection.isAdmin(p) || p.hasPermission(com.skyislands.moderation.Moderation.MODERATOR_PERMISSION);
             if (staff || kickAfter <= 0) continue;
             if (idle >= kickAfter - 60_000L && WARNED.add(id)) Lang.say(p, "afk.soon");
@@ -114,7 +115,11 @@ public final class Afk {
         }
     }
 
-    private static void setNameplate(PlayerRef p, String text) {
+    /** The colors players had before they went away (only the ones that had one). */
+    private static final java.util.Map<UUID, com.hypixel.hytale.protocol.Color> OWN = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Pull #25: "[AFK] Name" in gray, and back to the name in the player's own color (it used to lose that color). */
+    private static void setNameplate(PlayerRef p, boolean away) {
         try {
             World w = Universe.get().getWorld(p.getWorldUuid());
             if (w == null) return;
@@ -122,7 +127,16 @@ public final class Afk {
                 Ref<EntityStore> ref = p.getReference();
                 if (ref == null || !ref.isValid()) return;
                 Store<EntityStore> store = ref.getStore();
-                store.putComponent(ref, Nameplate.getComponentType(), new Nameplate(text));
+                Nameplate now = store.getComponent(ref, Nameplate.getComponentType());
+                Nameplate next = away ? com.skyislands.util.Names.plate("[AFK] " + p.getUsername(), com.skyislands.util.Names.AWAY)
+                        : new Nameplate(p.getUsername());
+                if (away) {
+                    if (now != null && now.getColor() != null) OWN.put(p.getUuid(), now.getColor());
+                } else {
+                    var own = OWN.remove(p.getUuid());
+                    if (own != null) next.setColor(own);
+                }
+                store.putComponent(ref, Nameplate.getComponentType(), next);
             });
         } catch (RuntimeException e) {
             SocialStore.LOG.at(Level.FINE).withCause(e).log("[SkyIslands] AFK nameplate failed");

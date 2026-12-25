@@ -66,7 +66,7 @@ final class WaypointBoard {
             String text = lines.get(i);
             if (text.equals(shown.get(i))) continue;
             try {
-                store.putComponent(refs.get(i), Nameplate.getComponentType(), new Nameplate(text));
+                store.putComponent(refs.get(i), Nameplate.getComponentType(), com.skyislands.util.Names.line(text));
                 shown.set(i, text);
             } catch (RuntimeException e) {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not update a waypoint line");
@@ -92,7 +92,7 @@ final class WaypointBoard {
                         holder.ensureComponent(Invulnerable.getComponentType());
                         holder.ensureComponent(EntityStore.REGISTRY.getNonSerializedComponentType());
                         holder.putComponent(EntityScaleComponent.getComponentType(), new EntityScaleComponent(SCALE));
-                        holder.putComponent(Nameplate.getComponentType(), new Nameplate(text));
+                        holder.putComponent(Nameplate.getComponentType(), com.skyislands.util.Names.line(text));
                     }, null);
             if (pair == null) return null;
             Ref<EntityStore> ref = pair.first();
@@ -101,7 +101,7 @@ final class WaypointBoard {
             store.ensureComponent(ref, Invulnerable.getComponentType());
             store.ensureComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType());
             store.putComponent(ref, EntityScaleComponent.getComponentType(), new EntityScaleComponent(SCALE));
-            store.putComponent(ref, Nameplate.getComponentType(), new Nameplate(text));
+            store.putComponent(ref, Nameplate.getComponentType(), com.skyislands.util.Names.line(text));
             return ref;
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not spawn a waypoint line");

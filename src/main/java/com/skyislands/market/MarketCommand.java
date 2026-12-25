@@ -129,23 +129,16 @@ public final class MarketCommand extends AbstractCommandCollection {
                 say(ctx, "The " + MarketService.ISLAND + " isn't ready yet. Try again in a minute.");
                 return;
             }
-            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "=== Market island stalls (" + all.size() + " of " + g.count() + " taken) ===")
-                    .color("#ffd84a").bold(true));
-            if (all.isEmpty()) {
-                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "None yet. /market claim takes one."));
-                return;
-            }
+            // Pull #25: a page, and all stalls instead of the first 20
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Market stalls").progress(all.size(), g.count())
+                    .hint(all.isEmpty() ? "None yet. /market claim takes one." : "Browse one: /market shop <number>. Get there: /i market.")
+                    .go("Go to the market", "island market");
             double[] pos = MarketService.position(player);
-            int shown = 0;
             for (MarketService.Stall s : all) {
-                if (shown++ >= 20) {
-                    ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "... and " + (all.size() - 20) + " more."));
-                    break;
-                }
-                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "#" + (s.index + 1) + " " + s.ownerName + ": " + s.prices.size()
-                        + (s.prices.size() == 1 ? " offer" : " offers") + "  (" + MarketService.where(g, s.index, pos) + ")"));
+                sheet.line(com.skyislands.ui.Sheet.Gem.TEAL, "#" + (s.index + 1) + " " + s.ownerName + ": " + s.prices.size()
+                        + (s.prices.size() == 1 ? " offer" : " offers"), MarketService.where(g, s.index, pos));
             }
-            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "Browse one: /market shop <number>. Get there: /i market.").color("#7fd4ff"));
+            sheet.open(ctx);
         }
     }
 

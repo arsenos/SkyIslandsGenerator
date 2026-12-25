@@ -44,6 +44,11 @@ public final class DailyReward {
     private DailyReward() {
     }
 
+    /** How many days in a row the reward keeps changing. */
+    static int days() {
+        return rewards.size();
+    }
+
     public static void load(@Nonnull Path dataDir) {
         Path file = dataDir.resolve("daily-rewards.json");
         List<Reward> out = new ArrayList<>();
@@ -103,7 +108,7 @@ public final class DailyReward {
         d.lastRewardDay = today;
         d.streak = streak;
         SocialStore.savePlayers();
-        Lang.say(player, "reward.daily", streak, r.amount() + " x " + r.item().replace('_', ' '));
+        Notice.GIFT.show(player, Lang.t(player, "reward.daily", streak, r.amount() + " x " + r.item().replace('_', ' ')));
         Achievements.check(player);
     }
 }

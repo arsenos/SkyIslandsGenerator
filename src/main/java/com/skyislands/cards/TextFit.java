@@ -4,7 +4,7 @@ package com.skyislands.cards;
  * Pull #22: guesses how many lines a text takes on a card, so a very wide one can be shown in a smaller size instead of
  * running over the border. The widths are those of the game's own font (Nunito Sans), rounded up a little. Plain Java.
  */
-final class TextFit {
+public final class TextFit {
 
     /** Height of one line, for one unit of font size. */
     private static final double LINE = 1.364;
@@ -27,7 +27,7 @@ final class TextFit {
         return text.codePoints().mapToDouble(TextFit::width).sum() * size;
     }
 
-    static int lines(String text, int size, int boxWidth) {
+    public static int lines(String text, int size, int boxWidth) {
         if (text.isBlank()) return 0;
         int lines = 1;
         double x = 0;
@@ -44,7 +44,7 @@ final class TextFit {
         return lines;
     }
 
-    static boolean fits(String text, int size, int boxWidth, int boxHeight) {
+    public static boolean fits(String text, int size, int boxWidth, int boxHeight) {
         return lines(text, size, boxWidth) * size * LINE <= boxHeight;
     }
 }

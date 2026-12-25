@@ -370,7 +370,7 @@ public final class ChatFilter {
         Long last = LAST_WARN.get(player.getUuid());
         if (last != null && now - last < WARN_GAP_MS) return;
         LAST_WARN.put(player.getUuid(), now);
-        player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + text).color("#ff9c9c"));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + text).color(com.skyislands.social.Tone.NO.hex));
     }
 
     private static boolean isSpam(UUID id, String text) {

@@ -145,7 +145,7 @@ public final class Reports {
 
     static void tellStaff(@Nonnull String text) {
         try {
-            Message m = Message.raw(ModIO.PREFIX + text).color("#ffd27f");
+            Message m = Message.raw(ModIO.PREFIX + text).color(com.skyislands.social.Tone.NEWS.hex);
             for (PlayerRef p : Universe.get().getPlayers()) {
                 if (isStaff(p)) p.sendMessage(m);
             }

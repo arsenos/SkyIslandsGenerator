@@ -495,3 +495,6 @@ You can't fly away during a fight. Try again in {}. => Tu ne peux pas t'envoler 
 Nobody is banned from {}. => Personne n'est banni de {}.
 [SkyIslands] Only admins can open the Testing Checklist. => [SkyIslands] Seuls les admins peuvent ouvrir la liste de tests.
 [SkyIslands] The Testing Checklist could not be opened. The log has why. => [SkyIslands] La liste de tests n'a pas pu s'ouvrir. Le journal dit pourquoi.
+You voted for {}. => Tu as voté pour {}.
+Your vote this week has moved to {}. => Ton vote de la semaine est maintenant pour {}.
+It now has {} vote(s). Week {}. => Elle a maintenant {} vote(s). Semaine {}.

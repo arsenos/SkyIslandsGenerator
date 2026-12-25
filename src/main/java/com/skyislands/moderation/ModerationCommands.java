@@ -92,7 +92,7 @@ public final class ModerationCommands {
         ChatFilter.mute(target.getUuid().toString(), target.getUsername(), min);
         String how = min > 0 ? " for " + min + " minute(s)" : " until unmuted";
         say(ctx, target.getUsername() + " is muted" + how + "." + offNote());
-        target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] You have been muted" + how + ". See /i rules.").color("#ff9c9c"));
+        target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] You have been muted" + how + ". See /i rules.").color(com.skyislands.social.Tone.NO.hex));
     }
 
     static final class Unmute extends CommandBase {

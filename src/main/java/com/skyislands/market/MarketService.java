@@ -947,7 +947,7 @@ public final class MarketService {
         pay(id, owner.getUsername(), owed, "stall earnings").whenComplete((ok, err) -> {
             if (err == null && Boolean.TRUE.equals(ok)) {
                 saveAsync();
-                owner.sendMessage(com.skyislands.social.Fr.raw(owner, PREFIX + "Paid out " + currency.format(owed) + " from your stall sales.").color("#9cff9c"));
+                com.skyislands.social.Notice.COIN.show(owner, "Paid out " + currency.format(owed) + " from your stall sales.");
             } else {
                 addPending(me, owed);   // a real failure: it waits and is tried again
             }
@@ -983,7 +983,7 @@ public final class MarketService {
         }
         if (notes == null || notes.isEmpty()) return;
         saveAsync();
-        player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "While you were away, your stall sold:").color("#ffd84a"));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "While you were away, your stall sold:").color(com.skyislands.social.Tone.NEWS.hex));
         for (String n : notes) player.sendMessage(com.skyislands.social.Fr.raw(player, "  " + n));
     }
 
@@ -1180,7 +1180,7 @@ public final class MarketService {
             pay(o.getUuid(), o.getUsername(), price, "a stall sale").whenComplete((ok, err) -> {
                 boolean done = err == null && Boolean.TRUE.equals(ok);
                 if (!done) addPending(seller, price);
-                o.sendMessage(com.skyislands.social.Fr.raw(o, PREFIX + "Stall sale: " + line + (done ? "" : " (kept for you: /market earnings)")).color("#9cff9c"));
+                com.skyislands.social.Notice.COIN.show(o, "Stall sale: " + line + (done ? "" : " (kept for you: /market earnings)"));
             });
         }
         LOG.at(Level.INFO).log("[SkyIslands] Market sale at stall #" + (index + 1) + ": " + line);
@@ -1400,7 +1400,7 @@ public final class MarketService {
                         holder.ensureComponent(Frozen.getComponentType());
                         holder.ensureComponent(Invulnerable.getComponentType());
                         holder.ensureComponent(EntityStore.REGISTRY.getNonSerializedComponentType());
-                        if (name != null) holder.putComponent(Nameplate.getComponentType(), new Nameplate(name));
+                        if (name != null) holder.putComponent(Nameplate.getComponentType(), com.skyislands.util.Names.plate(name, com.skyislands.util.Names.GOLD));
                     }, null);
             if (pair == null) return null;
             Ref<EntityStore> ref = pair.first();
@@ -1408,7 +1408,7 @@ public final class MarketService {
             store.ensureComponent(ref, Frozen.getComponentType());
             store.ensureComponent(ref, Invulnerable.getComponentType());
             store.ensureComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType());
-            if (name != null) store.putComponent(ref, Nameplate.getComponentType(), new Nameplate(name));
+            if (name != null) store.putComponent(ref, Nameplate.getComponentType(), com.skyislands.util.Names.plate(name, com.skyislands.util.Names.GOLD));
             return ref;
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Market: could not spawn a stall keeper (" + role + ")");

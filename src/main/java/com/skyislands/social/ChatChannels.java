@@ -35,7 +35,7 @@ public final class ChatChannels {
     /** Pull #21: talking to both chats at once. */
     public static final String ALL = "all";
     private static final String TALK = "talk:";
-    static final String BLUE = "#5aa9ff", RED = "#ff6b6b";
+    static final String BLUE = "#5aa9ff", RED = Tone.NO.hex;
     /** The chat each player picked with /en, /fr or /all; nobody here = the chat of their language, as before. */
     private static final Map<UUID, String> TALKS = new ConcurrentHashMap<>();
     /** Players who were just asked "turn that chat on?": which chat, and until when Y or N counts. */

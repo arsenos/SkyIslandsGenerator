@@ -176,8 +176,8 @@ public final class VoteCommands {
             }
             int n = VoteService.numberOf(plot);
             String desc = com.skyislands.social.Visits.labelOr(plot, plot.ownerName() + "'s island #" + Math.max(1, n));
-            IslandCommand.say(ctx, (previous != null && !previous.equals(plot.id()) ? "Your vote this week has moved to " : "You voted for ")
-                    + desc + ". It now has " + VoteService.votesFor(plot.id()) + " vote(s). Week " + VoteService.week() + ".");
+            com.skyislands.social.Notice.VOTE.show(player, (previous != null && !previous.equals(plot.id()) ? "Your vote this week has moved to " : "You voted for ")
+                    + desc + ".", "It now has " + VoteService.votesFor(plot.id()) + " vote(s). Week " + VoteService.week() + ".");
         }
     }
 
@@ -195,25 +195,26 @@ public final class VoteCommands {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            IslandCommand.say(ctx, "Most admired islands, week " + VoteService.week() + ":");
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Top islands")
+                    .hint("Most admired islands, week " + VoteService.week() + ":").go("Vote for this island", "island vote");
             List<VoteService.Entry> ranked = VoteService.ranking();
-            if (ranked.isEmpty()) {
-                IslandCommand.say(ctx, "No votes yet. Stand on an island and use /island vote.");
-            }
-            for (int i = 0; i < Math.min(5, ranked.size()); i++) {
+            if (ranked.isEmpty()) sheet.line(com.skyislands.ui.Sheet.Gem.OFF, "No votes yet. Stand on an island and use /island vote.", "");
+            for (int i = 0; i < Math.min(10, ranked.size()); i++) {
                 VoteService.Entry e = ranked.get(i);
-                IslandCommand.say(ctx, (i + 1) + ". " + com.skyislands.social.Visits.labelOr(e.plot(), e.plot().ownerName() + ", island #" + Math.max(1, e.number()))
-                        + " - " + e.votes() + " vote" + (e.votes() == 1 ? "" : "s"));
+                sheet.line(i == 0 ? com.skyislands.ui.Sheet.Gem.GOLD : com.skyislands.ui.Sheet.Gem.TEAL, (i + 1) + ". "
+                        + com.skyislands.social.Visits.labelOr(e.plot(), e.plot().ownerName() + ", island #" + Math.max(1, e.number())),
+                        e.votes() + (e.votes() == 1 ? " vote" : " votes"));
             }
+            sheet.head("You");
             String uuid = player.getUuid().toString();
             String votedId = VoteService.votedPlotId(uuid);
             if (votedId == null) {
-                IslandCommand.say(ctx, "You have not voted this week.");
+                sheet.line(com.skyislands.ui.Sheet.Gem.OFF, "You have not voted this week.", "");
             } else {
                 String text = service.registry().findById(votedId)
                         .map(p -> com.skyislands.social.Visits.labelOr(p, p.ownerName() + "'s island #" + Math.max(1, VoteService.numberOf(p))))
                         .orElse("an island that no longer exists");
-                IslandCommand.say(ctx, "Your vote this week: " + text + ".");
+                sheet.line("Your vote this week: " + text + ".");
             }
             StringBuilder withVotes = new StringBuilder();
             for (IslandPlot mine : service.registry().findAllByOwner(uuid)) {
@@ -223,13 +224,14 @@ public final class VoteCommands {
                     withVotes.append("#").append(Math.max(1, VoteService.numberOf(mine))).append(": ").append(v);
                 }
             }
-            IslandCommand.say(ctx, withVotes.length() == 0
+            sheet.line(withVotes.length() == 0
                     ? "Your islands: no votes yet this week."
                     : "Your islands' votes: " + withVotes + ".");
             String last = VoteService.lastWinnerText();
             if (last != null) {
-                IslandCommand.say(ctx, "Last winner: " + last);
+                sheet.head("Last week").line(com.skyislands.ui.Sheet.Gem.GOLD, "Last winner: " + last, "");
             }
+            sheet.open(ctx);
         }
     }
 

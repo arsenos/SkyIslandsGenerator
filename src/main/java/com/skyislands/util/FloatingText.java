@@ -80,7 +80,7 @@ public final class FloatingText {
             String text = lines.get(i);
             if (text.equals(shown.get(i))) continue;
             try {
-                store.putComponent(refs.get(i), Nameplate.getComponentType(), new Nameplate(text));
+                store.putComponent(refs.get(i), Nameplate.getComponentType(), Names.line(text));
                 shown.set(i, text);
             } catch (RuntimeException e) {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not update a floating text line");
@@ -105,7 +105,7 @@ public final class FloatingText {
                         holder.ensureComponent(Invulnerable.getComponentType());
                         holder.ensureComponent(EntityStore.REGISTRY.getNonSerializedComponentType());
                         holder.putComponent(EntityScaleComponent.getComponentType(), new EntityScaleComponent(SCALE));
-                        holder.putComponent(Nameplate.getComponentType(), new Nameplate(shownText));
+                        holder.putComponent(Nameplate.getComponentType(), Names.line(shownText));
                     }, null);
             if (pair == null) return null;
             Ref<EntityStore> ref = pair.first();
@@ -114,7 +114,7 @@ public final class FloatingText {
             store.ensureComponent(ref, Invulnerable.getComponentType());
             store.ensureComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType());
             store.putComponent(ref, EntityScaleComponent.getComponentType(), new EntityScaleComponent(SCALE));
-            store.putComponent(ref, Nameplate.getComponentType(), new Nameplate(shownText));
+            store.putComponent(ref, Nameplate.getComponentType(), Names.line(shownText));
             return ref;
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not spawn a floating text line");

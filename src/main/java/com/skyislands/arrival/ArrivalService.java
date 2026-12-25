@@ -36,7 +36,6 @@ import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.core.util.EventTitleUtil;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.skyislands.IslandService;
@@ -498,9 +497,9 @@ public final class ArrivalService {
         }
         if (!third) {
             p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Tip: press your camera view key to see yourself on the boat. "
-                    + "Type /skip to go straight to the lobby.").color("#7fd4ff"));
+                    + "Type /skip to go straight to the lobby.").color(com.skyislands.social.Tone.HELP.hex));
         } else {
-            p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Type /skip to go straight to the lobby.").color("#7fd4ff"));
+            p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Type /skip to go straight to the lobby.").color(com.skyislands.social.Tone.HELP.hex));
         }
     }
 
@@ -559,7 +558,7 @@ public final class ArrivalService {
                 LOG.at(Level.INFO).withCause(e).log("[SkyIslands] Arrival: jump push unavailable, players just drop");
             }
         }
-        p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Jump!").color("#ffd84a"));
+        p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Jump!").color(com.skyislands.social.Tone.NEWS.hex));
     }
 
     private static void tickFall(Flight f, PlayerRef p, Ref<EntityStore> pref, Store<EntityStore> store, long now) {
@@ -865,11 +864,7 @@ public final class ArrivalService {
     // ------------------------------------------------------------------ effects
 
     private static void title(PlayerRef p, String title, String sub) {
-        try {
-            EventTitleUtil.showEventTitleToPlayer(p, com.skyislands.social.Fr.raw(p, title), com.skyislands.social.Fr.raw(p, sub), true);
-        } catch (RuntimeException | LinkageError e) {
-            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Arrival title failed");
-        }
+        com.skyislands.social.BigTitle.show(p, title, sub);   // Pull #25: on a gold plate, with a gear
     }
 
     /**

@@ -144,7 +144,7 @@ public final class Lang {
 
     /** Sends a "[Sky Islands] ..." line in the player's language. */
     public static void say(@Nonnull PlayerRef player, @Nonnull String key, Object... args) {
-        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + t(player, key, args)));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + t(player, key, args)).color(Tone.TEXT.hex));
     }
 
     /** Sends the line to every online player, each in their own language. */

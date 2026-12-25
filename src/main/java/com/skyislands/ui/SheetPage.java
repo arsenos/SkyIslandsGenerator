@@ -1,0 +1,152 @@
+package com.skyislands.ui;
+
+import com.hypixel.hytale.codec.Codec;
+import com.hypixel.hytale.codec.KeyedCodec;
+import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
+import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
+import com.hypixel.hytale.server.core.command.system.CommandManager;
+import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
+import com.hypixel.hytale.server.core.ui.builder.EventData;
+import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.skyislands.cards.TextFit;
+import com.skyislands.social.Fr;
+
+import javax.annotation.Nonnull;
+
+/** Pull #25: the page that shows a {@link Sheet}. Its keys run the player's own commands, so nothing is allowed here that isn't there. */
+final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
+
+    private static final String UI = "Pages/SkyIslands/";
+    /** Widths of the text in SheetRow.ui, with and without a value on the right. */
+    private static final int WIDE = 740, NARROW = 530, SIZE = 15;
+    private static final int MOST = 200;
+
+    /** What a click sends back. */
+    public static final class Data {
+        static final String KEY_ACTION = "Action";
+        static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
+                .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
+                .build();
+        String action;
+    }
+
+    private final PlayerRef player;
+    private final Sheet sheet;
+    private boolean gone;
+
+    SheetPage(@Nonnull PlayerRef player, @Nonnull Sheet sheet) {
+        super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
+        this.player = player;
+        this.sheet = sheet;
+    }
+
+    private String t(String english) {
+        return Fr.text(player, english);
+    }
+
+    private static void bind(UIEventBuilder events, String id, String action) {
+        events.addEventBinding(CustomUIEventBindingType.Activating, id, new EventData().append(Data.KEY_ACTION, action), false);
+    }
+
+    @Override
+    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+                      @Nonnull Store<EntityStore> store) {
+        cmd.append(UI + "SheetPage.ui");
+        Fr.ui(cmd, player, "#Close.Text", "Close", "#Menu.Text", "Menu", "#Prev.Text", "Previous", "#Next.Text", "Next");
+        cmd.set("#PageTitle.Text", t(sheet.title));
+        if (!sheet.hint.isEmpty()) {
+            cmd.set("#Hint.Text", t(sheet.hint));
+            cmd.set("#Hint.Visible", true);
+        }
+        if (sheet.all > 0) {
+            cmd.set("#Goal.Visible", true);
+            cmd.set("#Goal #Progress #Bar.Value", Math.clamp(sheet.done / (float) sheet.all, 0f, 1f));
+            cmd.set("#GoalText.Text", sheet.done + " / " + sheet.all);
+        }
+        int n = 0;
+        for (Sheet.Row r : sheet.rows) {
+            if (n >= MOST) break;
+            row(cmd, "#Rows[" + n++ + "]", r);
+        }
+        bind(events, "#Close", "close");
+        bind(events, "#Menu", "menu");
+        if (sheet.goCommand != null) {
+            cmd.set("#Go.Text", t(sheet.goLabel));
+            cmd.set("#Go.Visible", true);
+            bind(events, "#Go", "go");
+        }
+        if (sheet.pages > 1) {
+            cmd.set("#Pager.Visible", true);
+            cmd.set("#PageLabel.Text", sheet.page + " / " + sheet.pages);
+            cmd.set("#Prev.Disabled", sheet.page <= 1);
+            cmd.set("#Next.Disabled", sheet.page >= sheet.pages);
+            bind(events, "#Prev", "prev");
+            bind(events, "#Next", "next");
+        }
+    }
+
+    private void row(UICommandBuilder cmd, String at, Sheet.Row r) {
+        if (r.goal() != null) {
+            goal(cmd, at, r.goal());
+            return;
+        }
+        String text = t(r.text());
+        if (r.head()) {
+            cmd.append("#Rows", UI + "SheetHead.ui");
+            cmd.set(at + " #Title.Text", text);
+            return;
+        }
+        boolean right = !r.right().isEmpty();
+        int lines = TextFit.lines(text, SIZE, right ? NARROW : WIDE);
+        cmd.append("#Rows", UI + (lines <= 1 ? "SheetRow.ui" : lines == 2 ? "SheetTall.ui" : "SheetHuge.ui"));
+        cmd.set(at + " #Text.Text", text);
+        if (r.gem() != Sheet.Gem.TEAL) {
+            cmd.set(at + " #GemTeal.Visible", false);
+            cmd.set(at + (r.gem() == Sheet.Gem.GOLD ? " #GemGold.Visible" : " #GemOff.Visible"), true);
+        }
+        if (right) {
+            cmd.set(at + " #Right.Text", t(r.right()));
+            cmd.set(at + " #Right.Visible", true);
+        }
+    }
+
+    private void goal(UICommandBuilder cmd, String at, Sheet.Goal g) {
+        cmd.append("#Rows", UI + "SheetGoal.ui");
+        cmd.set(at + " #Icon.ItemId", Clock.item(g.item()));
+        cmd.set(at + " #Name.Text", Clock.name(g.item(), g.itemName()));
+        int have = g.done() ? g.need() : Math.clamp(g.have(), 0, g.need());
+        cmd.set(at + " #Progress #Bar.Value", g.need() <= 0 ? 1f : have / (float) g.need());
+        cmd.set(at + " #Count.Text", !g.done() && g.have() < 0 ? "x" + g.need() : have + " / " + g.need());
+        cmd.set(at + " #Points.Text", t("+" + g.points() + " Sky Renown"));
+        if (g.done()) {
+            cmd.set(at + " #Done.Text", t("Done"));
+            cmd.set(at + " #Done.Visible", true);
+        } else if (g.reward() != null) {
+            cmd.set(at + " #RewardText.Text", "x" + g.rewardAmount());
+            cmd.set(at + " #RewardIcon.ItemId", Clock.item(g.reward()));
+            cmd.set(at + " #Reward.Visible", true);
+        }
+    }
+
+    @Override
+    public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
+        if (gone || data.action == null) return;   // a double click would run the command twice
+        String command = switch (data.action) {
+            case "menu" -> "island";
+            case "go" -> sheet.goCommand;
+            case "prev" -> sheet.page > 1 ? sheet.pageCommand + (sheet.page - 1) : null;
+            case "next" -> sheet.page < sheet.pages ? sheet.pageCommand + (sheet.page + 1) : null;
+            default -> null;
+        };
+        if (command == null && !data.action.equals("close")) return;
+        gone = true;
+        close();
+        if (command != null) CommandManager.get().handleCommand(player, command);
+    }
+}

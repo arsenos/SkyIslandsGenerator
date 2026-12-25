@@ -103,12 +103,19 @@ public final class IslandCommand extends AbstractPlayerCommand {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            for (String line : HELP_LINES) ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, line));
+            // Pull #25: a page with a heading per group, where the chat used to fill up
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("All commands").hint("You can write /i or /island.");
+            for (int i = 1; i < HELP_LINES.length; i++) {
+                String[] part = com.skyislands.social.Fr.text(ctx, HELP_LINES[i]).split(" ?: ", 2);
+                if (part.length == 2) sheet.head(part[0]);
+                sheet.line(part[part.length - 1]);
+            }
+            sheet.open(ctx);
         }
     }
 
     static void say(CommandContext ctx, String text) {
-        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "[Sky Islands] " + text));
+        ctx.sendMessage(com.skyislands.social.Tone.TEXT.raw(ctx, "[Sky Islands] " + text));
     }
 
     /** /island create : opens the island creator menu; its settings drive generation. */

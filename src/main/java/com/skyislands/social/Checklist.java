@@ -42,12 +42,12 @@ public final class Checklist {
         if (left == 0) {
             d.checklistDone = true;
             SocialStore.savePlayers();
-            player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + Lang.text(lang, "check.done")).color("#a8e6a1"));
+            Notice.CHECK.show(player, Lang.text(lang, "check.done"));
             return;
         }
         String name = STEPS.stream().filter(s -> s.id().equals(step)).map(s -> Lang.FR.equals(lang) ? s.fr() : s.en())
                 .findFirst().orElse(step);
-        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + Lang.text(lang, "check.tick", name, left)).color("#a8e6a1"));
+        Notice.CHECK.show(player, Lang.text(lang, "check.tick", name, left));
     }
 
     /** Ticks a step for a player by uuid if they are online. */
@@ -56,7 +56,23 @@ public final class Checklist {
         if (p != null) tick(p, step);
     }
 
-    /** Sends the list (also used at login for players who haven't finished it). */
+    /** Pull #25: the list as a page. */
+    @Nonnull
+    static com.skyislands.ui.Sheet sheet(@Nonnull PlayerRef player) {
+        SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
+        String lang = Lang.of(player);
+        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("First steps");
+        int done = 0;
+        for (Step s : STEPS) {
+            boolean ok = d.checklistDone || d.checklist.contains(s.id());
+            if (ok) done++;
+            sheet.line(ok ? com.skyislands.ui.Sheet.Gem.TEAL : com.skyislands.ui.Sheet.Gem.OFF, Lang.FR.equals(lang) ? s.fr() : s.en(), ok ? "Done" : "");
+        }
+        return sheet.hint(done == STEPS.size() ? Lang.text(lang, "check.done") : "Five things to try first. Each one is ticked by itself.")
+                .progress(done, STEPS.size());
+    }
+
+    /** Sends the list in the chat, at login for players who haven't finished it. */
     public static void show(@Nonnull PlayerRef player) {
         SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
         String lang = Lang.of(player);
@@ -65,11 +81,11 @@ public final class Checklist {
             return;
         }
         int done = (int) STEPS.stream().filter(s -> d.checklist.contains(s.id())).count();
-        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + Lang.text(lang, "check.head", done, STEPS.size())).color("#a8e6a1"));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, SocialStore.PREFIX + Lang.text(lang, "check.head", done, STEPS.size())).color(Tone.GOOD.hex));
         for (Step s : STEPS) {
             boolean ok = d.checklist.contains(s.id());
             player.sendMessage(com.skyislands.social.Fr.raw(player, "  " + (ok ? "[x] " : "[ ] ") + (Lang.FR.equals(lang) ? s.fr() : s.en()))
-                    .color(ok ? "#7f8a99" : "#ece4d0"));
+                    .color(ok ? Tone.HELP.hex : Tone.TEXT.hex));
         }
     }
 

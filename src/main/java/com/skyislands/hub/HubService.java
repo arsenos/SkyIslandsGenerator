@@ -740,7 +740,10 @@ public final class HubService {
                 return;
             }
             boolean fr = com.skyislands.social.Fr.isFrench(player);
-            for (String l : lines) say(ctx, fr ? french(l) : l);   // Pull #21
+            // Pull #25: a page. The first line is the title of the lobby's board
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Where things are").hint("Distance and direction from you.").go("Island map", "island map");
+            for (String l : lines.subList(1, lines.size())) sheet.pair(fr ? french(l) : l);
+            sheet.open(ctx);
         }
     }
 

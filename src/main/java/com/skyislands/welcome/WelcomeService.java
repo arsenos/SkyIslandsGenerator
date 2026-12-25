@@ -12,7 +12,6 @@ import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.core.util.EventTitleUtil;
 import com.skyislands.protect.StarterChest;
 
 import javax.annotation.Nonnull;
@@ -197,12 +196,12 @@ public final class WelcomeService {
         }
         if (first && arrivalTakesOver) {
             player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Welcome! Your boat to the Starter Lobby is on its way."
-                    + (needKit ? " A glider, food and torches are in your inventory." : "")).color("#ffd84a"));
+                    + (needKit ? " A glider, food and torches are in your inventory." : "")).color(com.skyislands.social.Tone.NEWS.hex));
         } else if (first) {
             sendWelcome(player, needKit);
         } else {
             player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Welcome back! /island create, /island list, /island map, /i rules")
-                    .color("#7fd4ff"));
+                    .color(com.skyislands.social.Tone.HELP.hex));
         }
         if (needKit) {
             if (world != null) {
@@ -215,12 +214,8 @@ public final class WelcomeService {
     }
 
     private static void sendWelcome(PlayerRef player, boolean kit) {
-        try {
-            EventTitleUtil.showEventTitleToPlayer(player, com.skyislands.social.Fr.raw(player, "Welcome to The Floating Isles"),
-                    com.skyislands.social.Fr.raw(player, "Take your Island licence in your hand and right click to make your island"), true);
-        } catch (RuntimeException e) {
-            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Welcome title failed");
-        }
+        com.skyislands.social.BigTitle.show(player, "Welcome to The Floating Isles",
+                "Take your Island licence in your hand and right click to make your island");
         String[] lines = {
                 "=== Welcome to The Floating Isles! ===",
                 "You're in the Starter Lobby, floating high above the clouds.",
@@ -237,7 +232,7 @@ public final class WelcomeService {
         };
         for (int i = 0; i < lines.length; i++) {
             Message m = com.skyislands.social.Fr.raw(player, lines[i]);
-            player.sendMessage(i == 0 ? m.color("#ffd84a").bold(true) : m.color(i == lines.length - 1 ? "#9cff9c" : "#ffffff"));
+            player.sendMessage(i == 0 ? m.color(com.skyislands.social.Tone.NEWS.hex).bold(true) : m.color(i == lines.length - 1 ? com.skyislands.social.Tone.GOOD.hex : com.skyislands.social.Tone.TEXT.hex));
         }
     }
 

@@ -122,8 +122,7 @@ public final class Visits {
         o.visitsReceived++;
         PlayerRef owner = IslandService.onlinePlayer(plot.ownerUuid());
         if (owner != null) {
-            owner.sendMessage(com.skyislands.social.Fr.raw(owner, SocialStore.PREFIX + Lang.t(owner, "visit.notice", visitor.getUsername(), label))
-                    .color("#9fd3ff"));
+            Notice.VISITOR.show(owner, Lang.t(owner, "visit.notice", visitor.getUsername(), label));
         } else {
             o.awayVisits++;
         }
@@ -244,7 +243,7 @@ public final class Visits {
     /** Sends the card when a visitor arrives on an island (not their own). */
     public static void showCardOnArrival(@Nonnull PlayerRef reader, @Nonnull IslandPlot plot, @Nonnull String fallbackLabel) {
         for (String line : infoCard(reader, plot, fallbackLabel)) {
-            reader.sendMessage(com.skyislands.social.Fr.raw(reader, "  " + line).color("#cfe3ff"));
+            reader.sendMessage(com.skyislands.social.Fr.raw(reader, "  " + line).color(Tone.HELP.hex));
         }
     }
 }

@@ -151,8 +151,12 @@ public final class IslandSocialCommands {
                 Lang.say(player, "visit.log.none", label);
                 return;
             }
-            Lang.say(player, "visit.log.head", label);
-            for (String r : rows) player.sendMessage(com.skyislands.social.Fr.raw(player, "  " + r).color("#cfe3ff"));
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Who visited").hint(Lang.t(player, "visit.log.head", label));
+            for (String r : rows) {
+                String[] part = r.split("  ", 2);   // when, then who
+                sheet.line(com.skyislands.ui.Sheet.Gem.TEAL, part[part.length - 1], part.length == 2 ? part[0] : "");
+            }
+            sheet.open(player);
         }
     }
 
@@ -183,10 +187,10 @@ public final class IslandSocialCommands {
                 return;
             }
             String fallback = plot.isStarter() ? "the Starter Lobby" : IslandProtectCommands.label(service, plot);
-            for (String line : Visits.infoCard(player, plot, fallback)) {
-                player.sendMessage(com.skyislands.social.Fr.raw(player, line.toLowerCase(Locale.ROOT).startsWith("island") || line.startsWith("Île")
-                        ? "[Sky Islands] " + line : "  " + line).color("#cfe3ff"));
-            }
+            List<String> lines = Visits.infoCard(player, plot, fallback);
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Island info").head(lines.get(0));
+            for (String line : lines.subList(1, lines.size())) sheet.pair(line);
+            sheet.open(player);
         }
     }
 }

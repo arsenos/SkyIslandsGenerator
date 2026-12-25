@@ -221,8 +221,13 @@ public final class IslandModCommands {
             if (plot == null) return;
             String where = IslandProtectCommands.label(service, plot);
             Map<String, String> bans = IslandBans.bans(plot.id());
-            IslandCommand.say(ctx, bans.isEmpty() ? "Nobody is banned from " + where + "."
-                    : "Banned from " + where + ": " + String.join(", ", bans.values()));
+            if (bans.isEmpty()) {
+                IslandCommand.say(ctx, "Nobody is banned from " + where + ".");
+                return;
+            }
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Banned players").hint("Let someone in again with /island unban <player>.");
+            for (String who : bans.values()) sheet.line(who);
+            sheet.open(ctx);
         }
     }
 
@@ -237,15 +242,19 @@ public final class IslandModCommands {
         }
         int pages = (all.size() + LOG_PAGE - 1) / LOG_PAGE;
         page = Math.clamp(page, 1, pages);
-        // batch 13 (item 38): chat reads top to bottom, so each page lists oldest first and the newest change last;
-        // page 1 is still the most recent changes
-        IslandCommand.say(ctx, "Block changes on " + where + ", oldest first, newest at the bottom (page " + page + "/" + pages + "):");
-        for (int i = Math.min(all.size(), page * LOG_PAGE) - 1; i >= (page - 1) * LOG_PAGE; i--) {
+        // Pull #25: a page, so the newest change is at the top (in the chat it had to be at the bottom)
+        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Block log")
+                .hint("Block changes on " + where + ", newest first. Griefed? Use /report <player> <reason>.")
+                .pages(page, pages, "island log ");
+        for (int i = (page - 1) * LOG_PAGE; i < Math.min(all.size(), page * LOG_PAGE); i++) {
             GriefLog.Entry e = all.get(i);
-            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "  " + ago(e.time()) + "  " + e.name() + " " + e.describe()
-                    + " at " + e.x() + " " + e.y() + " " + e.z()));
+            // the French line starts with how long ago it was, like the English one
+            String[] part = com.skyislands.social.Fr.text(player, "  " + ago(e.time()) + "  " + e.name() + " " + e.describe()
+                    + " at " + e.x() + " " + e.y() + " " + e.z()).strip().split("  ", 2);
+            sheet.line("break".equals(e.action()) ? com.skyislands.ui.Sheet.Gem.GOLD : com.skyislands.ui.Sheet.Gem.TEAL,
+                    part[part.length - 1], part.length == 2 ? part[0] : "");
         }
-        if (page < pages) IslandCommand.say(ctx, "Older changes: /island log " + (page + 1) + ". Griefed? Use /report <player> <reason>.");
+        sheet.open(ctx);
     }
 
     private static String ago(long t) {

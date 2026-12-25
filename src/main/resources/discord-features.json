@@ -124,6 +124,32 @@
       "text": "Une courte liste des changements s'affiche quand tu te connectes."
      },
      "state": "ok"
+    },
+    {
+     "icon": "🔔",
+     "en": {
+      "name": "Messages in the corner",
+      "text": "A vote, an achievement, your daily reward or a sale shows in the corner of your screen, with its own picture."
+     },
+     "fr": {
+      "name": "Des messages dans le coin",
+      "text": "Un vote, un succès, ta récompense du jour ou une vente s'affiche dans le coin de ton écran, avec sa propre image."
+     },
+     "state": "ok",
+     "since": "0.17.0"
+    },
+    {
+     "icon": "📋",
+     "en": {
+      "name": "Lists in their own page",
+      "text": "Island info, who visited, your stats, achievements, the rules and all commands open in a page instead of filling the chat."
+     },
+     "fr": {
+      "name": "Des listes dans leur page",
+      "text": "Les infos de l'île, les visites, tes statistiques, les succès, les règles et les commandes s'ouvrent dans une page au lieu de remplir le chat."
+     },
+     "state": "ok",
+     "since": "0.17.0"
     }
    ]
   },
@@ -898,6 +924,19 @@
       "text": "`/stats` montre ton temps de jeu, tes visites, tes blocs posés, tes boss et tes votes."
      },
      "state": "ok"
+    },
+    {
+     "icon": "📜",
+     "en": {
+      "name": "Bounties you can see",
+      "text": "The bounty page shows a picture of each item, a bar with how many you already carry, and what you get for it."
+     },
+     "fr": {
+      "name": "Des primes bien visibles",
+      "text": "La page des primes montre une image de chaque objet, une barre avec ce que tu as déjà et ce que tu gagnes."
+     },
+     "state": "ok",
+     "since": "0.17.0"
     }
    ]
   },

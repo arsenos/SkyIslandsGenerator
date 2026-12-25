@@ -270,6 +270,55 @@ public final class Bounties {
 
     // ------------------------------------------------------------------ commands
 
+    /** Pull #25: the list page, with what the player already carries. Any thread. */
+    private static void show(@Nonnull PlayerRef player, @Nonnull String news) {
+        World world = player.getWorldUuid() == null ? null : Universe.get().getWorld(player.getWorldUuid());
+        if (world == null) return;
+        world.execute(() -> {
+            Ref<EntityStore> ref = player.getReference();
+            if (!player.isValid() || ref == null || !ref.isValid()) return;
+            Player p = ref.getStore().getComponent(ref, Player.getComponentType());
+            sheet(player, p == null ? null : p.getInventory(), news).open(player);
+        });
+    }
+
+    @Nonnull
+    private static com.skyislands.ui.Sheet sheet(@Nullable PlayerRef player, @Nullable com.hypixel.hytale.server.core.inventory.Inventory bag,
+                                                 @Nonnull String news) {
+        List<Entry> list;
+        List<Integer> mine;
+        synchronized (Bounties.class) {
+            rollIfNeeded(false);
+            list = new ArrayList<>(state.current);
+            mine = player == null ? List.of() : List.copyOf(state.claims.getOrDefault(player.getUuid().toString(), List.of()));
+        }
+        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Sky Bounties");
+        int done = 0;
+        var items = Item.getAssetMap();
+        for (int i = 0; i < list.size(); i++) {
+            Entry e = list.get(i);
+            boolean ok = mine.contains(i);
+            if (ok) done++;
+            boolean reward = e.reward != null && !e.reward.isBlank() && e.rewardAmount > 0 && (items == null || items.getAsset(e.reward) != null);
+            sheet.goal(new com.skyislands.ui.Sheet.Goal(e.item, pretty(e.item), have(bag, e.item), e.amount, ok, e.points,
+                    reward ? e.reward : null, e.rewardAmount));
+        }
+        if (list.isEmpty()) return sheet.hint("No bounties are posted right now.");
+        sheet.hint(!news.isEmpty() ? news : done == list.size() ? "You've done every bounty this week. New ones come on Monday."
+                : "New ones every Monday. Carry the items in your hotbar or bag, then press Hand in.").progress(done, list.size());
+        return done == list.size() ? sheet.go("Bounty ranking", "island bountytop") : sheet.go("Hand in items", "island turnin");
+    }
+
+    /** How many of this item are in the bag, or -1 when that can't be read. */
+    private static int have(@Nullable com.hypixel.hytale.server.core.inventory.Inventory bag, String item) {
+        try {
+            return bag == null ? -1 : bag.getCombinedHotbarFirst().countItemStacks(s -> item.equals(s.getItemId()));
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Bounties: could not count " + item);
+            return -1;
+        }
+    }
+
     /** /island bounties */
     static final class ListCmd extends CommandBase {
         ListCmd() {
@@ -279,32 +328,10 @@ public final class Bounties {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            List<Entry> list;
-            List<Integer> mine = List.of();
-            synchronized (Bounties.class) {
-                rollIfNeeded(false);
-                list = new ArrayList<>(state.current);
-                if (ctx.isPlayer()) {
-                    mine = state.claims.getOrDefault(ctx.sender().getUuid().toString(), List.of());
-                }
-            }
-            if (list.isEmpty()) {
-                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "No bounties are posted right now."));
-                return;
-            }
-            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "=== Sky Bounties (new every Monday) ===").color("#ffd84a").bold(true));
-            for (int i = 0; i < list.size(); i++) {
-                Entry e = list.get(i);
-                boolean done = mine.contains(i);
-                var items = Item.getAssetMap();
-                boolean hasReward = e.reward != null && !e.reward.isBlank() && e.rewardAmount > 0
-                        && (items == null || items.getAsset(e.reward) != null);
-                String reward = hasReward ? e.rewardAmount + " " + pretty(e.reward) + " + " : "";
-                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, (i + 1) + ". Deliver " + e.amount + " " + pretty(e.item) + "  ->  "
-                        + reward + e.points + " Sky Renown" + (done ? "  (done)" : ""))
-                        .color(done ? "#9cff9c" : "#ffffff"));
-            }
-            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "Carry the items and type /island turnin. Ranking: /island bountytop").color("#7fd4ff"));
+            PlayerRef player = null;
+            if (ctx.isPlayer()) player = Universe.get().getPlayer(ctx.sender().getUuid());
+            if (player == null) sheet(null, null, "").open(ctx);
+            else show(player, "");
         }
     }
 
@@ -369,21 +396,19 @@ public final class Bounties {
                 synchronized (Bounties.class) {
                     total = state.renown.getOrDefault(uuid, 0);
                 }
-                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "Bounty complete! +" + gained + " Sky Renown (total " + total + ").")
-                        .color("#9cff9c"));
+                show(player, "Bounty complete! +" + gained + " Sky Renown (total " + total + ").");
                 if (handed >= 1) announce(player.getUsername() + " completed " + (handed == 1 ? "a Sky Bounty" : handed + " Sky Bounties") + "!");
             } else if (missing.isEmpty()) {
-                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "You've done every bounty this week. New ones come on Monday."));
+                show(player, "");
             } else {
-                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "You don't have the items yet. Still needed: " + String.join(", ", missing)
-                        + ". (Items must be in your hotbar or bag.)"));
+                show(player, "You don't have the items yet. They must be in your hotbar or bag.");
             }
         }
 
         private static void announce(String text) {
             try {
                 for (PlayerRef pr : Universe.get().getPlayers()) {
-                    pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + text).color("#ffd84a"));
+                    com.skyislands.social.Notice.BOUNTY.show(pr, text);
                 }
             } catch (RuntimeException ignored) {
                 // announcement is cosmetic
@@ -410,13 +435,17 @@ public final class Bounties {
                 ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "Nobody has finished a bounty yet. See /island bounties."));
                 return;
             }
-            ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "=== Sky Renown ===").color("#ffd84a").bold(true));
             List<Map.Entry<String, Integer>> sorted = new ArrayList<>(copy.entrySet());
             sorted.sort(Map.Entry.<String, Integer>comparingByValue().reversed());
-            for (int i = 0; i < Math.min(10, sorted.size()); i++) {
+            String me = ctx.isPlayer() ? ctx.sender().getUuid().toString() : "";
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Bounty ranking").hint("Sky Renown: the points from Sky Bounties.").go("Sky Bounties", "island bounties");
+            for (int i = 0; i < sorted.size(); i++) {
                 var e = sorted.get(i);
-                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, (i + 1) + ". " + names.getOrDefault(e.getKey(), "?") + " - " + e.getValue()));
+                if (i >= 20 && !e.getKey().equals(me)) continue;   // the first 20, and yourself
+                sheet.line(e.getKey().equals(me) || i == 0 ? com.skyislands.ui.Sheet.Gem.GOLD : com.skyislands.ui.Sheet.Gem.TEAL,
+                        (i + 1) + ". " + names.getOrDefault(e.getKey(), "?"), String.valueOf(e.getValue()));
             }
+            sheet.open(ctx);
         }
     }
 

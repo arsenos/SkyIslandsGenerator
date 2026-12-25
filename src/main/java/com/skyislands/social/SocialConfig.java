@@ -98,6 +98,10 @@ public final class SocialConfig {
      * (the chat box is 48 from the left; its lower edge is 256 from the bottom).
      */
     public boolean chatLineOnScreen = false;
+    /** Pull #25: small messages in the corner of the screen (vote, achievement, sale...); false = in the chat, as before. */
+    public boolean cornerMessages = true;
+    /** Pull #25: the big titles on a gold plate with a gear; false = Hytale's own title. */
+    public boolean clockworkTitles = true;
     public int chatLineLeft = 48;
     public int chatLineBottom = 228;
 

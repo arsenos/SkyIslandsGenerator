@@ -616,6 +616,7 @@ public class ClockworkArt {
         save(gear(new Gear(18, 8, 8.8, 6.4, 4.4, 3.6, 4, 1.6), 0, M_GOLD, C_TEAL), "ClockBarGear@2x", 4);
 
         cards();
+        if (args.length == 0) notices();
         System.out.println(count + " pictures in " + out);
     }
 
@@ -659,6 +660,24 @@ public class ClockworkArt {
         charFrame("CharFrame_LEAFY", new int[]{0xA9E8A6, 0x4C9A55, 0x1E5430}, C_GOLD, 0x4C9A55);
         charFrame("CharFrame_CRYSTAL", new int[]{0xE6FBFF, 0x6FC9F2, 0x1F5F8A}, C_TEAL, 0x6FC9F2);
         charFrame("CharFrame_CLOUDY", new int[]{0xFFFFFF, 0xDCE9F5, 0x8499BC}, C_PURPLE, 0xDCE9F5);
+    }
+
+    /** Pull #25: the pictures of the corner messages (social/Notice.java), shown at 48 by 48. */
+    static final String[][] NOTICES = {
+            {"Vote", "D9435E", ".........,.22...22.,2113.3333,211333333,213333333,.3333333.,..33333..,...333...,....3...."},
+            {"Trophy", "E8A92F", "222222222,3.12233.3,3.12233.3,.3122333.,..12233..,...123...,....3....,...223...,..33333.."},
+            {"Gift", "4FD1D9", "..2...2..,.2.2.2.2.,..22122..,222212222,333313333,444414444,.3331333.,.3331333.,.3331333."},
+            {"Coin", "E8A92F", "..22222..,.2333332.,233111332,231333332,231333332,231333332,233111332,.2333334.,..44444.."},
+            {"Visitor", "A98BFF", "...222...,..21113..,..21113..,..21113..,...333...,..22222..,.2222233.,222222333,222222333"},
+            {"Bounty", "F3D9A0", ".2222222.,221111122,..14441..,..11111..,..14441..,..11111..,..14411..,221111122,.2222222."},
+            {"Check", "4FD1D9", ".........,........1,.......12,1.....12.,21...12..,.21.12...,..212....,...2.....,........."}};
+
+    static void notices() throws IOException {
+        Path menu = out;
+        out = Path.of("src/main/resources/Common/NotificationIcons/SkyIslands");
+        Files.createDirectories(out);
+        for (String[] n : NOTICES) save(medallion(24, Integer.parseInt(n[1], 16), n[2]), n[0] + "@2x", 4);
+        out = menu;
     }
 
     /** A low gold plate with a night sky inside and a picture on its left end: the small Island Card and the chat line. */

@@ -56,7 +56,7 @@ public final class PortalService {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static final String PREFIX = "[Sky Islands] ";
-    private static final String ANNOUNCE_COLOR = "#d9b65c";
+    private static final String ANNOUNCE_COLOR = com.skyislands.social.Tone.NEWS.hex;
 
     public static final String WORLD_A = "SkyPortal_A";
     /** Older layout's second world: never created, loaded or entered now. */

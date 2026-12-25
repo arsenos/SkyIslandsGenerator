@@ -1,13 +1,13 @@
 {
-  "version": "0.16.0",
+  "version": "0.17.0",
   "en": [
-    "Every menu now has the Clockwork look: the island creator, the map, settings, shared chests, cards, the market and the welcome pages.",
-    "At a market stall, you see a picture of each item for sale.",
-    "In your island settings, green gears show what is on and which friends are online."
+    "Lists open in their own page now: bounties, achievements, stats, rules and more. No more long lists in the chat.",
+    "Sky Bounties show how many of each item you already carry.",
+    "Votes, achievements, daily rewards and sales show in the corner of your screen, with a picture."
   ],
   "fr": [
-    "Tous les menus ont maintenant le look Mécanique : le créateur d'île, la carte, les réglages, les coffres partagés, les cartes, le marché et les pages d'accueil.",
-    "Aux kiosques du marché, tu vois une image de chaque objet à vendre.",
-    "Dans les réglages de ton île, les engrenages verts montrent ce qui est activé et quels amis sont en ligne."
+    "Les listes s'ouvrent maintenant dans leur propre page : primes, succès, statistiques, règles et plus. Fini les longues listes dans le chat.",
+    "Les primes du ciel montrent combien de chaque objet tu as déjà sur toi.",
+    "Les votes, les succès, les récompenses du jour et les ventes s'affichent dans le coin de ton écran, avec une image."
   ]
 }

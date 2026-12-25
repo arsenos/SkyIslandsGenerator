@@ -55,7 +55,7 @@ public final class PlayerCommands {
             }
             if (arg.isBlank()) {
                 Lang.say(player, "title.shown", Achievements.chatPrefix(player).isBlank() ? "-" : Achievements.chatPrefix(player).strip());
-                line(player, "  " + String.join(", ", earned), "#e8d6a0");
+                line(player, "  " + String.join(", ", earned), Tone.TEXT.hex);
                 return;
             }
             if (arg.equalsIgnoreCase("clear") || arg.equalsIgnoreCase("none") || arg.equalsIgnoreCase("aucun")) {
@@ -95,14 +95,13 @@ public final class PlayerCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
             String lang = Lang.of(player);
-            line(player, SocialStore.PREFIX + (Lang.FR.equals(lang) ? "Succès (" : "Achievements (")
-                    + d.achievements.size() + "/" + Achievements.ALL.size() + "):", "#ffd27f");
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Achievements").hint("Each achievement gives you a title for the chat: /title")
+                    .progress(d.achievements.size(), Achievements.ALL.size());
             for (Achievements.Achievement a : Achievements.ALL.values()) {
-                boolean got = d.achievements.contains(a.id());
-                line(player, "  " + (got ? "[x] " : "[ ] ") + a.name(lang) + " - " + a.how(lang)
-                        + (got ? "  (" + (Lang.FR.equals(lang) ? "titre" : "title") + ": " + a.title(lang) + ")" : ""),
-                        got ? "#e8d6a0" : "#9aa3b0");
+                sheet.line(d.achievements.contains(a.id()) ? com.skyislands.ui.Sheet.Gem.TEAL : com.skyislands.ui.Sheet.Gem.OFF,
+                        a.name(lang) + " - " + a.how(lang), a.title(lang));
             }
+            sheet.open(player);
         }
     }
 
@@ -129,7 +128,7 @@ public final class PlayerCommands {
                     return;
                 }
             }
-            line(player, SocialStore.PREFIX + (Lang.FR.equals(Lang.of(player)) ? "Joueur inconnu : " : "Unknown player: ") + wanted, "#ff9c9c");
+            line(player, SocialStore.PREFIX + (Lang.FR.equals(Lang.of(player)) ? "Joueur inconnu : " : "Unknown player: ") + wanted, Tone.NO.hex);
         }
 
         static void send(PlayerRef reader, String uuid, String name) {
@@ -137,15 +136,23 @@ public final class PlayerCommands {
             boolean fr = Lang.FR.equals(Lang.of(reader));
             long hours = d.playedMillis / 3_600_000L;
             long mins = (d.playedMillis / 60_000L) % 60;
-            line(reader, SocialStore.PREFIX + Lang.t(reader, "stats.head", name), "#9fd3ff");
-            line(reader, "  " + (fr ? "Temps de jeu : " : "Time played: ") + hours + " h " + mins + " min", "#ece4d0");
-            line(reader, "  " + (fr ? "Îles visitées : " : "Islands visited: ") + d.islandsVisited, "#ece4d0");
-            line(reader, "  " + (fr ? "Blocs posés : " : "Blocks placed: ") + d.blocksPlaced, "#ece4d0");
-            line(reader, "  " + (fr ? "Boss battus : " : "Bosses beaten: ") + d.bossesBeaten, "#ece4d0");
-            line(reader, "  " + (fr ? "Votes reçus : " : "Votes received: ") + d.votesReceived, "#ece4d0");
-            line(reader, "  " + (fr ? "Visites reçues : " : "Visits received: ") + d.visitsReceived, "#ece4d0");
-            line(reader, "  " + (fr ? "Succès : " : "Achievements: ") + d.achievements.size() + "/" + Achievements.ALL.size()
-                    + (d.streak > 1 ? "   " + (fr ? "Série : " : "Login streak: ") + d.streak : ""), "#ece4d0");
+            boolean self = uuid.equals(reader.getUuid().toString());
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet(self ? "My stats" : "Player stats").head(Lang.t(reader, "stats.head", name).replaceAll(" ?:$", ""))
+                    .pair((fr ? "Temps de jeu : " : "Time played: ") + hours + " h " + mins + " min")
+                    .pair((fr ? "Îles visitées : " : "Islands visited: ") + d.islandsVisited)
+                    .pair((fr ? "Blocs posés : " : "Blocks placed: ") + d.blocksPlaced)
+                    .pair((fr ? "Boss battus : " : "Bosses beaten: ") + d.bossesBeaten)
+                    .pair((fr ? "Votes reçus : " : "Votes received: ") + d.votesReceived)
+                    .pair((fr ? "Visites reçues : " : "Visits received: ") + d.visitsReceived)
+                    .pair((fr ? "Succès : " : "Achievements: ") + d.achievements.size() + " / " + Achievements.ALL.size())
+                    .pair((fr ? "Jours de suite : " : "Login streak: ") + d.streak);
+            if (self) {
+                int top = DailyReward.days();
+                if (top > 0) sheet.hint("Your daily rewards grow with your login streak: " + Math.min(d.streak, top) + " of " + top + " days.")
+                        .progress(Math.min(d.streak, top), top);
+                sheet.go("Achievements", "achievements");
+            }
+            sheet.open(reader);
         }
     }
 
@@ -159,7 +166,7 @@ public final class PlayerCommands {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            Checklist.show(player);
+            Checklist.sheet(player).open(player);
         }
     }
 

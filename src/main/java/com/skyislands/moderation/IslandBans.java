@@ -137,7 +137,7 @@ public final class IslandBans {
         IslandService s = service;
         if (s == null) return;
         LAST_SENT.put(player.getUuid(), System.currentTimeMillis());
-        player.sendMessage(com.skyislands.social.Fr.raw(player, ModIO.PREFIX + message).color("#ff9c9c"));
+        player.sendMessage(com.skyislands.social.Fr.raw(player, ModIO.PREFIX + message).color(com.skyislands.social.Tone.NO.hex));
         s.teleportToIsland(player, s.registry().starter());
     }
 
