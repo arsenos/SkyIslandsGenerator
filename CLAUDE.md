@@ -11,7 +11,7 @@ Builds and tests happen on Sam's PC.
 - Pull #21, version 0.13.0 (Dec 24, 2026): creator defaults, "Use my last island", map fix, new places, bugs from the
   Pull #19 tests, lobby, market and chat items. Not compiled or tested in game before the PR was opened.
   Compiles with 0 errors on Sam's PC.
-- Pull #22, version 0.14.0, in two rounds on branch pull-22. Round 1 (Dec 24, 2026): a Randomize button per creator section, the menu of
+- Pull #22, version 0.14.0, in two rounds on branch pull-22 (round 2: see `PULL-22-ROUND-2.md`). Round 1 (Dec 24, 2026): a Randomize button per creator section, the menu of
   `/i` alone, `/mod` for moderators, the feature list on Discord, and the parts of the cards that need no Hytale names. Tested outside
   the game only. Round 2 waits for the check of Hytale's files on Sam's PC (cards on screen, clicking a player, avatar picture, chat line,
   market money, balloon stations, turkey egg, block names).
