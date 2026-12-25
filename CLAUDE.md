@@ -7,7 +7,10 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Last merged: Pulls #17 to #20, version 0.12.0 (Dec 24, 2026). It compiles and runs on Sam's server.
+- Last merged: Pulls #21 to #27 in one go (merge of #27), version 0.19.0 (Dec 25, 2026). It runs on Sam's server since Dec 25, 0 errors at the
+  start; the look is not tested in the game yet. #22 still says "open" on GitHub because it pointed at pull-21, but all of it is in main.
+- Pull #28 (branch pull-28): only fixes `PMBBSR.bat` and `Merge-Pull.bat` (paths with spaces, updating main). No change to the mod. Not merged.
+- Before that: Pulls #17 to #20, version 0.12.0 (Dec 24, 2026).
 - Pull #21, version 0.13.0 (Dec 24, 2026): creator defaults, "Use my last island", map fix, new places, bugs from the
   Pull #19 tests, lobby, market and chat items. Not compiled or tested in game before the PR was opened.
   Compiles with 0 errors on Sam's PC.
