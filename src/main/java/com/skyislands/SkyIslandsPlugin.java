@@ -100,6 +100,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.eggs.AnimalEggs.install(this, service);   // Pull #21
         com.skyislands.ride.RideService.install(this, service);
         com.skyislands.arrival.ArrivalService.install(this, service);   // first-join flying-boat arrival + Welcome page
+        com.skyislands.checklist.ChecklistService.install(this);   // staff only: /testlist, the Testing Checklist
         com.skyislands.social.SocialService.install(this, service);    // batch 11: languages, stats, AFK, tips, restart...
         com.skyislands.moderation.Moderation.install(this, service);    // grief log, trust levels, bans, reports
         com.skyislands.cards.Cards.install(this, service);              // Pull #22: Character Cards and Island Cards

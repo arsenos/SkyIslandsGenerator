@@ -1,0 +1,4 @@
+$S = "SkyStyle.ui";
+
+// One group in the left column of the Testing Checklist (its text says the progress).
+$S.@SmallButton #Cat { @Anchor = (Height: 34, Bottom: 6); }
