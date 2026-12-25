@@ -18,6 +18,8 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.IslandService;
+import com.skyislands.social.DiscordInvite;
+import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.skyislands.welcome.WelcomeService;
 
 import javax.annotation.Nonnull;
@@ -154,7 +156,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
         cmd.append(PAGE_UI);
         // Pull #15 (item 21): title and buttons in French for French players
         com.skyislands.social.Fr.ui(cmd, player, "#PageTitle.Text", "Welcome to Sky Islands", "#Back.Text", "Back",
-                "#Later.Text", "Later", "#Next.Text", "Next", "#Create.Text", "Create my island");
+                "#Later.Text", "Later", "#Next.Text", "Next", "#Create.Text", "Create my island", "#Discord.Text", "Our Discord");
         fill(cmd, events);
     }
 
@@ -175,6 +177,11 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
         cmd.set("#Next.Visible", !last);
         cmd.set("#Create.Visible", last && canCreate);
         cmd.set("#Later.Visible", last);
+        // Pull #22, item 4: our Discord, only while EssentialsPlus has an invite link
+        boolean discord = DiscordInvite.link() != null;
+        cmd.set("#Discord.Visible", discord);
+        if (discord) events.addEventBinding(CustomUIEventBindingType.Activating, "#Discord",
+                new EventData().append(Data.KEY_ACTION, "discord"), false);
         cmd.set("#StatusText.Text", com.skyislands.social.Fr.text(player, status));
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Back",
                 new EventData().append(Data.KEY_ACTION, "back"), false);
@@ -190,6 +197,11 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
         switch (a) {
+            case "discord" -> {
+                // the same command as /i discord, as the player who pressed it
+                CommandManager.get().handleCommand(player, "island discord");
+                return;
+            }
             case "later" -> {
                 close();
                 player.sendMessage(com.skyislands.social.Fr.raw(player, ArrivalService.PREFIX + "Whenever you're ready, take your Island licence in your hand and "

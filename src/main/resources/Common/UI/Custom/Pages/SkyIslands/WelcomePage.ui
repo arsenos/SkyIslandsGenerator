@@ -54,6 +54,8 @@ Group #Frame {
 
       $S.@CancelButton #Back { @Text = "Back"; @Anchor = (Width: 140); }
       Group { FlexWeight: 1; }
+      // Pull #22, item 4: hidden while EssentialsPlus has no Discord invite (the Java sets its visibility)
+      $S.@SmallButton #Discord { @Text = "Our Discord"; @Anchor = (Width: 150, Right: 12); }
       $S.@CancelButton #Later { @Text = "Later"; @Anchor = (Width: 140, Right: 12); }
       $S.@PrimaryButton #Next { @Text = "Next"; @Anchor = (Width: 180); }
       $S.@PrimaryButton #Create { @Text = "Create my island"; @Anchor = (Width: 240); }
