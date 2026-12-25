@@ -53,17 +53,38 @@ public final class ModerationCommands {
             super("mute", "Mute a player in chat: <player> [minutes] (no minutes = until unmuted)");
             this.player = withRequiredArg("player", "An online player", ArgTypes.PLAYER_REF);
             this.minutes = withOptionalArg("minutes", "How long, in minutes", ArgTypes.INTEGER);
+            addUsageVariant(new MuteFor());   // "mute Sam 10" without --minutes=
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            PlayerRef target = ctx.get(player);
-            if (IslandProtection.isAdmin(target)) {
-                say(ctx, target.getUsername() + " is an admin and can't be muted.");
-                return;
-            }
-            mute(ctx, target, ctx.provided(minutes) ? ctx.get(minutes) : 0);
+            adminMute(ctx, ctx.get(player), ctx.provided(minutes) ? ctx.get(minutes) : 0);
         }
+    }
+
+    /** /islandadmin mute <player> <minutes> */
+    static final class MuteFor extends CommandBase {
+        private final RequiredArg<PlayerRef> player;
+        private final RequiredArg<Integer> minutes;
+
+        MuteFor() {
+            super("Mute a player in chat for some minutes");
+            this.player = withRequiredArg("player", "An online player", ArgTypes.PLAYER_REF);
+            this.minutes = withRequiredArg("minutes", "How long, in minutes", ArgTypes.INTEGER);
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            adminMute(ctx, ctx.get(player), ctx.get(minutes));
+        }
+    }
+
+    private static void adminMute(CommandContext ctx, PlayerRef target, int min) {
+        if (IslandProtection.isAdmin(target)) {
+            say(ctx, target.getUsername() + " is an admin and can't be muted.");
+            return;
+        }
+        mute(ctx, target, min);
     }
 
     /** Shared by /islandadmin mute and /mod mute; 0 minutes = until unmuted. */
@@ -71,7 +92,7 @@ public final class ModerationCommands {
         ChatFilter.mute(target.getUuid().toString(), target.getUsername(), min);
         String how = min > 0 ? " for " + min + " minute(s)" : " until unmuted";
         say(ctx, target.getUsername() + " is muted" + how + "." + offNote());
-        target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] You have been muted" + how + ". See /rules.").color("#ff9c9c"));
+        target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] You have been muted" + how + ". See /i rules.").color("#ff9c9c"));
     }
 
     static final class Unmute extends CommandBase {

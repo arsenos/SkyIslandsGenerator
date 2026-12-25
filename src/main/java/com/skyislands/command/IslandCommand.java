@@ -274,25 +274,30 @@ public final class IslandCommand extends AbstractPlayerCommand {
     /** /island delete <number> : type it twice within 30 seconds to delete one of your own islands. */
     static final class Delete extends AbstractPlayerCommand {
         private final IslandService service;
-        private final RequiredArg<Integer> number;
 
         Delete(IslandService service) {
             super("delete", "Delete one of your own islands (type it twice to confirm)");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.number = withRequiredArg("number", "Which of your islands (see /island list)", ArgTypes.INTEGER);
+            MultiWord.addTo(this, "Delete one of your islands by its number (see /island list)", "number", 1,
+                    (ctx, store, ref, player, world, text) -> delete(ctx, player, world, MultiWord.number(text)));
         }
 
+        /** Alone: the only island they have. With more islands a number has to be typed. */
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            int have = service.registry().findAllByOwner(player.getUuid().toString()).size();
+            delete(ctx, player, world, have == 1 ? 1 : 0);
+        }
+
+        private void delete(CommandContext ctx, PlayerRef player, World world, int n) {
             if (!IslandService.isSkyWorld(world)) {
                 say(ctx, "Go to the sky world first, then delete your island from there.");
                 return;
             }
             String uuid = player.getUuid().toString();
             List<IslandPlot> mine = service.registry().findAllByOwner(uuid);
-            int n = ctx.get(number);
             if (mine.isEmpty()) {
                 say(ctx, "You don't have an island to delete.");
                 return;

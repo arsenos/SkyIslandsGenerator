@@ -206,24 +206,28 @@ public final class MarketCommand extends AbstractCommandCollection {
     }
 
     static final class Shop extends Sub {
-        private final OptionalArg<Integer> number;
-
         Shop() {
             super("shop", "Browse a stall: the one you stand at, or /market shop <number>");
-            number = withOptionalArg("number", "Stall number (see /market list)", ArgTypes.INTEGER);
+            com.skyislands.command.MultiWord.addTo(this, "Browse a stall by its number (see /market list)", "number", 1,
+                    (ctx, store, ref, player, world, text) -> shop(ctx, player, world, text));
         }
 
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            shop(ctx, player, world, "");
+        }
+
+        /** {@code number}: a stall's number, or "" for the one the player stands at. */
+        private static void shop(CommandContext ctx, PlayerRef player, World world, String number) {
             StallGrid g = MarketService.ensureGrid();
             if (g == null) {
                 say(ctx, "The " + MarketService.ISLAND + " isn't ready yet. Try again in a minute.");
                 return;
             }
             int idx;
-            if (ctx.provided(number)) {
-                idx = ctx.get(number) - 1;
+            if (!number.isEmpty()) {
+                idx = com.skyislands.command.MultiWord.number(number) - 1;
                 if (idx < 0 || idx >= g.count()) {
                     say(ctx, "Stall numbers go from 1 to " + g.count() + ".");
                     return;
@@ -263,6 +267,24 @@ public final class MarketCommand extends AbstractCommandCollection {
         }
     }
 
+    /** /islandadmin market release <stall number> */
+    static final class AdminNumber extends CommandBase {
+        private final RequiredArg<String> action;
+        private final RequiredArg<Integer> number;
+
+        AdminNumber() {
+            super("Take a stall back from its owner: release <stall number>");
+            action = withRequiredArg("action", "release", ArgTypes.STRING);
+            number = withRequiredArg("number", "Stall number", ArgTypes.INTEGER);
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            if (ctx.get(action).trim().equalsIgnoreCase("release")) say(ctx, MarketService.release(ctx.get(number)));
+            else say(ctx, "Usage: /islandadmin market release <stall number>");
+        }
+    }
+
     /** /islandadmin market <status|release|reload> [stall number] */
     static final class Admin extends CommandBase {
         private final RequiredArg<String> action;
@@ -272,6 +294,7 @@ public final class MarketCommand extends AbstractCommandCollection {
             super("market", "Player market: status | release <stall number> | reload (market-config.json)");
             action = withRequiredArg("action", "status, release or reload", ArgTypes.STRING);
             number = withOptionalArg("number", "Stall number for release", ArgTypes.INTEGER);
+            addUsageVariant(new AdminNumber());   // "release 3" without --number=
         }
 
         @Override

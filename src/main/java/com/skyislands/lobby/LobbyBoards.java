@@ -94,7 +94,7 @@ public final class LobbyBoards {
 
     /** lobby-boards.json */
     static final class Config {
-        int configVersion = 3;
+        int configVersion = 4;
         String help = "Board texts for the Starter Lobby. Each line is wrapped to wrapWidth characters on the board; "
                 + "an empty line \"\" leaves a gap. Change text in game with /islandadmin board, or edit here and run "
                 + "/islandadmin board reload. The top board's island list is filled in by the mod (topCount islands).";
@@ -196,7 +196,11 @@ public final class LobbyBoards {
             NEW_CREATE_FR = "1. Prends la licence d'île en main et fais un clic droit pour invoquer ton île. Façonne-la avec les curseurs.",
             NEW_CMD_EN = "Island licence: hold it and right click to make your island",
             NEW_CMD_FR = "Licence d'île : prends-la en main et fais un clic droit pour créer ton île";
-    private static final Map<String, String> CHANGED_LINES = Map.of(
+    static final Map<String, String> CHANGED_LINES = Map.of(
+            "Full rules: /rules", "Full rules: /i rules",   // Pull #22: /rules belongs to EssentialsPlus, which shows its own
+            "/rules: full rules", "/i rules: full rules",
+            "Toutes les règles : /rules", "Toutes les règles : /i rules",
+            "/rules : toutes les règles", "/i rules : toutes les règles",
             "1. Type /i create to summon your island. Shape it with the sliders.", NEW_CREATE_EN,
             "1. Tape /i create pour invoquer ton île. Façonne-la avec les curseurs.", NEW_CREATE_FR,
             "/i create: make your island", NEW_CMD_EN,
@@ -223,7 +227,7 @@ public final class LobbyBoards {
                 "7. No nudity, gore or hate in picture frames.",
                 "",
                 "See something wrong? Use /report.",
-                "Full rules: /rules"));
+                "Full rules: /i rules"));
         c.boards.put(TUTORIAL, new BoardText("Quick start",
                 NEW_CREATE_EN,
                 "2. Type /i home anytime to go back to it.",
@@ -261,7 +265,7 @@ public final class LobbyBoards {
                 "/unstuck: back to safety",
                 "/checklist: your first steps",
                 "/report: tell staff about a problem",
-                "/rules: full rules"));
+                "/i rules: full rules"));
         c.boards.put(TOP, new BoardText("Top islands this week",
                 "Vote for your favourite with /i vote"));
         // Pull #15 (item 3): the French boards have their own full French text (the old empty copies relied on
@@ -285,7 +289,7 @@ public final class LobbyBoards {
                 "7. Pas de nudité, de gore ni de haine dans les cadres photo.",
                 "",
                 "Un problème ? Utilise /report.",
-                "Toutes les règles : /rules"));
+                "Toutes les règles : /i rules"));
         c.boards.put(TUTORIAL + FR, new BoardText("Pour bien commencer",
                 NEW_CREATE_FR,
                 "2. Tape /i home à tout moment pour y retourner.",
@@ -323,7 +327,7 @@ public final class LobbyBoards {
                 "/unstuck : retour en lieu sûr",
                 "/checklist : tes premiers pas",
                 "/report : signale un problème à l'équipe",
-                "/rules : toutes les règles"));
+                "/i rules : toutes les règles"));
         c.boards.put(TOP + FR, new BoardText("Meilleures îles de la semaine",
                 "Vote pour ta préférée avec /i vote"));
         return c;
@@ -368,12 +372,12 @@ public final class LobbyBoards {
             c.configVersion = 2;
             write = true;
         }
-        if (c.configVersion < 3) {
-            // Pull #21: only the lines nobody changed
+        if (c.configVersion < 4) {
+            // Pull #21 and #22: only the lines nobody changed
             for (BoardText t : c.boards.values()) {
                 if (t != null && t.lines != null) t.lines.replaceAll(s -> s == null ? "" : CHANGED_LINES.getOrDefault(s, s));
             }
-            c.configVersion = 3;
+            c.configVersion = 4;
             write = true;
         }
         if (c.wrapWidth < 16) c.wrapWidth = 40;

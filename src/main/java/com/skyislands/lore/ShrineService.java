@@ -386,7 +386,7 @@ public final class ShrineService {
                     if (cur == -1) return false;
                     if (y == p.baseY || cur == 0) {
                         if (cur != 0 && cur != baseId && !isPlant(BlockType.getAssetMap().getAsset(cur))) continue;
-                        if (!setAt(cs, p.x + dx, y, p.z + dz, baseId, FLAGS)) return false;
+                        if (cur != baseId && !setAt(cs, p.x + dx, y, p.z + dz, baseId, FLAGS)) return false;   // the server says false for a block already there
                     }
                 }
             }

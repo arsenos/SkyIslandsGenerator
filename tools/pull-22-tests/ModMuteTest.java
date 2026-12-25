@@ -73,6 +73,7 @@ public class ModMuteTest {
         check("the list can't be read: refused", ModBans.refusal(mine, null).contains("can't be read"));
         check("not banned any more: told so", ModBans.refusal(mine, ModBans.NOT_BANNED).contains("isn't banned any more"));
         check("no EssentialsPlus here: the end can't be read", ModBans.banEnd("Sam", "") == null);
+        dir = Files.createTempDirectory("sky-mod-test2");   // its own folder: an earlier save may still be writing in the first
         Files.writeString(dir.resolve("mod-tempbans.json"), "{\"Lee\":{\"name\":\"Lee\",\"until\":" + week + ",\"by\":\"Mod\"}}");
         ModBans.install(dir);
         check("a list saved before the uuid was kept is still read", ModBans.get("lee") != null && ModBans.get("Lee").uuid().isEmpty());

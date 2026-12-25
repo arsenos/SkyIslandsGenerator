@@ -121,8 +121,8 @@ final class SpawnTorches {
                 done.add(i);
                 continue;
             }
-            if (PortalFrames.setAt(cs, x, g + 1, z, base) && PortalFrames.setAt(cs, x, g + 2, z, post)
-                    && PortalFrames.setAt(cs, x, g + 3, z, torch)) {
+            if (PortalFrames.put(cs, x, g + 1, z, base) && PortalFrames.put(cs, x, g + 2, z, post)
+                    && PortalFrames.put(cs, x, g + 3, z, torch)) {
                 done.add(i);
                 placedNow++;
             }

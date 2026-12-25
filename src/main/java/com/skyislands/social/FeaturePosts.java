@@ -196,7 +196,7 @@ final class FeaturePosts {
         return r;
     }
 
-    private static long retryMs(String body) {
+    static long retryMs(String body) {
         try {
             double s = JsonParser.parseString(body).getAsJsonObject().get("retry_after").getAsDouble();
             return (long) (Math.clamp(s, 0.0, 60.0) * 1000) + 100;

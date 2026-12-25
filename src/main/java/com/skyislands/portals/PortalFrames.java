@@ -91,6 +91,14 @@ public final class PortalFrames {
     }
 
     /**
+     * Pull #22: like {@link #setAt}, and true when the block was already there. The server answers false for a block that
+     * doesn't change, so a gate that partly stood could never be finished (it was "tried again" forever).
+     */
+    public static boolean put(ChunkStore cs, int x, int y, int z, int id) {
+        return setAt(cs, x, y, z, id) || blockAt(cs, x, y, z) == id;
+    }
+
+    /**
      * Pull #15 (item 11): sets a block turned to face a direction (yaw quarter turns: 0, 1, 2, 3). The rotation
      * index is looked up through the server's RotationTuple by reflection; if that isn't found the block is
      * placed unturned. Unconfirmed: which index faces which way is a best guess.
@@ -215,6 +223,32 @@ public final class PortalFrames {
         return best;
     }
 
+    /** The block id at a place of a column: {@code dx} from the gate's centre, at height {@code y}. */
+    interface Blocks {
+        int at(int dx, int y);
+    }
+
+    /**
+     * Pull #22: the floor of a gate that already stands here (the lowest one, if several were stacked), or NONE. A gate's
+     * own top counts as ground for {@link #floorFor}, so building it again used to put a second gate on top of the first.
+     */
+    static int standingFloor(Blocks b, int frame, int glow, int fromY, int toY) {
+        for (int y = Math.max(0, toY); y <= Math.min(313, fromY); y++) {
+            boolean gate = true;
+            for (int side = -2; side <= 2 && gate; side += 4) {
+                gate = b.at(side, y + 1) == frame && b.at(side, y + 2) == glow && b.at(side, y + 3) == glow && b.at(side, y + 4) == frame;
+            }
+            if (gate) return y;
+        }
+        return NONE;
+    }
+
+    /** {@link #standingFloor} in a loaded world. */
+    static int standingFloor(ChunkStore cs, int x, int z, int fromY, int toY) {
+        int frame = blockIdByName(FRAME_BLOCKS), glow = blockIdByName(GLOW_BLOCKS);
+        return frame <= 0 || glow <= 0 ? NONE : standingFloor((dx, y) -> blockAt(cs, x + dx, y, z), frame, glow, fromY, toY);
+    }
+
     /** Pull #14 (item 9): why the last build() returned false, for the log and /islandadmin portals status. */
     static volatile String problem = "";
 
@@ -237,12 +271,12 @@ public final class PortalFrames {
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 boolean threshold = dz == 0 && Math.abs(dx) <= 1;
-                if (!setAt(cs, x + dx, y, z + dz, threshold ? glow : frame)) return false;
+                if (!put(cs, x + dx, y, z + dz, threshold ? glow : frame)) return false;
                 for (int dy = 1; dy <= 3; dy++) {
                     int cur = blockAt(cs, x + dx, y - dy, z + dz);
                     if (cur == -1) return false;
                     if (cur != 0) break;
-                    if (!setAt(cs, x + dx, y - dy, z + dz, frame)) return false;
+                    if (!put(cs, x + dx, y - dy, z + dz, frame)) return false;
                 }
             }
         }
@@ -252,7 +286,7 @@ public final class PortalFrames {
                 for (int dy = 1; dy <= 4; dy++) {
                     int cur = blockAt(cs, x + dx, y + dy, z + dz);
                     if (cur == -1) return false;
-                    if (cur != 0 && !setAt(cs, x + dx, y + dy, z + dz, 0)) return false;
+                    if (cur != 0 && !put(cs, x + dx, y + dy, z + dz, 0)) return false;
                 }
             }
         }
@@ -260,12 +294,12 @@ public final class PortalFrames {
         for (int side : new int[]{-2, 2}) {
             for (int dy = 1; dy <= 4; dy++) {
                 // Pull #14: more glow lining the opening, so the gate looks lit
-                if (!setAt(cs, x + side, y + dy, z, dy == 2 || dy == 3 ? glow : frame)) return false;
+                if (!put(cs, x + side, y + dy, z, dy == 2 || dy == 3 ? glow : frame)) return false;
             }
-            if (!setAt(cs, x + side, y + 6, z, cap)) return false;
+            if (!put(cs, x + side, y + 6, z, cap)) return false;
         }
         for (int dx = -2; dx <= 2; dx++) {
-            if (!setAt(cs, x + dx, y + 5, z, Math.abs(dx) <= 1 ? glow : frame)) return false;
+            if (!put(cs, x + dx, y + 5, z, Math.abs(dx) <= 1 ? glow : frame)) return false;
         }
         return true;
     }
@@ -278,9 +312,9 @@ public final class PortalFrames {
             for (int dy = 1; dy <= 6; dy++) {
                 int cur = blockAt(cs, x + dx, y + dy, z);
                 if (cur == -1) return false;
-                if (cur != 0 && !setAt(cs, x + dx, y + dy, z, 0)) return false;
+                if (cur != 0 && !put(cs, x + dx, y + dy, z, 0)) return false;
             }
-            if (frame > 0 && Math.abs(dx) <= 1 && !setAt(cs, x + dx, y, z, frame)) return false;
+            if (frame > 0 && Math.abs(dx) <= 1 && !put(cs, x + dx, y, z, frame)) return false;
         }
         return true;
     }

@@ -131,48 +131,36 @@ public class SkyIslandsPlugin extends JavaPlugin {
         );
 
         // 3. Commands and events.
-        getCommandRegistry().registerCommand(new IslandCommand(service));
-        try {
-            // /i: short alias for /island, a second copy of the same command tree.
-            getCommandRegistry().registerCommand(new IslandCommand(service, "i", "Short for /island"));
-        } catch (RuntimeException e) {
-            // another plugin may already own /i: keep /island working and carry on loading
-            com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
-                    .log("[SkyIslands] Could not register /i (another plugin may have it). /island still works.");
-        }
-        getCommandRegistry().registerCommand(new CreateIslandCommand(service));
-        getCommandRegistry().registerCommand(new IslandAdminCommand(service));
-        getCommandRegistry().registerCommand(new com.skyislands.market.MarketCommand());
-        getCommandRegistry().registerCommand(new com.skyislands.command.UnstuckCommand(service));
-        getCommandRegistry().registerCommand(new com.skyislands.social.LangCommand());
-        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.Title());
-        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.AchievementsCmd());
-        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.Stats());
-        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.ChecklistCmd());
-        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.IslandChatCmd());
-        getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // Pull #14
-        for (String chat : new String[]{"en", "fr", "all"}) {   // Pull #21
-            try {
-                getCommandRegistry().registerCommand(new com.skyislands.social.PlayerCommands.TalkCmd(chat));
-            } catch (RuntimeException e) {
-                com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
-                        .log("[SkyIslands] Could not register /" + chat + " (another mod may have it).");
-            }
-        }
-        getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.Report());
-        getCommandRegistry().registerCommand(new com.skyislands.moderation.ReportCommands.ReportsCmd());
-        try {
-            getCommandRegistry().registerCommand(new com.skyislands.moderation.ModCommand());   // Pull #22
-        } catch (RuntimeException e) {
-            com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
-                    .log("[SkyIslands] Could not register /mod (another mod may have it).");
-        }
+        // Pull #22: through OwnCommands, so a name that another command takes later can be taken back in start()
+        own(() -> new IslandCommand(service));
+        own(() -> new IslandCommand(service, "i", "Short for /island"));   // a second copy of the same command tree
+        own(() -> new CreateIslandCommand(service));
+        own(() -> new IslandAdminCommand(service));
+        own(com.skyislands.market.MarketCommand::new);
+        own(() -> new com.skyislands.command.UnstuckCommand(service));
+        own(com.skyislands.social.LangCommand::new);
+        own(com.skyislands.social.PlayerCommands.Title::new);
+        own(com.skyislands.social.PlayerCommands.AchievementsCmd::new);
+        own(com.skyislands.social.PlayerCommands.Stats::new);
+        own(com.skyislands.social.PlayerCommands.ChecklistCmd::new);
+        own(com.skyislands.social.PlayerCommands.IslandChatCmd::new);
+        own(() -> new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // Pull #14
+        for (String chat : new String[]{"en", "fr", "all"}) own(() -> new com.skyislands.social.PlayerCommands.TalkCmd(chat));   // Pull #21
+        own(com.skyislands.moderation.ReportCommands.Report::new);
+        own(com.skyislands.moderation.ReportCommands.ReportsCmd::new);
+        own(com.skyislands.moderation.ModCommand::new);   // Pull #22
         PlayerJoinListener joinListener = new PlayerJoinListener(service);
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, joinListener::onPlayerReady);
     }
 
+    private void own(java.util.function.Supplier<com.hypixel.hytale.server.core.command.system.AbstractCommand> command) {
+        com.skyislands.command.OwnCommands.register(this, command);
+    }
+
     @Override
     protected void start() {
+        com.skyislands.command.OwnCommands.takeBack(this);
+        com.skyislands.licence.IslandLicences.itemsLoaded();
         builder.start();
         com.skyislands.worldgen.IslandWorldMaker.install(service);   // Pull #14 (item 20): no island world? make one
         getLogger().atInfo().log("SkyIslandsGenerator " + VERSION + " is running.");

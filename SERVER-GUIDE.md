@@ -222,15 +222,14 @@ This pull request also contains batch 10 (and 9c, 9d): merge only this one. Not 
 - Daily restart at 5:00 AM (social.json: dailyRestartHour/Minute), warnings 15, 5 and 1 minute
   before. The plugin writes restart.flag and stops the server; start-server.bat starts it again.
   Only works when the server runs from start-server.bat.
-- Discord up/down posts: paste a webhook URL in social.json `discordStatusWebhook` (keep it out of
-  GitHub).
+- Discord links: see `DISCORD-LINKS.md` for the steps.
 - Feature list on Discord (Pull #22): the first start makes `discord-features-link.json` in the plugin folder. Paste the
   webhook link of the English features channel between the quotes of `webhook_en`, and the French channel's between those of
   `webhook_fr`. They're secret: keep them out of GitHub and chat. From then on the mod posts the list once and edits its own
   posts when a new version changes them. It can't edit posts made by someone else, so delete the older list in a channel when
   you put its link in. No link = nothing is posted in that language.
 - What's new on Discord: `discordNewsWebhook` (English channel) and `discordNewsWebhookFr` (French channel) in social.json.
-  With only the first one, that channel gets both languages, as before.
+  Each channel gets its own language only; no link = no post in that language.
 - Online and offline posts: `discordStatusWebhook` (English channel) and `discordStatusWebhookFr` (French channel).
 - `discordPictureChannel` in social.json (for the Island Cards, not in use yet): the number of the Discord channel where
   players post card pictures. When it's set, only pictures from that channel can be used.

@@ -76,7 +76,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
             p.getPageManager().openCustomPage(ref, store, new WelcomePage(service, player));
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the Welcome page for " + player.getUsername());
-            player.sendMessage(com.skyislands.social.Fr.raw(player, ArrivalService.PREFIX + "Welcome! Read the rules with /rules, then take your "
+            player.sendMessage(com.skyislands.social.Fr.raw(player, ArrivalService.PREFIX + "Welcome! Read the rules with /i rules, then take your "
                     + "Island licence in your hand and right click to make your island."));
         }
     }
@@ -119,7 +119,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
                 }
                 default -> {
                     out.addAll(WelcomeService.mainRules("fr"));
-                    out.add("/rules montre toutes les règles, y compris celles des îles, du marché et du monde de survie.");
+                    out.add("/i rules montre toutes les règles, y compris celles des îles, du marché et du monde de survie.");
                 }
             }
             return out;
@@ -142,7 +142,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
             }
             default -> {
                 out.addAll(WelcomeService.mainRules("en"));
-                out.add("/rules shows all the rules, including the ones for islands, the market and the survival world.");
+                out.add("/i rules shows all the rules, including the ones for islands, the market and the survival world.");
             }
         }
         return out;

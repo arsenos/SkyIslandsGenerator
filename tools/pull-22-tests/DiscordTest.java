@@ -1,6 +1,6 @@
 // Pull #22: every line it prints must start with "ok". How to run: tools/pull-22-tests/README.md
 package com.skyislands.social;
-import com.google.gson.*; import com.sun.net.httpserver.*; import java.net.*; import java.nio.file.*; import java.util.*; import java.util.regex.*; import java.nio.charset.StandardCharsets;
+import com.google.gson.*; import com.sun.net.httpserver.*; import java.net.*; import java.net.http.HttpClient; import java.nio.file.*; import java.util.*; import java.util.regex.*; import java.nio.charset.StandardCharsets;
 public class DiscordTest { static Map<String,String> msgs=new LinkedHashMap<>(); static int posts,patches,mode; static String only=""; static List<String> logs=new ArrayList<>();
  static void ok(String n,boolean b){ System.out.println((b?"ok   ":"FAIL ")+n); }
  static long in(String ch){ return msgs.keySet().stream().filter(k->k.startsWith(ch)).count(); }
@@ -34,6 +34,13 @@ public class DiscordTest { static Map<String,String> msgs=new LinkedHashMap<>();
   ok("no secret in log",logs.stream().noneMatch(l->l.contains("SECRET")));
   int max=0; for(String l:FeaturePosts.LANGS) for(JsonObject m:FeaturePosts.messages(jo,l).values()) max=Math.max(max,m.getAsJsonArray("embeds").get(0).getAsJsonObject().get("description").getAsString().length()); ok("longest post "+max+" of 4096",max<4096); s.stop(0);
   String x="https://e",y="https://f";
-  ok("news, old single link: both languages there",DiscordNews.plan(x,"","0.13.0","","0.14.0").equals(List.of(new DiscordNews.Target(x,true,true)))); ok("news, old link already posted: nothing",DiscordNews.plan(x,"","0.14.0","","0.14.0").isEmpty());
-  ok("news, two links: one language each",DiscordNews.plan(x,y,"","","0.14.0").equals(List.of(new DiscordNews.Target(x,true,false),new DiscordNews.Target(y,false,true)))); ok("news, French failed last time: French only",DiscordNews.plan(x,y,"0.14.0","0.13.0","0.14.0").equals(List.of(new DiscordNews.Target(y,false,true))));
-  ok("news, only French link: French only",DiscordNews.plan("",y,"","","0.14.0").equals(List.of(new DiscordNews.Target(y,false,true)))); ok("news, no links",DiscordNews.plan("",null,"","","0.14.0").isEmpty()); } }
+  ok("news, only English link: English only, never both",DiscordNews.plan(x,"","0.13.0","","0.14.0").equals(List.of(new DiscordNews.Target(x,false,0)))); ok("news, already posted: nothing",DiscordNews.plan(x,"","0.14.0","","0.14.0").isEmpty());
+  ok("news, two links: one language each",DiscordNews.plan(x,y,"","","0.14.0").equals(List.of(new DiscordNews.Target(x,false,0),new DiscordNews.Target(y,true,0)))); ok("news, French failed last time: French only",DiscordNews.plan(x,y,"0.14.0","0.13.0","0.14.0").equals(List.of(new DiscordNews.Target(y,true,0))));
+  ok("news, only French link: French only",DiscordNews.plan("",y,"","","0.14.0").equals(List.of(new DiscordNews.Target(y,true,0)))); ok("news, no links",DiscordNews.plan("",null,"","","0.14.0").isEmpty());
+  ok("news, stopped after 2 messages: goes on from there",DiscordNews.plan(x,y,DiscordNews.partly("0.14.0",2),"0.13.0+4","0.14.0").equals(List.of(new DiscordNews.Target(x,false,2),new DiscordNews.Target(y,true,0))));
+  // sending: too fast in the middle, then a refusal, then the next start
+  List<String> got=new ArrayList<>(); int[] answer={200}; HttpServer h=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+  h.createContext("/",w->{ String b=JsonParser.parseString(new String(w.getRequestBody().readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject().get("content").getAsString(); int c=answer[0]; if(c==429)answer[0]=200; if(c==200)got.add(b); if(c==200&&got.size()==2&&b.equals("b"))answer[0]=503; byte[] o=(c==429?"{\"retry_after\":0.05}":"{}").getBytes(); w.sendResponseHeaders(c,o.length); w.getResponseBody().write(o); w.close(); }); h.start();
+  HttpClient hc=HttpClient.newHttpClient(); String u="http://127.0.0.1:"+h.getAddress().getPort()+"/n"; int[] at={0}; answer[0]=429;
+  ok("news: waits when too fast, stops at a refusal",DiscordNews.send(hc,u,List.of("a","b","c"),0,1,k->at[0]=k)==503&&got.equals(List.of("a","b"))&&at[0]==2);
+  answer[0]=200; ok("news: next start sends only the rest, no doubles",DiscordNews.send(hc,u,List.of("a","b","c"),at[0],1,k->at[0]=k)==200&&got.equals(List.of("a","b","c"))&&at[0]==3); h.stop(0); } }

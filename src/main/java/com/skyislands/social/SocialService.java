@@ -503,9 +503,9 @@ public final class SocialService {
     private static void postStatus(boolean up) {
         SocialConfig c = SocialConfig.get();
         List<CompletableFuture<?>> sent = new ArrayList<>();
-        postStatus(sent, c.discordStatusWebhook, up ? ":green_circle: The Floating Isles is online. Come play!"
+        postStatus(sent, "discordStatusWebhook", c.discordStatusWebhook, up ? ":green_circle: The Floating Isles is online. Come play!"
                 : ":red_circle: The Floating Isles is going offline (restart or maintenance).");
-        postStatus(sent, c.discordStatusWebhookFr, up ? ":green_circle: The Floating Isles est en ligne. Viens jouer !"
+        postStatus(sent, "discordStatusWebhookFr", c.discordStatusWebhookFr, up ? ":green_circle: The Floating Isles est en ligne. Viens jouer !"
                 : ":red_circle: The Floating Isles va s'arrêter (redémarrage ou entretien).");
         if (up || sent.isEmpty()) return;
         try {
@@ -515,14 +515,16 @@ public final class SocialService {
         }
     }
 
-    private static void postStatus(List<CompletableFuture<?>> sent, String url, String text) {
+    private static void postStatus(List<CompletableFuture<?>> sent, String setting, String url, String text) {
         if (!DiscordNews.usable(url)) return;
         try {
-            JsonObject body = new JsonObject();
-            body.addProperty("content", text);
-            sent.add(HTTP.sendAsync(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(4))
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8)).build(), HttpResponse.BodyHandlers.discarding()));
+            sent.add(HTTP.sendAsync(DiscordNews.request(url, text, 4), HttpResponse.BodyHandlers.discarding()).handle((r, e) -> {
+                if (e != null || r.statusCode() / 100 != 2) {
+                    SocialStore.LOG.at(Level.WARNING).log("[SkyIslands] Discord didn't take the online/offline post of " + setting
+                            + " (" + (e != null ? e.getClass().getSimpleName() : "answer " + r.statusCode()) + "). Check that link in social.json.");
+                }
+                return null;
+            }));
         } catch (Exception e) {
             // no address in the log: the message of an exception can hold it
             SocialStore.LOG.at(Level.INFO).log("[SkyIslands] Discord status post failed (" + e.getClass().getSimpleName() + ").");
@@ -543,20 +545,21 @@ public final class SocialService {
         List<String> fr = newsPosts("**The Floating Isles " + version + " : quoi de neuf**", whatsNewFr);
         Thread t = new Thread(() -> {
             for (DiscordNews.Target target : targets) {
-                List<String> posts = new ArrayList<>();
-                if (target.en()) posts.addAll(en);
-                if (target.fr()) posts.addAll(fr);
-                String which = !target.fr() ? "English" : target.en() ? "English and French" : "French";
+                List<String> posts = target.fr() ? fr : en;
+                String which = target.fr() ? "French" : "English";
                 try {
-                    int code = postAll(target.link(), posts);
+                    int code = DiscordNews.send(HTTP, target.link(), posts, target.from(), 1_000L, n -> {
+                        // after every part, so a stop halfway never makes doubles
+                        String upTo = n >= posts.size() ? version : DiscordNews.partly(version, n);
+                        if (target.fr()) c.discordNewsPostedFr = upTo;
+                        else c.discordNewsPosted = upTo;
+                        SocialConfig.save();
+                    });
                     if (code / 100 != 2) {
                         SocialStore.LOG.at(Level.WARNING).log("[SkyIslands] Discord refused the what's new post (" + which + ", answer " + code + "). Check "
-                                + (target.en() ? "discordNewsWebhook" : "discordNewsWebhookFr") + " in social.json. It's tried again at the next start.");
+                                + (target.fr() ? "discordNewsWebhookFr" : "discordNewsWebhook") + " in social.json. It's tried again at the next start.");
                         continue;
                     }
-                    if (target.en()) c.discordNewsPosted = version;
-                    if (target.fr()) c.discordNewsPostedFr = version;
-                    SocialConfig.save();
                     SocialStore.LOG.at(Level.INFO).log("[SkyIslands] What's new " + version + " posted to Discord (" + which + ").");
                 } catch (Exception e) {
                     // no address in the log: the message of an exception can hold it
@@ -567,21 +570,6 @@ public final class SocialService {
         }, "SkyIslands-DiscordNews");
         t.setDaemon(true);
         t.start();
-    }
-
-    /** Sends the posts in order; the first answer that isn't OK, else the last one. */
-    private static int postAll(String url, List<String> posts) throws Exception {
-        int code = 200;
-        for (String text : posts) {
-            JsonObject body = new JsonObject();
-            body.addProperty("content", text);
-            code = HTTP.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8)).build(), HttpResponse.BodyHandlers.discarding()).statusCode();
-            if (code / 100 != 2) return code;
-            Thread.sleep(1_000L);   // keeps the parts in order, well under Discord's limit
-        }
-        return code;
     }
 
     /** Pull #22: the feature list on Discord, edited in place when this version's texts differ from what's there. */

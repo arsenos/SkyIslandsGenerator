@@ -1012,6 +1012,8 @@ public final class PortalService {
                     return;
                 }
                 if (floor == PortalFrames.NONE) floor = top;
+                int standing = PortalFrames.standingFloor(cs, sx, sz, top + 30, top - 30);
+                if (standing != PortalFrames.NONE) floor = standing;   // repair it where it is, never one on top of it
                 if (!PortalFrames.build(cs, sx, floor, sz)) {
                     waiting("lobby gate", PortalFrames.problem);
                     return;

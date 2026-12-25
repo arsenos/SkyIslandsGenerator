@@ -304,7 +304,7 @@ public final class ModCommand extends AbstractCommandCollection {
         return protectedStaff(ctx, caller, target) ? null : target;
     }
 
-    /** /mod kick &lt;player&gt; [reason] (a reason in quotes if it has spaces) */
+    /** /mod kick &lt;player&gt; [reason] (a reason of up to 20 words, or longer in quotes) */
     static final class Kick extends CommandBase {
         private final RequiredArg<String> player;
 
@@ -312,30 +312,13 @@ public final class ModCommand extends AbstractCommandCollection {
             super("kick", "Kick a player from the server: /mod kick <player> [reason]");
             setPermissionGroup(GameMode.Adventure);
             this.player = withRequiredArg("player", "An online player", ArgTypes.STRING);
-            addUsageVariant(new KickWhy());
+            com.skyislands.command.MultiWord.addTo(this, "Kick a player and say why", java.util.List.of("player"), "reason", 1, 20,
+                    (ctx, store, ref, sender, world, lead, text) -> kick(ctx, lead.get(0), text));
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             kick(ctx, ctx.get(player), "");
-        }
-    }
-
-    /** /mod kick &lt;player&gt; &lt;reason&gt; */
-    static final class KickWhy extends CommandBase {
-        private final RequiredArg<String> player;
-        private final RequiredArg<String> reason;
-
-        KickWhy() {
-            super("Kick a player and say why");
-            setPermissionGroup(GameMode.Adventure);
-            this.player = withRequiredArg("player", "An online player", ArgTypes.STRING);
-            this.reason = withRequiredArg("reason", "Why, in quotes if it has spaces", ArgTypes.STRING);
-        }
-
-        @Override
-        protected void executeSync(@Nonnull CommandContext ctx) {
-            kick(ctx, ctx.get(player), ctx.get(reason));
         }
     }
 
@@ -373,32 +356,13 @@ public final class ModCommand extends AbstractCommandCollection {
             setPermissionGroup(GameMode.Adventure);
             this.player = withRequiredArg("player", "An online player", ArgTypes.STRING);
             this.time = withRequiredArg("time", "10m, 2h or 7d (7 days at most)", ArgTypes.STRING);
-            addUsageVariant(new TempBanWhy());
+            com.skyislands.command.MultiWord.addTo(this, "Temporarily ban a player and say why", java.util.List.of("player", "time"), "reason", 1, 20,
+                    (ctx, store, ref, sender, world, lead, text) -> tempBan(ctx, lead.get(0), lead.get(1), text));
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             tempBan(ctx, ctx.get(player), ctx.get(time), "");
-        }
-    }
-
-    /** /mod tempban &lt;player&gt; &lt;time&gt; &lt;reason&gt; */
-    static final class TempBanWhy extends CommandBase {
-        private final RequiredArg<String> player;
-        private final RequiredArg<String> time;
-        private final RequiredArg<String> reason;
-
-        TempBanWhy() {
-            super("Temporarily ban a player and say why");
-            setPermissionGroup(GameMode.Adventure);
-            this.player = withRequiredArg("player", "An online player", ArgTypes.STRING);
-            this.time = withRequiredArg("time", "10m, 2h or 7d (7 days at most)", ArgTypes.STRING);
-            this.reason = withRequiredArg("reason", "Why, in quotes if it has spaces", ArgTypes.STRING);
-        }
-
-        @Override
-        protected void executeSync(@Nonnull CommandContext ctx) {
-            tempBan(ctx, ctx.get(player), ctx.get(time), ctx.get(reason));
         }
     }
 

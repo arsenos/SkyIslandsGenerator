@@ -288,19 +288,23 @@ public final class IslandTrustCommands {
     /** /island chest list | done : chests shared with chest-level players. */
     static final class ChestCmd extends AbstractPlayerCommand {
         private final IslandService service;
-        private final RequiredArg<String> action;
 
         ChestCmd(IslandService service) {
             super("chest", "Chests shared with chest-trusted players: menu, list, or done to stop picking");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.action = withRequiredArg("action", "menu, list or done", ArgTypes.STRING);
+            MultiWord.addTo(this, "menu, list, or done to stop picking", "action", 1,
+                    (ctx, store, ref, player, world, text) -> chest(ctx, player, text.toLowerCase(java.util.Locale.ROOT)));
         }
 
+        /** Alone: the menu. */
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            String a = ctx.get(action).trim().toLowerCase(java.util.Locale.ROOT);
+            chest(ctx, player, "menu");
+        }
+
+        private void chest(CommandContext ctx, PlayerRef player, String a) {
             if (a.equals("done")) {
                 IslandTrust.Pick p = IslandTrust.picking(player.getUuid());
                 IslandTrust.stopPicking(player.getUuid());

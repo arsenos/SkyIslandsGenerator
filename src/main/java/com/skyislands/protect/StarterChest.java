@@ -55,7 +55,7 @@ public final class StarterChest {
             {"Plant_Seeds_Potato", 4},
             {"Food_Bread", 8},
             {"Plant_Fruit_Apple", 6},
-            {"Container_Bucket_Water", 1},
+            {"*Container_Bucket_State_Filled_Water", 1},   // Pull #22: the game's name for a full water bucket (seen in a player's saved inventory)
             {"Soil_Dirt", 32},
             {"Rock_Stone_Cobble", 32},
             {"Wood_Softwood_Planks", 16},

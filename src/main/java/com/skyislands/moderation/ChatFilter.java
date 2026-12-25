@@ -57,7 +57,7 @@ public final class ChatFilter {
     static final String[] DEFAULT_WORDS = {
             "# Sky Islands chat filter: one word or phrase per line. Lines starting with # are ignored.",
             "# Matching words are replaced with *** in chat. Matching ignores upper/lower case and",
-            "# catches simple tricks (f.u.c.k, sh1t). Edit this file, then run /islandadmin chatfilter reload.",
+            "# catches simple tricks (f.u.c.k, sh1t). Edit this file, then run /islandadmin chatfilter.",
             "fuck",
             "shit",
             "bitch",
@@ -238,7 +238,7 @@ public final class ChatFilter {
         String clean = filter(text);
         if (!clean.equals(text) && setContent == null) {
             setCancelled.invoke(event, true);
-            warn(player, "Please keep chat friendly. See /rules.");
+            warn(player, "Please keep chat friendly. See /i rules.");
             return;
         }
 

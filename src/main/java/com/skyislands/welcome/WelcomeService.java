@@ -201,7 +201,7 @@ public final class WelcomeService {
         } else if (first) {
             sendWelcome(player, needKit);
         } else {
-            player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Welcome back! /island create, /island list, /island map, /rules")
+            player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Welcome back! /island create, /island list, /island map, /i rules")
                     .color("#7fd4ff"));
         }
         if (needKit) {
@@ -232,7 +232,7 @@ public final class WelcomeService {
                 "/island permissions - choose what visitors can do on your island",
                 "/island bounties - weekly goals with rewards",
                 "Tip: /i is short for /island (e.g. /i home)",
-                "/rules - server rules. Please read them!",
+                "/i rules - server rules. Please read them!",
                 kit ? "A glider, food and torches were put in your inventory. Have fun!" : "Have fun!",
         };
         for (int i = 0; i < lines.length; i++) {

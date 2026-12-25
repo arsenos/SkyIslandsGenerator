@@ -99,6 +99,15 @@ public final class IslandLicences {
 
     // ------------------------------------------------------------------ rules
 
+    /** Set in the plugin's start(): before that the game's items aren't read yet, so a missing one means nothing. */
+    private static volatile boolean loaded;
+
+    /** Plugin start: every item is read by now, so the log can say if the licence is missing. */
+    public static void itemsLoaded() {
+        loaded = true;
+        enabled();
+    }
+
     /** False when the licence item didn't load; then no licence is asked for. */
     public static boolean enabled() {
         try {
@@ -106,7 +115,7 @@ public final class IslandLicences {
         } catch (RuntimeException e) {
             LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Licence item lookup failed");
         }
-        if (!warnedMissing) {
+        if (loaded && !warnedMissing) {
             warnedMissing = true;
             LOG.at(Level.WARNING).log("[SkyIslands] The item " + ITEM + " didn't load: islands can be made without a licence.");
         }

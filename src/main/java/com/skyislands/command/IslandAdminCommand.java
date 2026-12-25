@@ -379,7 +379,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
             }
             int now = service.limits().limitFor(uuid);
             IslandCommand.say(ctx, target.getUsername() + " can now own up to " + now + " island(s) (owns " + owned + ").");
-            target.sendMessage(com.hypixel.hytale.server.core.Message.raw(
+            target.sendMessage(com.skyislands.social.Fr.raw(target,
                     "[Sky Islands] You can now own up to " + now + " islands. Use /island create to make another."));
         }
     }

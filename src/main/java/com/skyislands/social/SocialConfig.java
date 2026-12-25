@@ -72,11 +72,11 @@ public final class SocialConfig {
 
     /**
      * Pull #21: Discord webhook of the channel that gets the "what's new" of each new version; empty = off. Keep it out
-     * of GitHub. The version posted last is remembered in discordNewsPosted, so each one goes out once.
+     * of GitHub. The version posted last is remembered in discordNewsPosted ("0.14.0+1": only its first message), so each goes out once.
      */
     public String discordNewsWebhook = "";
     public String discordNewsPosted = "";
-    /** Pull #22: the French channel. Empty = the channel above gets both languages, as before; set = one language each. */
+    /** Pull #22: the French channel; empty = no French post. A channel never gets both languages. */
     public String discordNewsWebhookFr = "";
     public String discordNewsPostedFr = "";
 

@@ -94,7 +94,7 @@ public final class Fr {
 
     private static void parse(String text) {
         for (String line : text.split("\\R")) {
-            if (line.isBlank() || line.startsWith("#")) continue;
+            if (line.isBlank() || line.startsWith("#") && !line.startsWith("#{}")) continue;   // "#{}" is a text ("#3 Sam: ...")
             int at = line.indexOf(" => ");
             if (at <= 0) continue;
             String en = line.substring(0, at);
@@ -205,6 +205,13 @@ public final class Fr {
         if (fr != null) return fr;
         if (v.endsWith("'s island") && v.length() > 9) return "l'île de " + v.substring(0, v.length() - 9);
         String exact = EXACT.get(v);
-        return exact != null ? exact : v;
+        if (exact != null) return exact;
+        // Pull #22: "3 seconds", "1 hour"
+        Matcher t = TIME.matcher(v);
+        if (!t.matches()) return v;
+        String unit = t.group(2);
+        return t.group(1) + (unit.equals("hour") ? " heure" : unit.equals("day") ? " jour" : " " + unit) + t.group(3);
     }
+
+    private static final Pattern TIME = Pattern.compile("([0-9]+) (second|minute|hour|day)(s?)");
 }
