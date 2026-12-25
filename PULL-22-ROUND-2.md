@@ -13,13 +13,17 @@ Every player text in English and French (`lang/fr-ui.txt`, `lang/fr-messages.txt
 - Block names: 7 of the 12 wrong names (leaves, mushrooms, boomshroom) are already right in `BlockPalette`. Only old backup folders have the wrong ones.
 
 ## Look up first
-1. Does a player command that also has subcommands run its own `execute` when typed alone (`/i`)? If not, the menu needs another way in.
-2. Setting a `TextField`'s `.Value` and a `DropdownBox`'s `.Value` from the server (`CardsPage`; the island creator already does dropdowns).
-3. Drawing over the game while the player keeps moving. Known: `HudManager.addCustomHud`, with a `zOrder`. AFK-Experience, Orbis Horizon and PartyPro use some too.
-4. Can that layer show a PNG from the mod as a frame, with text on top and see-through edges? Which sizes? Can it change while the game runs? Can it fade?
-5. Can it show a PNG that the server made or downloaded while running (island views, Discord pictures)? If not: how does the Online Picture Frames mod do it?
-6. A click on another player, without breaking what clicking does now.
-7. A picture of the player's own avatar, head and torso. If impossible: the live 3D player on the card, or an uploaded picture.
+1. **Can a menu button run a command as the player?** Every button of the `/i` menu needs it. `CommandManager.handleCommand(sender, "island home")` is only used from the
+   console elsewhere in this mod, so with a player's `ctx.sender()` it is unproven (`IslandMenuPage.handleDataEvent`). If it doesn't work, call the code behind each command
+   directly, with the same checks.
+2. Does a player command that also has subcommands run its own `execute` when typed alone (`/i`), while `/i home` still works? If not, the menu needs another way in.
+3. Can a player's name hold a space? If so, kick and partner (part 7 below) need the player's id instead of the name.
+4. Setting a `TextField`'s `.Value` and a `DropdownBox`'s `.Value` from the server (`CardsPage`, and the island's name in part 7; the island creator already does dropdowns).
+5. Drawing over the game while the player keeps moving. Known: `HudManager.addCustomHud`, with a `zOrder`. AFK-Experience, Orbis Horizon and PartyPro use some too.
+6. Can that layer show a PNG from the mod as a frame, with text on top and see-through edges? Which sizes? Can it change while the game runs? Can it fade?
+7. Can it show a PNG that the server made or downloaded while running (island views, Discord pictures)? If not: how does the Online Picture Frames mod do it?
+8. A click on another player, without breaking what clicking does now.
+9. A picture of the player's own avatar, head and torso. If impossible: the live 3D player on the card, or an uploaded picture.
 
 ## To code
 
@@ -85,9 +89,49 @@ No farm turkey was found on the server. Find a real role name, else take the egg
 Check every name against the game's list. No good match was found yet for some stalactites and stalagmites (`Rock_*_Stalactite_*`, `Rock_Stone_Stalagmite*`,
 `Rock_Shale_Stalactites_*`). The server log says "No block found" for what's missing. Changing a name must not change the shape of old islands.
 
+### 7. Every `/i` command in the menu
+Sam, Dec 24: "make sure that every i command is found in a clickable hud menu when you type /i or /island". `/i` and `/island` are the same command registered twice, so they
+share the 38 subcommands and the menu. 22 have a button and 7 are inside a screen a button opens (invite, untrust, trusted, chest, visit, delete, copy). **9 are missing:
+kick, ban, unban, bans, partner, name, setvisit, welcome, chat.** No rank is needed for any; those marked owner need an own island (staff: the island they stand on).
+
+Menu = `command/IslandMenuPage.java` + `.ui`. Settings = `command/IslandSettingsPage.java` + `.ui`. French goes in `lang/fr-ui.txt`; look first if the line exists
+("Save" already does).
+
+- **welcome** (everyone): in the Help column, `Entry("#Welcome", "Replay the arrival", "island welcome")` and its button.
+  `Replay the arrival => Revoir l'arrivée`
+- **chat** (everyone): in the Help column, two buttons `#ChatEn` and `#ChatFr` that say if that chat is on. A click calls `ChatChannels.set(uuid, "en" or "fr", !hears)` and
+  refreshes the text with `sendUpdate`; the menu stays open. Hidden when `ChatChannels.enabled()` is false.
+  `English chat: on => Chat anglais : activé`, `English chat: off => Chat anglais : désactivé`, `French chat: on => Chat français : activé`,
+  `French chat: off => Chat français : désactivé`
+- **kick, ban, unban, bans** (owner): a new tab "Kick and ban" in Settings, with the rows that exist.
+  - Players on the island (`IslandBans.isInside`, without the owner and staff): Kick and Ban. Other online players: Ban. Banned players (`IslandBans.bans(plotId)`): Unban
+    (`IslandBans.unban(plotId, uuid)`).
+  - Kick and Ban run `island kick <name>` and `island ban <uuid>` as the player, so every check in `IslandModCommands` still counts. For that `IslandSettingsPage.open` needs
+    `ctx.sender()` (callers: `IslandProtectCommands:271`, `IslandTrustCommands:138` and `:258`).
+  - `/island bans` opens this tab instead of printing. In the menu: `Entry("#Players", "Kick and ban", "island bans")`, also in `OWNERS`.
+  - The two texts in Settings that say "Use /island unban first" can then name the tab (English and French).
+  `Kick and ban => Expulser et bannir`, `Kick => Expulser`, `Ban => Bannir`, `Unban => Débannir`
+- **partner** (owner): a new tab "Partners" in Settings.
+  - Partners (`Partners.partnersOf(plotId)`): End, asked twice, because what is built between the islands stays but then only admins can change it. Requests
+    (`Partners.requestsTo(uuid)`): Accept and Decline. Online owners of a neighbour island (`Partners.strip(plot, theirs) != null`, not partners yet): Ask.
+  - The buttons run `island partner <name>`, `accept <name>`, `deny <name>` or `end <name>`.
+  - `IslandPartnerCommands.Partner` needs a name today. Give it the shape of `IslandTrustCommands.Trust`: alone it opens the tab, with a name it's a usage variant.
+    `accept`, `deny`, `list` and `help` must keep working. In the menu: `Entry("#Partners", "Partners", "island partner")`, also in `OWNERS`.
+  `Partners => Partenaires`, `Ask => Demander`, `Accept => Accepter`, `Decline => Refuser`, `End => Mettre fin`
+- **name, setvisit** (owner): a new tab "Name and arrival" in Settings.
+  - A `$C.@TextField #NameInput` with Save and Remove name, read like the creator reads `#CodeInput.Value`, then `Visits.nameAllowed` and `Visits.setName` (null removes it).
+  - "Visitors arrive where I stand" (`island setvisit`) and "Visitors arrive at the island spawn" (`island setvisit clear`).
+  - `/island name` alone opens this tab instead of printing the name. In the menu: `Entry("#Name", "Name and arrival", "island name")`, also in `OWNERS`.
+  `Name and arrival => Nom et arrivée`, `Remove name => Enlever le nom`, `Visitors arrive where I stand => Les visiteurs arrivent où je suis`,
+  `Visitors arrive at the island spawn => Les visiteurs arrivent au point de départ de l'île`
+- **Sizes:** Settings has a true/false for its two tabs and needs a tab name now; five tabs fit at 186 wide. The menu's `#Frame` is 520 high and "Your island" fits 8 buttons.
+  With the 3 new ones and the 2 card buttons it's 13, so about 670 high (Settings is 700). Settings shows 12 rows at most, without a next page.
+- **Leave out:** the buttons that answer with a list in chat (info, visitors, log, waypoints, top, bounties, bountytop, rules, help) stay like that. Sam put that in a later pull.
+- Then `discord-features.json`, feature "Island menu": "almost everything" becomes "every island command", English and French, and add it to the `/i` line of `whatsnew.json`.
+
 ## Test
 - `tools/pull-22-tests/README.md`: the plain Java parts, without the server.
-- `gradlew -q build`: 0 errors. Then in game: `/i` alone and `/i home`, a section's Randomize, `/mod` as moderator and as normal player, the card menu, a visit with a
+- `gradlew -q build`: 0 errors. Then in game: `/i` and `/island` alone, a few of its buttons, `/i home`, the 9 new places in the menu, a section's Randomize, `/mod` as moderator and as normal player, the card menu, a visit with a
   card (big, small, gone), a click on a player, one sale if EssentialsPlus is there.
 - `/islandadmin mute <player> <minutes>` probably needs `--minutes=10`; `/mod mute <player> 10` shouldn't. Check both.
 
