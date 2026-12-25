@@ -24,8 +24,14 @@ Every player text in English and French (`lang/fr-ui.txt`, `lang/fr-messages.txt
 7. Can it show a PNG that the server made or downloaded while running (island views, Discord pictures)? If not: how does the Online Picture Frames mod do it?
 8. A click on another player, without breaking what clicking does now.
 9. A picture of the player's own avatar, head and torso. If impossible: the live 3D player on the card, or an uploaded picture.
-10. **Kick and ban** (part 8): what do Hytale's own kick and ban do in code, and can our mod call them? Does a ban with an end time exist? `social/Afk.disconnect` already
-    disconnects a player with a reason, by reflection. Does EssentialsPlus have a temporary ban we should not double (SERVER-GUIDE.md speaks of its tempban)?
+10. **EssentialsPlus** (parts 8 and 9). It's already on the server. Its public page lists `/kick`, `/tempban`, `/untempban`, `/mute` and `/discord`, with the permissions
+    `essentialsplus.kick.other`, `essentialsplus.tempban`, `essentialsplus.mute` and `essentialsplus.discord`, for operators only by default. Not checked on this server:
+    - Does the installed version have these commands and permissions?
+    - Can our mod give the first ones to the Moderator rank and `/discord` to everyone, the way it already gives every player the teleport requests
+      (`SocialConfig.basicPermissions`, `social/Ranks`)?
+    - Could a moderator then kick or ban other staff, use `/kick all`, or ban for longer than 7 days? How can each be stopped?
+    - Where does it keep the invite text, and can that be in English and French?
+    - Do our `/mod mute` and its `/mute` get in each other's way, or in the chat filter's?
 11. **A link** (part 9): can a chat message or a menu show a link that the player can click, or a text they can copy?
 12. **Voice chat** (part 10): the real setting that turns Hytale's nearby voice chat on or off, and its default. One guide names `/voice enabled`, `/voice maxdistance` and
     `/voice mute`: not checked. Does our mute (`ChatFilter.mute`) stop a player's voice too? If not, can the mod mute a voice?
@@ -134,19 +140,23 @@ Menu = `command/IslandMenuPage.java` + `.ui`. Settings = `command/IslandSettings
 - **Leave out:** the buttons that answer with a list in chat (info, visitors, log, waypoints, top, bounties, bountytop, rules, help) stay like that. Sam put that in a later pull.
 - Then `discord-features.json`, feature "Island menu": "almost everything" becomes "every island command", English and French, and add it to the `/i` line of `whatsnew.json`.
 
-### 8. Moderators can kick, and ban for a limited time (`moderation/ModCommand`)
-- `/mod kick <player> [reason]` and `/mod tempban <player> <time> [reason]`, next to mute and rollback, with the same rank check (`staff`) and never on other staff
-  (`protectedStaff`). A usage variant for the optional part, not an `OptionalArg` (that needs `--name=` on this server).
-- Build on Hytale's or EssentialsPlus's own ban if it has an end time. If not, keep our own list with the end times in a file, check it when a player joins, and make sure it
-  survives a restart. The player reads the reason and when they can come back, in English or French.
-- A moderator can also end a temporary ban, and see the list with who did it and why.
+### 8. Moderators can kick, and ban for a limited time
+**Use what EssentialsPlus has first** (look up point 10): give the Moderator rank its kick and temporary ban, and code only what's missing.
+- What must be true in the end: a moderator can kick a player and ban them for a limited time, with a reason, end such a ban, and never do it to other staff. No `/kick all`.
 - Defaults, Sam didn't choose them: 7 days at most, and **a permanent ban stays with operators**. Say so in the report.
-- Everything a moderator does here goes in the server log with their name. Staff tools never go in `discord-features.json`.
+- For any limit EssentialsPlus can't set, put our own command in front: `/mod kick <player> [reason]`, `/mod tempban <player> <time> [reason]` in `moderation/ModCommand`, with the
+  same rank check (`staff`) and `protectedStaff`, and don't give the rank the raw permission. A usage variant for the optional part, not an `OptionalArg` (that needs
+  `--name=` on this server).
+- **Only if its commands can't be given to a rank:** build on Hytale's own kick and ban if a ban there can end by itself, else keep our own list with end times in a file, checked
+  when a player joins and safe through a restart. `social/Afk.disconnect` already disconnects a player with a reason.
+- The player reads the reason and when they can come back, in English or French where we write it. Staff tools never go in `discord-features.json`.
 
 ### 9. `/discord`: the invite to the Discord server
-- `/discord` and `/i discord`, a button in the Help column of the `/i` menu, and a button or line on the Welcome page (`arrival/WelcomePage`).
-- The address comes from `social.json`, a new `discordInvite`, empty at first: the Discord server isn't made yet. Accept only `https://discord.gg/...` or
-  `https://discord.com/invite/...`. While it's empty the buttons are hidden and the command says it's coming.
+**Use EssentialsPlus's `/discord` first** (look up point 10), and give it to everyone. Never register our own `/discord` beside it: two mods with the same command fight.
+- Ours either way: `/i discord`, a button in the Help column of the `/i` menu, and a button or line on the Welcome page (`arrival/WelcomePage`).
+- One place for the address. If our mod can read EssentialsPlus's, use that. Else `social.json`, a new `discordInvite`, empty at first, because the Discord server isn't made
+  yet; accept only `https://discord.gg/...` or `https://discord.com/invite/...`. Without an address the buttons are hidden and the command says it's coming.
+- Our own `/discord` only if EssentialsPlus doesn't have it or can't open it to everyone.
 - One address for both languages, unless Sam wants two. The file that sets up the Discord server may be able to make the invite: that's another job, don't wait for it.
   Our Discord => Notre Discord; Join us on Discord: {} => Rejoins-nous sur Discord : {}; Our Discord isn't open yet. Come back soon! => Notre Discord n'est pas encore
   ouvert. Reviens bientôt !
@@ -165,7 +175,7 @@ Menu = `command/IslandMenuPage.java` + `.ui`. Settings = `command/IslandSettings
 ## Test
 - `tools/pull-22-tests/README.md`: the plain Java parts, without the server.
 - `gradlew -q build`: 0 errors. Then in game: `/i` and `/island` alone, a few of its buttons, `/i home`, the 9 new places in the menu, a section's Randomize, `/mod` as moderator and as normal player, the card menu, a visit with a
-  card (big, small, gone), a click on a player, `/mod kick` and a 1 minute ban with a second account, `/discord` with and without an address, voice with a second account, near and far, and muted, one sale if EssentialsPlus is there.
+  card (big, small, gone), a click on a player, a kick and a 1 minute ban by a moderator with a second account, and the same tried on staff, `/discord` with and without an address, voice with a second account, near and far, and muted, one sale if EssentialsPlus is there.
 - `/islandadmin mute <player> <minutes>` probably needs `--minutes=10`; `/mod mute <player> 10` shouldn't. Check both.
 
 ## Report at the end
