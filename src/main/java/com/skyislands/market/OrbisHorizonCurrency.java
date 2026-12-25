@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
 /**
@@ -141,8 +142,14 @@ final class OrbisHorizonCurrency implements Currency {
         return amount + " " + name;
     }
 
+    /** Orbis is called on the calling thread, as before; the future is already finished. */
     @Override
-    public long balance(@Nonnull UUID player) {
+    @Nonnull
+    public CompletableFuture<Long> balance(@Nonnull UUID player) {
+        return CompletableFuture.completedFuture(balanceNow(player));
+    }
+
+    private long balanceNow(@Nonnull UUID player) {
         if (!ready || balance == null) return -1;
         try {
             Object v = balance.invoke(target(balance), idArg(balance, player));
@@ -154,17 +161,19 @@ final class OrbisHorizonCurrency implements Currency {
     }
 
     @Override
-    public boolean withdraw(@Nonnull UUID player, long amount) {
-        if (!ready || withdraw == null) return false;
-        long have = balance(player);
-        if (have >= 0 && have < amount) return false;
-        return call(withdraw, player, amount);
+    @Nonnull
+    public CompletableFuture<Boolean> withdraw(@Nonnull UUID player, long amount) {
+        if (!ready || withdraw == null) return CompletableFuture.completedFuture(false);
+        long have = balanceNow(player);
+        if (have >= 0 && have < amount) return CompletableFuture.completedFuture(false);
+        return CompletableFuture.completedFuture(call(withdraw, player, amount));
     }
 
     @Override
-    public boolean deposit(@Nonnull UUID player, long amount) {
-        if (!ready || deposit == null) return false;
-        return call(deposit, player, amount);
+    @Nonnull
+    public CompletableFuture<Boolean> deposit(@Nonnull UUID player, long amount) {
+        if (!ready || deposit == null) return CompletableFuture.completedFuture(false);
+        return CompletableFuture.completedFuture(call(deposit, player, amount));
     }
 
     private boolean call(Method m, UUID player, long amount) {

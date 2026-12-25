@@ -65,6 +65,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
         }
         Ref<EntityStore> ref = player.getReference();
         if (ref == null || !ref.isValid()) return;
+        MarketService.refreshBalance(player.getUuid());   // Pull #22: read in the background, shown on the next refresh
         IslandMapPage.show(world.getEntityStore().getStore(), ref, new MarketShopPage(player, stallIndex));
     }
 
@@ -119,7 +120,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
         else if (!cur.enabled()) hint = fr ? "Les achats ouvrent bientôt. Les prix sont affichés pour que tu puisses prévoir."
                 : "Buying opens soon. Prices are shown so you can plan.";
         else {
-            long bal = cur.balance(player.getUuid());
+            long bal = MarketService.cachedBalance(player.getUuid());   // Pull #22: never waits on the payment system
             hint = fr ? "Prix à l'unité. Les ventes restent ouvertes même quand le vendeur est absent." + (bal >= 0 ? "  Ton solde : " + cur.format(bal) + "." : "")
                     : "Prices are per item. Sales are open even when the owner is away." + (bal >= 0 ? "  Your balance: " + cur.format(bal) + "." : "");
         }
@@ -186,11 +187,25 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
                     // bad event
                 }
             }
-            status = item == null || item.isEmpty() ? "" : MarketService.buy(player, ref, store, stallIndex, item, price);
+            // Pull #22: the payment is waited for in the background; the result comes back through this callback
+            status = item == null || item.isEmpty() ? "" : MarketService.buy(player, ref, store, stallIndex, item, price,
+                    msg -> {
+                        status = msg;
+                        refreshFrom(store);
+                    });
         }
-        UICommandBuilder cmd = new UICommandBuilder();
-        UIEventBuilder events = new UIEventBuilder();
-        fill(cmd, events, store);
-        sendUpdate(cmd, events, false);
+        refreshFrom(store);
+    }
+
+    /** Redraws the page. World thread (the payment's result is sent there). A closed page is skipped. */
+    private void refreshFrom(Store<EntityStore> store) {
+        try {
+            UICommandBuilder cmd = new UICommandBuilder();
+            UIEventBuilder events = new UIEventBuilder();
+            fill(cmd, events, store);
+            sendUpdate(cmd, events, false);
+        } catch (RuntimeException ignored) {
+            // the page was closed before the answer came
+        }
     }
 }

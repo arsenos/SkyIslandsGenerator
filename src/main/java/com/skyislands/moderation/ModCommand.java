@@ -15,6 +15,7 @@ import com.skyislands.protect.IslandProtection;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -63,14 +64,40 @@ public final class ModCommand extends AbstractCommandCollection {
         return n * unit;
     }
 
-    /** Runs EssentialsPlus's own command as the console, so its permission checks don't stop it. */
-    private static void asConsole(String command) {
-        CommandManager.get().handleCommand(ConsoleSender.INSTANCE, command);
+    /** Runs EssentialsPlus's own command as the console, so its permission checks don't stop it. Finishes when it's done. */
+    private static CompletableFuture<Void> asConsole(String command) {
+        try {
+            return CommandManager.get().handleCommand(ConsoleSender.INSTANCE, command);
+        } catch (RuntimeException e) {
+            return CompletableFuture.failedFuture(e);
+        }
     }
 
-    /** A reason can't break the quoted text EssentialsPlus reads. */
-    private static String reasonText(@Nullable String reason) {
-        return reason == null ? "" : reason.replace('"', '\'').replace('\n', ' ').strip();
+    /**
+     * Pull #22, item 10: the reason as the player may read it. No quotes, backslashes, &lt; &gt;, control characters or
+     * line breaks; 120 characters at most. The moderator's name is never added here (it goes to the server log).
+     */
+    static String cleanReason(@Nullable String reason) {
+        if (reason == null) return "";
+        String s = reason.replaceAll("[\\p{Cc}\\p{Cf}]", " ").replaceAll("[\\\\\"<>]", "").replaceAll("\\s+", " ").strip();
+        return s.length() > 120 ? s.substring(0, 120).strip() : s;
+    }
+
+    /** Pull #22, item 6: one plain name (letters, digits, _, . and - inside, no dash at the start, no spaces or quotes). */
+    private static final Pattern PLAIN_NAME = Pattern.compile("[\\p{L}\\p{N}_][\\p{L}\\p{N}_.\\-]{0,31}");
+    private static final String NAME_HELP = "Type one player name, with no spaces, quotes or dashes at the start.";
+
+    static boolean plainName(@Nullable String text) {
+        return text != null && PLAIN_NAME.matcher(text.strip()).matches();
+    }
+
+    /** The answer to the moderator who asked, sent when the command has finished. */
+    private static void reply(@Nonnull PlayerRef who, @Nonnull String text) {
+        try {
+            who.sendMessage(com.skyislands.social.Fr.raw(who, ModIO.PREFIX + text));
+        } catch (RuntimeException ignored) {
+            // the moderator has left
+        }
     }
 
     private static void say(CommandContext ctx, String text) {
@@ -216,21 +243,15 @@ public final class ModCommand extends AbstractCommandCollection {
         }
     }
 
-    /** The staff caller and the online target, after the same checks as /mod mute; null when it's been answered. */
+    /** The online target of a moderator's command, after the same checks as /mod mute; null when it's been answered. */
     @Nullable
-    private static PlayerRef checkedTarget(CommandContext ctx, String name) {
-        PlayerRef caller = staff(ctx);
-        if (caller == null) return null;
+    private static PlayerRef checkedTarget(CommandContext ctx, PlayerRef caller, String name) {
         PlayerRef target = online(name.strip());
         if (target == null) {
             say(ctx, "No online player called " + name.strip() + ".");
             return null;
         }
         return protectedStaff(ctx, caller, target) ? null : target;
-    }
-
-    private static String byWho(CommandContext ctx) {
-        return ctx.sender().getUsername();
     }
 
     /** /mod kick &lt;player&gt; [reason] (a reason in quotes if it has spaces) */
@@ -269,11 +290,27 @@ public final class ModCommand extends AbstractCommandCollection {
     }
 
     private static void kick(CommandContext ctx, String name, String reason) {
-        PlayerRef target = checkedTarget(ctx, name);
+        PlayerRef caller = staff(ctx);
+        if (caller == null) return;
+        if (!plainName(name)) {
+            say(ctx, NAME_HELP);
+            return;
+        }
+        if (name.strip().equalsIgnoreCase("all")) {
+            say(ctx, "Name not allowed.");
+            return;
+        }
+        PlayerRef target = checkedTarget(ctx, caller, name);
         if (target == null) return;
-        String why = reasonText(reason) + (reason.isBlank() ? "" : " ") + "(by " + byWho(ctx) + ")";
-        asConsole("kick " + target.getUsername() + " \"" + why + "\"");
-        ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + byWho(ctx) + " kicked " + target.getUsername());
+        String exact = target.getUsername();
+        String why = cleanReason(reason);
+        String cmd = "kick " + exact + (why.isEmpty() ? "" : " \"" + why + "\"");
+        ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + caller.getUsername() + " kicks " + exact
+                + (why.isEmpty() ? "" : ": " + why));
+        asConsole(cmd).whenComplete((v, err) -> {
+            boolean gone = err == null && !target.isValid();
+            reply(caller, gone ? "Kicked " + exact + "." : "Couldn't kick " + exact + ".");
+        });
     }
 
     /** /mod tempban &lt;player&gt; &lt;time&gt; [reason]: time like 10m, 2h, 7d; 7 days at most. */
@@ -316,7 +353,17 @@ public final class ModCommand extends AbstractCommandCollection {
     }
 
     private static void tempBan(CommandContext ctx, String name, String timeText, String reason) {
-        PlayerRef target = checkedTarget(ctx, name);
+        PlayerRef caller = staff(ctx);
+        if (caller == null) return;
+        if (!plainName(name)) {
+            say(ctx, NAME_HELP);
+            return;
+        }
+        if (name.strip().equalsIgnoreCase("all")) {
+            say(ctx, "Name not allowed.");
+            return;
+        }
+        PlayerRef target = checkedTarget(ctx, caller, name);
         if (target == null) return;
         long ms = banMillis(timeText);
         if (ms <= 0) {
@@ -327,27 +374,74 @@ public final class ModCommand extends AbstractCommandCollection {
             say(ctx, "A Moderator can ban for 7 days at most. Longer bans are for an operator.");
             return;
         }
-        String why = reasonText(reason) + (reason.isBlank() ? "" : " ") + "(by " + byWho(ctx) + ")";
-        asConsole("tempban " + target.getUsername() + " " + timeText.strip().toLowerCase(Locale.ROOT) + " \"" + why + "\"");
-        ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + byWho(ctx) + " temp-banned " + target.getUsername() + " for " + timeText.strip());
+        String exact = target.getUsername();
+        String time = timeText.strip().toLowerCase(Locale.ROOT);
+        String why = cleanReason(reason);
+        String cmd = "tempban " + exact + " " + time + (why.isEmpty() ? "" : " \"" + why + "\"");
+        long until = System.currentTimeMillis() + ms;
+        ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + caller.getUsername() + " temp-bans " + exact
+                + " for " + time + (why.isEmpty() ? "" : ": " + why));
+        asConsole(cmd).whenComplete((v, err) -> {
+            // EssentialsPlus answers to the console, so the result is read from its own list
+            Boolean banned = ModBans.tempBanned(exact);
+            boolean ok = banned == null ? err == null : banned;
+            if (ok) {
+                ModBans.put(new ModBans.Ban(exact, until, caller.getUsername()));
+                reply(caller, "Banned " + exact + " for " + time + ".");
+            } else {
+                reply(caller, "Couldn't ban " + exact + ".");
+            }
+        });
     }
 
-    /** /mod untempban &lt;player&gt;: ends a temporary ban (EssentialsPlus's own check decides if it worked). */
+    /**
+     * /mod untempban &lt;player&gt;: ends a temporary ban that a Moderator gave (ModBans). A permanent ban or an
+     * operator's ban is refused here: only operators end those.
+     */
     static final class UnTempBan extends CommandBase {
         private final RequiredArg<String> player;
 
         UnTempBan() {
-            super("untempban", "End a temporary ban: /mod untempban <player>");
+            super("untempban", "End a temporary ban a Moderator gave: /mod untempban <player>");
             setPermissionGroup(GameMode.Adventure);
             this.player = withRequiredArg("player", "The player's name", ArgTypes.STRING);
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            if (staff(ctx) == null) return;
-            String name = ctx.get(player).strip();
-            asConsole("untempban " + name);
-            say(ctx, "Unban sent for " + name + ".");
+            unTempBan(ctx, ctx.get(player));
         }
+    }
+
+    private static void unTempBan(CommandContext ctx, String raw) {
+        PlayerRef caller = staff(ctx);
+        if (caller == null) return;
+        if (!plainName(raw)) {
+            say(ctx, NAME_HELP);
+            return;
+        }
+        String name = raw.strip();
+        if (name.equalsIgnoreCase("all")) {
+            say(ctx, "Name not allowed.");
+            return;
+        }
+        ModBans.Ban ban = ModBans.get(name);
+        if (ban == null) {
+            say(ctx, name + " wasn't banned by a Moderator, so only an operator can end that ban.");
+            return;
+        }
+        // the exact name from the saved ban, so EssentialsPlus can't match a longer name by its start
+        String exact = ban.name();
+        asConsole("untempban " + exact).whenComplete((v, err) -> {
+            Boolean still = ModBans.tempBanned(exact);
+            boolean ended = still == null ? err == null : !still;
+            if (ended) {
+                ModBans.remove(exact);
+                ModIO.LOG.at(java.util.logging.Level.INFO).log("[SkyIslands] " + caller.getUsername() + " ended the temporary ban of " + exact);
+                reply(caller, "Unbanned " + exact + ".");
+            } else {
+                reply(caller, "Couldn't end the ban on " + exact + ".");
+            }
+        });
     }
 }

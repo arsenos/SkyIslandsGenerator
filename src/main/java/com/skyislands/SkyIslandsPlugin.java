@@ -91,6 +91,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.social.Fr.install(this);                 // batch 13: French for chat messages
         com.skyislands.welcome.WelcomeService.install(this);   // first-join welcome, starter kit, /rules
         com.skyislands.moderation.ChatFilter.install(this);    // chat word filter, anti-spam, mutes
+        com.skyislands.moderation.ModBans.install(getDataDirectory());   // Pull #22, item 7: a Moderator's temporary bans
         com.skyislands.economy.Bounties.install(this);         // weekly Sky Bounties
         com.skyislands.vote.VoteService.install(this, service);
         com.skyislands.lore.ShrineService.install(this, service);

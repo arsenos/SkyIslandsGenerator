@@ -7,40 +7,48 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Method;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /**
  * Pull #22, item 3: EssentialsPlus's balance as the market's money ("essentialsplus" in market-config.json). Reached by
  * reflection on its static {@code EconomyProvider}, so the plugin loads without EssentialsPlus: without it, buying stays off.
  *
- * <p>A payment counts only when EssentialsPlus says it finished. A timeout or an error is a failed payment (the market then
- * doesn't hand out the items, or keeps the earnings as pending). Left at "none" by default: Sam decides when buying opens.
+ * <p>Checked against EssentialsPlus 1.22.0 (read from its jar): {@code getBalance}, {@code hasBalance},
+ * {@code increaseBalance} and {@code decreaseBalance} each return a {@code CompletableFuture}. A successful increase or
+ * decrease finishes with the new balance (a Double). A refusal (not enough money, or the economy is off) finishes with
+ * null or fails. Only a Double counts as a done payment here. The futures finish on EssentialsPlus's own threads, not
+ * on a world thread, so nothing here waits: the market waits through the futures (see MarketService).
+ *
+ * <p>{@link #enabled()} asks EssentialsPlus on every call, so it turns on or off while the server runs. Left at "none" by
+ * default: Sam decides when buying opens.
  */
 final class EssentialsPlusCurrency implements Currency {
 
     static final String PROVIDER = "de.fof1092.essentialsplus.economy.EconomyProvider";
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
-    private static final long WAIT_SECONDS = 10L;
     private static final String REASON = "Sky Islands market";
 
-    private boolean ready;
     @Nullable
-    private Method balance, has, increase, decrease;
+    private Method available, balance, has, increase, decrease;
 
     EssentialsPlusCurrency() {
+        this(PROVIDER);
+    }
+
+    /** The provider class is a parameter only so the plain Java tests can use a fake one. */
+    EssentialsPlusCurrency(@Nonnull String providerClass) {
         try {
-            Class<?> cls = Class.forName(PROVIDER);
-            Method available = cls.getMethod("isAvailable");
+            Class<?> cls = Class.forName(providerClass);
+            available = cls.getMethod("isAvailable");
             balance = cls.getMethod("getBalance", UUID.class);
             has = cls.getMethod("hasBalance", UUID.class, double.class);
             increase = cls.getMethod("increaseBalance", UUID.class, double.class, String.class);
             decrease = cls.getMethod("decreaseBalance", UUID.class, double.class, String.class);
-            ready = Boolean.TRUE.equals(available.invoke(null));
-            if (!ready) LOG.at(Level.WARNING).log("[SkyIslands] Market: EssentialsPlus economy isn't available; buying stays off.");
-            else LOG.at(Level.INFO).log("[SkyIslands] Market: using EssentialsPlus balances.");
+            if (enabled()) LOG.at(Level.INFO).log("[SkyIslands] Market: using EssentialsPlus balances.");
+            else LOG.at(Level.WARNING).log("[SkyIslands] Market: EssentialsPlus economy isn't available (yet); buying waits for it.");
         } catch (Throwable t) {
-            ready = false;
+            available = null;
+            balance = has = increase = decrease = null;
             LOG.at(Level.WARNING).log("[SkyIslands] Market: EssentialsPlus currency not found (" + t + "). Buying stays off.");
         }
     }
@@ -51,9 +59,15 @@ final class EssentialsPlusCurrency implements Currency {
         return "essentialsplus";
     }
 
+    /** Asked on every call: EssentialsPlus may start or stop its economy while the server runs. */
     @Override
     public boolean enabled() {
-        return ready;
+        if (available == null) return false;
+        try {
+            return Boolean.TRUE.equals(available.invoke(null));
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     @Nonnull
@@ -62,49 +76,46 @@ final class EssentialsPlusCurrency implements Currency {
         return amount + (amount == 1 ? " coin" : " coins");
     }
 
-    /** The result of an EssentialsPlus call, waited for a little; null when it failed or didn't finish in time. */
-    @Nullable
-    private static Object await(Object future) {
-        if (!(future instanceof CompletableFuture<?> f)) return null;
+    /** Calls a static EconomyProvider method; a failure becomes a failed future (never a thrown error). */
+    @Nonnull
+    private static CompletableFuture<?> call(@Nonnull Method m, Object... args) {
         try {
-            return f.get(WAIT_SECONDS, TimeUnit.SECONDS);
+            Object r = m.invoke(null, args);
+            return r instanceof CompletableFuture<?> f ? f : CompletableFuture.completedFuture(null);
         } catch (Throwable t) {
-            return null;
+            return CompletableFuture.failedFuture(t);
         }
     }
 
-    @Override
-    public long balance(@Nonnull UUID player) {
-        if (!ready || balance == null) return -1;
-        try {
-            Object v = await(balance.invoke(null, player));
-            return v instanceof Number n ? (long) Math.floor(n.doubleValue()) : -1;
-        } catch (Throwable t) {
-            LOG.at(Level.FINE).withCause(t).log("[SkyIslands] Market: EssentialsPlus balance read failed");
-            return -1;
-        }
+    /** True only when the call finished with a balance (a Double): the money really moved. */
+    @Nonnull
+    private static CompletableFuture<Boolean> moved(@Nonnull CompletableFuture<?> f) {
+        return f.handle((v, err) -> err == null && v instanceof Number);
     }
 
+    @Nonnull
     @Override
-    public boolean withdraw(@Nonnull UUID player, long amount) {
-        if (!ready || has == null || decrease == null || amount <= 0) return false;
-        try {
-            if (!Boolean.TRUE.equals(await(has.invoke(null, player, (double) amount)))) return false;
-            return await(decrease.invoke(null, player, (double) amount, REASON)) instanceof Number;
-        } catch (Throwable t) {
-            LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Market: EssentialsPlus withdraw failed; nothing taken");
-            return false;
-        }
+    public CompletableFuture<Long> balance(@Nonnull UUID player) {
+        if (!enabled() || balance == null) return CompletableFuture.completedFuture(-1L);
+        return call(balance, player).handle((v, err) ->
+                err == null && v instanceof Number n ? (long) Math.floor(n.doubleValue()) : -1L);
     }
 
+    @Nonnull
     @Override
-    public boolean deposit(@Nonnull UUID player, long amount) {
-        if (!ready || increase == null || amount <= 0) return false;
-        try {
-            return await(increase.invoke(null, player, (double) amount, REASON)) instanceof Number;
-        } catch (Throwable t) {
-            LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Market: EssentialsPlus deposit failed");
-            return false;
-        }
+    public CompletableFuture<Boolean> withdraw(@Nonnull UUID player, long amount) {
+        if (!enabled() || has == null || decrease == null || amount <= 0) return CompletableFuture.completedFuture(false);
+        CompletableFuture<Boolean> canPay = call(has, player, (double) amount)
+                .handle((v, err) -> err == null && Boolean.TRUE.equals(v));
+        return canPay.thenCompose(ok -> ok
+                ? moved(call(decrease, player, (double) amount, REASON))
+                : CompletableFuture.completedFuture(false));
+    }
+
+    @Nonnull
+    @Override
+    public CompletableFuture<Boolean> deposit(@Nonnull UUID player, long amount) {
+        if (!enabled() || increase == null || amount <= 0) return CompletableFuture.completedFuture(false);
+        return moved(call(increase, player, (double) amount, REASON));
     }
 }

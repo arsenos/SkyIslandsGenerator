@@ -79,11 +79,11 @@
      "icon": "📋",
      "en": {
       "name": "Island menu",
-      "text": "`/i` alone opens a menu with a button for every island command: home, islands to visit, votes, rewards and help."
+      "text": "`/i` alone opens a menu with a button for almost every island command: home, islands to visit, votes, rewards and help."
      },
      "fr": {
       "name": "Menu d'île",
-      "text": "`/i` tout seul ouvre un menu avec un bouton pour chaque commande d'île : ta maison, les îles à visiter, les votes, les récompenses et l'aide."
+      "text": "`/i` tout seul ouvre un menu avec un bouton pour presque chaque commande d'île : ta maison, les îles à visiter, les votes, les récompenses et l'aide."
      },
      "since": "0.14.0",
      "state": "ok"

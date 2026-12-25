@@ -97,6 +97,7 @@ public final class ChatFilter {
         ensureWordsFile();
         reloadWords();
         loadMutes();
+        VoiceMute.restoreAll();   // Pull #22, item 13: the voice mutes come back after a restart
         try {
             hook(plugin);
         } catch (Throwable t) {
@@ -475,6 +476,20 @@ public final class ChatFilter {
         MUTE_NAMES.put(uuid, name);
         saveMutes();
         VoiceMute.apply(uuid, minutes);   // Pull #22: the voice is muted with the chat
+    }
+
+    /** True while a chat mute of this player is running (its end is in the future). */
+    static boolean muteActive(@Nonnull String uuid) {
+        Long until = MUTES.get(uuid);
+        return until != null && until > System.currentTimeMillis();
+    }
+
+    /** The running chat mutes: uuid -> epoch millis of the end (Long.MAX_VALUE = until unmuted). */
+    static Map<String, Long> activeMutes() {
+        long now = System.currentTimeMillis();
+        Map<String, Long> out = new java.util.HashMap<>();
+        for (var e : MUTES.entrySet()) if (e.getValue() > now) out.put(e.getKey(), e.getValue());
+        return out;
     }
 
     /** Returns true if the player was muted. */
