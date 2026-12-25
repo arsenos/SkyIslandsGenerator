@@ -4,5 +4,5 @@ Group #ChatLineBox {
   Anchor: (Left: 48, Bottom: 220, Width: 500, Height: 40);
 
   Group { Anchor: (Left: 0, Top: 0, Width: 500, Height: 40); Background: "ChatLine.png"; }
-  Label #ChatLineText { Anchor: (Left: 42, Top: 0, Width: 436, Height: 39); Style: (FontSize: 13, TextColor: #5aa9ff, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+  Label #ChatLineText { Anchor: (Left: 42, Top: 0, Width: 436, Height: 39); Style: (FontSize: 13, TextColor: #8FC7FF, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
 }

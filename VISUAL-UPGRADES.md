@@ -3,7 +3,7 @@
 Started Dec 25, 2026. Sam's words: "make sure we rework every visual. every menu. every button."
 The style is locked. It's written in `CLAUDE.md` (section "The look: Clockwork"). Round 1 (landing sparkles) is at the end of this file.
 
-**Where it stands:** Sam said "Yes, build it" on Dec 25, 2026. Done: Pull #23 (items 1 to 5, 8 and 9) and Pull #24 (6, 7, 10 to 19). Next: Pull #25.
+**Where it stands:** Sam said "Yes, build it" on Dec 25, 2026. Done: Pull #23 (items 1 to 5, 8 and 9) Pull #24 (6, 7, 10 to 19) and Pull #25 (21 to 30). Next: Pull #26.
 
 Preview pictures: folder `Clockwork previews` on Sam's desktop. Make them again with `java tools/clockwork/Previews.java <folder>`.
 
@@ -30,7 +30,7 @@ drawn by our own program from the real `.ui` files, so the letters and the layou
 |---|---|---|
 | #23 | 0.15.0 | **Done.** Landing sparkles, 1 to 5, 8, 9: shared pieces, main menu and island list |
 | #24 | 0.16.0 | **Done.** 6, 7, 10 to 19: every other menu, and the checklist fixes |
-| #25 | 0.17.0 | 21 to 30: cards, HUD, titles, floating names, chat, answers as menus |
+| #25 | 0.17.0 | **Done.** 21 to 30: cards, HUD, titles, floating names, chat, answers as menus |
 | #26 | 0.18.0 | 31 to 41: icons, items, effects, sky |
 | #27 | 0.19.0 | 42 to 53: builds, vehicles, island looks |
 
@@ -74,10 +74,10 @@ drawn by our own program from the real `.ui` files, so the letters and the layou
 | 22 | Island Card, small: 13 moods. And the 13 ornaments in the cards page (the mood picker) | Small painted borders and ornaments | Small gold plate with a gear in the mood's color | 25 |
 | 23 | Character Card: 6 frames | Thin painted frames | Six metals (gold, wood and brass, stone, leaf copper, crystal, cloud silver). The card is 16 taller, so the name is under the gear | 25 |
 | 24 | Chat line on the screen (which chat you're in) | Blue text | Small metal plate with a teal or gold gem | 25 |
-| 25 | Big titles (Welcome, The Starter Lobby, Get ready to jump) | Hytale's plain title | The title call takes an icon: the gear and crystal | 25 |
+| 25 | Big titles (Welcome, The Starter Lobby, Get ready to jump) | Hytale's plain title | Our own gold plate with three turning gears: Hytale's title has no place for an icon | 25 |
 | 26 | Messages in the corner (vote counted, saved, bounty done, achievement) | They're lines in the chat and get lost | Hytale's own notification with one of our icons (`NotificationUtil`) | 25 |
 | 27 | Names above heads: [AFK], stall keepers, the boss | Plain | Same place, clearer wording and signs. Hytale draws these letters: no picture possible | 25 |
-| 28 | Floating text: lobby boards, waypoint board, rent signs, reset sign | Plain white lines | Shorter lines, a title line, signs like ◆. Colors only if Hytale allows them there (**to check**) | 25 |
+| 28 | Floating text: lobby boards, waypoint board, rent signs, reset sign | Plain white lines | Colors: titles gold, lines cream, what you can do teal. No signs like ◆: the game's letters don't have them | 25 |
 
 ## D. Chat
 

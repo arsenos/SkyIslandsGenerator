@@ -332,6 +332,53 @@ public class PagePreviews {
         }
     }
 
+    /** Pull #25: the list page (ui/SheetPage), three kinds, and the big title. */
+    static void sheets() throws IOException {
+        open("SheetPage");
+        ui.set("#PageTitle.Text", t("Sky Bounties")).set("#Hint.Visible", true).set("#Hint.Text", t("New ones every Monday. Carry the items in your hotbar or bag, then press Hand in."));
+        ui.set("#Goal.Visible", true).set("#Goal #Progress #Bar.Value", 0.333).set("#GoalText.Text", "1 / 3").set("#Go.Visible", true).set("#Go.Text", t("Hand in items"));
+        String[][] g = {{"Food_Bread", "Bread", "32", "32", "50", "Tool_Pickaxe_Iron", "1"}, {"Rock_Stone_Cobble_Stairs", "Cobblestone Stairs", "12", "64", "80", "", ""}, {"Container_Bucket", "Bucket", "0", "2", "25", "Food_Bread", "8"}};
+        for (int i = 0; i < 3; i++) {
+            String r = row("#Rows", i, "SheetGoal");
+            ui.set(r + "#Icon.ItemId", g[i][0]).set(r + "#Name.Text", g[i][1]).set(r + "#Count.Text", g[i][2] + " / " + g[i][3]).set(r + "#Points.Text", fr ? "+" + g[i][4] + " de renommée" : "+" + g[i][4] + " Sky Renown");
+            ui.set(r + "#Progress #Bar.Value", Double.parseDouble(g[i][2]) / Double.parseDouble(g[i][3]));
+            if (i == 0) ui.set(r + "#Done.Visible", true).set(r + "#Done.Text", t("Done"));
+            else if (!g[i][5].isEmpty()) ui.set(r + "#Reward.Visible", true).set(r + "#RewardText.Text", "x" + g[i][6]).set(r + "#RewardIcon.ItemId", g[i][5]);
+        }
+        save("list bounties");
+
+        open("SheetPage");
+        ui.set("#PageTitle.Text", t("Block log")).set("#Hint.Visible", true).set("#Hint.Text", fr ? "Changements de blocs sur l'île de SableQuinn, le plus récent en premier. Victime de grief ? Utilise /report <joueur> <raison>."
+                : "Block changes on SableQuinn's island, newest first. Griefed? Use /report <player> <reason>.");
+        ui.set("#Pager.Visible", true).set("#PageLabel.Text", "1 / 4").set("#Prev.Disabled", true);
+        for (int i = 0; i < 10; i++) {
+            String r = row("#Rows", i, "SheetRow");
+            ui.set(r + "#Text.Text", (i % 3 == 0 ? fr ? "Miri a cassé Rock_Stone_Cobble en " : "Miri broke Rock_Stone_Cobble at " : fr ? "Miri a posé Wood_Oak_Planks en " : "Miri placed Wood_Oak_Planks at ") + (510 + i) + " 128 " + (-300 - i));
+            if (i % 3 == 0) ui.set(r + "#GemTeal.Visible", false).set(r + "#GemGold.Visible", true);
+            ui.set(r + "#Right.Visible", true).set(r + "#Right.Text", fr ? "il y a " + (i + 2) + " min" : (i + 2) + "m ago");
+        }
+        save("list block log");
+
+        open("SheetPage");
+        ui.set("#PageTitle.Text", t("All commands")).set("#Hint.Visible", true).set("#Hint.Text", t("You can write /i or /island."));
+        String[] c = {"Your island: /i create, /i home, /i delete, /i name, /i info, /i setvisit, /i visitors", "Getting around: /i lobby, /i visit, /i list, /i map, /i market, /i waypoints, /i unstuck, /i welcome",
+                "Market stalls: /market claim, /market unclaim, /market where, /market list, /market shop, /market chest, /market stock, /market price, /market unprice, /market npc, /market earnings, /market help"};
+        int n = 0;
+        for (String l : c) {
+            String[] p = t(l).split(" ?: ", 2);
+            ui.set(row("#Rows", n++, "SheetHead") + "#Title.Text", p[0]);
+            ui.set(row("#Rows", n++, p[1].length() > 190 ? "SheetHuge" : p[1].length() > 95 ? "SheetTall" : "SheetRow") + "#Text.Text", p[1]);
+        }
+        save("list commands");
+
+        open("TitleHud");
+        ui.set("#BigTitle.Text", t("Welcome to The Floating Isles")).set("#BigTitleSecond.Text", t("Take your Island licence in your hand and right click to make your island"));
+        save("big title");
+        open("ChatLineHud");
+        ui.set("#ChatLineText.Text", fr ? "Tu parles dans le chat français." : "You're talking in the English chat.");
+        save("chat line");
+    }
+
     interface Page {
         void draw() throws IOException;
     }
@@ -354,6 +401,7 @@ public class PagePreviews {
         pages.put("creator", PagePreviews::creator);
         pages.put("map", PagePreviews::map);
         pages.put("cards", PagePreviews::cards);
+        pages.put("lists", PagePreviews::sheets);
         pages.put("checklist", PagePreviews::checklist);
         for (int k = 0; k < 2; k++) {
             fr = k == 1;

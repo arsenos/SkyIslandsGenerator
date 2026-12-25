@@ -61,5 +61,12 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
 
 ## Messages on the screen
 - `NotificationUtil.sendNotification...(title, second line, icon, style)`; `EventTitleUtil.showEventTitleToPlayer(player, title, second line, major, icon,
-  duration, fade in, fade out)`. Both take an icon's path. **[jar]**
+  duration, fade in, fade out)`. Both take an icon's path, **but the game's own title files (`InGame/Hud/EventTitle`) have no place for it**: only the notification shows one
+  (48 by 48). The version with a `boolean` is going away; use `EventTitleStyle.Major`. **[jar]**
+- A notification's icon path starts below `Common/`: `"NotificationIcons/SkyIslands/Vote.png"` for `Common/NotificationIcons/SkyIslands/Vote@2x.png` (Hytale does the
+  same with `Icons/AssetNotifications/...`). `player.getPacketHandler()` is its first argument. See `social/Notice`. **[jar]**
+- **Color of a name or floating text:** `nameplate.setColor(new Color(r, g, b))` (bytes), or one of 11 `NameColor`s. It's sent with the text. `new Nameplate(text)` on a player
+  drops the color they had. See `util/Names`. **[jar]**, look **[not tested]**
+- **Letters:** nameplates use the game's own letter set, without signs like a diamond, star, dot or arrow; `»` and accents exist (`Client/Data/Shared/NunitoSans-VariableFontGlyphs.json`). **[jar]**
+- `ItemContainer.countItemStacks(test)` adds up the amounts, not the number of stacks. **[jar]**
 - `MapMarker` has `markerImage` and `compassImage`. **[jar]**

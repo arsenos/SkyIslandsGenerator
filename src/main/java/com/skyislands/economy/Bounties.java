@@ -301,7 +301,7 @@ public final class Bounties {
             if (ok) done++;
             boolean reward = e.reward != null && !e.reward.isBlank() && e.rewardAmount > 0 && (items == null || items.getAsset(e.reward) != null);
             sheet.goal(new com.skyislands.ui.Sheet.Goal(e.item, pretty(e.item), have(bag, e.item), e.amount, ok, e.points,
-                    reward ? e.reward : null, e.rewardAmount));
+                    reward ? e.reward : null, reward ? pretty(e.reward) : "", e.rewardAmount));
         }
         if (list.isEmpty()) return sheet.hint("No bounties are posted right now.");
         sheet.hint(!news.isEmpty() ? news : done == list.size() ? "You've done every bounty this week. New ones come on Monday."

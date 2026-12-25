@@ -17,7 +17,9 @@ Builds and tests happen on Sam's PC.
   market money, balloon stations, turkey egg, block names).
 - Pull #23, version 0.15.0 (Dec 25, 2026, branch pull-23): the Clockwork look, part 1 (shared pieces, main menu, island list). See `PULL-23-REPORT.md`.
 - Pull #24, version 0.16.0 (Dec 25, 2026, branch pull-24): part 2, every other menu and the Testing Checklist fixes. See `PULL-24-REPORT.md`. Both build and
-  start on the test copy; nobody has seen them in the game yet. The rest of the plan (#25 to #27): `VISUAL-UPGRADES.md`.
+  start on the test copy; nobody has seen them in the game yet.
+- Pull #25, version 0.17.0 (Dec 25, 2026, branch pull-25): cards, corner messages, big titles, colored names, lists as pages. See `PULL-25-REPORT.md`. The
+  rest of the plan: `VISUAL-UPGRADES.md`.
 - What the pulls before it did: #17 island licence, creator menu and map fixes, new shapes. #18 land and decor (mountains, ravines,
   boulders, cave entrances, plants, spawn areas). #19 water, biomes, structures. #20 build fix. #16 only added this file.
 
@@ -91,6 +93,8 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   chat. `CardStore`, `CardWatch`, `DiscordPicture`, `IslandViews`, `AvatarSource`, `AvatarPictures`, `PictureQueue` and `TextFit` are plain
   Java, so test them outside the game (`tools/pull-22-tests`). Pictures are off until `cardPictures` in `social.json`. A saved avatar is
   never deleted (Sam's wish). A picture made while the server runs goes through `PictureSender` only.
+- **A list for a player:** fill a `ui/Sheet` and `open(ctx)`: a page for players, text for the console. Never a long list in the chat. **A short message:** `social/Notice`
+  (corner of the screen, with a picture). **A chat color:** `social/Tone`, never a color code. **A name or floating text:** `util/Names`. **A big title:** `social/BigTitle`.
 - Name a mod picture inside the `.ui` file and switch it on from Java with `Visible`: a path set from Java starts at `UI/Custom/`. A
   late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
 - New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in

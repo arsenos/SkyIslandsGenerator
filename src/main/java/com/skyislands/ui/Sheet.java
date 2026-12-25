@@ -31,7 +31,7 @@ public final class Sheet {
 
     /** One Sky Bounty: bring {@code need} of {@code item}; {@code have} is -1 when the bag can't be read. */
     public record Goal(String item, String itemName, int have, int need, boolean done, int points,
-                       @Nullable String reward, int rewardAmount) {
+                       @Nullable String reward, @Nonnull String rewardName, int rewardAmount) {
     }
 
     /** A line, a heading ({@code head}) or a bounty ({@code goal}). */
@@ -163,7 +163,7 @@ public final class Sheet {
             Goal g = r.goal();
             if (g != null) {
                 out.add("  " + (g.done() ? "[x] " : "[ ] ") + g.need() + " " + g.itemName() + "  ->  "
-                        + (g.reward() == null ? "" : g.rewardAmount() + " " + g.reward() + " + ") + g.points() + " " + Fr.text(reader, "Sky Renown"));
+                        + (g.reward() == null ? "" : g.rewardAmount() + " " + g.rewardName() + " + ") + g.points() + " " + Fr.text(reader, "Sky Renown"));
             } else if (r.head()) {
                 out.add("-- " + Fr.text(reader, r.text()));
             } else {
