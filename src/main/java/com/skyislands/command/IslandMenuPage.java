@@ -80,10 +80,13 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
             new Entry("#Welcome", "Replay the arrival", "island welcome"),
             new Entry("#Discord", "Our Discord", "island discord"),
             new Entry("#SetVisit", "Visitors arrive where I stand", "island setvisit"),
-            new Entry("#SetVisitSpawn", "Visitors arrive at the island spawn", "island setvisit clear"));
+            new Entry("#SetVisitSpawn", "Visitors arrive at the island spawn", "island setvisit clear"),
+            // Pull #22, item 1: partners and the island's name open their tabs in Settings
+            new Entry("#Partners", "Partners", "island partner"),
+            new Entry("#Name", "Name and arrival", "island name"));
     /** Only for players who own an island. */
     private static final List<String> OWNERS = List.of("#Home", "#Perms", "#Trust", "#Visitors", "#Log", "#Border", "#Card",
-            "#SetVisit", "#SetVisitSpawn");
+            "#SetVisit", "#SetVisitSpawn", "#Partners", "#Name");
     /** Hidden until the cards are on. */
     private static final List<String> CARDS = List.of("#Characters", "#Card");
     /** Hidden while EssentialsPlus has no Discord invite. */

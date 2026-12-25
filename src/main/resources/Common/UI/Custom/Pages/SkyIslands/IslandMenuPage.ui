@@ -46,6 +46,9 @@ Group #Frame {
         // Pull #22: hidden until the cards are on
         $S.@SmallButton #Characters { @Text = "Character Cards"; @Anchor = (Bottom: 6); }
         $S.@SmallButton #Card { @Text = "Island Cards"; @Anchor = (Bottom: 6); }
+        // Pull #22, item 1: partners and the island's name (their tabs are in Settings)
+        $S.@SmallButton #Partners { @Text = "Partners"; @Anchor = (Bottom: 6); }
+        $S.@SmallButton #Name { @Text = "Name and arrival"; @Anchor = (Bottom: 6); }
         // Pull #22, item 7: owners set where visitors arrive
         $S.@SmallButton #SetVisit { @Text = "Visitors arrive where I stand"; @Anchor = (Bottom: 6); }
         $S.@SmallButton #SetVisitSpawn { @Text = "Visitors arrive at the island spawn"; @Anchor = (Bottom: 6); }

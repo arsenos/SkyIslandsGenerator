@@ -135,7 +135,7 @@ public final class IslandTrustCommands {
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
-            if (plot != null) IslandSettingsPage.open(service, player, ref, store, plot, true);
+            if (plot != null) IslandSettingsPage.open(service, player, ref, store, plot, IslandSettingsPage.Tab.TRUST);
         }
     }
 
@@ -255,7 +255,7 @@ public final class IslandTrustCommands {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
             IslandPlot fresh = service.registry().findById(plot.id()).orElse(plot);
-            IslandSettingsPage.open(service, player, ref, store, fresh, true);   // batch 13 (item 29): the menu, plus the text below
+            IslandSettingsPage.open(service, player, ref, store, fresh, IslandSettingsPage.Tab.TRUST);   // batch 13 (item 29): the menu, plus the text below
             String where = IslandProtectCommands.label(service, fresh);
             Map<String, String> visit = IslandTrust.visitPlayers(fresh.id());
             Map<String, String> chest = IslandTrust.chestPlayers(fresh.id());

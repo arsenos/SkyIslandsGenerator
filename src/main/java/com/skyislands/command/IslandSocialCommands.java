@@ -59,8 +59,8 @@ public final class IslandSocialCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
-            String n = Visits.nameOf(plot);
-            IslandCommand.say(ctx, n == null ? "Your island has no name yet: /island name <name>." : "Your island is called " + n + ".");
+            // Pull #22, item 1: alone, /island name opens the "Name and arrival" tab (the name box)
+            IslandSettingsPage.open(service, player, ref, store, plot, IslandSettingsPage.Tab.NAME);
         }
 
         private static void setName(IslandService service, CommandContext ctx, PlayerRef player, String text) {
