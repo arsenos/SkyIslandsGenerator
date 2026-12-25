@@ -27,3 +27,8 @@
 ## Our own assets
 - In `src/main/resources/Common` (what players download) and `Server`. The log says "Loaded pack: com.skyislands:SkyIslandsGenerator" when they're in. **[ran]**
 - The log also says it skips a pack in our data folder because of a missing manifest. That's only our settings folder: harmless.
+
+## Particles
+- **System or spawner:** `Assets.zip` has `*.particlesystem` and `*.particlespawner` files. Spawn with the **system** name (`ParticleUtil.spawnParticleEffect`, `SpawnParticleSystem`). A name that exists only as a spawner (e.g. `Health_SmallSparksGlow`, `MagicPortal_Spawn`) is not a system. Check the file type in the zip. **[jar]**
+- **Names used in Pull #23:** `Magic_Sparks_GS` is a system in the zip (checked by name, not seen in game). **[jar]**
+- **Check a name fast:** list the zip entries under `Server/Particles/` and match the file name. Our own `SkyIslands_*` systems follow the same rule.

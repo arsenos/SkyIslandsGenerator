@@ -20,7 +20,7 @@ Builds and tests happen on Sam's PC.
 
 ## Rules for any Claude working here (Sam's rules)
 - Execute no mod code changes until Sam says go.
-- Naming: say "Pull #N". Pull N must equal PR #N. 8 to 12 items per pull, one PR per pull.
+- Naming: say "Pull #N". Pull N must equal PR #N. One PR per pull. Sam's rule (Dec 25, 2026): 8 to 12 is only for splitting a bigger batch of work into pulls; a small pull can have fewer items.
 - Every PR gets a full plain-words description listing every item and what changed.
 - Every player-facing text in English and French.
 - A pull that adds or changes something for players also changes `src/main/resources/discord-features.json` (English and French, one
