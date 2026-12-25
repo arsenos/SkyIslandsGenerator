@@ -111,6 +111,8 @@ final class CharacterCard {
             PlayerRef reader = getPlayerRef();
             String hex = String.format("#%06X", frame.color);
             cmd.setObject("#CharEdge.Background", new PatchStyle().setColor(Value.of(hex)));
+            // Pull #22 item 3: our own pixel-art frame for this material; the colour above is the fallback.
+            cmd.setObject("#CharBox.Background", new PatchStyle().setTexturePath(Value.of("CharFrame_" + frame.name() + ".png")).setBorder(Value.of(14)));
             cmd.set("#CharName.Text", line(0));
             cmd.set("#CharName.Style.TextColor", hex);
             String role = line(1);

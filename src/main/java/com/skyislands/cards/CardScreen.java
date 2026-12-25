@@ -92,6 +92,9 @@ final class CardScreen implements CardWatch.Screen {
             PlayerRef reader = getPlayerRef();
             String hex = String.format("#%06X", mood.color);
             cmd.setObject("#CardEdge.Background", new PatchStyle().setColor(Value.of(hex)));
+            // Pull #22 item 3: our own pixel-art frame (navy inside, mood band, gold line) and ornament; the colour above is the fallback.
+            cmd.setObject("#CardBox.Background", new PatchStyle().setTexturePath(Value.of("Card" + (big ? "Big_" : "Small_") + mood.name() + ".png")).setBorder(Value.of(12)));
+            cmd.setObject("#CardOrnament.Background", new PatchStyle().setTexturePath(Value.of("CardOrnament_" + mood.name() + ".png")));
             cmd.set("#CardTitle.Text", line(0));
             cmd.set("#CardTitle.Style.TextColor", hex);
             cmd.set("#CardMood.Text", Fr.text(reader, mood.label));

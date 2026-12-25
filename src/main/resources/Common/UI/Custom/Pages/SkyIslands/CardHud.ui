@@ -12,6 +12,7 @@ Group #CardEdge {
     Background: (Color: #0d1322(0.92));
     Padding: (Full: 12);
 
+    Group #CardOrnament { Anchor: (Height: 40, Width: 40); }
     Label #CardTitle { Anchor: (Height: 26); Style: (FontSize: 18, RenderBold: true, TextColor: #E2B65B, Wrap: true); }
     Label #CardMood { Anchor: (Height: 20, Top: 2); Style: (FontSize: 13, RenderItalics: true, TextColor: #E2B65B); }
     Label #CardStory { Anchor: (Top: 8); Style: (FontSize: 13, TextColor: #ffffff(0.9), Wrap: true); }
