@@ -7,7 +7,6 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
-import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.hypixel.hytale.server.core.command.system.CommandSender;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
@@ -19,13 +18,14 @@ import com.skyislands.IslandService;
 import com.skyislands.social.ChatChannels;
 import com.skyislands.social.DiscordInvite;
 import com.skyislands.social.Fr;
+import com.skyislands.ui.OpenPages;
 
 import javax.annotation.Nonnull;
 import java.util.List;
 
 /**
- * Pull #22: the island menu, opened by /i or /island alone (the lobby boards promised it). Every button closes the menu
- * and runs the command it stands for as the player who opened it, so it can do exactly what that player may type.
+ * Pull #22: the island menu, opened by /i or /island alone (the lobby boards promised it). Every button runs
+ * the command it stands for as the player who opened it, then the menu goes away, so it can do exactly what that player may type.
  */
 final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> {
 
@@ -76,6 +76,7 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
             new Entry("#Rules", "Server rules", "island rules"),
             new Entry("#Lang", "Language", "island lang"),
             new Entry("#Commands", "All commands", "island help"),
+            new Entry("#Report", "Report a player", "report"),   // Pull #28: opens its page
             // Pull #22, item 7: the last commands that had no button
             new Entry("#Welcome", "Replay the arrival", "island welcome"),
             new Entry("#Discord", "Our Discord", "island discord"),
@@ -95,7 +96,7 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
     private static final String[][] CHATS = {{"#ChatEn", "en", "English chat"}, {"#ChatFr", "fr", "French chat"}};
 
     /** Pull #23: the four small gears on the rim, and the hint of their group of buttons. */
-    private static final int TABS = 4;
+    private static final int TABS = 4, HELP = 3;
     private static final String[] HINTS = {"Pick what you want to do. You can also type the commands: see All commands.", "Pick where you want to go.",
             "Vote, do bounties, and see how you rank.", "New here? Start with the first steps."};
     private static final String NO_ISLAND = "You don't have an island yet. Press Make my island to start.";
@@ -103,6 +104,8 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
     private final IslandService service;
     private final PlayerRef player;
     private final Object sender;
+    /** The group of buttons shown when it opens. */
+    private int first;
     private boolean done;
     private boolean owner;
 
@@ -116,7 +119,13 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
     /** World thread. {@code sender} is who typed the command; the buttons run theirs in the same name. */
     static void open(@Nonnull IslandService service, @Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref,
                      @Nonnull Store<EntityStore> store, @Nonnull Object sender) {
-        com.skyislands.ui.IslandMapPage.show(store, ref, new IslandMenuPage(service, player, sender));
+        open(service, player, ref, store, sender, 0);
+    }
+
+    private static void open(IslandService service, PlayerRef player, Ref<EntityStore> ref, Store<EntityStore> store, Object sender, int tab) {
+        IslandMenuPage page = new IslandMenuPage(service, player, sender);
+        page.first = tab;
+        com.skyislands.ui.IslandMapPage.show(store, ref, page);
     }
 
     private static void bind(UIEventBuilder events, String selector, String action) {
@@ -131,7 +140,7 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
                 "#MakeBig.Text", "Make my island",
                 "#ColIsland.Text", "Your island", "#ColExplore.Text", "Explore", "#ColRewards.Text", "Votes and rewards", "#ColHelp.Text", "Help");
         owner = !service.registry().findAllByOwner(player.getUuid().toString()).isEmpty();
-        tab(cmd, 0);
+        tab(cmd, first);
         for (int i = 0; i < TABS; i++) bind(events, "#TabGear" + i, "tab-" + i);
         for (Entry e : ENTRIES) {
             Fr.ui(cmd, player, e.id() + ".Text", e.text());
@@ -204,15 +213,23 @@ final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> 
         }
         if (data.action.equals("make")) {
             done = true;
-            close();
+            // the creator takes this menu's place; without a licence nothing opens, so close it then
             com.skyislands.ui.IslandCreatorPage.openFromButton(service, player, ref, store, store.getExternalData().getWorld());
+            OpenPages.close(player, this);
             return;
         }
         for (Entry e : ENTRIES) {
             if (!e.id().equals(data.action)) continue;
             done = true;
-            close();
-            if (sender instanceof CommandSender s) CommandManager.get().handleCommand(s, e.command());
+            if (e.id().equals("#Report")) {
+                com.skyislands.moderation.ReportPage.open(player, ref, store);
+            } else if (e.id().equals("#Lang")) {   // back to this menu after the pick, so it's seen in the new language
+                com.skyislands.social.LanguagePage.openThen(service, player, () -> open(service, player, ref, store, sender, HELP));
+            } else if (sender instanceof CommandSender s) {
+                OpenPages.run(player, s, this, e.command());
+            } else {
+                close();
+            }
             return;
         }
     }

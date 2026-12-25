@@ -41,7 +41,7 @@ public final class PlayerCommands {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            title(player, "");
+            TitlesPage.open(player, ref, store);   // Pull #28: a page instead of chat lines
         }
 
         /** {@code arg}: a title, "clear", or "" to only show what's there. */
@@ -59,8 +59,7 @@ public final class PlayerCommands {
                 return;
             }
             if (arg.equalsIgnoreCase("clear") || arg.equalsIgnoreCase("none") || arg.equalsIgnoreCase("aucun")) {
-                d.shownTitles.clear();
-                SocialStore.savePlayers();
+                clear(player);
                 Lang.say(player, "title.cleared");
                 return;
             }
@@ -69,17 +68,29 @@ public final class PlayerCommands {
                 Lang.say(player, "title.unknown", String.join(", ", earned));
                 return;
             }
+            player.sendMessage(Message.raw(SocialStore.PREFIX + flip(player, a)).color(Tone.TEXT.hex));
+        }
+
+        /** Shows a title the player earned, or hides it when it's shown. Returns what to say, in their language. */
+        static String flip(PlayerRef player, Achievements.Achievement a) {
+            SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
+            String lang = Lang.of(player);
             if (d.shownTitles.contains(a.id())) {
-                d.shownTitles.remove(a.id());   // typing a shown title again hides it
+                d.shownTitles.remove(a.id());
             } else if (d.shownTitles.size() >= 2) {
-                Lang.say(player, "title.max");
-                return;
+                return Lang.text(lang, "title.max");
             } else {
                 d.shownTitles.add(a.id());
             }
             SocialStore.savePlayers();
             String shown = Achievements.chatPrefix(player).strip();
-            Lang.say(player, "title.shown", shown.isEmpty() ? "-" : shown);
+            return Lang.text(lang, "title.shown", shown.isEmpty() ? "-" : shown);
+        }
+
+        static String clear(PlayerRef player) {
+            SocialStore.player(player.getUuid().toString()).shownTitles.clear();
+            SocialStore.savePlayers();
+            return Lang.text(Lang.of(player), "title.cleared");
         }
     }
 
@@ -95,7 +106,7 @@ public final class PlayerCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
             String lang = Lang.of(player);
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Achievements").sign(com.skyislands.ui.Sheet.Sign.TROPHY).hint("Each achievement gives you a title for the chat: /title")
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Achievements").sign(com.skyislands.ui.Sheet.Sign.TROPHY).hint("Each achievement gives you a title for the chat. Pick yours with My titles.").go("My titles", "title")
                     .progress(d.achievements.size(), Achievements.ALL.size());
             for (Achievements.Achievement a : Achievements.ALL.values()) {
                 sheet.line(d.achievements.contains(a.id()) ? com.skyislands.ui.Sheet.Gem.TEAL : com.skyislands.ui.Sheet.Gem.OFF,

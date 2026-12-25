@@ -9,7 +9,8 @@ Builds and tests happen on Sam's PC.
 ## Where it stands
 - Last merged: Pulls #21 to #27 in one go (merge of #27), version 0.19.0 (Dec 25, 2026). It runs on Sam's server since Dec 25, 0 errors at the
   start; the look is not tested in the game yet. #22 still says "open" on GitHub because it pointed at pull-21, but all of it is in main.
-- Pull #28 (branch pull-28): only fixes `PMBBSR.bat` and `Merge-Pull.bat` (paths with spaces, updating main). No change to the mod. Not merged.
+- Pull #28, version 0.20.0 (Dec 25, 2026, branch pull-28): the Language button, and buttons for typed commands (Visitors tab, My stall, My titles, Report a player, Skip), plus the
+  `PMBBSR.bat` and `Merge-Pull.bat` fix. Not merged, not tried in the game. See `PULL-28-REPORT.md`.
 - Before that: Pulls #17 to #20, version 0.12.0 (Dec 24, 2026).
 - Pull #21, version 0.13.0 (Dec 24, 2026): creator defaults, "Use my last island", map fix, new places, bugs from the
   Pull #19 tests, lobby, market and chat items. Not compiled or tested in game before the PR was opened.
@@ -110,6 +111,8 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   find the ground with `Builds.groundUnder`, which skips our own metal.
 - Name a mod picture inside the `.ui` file and switch it on from Java with `Visible`: a path set from Java starts at `UI/Custom/`. A
   late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
+- **From one menu to the next:** never `close()` and then open a page: the new page's buttons can be dead. Open it over the old one, or `ui/OpenPages.run(player, sender, page, command)`
+  for a button that stands for a command (Pull #28; `NextMenuTest` checks it).
 - New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in
   `normalized()`, a `Field`, a row, help and values in `IslandCreatorPage`, and the French in `lang/fr-ui.txt`.
 - The Hytale jar can't be downloaded in Claude's cloud, so a guessed API name breaks Sam's build (it did in #19). Use only calls

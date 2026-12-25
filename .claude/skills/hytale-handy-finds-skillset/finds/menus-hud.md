@@ -8,6 +8,9 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
 - `sendUpdate(cmd, false)` changes parts of an open page and keeps the rest, also what the player has typed. **[ran]**
 - **Late updates:** the server counts each page update and waits for the game to confirm it. One sent to a closed page is never confirmed, and
   then clicks in the next menu are ignored. So check `isOpen` first. **[jar]**
+- **Closing and opening in one go:** `PageManager.handleLegacyCustomPageEvent` applies a "Dismiss" to whatever page is open when it arrives, and a click without a page is dropped
+  silently. So `close()` followed by `openCustomPage` can leave a page with dead buttons. Open the next page over the old one (`openCustomPage` replaces it), or use `ui/OpenPages.run`.
+  Server half **[jar]**; that the game sends Dismiss after a server-side close is **[not tested]**.
 - Buttons: `events.addEventBinding(CustomUIEventBindingType.Activating, "#Button", EventData, false)`. A field's text comes along by naming
   `"#Field.Value"` in the event data. Setting `.Value` of a text field or dropdown from Java works. **[ran]**
 - A button can run a command as the player: `CommandManager.get().handleCommand(sender, "island home")`; `PlayerRef` is a `CommandSender`. **[jar]**

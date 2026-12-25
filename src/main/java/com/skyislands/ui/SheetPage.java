@@ -7,7 +7,6 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
-import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
@@ -147,7 +146,7 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
         };
         if (command == null && !data.action.equals("close")) return;
         gone = true;
-        close();
-        if (command != null) CommandManager.get().handleCommand(player, command);
+        if (command == null) close();
+        else OpenPages.run(player, player, this, command);
     }
 }

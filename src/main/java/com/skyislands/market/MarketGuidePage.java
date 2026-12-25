@@ -45,35 +45,35 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
         if (fr) return List.of(
                 new Topic("Louer un kiosque", List.of(
                         "1. Va sur l'île du marché avec /i market.",
-                        "2. Clique le panneau d'un kiosque libre. /market claim prend le plus proche à ta place.",
-                        "3. Le kiosque est à toi : toi seul peux y construire. /market where te dit où il est.",
-                        "4. Tu n'en veux plus ? Vide son coffre, puis /market unclaim.")),
+                        "2. Clique le panneau d'un kiosque libre. Mon kiosque, en bas, prend le plus proche à ta place.",
+                        "3. Le kiosque est à toi : toi seul peux y construire. Mon kiosque te dit où il est.",
+                        "4. Tu n'en veux plus ? Vide son coffre, puis ouvre Mon kiosque et appuie sur Rendre mon kiosque.")),
                 new Topic("Vendre", List.of(
-                        "1. Pose un coffre dans ton kiosque, mets-toi à côté et tape /market chest.",
-                        "2. Mets dans ce coffre ce que tu veux vendre. /market stock en donne la liste, avec un numéro pour chaque objet.",
-                        "3. Fixe un prix à l'unité : /market price 1 25 vend l'objet numéro 1 à 25. /market unprice l'enlève.",
-                        "4. Ça se vend même quand tu es absent. L'argent t'attend : /market earnings.")),
+                        "1. Pose un coffre dans ton kiosque, mets-toi à côté, ouvre Mon kiosque et appuie sur Utiliser le coffre à côté.",
+                        "2. Mets dans ce coffre ce que tu veux vendre. Mon kiosque en montre la liste.",
+                        "3. Écris le prix à l'unité dans Mon kiosque, puis appuie sur Fixer le prix à côté de l'objet. Ne plus vendre l'enlève.",
+                        "4. Ça se vend même quand tu es absent. L'argent t'attend : Prendre mon argent.")),
                 new Topic("Acheter", List.of(
                         "1. Va sur l'île du marché et ouvre le coffre d'un kiosque, ou tape /market shop quand tu es devant.",
                         "2. Le menu montre chaque objet, son prix et combien il en reste.",
                         "3. Acheter 1 prend un objet et te le donne tout de suite. Garde une case libre.",
-                        "4. /market list montre tous les kiosques loués.")));
+                        "4. Tous les kiosques, dans Mon kiosque, montre ceux qui sont loués.")));
         return List.of(
                 new Topic("Rent a stall", List.of(
                         "1. Go to the market island with /i market.",
-                        "2. Click the sign of a free stall. /market claim takes the nearest one for you instead.",
-                        "3. The stall is yours: only you can build there. /market where tells you where it is.",
-                        "4. Done with it? Empty its chest, then /market unclaim.")),
+                        "2. Click the sign of a free stall. My stall, below, takes the nearest one for you instead.",
+                        "3. The stall is yours: only you can build there. My stall tells you where it is.",
+                        "4. Done with it? Empty its chest, then open My stall and press Give up my stall.")),
                 new Topic("Sell", List.of(
-                        "1. Place a chest in your stall, stand next to it and type /market chest.",
-                        "2. Put what you want to sell in that chest. /market stock lists it, with a number for each item.",
-                        "3. Set a price for one: /market price 1 25 sells item number 1 for 25. /market unprice takes it off.",
-                        "4. It sells while you're away too. Your money waits for you: /market earnings.")),
+                        "1. Place a chest in your stall, stand next to it, open My stall and press Use the chest next to me.",
+                        "2. Put what you want to sell in that chest. My stall lists it.",
+                        "3. Type the price for one in My stall, then press Set price next to the item. Stop selling takes it off.",
+                        "4. It sells while you're away too. Your money waits for you: Collect my money.")),
                 new Topic("Buy", List.of(
                         "1. Go to the market island and open a stall's chest, or type /market shop when you stand at it.",
                         "2. The menu shows each item, its price and how many are left.",
                         "3. Buy 1 takes one item and gives it to you right away. Keep a slot free.",
-                        "4. /market list shows every rented stall.")));
+                        "4. All stalls, in My stall, shows every rented stall.")));
     }
 
     private final PlayerRef player;
@@ -106,7 +106,8 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
     private void fill(UICommandBuilder cmd, UIEventBuilder events) {
         List<Topic> all = topics(Fr.isFrench(player));
         topic = Math.clamp(topic, 0, all.size() - 1);
-        Fr.ui(cmd, player, "#PageTitle.Text", "How the market works", "#Close.Text", "Close", "#Shop.Text", "Back to the shop", "#Next.Text", "Next");
+        Fr.ui(cmd, player, "#PageTitle.Text", "How the market works", "#Close.Text", "Close", "#Shop.Text", "Back to the shop", "#Next.Text", "Next",
+                "#Stall.Text", "My stall");
         for (int i = 0; i < all.size(); i++) {
             com.skyislands.ui.Clock.tab(cmd, "#Tab" + i, all.get(i).title(), i == topic);
             bind(events, "#Tab" + i, "tab:" + i);
@@ -121,6 +122,7 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
         cmd.set("#Next.Visible", topic < all.size() - 1);
         bind(events, "#Close", "close");
         bind(events, "#Shop", "shop");
+        bind(events, "#Stall", "stall");
         bind(events, "#Next", "next");
     }
 
@@ -133,8 +135,12 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
                 return;
             }
             case "shop" -> {
-                close();
                 if (fromStall >= 0) MarketShopPage.open(player, store.getExternalData().getWorld(), fromStall);
+                com.skyislands.ui.OpenPages.close(player, this);   // only when the stall is gone and no shop opened
+                return;
+            }
+            case "stall" -> {
+                StallPage.open(player, ref, store);
                 return;
             }
             case "next" -> topic++;

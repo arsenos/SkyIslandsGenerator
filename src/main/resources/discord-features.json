@@ -19,11 +19,11 @@
      "icon": "🚢",
      "en": {
       "name": "Flying boat",
-      "text": "You arrive over the lobby on a flying boat. Jump off, the landing never hurts. `/skip` skips the ride."
+      "text": "You arrive over the lobby on a flying boat. Jump off, the landing never hurts. The Skip button or `/skip` skips the ride."
      },
      "fr": {
       "name": "Bateau volant",
-      "text": "Tu arrives au-dessus de l'île de départ sur un bateau volant. Saute, l'atterrissage ne fait jamais mal. `/skip` passe le voyage."
+      "text": "Tu arrives au-dessus de l'île de départ sur un bateau volant. Saute, l'atterrissage ne fait jamais mal. Le bouton Passer ou `/skip` passe le voyage."
      },
      "state": "ok"
     },
@@ -44,11 +44,11 @@
      "icon": "🌐",
      "en": {
       "name": "Your language",
-      "text": "Pick English or French when you land. Change it anytime with `/i lang`."
+      "text": "Pick English or French when you land. Change it anytime with Language in the `/i` menu, or `/i lang`."
      },
      "fr": {
       "name": "Ta langue",
-      "text": "Choisis l'anglais ou le français en arrivant. Change quand tu veux avec `/i lang`."
+      "text": "Choisis l'anglais ou le français en arrivant. Change quand tu veux avec Langue dans le menu `/i`, ou `/i lang`."
      },
      "state": "ok"
     },
@@ -604,11 +604,11 @@
      "icon": "🚪",
      "en": {
       "name": "Unwanted guests",
-      "text": "`/i kick` sends a visitor away. `/i ban` keeps them off your island."
+      "text": "Kick, ban and unban with buttons in the Visitors tab of your island settings, or type `/i kick` and `/i ban`."
      },
      "fr": {
       "name": "Invités indésirables",
-      "text": "`/i kick` renvoie un visiteur. `/i ban` l'empêche de revenir sur ton île."
+      "text": "Expulse, bannis et débannis avec des boutons dans l'onglet Visiteurs des réglages de ton île, ou tape `/i kick` et `/i ban`."
      },
      "state": "ok"
     },
@@ -996,11 +996,11 @@
      "icon": "🏅",
      "en": {
       "name": "Achievements and titles",
-      "text": "10 to earn, each with a title. See them with `/achievements`, and show up to 2 titles in chat with `/title`."
+      "text": "10 to earn, each with a title. See them with `/achievements`, then press My titles to show up to 2 in the chat."
      },
      "fr": {
       "name": "Succès et titres",
-      "text": "10 à gagner, chacun avec un titre. Vois-les avec `/achievements`, et montre jusqu'à 2 titres dans le chat avec `/title`."
+      "text": "10 à gagner, chacun avec un titre. Vois-les avec `/achievements`, puis appuie sur Mes titres pour en montrer jusqu'à 2 dans le chat."
      },
      "state": "ok"
     },
@@ -1057,11 +1057,11 @@
      "icon": "📦",
      "en": {
       "name": "Fill it",
-      "text": "Put a chest in your stall, type `/market chest`, then set prices with `/market price`. `/market stock` shows what you have."
+      "text": "Put a chest in your stall and open My stall in the Market guide: pick the chest, set your prices and collect your money there. No typing needed."
      },
      "fr": {
       "name": "Remplis-le",
-      "text": "Mets un coffre dans ton kiosque, tape `/market chest`, puis fixe tes prix avec `/market price`. `/market stock` montre ce que tu as."
+      "text": "Mets un coffre dans ton kiosque et ouvre Mon kiosque dans le Guide du marché : choisis le coffre, fixe tes prix et prends ton argent là. Rien à taper."
      },
      "state": "ok"
     },
@@ -1069,11 +1069,11 @@
      "icon": "🎨",
      "en": {
       "name": "Make it yours",
-      "text": "A shopkeeper stands where you type `/market npc`, and a picture frame shows your image."
+      "text": "A shopkeeper stands where you press Keeper stands here in My stall, and a picture frame shows your image."
      },
      "fr": {
       "name": "Mets-le à ton goût",
-      "text": "Un vendeur se place où tu tapes `/market npc`, et un cadre montre ton image."
+      "text": "Un vendeur se place où tu appuies sur Placer le vendeur ici dans Mon kiosque, et un cadre montre ton image."
      },
      "state": "ok"
     },
@@ -1340,11 +1340,11 @@
      "icon": "🚨",
      "en": {
       "name": "Rules and reports",
-      "text": "`/i rules` shows the rules. `/report`, the player and what happened tells the staff."
+      "text": "`/i rules` shows the rules. Report a player, in the menu's Help group, tells the staff. `/report` works too."
      },
      "fr": {
       "name": "Règles et signalements",
-      "text": "`/i rules` montre les règles. `/report`, le joueur et ce qui s'est passé avertit l'équipe."
+      "text": "`/i rules` montre les règles. Signaler un joueur, dans le groupe Aide du menu, avertit l'équipe. `/report` marche aussi."
      },
      "state": "ok"
     },

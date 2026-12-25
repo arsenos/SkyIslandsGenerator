@@ -22,6 +22,8 @@ public final class ArrivalConfig {
 
     /** false = new players go straight to the plaza and the Welcome page (no boat ride). */
     public boolean enabled = true;
+    /** Pull #28: a Skip key on the screen during the ride (false = only /skip and the dismount key). */
+    public boolean skipButton = true;
     /** Length of the boat ride, in seconds (clamped 6-60). */
     public double durationSeconds = 18;
     /** How high above the Starter Lobby plaza the boat stops before the player jumps, in blocks (5-60). */

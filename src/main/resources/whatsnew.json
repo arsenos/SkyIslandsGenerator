@@ -1,15 +1,15 @@
 {
-  "version": "0.19.0",
+  "version": "0.20.0",
   "en": [
-    "The Starter Lobby and the market get a Clockwork look: copper boards, a gear gate to the survival world, crystal lights and new stalls.",
-    "Balloons, the boat and the gondola are repainted, with brass, crystal lanterns and gears.",
-    "New islands can have Clockwork towers and giant gears, and copper-colored veins with crystals run through their cliffs.",
-    "Your Character Card shows a picture of your own look. It loads by itself when you join."
+    "The language button works again: pick French and the menu comes back in French right away. Every other button in the menu is safer too.",
+    "Island settings have a Visitors tab: kick, ban or unban someone with a button.",
+    "My stall, in the Market guide: set prices, collect your money and manage your chest with buttons.",
+    "Pick your chat titles from the Achievements page, report a player from the Help group, and skip the arrival ride with a button."
   ],
   "fr": [
-    "L'île de départ et le marché passent au style mécanique : tableaux de cuivre, portail en engrenage vers le monde de survie, lampes de cristal et nouveaux étals.",
-    "Les montgolfières, le bateau et la nacelle sont repeints, avec du laiton, des lanternes de cristal et des engrenages.",
-    "Les nouvelles îles peuvent avoir des tours mécaniques et des engrenages géants, et des veines cuivrées avec des cristaux traversent leurs falaises.",
-    "Ta carte de personnage montre une image de ton propre look. Elle se charge toute seule quand tu arrives."
+    "Le bouton de langue marche de nouveau : choisis le français et le menu revient tout de suite en français. Tous les autres boutons du menu sont plus fiables aussi.",
+    "Les réglages de l'île ont un onglet Visiteurs : expulse, bannis ou débannis quelqu'un avec un bouton.",
+    "Mon kiosque, dans le Guide du marché : fixe tes prix, prends ton argent et gère ton coffre avec des boutons.",
+    "Choisis tes titres dans la page Succès, signale un joueur depuis le groupe Aide, et passe le trajet d'arrivée avec un bouton."
   ]
 }

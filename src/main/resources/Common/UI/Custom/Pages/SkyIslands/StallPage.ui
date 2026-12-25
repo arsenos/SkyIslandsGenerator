@@ -1,0 +1,59 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Pull #28: a player's own market stall: what's in the chest with a price for each item, the money, and giving it up (market/StallPage).
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 1040, Height: 860);
+  $S.@Frame {}
+
+  Group #Panel {
+    LayoutMode: Top;
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
+
+    Label #PageTitle { Anchor: (Height: 34); Text: "My stall"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 6); }
+    Label #Hint { Anchor: (Height: 40, Bottom: 4); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
+    Label #ChestText { Anchor: (Height: 24, Bottom: 6); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
+
+    Group #Tools {
+      LayoutMode: Left;
+      Anchor: (Height: 46, Bottom: 6);
+      Visible: false;
+      $S.@SmallTealKey #Chest { @Text = "Use the chest next to me"; @Anchor = (Width: 330, Right: 6); }
+      $S.@SmallTealKey #Npc { @Text = "Keeper stands here"; @Anchor = (Width: 300, Right: 6); }
+      $S.@SmallGoldKey #Earnings { @Text = "Collect my money"; @Anchor = (Width: 330); }
+    }
+    Group #PriceBar {
+      LayoutMode: Left;
+      Anchor: (Height: 38, Bottom: 6);
+      Visible: false;
+      Label #PriceLabel { Anchor: (Width: 330); Text: "Price for one item"; Style: $S.@SectionLabel; }
+      $S.@ClockTextField #PriceInput { @Anchor = (Width: 180, Right: 14); }
+      Label #MoneyText { FlexWeight: 1; Style: (...$S.@ValueLabel, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+    }
+    $S.@ThinRule { @Anchor = (Bottom: 8); }
+
+    // without a stall: one big key
+    $S.@GoldKey #Claim { @Text = "Rent the nearest free stall"; @Anchor = (Left: 246, Top: 40, Width: 480); Visible: false; }
+    Group #Rows { LayoutMode: TopScrolling; ScrollbarStyle: $S.@ClockScrollbar; FlexWeight: 1; }
+    Label #StatusText { Anchor: (Height: 40, Top: 4); Style: (...$S.@HintWrapLabel, TextColor: $S.@Title, HorizontalAlignment: Center, VerticalAlignment: Center); }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 60, Top: 4);
+      $S.@PurpleKey #Close { @Text = "Close"; @Anchor = (Width: 170, Right: 8); }
+      $S.@PurpleKey #Guide { @Text = "Market guide"; @Anchor = (Width: 250, Right: 8); }
+      $S.@PurpleKey #All { @Text = "All stalls"; @Anchor = (Width: 240); }
+      Group { FlexWeight: 1; }
+      $S.@RedKey #Unclaim { @Text = "Give up my stall"; @Anchor = (Width: 290); Visible: false; }
+    }
+  }
+
+  $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignCoin.png"; }
+}
+
+$C.@BackButton {}

@@ -653,6 +653,19 @@ public final class MarketService {
         return "Stall #" + (target.index + 1) + " is free again. What you built there stays until someone else claims it.";
     }
 
+    /** The player's own stall (the one they stand in, else their first), or null. */
+    @Nullable
+    static Stall mine(@Nonnull PlayerRef player) {
+        return pickOwn(player, player.getUuid().toString());
+    }
+
+    /** Money from sales that waits for this player. */
+    static long owed(@Nonnull PlayerRef player) {
+        synchronized (LOCK) {
+            return state.pending.getOrDefault(player.getUuid().toString(), 0L);
+        }
+    }
+
     /** The owner's stall they stand in, else their first one. */
     @Nullable
     private static Stall pickOwn(PlayerRef player, String me) {
