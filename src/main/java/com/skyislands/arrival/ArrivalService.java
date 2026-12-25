@@ -872,6 +872,12 @@ public final class ArrivalService {
         }
     }
 
+    /**
+     * Pull #23 (visual upgrade 1): a gold sparkle burst a little above the landing spot, on top of the ring.
+     * "Magic_Sparks_GS" is a particle system in Hytale's own Assets.zip (checked by name, not seen in game).
+     */
+    private static final String LANDING_SPARKLES = "Magic_Sparks_GS";
+
     /** World thread. Particle ring + sound at the landing spot (each skipped when its id is "" or unknown). */
     private static void impact(PlayerRef p, Store<EntityStore> store, Vector3d at) {
         ArrivalConfig c = config;
@@ -900,6 +906,12 @@ public final class ArrivalService {
                 }
             } catch (RuntimeException | LinkageError e) {
                 LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Arrival: landing particle failed");
+            }
+            try {
+                ParticleUtil.spawnParticleEffect(LANDING_SPARKLES, at.x, at.y + 1.2, at.z, 0f, 0f, 0f, scale, null,
+                        null, to, store);
+            } catch (RuntimeException | LinkageError e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Arrival: landing sparkles failed");
             }
         }
         if (c.landingSound != null && !c.landingSound.isBlank()) {

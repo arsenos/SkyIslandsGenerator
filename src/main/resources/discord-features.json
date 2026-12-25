@@ -1,5 +1,5 @@
 {
- "version": "0.14.0",
+ "version": "0.15.0",
  "soon": {
   "en": "🔜 Soon",
   "fr": "🔜 Bientôt"
@@ -26,6 +26,19 @@
       "text": "Tu arrives au-dessus de l'île de départ sur un bateau volant. Saute, l'atterrissage ne fait jamais mal. `/skip` passe le voyage."
      },
      "state": "ok"
+    },
+    {
+     "icon": "✨",
+     "en": {
+      "name": "Landing sparkles",
+      "text": "Land on an island and a gold sparkle burst lights up above the landing ring."
+     },
+     "fr": {
+      "name": "Étincelles d'atterrissage",
+      "text": "Atterris sur une île et une gerbe d'étincelles dorées s'allume au-dessus du cercle d'atterrissage."
+     },
+     "state": "ok",
+     "since": "0.15.0"
     },
     {
      "icon": "🌐",
