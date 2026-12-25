@@ -2,6 +2,7 @@ $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
 // One test in the Testing Checklist: a mark, the name and the expected result, then the buttons.
+// Edit and Delete show only for tests added in the game.
 Group {
   LayoutMode: Left;
   Anchor: (Height: 66, Bottom: 6);
@@ -24,4 +25,6 @@ Group {
   $S.@SmallButton #Bad { @Text = "X"; @Anchor = (Width: 44, Left: 6); }
   $S.@SmallButton #Give { @Text = "Get it"; @Anchor = (Width: 84, Left: 6); }
   $S.@SmallButton #Go { @Text = "Take me there"; @Anchor = (Width: 132, Left: 6); }
+  $S.@SmallButton #Edit { @Text = "Edit"; @Anchor = (Width: 60, Left: 6); }
+  $S.@SmallButton #Del { @Text = "Delete"; @Anchor = (Width: 84, Left: 6); }
 }

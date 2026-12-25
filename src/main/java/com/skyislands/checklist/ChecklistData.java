@@ -14,14 +14,17 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The tests of the in-game Testing Checklist, read from src/main/resources/testing-checklist.json. Plain Java on
- * purpose (no server classes), so tools/pull-22-tests can check the file outside the game.
+ * The tests of the in-game Testing Checklist: the built-in ones from src/main/resources/testing-checklist.json, plus
+ * the ones the admins add in the game (custom-tests.json, see CustomTests). Plain Java on purpose (no server
+ * classes), so tools/pull-22-tests can check them outside the game.
  *
  * <p>Staff tool, so the text is English only. Every later pull adds lines to the JSON file; it never edits this class.
  */
 public final class ChecklistData {
 
     public static final String RESOURCE = "/testing-checklist.json";
+    /** Ids of tests added in the game start with this, so they can be told apart and edited or removed. */
+    public static final String OWN_PREFIX = "own-";
 
     /** A group in the left column. */
     public static final class Category {
@@ -29,7 +32,18 @@ public final class ChecklistData {
         public String title;
     }
 
-    /** One test. {@code give} and {@code go} are optional: an item id for "Get it", a command (no slash) for "Take me there". */
+    /** A saved spot: "Take me there" teleports to it, in the same world only. */
+    public static final class Place {
+        public String world;
+        public double x;
+        public double y;
+        public double z;
+    }
+
+    /**
+     * One test. {@code give} (an item id for "Get it"), {@code go} (a command without the slash for "Take me there")
+     * and {@code place} (a spot) are optional.
+     */
     public static final class Test {
         public String id;
         public String category;
@@ -40,7 +54,13 @@ public final class ChecklistData {
         public boolean guess;
         public String give;
         public String go;
+        public Place place;
         public String source;
+
+        /** True for a test added in the game (it can be edited and removed there). */
+        public boolean own() {
+            return id != null && id.startsWith(OWN_PREFIX);
+        }
     }
 
     private static final class File {
@@ -77,6 +97,22 @@ public final class ChecklistData {
         return out;
     }
 
+    /**
+     * The built-in tests with the in-game ones added after them. Groups added in the game come after the built-in
+     * groups. Throws if the result is not valid (so a bad in-game test is caught before it is shown).
+     */
+    public static ChecklistData merged(ChecklistData builtIn, List<Category> extraCategories, List<Test> extraTests) {
+        List<Category> cats = new ArrayList<>(builtIn.categories());
+        Set<String> have = new HashSet<>();
+        for (Category c : cats) have.add(c.id);
+        for (Category c : extraCategories) if (have.add(c.id)) cats.add(c);
+        List<Test> all = new ArrayList<>(builtIn.tests());
+        all.addAll(extraTests);
+        List<String> problems = validate(cats, all);
+        if (!problems.isEmpty()) throw new IllegalArgumentException(String.join("; ", problems));
+        return new ChecklistData(cats, all);
+    }
+
     /** Parses the file. Throws if it is broken, so a bad edit shows at the first test run, not in game. */
     public static ChecklistData parse(String json) {
         File f = new Gson().fromJson(JsonParser.parseString(json), File.class);
@@ -105,7 +141,7 @@ public final class ChecklistData {
         return problems;
     }
 
-    /** Loads the file from the jar. */
+    /** Loads the built-in file from the jar. */
     public static ChecklistData load() throws IOException {
         try (InputStream in = ChecklistData.class.getResourceAsStream(RESOURCE)) {
             if (in == null) throw new IOException("missing " + RESOURCE);

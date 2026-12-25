@@ -19,13 +19,16 @@ import java.nio.file.Path;
 public final class ChecklistCommand extends AbstractPlayerCommand {
 
     private final Path dataDir;
-    private final ChecklistData data;
+    private final ChecklistData builtIn;
+    private final CustomTests custom;
     private final ChecklistProgress progress;
 
-    public ChecklistCommand(@Nonnull Path dataDir, @Nonnull ChecklistData data, @Nonnull ChecklistProgress progress) {
+    public ChecklistCommand(@Nonnull Path dataDir, @Nonnull ChecklistData builtIn, @Nonnull CustomTests custom,
+                            @Nonnull ChecklistProgress progress) {
         super("testlist", "Open the Testing Checklist (admins only)");
         this.dataDir = dataDir;
-        this.data = data;
+        this.builtIn = builtIn;
+        this.custom = custom;
         this.progress = progress;
     }
 
@@ -36,6 +39,6 @@ public final class ChecklistCommand extends AbstractPlayerCommand {
             ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "[SkyIslands] Only admins can open the Testing Checklist."));
             return;
         }
-        ChecklistPage.open(player, ref, store, dataDir, data, progress);
+        ChecklistPage.open(player, ref, store, dataDir, builtIn, custom, progress);
     }
 }
