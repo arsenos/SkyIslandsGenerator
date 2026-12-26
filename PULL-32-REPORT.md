@@ -14,7 +14,7 @@ Sam's report, Dec 25, 2026, right after 0.23.0 went on the server: most pictures
 | 1 | One frame per card look (13 moods, 6 character frames), at normal size. The gear, the corners and the pattern keep their shape; only a plain strip in the middle stretches for a taller card. The cards are as big as before. Our pictures: 10.7 million points |
 | 2 | `AssetsTest` fails when our menu pictures go over 13.4 million points, the amount that is known to fit. `PicturesTest` checks that the strip that stretches is plain |
 | 3 | MBBSR is now **CMBBSR**: Code, Merge, Backup, Build, Swap, Restart. Files: `CMBBSR.bat`, `server-scripts/cmbbsr.ps1`. The old names mean the same |
-| 4 | New step before the merge: Sam joins the test copy, and the game's log must show 0 refused pictures |
+| 4 | CMBBSR is one word for the whole job, from the coding to the live server, where Sam tests. After his join, the log of his game must show 0 refused pictures |
 | 5 | Two lines in `/testlist`: No red crosses, and Card frames, short and tall |
 
 ## Last gate passed: 5

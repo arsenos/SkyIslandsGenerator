@@ -39,7 +39,7 @@ Builds and tests happen on Sam's PC.
   boulders, cave entrances, plants, spawn areas). #19 water, biomes, structures. #20 build fix. #16 only added this file.
 
 ## Rules for any Claude working here (Sam's rules)
-- Execute no mod code changes until Sam says go.
+- Execute no mod code changes until Sam says go. Typing CMBBSR is that go, for the pull that was planned with him.
 - Naming: say "Pull #N". Pull N must equal PR #N. One PR per pull. About 10 items at most (Sam, Dec 25, 2026), then Sam types `/clear`.
   A bigger list is split into several pulls, nothing dropped; a small pull can have fewer.
 - Sam tests a pull in the game before the next list starts.
@@ -100,7 +100,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - Version is set in four places, keep them in step:
   `build.gradle` (`version`), `SkyIslandsPlugin.java` (`VERSION`, which also names the pull),
   `manifest.json` (`Version`) and `whatsnew.json` (`version`).
-- `CMBBSR.bat` (Sam's name: Code, Merge, Backup, Build, Swap, Restart; it was MBBSR and PMBBSR, and those names mean the same; code in `server-scripts/cmbbsr.ps1`; the C is Claude's work before the file runs, and ends with Sam in the test copy): merges a pull with `Merge-Pull.bat`, zips
+- `CMBBSR.bat` (Sam's name: Code, Merge, Backup, Build, Swap, Restart; it was MBBSR and PMBBSR, and those names mean the same; code in `server-scripts/cmbbsr.ps1`; one word for the whole job (Sam, Dec 25, 2026): Claude codes the pull, tests it on the test copy by itself, runs this file, and THEN Sam tests on the live server. No stop for Sam in between, except when other players are on: ask first): merges a pull with `Merge-Pull.bat`, zips
   the server to `C:\HytaleBackups\manual`, installs with `C:\HytaleServerTest\Notes And Stuff\Update-Hytale-Mod.bat` and (re)starts the server. Puts the old mod
   back when the new one doesn't start. Only when Sam asks. Each branch holds the ones before it, so only the last pull has to be merged.
 - `server-scripts/`: Windows scripts for running and backing up the server.
@@ -131,7 +131,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
 - **A card is drawn in one place:** `cards/CardArt`, on the screen and in the card menus. Four heights, picked by the length of the story.
 - **Menu pictures have a limit:** a player's game puts those of all mods on one sheet. Ours stay under 13.4 million points together (`AssetsTest`). A frame in several sizes = one picture with a plain middle and `VerticalBorder`, never one per size.
-- **Before a merge:** Sam joins the test copy (`run-sam.sh` in `C:\SkyIslandsTestRun`), then count `Texture atlas rejected` in the newest `%APPDATA%\Hytale\UserData\Logs\*_client.log`: it must be 0. The server never sees a refused picture.
+- **After a CMBBSR, once Sam has joined the live server:** count `Texture atlas rejected` in the newest `%APPDATA%\Hytale\UserData\Logs\*_client.log` (lines since that join): it must be 0. The server never sees a refused picture. `AssetsTest` guards the size before. Only when Sam wants to look first: `run-sam.sh` in `C:\SkyIslandsTestRun`.
 - **A player's picture** is drawn by `cards/AvatarPainter` (plain Java) from what `cards/AvatarLook` reads: the player's look and Hytale's own files. crafthead.net is only the backup.
 - **Where the lobby, market and landing are:** always ask `hub/Spots`, never `registry().starter()`: an admin can move them (`/iadmin set`).
 - **A new command** also gets its entry in `src/main/resources/commands.json` (English and French, forms, example): `GuideTest` fails without it. The All commands page reads it.

@@ -17,7 +17,7 @@ Sam's rules, Dec 25, 2026. They win over older notes.
 - **One pull at a time:** Sam tests it in the game before the next list starts.
 - **Order:** check in Hytale's files, then code, then build and test on the test copy (`C:\SkyIslandsTestRun`). Never code a guess about Hytale.
   Skip the full test copy only when a change is just words or colors. The build and the automatic tests still run.
-- **CMBBSR** (Code, Merge, Backup, Build, Swap, Restart; was MBBSR and PMBBSR, the old names mean the same), only when Sam types it: code the pull, let Sam join the test copy and check the game log for refused pictures, merge only the last pull, back up the server, build, swap, restart (stop it cleanly first), check the log, tell Sam to hop in.
+- **CMBBSR** (Code, Merge, Backup, Build, Swap, Restart; was MBBSR and PMBBSR, the old names mean the same), only when Sam types it: one word for the whole job, and typing it is the go: code the pull, test it on the test copy, merge only the last pull, back up the server, build, swap, restart (stop it cleanly first), check the log, tell Sam to hop in and test on the live server, then check his game log for refused pictures (red crosses).
   If players are on, ask first.
 - **Players' texts** in English and French. Lists are menus, not chat text. Clockwork style for every visual (`CLAUDE.md`).
 - **Each pull:** a full PR description in plain words, and a `/testlist` line per change.

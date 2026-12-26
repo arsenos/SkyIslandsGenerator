@@ -6,7 +6,7 @@ Made for `/send-to-project` (Sam, Dec 25, 2026). The project reads the repositor
 - Pull N = PR #N. One branch, one merge per batch, one agent. About 10 items at most, then `/clear`; a bigger list becomes several pulls, nothing dropped.
 - Sam tests a pull in the game before the next list starts.
 - Check in Hytale's files first, then code, then build and test on the test copy (skip it only when a change is just words or colors; the automatic tests still run). Never code a guess about Hytale. The Hytale files are only on Sam's PC: building, testing and CMBBSR happen there, not in the cloud.
-- CMBBSR (Code, Merge, Backup, Build, Swap, Restart; was MBBSR and PMBBSR; code the pull, Sam joins the test copy, merge only the last pull, back up, build, swap, restart, check the log, tell Sam to hop in) only when Sam types it. If players are on, ask first.
+- CMBBSR (Code, Merge, Backup, Build, Swap, Restart; was MBBSR and PMBBSR; one word for the whole job, and typing it is the go: code the pull, test it on the test copy, merge only the last pull, back up, build, swap, restart, check the log, tell Sam to hop in and test on the live server) only when Sam types it. If players are on, ask first.
 - Every player text in English and French. Lists are menus, not chat text. Clockwork style for every visual.
 - Full PR description in plain words, and a `/testlist` line per change.
 - Twice per pull, when it is ready to test and when it is on the server: update Notion. The Discord feature text (English and French) goes out with the pull. Never tick Sam's own test lines.
