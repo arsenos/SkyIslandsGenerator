@@ -187,7 +187,7 @@ final class IslandChestsPage extends InteractiveCustomUIPage<IslandChestsPage.Da
             boolean may = given.contains(c.key());
             com.skyislands.ui.Clock.tab(cmd, row + " #Tick", t(may ? "Yes" : "No"), may);
             com.skyislands.ui.Clock.gear(cmd, row, may);
-            bind(events, row + (may ? " #TickOn" : " #Tick"), "tick:" + c.key());
+            bind(events, row + (may ? " #TickOn" : " #Tick"), com.skyislands.ui.Wanted.key("tick", c.key(), may));
         }
     }
 
@@ -215,13 +215,13 @@ final class IslandChestsPage extends InteractiveCustomUIPage<IslandChestsPage.Da
             if (friends.isEmpty()) return;
             friend = friends.get((friends.indexOf(friend) + 1) % friends.size());
             friendName = IslandTrust.chestPlayers(plotId).getOrDefault(friend, "");
-        } else if (a.startsWith("tick:") && friend != null && IslandTrust.chestPlayers(plotId).containsKey(friend)) {
+        } else if (com.skyislands.ui.Wanted.read("tick", a) instanceof com.skyislands.ui.Wanted w && friend != null && IslandTrust.chestPlayers(plotId).containsKey(friend)) {
             // only chests from the list: the client can't name another place
-            String key = a.substring(5);
+            String key = w.what();
             if (chests != null) {
                 for (ChestFinder.Found c : chests) {
                     if (c.key().equals(key)) {
-                        IslandTrust.toggleChest(plotId, friend, c.x(), c.y(), c.z());
+                        IslandTrust.setChest(plotId, friend, c.x(), c.y(), c.z(), w.on());
                         break;
                     }
                 }

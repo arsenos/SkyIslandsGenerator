@@ -26,6 +26,7 @@ Group #Frame {
       Group { FlexWeight: 1; }
       $S.@TealKey #Ours { @Text = "Our own songs"; @Anchor = (Width: 190, Right: 8); Visible: false; }
       $S.@CopperKey #Quiet { @Text = "Off for me"; @Anchor = (Width: 260, Right: 8); }
+      $S.@CopperKey #QuietOff { @Text = "On for me"; @Anchor = (Width: 260, Right: 8); Visible: false; }
       $S.@CopperKey #Stop { @Text = "Stop"; @Anchor = (Width: 150); Visible: false; }
     }
   }
