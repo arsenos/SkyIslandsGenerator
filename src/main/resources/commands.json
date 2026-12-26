@@ -392,7 +392,7 @@
 
     {"in": "help", "name": "/bug",
      "en": ["Tell the staff about a bug", "Say what happened, what you expected and how to make it happen again. The place where you stand and the time go along by themselves."],
-     "fr": ["Signale un bogue à l'équipe", "Dis ce qui s'est passé, ce qui devait se passer et comment le reproduire. L'endroit où tu es et l'heure partent avec ton message."],
+     "fr": ["Signale un bug à l'équipe", "Dis ce qui s'est passé, ce qui devait se passer et comment le reproduire. L'endroit où tu es et l'heure partent avec ton message."],
      "forms": [
        ["/bug", "Opens the page.", "Ouvre la page."],
        ["/bug <reason>", "Sends it right away.", "L'envoie tout de suite."]],

@@ -7,7 +7,8 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Pull #45, version 0.34.0 (Dec 26, 2026, branch pull-45): key hints at the bottom right that change with what a player is doing, with a switch in My settings. See `PULL-45-REPORT.md`. No planned pull left: the next one comes from Sam's list.
+- Pull #46, version 0.34.1 (Dec 26, 2026, branch pull-46): "bug" in place of "bogue" in every French text (Sam's word), saved board and rules lines too, and the two chat keys in My settings no longer jump back. See `PULL-46-REPORT.md`. No planned pull left: the next one comes from Sam's list.
+- Pull #45, version 0.34.0 (Dec 26, 2026, branch pull-45, merged, on Sam's server): key hints at the bottom right that change with what a player is doing, with a switch in My settings. See `PULL-45-REPORT.md`.
 - Pull #44, version 0.33.1 (Dec 26, 2026, branch pull-44, merged, on Sam's server): two repairs: players thrown out by the plate on an island card, and a new island no longer waits behind a delete. See `PULL-44-REPORT.md`.
 - Pull #43, version 0.33.0 (Dec 26, 2026, branch pull-43): our own songs take turns, the market can have its own, all off until Sam turns them on in `/iadmin music`; their files are in the `Songs` folder beside the server. See `PULL-43-REPORT.md`. No planned pull left: the next one comes from Sam's list.
 - Pull #42, version 0.32.0 (Dec 26, 2026, branch pull-42, merged, on Sam's server): music buttons in My settings (quieter, louder, mute) for the songs of islands, for each player alone. See `PULL-42-REPORT.md`.
@@ -86,7 +87,7 @@ Builds and tests happen on Sam's PC.
 - Sam's list for the next pull is the group "Next pull" of the Notion To-do list (Sam, Dec 25, 2026), one row per item: https://app.notion.com/p/4402f5afb2748126aa9afa5c6a72a098 (rows: `collection://4402f5af-b274-81b3-8dc6-000bd4dfa254`, `List` = Next pull). On "read my list": open every row there whose Status is To do or empty (details and pictures are inside the row, and its comments: always read those too), then do steps 2 and 3 above. On hold = an idea he isn't sure about: skip it. Claude keeps Status (Coding, To test, Done once it's on the server) and Pull ("Pull #N", add the choice when it's missing) up to date. Never delete or reword his rows. The old "To fix" page is closed: don't read it.
 - The full test copy may be skipped only when a change is just words or colors. The build and the automatic tests always run.
 - Every PR gets a full plain-words description listing every item and what changed.
-- Every player-facing text in English and French.
+- Every player-facing text in English and French. In French, say "bug", never "bogue" (Sam, Dec 26, 2026).
 - A pull that adds or changes something for players also changes `src/main/resources/discord-features.json` (English and French, one
   entry per feature with its own `icon` emoji; `state` ok, soon or off; `since` = the version) and the Notion page "Every feature". No staff tools in that file. The
   mod edits its Discord posts from it at the next start (`social/FeaturePosts.java`), so never post that list by hand.
@@ -182,6 +183,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - **The key hints** (Pull #45): `prompts/PromptPlan` says which lines show when (plain Java, `PromptsTest`), `prompts/ActionPrompts` shows them and hides Hytale's own list (`HudComponent.InputBindings`). A new key of ours = a `Hint`, its row in `ActionPromptsHud.ui`, its icon in `ClockworkArt.PROMPTS`.
 - **A key of our own:** a file in `Server/InputActions` + `PlayerInputActionEvent` (`checklist/ChecklistKey`, F10; `command/MenuKey`, I).
 - **Something in the world that one player must see:** shapes of light (`social/BorderWalls`), not particles alone: Sam saw no border for three versions. Draw it first with `BorderPreview.java`.
+- **A key that switches something** (Pull #46) says what it wants (`chat-fr-on`), never "the other way", and is bound once, in `build`: a press can count twice, and the server drops clicks until the game has confirmed the change before.
 - **A question over a page** (are you sure, a warning): `ui/Ask`, with `Group #AskHolder` at the end of the page's frame. While it is up the page ignores its other clicks.
 - **A film** (Pull #39): `film/FilmShots` plans the camera (plain Java, `FilmTest`), `film/Films` plays it, `film/FilmMaker` holds the films. The trailer (Pull #40) goes by the clock of its sound: `film/TrailerPlan` (cuts, slots, subtitles; plain Java), `film/Trailer` (land ahead of the cut). Its sound and subtitles are files (`FilmMaker.WORDS_EN`); the poem's lines in them are Sam's: never change a word. Ask `Films.busy` before showing something by itself. `/iadmin ambienttest` plans one on the real lobby and rehearses the whole trailer.
 - **Music for a player:** `music/IslandMusic`; how loud is one sound category sent to that player alone (`AudioCat_SkyIslands_Songs`, Pull #42: a new song of ours goes in it); a song is a container in `Server/Audio/MusicContainers/SkyIslands`. No web address possible. Songs of our own: `music/OurSongs` reads the `Songs` folder at the start, `Turns` picks whose turn it is (Pull #43).

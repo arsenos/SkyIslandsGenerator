@@ -1668,8 +1668,8 @@
       "text": "`/bug`, or the bug tab of Report a problem in the menu, tells the team what went wrong. Your place and the time go along by themselves."
      },
      "fr": {
-      "name": "Signaler un bogue",
-      "text": "`/bug`, ou l'onglet bogue de Signaler un problème dans le menu, dit à l'équipe ce qui ne va pas. L'endroit et l'heure partent avec."
+      "name": "Signaler un bug",
+      "text": "`/bug`, ou l'onglet bug de Signaler un problème dans le menu, dit à l'équipe ce qui ne va pas. L'endroit et l'heure partent avec."
      },
      "since": "0.29.0",
      "state": "ok"
@@ -1682,7 +1682,7 @@
      },
      "fr": {
       "name": "Billets privés sur Discord",
-      "text": "Deux boutons sur notre Discord ouvrent un billet privé, pour un bogue ou un problème avec un joueur. Seuls toi et l'équipe peuvent le lire."
+      "text": "Deux boutons sur notre Discord ouvrent un billet privé, pour un bug ou un problème avec un joueur. Seuls toi et l'équipe peuvent le lire."
      },
      "since": "0.29.0",
      "state": "soon"

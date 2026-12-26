@@ -130,6 +130,19 @@ public final class ChatChannels {
         return back;
     }
 
+    /**
+     * Pull #46: a key of My settings, "chat-en-on", "chat-fr-off"...: it says what the player saw and wants, never just "the other way". The game can
+     * send one press twice, and a second press on a slow answer must not undo the first. Null when it isn't one of these keys, else what they read, in English.
+     */
+    @javax.annotation.Nullable
+    static String press(@Nonnull UUID player, @Nonnull String action) {
+        String[] w = action.split("-");
+        if (w.length != 3 || !w[0].equals("chat") || !w[1].equals(Lang.EN) && !w[1].equals(Lang.FR) || !w[2].equals("on") && !w[2].equals("off")) return null;
+        boolean on = w[2].equals("on");
+        if (hears(player, w[1]) == on) return "";   // done already
+        return set(player, w[1], on) ? backOn(w[1]) : "";
+    }
+
     /** What a player reads when the other chat came back by itself, in English. */
     @Nonnull
     public static String backOn(@Nonnull String switchedOff) {

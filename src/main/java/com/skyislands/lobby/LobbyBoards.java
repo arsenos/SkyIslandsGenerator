@@ -96,7 +96,7 @@ public final class LobbyBoards {
 
     /** lobby-boards.json */
     static final class Config {
-        int configVersion = 7;
+        int configVersion = 8;
         String help = "Board texts for the Starter Lobby. Each line is wrapped to wrapWidth characters on the board; "
                 + "an empty line \"\" leaves a gap. Change text in game with /iadmin board, or edit here and run "
                 + "/iadmin board reload. The top board's island list is filled in by the mod (topCount islands, 9 at most). "
@@ -322,7 +322,7 @@ public final class LobbyBoards {
         c.boards.put(RULES + FR, new BoardText("Règles du serveur",
                 "1. Sois gentil avec tout le monde.",
                 "2. Pas de grief ni de vol.",
-                "3. Pas de triche, de hack ni d'abus de bogues.",
+                "3. Pas de triche, de hack ni d'abus de bugs.",
                 "4. Pas de spam ni de publicité.",
                 "5. Reste convenable pour tous.",
                 "6. Échange honnêtement.",
@@ -416,6 +416,13 @@ public final class LobbyBoards {
                 if (t != null && t.lines != null) t.lines.replaceAll(s -> s == null ? "" : CHANGED_LINES.getOrDefault(s, s));
             }
             c.configVersion = 7;
+            write = true;
+        }
+        if (c.configVersion < 8) {
+            // Pull #46: "bug" in French too, only on the line nobody changed
+            BoardText f = c.boards.get(RULES + FR);
+            f.lines.replaceAll(s -> "3. Pas de triche, de hack ni d'abus de bogues.".equals(s) ? "3. Pas de triche, de hack ni d'abus de bugs." : s);
+            c.configVersion = 8;
             write = true;
         }
         if (c.wrapWidth < 16) c.wrapWidth = 40;

@@ -63,53 +63,47 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         Fr.ui(cmd, player, "#PageTitle.Text", "My settings", "#LangLabel.Text", "Language", "#ChatEnLabel.Text", "English chat", "#ChatFrLabel.Text", "French chat",
                 "#MusicLabel.Text", "Island music", "#MusicDown.Text", "Quieter", "#MusicDownOff.Text", "Quieter", "#MusicUp.Text", "Louder", "#MusicUpOff.Text", "Louder",
                 "#MusicOn.Text", "On", "#MusicMuted.Text", "Muted", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
-                "#Hint.Text", "Changes count right away.");
-        fill(cmd, events);
+                "#Hint.Text", "Changes count right away.",
+                "#ChatEn.Text", "On", "#ChatEnOff.Text", "Off", "#ChatFr.Text", "On", "#ChatFrOff.Text", "Off");
+        OpenPages.keys(cmd, events, player);
+        // Pull #46: every key once, when the page opens. Bound again at each change, one press could count more than once
+        String[] keys = {"#LangEn", "lang-" + Lang.EN, "#LangFr", "lang-" + Lang.FR, "#ChatEn", "chat-en-off", "#ChatEnOff", "chat-en-on", "#ChatFr", "chat-fr-off", "#ChatFrOff", "chat-fr-on",
+                "#MusicOn", "music-mute", "#MusicMuted", "music-on", "#MusicDown", "music-down", "#MusicUp", "music-up", "#PromptsOn", "hints-off", "#PromptsOff", "hints-on"};
+        for (int i = 0; i < keys.length; i += 2) bind(events, keys[i], keys[i + 1]);
+        fill(cmd);
     }
 
-    private void fill(UICommandBuilder cmd, UIEventBuilder events) {
-        OpenPages.keys(cmd, events, player);
+    /** Which keys show. No bindings here. */
+    private void fill(UICommandBuilder cmd) {
         boolean fr = Fr.isFrench(player);
         Clock.tab(cmd, "#LangEn", "English", !fr);
         Clock.tab(cmd, "#LangFr", "Français", fr);
-        bind(events, "#LangEn", "lang-" + Lang.EN);
-        bind(events, "#LangFr", "lang-" + Lang.FR);
-        chat(cmd, events, "#ChatEn", "#ChatEnOff", Lang.EN);
-        chat(cmd, events, "#ChatFr", "#ChatFrOff", Lang.FR);
+        chat(cmd, "#ChatEn", "#ChatEnOff", Lang.EN);
+        chat(cmd, "#ChatFr", "#ChatFrOff", Lang.FR);
         boolean muted = IslandMusic.muted(player);
         int level = IslandMusic.level(player);
         cmd.set("#MusicLevel.Text", level + "%");
         cmd.set("#MusicOn.Visible", !muted);
         cmd.set("#MusicMuted.Visible", muted);
-        bind(events, "#MusicOn", "music-mute");
-        bind(events, "#MusicMuted", "music-on");
         cmd.set("#PromptsRow.Visible", ActionPrompts.enabled());
         boolean hints = ActionPrompts.wants(player);
         cmd.set("#PromptsOn.Visible", hints);
         cmd.set("#PromptsOff.Visible", !hints);
-        bind(events, "#PromptsOn", "hints-off");
-        bind(events, "#PromptsOff", "hints-on");
-        step(cmd, events, "#MusicDown", "#MusicDownOff", "music-down", !muted && level > Loudness.LOWEST);
-        step(cmd, events, "#MusicUp", "#MusicUpOff", "music-up", !muted && level < Loudness.HIGHEST);
+        step(cmd, "#MusicDown", "#MusicDownOff", !muted && level > Loudness.LOWEST);
+        step(cmd, "#MusicUp", "#MusicUpOff", !muted && level < Loudness.HIGHEST);
     }
 
     /** Copper when there is a step left, gray when there isn't or the music is muted. */
-    private static void step(UICommandBuilder cmd, UIEventBuilder events, String id, String off, String action, boolean can) {
+    private static void step(UICommandBuilder cmd, String id, String off, boolean can) {
         cmd.set(id + ".Visible", can);
         cmd.set(off + ".Visible", !can);
-        if (can) bind(events, id, action);
     }
 
     /** Green when that chat is on, gray when it's off. */
-    private void chat(UICommandBuilder cmd, UIEventBuilder events, String id, String off, String lang) {
+    private void chat(UICommandBuilder cmd, String id, String off, String lang) {
         boolean chats = ChatChannels.enabled(), on = chats && ChatChannels.hears(player.getUuid(), lang);
         cmd.set(id + ".Visible", on);
         cmd.set(off + ".Visible", chats && !on);
-        cmd.set(id + ".Text", t("On"));
-        cmd.set(off + ".Text", t("Off"));
-        if (!chats) return;
-        bind(events, id, "chat-" + lang);
-        bind(events, off, "chat-" + lang);
     }
 
     @Override
@@ -124,6 +118,12 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
             hints(a.equals("hints-on"));
             return;
         }
+        if (a.startsWith("chat-")) {
+            String back = ChatChannels.enabled() ? ChatChannels.press(player.getUuid(), a) : null;
+            // Pull #30: one of the two always stays on, so say why both changed, or where they talk now
+            if (back != null) changed(back.isEmpty() ? ChatChannels.where(player) : back);
+            return;
+        }
         String lang = a.endsWith("-" + Lang.FR) ? Lang.FR : a.endsWith("-" + Lang.EN) ? Lang.EN : null;
         if (lang == null) return;
         if (a.startsWith("lang-")) {
@@ -131,26 +131,21 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
             Lang.set(player, lang);
             gone = true;
             open(player, ref, store);   // the whole page again, in the new language
-            return;
         }
-        if (!a.startsWith("chat-") || !ChatChannels.enabled()) return;
-        boolean back = ChatChannels.set(player.getUuid(), lang, !ChatChannels.hears(player.getUuid(), lang));
+    }
+
+    /** Shows how things are now, and one line about it. */
+    private void changed(String english) {
         UICommandBuilder cmd = new UICommandBuilder();
-        UIEventBuilder events = new UIEventBuilder();
-        fill(cmd, events);
-        // Pull #30: one of the two always stays on, so say why both changed, or where they talk now
-        cmd.set("#StatusText.Text", t(back ? ChatChannels.backOn(lang) : ChatChannels.where(player)));
-        sendUpdate(cmd, events, false);
+        fill(cmd);
+        cmd.set("#StatusText.Text", t(english));
+        sendUpdate(cmd, false);
     }
 
     /** Pull #45: the small keys at the bottom right, for this player only. */
     private void hints(boolean on) {
         ActionPrompts.set(player, on);
-        UICommandBuilder cmd = new UICommandBuilder();
-        UIEventBuilder events = new UIEventBuilder();
-        fill(cmd, events);
-        cmd.set("#StatusText.Text", t(on ? "The key hints are back, at the bottom right." : "The key hints are off for you."));
-        sendUpdate(cmd, events, false);
+        changed(on ? "The key hints are back, at the bottom right." : "The key hints are off for you.");
     }
 
     /** Counts right away, and only for this player. */
@@ -164,10 +159,6 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
                 return;
             }
         }
-        UICommandBuilder cmd = new UICommandBuilder();
-        UIEventBuilder events = new UIEventBuilder();
-        fill(cmd, events);
-        cmd.set("#StatusText.Text", t(IslandMusic.muted(player) ? "Island music is off for you. Other players still hear it." : "Only you hear this change."));
-        sendUpdate(cmd, events, false);
+        changed(IslandMusic.muted(player) ? "Island music is off for you. Other players still hear it." : "Only you hear this change.");
     }
 }
