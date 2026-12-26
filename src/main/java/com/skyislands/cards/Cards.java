@@ -87,7 +87,6 @@ public final class Cards {
         }, AVATAR_RETRY_MS);
         avatars.unknown = unknown::contains;
         avatars.fresh = id -> AvatarLook.paint(id, AvatarSource.SIZE);
-        LOG.at(Level.INFO).log("[SkyIslands] Player pictures are drawn " + (AvatarLook.works() ? "here, from the game's own files." : "by crafthead.net: the game's files weren't found."));
         CharacterCard.install();
         protection = new IslandProtection(service.registry());
         store = s;
@@ -102,6 +101,9 @@ public final class Cards {
             t.setDaemon(true);
             return t;
         });
+        // once Hytale has loaded its files: draws a made-up player, so the log says whether it works on this server
+        worker.schedule(() -> LOG.at(Level.INFO).log("[SkyIslands] Player pictures are drawn " + (AvatarLook.works() ? "here, from the game's own files."
+                : "by crafthead.net: the game's files weren't found.")), 60, TimeUnit.SECONDS);
         worker.scheduleWithFixedDelay(() -> {
             try {
                 Map<String, String> where = where();

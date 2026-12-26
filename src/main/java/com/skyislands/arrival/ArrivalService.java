@@ -189,12 +189,12 @@ public final class ArrivalService {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not register the arrival damage filter");
         }
         try {
-            plugin.getCommandRegistry().registerCommand(new WelcomeCommand(islandService));
+            com.skyislands.command.OwnCommands.register(plugin, () -> new WelcomeCommand(islandService));
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not register /welcome (another plugin may have it).");
         }
         try {
-            plugin.getCommandRegistry().registerCommand(new SkipCommand());
+            com.skyislands.command.OwnCommands.register(plugin, SkipCommand::new);
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not register /skip (another plugin may have it).");
         }

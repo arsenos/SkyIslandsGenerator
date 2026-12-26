@@ -50,7 +50,14 @@ public final class OwnCommands {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] /" + name + " belongs to another command.");
             }
         });
-        FrenchCommands.others(plugin);
+    }
+
+    /** Pull #31: plugin setup. Another mod can set up its commands after our start, so this waits until all of them are ready. */
+    public static void whenAllReady(@Nonnull JavaPlugin plugin) {
+        plugin.getEventRegistry().register(com.hypixel.hytale.server.core.event.events.BootEvent.class, event -> {
+            takeBack(plugin);
+            FrenchCommands.others(plugin);
+        });
     }
 
     private static AbstractCommand french(AbstractCommand c) {

@@ -147,12 +147,7 @@ public final class WelcomeService {
         rulesFile = dir.resolve("rules.txt");
         load();
         ensureRulesFile();
-        try {
-            plugin.getCommandRegistry().registerCommand(new RulesCommand());
-        } catch (RuntimeException e) {
-            // another plugin (e.g. EssentialsPlus) may already own /rules: keep theirs
-            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not register /rules (another plugin may have it).");
-        }
+        com.skyislands.command.OwnCommands.register(plugin, RulesCommand::new);   // Pull #31: ours, also when EssentialsPlus has one
     }
 
     // ------------------------------------------------------------------ join

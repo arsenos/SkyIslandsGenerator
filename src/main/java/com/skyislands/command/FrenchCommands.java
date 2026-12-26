@@ -125,16 +125,18 @@ public final class FrenchCommands {
      * still checks everything. Left out when the English command isn't there or somebody has the French name.
      */
     static void others(@Nonnull JavaPlugin plugin) {
+        int[] made = {0};
         OTHERS.forEach((en, fr) -> {
             try {
                 CommandManager m = CommandManager.get();
                 AbstractCommand real = m.resolveCommand(en);
                 if (real == null || OwnCommands.ours(real) || m.resolveCommand(basic(fr)) != null) return;
-                plugin.getCommandRegistry().registerCommand(new Other(en, fr));
+                if (plugin.getCommandRegistry().registerCommand(new Other(en, fr)) != null) made[0]++;
             } catch (RuntimeException | LinkageError e) {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] No French name for /" + en);
             }
         });
+        LOG.at(Level.INFO).log("[SkyIslands] French names for " + made[0] + " commands of other mods.");
     }
 
     /** A French name of somebody else's command. */

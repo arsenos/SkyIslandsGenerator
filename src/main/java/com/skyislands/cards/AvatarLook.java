@@ -61,10 +61,11 @@ final class AvatarLook {
         return out.get(5, TimeUnit.SECONDS);
     }
 
-    /** Whether the game's files for players are here. */
+    /** Whether a player can be drawn on this server: tries it on one that Hytale makes up. */
     static boolean works() {
         try {
-            return CosmeticsModule.get() != null && file(CosmeticRegistry.MODEL) != null;
+            CosmeticsModule c = CosmeticsModule.get();
+            return c != null && AvatarPainter.paint(parts(c.generateRandomSkin(new java.util.Random()), c.getRegistry()), AvatarLook::file, 32) != null;
         } catch (RuntimeException | LinkageError e) {
             return false;
         }
