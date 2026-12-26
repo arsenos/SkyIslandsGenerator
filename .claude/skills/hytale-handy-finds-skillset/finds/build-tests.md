@@ -38,3 +38,6 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 - Hytale's logger never reaches `java.util.logging` handlers. `HytaleLoggerBackend.subscribe(CopyOnWriteArrayList<LogRecord>)` adds every line of the
   whole server to that list, so give it a subclass whose `add` filters and keeps nothing (`checklist/ErrorTail`). `unsubscribe` at the stop. **[ran]** (ChecklistTest)
 - An Island Licence handed out loose is taken back within 5 seconds: use `IslandLicences.forTester`.
+
+## Sam's own game on the test copy (Pull #32)
+- A server with `--auth-mode offline` refuses real players ("offline mode is only valid in singleplayer"). With `--singleplayer --owner-uuid <uuid> --owner-name <name>` it lets only that player in. **[jar]**

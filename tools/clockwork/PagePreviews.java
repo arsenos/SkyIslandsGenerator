@@ -326,7 +326,7 @@ public class PagePreviews {
         String look = island ? "COZY" : "GOLDEN";
         ui.set(at + (island ? "#CardRoot" : "#CharRoot") + ".Anchor", box(left, 8, w, high)).set(at + "#Words.Visible", true).set(at + "#Pictured.Visible", true);
         if (island) ui.set(at + "#Big.Visible", true).set(at + "#Big.Anchor", box(0, 0, w, high));
-        ui.set(at + (island ? "#BigFrame" : "#CharFrame") + ".Anchor", box(0, 0, w, high)).set(at + (island ? "#BigFrame" : "#CharFrame") + ".Background", (island ? "CardBig_" : "CharFrame_") + look + "_" + p[1] + ".png");
+        ui.set(at + (island ? "#BigFrame" : "#CharFrame") + ".Anchor", box(0, 0, w, high)).set(at + "#Full" + look + ".Visible", true);
         ui.set(at + (island ? "#BigTitle" : "#CharName") + ".Text", title);
         ui.set(at + "#Story.Text", story).set(at + "#Story.Anchor", box(p[2], island ? 86 : 80, p[3], p[4]));
         if (island) {

@@ -229,6 +229,16 @@ public class PicturesTest {
         if (img.getWidth() != 2 * w || img.getHeight() != 2 * h) check(picture + " is " + img.getWidth() + "x" + img.getHeight() + ", not twice " + w + "x" + h, false);
     }
 
+    /** Pull #32: the frame is drawn for the lowest card, and the rows a taller card stretches are all the same. */
+    static void stretches(Path ui, String layout, String picture, String group, int w) throws Exception {
+        BufferedImage img = ImageIO.read(ui.resolve(picture + ".png").toFile());
+        int h = CardArt.HEIGHTS[0], border = 148;
+        boolean same = img.getWidth() == w && img.getHeight() == h;
+        for (int y = border; same && y < h - border; y++) for (int x = 0; x < w; x++) same &= img.getRGB(x, y) == img.getRGB(x, border);
+        boolean named = Files.readString(ui.resolve(layout)).contains("Group #" + group + " { Anchor: (Full: 0); Background: (TexturePath: \"" + picture + ".png\", HorizontalBorder: 30, VerticalBorder: " + border + "); Visible: false; }");
+        if (!same || !named) check(picture + ": " + img.getWidth() + "x" + img.getHeight() + ", plain middle " + same + ", in " + layout + " " + named, false);
+    }
+
     /** The pictures are twice the size they're shown at, they exist, and Java only names things that are in the layout. */
     static void layouts() throws Exception {
         Path ui = Path.of("src/main/resources/Common/UI/Custom/Pages/SkyIslands"), java = Path.of("src/main/java/com/skyislands");
@@ -255,9 +265,9 @@ public class PicturesTest {
             check(f + ": brackets match", text.chars().filter(c -> c == '{').count() == text.chars().filter(c -> c == '}').count()
                     && text.chars().filter(c -> c == '(').count() == text.chars().filter(c -> c == ')').count());
         }
-        // Pull #31: every frame in four heights, and a badge per mood
+        // Pull #32: one frame per look that stretches in its plain middle, and a badge per mood
         for (CardLook.Mood m : CardLook.Mood.values()) {
-            for (int i = 0; i < 4; i++) size(ui, "CardBig_" + m + "_" + i, 520, CardArt.HEIGHTS[i]);
+            stretches(ui, "CardHud.ui", "CardBig_" + m, "Full" + m, CardArt.ISLAND_WIDTH);
             if (m != CardLook.Mood.NONE) size(ui, "CardBadge_" + m, 220, 34);
         }
         for (CardLook.Mood m : CardLook.Mood.values()) {
@@ -265,7 +275,7 @@ public class PicturesTest {
             if (!hud.contains("#Small" + m + " ") || !page.contains("#Orn" + m + " ")) check("mood " + m, false);
         }
         for (CardLook.Frame fr : CardLook.Frame.values()) {
-            for (int i = 0; i < 4; i++) size(ui, "CharFrame_" + fr + "_" + i, 440, CardArt.HEIGHTS[i]);
+            stretches(ui, "CharacterHud.ui", "CharFrame_" + fr, "Full" + fr, CardArt.CHARACTER_WIDTH);
         }
         names(java.resolve("cards/CardScreen.java"), ui.resolve("CardHud.ui"));
         names(java.resolve("cards/CharacterCard.java"), ui.resolve("CharacterHud.ui"));

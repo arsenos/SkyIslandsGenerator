@@ -32,7 +32,7 @@ final class CardArt {
         return island ? "Pages/SkyIslands/CardHud.ui" : "Pages/SkyIslands/CharacterHud.ui";
     }
 
-    /** Pull #31: the four heights a card can have; ClockworkArt draws every frame in each of them. */
+    /** Pull #31: the four heights a card can have. Pull #32: one frame per look, whose plain middle stretches to them. */
     static final int[] HEIGHTS = {300, 370, 450, 540};
     static final int ISLAND_WIDTH = 520, CHARACTER_WIDTH = 440;
 
@@ -104,8 +104,11 @@ final class CardArt {
             cmd.set(at + "#Big.Visible", true);
             cmd.setObject(at + "#Big.Anchor", box(0, 0, ISLAND_WIDTH, plan.height()));
         }
-        String file = (island ? "CardBig_" : "CharFrame_") + look + "_" + plan.step() + ".png";
-        if (CardHuds.has(file)) cmd.set(at + (island ? "#BigFrame" : "#CharFrame") + ".Background", "Pages/SkyIslands/" + file);
+        String file = (island ? "CardBig_" : "CharFrame_") + look + ".png";
+        if (CardHuds.has(file)) {
+            cmd.set(at + (island ? "#BigFrame" : "#CharFrame") + ".Background", "Pages/SkyIslands/" + file);
+            cmd.set(at + "#Full" + look + ".Visible", true);
+        }
         else CardHuds.edge(cmd, at + (island ? "#BigEdge" : "#CharEdge"), color);
         cmd.set(at + (island ? "#BigTitle" : "#CharName") + ".Text", line(card, 0));
         cmd.set(at + (island ? "#BigTitle" : "#CharName") + ".Style.TextColor", color);
@@ -160,6 +163,9 @@ final class CardArt {
     static void size(@Nonnull UICommandBuilder cmd, @Nonnull PlayerRef reader, @Nonnull String at, @Nonnull CardStore.Card card, boolean island, double part) {
         int w = island ? ISLAND_WIDTH : CHARACTER_WIDTH, h = plan(reader, card, island).height();
         cmd.setObject(at + (island ? "#BigFrame" : "#CharFrame") + ".Anchor", box(0, 0, (int) Math.round(w * part), (int) Math.round(h * part)));
+        // a frame smaller than its own borders can't be drawn by them, so while it grows the plain picture shows
+        cmd.set(at + (island ? "#BigFrame" : "#CharFrame") + ".Visible", part < 1);
+        cmd.set(at + (island ? "#BigFull" : "#CharFull") + ".Visible", part >= 1);
     }
 
     static Anchor box(int left, int top, int width, int height) {

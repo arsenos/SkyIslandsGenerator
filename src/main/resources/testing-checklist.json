@@ -20,7 +20,7 @@
     { "id": "look", "title": "16. The Clockwork look" }
   ],
   "tests": [
-    { "id": "install-version", "category": "install", "pull": "21", "version": "0.13.0", "source": "0.13.0 part 1", "name": "The right version", "expect": "The top of this list shows the version of the mod. It is the one that MBBSR names at its end." },
+    { "id": "install-version", "category": "install", "pull": "21", "version": "0.13.0", "source": "0.13.0 part 1", "name": "The right version", "expect": "The top of this list shows the version of the mod. It is the one that CMBBSR names at its end." },
     { "id": "install-old-island", "category": "install", "pull": "21", "version": "0.13.0", "source": "0.13.0 part 1", "name": "Old island", "expect": "Go to an island you already had, and walk to a part of it where nobody has been. It looks the same as before: no seam, no wall, and no veins in the rock." },
 
     { "id": "lobby-boat", "category": "lobby", "pull": "21", "version": "0.13.0", "source": "0.13.0 part 2", "guess": true, "name": "Boat", "expect": "Type /iadmin arrival test. You see past the mast, from behind yourself; the normal view comes back when you land.", "go": "iadmin arrival test" },
@@ -240,6 +240,8 @@
     { "id": "look-31-colors", "category": "look", "pull": "31", "version": "0.23.0", "source": "Sam, Dec 25", "name": "Buttons by color", "expect": "In the menu the colors are in groups. Teal opens a page, purple takes you somewhere, copper does something right away, gold makes or saves, red deletes.", "go": "i" },
     { "id": "look-31-info", "category": "look", "pull": "31", "version": "0.23.0", "source": "Sam, Dec 25", "name": "Island page", "expect": "Press Island info on your island. Its name is on top, a big picture on the left (it can take some seconds), facts on the right. Press Copy, then Ctrl+C, and paste the code somewhere.", "go": "i info" },
     { "id": "look-31-visitors", "category": "look", "pull": "31", "version": "0.23.0", "source": "Sam, Dec 25", "name": "Who visited", "expect": "Each visitor has a card with their picture and a line like 4 days ago. Without visitors there is a friendly text and a small frame.", "go": "i visitors" },
-    { "id": "look-31-way", "category": "look", "pull": "31", "version": "0.23.0", "source": "Sam, Dec 25", "name": "Distances, no numbers", "expect": "The map page and the block log say things like 3349 blocks, west. The arrow on the map page points the right way. No x, y, z anywhere for players.", "go": "i map" }
+    { "id": "look-31-way", "category": "look", "pull": "31", "version": "0.23.0", "source": "Sam, Dec 25", "name": "Distances, no numbers", "expect": "The map page and the block log say things like 3349 blocks, west. The arrow on the map page points the right way. No x, y, z anywhere for players.", "go": "i map" },
+    { "id": "look-32-pictures", "category": "look", "pull": "32", "version": "0.23.1", "source": "Sam, Dec 25", "name": "No red crosses", "expect": "Open the menu, a few pages, your inventory and the Escape menu. Every button, gear and icon shows its picture. No white box with a red X anywhere.", "go": "i" },
+    { "id": "look-32-cards", "category": "look", "pull": "32", "version": "0.23.1", "source": "Sam, Dec 25", "name": "Card frames, short and tall", "expect": "Give one card a short story and another a very long one. Both have a whole frame: gear on top, four corners, straight sides. Nothing looks pulled or cut.", "go": "i" }
   ]
 }

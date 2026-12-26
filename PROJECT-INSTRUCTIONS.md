@@ -5,8 +5,8 @@ Made for `/send-to-project` (Sam, Dec 25, 2026). The project reads the repositor
 - This is the Sky Islands Hytale mod for Sam's server "The Floating Isles". Read `CLAUDE.md` first, then "How Sam works" in `.claude/skills/hytale-handy-finds-skillset/SKILL.md`, then only the category you need.
 - Pull N = PR #N. One branch, one merge per batch, one agent. About 10 items at most, then `/clear`; a bigger list becomes several pulls, nothing dropped.
 - Sam tests a pull in the game before the next list starts.
-- Check in Hytale's files first, then code, then build and test on the test copy (skip it only when a change is just words or colors; the automatic tests still run). Never code a guess about Hytale. The Hytale files are only on Sam's PC: building, testing and MBBSR happen there, not in the cloud.
-- MBBSR (was PMBBSR; merge only the last pull, back up, build, swap, restart, check the log, tell Sam to hop in) only when Sam types it. If players are on, ask first.
+- Check in Hytale's files first, then code, then build and test on the test copy (skip it only when a change is just words or colors; the automatic tests still run). Never code a guess about Hytale. The Hytale files are only on Sam's PC: building, testing and CMBBSR happen there, not in the cloud.
+- CMBBSR (Code, Merge, Backup, Build, Swap, Restart; was MBBSR and PMBBSR; code the pull, Sam joins the test copy, merge only the last pull, back up, build, swap, restart, check the log, tell Sam to hop in) only when Sam types it. If players are on, ask first.
 - Every player text in English and French. Lists are menus, not chat text. Clockwork style for every visual.
 - Full PR description in plain words, and a `/testlist` line per change.
 - Once per pull, when it goes on the server: update Notion and the Discord feature text (English and French). Never tick Sam's own test lines.

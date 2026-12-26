@@ -678,7 +678,7 @@ public class ClockworkArt {
     static void cards() throws IOException {
         for (String[] m : MOODS) {
             int mood = Integer.parseInt(m[1], 16);
-            for (int i = 0; i < CARD_HEIGHTS.length; i++) card("CardBig_" + m[0] + "_" + i, mood, m[2], m[3], CARD_HEIGHTS[i]);
+            card("CardBig_" + m[0], mood, m[2], m[3], CARD_HEIGHT);
             int face = mix(mood, SHADOW, 0.5);
             save(badge(110, 17, face, mix(mood, 0xFFFFFF, 0.35), mix(mood, SHADOW, 0.78)), "CardBadge_" + m[0], 4);
             save(bar(115, 28, 22, mood, medallion(26, mood, m[3])), "CardSmall_" + m[0], 4);
@@ -690,12 +690,12 @@ public class ClockworkArt {
         save(nobody(), "AvatarNobody", 2);
         save(roof(0x0A626D, 0xF6E3A8), "StallRoof", 4);
         save(roof(0x9A4B1E, 0xF6E3A8), "StallRoofMine", 4);
-        for (int i = 0; i < CARD_HEIGHTS.length; i++) charFrame("CharFrame_GOLDEN_" + i, M_GOLD, C_RED, 0xD9A441, CARD_HEIGHTS[i]);
-        for (int i = 0; i < CARD_HEIGHTS.length; i++) charFrame("CharFrame_WOODEN_" + i, new int[]{0xD9A06A, 0x9C673A, 0x50311A}, C_GOLD, 0x8E5E34, CARD_HEIGHTS[i]);
-        for (int i = 0; i < CARD_HEIGHTS.length; i++) charFrame("CharFrame_STONE_" + i, new int[]{0xD3DAE6, 0x8B93A3, 0x474E5E}, C_PURPLE, 0x8B93A3, CARD_HEIGHTS[i]);
-        for (int i = 0; i < CARD_HEIGHTS.length; i++) charFrame("CharFrame_LEAFY_" + i, new int[]{0xA9E8A6, 0x4C9A55, 0x1E5430}, C_GOLD, 0x4C9A55, CARD_HEIGHTS[i]);
-        for (int i = 0; i < CARD_HEIGHTS.length; i++) charFrame("CharFrame_CRYSTAL_" + i, new int[]{0xE6FBFF, 0x6FC9F2, 0x1F5F8A}, C_TEAL, 0x6FC9F2, CARD_HEIGHTS[i]);
-        for (int i = 0; i < CARD_HEIGHTS.length; i++) charFrame("CharFrame_CLOUDY_" + i, new int[]{0xFFFFFF, 0xDCE9F5, 0x8499BC}, C_PURPLE, 0xDCE9F5, CARD_HEIGHTS[i]);
+        charFrame("CharFrame_GOLDEN", M_GOLD, C_RED, 0xD9A441, CARD_HEIGHT);
+        charFrame("CharFrame_WOODEN", new int[]{0xD9A06A, 0x9C673A, 0x50311A}, C_GOLD, 0x8E5E34, CARD_HEIGHT);
+        charFrame("CharFrame_STONE", new int[]{0xD3DAE6, 0x8B93A3, 0x474E5E}, C_PURPLE, 0x8B93A3, CARD_HEIGHT);
+        charFrame("CharFrame_LEAFY", new int[]{0xA9E8A6, 0x4C9A55, 0x1E5430}, C_GOLD, 0x4C9A55, CARD_HEIGHT);
+        charFrame("CharFrame_CRYSTAL", new int[]{0xE6FBFF, 0x6FC9F2, 0x1F5F8A}, C_TEAL, 0x6FC9F2, CARD_HEIGHT);
+        charFrame("CharFrame_CLOUDY", new int[]{0xFFFFFF, 0xDCE9F5, 0x8499BC}, C_PURPLE, 0xDCE9F5, CARD_HEIGHT);
     }
 
     /** Pull #25: the pictures of the corner messages (social/Notice.java), shown at 48 by 48. */
@@ -777,8 +777,11 @@ public class ClockworkArt {
         return y >= 33 && x >= 18 + Math.max(0, 35 - y) && x < 42 - Math.max(0, 35 - y);
     }
 
-    /** Pull #31: cards/CardArt has the same four heights (shown twice as big). */
-    static final int[] CARD_HEIGHTS = {150, 185, 225, 270};
+    /**
+     * Pull #32: one frame per look, shown twice as big. A taller card stretches only the two rows in the middle, so those stay plain
+     * (the .ui files: VerticalBorder 148 of 300). Four pictures per look at double size filled the game's one sheet for menu pictures.
+     */
+    static final int CARD_HEIGHT = 150, PLAIN = 26;
 
     /** A raised plate of one color: the mood at the bottom of an Island Card. */
     static Pix badge(int w, int h, int face, int light, int side) {
@@ -811,21 +814,21 @@ public class ClockworkArt {
         Pix p = new Pix(w, h);
         int[] k = {mix(mood, 0xFFFFFF, 0.75), mix(mood, 0xFFFFFF, 0.35), mood, mix(mood, SHADOW, 0.55)};
         Pix f = frame(w, h - top, NAVY, M_GOLD, M_COPPER, true);
-        tint(f, mood, pattern);
+        tint(f, mood, pattern, CARD_HEIGHT / 2 - top);
         p.put(f, 0, top);
         p.put(medallion(26, mood, sign), w / 2 - 13, 0);
         for (int[] at : new int[][]{{4, top + 4}, {w - 9, top + 4}, {4, h - 9}, {w - 9, h - 9}}) p.put(gem(5, k), at[0], at[1]);
-        save(p, name, 4);
+        save(p, name, 2);
     }
 
     static void charFrame(String name, int[] metal, int[] gems, int mood, int h) throws IOException {
         Pix p = new Pix(220, h);
         Pix f = frame(220, h - 10, NAVY, metal, M_COPPER, true);
-        tint(f, mood, "");
+        tint(f, mood, "", CARD_HEIGHT / 2 - 10);
         p.put(f, 0, 10);
         p.put(gear(new Gear(23, 10, 11.1, 8.4, 5.8, 4.4, 4, 2.2), 0, metal, gems), 98, 0);
         for (int[] at : new int[][]{{4, 14}, {211, 14}, {4, h - 9}, {211, h - 9}}) p.put(gem(5, gems), at[0], at[1]);
-        save(p, name, 4);
+        save(p, name, 2);
     }
 
     /** Where the faint pattern of a mood shows. */
@@ -851,16 +854,17 @@ public class ClockworkArt {
         }
     }
 
-    /** Inside a card: an inner line in the mood's color, a faint pattern and stars. */
-    static void tint(Pix f, int mood, String pattern) {
+    /** Inside a card: an inner line in the mood's color, a faint pattern and stars, both fading out towards the row {@code middle}. */
+    static void tint(Pix f, int mood, String pattern, int middle) {
         Pix sky = stars(f.w, f.h, f.w * 31L + mood, f.w * f.h / 330);
         for (int y = 8; y < f.h - 8; y++) for (int x = 8; x < f.w - 8; x++) {
             int d = Math.min(Math.min(x, y), Math.min(f.w - 1 - x, f.h - 1 - y));
             if (Math.min(x, f.w - 1 - x) < 14 && Math.min(y, f.h - 1 - y) < 14) continue;
             int col = mix(mix(NAVY, mood, 0.16), mix(NAVY, SHADOW, 0.35), Math.floor(8.0 * y / f.h) / 8);
-            if (pattern(pattern, x, y, f.w, f.h)) col = mix(col, mood, pattern.equals("stripes") ? 0.05 : 0.10);
+            double strong = Math.min(1, Math.max(0, y >= middle ? y - middle : middle - 1 - y) / (double) PLAIN);
+            if (pattern(pattern, x, y, f.w, f.h)) col = mix(col, mood, strong * (pattern.equals("stripes") ? 0.05 : 0.10));
             int s = sky.a[y * f.w + x];
-            if (s >>> 24 > 0) col = mix(col, s & 0xFFFFFF, (s >>> 24) / 520.0);
+            if (s >>> 24 > 0) col = mix(col, s & 0xFFFFFF, strong * (s >>> 24) / 520.0);
             if (d == 8) col = mix(mood, SHADOW, 0.35);
             f.set(x, y, col);
         }

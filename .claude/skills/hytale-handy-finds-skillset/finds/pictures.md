@@ -39,3 +39,9 @@ Our way sends to one player (`cards/PictureSender`; PartyPro uses the same messa
 - `.blockymodel`: a piece hangs on the **middle** of its bone and its own offset is ignored; a negative stretch mirrors it. Gray textures are colored through a gradient picture. `CosmeticsModule.createModel` gives only the bare body. **[outside]**
 - `generateRandomSkin(new Random())` makes a look to test with. 24 random looks drew well, about 40 ms each. **[outside]**
 - crafthead.net doesn't know looks made in the game: only a backup.
+
+## The limit on menu pictures (Pull #32)
+- A player's game puts all menu pictures (`Common/UI`, of Hytale and every mod) on one sheet. When it is full, the rest shows as red crosses, also in Hytale's own menus. **[game]**
+- Seen with all the mods of our server: 13.4 million points of ours fit (0.22.0, 0 refused), 70.2 million don't (0.23.0, 616 refused). The exact limit isn't known. **[game]**
+- Only the game's own log says it: `%APPDATA%\Hytale\UserData\Logs\*_client.log`, `Texture atlas rejected image`. The server's log stays clean. **[game]**
+- One picture for several heights: `(TexturePath, HorizontalBorder, VerticalBorder)` with a plain strip between the borders. A picture shown smaller than its borders: show it without them. `Area` in `PatchStyle` exists, but none of the game's own menus use it. **[outside]**

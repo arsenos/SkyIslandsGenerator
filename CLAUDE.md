@@ -7,8 +7,9 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Pull #31, version 0.23.0 (Dec 25, 2026, branch pull-31): Sam's 23 items after testing 0.22.0. Cards twice as big, avatars drawn by the mod, French commands, Allies, pages with pictures,
-  `/iadmin set` for the lobby, market and landing. See `PULL-31-REPORT.md`. Last gate passed: 6. Not seen in the game yet.
+- Pull #32, version 0.23.1 (Dec 25, 2026, branch pull-32): the red crosses of 0.23.0. One frame per card look, a test on the size of all menu pictures, MBBSR became CMBBSR. See `PULL-32-REPORT.md`.
+- Pull #31, version 0.23.0 (Dec 25, 2026): Sam's 23 items after testing 0.22.0. Cards twice as big, avatars drawn by the mod, French commands, Allies, pages with pictures,
+  `/iadmin set` for the lobby, market and landing. See `PULL-31-REPORT.md`. Merged, on Sam's server since Dec 25, with red crosses in the menus (Pull #32 repairs them).
 - Last merged: Pulls #21 to #27 in one go (merge of #27), version 0.19.0 (Dec 25, 2026). It runs on Sam's server since Dec 25, 0 errors at the
   start; the look is not tested in the game yet. #22 still says "open" on GitHub because it pointed at pull-21, but all of it is in main.
 - Pull #28, version 0.20.0 (Dec 25, 2026, merged, on Sam's server since Dec 25): the Language button, and buttons for typed commands (Visitors tab, My stall, My titles, Report a player, Skip), Back and X on every page, the /testlist crash, dead buttons, plus the
@@ -98,7 +99,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - Version is set in four places, keep them in step:
   `build.gradle` (`version`), `SkyIslandsPlugin.java` (`VERSION`, which also names the pull),
   `manifest.json` (`Version`) and `whatsnew.json` (`version`).
-- `MBBSR.bat` (Sam's name: Merge, Backup, Build, Swap, Restart; it was PMBBSR, and that name means the same; code in `server-scripts/mbbsr.ps1`): merges a pull with `Merge-Pull.bat`, zips
+- `CMBBSR.bat` (Sam's name: Code, Merge, Backup, Build, Swap, Restart; it was MBBSR and PMBBSR, and those names mean the same; code in `server-scripts/cmbbsr.ps1`; the C is Claude's work before the file runs, and ends with Sam in the test copy): merges a pull with `Merge-Pull.bat`, zips
   the server to `C:\HytaleBackups\manual`, installs with `C:\HytaleServerTest\Notes And Stuff\Update-Hytale-Mod.bat` and (re)starts the server. Puts the old mod
   back when the new one doesn't start. Only when Sam asks. Each branch holds the ones before it, so only the last pull has to be merged.
 - `server-scripts/`: Windows scripts for running and backing up the server.
@@ -128,6 +129,8 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - Name a mod picture inside the `.ui` file and switch it on from Java with `Visible`: a path set from Java starts at `UI/Custom/`. A
   late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
 - **A card is drawn in one place:** `cards/CardArt`, on the screen and in the card menus. Four heights, picked by the length of the story.
+- **Menu pictures have a limit:** a player's game puts those of all mods on one sheet. Ours stay under 13.4 million points together (`AssetsTest`). A frame in several sizes = one picture with a plain middle and `VerticalBorder`, never one per size.
+- **Before a merge:** Sam joins the test copy (`run-sam.sh` in `C:\SkyIslandsTestRun`), then count `Texture atlas rejected` in the newest `%APPDATA%\Hytale\UserData\Logs\*_client.log`: it must be 0. The server never sees a refused picture.
 - **A player's picture** is drawn by `cards/AvatarPainter` (plain Java) from what `cards/AvatarLook` reads: the player's look and Hytale's own files. crafthead.net is only the backup.
 - **Where the lobby, market and landing are:** always ask `hub/Spots`, never `registry().starter()`: an admin can move them (`/iadmin set`).
 - **A new command** also gets its entry in `src/main/resources/commands.json` (English and French, forms, example): `GuideTest` fails without it. The All commands page reads it.
