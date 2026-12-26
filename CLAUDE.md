@@ -7,6 +7,7 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
+- Pull #33, version 0.24.0 (Dec 26, 2026, branch pull-33): Sam's 11 rows about the menu: side gears, My character panel, one Visitors page, the red window before a build, Your islands, My settings, Daily reward, our own friends list. See `PULL-33-REPORT.md`.
 - Pull #32, version 0.23.1 (Dec 25, 2026, branch pull-32): the red crosses of 0.23.0. One frame per card look, a test on the size of all menu pictures, MBBSR became CMBBSR. See `PULL-32-REPORT.md`.
 - Pull #31, version 0.23.0 (Dec 25, 2026): Sam's 23 items after testing 0.22.0. Cards twice as big, avatars drawn by the mod, French commands, Allies, pages with pictures,
   `/iadmin set` for the lobby, market and landing. See `PULL-31-REPORT.md`. Merged, on Sam's server since Dec 25, with red crosses in the menus (Pull #32 repairs them).
@@ -40,12 +41,19 @@ Builds and tests happen on Sam's PC.
 
 ## Rules for any Claude working here (Sam's rules)
 - Execute no mod code changes until Sam says go. Typing CMBBSR is that go, for the pull that was planned with him.
+- **How a pull goes (Sam, Dec 25, 2026):**
+  1. Ideas: Sam adds one row per idea under "Next pull" in the Notion To-do list (link below).
+  2. Design: on "read my list", show a picture of each thing that can be seen in the game, one line of text for the rest. No code yet.
+  3. Pick: Sam clicks a button per item: Keep, Change, Drop or You pick. Nothing counts as decided before that.
+  4. Build: on CMBBSR, build only what he kept, test it, and put it on the live server.
+  5. Test: Sam plays, presses X in `/testlist` or adds to his list. Log the pull in Notion's History.
+  Order inside a pull: repair what's broken, then his X's and notes, then new things.
 - Naming: say "Pull #N". Pull N must equal PR #N. One PR per pull. About 10 items at most (Sam, Dec 25, 2026), then Sam types `/clear`.
   A bigger list is split into several pulls, nothing dropped; a small pull can have fewer.
 - Sam tests a pull in the game before the next list starts.
 - Sam answers questions right in your session, not through another chat.
 - The Notion pages are updated twice per pull (Sam, Dec 25, 2026): when it is ready to test, and when it is on the server. Read the pages for old lines too. The Discord text is in the pull, so it goes out with it.
-- Sam's list for the next pull is in Notion: https://app.notion.com/p/4422f5afb27480589b54d9cd195577fa. On "read my list": read it, give the plan, wait for his go. When a pull is on the server, move its lines to Done there, with the pull's number. Never delete or reword his lines.
+- Sam's list for the next pull is the group "Next pull" of the Notion To-do list (Sam, Dec 25, 2026), one row per item: https://app.notion.com/p/4402f5afb2748126aa9afa5c6a72a098 (rows: `collection://4402f5af-b274-81b3-8dc6-000bd4dfa254`, `List` = Next pull). On "read my list": open every row there whose Status is To do or empty (details and pictures are inside the row), then do steps 2 and 3 above. On hold = an idea he isn't sure about: skip it. Claude keeps Status (Coding, To test, Done once it's on the server) and Pull ("Pull #N", add the choice when it's missing) up to date. Never delete or reword his rows. The old "To fix" page is closed: don't read it.
 - The full test copy may be skipped only when a change is just words or colors. The build and the automatic tests always run.
 - Every PR gets a full plain-words description listing every item and what changed.
 - Every player-facing text in English and French.
@@ -56,6 +64,7 @@ Builds and tests happen on Sam's PC.
   one webhook link per language, and never mixes both languages in a channel.
 - Every in-game list should get a UI menu, not chat text, where possible.
 - Save usage: one thread per job, one agent, no helpers. Read this file, not old chats.
+- A new subject or task gets a fresh thread (Sam, Dec 25, 2026): when he brings one up in a thread about something else, say so and offer the new thread, with a button where possible.
 - Sam has a short memory: keep decisions written down, and give short recaps when picking a
   topic back up.
 
@@ -139,6 +148,8 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - **A platform players ride:** `RideService.registerPlatform`; where they look is `ride/Hop` (plain Java, `HopTest`), the F key and the line on screen `ride/HopOn`.
 - **A key of our own:** a file in `Server/InputActions` + `PlayerInputActionEvent` (`checklist/ChecklistKey`, F10; `command/MenuKey`, I).
 - **Something in the world that one player must see:** shapes of light (`social/BorderWalls`), not particles alone: Sam saw no border for three versions. Draw it first with `BorderPreview.java`.
+- **A question over a page** (are you sure, a warning): `ui/Ask`, with `Group #AskHolder` at the end of the page's frame. While it is up the page ignores its other clicks.
+- **Friends:** `social/Friends` (our own list; Hytale's can't be read by a server, Party Pro has none).
 - **From one menu to the next:** never `close()` and then open a page: the new page's buttons can be dead. Open it over the old one, or `ui/OpenPages.run(player, sender, page, command)`
   for a button that stands for a command (Pull #28; `NextMenuTest` checks it).
 - **A new page:** open it with `ui/OpenPages.show`, call `OpenPages.keys` in its build and `OpenPages.nav` first in its click handler, and put `#Back` in the footer and

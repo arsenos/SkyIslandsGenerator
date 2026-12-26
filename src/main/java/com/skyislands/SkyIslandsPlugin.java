@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.23.1 (Pull #32)";
+    public static final String VERSION = "0.24.0 (Pull #33)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -148,6 +148,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         own(com.skyislands.social.PlayerCommands.AchievementsCmd::new);
         own(com.skyislands.social.PlayerCommands.Stats::new);
         own(com.skyislands.social.PlayerCommands.ChecklistCmd::new);
+        own(com.skyislands.social.PlayerCommands.FriendsCmd::new);   // Pull #33
         own(com.skyislands.social.PlayerCommands.IslandChatCmd::new);
         own(() -> new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // Pull #14
         for (String chat : new String[]{"en", "fr", "all"}) own(() -> new com.skyislands.social.PlayerCommands.TalkCmd(chat));   // Pull #21

@@ -12,6 +12,7 @@ title => titre
 achievements => succès
 stats => statistiques
 checklist => premierspas
+friends => amis
 ic => chatîle
 chat => discussion
 en => anglais

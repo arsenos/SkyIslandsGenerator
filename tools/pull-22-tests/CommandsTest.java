@@ -100,6 +100,7 @@ public class CommandsTest {
         root(new com.skyislands.social.PlayerCommands.AchievementsCmd());
         root(new com.skyislands.social.PlayerCommands.Stats());
         root(new com.skyislands.social.PlayerCommands.ChecklistCmd());
+        root(new com.skyislands.social.PlayerCommands.FriendsCmd());
         root(new com.skyislands.social.PlayerCommands.IslandChatCmd());
         root(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));
         for (String c : new String[]{"en", "fr", "all"}) root(new com.skyislands.social.PlayerCommands.TalkCmd(c));

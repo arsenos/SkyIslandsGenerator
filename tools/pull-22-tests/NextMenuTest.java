@@ -90,7 +90,7 @@ public class NextMenuTest {
                             || src.contains("\"" + Character.toLowerCase(id.charAt(0)) + id.substring(1) + "\"");
                     if (!named) dead.add(name + " #" + id);
                 }
-                if (!t.contains("$S.@Frame {}")) continue;
+                if (!t.contains("$S.@Frame {}") || name.equals("AskWindow")) continue;   // Pull #33: a window over a page, with its own No
                 files++;
                 boolean keysBound = src.contains("OpenPages.keys(") || src.contains("OpenPages.closeKey(") || src.contains("\"#X\"");
                 if (!t.contains("@CloseKey #X") || !t.contains("#Back ") || !keysBound || !src.contains("OpenPages.nav(") && !src.contains("\"close\"")) noWayOut.add(name);

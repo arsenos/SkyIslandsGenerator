@@ -20,3 +20,4 @@ All of this is **[jar]**; the versions are the ones installed on Dec 24, 2026.
   Good example: `market/EssentialsPlusCurrency`.
 - A mod updated on the server? Check the names we use again with `scripts/find.sh Name path/to/copy.jar`.
 - **EssentialsPlus shows each chat message twice** when `ignoreChatCancellations` is true: it ignores that we cancelled the message and sent our own. Set it to false. **[jar]**
+- **Friends lists (Pull #33):** the server's jar has no way to read a player's Hytale friends, and PartyPro 1.0.52 has none either: its `PartyProAPI` only knows parties (`getPartyMembers`). So the mod has its own (`social/Friends`). **[jar]**

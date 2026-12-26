@@ -1,0 +1,68 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Pull #33: the player's own switches: the language and the two chats (social/MySettingsPage).
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 820, Height: 560);
+  $S.@Frame {}
+
+  Group #Panel {
+    LayoutMode: Top;
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
+
+    Label #PageTitle { Anchor: (Height: 34); Text: "My settings"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 6); }
+    Label #Hint { Anchor: (Height: 44, Bottom: 4); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
+    $S.@ThinRule { @Anchor = (Bottom: 8); }
+    Group {
+      Anchor: (Height: 64, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Left: 18, Right: 12, Top: 9, Height: 46);
+        Label #LangLabel { FlexWeight: 1; Text: "Language"; Style: (...$S.@RowLabel, FontSize: 19); }
+        $S.@SmallCopperKey #LangEn { @Text = "English"; @Anchor = (Width: 170, Left: 8); }
+        $S.@SmallGoldKey #LangEnOn { @Text = "English"; @Anchor = (Width: 170, Left: 8); Visible: false; }
+        $S.@SmallCopperKey #LangFr { @Text = ""; @Anchor = (Width: 170, Left: 8); }
+        $S.@SmallGoldKey #LangFrOn { @Text = ""; @Anchor = (Width: 170, Left: 8); Visible: false; }
+      }
+    }
+    Group {
+      Anchor: (Height: 64, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Left: 18, Right: 12, Top: 9, Height: 46);
+        Label #ChatEnLabel { FlexWeight: 1; Text: "English chat"; Style: (...$S.@RowLabel, FontSize: 19); }
+        $S.@SmallGreenKey #ChatEn { @Text = "On"; @Anchor = (Width: 170, Left: 8); }
+        $S.@SmallOffKey #ChatEnOff { @Text = "Off"; @Anchor = (Width: 170, Left: 8); Visible: false; }
+      }
+    }
+    Group {
+      Anchor: (Height: 64, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Left: 18, Right: 12, Top: 9, Height: 46);
+        Label #ChatFrLabel { FlexWeight: 1; Text: "French chat"; Style: (...$S.@RowLabel, FontSize: 19); }
+        $S.@SmallGreenKey #ChatFr { @Text = "On"; @Anchor = (Width: 170, Left: 8); }
+        $S.@SmallOffKey #ChatFrOff { @Text = "Off"; @Anchor = (Width: 170, Left: 8); Visible: false; }
+      }
+    }
+    Group { FlexWeight: 1; }
+    Label #StatusText { Anchor: (Height: 28, Top: 4); Style: (...$S.@HintLabel, TextColor: $S.@Title, HorizontalAlignment: Center); }
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 60, Top: 4);
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
+      Group { FlexWeight: 1; }
+    }
+  }
+
+  $S.@CloseKey #X {}
+  $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignSettings.png"; }
+}

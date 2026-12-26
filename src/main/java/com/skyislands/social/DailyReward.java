@@ -80,6 +80,31 @@ public final class DailyReward {
         rewards = List.copyOf(out);
     }
 
+    /** Pull #33: the Daily reward button. Gives today's reward when it wasn't given yet (a full bag at the join, or a new day since), then shows the days. World thread. */
+    public static void open(@Nonnull PlayerRef player) {
+        onJoin(player);
+        SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
+        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Daily reward").sign(com.skyislands.ui.Sheet.Sign.CHECK);
+        int top = rewards.size();
+        if (top == 0) {
+            sheet.empty(com.skyislands.ui.Sheet.Sign.CHECK, "There are no daily rewards on this server right now.").open(player);
+            return;
+        }
+        boolean today = d.lastRewardDay == SocialStore.today();
+        int streak = today || d.lastRewardDay == SocialStore.today() - 1 ? d.streak : 0;
+        sheet.hint(today ? "You got today's reward. Come back tomorrow for the next one; a missed day starts over."
+                : "Your bag is full. Make room, then press Daily reward again.").progress(Math.min(streak, top), top);
+        sheet.fact(com.skyislands.ui.Sheet.Sign.LOG, "Days in a row", String.valueOf(streak));
+        for (int i = 0; i < top; i++) {
+            Reward r = rewards.get(i);
+            boolean got = i < streak, now = today && i == Math.min(streak, top) - 1;
+            sheet.line(now ? com.skyislands.ui.Sheet.Gem.GOLD : got ? com.skyislands.ui.Sheet.Gem.TEAL : com.skyislands.ui.Sheet.Gem.OFF,
+                    Fr.text(player, i == top - 1 ? "Day " + (i + 1) + " and after" : "Day " + (i + 1)) + (now ? " - " + Fr.text(player, "today") : ""),
+                    r.amount() + " x " + com.skyislands.ui.Clock.name(player, r.item(), r.item().replace('_', ' ')));
+        }
+        sheet.open(player);
+    }
+
     /** World thread, at login. Gives today's reward if not given yet today. */
     public static void onJoin(@Nonnull PlayerRef player) {
         SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());

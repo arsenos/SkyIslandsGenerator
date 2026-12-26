@@ -527,3 +527,5 @@ Your stall #{}: {}, any height. => Ton kiosque n° {} : {}, à toutes les hauteu
 Say lobby, market or landing: /iadmin set lobby => Écris lobby, market ou landing : /iadmin set lobby
 Only admins can do that. => Seuls les admins peuvent faire ça.
 The server's lobby, market or landing is on this island. Move it first: /iadmin set => Le lobby, le marché ou l'arrivée du serveur est sur cette île. Déplace-le d'abord : /iadmin set
+The survival world isn't open right now. => Le monde de survie n'est pas ouvert en ce moment.
+You're already in the survival world. => Tu es déjà dans le monde de survie.

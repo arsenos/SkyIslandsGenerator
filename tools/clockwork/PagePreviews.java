@@ -113,18 +113,22 @@ public class PagePreviews {
         tab("#TabPerms", false);
         tab("#TabVisitors", true);
         ui.set("#Title.Text", "Puffrise Isle").set("#Hint.Text", t("Kick sends someone to the Starter Lobby. Ban also keeps them away."));
-        String[][] v = {{"Miri", "On this island now"}, {"SableQuinn", "Kick them: are you sure?"}, {"Tomo", "Banned from this island"}, {"CloudBaker", "Online"}, {"Pim", "Visited before"}};
+        String[][] v = {{"h", "Here now"}, {"Miri", "On this island now"}, {"SableQuinn", "Kick them: are you sure?"}, {"h", "Last visits"}, {"Pim", "2 hours ago"}, {"h", "Banned"}, {"Tomo", "Banned from this island"}, {"h", "Online, not here"}, {"CloudBaker", "Online"}};
         for (int i = 0; i < v.length; i++) {
+            if (v[i][0].equals("h")) {
+                ui.set(row("#Rows", i, "SheetHead") + "#Title.Text", t(v[i][1]));
+                continue;
+            }
             String r = row("#Rows", i, "IslandSettingsRow");
             ui.set(r + "#Name.Text", v[i][0]).set(r + "#Info.Text", t(v[i][1]));
-            gear(r, i != 2 && i != 4);
-            if (i == 1) {
+            gear(r, i != 4 && i != 6);
+            if (i == 2) {
                 key(r, "#A", "Yes, kick", true);
                 key(r, "#B", "Cancel", false);
-            } else if (i == 2) {
+            } else if (i == 6) {
                 key(r, "#A", "Unban", false);
             } else {
-                if (i == 0) key(r, "#A", "Kick", true);
+                if (i == 1) key(r, "#A", "Kick", true);
                 key(r, "#B", "Ban", true);
             }
         }
@@ -359,13 +363,14 @@ public class PagePreviews {
     static void people() throws IOException {
         open("IslandInfoPage");
         ui.set("#PageTitle.Text", fr ? "Île d'Arseno" : "Arseno's island").set("#WaitText.Text", t("The picture is being drawn...")).set("#Badge.Visible", true).set("#Badge.Background", "CardBadge_COZY.png").set("#BadgeText.Text", t("Cozy"));
-        String[][] f = {{"Visitor", "Owner", "Arseno"}, {"Map", "Size", fr ? "800 blocs" : "800 blocks"}, {"Log", "Made on", fr ? "21 déc. 2026" : "Dec 21 2026"}, {"Home", "Style", fr ? "Montagne, Forêt de pins + Neige" : "Mountain, Pine Forest + Snow"}, {"Star", "Votes this week", "12"}, {"Check", "Visitors", t("Trusted players only")}};
+        String[][] f = {{"Visitor", "Owner", "Arseno"}, {"Map", "Size", fr ? "800 blocs" : "800 blocks"}, {"Log", "Made on", fr ? "21 déc. 2026" : "Dec 21 2026"}, {"Star", "Votes this week", "12"}, {"Check", "Visitors", t("Trusted players only")}};
         for (int i = 0; i < f.length; i++) {
             String r = row("#Rows", i, "SheetFact");
             ui.set(r + "#Icon" + f[i][0] + ".Visible", true).set(r + "#Text.Text", t(f[i][1])).set(r + "#Right.Text", f[i][2]);
         }
         ui.append("#CodeHolder", P + "CodeField.ui");
         ui.set("#CodeBox.Visible", true).set("#CodeLabel.Text", t("Island code: whoever has it can copy your island")).set("#Copy.Text", t("Copy")).set("#CodeHolder #Code.Value", "K7M2QX").set("#Who.Visible", true).set("#Who.Text", t("Who visited"));
+        ui.set("#StyleTitle.Text", t("Style")).set("#StyleText.Text", t("Shape") + (fr ? ": Rond\n" : ": Round\n") + t("Land") + (fr ? ": Plaines + Cristal mystique\n" : ": Plains + Crystal mystic\n") + t("Water") + (fr ? ": Rivière qui traverse, Lacs, Étangs, Mer" : ": Side crossing river, Lakes, Ponds, Sea")).set("#Who.Text", t("Visitors"));
         save("people 1 island");
 
         String[][] v = {{"Miri", "5 minutes ago"}, {"SableQuinn", "3 hours ago"}, {"Tomo", "4 days ago"}};
@@ -449,28 +454,83 @@ public class PagePreviews {
         }
     }
 
+    /** Pull #33: the windows over a page (ui/Ask). */
+    static void ask(boolean alarm, String title, String text, String yes, String more, String no) {
+        ui.append("#AskHolder", P + "AskWindow.ui");
+        ui.set("#AskHolder.Visible", true).set("#Band.Visible", alarm).set("#AskTitle.Text", t(title)).set("#AskText.Text", t(text)).set("#AskNo.Text", t(no));
+        if (yes != null) ui.set("#AskYes.Visible", true).set("#AskYes.Text", t(yes));
+        if (more != null) ui.set("#AskMore.Visible", true).set("#AskMore.Text", t(more));
+    }
+
+    static void asks() throws IOException {
+        open("IslandMenuPage");
+        ui.set("#Page0.Visible", true);
+        ask(false, "You need an island licence", "Every island takes one licence, and you have none left. There are different ways to get more: press Learn more. You can also delete one of your islands to get its licence back.", "Pick an island to delete", "Learn more", "Cancel");
+        save("ask 1 no licence");
+        open("IslandMapPage");
+        ask(true, "This uses 1 island licence", "This is your last island licence. It is used as soon as your island is built here. If you delete the island later, the licence comes back. Would you like to proceed?", "Yes", null, "No");
+        save("ask 2 build");
+        open("MyIslandsPage");
+        islands();
+        ask(true, "Delete this island?", "", "Yes, delete it", null, "Cancel");
+        ui.set("#AskText.Text", "Puffrise Isle\n\n" + t("This deletes the island and everything built on it. It can't be undone. You get its licence back."));
+        save("ask 3 delete");
+    }
+
+    static void islands() throws IOException {
+        ui.set("#Hint.Text", t("Deleting an island gives you its licence back. Everything built on it is gone for good."));
+        for (int i = 0; i < 2; i++) {
+            String r = row("#Rows", i, "IslandSettingsRow");
+            ui.set(r + "#Name.Text", i == 0 ? "Puffrise Isle" : fr ? "Île 2" : "Island 2").set(r + "#Info.Text", fr ? "600 blocs de large, créée le 21 déc." : "600 blocks wide, made on Dec 21");
+            gear(r, true);
+            key(r, "#A", "Delete", true);
+        }
+    }
+
+    static void newPages() throws IOException {
+        open("MyIslandsPage");
+        islands();
+        save("new 1 my islands");
+        open("MySettingsPage");
+        ui.set("#Hint.Text", t("Changes count right away.")).set("#LangEn.Visible", fr).set("#LangEnOn.Visible", !fr).set("#LangFr.Visible", !fr).set("#LangFrOn.Visible", fr).set("#LangFr.Text", "Français").set("#LangFrOn.Text", "Français").set("#ChatFr.Visible", false).set("#ChatFrOff.Visible", true);
+        save("new 2 my settings");
+        open("FriendsPage");
+        ui.set("#Hint.Text", t("A green gear means online. Visit takes you to a friend's island."));
+        String[][] f = {{"h", "Wants to be your friend"}, {"Tomo", ""}, {"h", "Friends"}, {"Miri", "Online"}, {"SableQuinn", "Remove this friend: are you sure?"}, {"h", "Online now"}, {"Poluxa", ""}};
+        for (int i = 0; i < f.length; i++) {
+            if (f[i][0].equals("h")) {
+                ui.set(row("#Rows", i, "SheetHead") + "#Title.Text", t(f[i][1]));
+                continue;
+            }
+            String r = row("#Rows", i, "FriendRow");
+            ui.set(r + "#Name.Text", f[i][0]).set(r + "#Info.Text", t(f[i][1]));
+            gear(r, i != 4);
+            String[] a = i == 1 ? new String[]{"#A", "Accept", "#BRed", "Decline"} : i == 3 ? new String[]{"#Go", "Visit", "#BRed", "Remove"} : i == 4 ? new String[]{"#A", "Cancel", "#BRed", "Yes, remove"} : new String[]{"#A", "Add friend"};
+            for (int k = 0; k < a.length; k += 2) ui.set(r + a[k] + ".Text", t(a[k + 1])).set(r + a[k] + ".Visible", true);
+        }
+        save("new 3 friends");
+    }
+
     /** The main menu, one picture per group of buttons, and the island list. */
     static void menu() throws IOException {
-        String[] hints = {"Pick what you want to do. You can also type the commands: see All commands.", "Pick where you want to go.", "Vote, do bounties, and see how you rank.", "New here? Start with the first steps.", "Who are you in these islands? Your card shows it."};
+        asks();
+        newPages();
+        String[] hints = {"Pick what you want to do on your island.", "Pick where you want to go.", "Vote, do bounties, and see how you rank.", "New here? Start with the first steps.", "Who are you in these islands? Your card shows it."};
         for (int k = 0; k < 5; k++) {
             open("IslandMenuPage");
             ui.set("#Page" + k + ".Visible", true).set("#TabOn" + k + ".Visible", true).set("#TabGear" + k + ".Visible", false).set("#Hint.Text", t(hints[k])).set("#PageTitle.Text", t(new String[]{"Your island", "Explore", "Votes and rewards", "Help", "My character"}[k]));
             if (k == 1) ui.set("#Spots.Visible", true);
+            if (k == 0) ui.set("#IslandName.Visible", true).set("#IslandName.Text", "Puffrise Isle");
+            if (k == 4) ui.set("#MyName.Text", "Arseno").set("#MyTitle.Text", fr ? "Bâtisseur, Explorateur" : "Builder, Explorer").set("#MyRank.Text", t("Rank") + ": " + t("Starter")).set("#MyLicences.Text", t("Island licences") + ": 1");
             save("menu " + (k + 1));
         }
         for (boolean make : new boolean[]{true, false}) {   // no island yet; an owner who can't make another
             open("IslandMenuPage");
-            ui.set("#Page0.Visible", true).set("#TabOn0.Visible", true).set("#TabGear0.Visible", false).set("#Hint.Text", t(make ? "You don't have an island yet. Press Make my island to start." : hints[0]));
+            ui.set("#Page0.Visible", true).set("#TabOn0.Visible", true).set("#TabGear0.Visible", false).set("#Hint.Text", t(make ? "You don't have an island yet. Press Make a new island to start." : hints[0]));
             if (make) for (String id : new String[]{"#Row1", "#Row3", "#Row4", "#Row5", "#Visitors", "#Card", "#SetVisit", "#SetVisitSpawn", "#Border", "#Home", "#Gap1", "#Gap2"}) ui.set(id + ".Visible", false);
-            ui.set("#Row0.Visible", make).set("#Make.Visible", false);
+            ui.set("#Row0.Visible", make).set("#Row1.Visible", !make);
             save(make ? "menu 1 no island" : "menu 1 one island");
         }
-for (String off : new String[]{"en", "fr"}) {   // Pull #30: one of the two chats always stays on
-    open("IslandMenuPage");
-    ui.set("#Page3.Visible", true).set("#PageTitle.Text", t("Help")).set("#TabOn3.Visible", true).set("#TabGear3.Visible", false).set("#Hint.Text", t(com.skyislands.social.ChatChannels.backOn(off)));
-    for (String[] c : new String[][]{{"#ChatEn", "en", "English chat: "}, {"#ChatFr", "fr", "French chat: "}}) for (boolean on : new boolean[]{true, false}) ui.set(c[0] + (on ? "" : "Off") + ".Text", t(c[2] + (on ? "on" : "off"))).set(c[0] + (on ? "" : "Off") + ".Visible", on != off.equals(c[1]));
-    save("menu 4 chat back on " + off);
-}
 open("IslandListPage");
 ui.append("#Rows", P + "IslandListRow.ui");
 ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("#Rows[0] #Votes.Text", "14").set("#Rows[0] #Info.Text", t("Crystal Caverns") + ", 180").set("#Rows[0] #Visit.Text", t("Visit")).set("#Rows[0] #Vote.Text", t("Vote"));

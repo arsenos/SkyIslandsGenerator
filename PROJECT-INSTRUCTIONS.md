@@ -15,5 +15,5 @@ Made for `/send-to-project` (Sam, Dec 25, 2026). The project reads the repositor
 - Short answers in simple full words, with a short recap. "Whats up" = what is running, what waits on Sam, what's next.
 - Save usage: quiet output, `/compact` after each part, `/clear` between jobs.
 - Never suggest anything for after the opening. Game files never on GitHub. The bot token never in a chat.
-- Notion: [home](https://app.notion.com/p/4402f5afb2748188be27dc2d2c810fe2), [Every feature](https://app.notion.com/p/4402f5afb274811ebca4e4d52af3329b), [Road to opening](https://app.notion.com/p/4402f5afb27481179973ffe616a65c75), [To fix: Sam's list for the next pull](https://app.notion.com/p/4422f5afb27480589b54d9cd195577fa)
+- Notion: [home](https://app.notion.com/p/4402f5afb2748188be27dc2d2c810fe2), [Every feature](https://app.notion.com/p/4402f5afb274811ebca4e4d52af3329b), [Road to opening](https://app.notion.com/p/4402f5afb27481179973ffe616a65c75), [To-do: Sam's list for the next pull is the group "Next pull"](https://app.notion.com/p/4402f5afb2748126aa9afa5c6a72a098)
 - Later, after the tests: the 9 mods to add, one group at a time.

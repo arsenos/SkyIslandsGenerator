@@ -1337,6 +1337,25 @@ public final class PortalService {
         com.skyislands.social.Checklist.tick(pr, com.skyislands.social.Checklist.PORTAL);
     }
 
+    /** Pull #33: the Survival world button of the menu: the same as walking through the gate. World thread of the player. */
+    public static void visit(@Nonnull PlayerRef pr) {
+        PortalState.Portal p;
+        synchronized (LOCK) {
+            p = state.enabled ? state.portal(KEY) : null;
+        }
+        World here = pr.getWorldUuid() == null ? null : Universe.get().getWorld(pr.getWorldUuid());
+        if (p == null || p.survivalWorld == null) {
+            pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + "The survival world isn't open right now."));
+            return;
+        }
+        if (here != null && p.survivalWorld.equalsIgnoreCase(here.getName())) {
+            pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + "You're already in the survival world."));
+            return;
+        }
+        if (here != null && holdsLobby(here)) ORIGIN.put(pr.getUuid(), here.getName());   // the return gate leads back there
+        enterGate(pr, p, System.currentTimeMillis());
+    }
+
     private static void discover(PlayerRef pr, PortalState.Portal p) {
         synchronized (LOCK) {
             if (p.found || !isCurrent(p)) return;

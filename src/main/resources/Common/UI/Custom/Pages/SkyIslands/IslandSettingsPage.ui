@@ -4,7 +4,7 @@ $S = "SkyStyle.ui";
 $C.@PageOverlay {}
 
 Group #Frame {
-  Anchor: (Width: 1040, Height: 800);
+  Anchor: (Width: 1160, Height: 800);
   $S.@Frame {}
 
   Group #Panel {
@@ -19,8 +19,8 @@ Group #Frame {
     Group #Tabs {
       LayoutMode: Left;
       Anchor: (Height: 46, Bottom: 4);
-      $S.@SmallTealKey #TabPerms { @Text = "Permissions"; @Anchor = (Width: 196, Right: 4); }
-      $S.@SmallGoldKey #TabPermsOn { @Text = "Permissions"; @Anchor = (Width: 196, Right: 4); Visible: false; }
+      $S.@SmallTealKey #TabPerms { @Text = "Visitor permissions"; @Anchor = (Width: 316, Right: 4); }
+      $S.@SmallGoldKey #TabPermsOn { @Text = "Visitor permissions"; @Anchor = (Width: 316, Right: 4); Visible: false; }
       $S.@SmallTealKey #TabTrust { @Text = "Trusted players"; @Anchor = (Width: 226, Right: 4); }
       $S.@SmallGoldKey #TabTrustOn { @Text = "Trusted players"; @Anchor = (Width: 226, Right: 4); Visible: false; }
       // Pull #22, item 1: the name box and the partners

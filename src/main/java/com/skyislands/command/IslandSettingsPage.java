@@ -131,7 +131,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         bind(events, "#TabPartners", "tab:partners");
         bind(events, "#TabVisitors", "tab:visitors");
         Clock.tab(cmd, "#TabVisitors", fr(player, "Visitors"), tab == Tab.VISITORS);
-        Clock.tab(cmd, "#TabPerms", fr(player, "Permissions"), tab == Tab.PERMS);
+        Clock.tab(cmd, "#TabPerms", fr(player, "Visitor permissions"), tab == Tab.PERMS);
         Clock.tab(cmd, "#TabTrust", fr(player, "Trusted players"), tab == Tab.TRUST);
         Clock.tab(cmd, "#TabName", fr(player, "Change name"), tab == Tab.NAME);
         Clock.tab(cmd, "#TabPartners", fr(player, "Allies"), tab == Tab.PARTNERS);
@@ -287,63 +287,81 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         }
     }
 
-    /** One line of the Visitors tab. */
+    /** One line of the Visitors tab. {@code info}: the small line, in English. */
     private record Visitor(String uuid, String name, String info, boolean here, boolean online, boolean banned) {
     }
 
-    /** Pull #28: who is on the island now, who is banned, who else is online, and who came by lately. */
-    private List<Visitor> visitors(IslandPlot plot) {
-        Map<String, Visitor> out = new LinkedHashMap<>();
+    /** Pull #33: the groups of the Visitors tab, in order: who is here, who came lately (with the time), who is banned, who else is online. */
+    private Map<String, List<Visitor>> visitors(IslandPlot plot) {
+        List<Visitor> here = new ArrayList<>(), last = new ArrayList<>(), banned = new ArrayList<>(), online = new ArrayList<>();
         Map<String, String> bans = IslandBans.bans(plot.id());
-        List<Visitor> away = new ArrayList<>();
+        Map<String, Visits.Visit> came = new LinkedHashMap<>();   // each player's newest visit
+        for (Visits.Visit v : Visits.visits(plot, MAX_VISITORS)) {
+            if (!v.uuid().equals(plot.ownerUuid()) && !v.uuid().equals(player.getUuid().toString()) && !bans.containsKey(v.uuid())) came.putIfAbsent(v.uuid(), v);
+        }
         for (PlayerRef p : Universe.get().getPlayers()) {
             String u = p.getUuid().toString();
             if (u.equals(plot.ownerUuid()) || p.getUuid().equals(player.getUuid()) || bans.containsKey(u)) continue;
-            boolean here = IslandBans.isInside(p, plot);
-            Visitor v = new Visitor(u, p.getUsername(), here ? "On this island now" : "Online", here, true, false);
-            if (here) out.put(u, v);
-            else away.add(v);
-        }
-        bans.forEach((u, n) -> out.put(u, new Visitor(u, n, "Banned from this island", false, Clock.online(u), true)));
-        for (Visitor v : away) out.put(v.uuid(), v);
-        com.skyislands.social.SocialStore.IslandData d = com.skyislands.social.SocialStore.islandIfKnown(plot.id());
-        if (d != null) {
-            for (String line : List.copyOf(d.visitors)) {   // "when|uuid|name", newest first
-                String[] part = line.split("\\|", 3);
-                if (part.length < 3 || part[1].equals(plot.ownerUuid()) || part[1].equals(player.getUuid().toString())) continue;
-                out.putIfAbsent(part[1], new Visitor(part[1], part[2], "Visited before", false, false, false));
+            if (IslandBans.isInside(p, plot)) {
+                Visits.Visit v = came.remove(u);
+                here.add(new Visitor(u, p.getUsername(), v == null ? "On this island now" : "Came " + Visits.ago(v.time()), true, true, false));
+            } else if (!came.containsKey(u)) {
+                online.add(new Visitor(u, p.getUsername(), "Online", false, true, false));
             }
         }
-        return new ArrayList<>(out.values());
+        for (Visits.Visit v : came.values()) last.add(new Visitor(v.uuid(), v.name(), Visits.ago(v.time()), false, Clock.online(v.uuid()), false));
+        bans.forEach((u, n) -> banned.add(new Visitor(u, n, "Banned from this island", false, Clock.online(u), true)));
+        Map<String, List<Visitor>> out = new LinkedHashMap<>();
+        out.put("Here now", here);
+        out.put("Last visits", last);
+        out.put("Banned", banned);
+        out.put("Online, not here", online);
+        return out;
     }
 
     private void fillVisitors(UICommandBuilder cmd, UIEventBuilder events, IslandPlot plot) {
-        List<Visitor> all = visitors(plot);
-        cmd.set("#Hint.Text", fr(player, all.isEmpty() ? "No visitors yet, and nobody is banned."
-                : "Kick sends someone to the Starter Lobby. Ban also keeps them away."));
-        int i = 0;
-        for (Visitor v : all) {
-            if (i >= MAX_VISITORS) break;
-            String row = "#Rows[" + i++ + "]";
-            cmd.append("#Rows", ROW_UI);
-            cmd.set(row + " #Name.Text", v.name());
-            cmd.set(row + " #Value.Text", "");
-            Clock.gear(cmd, row, v.online());
-            if (asking.equals("kick:" + v.uuid()) || asking.equals("ban:" + v.uuid())) {
-                boolean kick = asking.startsWith("kick:");
-                cmd.set(row + " #Info.Text", fr(player, kick ? "Kick them: are you sure?" : "Ban them: are you sure?"));
-                bind(events, Clock.key(cmd, row, "#A", fr(player, kick ? "Yes, kick" : "Yes, ban"), true), "sure");
-                bind(events, Clock.key(cmd, row, "#B", fr(player, "Cancel"), false), "unsure");
+        Map<String, List<Visitor>> all = visitors(plot);
+        cmd.set("#Hint.Text", fr(player, "Kick sends someone to the Starter Lobby. Ban also keeps them away."));
+        int i = 0, shown = 0;
+        for (Map.Entry<String, List<Visitor>> group : all.entrySet()) {
+            boolean always = group.getKey().equals("Here now") || group.getKey().equals("Last visits");
+            if (group.getValue().isEmpty() && !always) continue;
+            cmd.append("#Rows", "Pages/SkyIslands/SheetHead.ui");
+            cmd.set("#Rows[" + i++ + "] #Title.Text", fr(player, group.getKey()));
+            if (group.getValue().isEmpty()) {   // say so instead of an empty heading
+                String row = "#Rows[" + i++ + "]";
+                cmd.append("#Rows", ROW_UI);
+                cmd.set(row + " #Name.Text", fr(player, "Nobody"));
+                cmd.set(row + " #Info.Text", fr(player, group.getKey().equals("Here now") ? "No visitor is on your island right now." : "Nobody has visited yet. Invite a friend to come and see your island!"));
+                cmd.set(row + " #Value.Text", "");
                 continue;
             }
-            cmd.set(row + " #Info.Text", fr(player, v.info()));
-            if (v.banned()) {
-                bind(events, Clock.key(cmd, row, "#A", fr(player, "Unban"), false), "unban:" + v.uuid());
-                continue;
+            for (Visitor v : group.getValue()) {
+                if (shown++ >= MAX_VISITORS) break;
+                visitorRow(cmd, events, "#Rows[" + i++ + "]", v);
             }
-            if (v.here()) bind(events, Clock.key(cmd, row, "#A", fr(player, "Kick"), true), "kick:" + v.uuid());
-            bind(events, Clock.key(cmd, row, "#B", fr(player, "Ban"), true), "ban:" + v.uuid());
         }
+    }
+
+    private void visitorRow(UICommandBuilder cmd, UIEventBuilder events, String row, Visitor v) {
+        cmd.append("#Rows", ROW_UI);
+        cmd.set(row + " #Name.Text", v.name());
+        cmd.set(row + " #Value.Text", "");
+        Clock.gear(cmd, row, v.online());
+        if (asking.equals("kick:" + v.uuid()) || asking.equals("ban:" + v.uuid())) {
+            boolean kick = asking.startsWith("kick:");
+            cmd.set(row + " #Info.Text", fr(player, kick ? "Kick them: are you sure?" : "Ban them: are you sure?"));
+            bind(events, Clock.key(cmd, row, "#A", fr(player, kick ? "Yes, kick" : "Yes, ban"), true), "sure");
+            bind(events, Clock.key(cmd, row, "#B", fr(player, "Cancel"), false), "unsure");
+            return;
+        }
+        cmd.set(row + " #Info.Text", fr(player, v.info()));
+        if (v.banned()) {
+            bind(events, Clock.key(cmd, row, "#A", fr(player, "Unban"), false), "unban:" + v.uuid());
+            return;
+        }
+        if (v.here()) bind(events, Clock.key(cmd, row, "#A", fr(player, "Kick"), true), "kick:" + v.uuid());
+        bind(events, Clock.key(cmd, row, "#B", fr(player, "Ban"), true), "ban:" + v.uuid());
     }
 
     /** Pull #28: a key of the Visitors tab. Returns what to say. World thread; the caller checked that this is the owner or staff. */
@@ -366,7 +384,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             return target == null ? "They already left." : IslandModCommands.kick(service, plot, player, target);
         }
         if (!was.startsWith("ban:")) return "";
-        for (Visitor v : visitors(plot)) if (v.uuid().equals(uuid)) return IslandModCommands.ban(service, plot, player, uuid, v.name());
+        for (List<Visitor> group : visitors(plot).values()) for (Visitor v : group) if (v.uuid().equals(uuid)) return IslandModCommands.ban(service, plot, player, uuid, v.name());
         return "They already left.";
     }
 

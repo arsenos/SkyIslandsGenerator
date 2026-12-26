@@ -66,6 +66,9 @@ public final class SocialStore {
         /** Visits and votes to this player's islands since they last logged in (the "while you were away" line). */
         public int awayVisits;
         public int awayVotes;
+        /** Pull #33: friends, and who asked to become one (uuids). social/Friends keeps both sides in step. */
+        public Set<String> friends = new LinkedHashSet<>();
+        public Set<String> friendAsks = new LinkedHashSet<>();
     }
 
     /** Everything kept per island (by plot id). */

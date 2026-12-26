@@ -44,11 +44,11 @@
      "icon": "🌐",
      "en": {
       "name": "Your language",
-      "text": "Pick English or French when you land. Change it anytime with Language in the `/i` menu, or `/i lang`."
+      "text": "Pick English or French when you land. Change it anytime in the `/i` menu (My character, My settings), or with `/i lang`."
      },
      "fr": {
       "name": "Ta langue",
-      "text": "Choisis l'anglais ou le français en arrivant. Change quand tu veux avec Langue dans le menu `/i`, ou `/i lang`."
+      "text": "Choisis l'anglais ou le français en arrivant. Change quand tu veux dans le menu `/i` (Mon personnage, Mes réglages), ou avec `/i lang`."
      },
      "state": "ok"
     },
@@ -655,13 +655,65 @@
      "state": "ok"
     },
     {
+     "icon": "👥",
+     "en": {
+      "name": "Friends list",
+      "text": "`/friends` shows your friends and who is online. Ask a player, answer requests, and visit a friend's island."
+     },
+     "fr": {
+      "name": "Liste d'amis",
+      "text": "`/amis` montre tes amis et qui est en ligne. Demande à un joueur, réponds aux demandes et visite l'île d'un ami."
+     },
+     "state": "ok",
+     "since": "0.24.0"
+    },
+    {
+     "icon": "👣",
+     "en": {
+      "name": "Visitors page",
+      "text": "`/i visitors` shows who is on your island, who came and when, and whom you banned. Kick and Ban are beside the names."
+     },
+     "fr": {
+      "name": "Page des visiteurs",
+      "text": "`/i visitors` montre qui est sur ton île, qui est venu et quand, et qui tu as banni. Expulser et Bannir sont à côté des noms."
+     },
+     "state": "ok",
+     "since": "0.24.0"
+    },
+    {
+     "icon": "🗑️",
+     "en": {
+      "name": "Your islands and licences",
+      "text": "`/i delete` shows all your islands, each with a Delete button. The licence of a deleted island comes back."
+     },
+     "fr": {
+      "name": "Tes îles et tes licences",
+      "text": "`/i delete` montre toutes tes îles, chacune avec un bouton Supprimer. La licence d'une île supprimée revient."
+     },
+     "state": "ok",
+     "since": "0.24.0"
+    },
+    {
+     "icon": "🎁",
+     "en": {
+      "name": "Daily reward page",
+      "text": "In the `/i` menu, Votes and rewards: your days in a row and what each day gives."
+     },
+     "fr": {
+      "name": "Page de la récompense du jour",
+      "text": "Dans le menu `/i`, Votes et récompenses : tes jours de suite et ce que donne chaque jour."
+     },
+     "state": "ok",
+     "since": "0.24.0"
+    },
+    {
      "icon": "🎚️",
      "en": {
-      "name": "Visitor settings",
+      "name": "Visitor permissions",
       "text": "`/i permissions` opens a menu: doors, chests, lamps, picking up items, PvP, and open or closed to visitors."
      },
      "fr": {
-      "name": "Réglages des visiteurs",
+      "name": "Permissions des visiteurs",
       "text": "`/i permissions` ouvre un menu : portes, coffres, lampes, ramassage d'objets, PvP, et île ouverte ou fermée."
      },
      "state": "ok"

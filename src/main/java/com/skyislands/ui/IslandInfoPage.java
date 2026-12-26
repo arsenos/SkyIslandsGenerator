@@ -93,7 +93,9 @@ public final class IslandInfoPage extends InteractiveCustomUIPage<IslandInfoPage
             bind(events, "#Copy", "copy");
         }
         OpenPages.keys(cmd, events, player);
-        cmd.set("#Who.Text", t("Who visited"));
+        cmd.set("#Who.Text", t("Visitors"));
+        cmd.set("#StyleTitle.Text", t("Style"));
+        cmd.set("#StyleText.Text", Visits.styleLines(player, plot));
         cmd.set("#Who.Visible", own);
         cmd.set("#Vote.Text", t("Vote"));
         cmd.set("#Vote.Visible", !own && !plot.isStarter());

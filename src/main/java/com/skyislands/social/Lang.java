@@ -35,7 +35,6 @@ public final class Lang {
                 "Pendant ton absence : %s visite(s) et %s vote(s) sur tes îles.");
         t("visit.flying", "Flying you to %s...", "En route vers %s...");
         t("visit.log.none", "Nobody has visited %s yet.", "Personne n'a encore visité %s.");
-        t("visit.log.head", "Latest visitors of %s:", "Derniers visiteurs de %s :");
         t("visit.landing.set", "Visitors to %s now arrive where you stand.", "Les visiteurs de %s arrivent maintenant où tu es.");
         t("visit.landing.reset", "Visitors to %s arrive at the island spawn again.", "Les visiteurs de %s arrivent de nouveau au point d'apparition.");
         t("visit.landing.outside", "Stand inside your island's protected square to set the landing spot.",

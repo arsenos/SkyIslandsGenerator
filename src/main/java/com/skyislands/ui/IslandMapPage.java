@@ -133,7 +133,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     private boolean done;
     /** "Build here" was pressed: the page asks "Would you like to watch the island being built?". */
     private boolean askingWatch;
-    /** The question before it: Create or Cancel. */
+    /** The red warning before it is up. */
     private boolean askingLicence;
 
     private final String[] shownColor = new String[GRID * GRID];
@@ -296,15 +296,17 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             OpenPages.close(playerRef, this);
             return;
         }
-        if (askingLicence && ("watchYes".equals(a) || "watchNo".equals(a))) {   // Create / Cancel
-            askingLicence = false;
-            if ("watchYes".equals(a)) {
-                askWatch();
+        if (askingLicence) {   // the red window is up: only its Yes and No count
+            if (!Ask.YES.equals(a) && !Ask.NO.equals(a)) {
                 return;
             }
-            UICommandBuilder back = new UICommandBuilder();
-            endWatchQuestion(back);
-            sendUpdate(back, false);
+            askingLicence = false;
+            UICommandBuilder shut = new UICommandBuilder();
+            Ask.hide(shut);
+            sendUpdate(shut, false);
+            if (Ask.YES.equals(a)) {
+                askWatch();
+            }
             return;
         }
         if (askingWatch) {
@@ -557,27 +559,22 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         }
         World world = store.getExternalData().getWorld();
         if (!checkCanCreate(world)) return;
-        // Pull #31: first say that it takes a licence (not to someone without a limit), then ask about watching
-        int left = com.skyislands.licence.IslandLicences.left(service, playerRef);
-        if (left >= 0) askLicence(left);
-        else askWatch();   // Sam (batch 8): ask first whether they want to watch it being built.
+        warn();   // Pull #33: the big red Yes or No first, then Sam's question of batch 8 (watch it being built?)
     }
 
-    /** Pull #31: Create or Cancel, with how many licences are left. Nothing is used until the island is really made. */
-    private void askLicence(int left) {
-        askingWatch = true;
+    /** Pull #33: the big red warning before the build. Nothing is used until the island is really made. */
+    private void warn() {
+        int left = com.skyislands.licence.IslandLicences.left(service, playerRef);
         askingLicence = true;
         UICommandBuilder cmd = new UICommandBuilder();
-        cmd.set("#InfoTitle.Text", t("This uses 1 licence"));
-        cmd.set("#Info.Text", t("You have " + left + (left == 1 ? " Island licence" : " Island licences") + ", and " + Math.max(0, left - 1)
-                + " after this one. Press Create to go on. It is only used once your island is made. If you delete the island, the licence comes back."));
-        cmd.set("#BuildButtons.Visible", false);
-        cmd.set("#WatchButtons.Visible", true);
-        cmd.set("#WatchYes.Text", t("Create"));
-        cmd.set("#WatchNo.Text", t("Cancel"));
-        cmd.set("#Back.Text", L("Back to the map", "Retour à la carte"));
+        UIEventBuilder events = new UIEventBuilder();
+        Ask.show(cmd, events, playerRef, true, left < 0 ? "Build this island?" : "This uses 1 island licence", left < 0
+                        ? "Your island will be built here. You have no island limit, so no licence is used. Would you like to proceed?"
+                        : left == 1 ? "This is your last island licence. It is used as soon as your island is built here. If you delete the island later, the licence comes back. Would you like to proceed?"
+                        : "You have " + left + " island licences, and " + (left - 1) + " after this one. It is used as soon as your island is built here. If you delete the island later, the licence comes back. Would you like to proceed?",
+                "Yes", null, "No");
         cmd.set("#StatusText.Visible", false);
-        sendUpdate(cmd, false);
+        sendUpdate(cmd, events, false);
     }
 
     /** Swaps the Build buttons for the "watch it build?" answer buttons and puts the question in the info box. */
