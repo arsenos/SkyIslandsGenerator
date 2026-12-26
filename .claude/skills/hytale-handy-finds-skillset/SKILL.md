@@ -34,14 +34,14 @@ Sam's rules, Dec 25, 2026. They win over older notes.
 | File | What's in it | Our code that uses it |
 |---|---|---|
 | [finds/menus-hud.md](finds/menus-hud.md) | Menus (pages), layers on screen (HUD), `.ui` files, late updates, text sizes | `ui`, `command/*Page`, `cards/CardHuds`, `cards/CardScreen`, `social/ChatLine`, `arrival/WelcomePage` |
-| [finds/pictures.md](finds/pictures.md) | PNGs in the mod, pictures made while the server runs, avatars | `cards/PictureSender`, `PictureQueue`, `AvatarSource`, `AvatarPictures`, `DiscordPicture` |
+| [finds/pictures.md](finds/pictures.md) | PNGs in the mod, the limit on menu pictures (red crosses), pictures made while the server runs, avatars | `cards/PictureSender`, `PictureQueue`, `AvatarSource`, `AvatarPictures`, `DiscordPicture` |
 | [finds/events-clicks.md](finds/events-clicks.md) | Which events fire, which never do, clicks on players, threads | `protect`, `cards/CharacterCard`, `PlayerJoinListener`, `moderation/ChatFilter` |
 | [finds/commands-permissions.md](finds/commands-permissions.md) | Arguments, quotes, running a command from code, permissions | `command`, `moderation/ModCommand`, `social/Ranks` |
 | [finds/economy-market.md](finds/economy-market.md) | EssentialsPlus money, safe purchases | `market` |
 | [finds/moderation-voice.md](finds/moderation-voice.md) | Kick, tempban, ban list, voice chat and voice mute, PvP switch | `moderation`, `social/VoiceChat`, `protect/WorldPvp` |
 | [finds/blocks-assets.md](finds/blocks-assets.md) | Block names, NPC roles, particles (system or spawner), how `Assets.zip` is laid out | `worldgen/BlockPalette`, `eggs`, `ArrivalService` (landing sparkles), `src/main/resources/Server` |
 | [finds/other-mods.md](finds/other-mods.md) | What the installed mods do and how we may use them | everything reached by reflection |
-| [finds/build-tests.md](finds/build-tests.md) | Build, tests, looking a name up fast, decompiling | `tools/pull-22-tests`, `build.gradle` |
+| [finds/build-tests.md](finds/build-tests.md) | Build, tests, joining the test copy with the real game, looking a name up fast, decompiling | `tools/pull-22-tests`, `build.gradle` |
 | [finds/models-blender.md](finds/models-blender.md) | Blockbench, Blender, limits of a `.blockymodel` | models in `src/main/resources/Common` |
 | [friend-from-zip/README-FROM-A-FRIEND.md](friend-from-zip/README-FROM-A-FRIEND.md) | Notes from a friend's zip (Dec 25, 2026). **From a friend, not checked.** Notes only, nothing run | nothing yet |
 

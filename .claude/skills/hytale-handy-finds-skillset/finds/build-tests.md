@@ -41,4 +41,6 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 
 ## Sam's own game on the test copy (Pull #32)
 - A server with `--auth-mode offline` refuses real players ("offline mode is only valid in singleplayer"). `offline` with `--singleplayer` crashes at the start without a token that only Hytale's launcher gives. **[server]**
-- So `C:\SkyIslandsTestRun\run-sam.sh` uses `--auth-mode insecure` (no login check): starts with 0 errors. Only ever with `--bind 127.0.0.1`, never on the real server. **[server]**
+- `--auth-mode insecure` starts fine, but the normal game refuses it: "Server requires development mode which is not supported in this build". **[game]**
+- So a real game only joins with `--auth-mode authenticated`, as `C:\SkyIslandsTestRun\run-sam.sh` does, on `--bind 127.0.0.1`. That server needs its own login: `/auth status` shows it, `/auth login device` starts it, and Sam approves it himself. **[jar]**
+- Pretend players still need `--auth-mode offline` (`run.sh`). **[server]**
