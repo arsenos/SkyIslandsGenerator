@@ -6,7 +6,7 @@ $S = "SkyStyle.ui";
 $C.@PageOverlay {}
 
 Group #Frame {
-  Anchor: (Width: 980, Height: 676);
+  Anchor: (Width: 980, Height: 752);
   $S.@Frame {}
 
   Group #Panel {
@@ -27,6 +27,12 @@ Group #Frame {
         Label #WaitText { Anchor: (Left: 20, Top: 190, Width: 352, Height: 30); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
         Group #Picture { Anchor: (Left: 8, Top: 8, Width: 376, Height: 280); }
         Group #Badge { Anchor: (Left: 86, Top: 306, Width: 220, Height: 34); Visible: false; Label #BadgeText { Anchor: (Left: 12, Right: 12, Top: 0, Height: 28); Style: (FontSize: 16, RenderBold: true, TextColor: #FFFFFF, HorizontalAlignment: Center, VerticalAlignment: Center); } }
+        Group #StyleBox {
+          Anchor: (Left: 0, Top: 350, Width: 392, Height: 152);
+          Group { Anchor: (Full: 0); Background: (TexturePath: "ClockInset.png", Border: 10); }
+          Label #StyleTitle { Anchor: (Left: 16, Top: 8, Width: 360, Height: 24); Text: "Style"; Style: $S.@SectionLabel; }
+          Label #StyleText { Anchor: (Left: 16, Top: 34, Width: 360, Height: 110); Style: (...$S.@HintWrapLabel, FontSize: 17, TextColor: $S.@Name); }
+        }
       }
       Group {
         LayoutMode: Top;
@@ -48,7 +54,7 @@ Group #Frame {
       Anchor: (Height: 60, Top: 8);
       $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 160); }
       Group { FlexWeight: 1; }
-      $S.@TealKey #Who { @Text = "Who visited"; @Anchor = (Width: 270); Visible: false; }
+      $S.@TealKey #Who { @Text = "Visitors"; @Anchor = (Width: 270); Visible: false; }
       $S.@CopperKey #Vote { @Text = "Vote"; @Anchor = (Width: 200); Visible: false; }
     }
   }

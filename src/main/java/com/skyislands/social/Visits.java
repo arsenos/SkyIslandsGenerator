@@ -200,7 +200,6 @@ public final class Visits {
         out.add(new Object[]{com.skyislands.ui.Sheet.Sign.MAP, "Size", plot.islandWidth() + (fr ? " blocs" : " blocks")});
         if (plot.createdAtMillis() > 0) out.add(new Object[]{com.skyislands.ui.Sheet.Sign.LOG, "Made on", day(plot.createdAtMillis(), fr)
                 + " " + Instant.ofEpochMilli(plot.createdAtMillis()).atZone(ZoneId.systemDefault()).getYear()});
-        out.add(new Object[]{com.skyislands.ui.Sheet.Sign.HOME, "Style", preset(reader, plot)});
         out.add(new Object[]{com.skyislands.ui.Sheet.Sign.STAR, "Votes this week", String.valueOf(com.skyislands.vote.VoteService.votesFor(plot.id()))});
         boolean open = com.skyislands.protect.IslandFlags.get().get(plot.id(), com.skyislands.protect.IslandFlags.Flag.VISITS_OPEN);
         out.add(new Object[]{com.skyislands.ui.Sheet.Sign.CHECK, "Visitors", Fr.text(reader, open ? "Welcome" : "Trusted players only")});
@@ -273,6 +272,19 @@ public final class Visits {
     }
 
     static String preset(PlayerRef reader, IslandPlot plot) {
+        return String.join(", ", styleParts(reader, plot));
+    }
+
+    /** Pull #33: the style with a line for the shape, one for the land and one for the water, so nothing is cut off. */
+    @Nonnull
+    public static String styleLines(@Nonnull PlayerRef reader, @Nonnull IslandPlot plot) {
+        List<String> p = styleParts(reader, plot);
+        String out = Fr.text(reader, "Shape") + ": " + p.get(0) + "\n" + Fr.text(reader, "Land") + ": " + p.get(1);
+        return p.size() < 3 ? out : out + "\n" + Fr.text(reader, "Water") + ": " + String.join(", ", p.subList(2, p.size()));
+    }
+
+    /** The shape, the land, then every kind of water, in the reader's language. */
+    private static List<String> styleParts(PlayerRef reader, IslandPlot plot) {
         List<String> parts = new ArrayList<>();
         parts.add(pretty(plot.shapePreset().name()));
         String biomes = com.skyislands.social.Fr.text(reader, pretty(plot.primaryBiome().name()));
@@ -291,7 +303,7 @@ public final class Visits {
             parts.add(pretty(plot.hydrologyMode().name()));
         }
         parts.replaceAll(p -> com.skyislands.social.Fr.text(reader, p));
-        return String.join(", ", parts);
+        return parts;
     }
 
     static String pretty(String enumName) {

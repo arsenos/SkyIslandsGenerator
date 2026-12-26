@@ -27,7 +27,7 @@ import java.util.Locale;
  * Batch 11 island commands:
  * /island name &lt;name|clear&gt;   - name your island (shown in lists, maps, rides, votes)
  * /island setvisit [clear]     - visitors arrive where you stand (clear: island spawn again)
- * /island visitors             - who visited your island and when (last 50)
+ * /island visitors             - who is on your island, who came and when
  * /island info                 - the info card of the island you stand on (or your own)
  */
 public final class IslandSocialCommands {
@@ -135,7 +135,7 @@ public final class IslandSocialCommands {
         private final IslandService service;
 
         Visitors(IslandService service) {
-            super("visitors", "Who visited your island and when");
+            super("visitors", "Who is on your island, who came and when");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
         }
@@ -145,14 +145,7 @@ public final class IslandSocialCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
-            String label = IslandProtectCommands.label(service, plot);
-            List<Visits.Visit> visits = Visits.visits(plot, 15);
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Who visited").sign(com.skyislands.ui.Sheet.Sign.VISITOR);
-            // Pull #31: a card per visitor, and a friendly page when nobody came yet
-            if (visits.isEmpty()) sheet.empty(com.skyislands.ui.Sheet.Sign.VISITOR, "Nobody has visited yet. Invite a friend to come and see your island!");
-            else sheet.hint(Lang.t(player, "visit.log.head", label));
-            for (Visits.Visit v : visits) sheet.person(v.uuid(), v.name(), Visits.ago(v.time()), "");
-            sheet.open(player);
+            IslandSettingsPage.open(service, player, ref, store, plot, IslandSettingsPage.Tab.VISITORS);   // Pull #33: one page for all of it
         }
     }
 

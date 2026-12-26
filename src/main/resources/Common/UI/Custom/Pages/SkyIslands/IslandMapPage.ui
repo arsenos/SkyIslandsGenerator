@@ -139,5 +139,7 @@ Group #Frame {
   $S.@CloseKey #X {}
   $S.@TopGears {}
   Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignMap.png"; }
-}
 
+  // Pull #33: the big red warning before the build (ui/Ask)
+  Group #AskHolder { Anchor: (Full: 0); Visible: false; }
+}

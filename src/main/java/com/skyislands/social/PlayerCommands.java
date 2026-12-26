@@ -167,6 +167,20 @@ public final class PlayerCommands {
         }
     }
 
+    /** Pull #33: /friends */
+    public static final class FriendsCmd extends AbstractPlayerCommand {
+        public FriendsCmd() {
+            super("friends", "Your friends on this server / Tes amis sur ce serveur");
+            setPermissionGroup(GameMode.Adventure);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            FriendsPage.open(player, ref, store);
+        }
+    }
+
     /** /checklist */
     public static final class ChecklistCmd extends AbstractPlayerCommand {
         public ChecklistCmd() {

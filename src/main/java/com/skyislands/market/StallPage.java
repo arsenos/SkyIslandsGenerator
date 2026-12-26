@@ -28,7 +28,7 @@ import java.util.TreeMap;
  * Pull #28: the player's own stall, opened from the market guide. The keys do what /market claim, unclaim, where, list, chest,
  * stock, price, unprice, npc and earnings do, through the same {@link MarketService} methods, so every check there counts.
  */
-final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
+public final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
 
     static final String PAGE_UI = "Pages/SkyIslands/StallPage.ui";
     static final String ROW_UI = "Pages/SkyIslands/StallRow.ui";
@@ -60,7 +60,7 @@ final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
     }
 
     /** World thread. */
-    static void open(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+    public static void open(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         IslandMapPage.show(store, ref, new StallPage(player));
     }
 

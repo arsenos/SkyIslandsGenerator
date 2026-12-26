@@ -513,7 +513,7 @@ public class ClockworkArt {
                     : mix(mix(NAVY, 0x2A1C6B, 0.55), mix(NAVY, SHADOW, 0.35), Math.floor(t * 9) / 9);
             p.set(x, y, col);
             int s = sky.a[y * n + x];
-            if (r < 86 && s >>> 24 > 0 && !(y > 40 && y < 70 && x > 52 && x < 188)) p.set(x, y, mix(col, s & 0xFFFFFF, (s >>> 24) / 255.0));
+            if (r < 86 && s >>> 24 > 0 && !(y > 30 && y < 70 && x > 48 && x < 192)) p.set(x, y, mix(col, s & 0xFFFFFF, (s >>> 24) / 255.0));
         }
         // bolts around the ring
         for (int i = 0; i < 20; i++) {

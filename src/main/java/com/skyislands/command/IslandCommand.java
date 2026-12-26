@@ -271,12 +271,11 @@ static void say(CommandContext ctx, String text) {
                     (ctx, store, ref, player, world, text) -> delete(ctx, player, world, MultiWord.number(text)));
         }
 
-        /** Alone: the only island they have. With more islands a number has to be typed. */
+        /** Pull #33: alone: the page with every island and its Delete key. */
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            int have = service.registry().findAllByOwner(player.getUuid().toString()).size();
-            delete(ctx, player, world, have == 1 ? 1 : 0);
+            com.skyislands.ui.MyIslandsPage.open(service, player, ref, store);
         }
 
         private void delete(CommandContext ctx, PlayerRef player, World world, int n) {

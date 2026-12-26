@@ -136,6 +136,23 @@ public final class IslandLicences {
         return !enabled() || service.maxIslandsFor(player) == Integer.MAX_VALUE ? -1 : due(service, player);
     }
 
+    /** Pull #33: My licences, and "Learn more" of the window without one. World thread. */
+    public static void openPage(@Nonnull IslandService service, @Nonnull PlayerRef player) {
+        int have = service.registry().findAllByOwner(player.getUuid().toString()).size(), max = service.maxIslandsFor(player), left = left(service, player);
+        com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("My licences").sign(com.skyislands.ui.Sheet.Sign.HOME)
+                .hint("One licence lets you make one island. It is tied to your account.")
+                .fact(com.skyislands.ui.Sheet.Sign.CHECK, "Island licences", left < 0 ? "No limit" : String.valueOf(left))
+                .fact(com.skyislands.ui.Sheet.Sign.HOME, "Your islands", max == Integer.MAX_VALUE ? String.valueOf(have) : have + " / " + max);
+        long wait = service.waitLeft(player);
+        if (wait > 0) sheet.fact(com.skyislands.ui.Sheet.Sign.LOG, "Wait before the next island", IslandService.formatWait(wait));
+        sheet.head("How to get more")
+                .line("Delete one of your islands: its licence comes back to you.")
+                .line("A higher rank can own more islands, so it comes with more licences.")
+                .line("The staff can give a player more licences.");
+        if (have > 0) sheet.go("My islands", "island delete");
+        sheet.open(player);
+    }
+
     /** Why this player can't use a licence now, or null if they have one on them. World thread. */
     @Nullable
     public static String missingReason(@Nonnull IslandService service, @Nonnull PlayerRef player) {

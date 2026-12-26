@@ -1,0 +1,34 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Pull #33: every island of this player, each with Delete, which asks first (ui/MyIslandsPage).
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 900, Height: 620);
+  $S.@Frame {}
+
+  Group #Panel {
+    LayoutMode: Top;
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
+
+    Label #PageTitle { Anchor: (Height: 34); Text: "Your islands"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 6); }
+    Label #Hint { Anchor: (Height: 44, Bottom: 4); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
+    $S.@ThinRule { @Anchor = (Bottom: 8); }
+    Group #Rows { LayoutMode: TopScrolling; ScrollbarStyle: $S.@ClockScrollbar; FlexWeight: 1; }
+    Label #StatusText { Anchor: (Height: 28, Top: 4); Style: (...$S.@HintLabel, TextColor: $S.@Title, HorizontalAlignment: Center); }
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 60, Top: 4);
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
+      Group { FlexWeight: 1; }
+    }
+  }
+
+  $S.@CloseKey #X {}
+  $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignIsland.png"; }
+  Group #AskHolder { Anchor: (Full: 0); Visible: false; }
+}
