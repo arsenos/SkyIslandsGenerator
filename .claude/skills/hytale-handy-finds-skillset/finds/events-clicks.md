@@ -2,6 +2,7 @@
 
 ## Two kinds of events
 - **Normal events:** `getEventRegistry().registerGlobal(PlayerReadyEvent.class, ...)`. Package `...server.core.event.events.player`. **[ran]**
+- `PlayerConnectEvent` is in the same package: `getPlayerRef()`, `getWorld()`, `setWorld(world)`. The plugin's classes `JavaPlugin` and `JavaPluginInit` are in `...server.core.plugin`. **[jar]**
 - **Chat** (`PlayerChatEvent`) is async: `registerAsyncGlobal`, with an early priority so we come before EssentialsPlus, which sends chat itself. See
   `moderation/ChatFilter`. **[ran]**
 - **Block and item events** are entity systems: a class that extends `EntityEventSystem<EntityStore, TheEvent>`, registered with

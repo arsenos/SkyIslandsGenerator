@@ -19,6 +19,8 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 - Something in the world for one player (Pull #30): `tools/clockwork/BorderPreview.java` draws the walls of light from the player's eyes, with the very pieces the mod sends. The first look by day was a pale haze: seen in
   the drawing, not in the code. **[outside]**
 - `libs/HytaleServer.jar` is the same file as the server's. Check that after a server update.
+- **Hytale's version:** `unzip -p libs/HytaleServer.jar META-INF/MANIFEST.MF | grep Implementation-Version` says 0.8.3. **[jar]**
+- **Check an id fast:** compare it with the file names under `Server/Item/Items/` and `Server/Item/Block/` in `Assets.zip`, without `.json`. Our `SkyIslands_*` items are in our own pack, not there. **[jar]**
 - **Is a method really used?** Unpack the jar outside the repo and search the class files for the name: `grep -rl PlayerInteractEvent folder`. Only the class
   itself found = nobody fires it.
 - **Read what a class does:** IntelliJ's decompiler, on class files unpacked outside the repo:
