@@ -22,7 +22,7 @@ import java.util.List;
  * Pull #21: the market guide, three short pages (rent, sell, buy) in English or French. Opened with /market help and from
  * the "How it works" button in a stall's shop menu; coming from a shop, "Back to the shop" goes back there.
  */
-final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data> {
+final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data> implements com.skyislands.ui.OpenPages.Steps {
 
     static final String PAGE_UI = "Pages/SkyIslands/MarketGuidePage.ui";
     static final String ROW_UI = "Pages/SkyIslands/WelcomeRow.ui";
@@ -103,6 +103,24 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
         events.addEventBinding(CustomUIEventBindingType.Activating, selector, new EventData().append(Data.KEY_ACTION, action), false);
     }
 
+    @Override
+    public String step() {
+        return String.valueOf(topic);
+    }
+
+    @Override
+    public void goTo(@Nonnull String step, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        topic = Integer.parseInt(step);
+        redraw();
+    }
+
+    private void redraw() {
+        UICommandBuilder cmd = new UICommandBuilder();
+        UIEventBuilder events = new UIEventBuilder();
+        fill(cmd, events);
+        sendUpdate(cmd, events, false);
+    }
+
     private void fill(UICommandBuilder cmd, UIEventBuilder events) {
         List<Topic> all = topics(Fr.isFrench(player));
         topic = Math.clamp(topic, 0, all.size() - 1);
@@ -128,6 +146,7 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
         if (com.skyislands.ui.OpenPages.nav(player, this, a)) return;
+        String was = step();
         switch (a) {
             case "stall" -> {
                 StallPage.open(player, ref, store);
@@ -141,9 +160,7 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
                 return;
             }
         }
-        UICommandBuilder cmd = new UICommandBuilder();
-        UIEventBuilder events = new UIEventBuilder();
-        fill(cmd, events);
-        sendUpdate(cmd, events, false);
+        redraw();
+        com.skyislands.ui.OpenPages.stepped(this, was);
     }
 }

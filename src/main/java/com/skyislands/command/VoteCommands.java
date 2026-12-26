@@ -228,7 +228,6 @@ public final class VoteCommands {
                     sheet.key("Visit", com.skyislands.ui.Sheet.Color.PURPLE, "island visit " + owner + " " + Math.max(1, e.number()));
                 }
             }
-            sheet.head("You");
             String uuid = player.getUuid().toString();
             String votedId = VoteService.votedPlotId(uuid);
             if (votedId == null) {

@@ -53,9 +53,9 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
         this.sheet = sheet;
     }
 
-    /** The same list, maybe another part of it. */
+    /** The same part of the same list. Another part of it is a step of its own for Back (Pull #34). */
     boolean sameList(SheetPage other) {
-        return sheet.title.equals(other.sheet.title);
+        return sheet.title.equals(other.sheet.title) && sheet.page == other.sheet.page && java.util.Objects.equals(sheet.picked, other.sheet.picked);
     }
 
     private String t(String english) {

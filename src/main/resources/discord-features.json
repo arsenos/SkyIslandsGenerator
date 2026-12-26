@@ -707,6 +707,32 @@
      "since": "0.24.0"
     },
     {
+     "icon": "↩️",
+     "en": {
+      "name": "Back that remembers",
+      "text": "In the menus, Back goes through every page and gear you opened, one step at a time."
+     },
+     "fr": {
+      "name": "Un Retour qui se souvient",
+      "text": "Dans les menus, Retour repasse par chaque page et chaque engrenage ouverts, un pas à la fois."
+     },
+     "state": "ok",
+     "since": "0.25.0"
+    },
+    {
+     "icon": "📸",
+     "en": {
+      "name": "Island pictures from every side",
+      "text": "`/i info` shows the island's picture. One button turns it: north, east, south, west, or from the top."
+     },
+     "fr": {
+      "name": "L'île vue de chaque côté",
+      "text": "`/i info` montre l'image de l'île. Un bouton la tourne : nord, est, sud, ouest, ou vue du haut."
+     },
+     "state": "ok",
+     "since": "0.25.0"
+    },
+    {
      "icon": "🎚️",
      "en": {
       "name": "Visitor permissions",
@@ -735,11 +761,11 @@
      "icon": "🚪",
      "en": {
       "name": "Unwanted guests",
-      "text": "Kick, ban and unban with buttons in the Visitors tab of your island settings, or type `/i kick` and `/i ban`."
+      "text": "Kick, ban and unban with buttons on the Visitors page of the menu, or type `/i kick` and `/i ban`."
      },
      "fr": {
       "name": "Invités indésirables",
-      "text": "Expulse, bannis et débannis avec des boutons dans l'onglet Visiteurs des réglages de ton île, ou tape `/i kick` et `/i ban`."
+      "text": "Expulse, bannis et débannis avec des boutons sur la page Visiteurs du menu, ou tape `/i kick` et `/i ban`."
      },
      "state": "ok"
     },

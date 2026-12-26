@@ -29,7 +29,7 @@ public class PagePreviews {
     }
 
     static void french(String file, String row) throws IOException {
-        Matcher m = Pattern.compile("(#\\w+)[^\"{]*\\{[^{}\"]*?(?:@Text = |Text: )\"([^\"]{3,})\"").matcher(Files.readString(UI.resolve(file + ".ui")).replaceAll("//[^\n]*", ""));
+        Matcher m = Pattern.compile("(?<!TextColor: )(#\\w+)[^\"{]*\\{[^{}\"]*?(?:@Text = |Text: )\"([^\"]{3,})\"").matcher(Files.readString(UI.resolve(file + ".ui")).replaceAll("//[^\n]*", ""));
         while (m.find()) {
             String f = FR.get(m.group(2));
             if (f == null) System.out.println("  " + file + " " + m.group(1) + " has no French: " + m.group(2));
@@ -67,7 +67,7 @@ public class PagePreviews {
     static void settings() throws IOException {
         open("IslandSettingsPage");
         tab("#TabPerms", true);
-        ui.set("#Title.Text", "Puffrise Isle").set("#Hint.Text", t("What visitors can do here. Trusted players can always open doors and chests."));
+        ui.set("#Title.Text", t("Permissions And Allies")).set("#Where.Text", "Puffrise Isle").set("#Hint.Text", t("What visitors can do here. Trusted players can always open doors and chests."));
         String[][] f = {{"Doors", "Visitors can open doors"}, {"Chests", "Visitors can open chests and other containers"}, {"PvP", "Players can hurt each other on this island"},
                 {"Furniture", "Visitors can use lamps, switches and other furniture (seats always work)"}, {"Pick up items", "Visitors can pick up items dropped on this island"},
                 {"Visits", "Anyone can /island visit (off: only players you trusted, at any level)"}};
@@ -84,7 +84,7 @@ public class PagePreviews {
         open("IslandSettingsPage");
         tab("#TabPerms", false);
         tab("#TabTrust", true);
-        ui.set("#Title.Text", "Puffrise Isle").set("#Hint.Text", t("Build = can build and open everything. Visit = can visit when the island is closed. Chests = only the chests you tick."));
+        ui.set("#Title.Text", t("Permissions And Allies")).set("#Where.Text", "Puffrise Isle").set("#Hint.Text", t("Build = can build and open everything. Visit = can visit when the island is closed. Chests = only the chests you tick."));
         String[][] who = {{"Miri", "Trusted", "build"}, {"SableQuinn", "Trusted", "chests"}, {"Tomo", "Trusted", "visit"}, {"CloudBaker", "Online, not trusted", ""}, {"Pim", "Online, not trusted", ""}};
         for (int i = 0; i < who.length; i++) {
             String r = row("#Rows", i, "IslandSettingsRow");
@@ -103,16 +103,14 @@ public class PagePreviews {
         save("settings 2 trusted");
 
         open("IslandSettingsPage");
-        tab("#TabPerms", false);
-        tab("#TabName", true);
-        ui.set("#Title.Text", "Puffrise Isle").set("#Hint.Text", t("The name shows to visitors. Remove name clears it."));
+        ui.set("#Tabs.Visible", false).set("#Frame.Anchor", java.util.Map.of("Width", 760.0, "Height", 500.0));
+        ui.set("#Title.Text", t("Change name")).set("#Where.Text", "Puffrise Isle").set("#Hint.Text", t("The name shows to visitors. Remove name clears it."));
         ui.set("#NamePanel.Visible", true).set("#NameLabel.Text", t("Island name")).set("#NameInput.Value", "Puffrise Isle");
         save("settings 3 name");
 
         open("IslandSettingsPage");
-        tab("#TabPerms", false);
-        tab("#TabVisitors", true);
-        ui.set("#Title.Text", "Puffrise Isle").set("#Hint.Text", t("Kick sends someone to the Starter Lobby. Ban also keeps them away."));
+        ui.set("#Tabs.Visible", false);
+        ui.set("#Title.Text", t("Visitors")).set("#Where.Text", "Puffrise Isle").set("#Hint.Text", t("Kick sends someone to the Starter Lobby. Ban also keeps them away."));
         String[][] v = {{"h", "Here now"}, {"Miri", "On this island now"}, {"SableQuinn", "Kick them: are you sure?"}, {"h", "Last visits"}, {"Pim", "2 hours ago"}, {"h", "Banned"}, {"Tomo", "Banned from this island"}, {"h", "Online, not here"}, {"CloudBaker", "Online"}};
         for (int i = 0; i < v.length; i++) {
             if (v[i][0].equals("h")) {
@@ -369,8 +367,8 @@ public class PagePreviews {
             ui.set(r + "#Icon" + f[i][0] + ".Visible", true).set(r + "#Text.Text", t(f[i][1])).set(r + "#Right.Text", f[i][2]);
         }
         ui.append("#CodeHolder", P + "CodeField.ui");
-        ui.set("#CodeBox.Visible", true).set("#CodeLabel.Text", t("Island code: whoever has it can copy your island")).set("#Copy.Text", t("Copy")).set("#CodeHolder #Code.Value", "K7M2QX").set("#Who.Visible", true).set("#Who.Text", t("Who visited"));
-        ui.set("#StyleTitle.Text", t("Style")).set("#StyleText.Text", t("Shape") + (fr ? ": Rond\n" : ": Round\n") + t("Land") + (fr ? ": Plaines + Cristal mystique\n" : ": Plains + Crystal mystic\n") + t("Water") + (fr ? ": Rivière qui traverse, Lacs, Étangs, Mer" : ": Side crossing river, Lakes, Ponds, Sea")).set("#Who.Text", t("Visitors"));
+        ui.set("#CodeBox.Visible", true).set("#CodeLabel.Text", t("Island code: whoever has it can copy your island")).set("#Copy.Text", t("Copy")).set("#CodeHolder #Code.Value", "K7M2QX").set("#Who.Visible", true).set("#Who.Text", t("Visitors"));
+        ui.set("#StyleTitle.Text", t("Style")).set("#StyleText.Text", fr ? "Rond\nPlaines + Cristal mystique\nRivières, Lacs, Étangs, Mer" : "Round\nPlains + Crystal mystic\nRivers, Lakes, Ponds, Sea").set("#Turn.Visible", true).set("#Turn.Text", t("Seen from the north"));
         save("people 1 island");
 
         String[][] v = {{"Miri", "5 minutes ago"}, {"SableQuinn", "3 hours ago"}, {"Tomo", "4 days ago"}};
@@ -519,7 +517,7 @@ public class PagePreviews {
         for (int k = 0; k < 5; k++) {
             open("IslandMenuPage");
             ui.set("#Page" + k + ".Visible", true).set("#TabOn" + k + ".Visible", true).set("#TabGear" + k + ".Visible", false).set("#Hint.Text", t(hints[k])).set("#PageTitle.Text", t(new String[]{"Your island", "Explore", "Votes and rewards", "Help", "My character"}[k]));
-            if (k == 1) ui.set("#Spots.Visible", true);
+            if (k > 1) ui.set("#Back.Visible", true);
             if (k == 0) ui.set("#IslandName.Visible", true).set("#IslandName.Text", "Puffrise Isle");
             if (k == 4) ui.set("#MyName.Text", "Arseno").set("#MyTitle.Text", fr ? "Bâtisseur, Explorateur" : "Builder, Explorer").set("#MyRank.Text", t("Rank") + ": " + t("Starter")).set("#MyLicences.Text", t("Island licences") + ": 1");
             save("menu " + (k + 1));
@@ -657,7 +655,7 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         commandList("friends", 14);
         commandPop("/i permissions", -1);
         save("commands 4 long words");
-        commandList("aplayers", 14);
+        commandList("alobby", 14);
         save("commands 5 admins");
     }
 

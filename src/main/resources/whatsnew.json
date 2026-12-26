@@ -1,29 +1,19 @@
 {
-  "version": "0.24.0",
+  "version": "0.25.0",
   "en": [
-    "The menu is tidier: the five gears stand beside the big one, and every page has its buttons in groups.",
-    "My character shows your name, titles, rank and licences, with new buttons: My titles, My licences, My settings, My stall and My friends.",
-    "New: a friends list. Ask a player who is online, see who is here, and visit a friend's island. Also /friends.",
-    "Daily reward: see your days in a row and what comes next.",
-    "Explore has buttons for the Survival world and for home.",
-    "Make a new island is always there. Without a licence it tells you how to get one.",
-    "Before an island is built, a big red window asks Yes or No, with how many licences you have.",
-    "My licences and /i delete show all your islands, each with a Delete button. The licence comes back.",
-    "Visitors is one page now: who is here, who came and when, and whom you banned.",
-    "Island info shows the whole style of an island: its shape, land and water.",
-    "Language and the two chats are in My character, My settings."
+    "Back remembers every step now: each page and each gear you opened, one press at a time.",
+    "The menu opens on Explore, and has a sixth gear: Commands.",
+    "Every button has a new gold frame, all the way around.",
+    "Your island and My character have their buttons in colors, sorted by what they are for.",
+    "Island info: turn the picture to see the island from the north, east, south, west or the top.",
+    "Permissions And Allies is one page with three tabs. Change name and Visitors have pages of their own."
   ],
   "fr": [
-    "Le menu est mieux rangé : les cinq engrenages sont à côté du grand, et chaque page a ses boutons en groupes.",
-    "Mon personnage montre ton nom, tes titres, ton rang et tes licences, avec de nouveaux boutons : Mes titres, Mes licences, Mes réglages, Mon kiosque et Mes amis.",
-    "Nouveau : une liste d'amis. Demande à un joueur en ligne, vois qui est là et visite l'île d'un ami. Aussi avec /amis.",
-    "Récompense du jour : vois tes jours de suite et ce qui vient après.",
-    "Explorer a des boutons pour le monde de survie et pour rentrer chez toi.",
-    "Créer une nouvelle île est toujours là. Sans licence, il te dit comment en avoir une.",
-    "Avant de construire une île, une grande fenêtre rouge demande Oui ou Non, avec ton nombre de licences.",
-    "Mes licences et /i delete montrent toutes tes îles, avec un bouton Supprimer pour chacune. La licence revient.",
-    "Visiteurs est une seule page maintenant : qui est là, qui est venu et quand, et qui tu as banni.",
-    "La fiche de l'île montre tout le style d'une île : sa forme, son terrain et son eau.",
-    "La langue et les deux chats sont dans Mon personnage, Mes réglages."
+    "Retour se souvient de chaque pas : chaque page et chaque engrenage ouverts, une pression à la fois.",
+    "Le menu s'ouvre sur Explorer, et a un sixième engrenage : Commandes.",
+    "Chaque bouton a un nouveau cadre doré, sur tout le tour.",
+    "Ton île et Mon personnage ont leurs boutons en couleurs, rangés selon leur usage.",
+    "Fiche de l'île : tourne l'image pour voir l'île du nord, de l'est, du sud, de l'ouest ou du haut.",
+    "Permissions et alliés est une page avec trois onglets. Changer le nom et Visiteurs ont leur propre page."
   ]
 }

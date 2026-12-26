@@ -66,6 +66,46 @@ public final class OpenPages {
         }
     }
 
+    /**
+     * Pull #34: a page with places inside it (the gears of the menu, tabs, page 2 of a list). Back goes through those too: a page
+     * calls {@link #stepped} after it changed its place, and draws an older one when {@link #goTo} asks for it. Never an action.
+     */
+    public interface Steps {
+        /** Where the page is now. */
+        @Nonnull
+        String step();
+
+        /** World thread: be there again and draw it, with an update of the open page. */
+        void goTo(@Nonnull String step, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store);
+    }
+
+    /** The places inside each page that Back still has to go through, the newest first. */
+    private static final java.util.Map<CustomUIPage, java.util.ArrayDeque<String>> INSIDE = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    /** Pages that Back left for the island menu: the menu that opens over them starts without steps. */
+    private static final java.util.Set<CustomUIPage> LEFT = java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
+
+    /** World thread: this page went from the place {@code before} to the one it is on now. */
+    public static <P extends CustomUIPage & Steps> void stepped(@Nonnull P page, @Nonnull String before) {
+        if (!before.equals(page.step())) INSIDE.computeIfAbsent(page, p -> new java.util.ArrayDeque<>()).push(before);
+    }
+
+    /** The place Back goes to inside this page, taken off the list; null when there is none left. */
+    @Nullable
+    static String stepBack(@Nonnull CustomUIPage page) {
+        java.util.ArrayDeque<String> d = INSIDE.get(page);
+        while (page instanceof Steps s && d != null && !d.isEmpty()) {
+            String to = d.pop();
+            if (!to.equals(s.step())) return to;
+        }
+        return null;
+    }
+
+    /** True when Back has somewhere to go: a place inside this page, or a page before it. */
+    public static boolean canGoBack(@Nonnull CustomUIPage page) {
+        java.util.ArrayDeque<String> d = INSIDE.get(page);
+        return hasPageBefore(page) || page instanceof Steps s && d != null && d.stream().anyMatch(x -> !x.equals(s.step()));
+    }
+
     /** Which page each open page came from: Back opens that one again, just as it was. No entry: Back goes to the island menu. */
     private static final java.util.Map<CustomUIPage, CustomUIPage> FROM = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     
@@ -79,18 +119,41 @@ public final class OpenPages {
     
     static void cameFrom(@Nonnull CustomUIPage page, @Nullable CustomUIPage old) {
         if (old == null || old == page || FROM.containsKey(page) || old instanceof com.skyislands.arrival.RideSkipPage) return;
-        // the same place again (page 2 of a list, or round in a circle): Back leaves it instead of walking through every step
-        for (CustomUIPage p = old; p != null; p = FROM.get(p)) {
-            if (!samePlace(p, page)) continue;
-            CustomUIPage before = FROM.get(p);
-            if (before != null) FROM.put(page, before);
-            return;
-        }
-        FROM.put(page, old);
+        if (LEFT.remove(old)) return;
+        // Pull #34: every step counts (Sam). Only the very same place drawn again, after one of its keys, isn't a new one.
+        if (samePlace(old, page)) follow(page, old);
+        else FROM.put(page, old);
+    }
+
+    /** {@code page} takes the place of {@code old}, with everything Back would have gone through from there. */
+    private static void follow(CustomUIPage page, CustomUIPage old) {
+        CustomUIPage before = FROM.get(old);
+        if (before != null) FROM.put(page, before);
+        java.util.ArrayDeque<String> inside = INSIDE.get(old);
+        if (inside != null) INSIDE.put(page, new java.util.ArrayDeque<>(inside));
+    }
+
+    /**
+     * World thread: a page with a Back of its own makes the page before it anew (the island creator, from its map). That one takes the
+     * place of the old one, or Back would go round between the two forever.
+     */
+    public static void showBefore(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull CustomUIPage page) {
+        Player p = store.getComponent(ref, Player.getComponentType());
+        if (p == null) return;
+        takePlace(page, p.getPageManager().getCustomPage());
+        p.getPageManager().openCustomPage(ref, store, page);
+    }
+
+    static void takePlace(@Nonnull CustomUIPage page, @Nullable CustomUIPage now) {
+        CustomUIPage old = now == null ? null : FROM.get(now);
+        if (old == null) return;
+        if (old.getClass() == page.getClass()) follow(page, old);
+        else FROM.put(page, old);
     }
     
     private static boolean samePlace(CustomUIPage a, CustomUIPage b) {
-        return a.getClass() == b.getClass() && (!(a instanceof SheetPage x) || x.sameList((SheetPage) b));
+        return a.getClass() == b.getClass() && (!(a instanceof SheetPage x) || x.sameList((SheetPage) b))
+                && (!(a instanceof Steps x) || x.step().equals(((Steps) b).step()));
     }
     
     /** True when Back on this page leads to a page of that kind, so no second button for it is needed. */
@@ -122,16 +185,23 @@ public final class OpenPages {
         return true;
     }
     
-    /** World thread: the page this one came from, or the island menu. */
+    /** World thread: the place before in this page, else the page this one came from, or the island menu. */
     public static void back(@Nonnull PlayerRef player, @Nonnull CustomUIPage page) {
         if (!isOpen(player, page)) return;
-        CustomUIPage before = FROM.get(page);
-        if (before == null) {
-            run(player, player, page, "island");
+        Ref<EntityStore> ref = player.getReference();
+        Store<EntityStore> store = ref.getStore();
+        String step = stepBack(page);
+        if (step != null) {
+            ((Steps) page).goTo(step, ref, store);
             return;
         }
-        Ref<EntityStore> ref = player.getReference();
-        show(ref.getStore(), ref, before);
+        CustomUIPage before = FROM.get(page);
+        if (before == null) {
+            if (LEFT.add(page)) run(player, player, page, "island");   // a double click asks once
+            return;
+        }
+        Player p = store.getComponent(ref, Player.getComponentType());
+        if (p != null) p.getPageManager().openCustomPage(ref, store, before);   // it keeps its own way back
     }
     
     /** World thread: closes this page, but only while it's the one on the screen. */

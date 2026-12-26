@@ -27,7 +27,7 @@ import java.util.List;
  * Pull #22: the island menu, opened by /i or /island alone (the lobby boards promised it). Every button runs
  * the command it stands for as the player who opened it, then the menu goes away, so it can do exactly what that player may type.
  */
-public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> {
+public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage.Data> implements com.skyislands.ui.OpenPages.Steps {
 
     static final String PAGE_UI = "Pages/SkyIslands/IslandMenuPage.ui";
 
@@ -66,7 +66,6 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             new Entry("#Map", "Island map", "island map"),
             new Entry("#Market", "Market island", "island market"),
             new Entry("#Lobby", "Return to lobby", "island lobby"),
-            new Entry("#Spots", "Lobby, market and landing", "iadmin set"),   // Pull #31: admins only
             new Entry("#GoHome", "Go home", "island home"),   // Pull #33: Explore has it too
             new Entry("#Stuck", "I'm stuck", "island unstuck"),
             new Entry("#StuckToo", "I'm stuck", "island unstuck"),
@@ -119,7 +118,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
     private final IslandService service;
     private final PlayerRef player;
     private final Object sender;
-    /** The group of buttons shown when it opens. */
+    /** The group of buttons that shows. */
     private int first;
     private boolean done;
     private boolean owner;
@@ -137,7 +136,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
     /** World thread. {@code sender} is who typed the command; the buttons run theirs in the same name. */
     static void open(@Nonnull IslandService service, @Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref,
                      @Nonnull Store<EntityStore> store, @Nonnull Object sender) {
-        open(service, player, ref, store, sender, 0);
+        open(service, player, ref, store, sender, EXPLORE);   // Pull #34: Explore first (Sam)
     }
 
     /** Pull #29: /island waypoints. World thread. */
@@ -152,6 +151,26 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
         com.skyislands.ui.IslandMapPage.show(store, ref, page);
     }
 
+    @Override
+    public String step() {
+        return String.valueOf(first);
+    }
+
+    @Override
+    public void goTo(@Nonnull String step, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        first = Integer.parseInt(step);
+        redraw();
+    }
+
+    /** Shows the picked group; the menu stays open. */
+    private void redraw() {
+        UICommandBuilder cmd = new UICommandBuilder();
+        UIEventBuilder events = new UIEventBuilder();
+        tab(cmd, first);
+        keyBox(cmd, events);
+        sendUpdate(cmd, events, false);
+    }
+
     private static void bind(UIEventBuilder events, String selector, String action) {
         events.addEventBinding(CustomUIEventBindingType.Activating, selector, new EventData().append(Data.KEY_ACTION, action), false);
     }
@@ -161,9 +180,9 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
         done = false;   // Back can bring this menu again, on the group of buttons it was on
-        Fr.ui(cmd, player, "#Close.Text", "Close", "#Make.Text", "Make a new island",
+        Fr.ui(cmd, player, "#Close.Text", "Close", "#Back.Text", "Back", "#Make.Text", "Make a new island",
                 "#MakeBig.Text", "Make a new island", "#VotingTitle.Text", "Voting", "#RewardsTitle.Text", "Rewards",
-                "#ColIsland.Text", "Your island", "#ColExplore.Text", "Explore", "#ColRewards.Text", "Votes and rewards", "#ColHelp.Text", "Help", "#ColCharacter.Text", "My character");
+                "#ColIsland.Text", "Your island", "#ColExplore.Text", "Explore", "#ColRewards.Text", "Votes and rewards", "#ColHelp.Text", "Help", "#ColCommands.Text", "Commands", "#ColCharacter.Text", "My character");
         owner = !service.registry().findAllByOwner(player.getUuid().toString()).isEmpty();
         openedAt = System.currentTimeMillis();
         keyBox(cmd, events);
@@ -184,7 +203,6 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
                 cmd.set(e.id() + ".Visible", false);
                 continue;
             }
-            if (e.id().equals("#Spots")) cmd.set("#Spots.Visible", com.skyislands.protect.IslandProtection.isAdmin(player));
             if (OWNERS.contains(e.id())) cmd.set(e.id() + ".Visible", owner);
             bind(events, e.id(), e.id());
         }
@@ -197,6 +215,8 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
         bind(events, "#Make", "make");
         bind(events, "#MakeBig", "make");
         bind(events, "#Close", "close");
+        bind(events, "#Back", "back");
+        bind(events, "#TabGear5", "#Commands");   // Pull #34: the sixth gear opens All commands right away
     }
 
     /** The island's name when the player stands on an island of their own (not one where they are only trusted), else null. */
@@ -241,6 +261,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             cmd.set("#TabOn" + i + ".Visible", i == tab);
             cmd.set("#TabGear" + i + ".Visible", i != tab);
         }
+        cmd.set("#Back.Visible", OpenPages.canGoBack(this));   // Pull #34: only with a step to go back to
         cmd.set("#PageTitle.Text", Fr.text(player, TITLES[tab]));
         cmd.set("#Hint.Text", Fr.text(player, tab == 0 && !owner ? NO_ISLAND : HINTS[tab]));
     }
@@ -322,12 +343,14 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
         if (data.action.startsWith("tab-")) {      // Pull #23: another group of buttons, the menu stays open
             int tab = data.action.charAt(data.action.length() - 1) - '0';
             if (tab < 0 || tab >= TABS) return;
-            UICommandBuilder cmd = new UICommandBuilder();
+            String was = step();
             first = tab;
-            tab(cmd, tab);
-            UIEventBuilder events = new UIEventBuilder();
-            keyBox(cmd, events);
-            sendUpdate(cmd, events, false);
+            OpenPages.stepped(this, was);
+            redraw();
+            return;
+        }
+        if (data.action.equals("back")) {
+            if (OpenPages.canGoBack(this)) OpenPages.back(player, this);
             return;
         }
         if (data.action.equals("close")) {

@@ -28,7 +28,7 @@ import java.util.Locale;
  * /island list: every built island with Visit, Vote and (own islands) Delete buttons, and this week's vote counts.
  * Batch 13: two tabs (your islands / other players' islands), sort by votes or A to Z, numbered pages.
  */
-public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage.Data> {
+public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage.Data> implements com.skyislands.ui.OpenPages.Steps {
     static final String PAGE_UI = "Pages/SkyIslands/IslandListPage.ui";
     static final String ROW_UI = "Pages/SkyIslands/IslandListRow.ui";
     static final int PER_PAGE = 12;
@@ -69,6 +69,30 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         IslandListPage page = new IslandListPage(service, player);
         page.mineTab = !service.registry().findAllByOwner(String.valueOf(player.getUuid())).isEmpty();   // own islands first
         IslandMapPage.show(store, ref, page);
+    }
+
+    @Override
+    public String step() {
+        return (allTab ? "all" : mineTab ? "mine" : "others") + ":" + alphabetical + ":" + page;
+    }
+
+    @Override
+    public void goTo(@Nonnull String step, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        String[] s = step.split(":");
+        allTab = s[0].equals("all");
+        mineTab = s[0].equals("mine");
+        alphabetical = Boolean.parseBoolean(s[1]);
+        page = Integer.parseInt(s[2]);
+        status = "";
+        pendingDelete = null;
+        redraw();
+    }
+
+    private void redraw() {
+        UICommandBuilder cmd = new UICommandBuilder();
+        UIEventBuilder events = new UIEventBuilder();
+        fill(cmd, events);
+        sendUpdate(cmd, events, false);
     }
 
     private List<IslandPlot> islands() {
@@ -232,6 +256,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
         if (com.skyislands.ui.OpenPages.nav(player, this, a)) return;
+        String was = step();
         if (a.startsWith("delete:")) {
             pendingDelete = a.substring(7);
             status = "";
@@ -281,9 +306,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
                 status = refusal != null ? refusal : "Your vote this week goes to " + p.ownerName() + "'s island.";
             }
         }
-        UICommandBuilder cmd = new UICommandBuilder();
-        UIEventBuilder events = new UIEventBuilder();
-        fill(cmd, events);
-        sendUpdate(cmd, events, false);
+        redraw();   // it also keeps the page number inside the list
+        OpenPages.stepped(this, was);
     }
 }

@@ -52,7 +52,7 @@ import java.util.logging.Level;
  * "Get it", "Take me there", "Add a test", Edit and Delete. An X saves the test and the picked reasons, and writes the
  * report file (see ChecklistReport). English only: a staff tool.
  */
-public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.Data> {
+public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.Data> implements com.skyislands.ui.OpenPages.Steps {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     static final String PAGE_UI = "Pages/SkyIslands/Checklist.ui";
@@ -151,6 +151,26 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         cmd.set("#Version.Text", "Version " + com.skyislands.SkyIslandsPlugin.VERSION);
         refresh();
         fill(ref, store, cmd, events);
+    }
+
+    @Override
+    public String step() {
+        return formOpen ? "form" : onlyLeft + ":" + category;
+    }
+
+    @Override
+    public void goTo(@Nonnull String step, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        formOpen = false;
+        onlyLeft = step.startsWith("true:");
+        category = step.substring(step.indexOf(':') + 1);
+        redraw(ref, store);
+    }
+
+    private void redraw(Ref<EntityStore> ref, Store<EntityStore> store) {
+        UICommandBuilder cmd = new UICommandBuilder();
+        UIEventBuilder events = new UIEventBuilder();
+        fill(ref, store, cmd, events);
+        sendUpdate(cmd, events, false);
     }
 
     /** Rebuilds the test list from the built-in tests and the ones added in the game. Keeps the old list if it is broken. */
@@ -332,6 +352,7 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         String a = d.action == null ? "" : d.action;
         refresh();
         status = "";
+        String was = step();
         if (!a.startsWith("del:")) sureDelete = null;
         try {
             if (com.skyislands.ui.OpenPages.nav(player, this, a)) return; else if (a.equals("only")) {
@@ -418,10 +439,8 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         } catch (IllegalArgumentException e) {
             status = e.getMessage();
         }
-        UICommandBuilder cmd = new UICommandBuilder();
-        UIEventBuilder events = new UIEventBuilder();
-        fill(ref, store, cmd, events);
-        sendUpdate(cmd, events, false);
+        if (!was.equals("form")) com.skyislands.ui.OpenPages.stepped(this, was);   // Back never opens the form again
+        redraw(ref, store);
     }
 
     private void openForm(ChecklistData.Test t) {

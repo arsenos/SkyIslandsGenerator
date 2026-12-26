@@ -59,7 +59,7 @@ public final class IslandSocialCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
-            // Pull #22, item 1: alone, /island name opens the "Name and arrival" tab (the name box)
+            // Pull #22, item 1: alone, /island name opens the Change name page (a page of its own since Pull #34)
             IslandSettingsPage.open(service, player, ref, store, plot, IslandSettingsPage.Tab.NAME);
         }
 

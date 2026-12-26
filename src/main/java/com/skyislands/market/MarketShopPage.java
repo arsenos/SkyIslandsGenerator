@@ -28,7 +28,7 @@ import java.util.Map;
  * per row. With the currency switched off every Buy button reads "Buying opens soon" and does nothing.
  * Opened by using a stall chest (non-owners) or /market shop [number]. World thread only.
  */
-final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> {
+final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> implements com.skyislands.ui.OpenPages.Steps {
     static final String PAGE_UI = "Pages/SkyIslands/MarketShopPage.ui";
     static final String ROW_UI = "Pages/SkyIslands/MarketOfferRow.ui";
     static final int PER_PAGE = 10;
@@ -95,6 +95,18 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
         cmd.append(PAGE_UI);
         com.skyislands.social.Fr.ui(cmd, player, "#Guide.Text", "How it works");   // Pull #21
         fill(cmd, events, store);
+    }
+
+    @Override
+    public String step() {
+        return String.valueOf(page);
+    }
+
+    @Override
+    public void goTo(@Nonnull String step, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        page = Integer.parseInt(step);
+        status = "";
+        refreshFrom(store);
     }
 
     private void fill(UICommandBuilder cmd, UIEventBuilder events, Store<EntityStore> store) {
@@ -168,6 +180,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
             MarketGuidePage.open(player, ref, store, stallIndex);
             return;
         }
+        String was = step();
         if (a.equals("prev")) page--;
         else if (a.equals("next")) page++;
         else if (a.startsWith("buy:")) {
@@ -192,6 +205,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
                     });
         }
         refreshFrom(store);
+        com.skyislands.ui.OpenPages.stepped(this, was);
     }
 
     /** Redraws the page. World thread, and only while it's open ({@link com.skyislands.ui.OpenPages}). */

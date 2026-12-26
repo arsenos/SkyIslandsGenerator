@@ -15,28 +15,25 @@ Group #Frame {
     Label #Title { Anchor: (Height: 34); Text: "Island settings"; Style: $S.@TitleLabel; }
     $S.@GearRule { @Anchor = (Bottom: 6); }
 
+    // the island's name
+    Label #Where { Anchor: (Height: 26, Bottom: 6); Style: (...$S.@SectionLabel, HorizontalAlignment: Center); }
+
     // The picked tab is gold: two keys in one place, the Java shows one of them.
     Group #Tabs {
-      LayoutMode: Left;
+      LayoutMode: Center;
       Anchor: (Height: 46, Bottom: 4);
       $S.@SmallTealKey #TabPerms { @Text = "Visitor permissions"; @Anchor = (Width: 316, Right: 4); }
       $S.@SmallGoldKey #TabPermsOn { @Text = "Visitor permissions"; @Anchor = (Width: 316, Right: 4); Visible: false; }
       $S.@SmallTealKey #TabTrust { @Text = "Trusted players"; @Anchor = (Width: 226, Right: 4); }
       $S.@SmallGoldKey #TabTrustOn { @Text = "Trusted players"; @Anchor = (Width: 226, Right: 4); Visible: false; }
-      // Pull #22, item 1: the name box and the partners
-      $S.@SmallTealKey #TabName { @Text = "Change name"; @Anchor = (Width: 226, Right: 4); }
-      $S.@SmallGoldKey #TabNameOn { @Text = "Change name"; @Anchor = (Width: 226, Right: 4); Visible: false; }
-      $S.@SmallTealKey #TabPartners { @Text = "Allies"; @Anchor = (Width: 160, Right: 4); }
-      $S.@SmallGoldKey #TabPartnersOn { @Text = "Allies"; @Anchor = (Width: 160, Right: 4); Visible: false; }
-      // Pull #28: kick, ban and unban
-      $S.@SmallTealKey #TabVisitors { @Text = "Visitors"; @Anchor = (Width: 148); }
-      $S.@SmallGoldKey #TabVisitorsOn { @Text = "Visitors"; @Anchor = (Width: 148); Visible: false; }
+      $S.@SmallTealKey #TabPartners { @Text = "Allies"; @Anchor = (Width: 226); }
+      $S.@SmallGoldKey #TabPartnersOn { @Text = "Allies"; @Anchor = (Width: 226); Visible: false; }
     }
 
     Label #Hint { Anchor: (Height: 24); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
     $S.@ThinRule { @Anchor = (Top: 4, Bottom: 8); }
 
-    // Pull #22, item 1: the "Change name" tab. Shown only on that tab (the Java sets it).
+    // Pull #22, item 1: the Change name page. Shown only there (the Java sets it).
     Group #NamePanel {
       LayoutMode: Top;
       Visible: false;
