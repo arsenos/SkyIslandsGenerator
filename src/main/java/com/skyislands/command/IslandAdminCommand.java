@@ -261,6 +261,10 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
             } finally {
                 for (Object o : held) com.skyislands.util.KeepLoaded.release(o);
             }
+            com.skyislands.film.FilmMaker.rehearse(w, said -> {   // Pull #40
+                com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.INFO).log("[SkyIslands] " + said);
+                IslandCommand.say(ctx, said);
+            });
         }
     }
 

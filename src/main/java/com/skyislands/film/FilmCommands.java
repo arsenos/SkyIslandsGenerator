@@ -14,7 +14,7 @@ import com.skyislands.social.Notice;
 
 import javax.annotation.Nonnull;
 
-/** Pull #39: /i tour (the film of the island you stand on) and /i topfilm (the three best voted ones). The first film: /welcome. */
+/** Pull #39: /i tour (the film of the island you stand on) and /i topfilm (Pull #40: the trailer, the same film a new player gets). */
 public final class FilmCommands {
 
     private FilmCommands() {
@@ -35,7 +35,7 @@ public final class FilmCommands {
 
     public static final class Top extends AbstractPlayerCommand {
         public Top() {
-            super("topfilm", "Watch the film of this week's top islands");
+            super("topfilm", "Watch the film of The Floating Isles again, with this week's top islands");
             setPermissionGroup(GameMode.Adventure);
         }
 

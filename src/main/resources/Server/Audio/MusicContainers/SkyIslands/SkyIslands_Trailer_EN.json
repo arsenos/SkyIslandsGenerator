@@ -1,0 +1,12 @@
+{
+  "Type": "SingleTrack",
+  "AudioCategory": "AudioCat_Music",
+  "Track": "Music/SkyIslands/EN_Trailer_Narrator_Cinema_1.ogg",
+  "Volume": -4,
+  "LoopCount": 1,
+  "FadeInDuration": 0,
+  "FadeOutDuration": 0.4,
+  "TransitionType": "Immediate",
+  "TransitionDuration": 0,
+  "ResumeMemoryDuration": 0
+}

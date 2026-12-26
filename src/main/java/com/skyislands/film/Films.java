@@ -97,13 +97,16 @@ public final class Films {
                  @Nonnull Function<FilmShots.Ground, List<Take>> takes) {
     }
 
-    private enum Phase {GO, LOAD, PLAY, HOME, OUT}
+    /** SHOW: the trailer, which goes by the clock of its sound ({@link Trailer}). */
+    enum Phase {GO, LOAD, PLAY, SHOW, HOME, OUT}
 
-    private static final class Film {
+    static final class Film {
         final UUID player;
         final World world;
         final List<Scene> scenes;
-        final boolean night;
+        /** Pull #40: null for the film of an island. */
+        @Nullable
+        final Trailer trailer;
         /** World thread, at the very end. */
         final Runnable after;
         /** Where they stood. */
@@ -120,14 +123,16 @@ public final class Films {
         Vector3d seat;
         Ref<EntityStore> anchor;
         long sentAt;
+        /** The time their own sky shows, or 0 for the world's. */
         long nightSeconds;
+        long reopened;
         boolean weather;
 
-        Film(UUID player, World world, List<Scene> scenes, boolean night, Runnable after, Vector3d home, Rotation3f homeLook) {
+        Film(UUID player, World world, List<Scene> scenes, @Nullable Trailer trailer, Runnable after, Vector3d home, Rotation3f homeLook) {
             this.player = player;
             this.world = world;
             this.scenes = scenes;
-            this.night = night;
+            this.trailer = trailer;
             this.after = after;
             this.home = home;
             this.homeLook = homeLook;
@@ -165,14 +170,14 @@ public final class Films {
         }
         plugin.getEventRegistry().registerGlobal(PlayerReadyEvent.class, Films::onReady);
         try {
-            // a night film: this one player's sky stays dark, whatever time it is in the world
+            // a film with its own time of day: this one player's sky stays so, whatever time it is in the world
             clock = PacketAdapters.registerOutbound((PlayerRef p, com.hypixel.hytale.protocol.Packet packet) -> {
                 if (!(packet instanceof UpdateTime t) || p == null) return false;
                 Film f = FILMS.get(p.getUuid());
                 return f != null && f.nightSeconds != 0 && t.gameTime != null && t.gameTime.seconds != f.nightSeconds;
             });
         } catch (RuntimeException | LinkageError e) {
-            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The night of the films isn't available");
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The own sky of the films isn't available");
         }
         if (ticker != null) return;
         ticker = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -189,6 +194,7 @@ public final class Films {
         PacketFilter c = clock;
         clock = null;
         if (c != null) PacketAdapters.deregisterOutbound(c);
+        for (Film f : FILMS.values()) if (f.trailer != null) f.trailer.release();
         FILMS.clear();   // whoever was watching is put back when they join again
         SOON.clear();
     }
@@ -237,15 +243,25 @@ public final class Films {
     }
 
     /** World thread. At the end they stand where they stand now. False when it couldn't start: then {@code after} is not run. */
-    static boolean play(@Nonnull PlayerRef player, @Nonnull World world, @Nonnull List<Scene> scenes, boolean night, @Nonnull Runnable after) {
+    static boolean play(@Nonnull PlayerRef player, @Nonnull World world, @Nonnull List<Scene> scenes, @Nonnull Runnable after) {
+        return !scenes.isEmpty() && play(player, world, scenes, null, after);
+    }
+
+    /** World thread. Pull #40: the trailer. At the end they stand where they stand now. */
+    static boolean play(@Nonnull PlayerRef player, @Nonnull World world, @Nonnull Trailer trailer, @Nonnull Runnable after) {
+        return play(player, world, List.of(), trailer, after);
+    }
+
+    private static boolean play(PlayerRef player, World world, List<Scene> scenes, @Nullable Trailer trailer, Runnable after) {
         Ref<EntityStore> ref = player.getReference();
-        if (scenes.isEmpty() || ref == null || !ref.isValid() || isWatching(player.getUuid())) return false;
+        if (ref == null || !ref.isValid() || isWatching(player.getUuid())) return false;
         Store<EntityStore> store = ref.getStore();
         TransformComponent t = store.getComponent(ref, TransformComponent.getComponentType());
         Player who = store.getComponent(ref, Player.getComponentType());
         if (t == null || who == null || store.getExternalData().getWorld() != world) return false;
         Vector3d at = new Vector3d(t.getPosition());
-        Film f = new Film(player.getUuid(), world, List.copyOf(scenes), night, after, at, new Rotation3f(t.getRotation()));
+        Film f = new Film(player.getUuid(), world, List.copyOf(scenes), trailer, after, at, new Rotation3f(t.getRotation()));
+        if (trailer != null) f.phase = Phase.SHOW;
         f.page = new FilmPage(player, () -> skip(f), () -> gone(f, player));
         FILMS.put(f.player, f);
         SOON.remove(f.player);
@@ -262,7 +278,6 @@ public final class Films {
         } catch (RuntimeException | LinkageError e) {
             f.hud = null;   // the bars at the bottom stay on the screen, nothing else
         }
-        if (night) night(f, player, store);
         return true;
     }
 
@@ -288,10 +303,12 @@ public final class Films {
     /** The page went away by itself. Right after a trip through the sky it may be the game that closed it: then it opens again. */
     private static void gone(Film f, PlayerRef player) {
         if (f.leaving || FILMS.get(f.player) != f) return;
-        if (System.currentTimeMillis() - f.sentAt > 1_500) {
+        long now = System.currentTimeMillis();
+        if (now - f.sentAt > 1_500 || now - f.reopened < 3_000) {   // the trailer travels every few seconds: a second Esc always counts
             f.skipped = true;
             return;
         }
+        f.reopened = now;
         f.world.execute(() -> {
             Ref<EntityStore> ref = player.getReference();
             if (f.leaving || FILMS.get(f.player) != f || ref == null || !ref.isValid() || OpenPages.anyOpen(player)) return;
@@ -328,6 +345,7 @@ public final class Films {
         if (ref == null || !ref.isValid()) {   // left the game: put back when they return
             FILMS.remove(f.player, f);
             removeAnchor(f);
+            if (f.trailer != null) f.trailer.release();
             return;
         }
         Store<EntityStore> store = ref.getStore();
@@ -395,6 +413,7 @@ public final class Films {
                 long open = (in - BLACK_MS) / STEP_MS, close = (all - in) / STEP_MS;
                 show(f, p, in < BLACK_MS ? FilmPage.BLACK : (int) Math.max(0, FilmPage.BLACK - 1 - Math.min(open, close)), f.words);
             }
+            case SHOW -> f.trailer.step(f, p, ref, store, now);
             case HOME -> {
                 boolean there = near(store, ref, new double[]{f.home.x, f.home.y, f.home.z});
                 if (!there && now - f.sentAt > 3_000) send(f, store, ref, f.home, f.homeLook, now);
@@ -416,7 +435,7 @@ public final class Films {
         }
     }
 
-    private static void show(Film f, PlayerRef p, int dark, FilmPage.Words words) {
+    static void show(Film f, PlayerRef p, int dark, FilmPage.Words words) {
         if (OpenPages.isOpen(p, f.page)) f.page.show(dark, words);
     }
 
@@ -424,16 +443,21 @@ public final class Films {
         Take t = f.takes.get(f.take);
         f.words = t.words().get();
         show(f, p, FilmPage.BLACK, f.words);
+        camera(p, t.shot());
+        f.next(Phase.PLAY);
+    }
+
+    /** The camera flies this path from now on. */
+    static void camera(PlayerRef p, FilmShots.Shot shot) {
         CameraSequenceBuilder camera = new CameraSequenceBuilder().addFlag((byte) 1).addFlag((byte) 2);   // no steering, and they don't see themselves
         FilmShots.Key last = null;
-        for (FilmShots.Key k : t.shot().keys()) {
+        for (FilmShots.Key k : shot.keys()) {
             camera.keyframeLookingAt(new Vector3d(k.x(), k.y(), k.z()), new Vector3d(k.lookX(), k.lookY(), k.lookZ()), (float) Math.max(0.02, k.seconds()), EasingType.Linear);
             last = k;
         }
         // stays there in the black until the next shot takes over, also when that one has to wait for land
         if (last != null) camera.keyframeLookingAt(new Vector3d(last.x(), last.y(), last.z()), new Vector3d(last.lookX(), last.lookY(), last.lookZ()), 12f, EasingType.Linear);
         camera.sendTo(p);
-        f.next(Phase.PLAY);
     }
 
     private static void nextScene(Film f, PlayerRef p, Ref<EntityStore> ref, Store<EntityStore> store, long now) {
@@ -441,13 +465,15 @@ public final class Films {
         else homeward(f, p, ref, store, now);
     }
 
-    private static void homeward(Film f, PlayerRef p, Ref<EntityStore> ref, Store<EntityStore> store, long now) {
+    /** Black, and back to where they stood. */
+    static void homeward(Film f, PlayerRef p, Ref<EntityStore> ref, Store<EntityStore> store, long now) {
         f.words = FilmPage.Words.NONE;
+        if (f.trailer != null) f.trailer.stop(p, ref, store);
         show(f, p, FilmPage.BLACK, f.words);
         weather(f, p, ref, store, null);
         dropSeat(f, p);
         if (f.moved) {
-            send(f, store, ref, f.home, f.homeLook, now);
+            if (f.trailer == null || !f.trailer.sentHome()) send(f, store, ref, f.home, f.homeLook, now);   // else they went under the last screen
             f.next(Phase.HOME);
         } else {
             release(f, p, store, ref);
@@ -469,8 +495,12 @@ public final class Films {
         f.leaving = true;
         GRACE.put(f.player, System.currentTimeMillis() + GRACE_MS);
         Ref<EntityStore> ref = p.getReference();
-        if (ref == null || !ref.isValid()) return;
+        if (ref == null || !ref.isValid()) {
+            if (f.trailer != null) f.trailer.release();
+            return;
+        }
         Store<EntityStore> store = ref.getStore();
+        if (f.trailer != null) f.trailer.stop(p, ref, store);
         if (f.phase != Phase.OUT) {
             weather(f, p, ref, store, null);
             release(f, p, store, ref);
@@ -481,19 +511,28 @@ public final class Films {
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The bars didn't come back after a film");
         }
-        if (f.night) day(f, p, store);
+        day(f, p, store);
         if (OpenPages.isOpen(p, f.page)) OpenPages.close(p, f.page);
         if (after) f.after.run();
     }
 
     // ------------------------------------------------------------------ the seat above an island
 
-    private static void send(Film f, Store<EntityStore> store, Ref<EntityStore> ref, Vector3d to, @Nullable Rotation3f look, long now) {
+    /** The player goes to a seat, or under the last screen back home. */
+    static void sit(Film f, PlayerRef p, Store<EntityStore> store, Ref<EntityStore> ref, @Nullable Vector3d seat, long now) {
+        dropSeat(f, p);
+        if (!f.moved) remember(f);
+        f.moved = true;
+        f.seat = seat == null ? null : new Vector3d(seat);
+        send(f, store, ref, seat == null ? f.home : f.seat, seat == null ? f.homeLook : null, now);
+    }
+
+    static void send(Film f, Store<EntityStore> store, Ref<EntityStore> ref, Vector3d to, @Nullable Rotation3f look, long now) {
         store.putComponent(ref, Teleport.getComponentType(), Teleport.createForPlayer(f.world, new Transform(new Vector3d(to), look == null ? new Rotation3f() : new Rotation3f(look))));
         f.sentAt = now;
     }
 
-    private static boolean near(Store<EntityStore> store, Ref<EntityStore> ref, double[] at) {
+    static boolean near(Store<EntityStore> store, Ref<EntityStore> ref, double[] at) {
         TransformComponent t = store.getComponent(ref, TransformComponent.getComponentType());
         return t != null && Math.hypot(t.getPosition().x() - at[0], t.getPosition().z() - at[2]) < THERE;
     }
@@ -504,7 +543,7 @@ public final class Films {
     }
 
     /** Keeps them in the invisible seat; without one, they're put back there again and again. */
-    private static void hold(Film f, PlayerRef p, Ref<EntityStore> ref, Store<EntityStore> store, long now) {
+    static void hold(Film f, PlayerRef p, Ref<EntityStore> ref, Store<EntityStore> store, long now) {
         if (f.seat == null) return;
         TransformComponent t = store.getComponent(ref, TransformComponent.getComponentType());
         if (t == null) return;
@@ -544,10 +583,11 @@ public final class Films {
 
     // ------------------------------------------------------------------ night and mist, for one player
 
-    private static void night(Film f, PlayerRef p, Store<EntityStore> store) {
+    /** This player's own time of day, in hours, until {@link #day}. */
+    static void sky(Film f, PlayerRef p, Store<EntityStore> store, double hour) {
         try {
             WorldTimeResource time = store.getResource(WorldTimeResource.getResourceType());
-            Instant dark = time.getGameDateTime().withHour(23).withMinute(30).withSecond(0).withNano(0).toInstant(WorldTimeResource.ZONE_OFFSET);
+            Instant dark = time.getGameDateTime().withHour(0).withMinute(0).withSecond(0).withNano(0).plusSeconds((long) (hour * 3600)).toInstant(WorldTimeResource.ZONE_OFFSET);
             f.nightSeconds = dark.getEpochSecond();
             p.getPacketHandler().writeNoCache(new UpdateTime(new InstantData(f.nightSeconds, 0)));
         } catch (RuntimeException | LinkageError e) {
@@ -563,7 +603,7 @@ public final class Films {
         p.getPacketHandler().writeNoCache(new UpdateTime(new InstantData(real.getEpochSecond(), real.getNano())));
     }
 
-    private static void weather(Film f, PlayerRef p, Ref<EntityStore> ref, Store<EntityStore> store, @Nullable String id) {
+    static void weather(Film f, PlayerRef p, Ref<EntityStore> ref, Store<EntityStore> store, @Nullable String id) {
         if (id == null && !f.weather) return;
         try {
             WeatherTracker w = store.getComponent(ref, WeatherTracker.getComponentType());
@@ -599,7 +639,8 @@ public final class Films {
         try {
             PlayerRef p = event.getPlayer().getPlayerRef();
             if (p == null) return;
-            FILMS.remove(p.getUuid());
+            Film was = FILMS.remove(p.getUuid());
+            if (was != null && was.trailer != null) was.trailer.release();
             double[] at = BACK.get(p.getUuid());
             World w = p.getWorldUuid() == null ? null : Universe.get().getWorld(p.getWorldUuid());
             if (at == null || !IslandService.isSkyWorld(w)) return;

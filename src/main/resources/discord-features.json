@@ -897,13 +897,26 @@
      "icon": "🎬",
      "en": {
       "name": "Island films",
-      "text": "The first time you visit an island, the camera flies around it. Again any time with `/i tour`. `/i topfilm` flies past this week's three best voted islands."
+      "text": "The first time you visit an island, the camera flies around it. Again any time with `/i tour`."
      },
      "fr": {
       "name": "Films des îles",
-      "text": "À ta première visite d'une île, la caméra vole autour. Revois-le quand tu veux avec `/i tour`. `/i topfilm` survole les trois îles les mieux votées de la semaine."
+      "text": "À ta première visite d'une île, la caméra vole autour. Revois-le quand tu veux avec `/i tour`."
      },
      "since": "0.30.0",
+     "state": "ok"
+    },
+    {
+     "icon": "🎥",
+     "en": {
+      "name": "The film of The Floating Isles",
+      "text": "One minute with a voice and music: the lobby, the market and this week's six best voted islands, live from the game. New players see it when they arrive; `/i topfilm` plays it again."
+     },
+     "fr": {
+      "name": "Le film de The Floating Isles",
+      "text": "Une minute avec une voix et de la musique : le départ, le marché et les six îles les mieux votées de la semaine, en direct du jeu. Les nouveaux le voient en arrivant ; `/i topfilm` le rejoue."
+     },
+     "since": "0.31.0",
      "state": "ok"
     },
     {

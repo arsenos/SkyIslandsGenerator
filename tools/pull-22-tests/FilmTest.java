@@ -48,7 +48,60 @@ public final class FilmTest {
                 worst >= 4 && sight > (s.what() == FilmShots.What.WHOLE ? -20 : -4) && jump < 6);
     }
 
-    public static void main(String[] a) {
+    /** Pull #40: the cuts, the islands in them, the subtitles and the cameras. */
+    private static void trailer() throws Exception {
+        List<TrailerPlan.Cut> cuts = TrailerPlan.CUTS;
+        boolean chain = cuts.get(0).at() == 0 && cuts.get(cuts.size() - 1).until() == TrailerPlan.CARD;
+        for (int i = 1; i < cuts.size(); i++) chain &= cuts.get(i).at() == cuts.get(i - 1).until();
+        check("trailer: the cuts follow each other from 0 to the last screen", chain);
+        check("trailer: takes of 3 to 8 seconds", cuts.stream().allMatch(c -> c.seconds() > 2.9 && c.seconds() < 8));
+        check("trailer: the lobby and the market come first", cuts.get(1).where() == TrailerPlan.LOBBY && cuts.get(2).where() == TrailerPlan.MARKET && cuts.get(3).where() == 0);
+        check("trailer: which cut when", TrailerPlan.cutAt(-0.1) == 0 && TrailerPlan.cutAt(7.49) == 0 && TrailerPlan.cutAt(7.5) == 1 && TrailerPlan.cutAt(59.27) == cuts.size() - 1 && TrailerPlan.cutAt(59.28) == -1);
+        for (int n = 0; n <= 8; n++) {
+            StringBuilder s = new StringBuilder();
+            boolean ok = true;
+            for (int slot = 0; slot < 6; slot++) {
+                int r = TrailerPlan.rank(slot, n);
+                s.append(r).append(TrailerPlan.placed(slot, n) ? "! " : " ");
+                ok &= n == 0 ? r == -1 : r >= 0 && r < n && (!TrailerPlan.placed(slot, n) || r == 5 - slot);
+            }
+            check("trailer: " + n + " islands: " + s.toString().trim(), ok && (n == 0 || TrailerPlan.rank(5, n) == 0));
+        }
+        for (String file : new String[]{FilmMaker.WORDS_EN, FilmMaker.WORDS_FR}) {
+            String srt = new String(FilmTest.class.getResourceAsStream(file).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            List<TrailerPlan.Line> lines = TrailerPlan.subtitles(srt);
+            boolean order = true;
+            for (int i = 0; i < lines.size(); i++) order &= lines.get(i).from() < lines.get(i).to() && (i == 0 || lines.get(i).from() >= lines.get(i - 1).to());
+            check(file + ": " + lines.size() + " lines, in order, over before the last screen", lines.size() == 15 && order && lines.get(14).to() < TrailerPlan.CARD);
+            check(file + ": every line fits", lines.stream().allMatch(l -> l.one().length() <= 60 && l.two().length() <= 60));
+            check(file + ": its sound is there and is Ogg Vorbis", ogg("/Common/Music/SkyIslands/" + file.substring(6).replace(".srt", ".ogg")));
+        }
+        check("subtitles: two lines, Windows line ends and a mark at the start", TrailerPlan.subtitles("\uFEFF1\r\n00:00:01,500 --> 00:00:02,000\r\nOne\r\nTwo\r\n\r\n2\r\n00:01:00.000 --> 00:01:01.000\r\nThree\r\n")
+                .equals(List.of(new TrailerPlan.Line(1.5, 2, "One", "Two"), new TrailerPlan.Line(60, 61, "Three", ""))));
+        for (int radius : new int[]{40, 100, 200, 700}) for (int hill : new int[]{0, 60}) for (boolean village : new boolean[]{false, true}) {
+            FilmShots.Ground g = island(radius, hill, village);
+            double[] spawn = {0.5, g.top(0, 0) + 1, 0.5};
+            for (int i = 0; i < cuts.size(); i++) {
+                FilmShots.Shot s = TrailerPlan.shot(cuts.get(i), g, spawn, radius * 2, radius + i * 2.4);
+                String name = "trailer " + radius + "/" + hill + (village ? "/village " : " ") + cuts.get(i).move();
+                if (s.what() != FilmShots.What.SKY) path(name, g, s);
+                else check(name + ": in the open", s.keys().stream().allMatch(k -> g.top((int) Math.floor(k.x()), (int) Math.floor(k.z())) == FilmShots.Ground.NONE
+                        || g.top((int) Math.floor(k.x()), (int) Math.floor(k.z())) < k.y() - 3));
+                check(name + ": as long as its cut, within reach", Math.abs(s.seconds() - cuts.get(i).seconds()) < 0.01 && s.keys().stream().allMatch(k -> Math.hypot(k.x(), k.z()) <= FilmShots.REACH + 20 && k.y() < 319 && k.y() > 1));
+                FilmShots.Shot late = FilmShots.after(s, 1.1);
+                check(name + ": a late start ends at the same moment", late.keys().get(0).seconds() == 0 && Math.abs(late.seconds() - (s.seconds() - 1.1)) < 0.25);
+            }
+        }
+    }
+
+    private static boolean ogg(String file) throws Exception {
+        try (java.io.InputStream in = FilmTest.class.getResourceAsStream(file)) {
+            byte[] b = in == null ? new byte[0] : in.readNBytes(64);
+            return b.length == 64 && new String(b, 0, 4).equals("OggS") && new String(b, 28, 7, java.nio.charset.StandardCharsets.ISO_8859_1).endsWith("vorbis");
+        }
+    }
+
+    public static void main(String[] a) throws Exception {
         for (int radius : new int[]{40, 100, 200, 700}) {
             for (int hill : new int[]{0, 60}) {
                 for (boolean village : new boolean[]{false, true}) {
@@ -74,6 +127,7 @@ public final class FilmTest {
             public boolean made(int x, int z) { return false; }
         };
         check("land that isn't loaded gives a film too", FilmShots.tour(nothing, new double[]{0, 150, 0}, 300, 10, 5).size() >= 3);
+        trailer();
         if (bad > 0) System.exit(1);
     }
 }

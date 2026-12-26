@@ -79,6 +79,13 @@ public final class KeepLoaded {
         }
     }
 
+    /** Pull #40: holds this section too, beside what the owner holds already; {@link #release} lets go of all of them. */
+    public static synchronized void also(@Nonnull Object owner, @Nonnull World world, int bx, int by, int bz) {
+        int y = Math.clamp(by, 0, 319);
+        long k = key(bx, y, bz);
+        if (OWNERS.computeIfAbsent(owner, o -> new Held(world)).keys.add(k)) inc(world, k, bx, y, bz);
+    }
+
     public static synchronized void release(@Nonnull Object owner) {
         Held h = OWNERS.remove(owner);
         if (h == null) return;

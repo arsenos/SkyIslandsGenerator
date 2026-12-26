@@ -35,6 +35,8 @@ public final class IslandMusic {
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     /** What we made each player hear. Nobody here: hands off, so a song staff forces with the game's own command stays. */
     private static final Map<UUID, Integer> HEARS = new ConcurrentHashMap<>();
+    /** Pull #40: the sound of the trailer goes before everything, also for who switched the islands' songs off. */
+    private static final Map<UUID, Integer> FILM = new ConcurrentHashMap<>();
     private static ScheduledExecutorService ticker;
     private static volatile boolean warned;
 
@@ -60,11 +62,23 @@ public final class IslandMusic {
         if (ticker != null) ticker.shutdownNow();
         ticker = null;
         HEARS.clear();
+        FILM.clear();
+    }
+
+    /** World thread. From now on this player hears only this container (made for films); null = what belongs to where they stand. */
+    public static void film(@Nonnull PlayerRef p, @Nonnull World w, @javax.annotation.Nullable String container) {
+        if (container == null) {
+            if (FILM.remove(p.getUuid()) == null) return;
+        } else {
+            FILM.put(p.getUuid(), Math.max(0, MusicContainer.getAssetMap().getIndex(container)));
+        }
+        hear(p, w);
     }
 
     private static void tick() {
         try {
             HEARS.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
+            FILM.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
             for (World w : Universe.get().getWorlds().values()) {
                 if (w.getPlayerCount() == 0) continue;
                 w.execute(() -> {
@@ -92,7 +106,10 @@ public final class IslandMusic {
     static void hear(@Nonnull PlayerRef p, @Nonnull World w) {
         Integer now = HEARS.get(p.getUuid());
         int want = 0;
-        if (IslandService.isSkyWorld(w) && !SocialStore.player(p.getUuid().toString()).musicOff) {
+        Integer film = FILM.get(p.getUuid());
+        if (film != null) {
+            want = film;
+        } else if (IslandService.isSkyWorld(w) && !SocialStore.player(p.getUuid().toString()).musicOff) {
             IslandPlot plot = Chat.islandUnder(p);
             Songs.Song s = plot == null ? null : Songs.byId(songOf(plot));
             if (s != null) want = Math.max(0, MusicContainer.getAssetMap().getIndex(s.id()));   // a song that isn't there any more: silence of ours, the game's music
@@ -118,6 +135,11 @@ public final class IslandMusic {
     static void play(@Nonnull IslandPlot plot, @Nonnull String song) {
         SocialStore.island(plot.id()).song = song;
         SocialStore.saveIslands();
+    }
+
+    /** Whether the game has this container. */
+    public static boolean known(@Nonnull String container) {
+        return MusicContainer.getAssetMap().getIndex(container) > 0;
     }
 
     /** The songs this server really has. */

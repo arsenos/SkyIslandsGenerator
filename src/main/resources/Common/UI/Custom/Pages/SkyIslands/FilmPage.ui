@@ -12,11 +12,14 @@ Group #Dark2 { Anchor: (Full: 0); Background: #04051A(0.6); Visible: false; }
 Group #Dark3 { Anchor: (Full: 0); Background: #04051A(0.85); Visible: false; }
 Group #Dark4 { Anchor: (Full: 0); Background: #04051A; }
 
-Group #Title {
-  Anchor: (Left: 0, Right: 0, Top: 150, Height: 190);
+// Pull #40: the sign of a top island in the trailer: its place, its name, whose it is and its votes
+Group #Sign {
+  Anchor: (Left: 60, Bottom: 178, Width: 620, Height: 132);
   Visible: false;
-  Label #TitleText { Anchor: (Left: 0, Right: 0, Top: 0, Height: 110); Style: LabelStyle(FontName: "Secondary", FontSize: 72, TextColor: $S.@Title, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center); }
-  Group { Anchor: (Left: 0, Right: 0, Top: 116, Height: 40); LayoutMode: Center; $S.@GearRule { @Anchor = (Width: 640); } }
+  Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14);
+  Label #Place { Anchor: (Left: 40, Right: 40, Top: 14, Height: 28); Style: (...$S.@SectionLabel, FontSize: 18); }
+  Label #Name { Anchor: (Left: 40, Right: 40, Top: 42, Height: 44); Style: LabelStyle(FontName: "Secondary", FontSize: 30, TextColor: $S.@Name, RenderBold: true, VerticalAlignment: Center, MinShrinkTextToFitFontSize: 14); }
+  Label #By { Anchor: (Left: 40, Right: 40, Top: 86, Height: 30); Style: LabelStyle(FontSize: 18, TextColor: $S.@Small, VerticalAlignment: Center, MinShrinkTextToFitFontSize: 12); }
 }
 
 Group #Words {
@@ -24,6 +27,33 @@ Group #Words {
   Label #Small { Anchor: (Left: 0, Right: 0, Top: 0, Height: 30); Style: (...$S.@SectionLabel, FontSize: 18, HorizontalAlignment: Center); }
   Label #One { Anchor: (Left: 0, Right: 0, Top: 32, Height: 44); Style: LabelStyle(FontName: "Secondary", FontSize: 28, TextColor: $S.@Name, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center); }
   Label #Two { Anchor: (Left: 0, Right: 0, Top: 78, Height: 40); Style: LabelStyle(FontSize: 24, TextColor: $S.@Name, HorizontalAlignment: Center, VerticalAlignment: Center); }
+}
+
+// Pull #40: the trailer's last screen, over everything: logo, name, slogan. The two pictures: tools/clockwork/EndCard.java
+Group #Card {
+  Anchor: (Full: 0);
+  Visible: false;
+  Background: #000004;
+  Group { Anchor: (Left: 256, Top: 404, Width: 4, Height: 4); Background: #474475; }
+  Group { Anchor: (Left: 1724, Top: 244, Width: 4, Height: 4); Background: #2A2860; }
+  Group { Anchor: (Left: 100, Top: 636, Width: 4, Height: 4); Background: #474475; }
+  Group { Anchor: (Left: 1460, Top: 180, Width: 4, Height: 4); Background: #474475; }
+  Group { Anchor: (Left: 160, Top: 240, Width: 4, Height: 4); Background: #8E8ACB; }
+  Group { Anchor: (Left: 204, Top: 652, Width: 4, Height: 4); Background: #8E8ACB; }
+  Group { Anchor: (Left: 196, Top: 340, Width: 4, Height: 4); Background: #8E8ACB; }
+  Group { Anchor: (Left: 120, Top: 524, Width: 4, Height: 4); Background: #D6D1F7; }
+  Group { Anchor: (Left: 276, Top: 332, Width: 4, Height: 4); Background: #474475; }
+  Group { Anchor: (Left: 348, Top: 216, Width: 4, Height: 4); Background: #2A2860; }
+  Group { Anchor: (Left: 372, Top: 432, Width: 4, Height: 4); Background: #D6D1F7; }
+  Group { Anchor: (Left: 1768, Top: 528, Width: 4, Height: 4); Background: #474475; }
+  Group { Anchor: (Left: 1380, Top: 556, Width: 4, Height: 4); Background: #474475; }
+  Group { Anchor: (Left: 20, Top: 256, Width: 4, Height: 4); Background: #8E8ACB; }
+  Group { Anchor: (Left: 1360, Top: 300, Width: 4, Height: 4); Background: #D6D1F7; }
+
+  Group { Anchor: (Width: 744, Height: 628, Top: 40); Background: "TrailerLogo.png"; }
+  Group { Anchor: (Width: 1176, Height: 135, Top: 716); Background: "TrailerName.png"; }
+  Label #Slogan { Anchor: (Left: 0, Right: 0, Top: 886, Height: 70); Style: LabelStyle(FontName: "Secondary", FontSize: 40, TextColor: #FFFFFF, HorizontalAlignment: Center, VerticalAlignment: Center); }
+  Label #Question { Anchor: (Left: 0, Right: 0, Top: 960, Height: 70); Style: LabelStyle(FontName: "Secondary", FontSize: 44, TextColor: $S.@Teal, HorizontalAlignment: Center, VerticalAlignment: Center); }
 }
 
 Group { Anchor: (Right: 28, Top: 6, Width: 190, Height: 60); $S.@SmallCopperKey #Skip { @Text = "Skip"; @Anchor = (Left: 0, Top: 6, Width: 190); } }

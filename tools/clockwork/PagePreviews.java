@@ -189,10 +189,11 @@ public class PagePreviews {
         for (int k = 0; k < 2; k++) {
             open("FilmPage");
             ui.set("#Dark4.Visible", false).set("#Skip.Text", t("Skip"));
-            if (k == 0) ui.set("#Small.Text", t("First place")).set("#One.Text", "Cloudhaven").set("#Two.Text", (fr ? "Île de Miri" : "Island of Miri") + "  |  12 votes");
-            else ui.set("#Title.Visible", true).set("#TitleText.Text", "The Floating Isles").set("#One.Text", fr ? "Au bord des nuages, un pont suspendu…" : "Now open your eyes. The lanterns are bright.")
-                    .set("#Two.Text", fr ? "Et le vent demande : et toi, qui seras-tu ?" : "Who will you be, up here, tonight?");
-            save(k == 0 ? "39 film top" : "39 film first");
+            // Pull #40: the sign of a top island, and the trailer's last screen
+            if (k == 0) ui.set("#Sign.Visible", true).set("#Place.Text", t("First place")).set("#Name.Text", "Cloudhaven").set("#By.Text", (fr ? "Île de Miri" : "Island of Miri") + "  |  12 votes")
+                    .set("#One.Text", fr ? "un rêve de bâtisseur," : "a builder's dream, roleplayed to life.").set("#Two.Text", fr ? "où chaque rôle prend vie." : "");
+            else ui.set("#Card.Visible", true).set("#Slogan.Text", fr ? "Le rêve des bâtisseurs, où chaque rôle prend vie." : "A Builder's Dream, Roleplayed to Life.").set("#Question.Text", fr ? "Et toi, qui seras-tu ?" : "Who Will You Be?");
+            save(k == 0 ? "40 trailer island" : "40 trailer end");
         }
         open("GuestBookPage");
         ui.set("#PageTitle.Text", t("Guest book") + ": Cloudhaven").set("#NoteLabel.Text", t("Your note")).set("#Write.Visible", true).set("#Save.Visible", true).set("#Save.Text", t("Change my note"));

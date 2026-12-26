@@ -1,19 +1,13 @@
 {
-  "version": "0.30.0",
+  "version": "0.31.0",
   "en": [
-    "Films! The first time you visit an island, the camera flies around it. See it again with /i tour.",
-    "Top islands has a film too: this week's three best voted islands, as they are right now.",
-    "Pick a song for your island with /i music. Everybody there hears it.",
-    "Guest books: leave a note on every island you visit. Island info, Guest book.",
-    "By day, leaves fall from the trees and butterflies fly over the flowers.",
-    "New here, or curious? /welcome shows the new arrival, from the first film to the boat."
+    "The Floating Isles has its own film! One minute with a voice and music: the lobby, the market and this week's six best voted islands, live.",
+    "Watch it any time: Top islands, Watch the film, or /i topfilm. Skip or Esc ends it.",
+    "Want your island in it? Collect votes: the film changes by itself every week."
   ],
   "fr": [
-    "Des films ! À ta première visite d'une île, la caméra vole autour. Revois-le avec /i tour.",
-    "Les meilleures îles ont aussi leur film : les trois mieux votées de la semaine, comme elles sont en ce moment.",
-    "Choisis une chanson pour ton île avec /i music. Tout le monde l'entend sur place.",
-    "Livres d'or : laisse un mot sur chaque île que tu visites. Infos de l'île, Livre d'or.",
-    "Le jour, des feuilles tombent des arbres et des papillons volent au-dessus des fleurs.",
-    "Tu veux revoir l'arrivée ? /welcome la montre en entier, du premier film au bateau."
+    "The Floating Isles a son film ! Une minute avec une voix et de la musique : le départ, le marché et les six îles les mieux votées de la semaine, en direct.",
+    "Regarde-le quand tu veux : Meilleures îles, Voir le film, ou /i topfilm. Passer ou Échap l'arrête.",
+    "Tu veux y voir ton île ? Récolte des votes : le film change tout seul chaque semaine."
   ]
 }
