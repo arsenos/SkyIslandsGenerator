@@ -248,6 +248,7 @@ public final class IslandService {
                 // partnerships and chest/visit trust of a deleted island go with it
                 com.skyislands.protect.Partners.forgetIsland(done.id());
                 com.skyislands.social.SocialStore.forgetIsland(done.id());
+                com.skyislands.social.GuestBook.forgetIsland(done.id());   // Pull #39
                 com.skyislands.moderation.IslandTrust.forgetIsland(done.id());
                 com.skyislands.cards.Cards.forgetIsland(done.id());   // Pull #22
             } catch (Throwable t) {
@@ -481,6 +482,7 @@ public final class IslandService {
             try {
                 // held above an island being built (watch it build): let go first, in this same tick
                 com.skyislands.build.BuildSpectator.releaseHold(player);
+                com.skyislands.film.Films.movedAway(player, where.getPosition());   // Pull #39
             } catch (Throwable t) {
                 LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Could not release a build watcher before teleporting");
             }

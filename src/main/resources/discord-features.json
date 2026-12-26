@@ -894,6 +894,58 @@
      "state": "ok"
     },
     {
+     "icon": "🎬",
+     "en": {
+      "name": "Island films",
+      "text": "The first time you visit an island, the camera flies around it. Again any time with `/i tour`. `/i topfilm` flies past this week's three best voted islands."
+     },
+     "fr": {
+      "name": "Films des îles",
+      "text": "À ta première visite d'une île, la caméra vole autour. Revois-le quand tu veux avec `/i tour`. `/i topfilm` survole les trois îles les mieux votées de la semaine."
+     },
+     "since": "0.30.0",
+     "state": "ok"
+    },
+    {
+     "icon": "📖",
+     "en": {
+      "name": "Guest book",
+      "text": "Leave a note on every island you visit: Island info, Guest book, or `/i guestbook`. You can change it later."
+     },
+     "fr": {
+      "name": "Livre d'or",
+      "text": "Laisse un mot sur chaque île que tu visites : Infos de l'île, Livre d'or, ou `/i guestbook`. Tu peux le changer plus tard."
+     },
+     "since": "0.30.0",
+     "state": "ok"
+    },
+    {
+     "icon": "🎵",
+     "en": {
+      "name": "Island music",
+      "text": "Pick a song for your island with `/i music`. Everybody there hears it. You can also switch island music off just for you."
+     },
+     "fr": {
+      "name": "Musique de l'île",
+      "text": "Choisis une chanson pour ton île avec `/i music`. Tout le monde l'entend sur place. Tu peux aussi couper la musique des îles juste pour toi."
+     },
+     "since": "0.30.0",
+     "state": "ok"
+    },
+    {
+     "icon": "🦋",
+     "en": {
+      "name": "Leaves and butterflies",
+      "text": "By day, leaves fall from the trees and butterflies fly over the flowers."
+     },
+     "fr": {
+      "name": "Feuilles et papillons",
+      "text": "Le jour, des feuilles tombent des arbres et des papillons volent au-dessus des fleurs."
+     },
+     "since": "0.30.0",
+     "state": "ok"
+    },
+    {
      "icon": "🎲",
      "en": {
       "name": "Surprise visit",

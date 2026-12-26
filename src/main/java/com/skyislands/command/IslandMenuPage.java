@@ -60,6 +60,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             new Entry("#Visitors", "Visitors", "island visitors"),
             new Entry("#Log", "Block log", "island log"),
             new Entry("#Border", "Show my border", "island border"),
+            new Entry("#Music", "Island music", "island music"),   // Pull #39
             new Entry("#Characters", "Character Cards", "island character"),
             new Entry("#Card", "Island Cards", "island card"),
             new Entry("#List", "Islands to visit", "island list"),

@@ -509,7 +509,7 @@ public final class RideService {
             gotOff(r.playerUuid());
             removeMount(p, r);
             // watching an island being built: BuildSpectator puts them back on a new anchor
-            if (com.skyislands.build.BuildSpectator.isWatching(r.playerUuid())) continue;
+            if (com.skyislands.build.BuildSpectator.isWatching(r.playerUuid()) || com.skyislands.film.Films.isWatching(r.playerUuid())) continue;
             landOnNearestIsland(p);
         }
     }
@@ -610,7 +610,7 @@ public final class RideService {
                 // They used the dismount key (or something else took them off).
                 RIDERS.remove(r.playerUuid());
                 gotOff(r.playerUuid());
-                if (!com.skyislands.build.BuildSpectator.isWatching(r.playerUuid())) {   // watchers are seated again
+                if (!com.skyislands.build.BuildSpectator.isWatching(r.playerUuid()) && !com.skyislands.film.Films.isWatching(r.playerUuid())) {   // watchers are seated again
                     p.sendMessage(com.skyislands.social.Fr.raw(p, "[Sky Islands] You have stepped off. Open your glider to descend gently."));
                 }
             }

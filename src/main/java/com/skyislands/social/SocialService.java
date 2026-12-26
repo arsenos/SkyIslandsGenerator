@@ -92,6 +92,11 @@ public final class SocialService {
         protection = new IslandProtection(islandService.registry());
         Path dir = plugin.getDataDirectory();
         SocialStore.load(dir);
+        try {
+            GuestBook.load(dir);   // Pull #39
+        } catch (java.io.IOException e) {
+            SocialStore.LOG.at(java.util.logging.Level.WARNING).withCause(e).log("[SkyIslands] The guest books start empty");
+        }
         SocialConfig.load(dir.resolve("social.json"));
         ChatChannels.load(dir.resolve("chat-channels.json"));   // Pull #14 (item 4)
         DailyReward.load(dir);

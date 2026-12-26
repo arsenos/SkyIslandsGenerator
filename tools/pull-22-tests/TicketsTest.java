@@ -97,7 +97,7 @@ public class TicketsTest {
         JsonObject hello = heard.poll(10, TimeUnit.SECONDS);
         while (hello != null && hello.get("op").getAsInt() != 2) hello = heard.poll(10, TimeUnit.SECONDS);
         ok("says who it is, and listens to nothing", hello != null && hello.getAsJsonObject("d").get("token").getAsString().equals(TOKEN) && hello.getAsJsonObject("d").get("intents").getAsInt() == 0);
-        ok("one post per language, in the channels with the right names (after a 'too fast')", soon(() -> to("POST", "/channels/1[12]/messages").size() == 2) && logs.stream().anyMatch(l -> l.contains("on: buttons in 2")));
+        ok("one post per language, in the channels with the right names (after a 'too fast')", soon(() -> to("POST", "/channels/1[12]/messages").size() == 2 && List.copyOf(logs).stream().anyMatch(l -> l.contains("on: buttons in 2"))));
         String en = to("POST", "/channels/11/messages").get(0)[2], fr = to("POST", "/channels/12/messages").get(0)[2];
         ok("the post has the two buttons, each in its language", en.contains("Report a bug") && en.contains("Report a player") && !en.contains("Signaler") && fr.contains("Signaler un bogue") && fr.contains("Signaler un joueur") && !fr.contains("Report"));
         ok("still there: heartbeats", soon(() -> heard.stream().anyMatch(h -> h.get("op").getAsInt() == 1)));

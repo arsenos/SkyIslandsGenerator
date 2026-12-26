@@ -255,7 +255,48 @@ public final class ArrivalService {
 
     /** True while this player is on (or jumping off) the arrival boat. */
     public static boolean isArriving(@Nonnull UUID player) {
-        return FLIGHTS.containsKey(player);
+        Long until = INTRO.get(player);
+        return FLIGHTS.containsKey(player) || until != null && until > System.currentTimeMillis();
+    }
+
+    /** Pull #39: players who are at the language menu or in the first film, before the boat. Until when, at most. */
+    private static final Map<UUID, Long> INTRO = new ConcurrentHashMap<>();
+    private static final long INTRO_MS = 5 * 60_000L, LANGUAGE_DELAY_MS = 500L;
+
+    /**
+     * Pull #39 (Sam, Dec 26): what a new player goes through, in this order: the language menu, before anything else; the film, with the poem in
+     * that language; the boat; the Welcome page. /welcome replays all of it. Answers a line for the command, or "" when it goes ahead.
+     */
+    @Nonnull
+    public static String begin(@Nonnull PlayerRef player, @Nonnull World world, boolean replay) {
+        if (service == null) return "The arrival isn't installed.";
+        UUID id = player.getUuid();
+        if (replay) {
+            String no = com.skyislands.film.Films.refusal(player, world);
+            if (no != null) return no;
+        }
+        INTRO.put(id, System.currentTimeMillis() + INTRO_MS);
+        IN_FLIGHT.add(id.toString());   // who leaves in the middle is set down in the lobby next time, and still picks a language there
+        saveState();
+        Runnable open = () -> world.execute(() -> {
+            if (INTRO.containsKey(id)) com.skyislands.social.LanguagePage.openFirst(service, player, () -> com.skyislands.film.FilmMaker.first(player, world, () -> boat(player, world, replay)));
+        });
+        ScheduledExecutorService t = ticker;
+        if (t == null || replay) open.run();
+        else t.schedule(open, LANGUAGE_DELAY_MS, TimeUnit.MILLISECONDS);
+        return "";
+    }
+
+    /** World thread, after the film. */
+    private static void boat(PlayerRef player, World world, boolean replay) {
+        INTRO.remove(player.getUuid());
+        if (config.enabled) {
+            start(player, world, replay);
+            return;
+        }
+        IN_FLIGHT.remove(player.getUuid().toString());
+        markDone(player.getUuid().toString());
+        showPageLater(player, config.pageDelayMs);
     }
 
     /**
@@ -266,6 +307,7 @@ public final class ArrivalService {
         IslandService s = service;
         if (s == null) return;
         String id = player.getUuid().toString();
+        INTRO.remove(player.getUuid());
         Flight stale = FLIGHTS.remove(player.getUuid());
         if (stale != null) {
             // rejoined before the tick saw them leave: drop the old boat
@@ -284,12 +326,7 @@ public final class ArrivalService {
             return;
         }
         if (!firstJoin || hasIsland || DONE.contains(id)) return;
-        if (!config.enabled) {
-            markDone(id);
-            showPageLater(player, config.pageDelayMs + 1_000L);
-            return;
-        }
-        start(player, world, false);
+        begin(player, world, false);
     }
 
     /**
@@ -633,7 +670,7 @@ public final class ArrivalService {
         finish(f);
         impact(p, store, at);
         LOG.at(Level.INFO).log("[SkyIslands] " + p.getUsername() + " arrived on the Starter Lobby");
-        showPageLater(p, config.pageDelayMs, f.replay);
+        showPageLater(p, config.pageDelayMs);
     }
 
     /**
@@ -658,7 +695,7 @@ public final class ArrivalService {
         finish(f);
         if (message != null) p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + message));
         setDownOnPlaza(p, f.land);
-        showPageLater(p, config.pageDelayMs + 600L, f.replay);
+        showPageLater(p, config.pageDelayMs + 600L);
     }
 
     /** World thread. The ride stops where they are (they were moved elsewhere); no page. */
@@ -970,21 +1007,15 @@ public final class ArrivalService {
 
     // ------------------------------------------------------------------ page
 
-    /** Opens the Welcome page after delayMs, on the player's world thread. */
+    /** Opens the Welcome page after delayMs, on the player's world thread; the language menu first when none was picked. */
     static void showPageLater(@Nonnull PlayerRef p, long delayMs) {
-        showPageLater(p, delayMs, false);
-    }
-
-    /** Batch 13 (item 21): after /welcome, the language picker shows again even when a language was picked. */
-    static void showPageLater(@Nonnull PlayerRef p, long delayMs, boolean askLanguage) {
         ScheduledExecutorService t = ticker;
         Runnable open = () -> {
             try {
                 World w = Universe.get().getWorld(p.getWorldUuid());
                 if (w == null) return;
                 w.execute(() -> {
-                    if (askLanguage) com.skyislands.social.LanguagePage.open(service, p, true);
-                    else com.skyislands.social.LanguagePage.openAfterArrival(service, p);
+                    com.skyislands.social.LanguagePage.openAfterArrival(service, p);
                 });
             } catch (RuntimeException | LinkageError e) {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the Welcome page");

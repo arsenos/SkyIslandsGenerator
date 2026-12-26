@@ -13,7 +13,7 @@ import com.skyislands.IslandService;
 
 import javax.annotation.Nonnull;
 
-/** /welcome: replays the arrival boat ride and the Welcome page (just the page when the ride is off). */
+/** /welcome: everything a new player gets, again: the language menu, the film, the boat ride and the Welcome page. */
 public final class WelcomeCommand extends AbstractPlayerCommand {
 
     private final IslandService service;
@@ -27,10 +27,11 @@ public final class WelcomeCommand extends AbstractPlayerCommand {
     @Override
     protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-        if (!ArrivalService.enabledForFirstJoin() || !IslandService.isSkyWorld(world)) {
+        if (!IslandService.isSkyWorld(world)) {
             WelcomePage.open(service, player);
             return;
         }
-        ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, ArrivalService.PREFIX + ArrivalService.start(player, world, true)));
+        String no = ArrivalService.begin(player, world, true);
+        if (!no.isEmpty()) ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, ArrivalService.PREFIX + no));
     }
 }

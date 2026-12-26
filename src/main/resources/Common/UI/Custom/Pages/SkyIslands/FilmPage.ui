@@ -1,0 +1,29 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Pull #39: what lies over a film: the black between two shots (four steps, the game can't fade by itself), two dark bars like in
+// the cinema, the words, and a Skip key. film/FilmPage switches them on and off. The film itself is the game's own camera.
+Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 70); Background: #04051A(0.92); }
+Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 150); Background: #04051A(0.92); }
+Group { Anchor: (Left: 0, Right: 0, Top: 70, Height: 3); Background: #D9A441; }
+Group { Anchor: (Left: 0, Right: 0, Bottom: 150, Height: 3); Background: #D9A441; }
+Group #Dark1 { Anchor: (Full: 0); Background: #04051A(0.3); Visible: false; }
+Group #Dark2 { Anchor: (Full: 0); Background: #04051A(0.6); Visible: false; }
+Group #Dark3 { Anchor: (Full: 0); Background: #04051A(0.85); Visible: false; }
+Group #Dark4 { Anchor: (Full: 0); Background: #04051A; }
+
+Group #Title {
+  Anchor: (Left: 0, Right: 0, Top: 150, Height: 190);
+  Visible: false;
+  Label #TitleText { Anchor: (Left: 0, Right: 0, Top: 0, Height: 110); Style: LabelStyle(FontName: "Secondary", FontSize: 72, TextColor: $S.@Title, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 116, Height: 40); LayoutMode: Center; $S.@GearRule { @Anchor = (Width: 640); } }
+}
+
+Group #Words {
+  Anchor: (Left: 0, Right: 0, Bottom: 14, Height: 126);
+  Label #Small { Anchor: (Left: 0, Right: 0, Top: 0, Height: 30); Style: (...$S.@SectionLabel, FontSize: 18, HorizontalAlignment: Center); }
+  Label #One { Anchor: (Left: 0, Right: 0, Top: 32, Height: 44); Style: LabelStyle(FontName: "Secondary", FontSize: 28, TextColor: $S.@Name, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center); }
+  Label #Two { Anchor: (Left: 0, Right: 0, Top: 78, Height: 40); Style: LabelStyle(FontSize: 24, TextColor: $S.@Name, HorizontalAlignment: Center, VerticalAlignment: Center); }
+}
+
+Group { Anchor: (Right: 28, Top: 6, Width: 190, Height: 60); $S.@SmallCopperKey #Skip { @Text = "Skip"; @Anchor = (Left: 0, Top: 6, Width: 190); } }

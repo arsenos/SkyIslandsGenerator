@@ -152,7 +152,7 @@ final class HopOn {
     @Nullable
     private static RideService.Vehicle aimedAt(Store<EntityStore> store, PlayerRef player, Ref<EntityStore> me, List<RideService.Vehicle> platforms) {
         if (platforms.isEmpty() || RideService.isRiding(player) || RideService.leftJustNow(player.getUuid()) || onTheWay(player)
-                || BuildSpectator.isWatching(player.getUuid()) || ArrivalService.isArriving(player.getUuid()) || busy(store, me)) return null;
+                || BuildSpectator.isWatching(player.getUuid()) || com.skyislands.film.Films.isWatching(player.getUuid()) || ArrivalService.isArriving(player.getUuid()) || busy(store, me)) return null;
         Transform look = TargetUtil.getLook(me, store);
         Vector3d eye = look.getPosition(), dir = look.getDirection();
         double reach = Math.max(4, Math.min(320, SocialConfig.get().rideReach));

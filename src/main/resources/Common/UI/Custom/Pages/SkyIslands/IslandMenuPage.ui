@@ -80,7 +80,7 @@ Group #Frame {
     Group #Row4 { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Trust { @Text = "Trusted players"; @Anchor = (Width: 283); } $S.@SmallTealKey #Partners { @Text = "Allies"; @Anchor = (Width: 283); } }
     Group #Row5 { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Name { @Text = "Change name"; @Anchor = (Width: 283); } $S.@SmallTealKey #Card { @Text = "Island Cards"; @Anchor = (Width: 283); } }
     Group #Gap1 { Anchor: (Height: 6); }
-    $S.@SmallCopperKey #Border { @Text = "Show my border"; }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallCopperKey #Border { @Text = "Show my border"; @Anchor = (Width: 283); } $S.@SmallTealKey #Music { @Text = "Island music"; @Anchor = (Width: 283); } }
     $S.@SmallCopperKey #SetVisit { @Text = "Visitors arrive where I stand"; }
     $S.@SmallCopperKey #SetVisitSpawn { @Text = "Visitors arrive at the island spawn"; }
     Group #Gap2 { Anchor: (Height: 6); }

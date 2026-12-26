@@ -92,12 +92,18 @@ public final class Visits {
         Lang.say(visitor, "visit.flying", label);
         double[] at = landingOf(plot);
         World world = at == null ? null : IslandService.skyWorldFor(visitor);
+        // Pull #39: the first time on this island the camera flies around it, then the Island Card shows
+        String me = visitor.getUuid().toString();
+        boolean film = !plot.isStarter() && !IslandProtection.isMember(plot, me) && !SocialStore.player(me).visitedIslands.contains(plot.id());
+        if (film) com.skyislands.film.FilmMaker.visitSoon(visitor, plot);
         if (at != null && world != null) {
             IslandService.teleport(visitor, world, new Transform(at[0], at[1], at[2]));
         } else {
             service.teleportToIsland(visitor, plot);
         }
         record(service, visitor, plot, label);
+        World here = film ? IslandService.skyWorldFor(visitor) : null;
+        if (here != null) here.execute(() -> com.skyislands.film.FilmMaker.visit(visitor, here, plot));
     }
 
     private static void record(IslandService service, PlayerRef visitor, IslandPlot plot, String label) {

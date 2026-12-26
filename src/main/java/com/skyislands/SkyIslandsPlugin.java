@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.29.0 (Pull #38)";
+    public static final String VERSION = "0.30.0 (Pull #39)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -102,6 +102,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.ride.RideService.install(this, service);
         com.skyislands.command.OwnCommands.whenAllReady(this);
         com.skyislands.hub.Spots.install(getDataDirectory(), service);   // Pull #31: lobby, market and landing picked in the game
+        com.skyislands.film.Films.install(this, service);   // Pull #39: films with the game's own camera
         com.skyislands.arrival.ArrivalService.install(this, service);   // first-join flying-boat arrival + Welcome page
         com.skyislands.checklist.ChecklistService.install(this);   // staff only: /testlist, the Testing Checklist
         com.skyislands.social.SocialService.install(this, service);    // batch 11: languages, stats, AFK, tips, restart...
@@ -123,6 +124,9 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.clouds.CloudService.install(this, service);
         com.skyislands.wind.WindService.install(this, service);
         com.skyislands.ambient.FireflyService.install(this, service);
+        com.skyislands.ambient.DayLife.install();                        // Pull #39: leaves and butterflies
+        com.skyislands.music.IslandMusic.install(this);                 // Pull #39
+        com.skyislands.social.BestVoted.install(getDataDirectory());    // Pull #39: the best voted islands on Discord
         com.skyislands.portals.PortalService.install(this, service);
         com.skyislands.portals.BossLoot.install(this);
         com.skyislands.lore.ShrineService.hintProvider = i -> {
@@ -199,6 +203,10 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.social.SocialService.stop();
         com.skyislands.moderation.Moderation.stop();
         com.skyislands.arrival.ArrivalService.stop();
+        com.skyislands.film.Films.stop();
+        com.skyislands.music.IslandMusic.stop();
+        com.skyislands.ambient.DayLife.stop();
+        com.skyislands.social.BestVoted.stop();
         com.skyislands.ride.RideService.stop();
         if (builder != null) {
             builder.shutdown();

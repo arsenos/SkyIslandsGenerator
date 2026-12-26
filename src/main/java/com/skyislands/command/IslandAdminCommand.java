@@ -15,6 +15,8 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.skyislands.IslandService;
 import com.skyislands.grid.SkyGrid;
 
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nonnull;
 import java.io.IOException;
 
@@ -48,6 +50,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         addSubCommand(new TestDelivery(service));
         addSubCommand(new ChestFrame());
         addSubCommand(new ParticleTest());
+        addSubCommand(new AmbientTest());
         addSubCommand(new ChestDebug());
         addSubCommand(new PteroHold());
         addSubCommand(new PteroFreeze());
@@ -216,6 +219,48 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
             String n = ctx.get(name).trim();
             String err = com.skyislands.social.SocialService.testParticle(player, n);
             IslandCommand.say(ctx, err != null ? err : "Playing " + n + " two blocks east of you.");
+        }
+    }
+
+    /** Pull #39: /iadmin ambienttest: how much of a tick the leaves and butterflies take, for 40 pretend players in the lobby. Works in the console. */
+    static final class AmbientTest extends CommandBase {
+        AmbientTest() {
+            super("ambienttest", "Measure how long the leaves, the butterflies and a film take");
+        }
+
+        @Override
+        protected void executeSync(@Nonnull CommandContext ctx) {
+            double[] at = com.skyislands.hub.Spots.at(com.skyislands.hub.Spots.Kind.LANDING);
+            for (World w : com.hypixel.hytale.server.core.universe.Universe.get().getWorlds().values()) {
+                if (!IslandService.isSkyWorld(w) || at == null) continue;
+                w.execute(() -> {
+                    List<Object> held = new ArrayList<>();
+                    for (int dx = -160; dx <= 160; dx += 32) for (int dz = -160; dz <= 160; dz += 32) for (int dy = -64; dy <= 64; dy += 32) {
+                        Object owner = new Object();
+                        held.add(owner);
+                        com.skyislands.util.KeepLoaded.hold(owner, w, at[0] + dx, at[1] + dy, at[2] + dz, 0, 0);
+                    }
+                    measure(ctx, w, at, held, 25);
+                });
+            }
+        }
+
+        /** World thread: once the land is there, else again in a second. */
+        private static void measure(CommandContext ctx, World w, double[] at, List<Object> held, int tries) {
+            int x = (int) at[0], y = (int) at[1], z = (int) at[2];
+            if (!com.skyislands.portals.PortalFrames.ensureLoaded(w.getChunkStore(), x - 150, y - 60, z - 150, x + 150, y + 60, z + 150) && tries > 0) {
+                java.util.concurrent.CompletableFuture.delayedExecutor(1, java.util.concurrent.TimeUnit.SECONDS).execute(() -> w.execute(() -> measure(ctx, w, at, held, tries - 1)));
+                return;
+            }
+            try {
+                for (String said : tries == 0 ? List.of("The land around the lobby did not load.")
+                        : List.of(com.skyislands.ambient.DayLife.measure(w, 40, x, y, z), com.skyislands.film.FilmMaker.measure(w))) {
+                    com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.INFO).log("[SkyIslands] " + said);
+                    IslandCommand.say(ctx, said);
+                }
+            } finally {
+                for (Object o : held) com.skyislands.util.KeepLoaded.release(o);
+            }
         }
     }
 
