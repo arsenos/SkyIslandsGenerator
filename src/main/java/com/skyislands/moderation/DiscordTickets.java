@@ -51,7 +51,7 @@ final class DiscordTickets {
     private static final List<Integer> FINAL = List.of(4004, 4010, 4011, 4012, 4013, 4014);
     private static final List<String> LANGS = List.of("en", "fr");
     /** The channel with the buttons, and the staff's channel that hears of a player report. */
-    private static final Map<String, String> BUTTONS = Map.of("en", "bug-reports", "fr", "bogues"), STAFF = Map.of("en", "player-reports", "fr", "signalements");
+    private static final Map<String, String> BUTTONS = Map.of("en", "bug-reports", "fr", "bugs"), STAFF = Map.of("en", "player-reports", "fr", "signalements");
     private static final List<String> STAFF_ROLES = List.of("moderator", "admin");
 
     /** One question of a form. */
@@ -111,7 +111,7 @@ final class DiscordTickets {
         if (config == null) {
             config = new JsonObject();
             config.addProperty("_help", "Private tickets on Discord (Report a player, Report a bug). Paste the token of your bot at botToken and restart the server. "
-                    + "Keep it secret: whoever has it can use the bot. The bot looks for the channels bug-reports and bogues for its buttons, and "
+                    + "Keep it secret: whoever has it can use the bot. The bot looks for the channels bug-reports and bugs for its buttons, and "
                     + "player-reports and signalements for the staff. To use another channel, put its id below.");
             for (String k : List.of("botToken", "buttonsChannelEn", "buttonsChannelFr", "staffChannelEn", "staffChannelFr")) config.addProperty(k, "");
             write(FILE, config);
@@ -287,7 +287,7 @@ final class DiscordTickets {
 
     /** Finds the channels and the staff's roles, and puts the post with the two buttons up (or changes it when its text changed). */
     private synchronized void posts() throws Exception {
-        Map<String, String> buttons = new HashMap<>();
+        Map<String, String> buttons = new HashMap<>(), before = new HashMap<>();
         staffChannel.clear();
         staffRoles.clear();
         for (JsonElement g : call("GET", "/users/@me/guilds", null).getAsJsonArray()) {
@@ -295,6 +295,7 @@ final class DiscordTickets {
             for (JsonElement e : call("GET", "/guilds/" + guild + "/channels", null).getAsJsonArray()) {
                 JsonObject c = e.getAsJsonObject();
                 if (c.get("type").getAsInt() != 0) continue;
+                if (plain(text(c, "name")).equals("bogues")) before.putIfAbsent("fr", text(c, "id"));   // its name before Pull #46
                 for (String l : LANGS) {
                     if (plain(text(c, "name")).equals(BUTTONS.get(l))) buttons.putIfAbsent(l, text(c, "id"));
                     if (plain(text(c, "name")).equals(STAFF.get(l))) staffChannel.putIfAbsent(l, text(c, "id"));
@@ -304,6 +305,7 @@ final class DiscordTickets {
                 if (STAFF_ROLES.contains(text(e.getAsJsonObject(), "name").strip().toLowerCase(java.util.Locale.ROOT))) staffRoles.add(text(e.getAsJsonObject(), "id"));
             }
         }
+        before.forEach(buttons::putIfAbsent);
         for (String l : LANGS) {
             String up = Character.toUpperCase(l.charAt(0)) + l.substring(1);
             if (!text(config, "buttonsChannel" + up).isBlank()) buttons.put(l, text(config, "buttonsChannel" + up).strip());
@@ -362,9 +364,9 @@ final class DiscordTickets {
     static JsonObject buttons(boolean fr) {
         JsonObject body = new JsonObject();
         body.add("embeds", list(embed(fr ? "Ouvre un billet privé" : "Open a private ticket", fr
-                ? "Un bogue, ou un problème avec un joueur ? Appuie sur un bouton et réponds à quelques questions.\n\nSeuls toi, les modérateurs et les admins voient ton billet. Tu peux y ajouter des images ou une vidéo."
+                ? "Un bug, ou un problème avec un joueur ? Appuie sur un bouton et réponds à quelques questions.\n\nSeuls toi, les modérateurs et les admins voient ton billet. Tu peux y ajouter des images ou une vidéo."
                 : "Found a bug, or trouble with a player? Press a button and answer a few questions.\n\nOnly you, the moderators and the admins can see your ticket. You can add pictures or a video in it.", 0xD9A441)));
-        body.add("components", row(button(1, "bug:" + (fr ? "fr" : "en"), fr ? "Signaler un bogue" : "Report a bug", "🐛"),
+        body.add("components", row(button(1, "bug:" + (fr ? "fr" : "en"), fr ? "Signaler un bug" : "Report a bug", "🐛"),
                 button(4, "player:" + (fr ? "fr" : "en"), fr ? "Signaler un joueur" : "Report a player", "🚨")));
         return body;
     }
@@ -385,7 +387,7 @@ final class DiscordTickets {
     static JsonObject form(String kind, boolean fr) {
         JsonObject d = new JsonObject();
         d.addProperty("custom_id", "sky:" + kind + ":" + (fr ? "fr" : "en"));
-        d.addProperty("title", kind.equals("bug") ? (fr ? "Signaler un bogue" : "Report a bug") : fr ? "Signaler un joueur" : "Report a player");
+        d.addProperty("title", kind.equals("bug") ? (fr ? "Signaler un bug" : "Report a bug") : fr ? "Signaler un joueur" : "Report a player");
         JsonArray rows = new JsonArray();
         for (Field f : FORMS.get(kind)) {
             JsonObject t = new JsonObject();
@@ -426,7 +428,7 @@ final class DiscordTickets {
                 write(STATE, state);
             }
             JsonObject t = new JsonObject();
-            t.addProperty("name", (kind.equals("bug") ? (fr ? "bogue" : "bug") : fr ? "joueur" : "player") + "-" + n + "-" + name);
+            t.addProperty("name", (kind.equals("bug") ? (fr ? "bug" : "bug") : fr ? "joueur" : "player") + "-" + n + "-" + name);
             t.addProperty("type", 12);   // private: who isn't in it can't see it, except those who manage threads
             t.addProperty("invitable", false);
             t.addProperty("auto_archive_duration", 10080);
@@ -469,7 +471,7 @@ final class DiscordTickets {
 
     /** The first message of a ticket: who, and every answer of the form. */
     private JsonObject opened(String kind, boolean fr, int n, String who, Map<String, String> answers) {
-        JsonObject e = embed((kind.equals("bug") ? (fr ? "Bogue" : "Bug") : fr ? "Signalement de joueur" : "Player report") + " #" + n, null, kind.equals("bug") ? 0x4FD1D9 : 0xA82239);
+        JsonObject e = embed((kind.equals("bug") ? (fr ? "Bug" : "Bug") : fr ? "Signalement de joueur" : "Player report") + " #" + n, null, kind.equals("bug") ? 0x4FD1D9 : 0xA82239);
         JsonArray fields = new JsonArray();
         for (Field f : FORMS.get(kind)) {
             String a = answers.getOrDefault(f.id(), "").strip();

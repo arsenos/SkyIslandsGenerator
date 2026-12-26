@@ -70,6 +70,7 @@ public final class ReportCommands {
     public static final class Bug extends AbstractPlayerCommand {
         public Bug() {
             super("bug", "Report a bug: /bug <what happened>");
+            addAliases("bogue");   // its French name before Pull #46
             setPermissionGroup(GameMode.Adventure);
             com.skyislands.command.MultiWord.addTo(this, "Report a bug: /bug <what happened>", "reason", 40,
                     (ctx, store, ref, sender, world, text) -> say(ctx, Reports.submitBug(sender, text, "", "")));

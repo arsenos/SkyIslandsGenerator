@@ -349,7 +349,7 @@ public final class Reports {
             String url = webhookUrl(!r.bug() ? "discordWebhookUrl" : r.french ? "bugWebhookUrlFr" : "bugWebhookUrl");
             if (url == null) return;
             // Pull #38: a bug goes in the bug channel of its language, in that language
-            String content = r.bug() ? (r.french ? "**Bogue n° " + r.id + "**\nDe : " + r.reporter + "\nCe qui s'est passé : " + r.reason
+            String content = r.bug() ? (r.french ? "**Bug n° " + r.id + "**\nDe : " + r.reporter + "\nCe qui s'est passé : " + r.reason
                     + (r.expected.isEmpty() ? "" : "\nCe qui devait se passer : " + r.expected) + (r.again.isEmpty() ? "" : "\nComment le reproduire : " + r.again) + "\nOù : "
                     : "**Bug #" + r.id + "**\nFrom: " + r.reporter + "\nWhat happened: " + r.reason
                     + (r.expected.isEmpty() ? "" : "\nWhat they expected: " + r.expected) + (r.again.isEmpty() ? "" : "\nHow to make it happen again: " + r.again) + "\nWhere: ")

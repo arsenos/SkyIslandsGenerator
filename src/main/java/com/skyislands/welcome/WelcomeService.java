@@ -88,7 +88,7 @@ public final class WelcomeService {
             "2. Pas de grief : ne casse, ne change et ne construis rien sur l'île ou la zone d'un autre sans sa confiance.",
             "3. Pas de vol : ne prends rien dans les coffres, kiosques ou objets au sol qui ne sont pas à toi.",
             "4. Pas de triche : pas de client modifié, x-ray, vol, auto-clic ou macro.",
-            "5. Pas d'abus de bogues : signale les bogues et duplications avec /report au lieu de t'en servir.",
+            "5. Pas d'abus de bugs : signale les bugs et duplications avec /report au lieu de t'en servir.",
             "6. Pas de spam : pas d'inondation du chat, de demandes répétées ni de majuscules à répétition.",
             "7. Pas de publicité : ne fais pas la promotion d'autres serveurs, sites ou Discord.",
             "8. Reste convenable pour tous : pas de noms, constructions, apparences ou messages déplacés.",
@@ -354,6 +354,8 @@ public final class WelcomeService {
             addRuleLine(fr, "Chat vocal :", "chat vocal", "Retours en arrière :", DEFAULT_RULES_FR);
             swapRuleLine(rulesFile, "Partners: building in the gap between two islands needs both owners to agree with /i partner.", "Allies:", DEFAULT_RULES);
             swapRuleLine(fr, "Partenaires : construire dans l'espace entre deux îles demande l'accord des deux propriétaires avec /i partner.", "Alliés :", DEFAULT_RULES_FR);
+            // Pull #46: "bug" in French too
+            swapRuleLine(fr, "5. Pas d'abus de bogues : signale les bogues et duplications avec /report au lieu de t'en servir.", "5. Pas d'abus de bugs", DEFAULT_RULES_FR);
         } catch (IOException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not create rules.txt / rules-fr.txt");
         }
