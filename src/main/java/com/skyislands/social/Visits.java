@@ -279,8 +279,8 @@ public final class Visits {
     @Nonnull
     public static String styleLines(@Nonnull PlayerRef reader, @Nonnull IslandPlot plot) {
         List<String> p = styleParts(reader, plot);
-        String out = Fr.text(reader, "Shape") + ": " + p.get(0) + "\n" + Fr.text(reader, "Land") + ": " + p.get(1);
-        return p.size() < 3 ? out : out + "\n" + Fr.text(reader, "Water") + ": " + String.join(", ", p.subList(2, p.size()));
+        String out = p.get(0) + "\n" + p.get(1);   // Pull #34: short and sweet, each on its own line
+        return p.size() < 3 ? out : out + "\n" + String.join(", ", p.subList(2, p.size()));
     }
 
     /** The shape, the land, then every kind of water, in the reader's language. */
@@ -300,7 +300,12 @@ public final class Visits {
             if (s.pondCount() > 0) parts.add("Ponds");
             if (s.seaAmount() > 0) parts.add("Sea");
         } else if (!"NONE".equals(plot.hydrologyMode().name())) {
-            parts.add(pretty(plot.hydrologyMode().name()));
+            parts.add(switch (plot.hydrologyMode()) {
+                case SMALL_PONDS -> "Ponds";
+                case CENTRAL_LAGOON_LAKE -> "Lake";
+                case HALF_OCEAN_EDGE -> "Sea";
+                default -> "River";
+            });
         }
         parts.replaceAll(p -> com.skyislands.social.Fr.text(reader, p));
         return parts;

@@ -33,7 +33,7 @@ import java.util.logging.Level;
  * friend may open. Opened by /island trust &lt;player&gt; chest, /island chest menu and the Chests button in the trust menu.
  * Opening the chests one by one still works too.
  */
-final class IslandChestsPage extends InteractiveCustomUIPage<IslandChestsPage.Data> {
+final class IslandChestsPage extends InteractiveCustomUIPage<IslandChestsPage.Data> implements com.skyislands.ui.OpenPages.Steps {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     static final String PAGE_UI = "Pages/SkyIslands/IslandChestsPage.ui";
@@ -128,7 +128,25 @@ final class IslandChestsPage extends InteractiveCustomUIPage<IslandChestsPage.Da
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
+        closed = false;   // Back can bring this page again
         fill(cmd, events);
+    }
+
+    @Override
+    public String step() {
+        return page + ":" + (friend == null ? "" : friend);
+    }
+
+    @Override
+    public void goTo(@Nonnull String step, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        int at = step.indexOf(':');
+        page = Integer.parseInt(step.substring(0, at));
+        String who = step.substring(at + 1);
+        if (IslandTrust.chestPlayers(plotId).containsKey(who)) {   // they can have been removed since
+            friend = who;
+            friendName = IslandTrust.chestPlayers(plotId).get(who);
+        }
+        refresh();
     }
 
     private void refresh() {
@@ -177,8 +195,11 @@ final class IslandChestsPage extends InteractiveCustomUIPage<IslandChestsPage.Da
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
         IslandPlot plot = service.registry().findById(plotId).orElse(null);
-        if (a.equals("close") || a.equals("back")) closed = true;
-        if (com.skyislands.ui.OpenPages.nav(player, this, a)) return;
+        if (com.skyislands.ui.OpenPages.nav(player, this, a)) {
+            closed = !com.skyislands.ui.OpenPages.isOpen(player, this);   // Back can stay on this page
+            return;
+        }
+        String was = step();
         if (plot == null) {
             closed = true;
             close();
@@ -209,5 +230,6 @@ final class IslandChestsPage extends InteractiveCustomUIPage<IslandChestsPage.Da
             return;
         }
         refresh();
+        com.skyislands.ui.OpenPages.stepped(this, was);
     }
 }

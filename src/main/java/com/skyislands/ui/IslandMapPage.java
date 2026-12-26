@@ -502,7 +502,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         done = true;
         IslandCreatorPage page = new IslandCreatorPage(service, playerRef)
                 .withState(settings, chosenSeed, copiedCode, selected());
-        show(store, ref, page);
+        OpenPages.showBefore(store, ref, page);
     }
 
     /**

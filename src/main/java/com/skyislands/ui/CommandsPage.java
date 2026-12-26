@@ -30,7 +30,7 @@ import java.util.logging.Level;
  * Pull #30 (Sam, Dec 25): every command the player may use, one per line, in groups. A click on a line opens a pop-up with the whole
  * explanation. A command that needs nothing more runs from its key; one with a word to fill in is written in the chat box.
  */
-public final class CommandsPage extends InteractiveCustomUIPage<CommandsPage.Data> {
+public final class CommandsPage extends InteractiveCustomUIPage<CommandsPage.Data> implements com.skyislands.ui.OpenPages.Steps {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static final String UI = "Pages/SkyIslands/";
@@ -70,6 +70,24 @@ public final class CommandsPage extends InteractiveCustomUIPage<CommandsPage.Dat
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The All commands page couldn't open");
             }
         });
+    }
+
+    @Override
+    public String step() {
+        return group == null ? "" : group;
+    }
+
+    @Override
+    public void goTo(@Nonnull String step, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        group = step;
+        redraw();
+    }
+
+    private void redraw() {
+        UICommandBuilder cmd = new UICommandBuilder();
+        UIEventBuilder events = new UIEventBuilder();
+        list(cmd, events);
+        sendUpdate(cmd, events, false);
     }
 
     private String t(String english) {
@@ -189,17 +207,16 @@ public final class CommandsPage extends InteractiveCustomUIPage<CommandsPage.Dat
             return;
         }
         if (OpenPages.nav(player, this, a)) {
-            gone = true;
+            gone = !OpenPages.isOpen(player, this);   // Back can stay on this page: the group before
             return;
         }
         String[] w = a.split(":");
         if (w[0].equals("group") ? w.length != 2 : !a.matches("more:\\d{1,4}|do:\\d{1,4}:\\d")) return;
         if (w[0].equals("group") && shown == null) {
+            String was = step();
             group = w[1];
-            UICommandBuilder cmd = new UICommandBuilder();
-            UIEventBuilder events = new UIEventBuilder();
-            list(cmd, events);
-            sendUpdate(cmd, events, false);
+            OpenPages.stepped(this, was);
+            redraw();
             return;
         }
         int k = w[0].equals("group") ? -1 : Integer.parseInt(w[1]);

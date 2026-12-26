@@ -177,14 +177,30 @@ public final class Cards {
     /** Pull #31: the picture of an island: the one on its card in use, else its front, drawn when it isn't there yet. */
     public static void showIsland(@Nonnull com.hypixel.hytale.server.core.universe.PlayerRef viewer, @Nonnull String plotId,
                                   @Nullable com.hypixel.hytale.server.core.universe.world.World world, @Nonnull java.util.function.Consumer<String> ready) {
+        showIsland(viewer, plotId, world, () -> -1, ready);
+    }
+
+    /** Pull #34: the same from another side. {@code side}: 0 from the top, 1 to 4 from the north, east, south and west, -1 as on its card; asked when it's drawn. */
+    public static void showIsland(@Nonnull com.hypixel.hytale.server.core.universe.PlayerRef viewer, @Nonnull String plotId,
+                                  @Nullable com.hypixel.hytale.server.core.universe.world.World world, @Nonnull java.util.function.IntSupplier side,
+                                  @Nonnull java.util.function.Consumer<String> ready) {
         if (!pictures()) return;
         CardStore.Card card = store == null ? null : store.active(true, plotId);
         java.util.function.Supplier<Path> file = () -> {
+            int from = side.getAsInt();
+            if (from >= 0) return CardPictures.view(plotId, CardStore.Picture.values()[from]);
             Path own = card == null ? null : CardPictures.fileFor(plotId, card);
             return own != null ? own : CardPictures.view(plotId, CardStore.Picture.SIDE_1);
         };
         if (file.get() != null) PictureSender.show(viewer, file.get(), 320, ready);
         else drawViews(plotId, world, () -> PictureSender.show(viewer, file.get(), 320, ready));
+    }
+
+    /** Pull #34: the side its card shows, as in {@link #showIsland}; -1 for a picture of the owner's own. */
+    public static int sideOf(@Nonnull String plotId) {
+        CardStore.Card card = store == null ? null : store.active(true, plotId);
+        if (card == null || card.picture == null) return CardStore.Picture.SIDE_1.ordinal();
+        return card.picture == CardStore.Picture.OWN ? -1 : card.picture.ordinal();
     }
 
     /** Pull #31: the mood of an island's card in use, or NONE. */

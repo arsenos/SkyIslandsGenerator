@@ -7,7 +7,8 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Pull #33, version 0.24.0 (Dec 26, 2026, branch pull-33): Sam's 11 rows about the menu: side gears, My character panel, one Visitors page, the red window before a build, Your islands, My settings, Daily reward, our own friends list. See `PULL-33-REPORT.md`.
+- Pull #34, version 0.25.0 (Dec 26, 2026, branch pull-34): 10 rows about the menus: Back that remembers every step, the gold frame all around a key, blue and pink keys, a sixth gear, /i opens on Explore, Permissions And Allies, the turning picture in Island info, CMBBSR became Showtime. See `PULL-34-REPORT.md`. Next: #35 (boards, stalls, cards), #36 (ranks, big islands).
+- Pull #33, version 0.24.0 (Dec 26, 2026, branch pull-33, merged, on Sam's server): Sam's 11 rows about the menu: side gears, My character panel, one Visitors page, the red window before a build, Your islands, My settings, Daily reward, our own friends list. See `PULL-33-REPORT.md`.
 - Pull #32, version 0.23.1 (Dec 25, 2026, branch pull-32): the red crosses of 0.23.0. One frame per card look, a test on the size of all menu pictures, MBBSR became CMBBSR. See `PULL-32-REPORT.md`.
 - Pull #31, version 0.23.0 (Dec 25, 2026): Sam's 23 items after testing 0.22.0. Cards twice as big, avatars drawn by the mod, French commands, Allies, pages with pictures,
   `/iadmin set` for the lobby, market and landing. See `PULL-31-REPORT.md`. Merged, on Sam's server since Dec 25, with red crosses in the menus (Pull #32 repairs them).
@@ -40,12 +41,17 @@ Builds and tests happen on Sam's PC.
   boulders, cave entrances, plants, spawn areas). #19 water, biomes, structures. #20 build fix. #16 only added this file.
 
 ## Rules for any Claude working here (Sam's rules)
-- Execute no mod code changes until Sam says go. Typing CMBBSR is that go, for the pull that was planned with him.
+- Execute no mod code changes until Sam says go. Showtime is that go, for the pull that was planned with him.
+- **SET IN CEMENT (Sam, Dec 26, 2026): read ALL of a Notion row before coding it, and again before marking it Done.** All = the title, every line of the text, every picture, and the COMMENTS
+  (`notion-get-comments` on each row, `include_resolved` true; `fetch` does not show them). Write every separate wish as its own line in a checklist, and compare that checklist with what was built.
+  A row is Done only when every wish in it is built; else it stays open and says what is left. Pull #33 missed 2 comments and 3 lines this way.
+- **SET IN CEMENT (Sam, Dec 26, 2026): a proposal comes with a drawing.** Whenever Claude proposes or adds something that can be seen in the game (a button, color, menu, board, build), it shows a picture of it in the same answer, without being asked.
+  Draw it with `tools/clockwork` in a copy outside the repo, never in the mod itself, and send the picture to Sam.
 - **How a pull goes (Sam, Dec 25, 2026):**
   1. Ideas: Sam adds one row per idea under "Next pull" in the Notion To-do list (link below).
   2. Design: on "read my list", show a picture of each thing that can be seen in the game, one line of text for the rest. No code yet.
   3. Pick: Sam clicks a button per item: Keep, Change, Drop or You pick. Nothing counts as decided before that.
-  4. Build: on CMBBSR, build only what he kept, test it, and put it on the live server.
+  4. Build: on Showtime, read the rows and comments again, build only what he kept, test it, and put it on the live server.
   5. Test: Sam plays, presses X in `/testlist` or adds to his list. Log the pull in Notion's History.
   Order inside a pull: repair what's broken, then his X's and notes, then new things.
 - Naming: say "Pull #N". Pull N must equal PR #N. One PR per pull. About 10 items at most (Sam, Dec 25, 2026), then Sam types `/clear`.
@@ -53,7 +59,7 @@ Builds and tests happen on Sam's PC.
 - Sam tests a pull in the game before the next list starts.
 - Sam answers questions right in your session, not through another chat.
 - The Notion pages are updated twice per pull (Sam, Dec 25, 2026): when it is ready to test, and when it is on the server. Read the pages for old lines too. The Discord text is in the pull, so it goes out with it.
-- Sam's list for the next pull is the group "Next pull" of the Notion To-do list (Sam, Dec 25, 2026), one row per item: https://app.notion.com/p/4402f5afb2748126aa9afa5c6a72a098 (rows: `collection://4402f5af-b274-81b3-8dc6-000bd4dfa254`, `List` = Next pull). On "read my list": open every row there whose Status is To do or empty (details and pictures are inside the row), then do steps 2 and 3 above. On hold = an idea he isn't sure about: skip it. Claude keeps Status (Coding, To test, Done once it's on the server) and Pull ("Pull #N", add the choice when it's missing) up to date. Never delete or reword his rows. The old "To fix" page is closed: don't read it.
+- Sam's list for the next pull is the group "Next pull" of the Notion To-do list (Sam, Dec 25, 2026), one row per item: https://app.notion.com/p/4402f5afb2748126aa9afa5c6a72a098 (rows: `collection://4402f5af-b274-81b3-8dc6-000bd4dfa254`, `List` = Next pull). On "read my list": open every row there whose Status is To do or empty (details and pictures are inside the row, and its comments: always read those too), then do steps 2 and 3 above. On hold = an idea he isn't sure about: skip it. Claude keeps Status (Coding, To test, Done once it's on the server) and Pull ("Pull #N", add the choice when it's missing) up to date. Never delete or reword his rows. The old "To fix" page is closed: don't read it.
 - The full test copy may be skipped only when a change is just words or colors. The build and the automatic tests always run.
 - Every PR gets a full plain-words description listing every item and what changed.
 - Every player-facing text in English and French.
@@ -74,14 +80,14 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   a gear on top.
 - Gears: gold and copper, light edge, open spokes, a crystal in the center (purple, teal or gold). They turn in menus (`Sprite`). Small gear beside
   a friend: green center = online, dark = away. Progress bars: teal fill that ends in a gear.
-- Buttons are thick raised metal keys: gold frame, bright face, light strip on top, dark thick side below, a rivet left and right, white text
-  without an outline (Sam, Dec 25: `OutlineColor` shows as dark boxes behind the words). Pointed at: rises, brighter, gold glow. Pressed: sinks, the side disappears.
+- Buttons are raised metal keys: a gold frame all the way around, the lower edge too (Sam, Dec 26, Pull #34: no dark side below, "B is a real fix"), bright face, light strip on top, words and rivets in the middle, a rivet left and right, white text
+  without an outline (Sam, Dec 25: `OutlineColor` shows as dark boxes behind the words). Pointed at: rises, brighter, gold glow. Pressed: sinks, darker.
 - Button colors say what a button does (Sam, Dec 25, Pull #31): teal = opens a page, Back too; purple = takes you somewhere; copper = does something right away; gold = makes or saves; red = deletes;
-  gray = locked or off; green = a chat that is on. Buttons of one color stand together. The picked tab is gold.
+  gray = locked or off; green = a chat that is on; blue (Pull #34) = facts about your island, your friends and settings; pink (Pull #34) = the block log. Buttons of one color stand together. The picked tab is gold.
 - Gold frame #D9A441, light edge #F6E3A8, dark gold #7A5520. Copper #C4703A, dark copper #6E3A1E, brass #B8862F. Crystals: purple #7A4FE0, teal #4FD1D9.
 - Panel navy #12133C, row #1B1B52, selected row #33258A, shadow #04051A.
 - Keys (face, light, side): purple #5A2FC8 #A98BFF #2C1675; teal #0A626D #5FD6D8 #06363E; copper #9A4B1E #F0A878 #4F230C; gold #E8A92F #FFE39A #8A5312; red #A82239 #FF9BA9 #5A0F22;
-  green #1B6B33 #8FE6A0 #0C3819; gray #474475 #8E8ACB #232048.
+  green #1B6B33 #8FE6A0 #0C3819; gray #474475 #8E8ACB #232048; blue #1F55C4 #8FC0FF #0E2A66; pink #B83A8C #FFA6DC #5A1744 (blue and pink only as small keys).
 - Text: titles #FFE39A, names #FFF3D0, small text #D6D1F7, on buttons #FFFFFF, on gold buttons #12133C.
 - How: `tools/clockwork/ClockworkArt.java` (menus) and `WorldArt.java` (items, map, effects, sky) draw every picture from these codes (change it there, never by hand). `UiPreview.java` draws a `.ui` file
   as a picture and names texts that don't fit; `Previews.java` makes Sam's pictures. Shared pieces: `SkyStyle.ui`. What's done and what isn't: `VISUAL-UPGRADES.md`.
@@ -109,7 +115,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - Version is set in four places, keep them in step:
   `build.gradle` (`version`), `SkyIslandsPlugin.java` (`VERSION`, which also names the pull),
   `manifest.json` (`Version`) and `whatsnew.json` (`version`).
-- `CMBBSR.bat` (Sam's name: Code, Merge, Backup, Build, Swap, Restart; it was MBBSR and PMBBSR, and those names mean the same; code in `server-scripts/cmbbsr.ps1`; one word for the whole job (Sam, Dec 25, 2026): Claude codes the pull, tests it on the test copy by itself, runs this file, and THEN Sam tests on the live server. No stop for Sam in between, except when other players are on: ask first): merges a pull with `Merge-Pull.bat`, zips
+- **Showtime** (Sam, Dec 26, 2026; it was CMBBSR, MBBSR and PMBBSR, those names mean the same). He says "it's showtime!", "run Showtime" or "execute Showtime", and that is the go for the whole job. All steps, in this order: 1. read every Notion row of the pull in detail (title, text, pictures, comments), 2. code, 3. test on the test copy, 4. merge, 5. backup, 6. build, 7. swap, 8. restart, 9. check the log, update Notion and tell Sam to test on the live server. No stop for Sam in between, except when other players are on: ask first. `Showtime.bat` (code in `server-scripts/showtime.ps1`) does steps 4 to 8: merges a pull with `Merge-Pull.bat`, zips
   the server to `C:\HytaleBackups\manual`, installs with `C:\HytaleServerTest\Notes And Stuff\Update-Hytale-Mod.bat` and (re)starts the server. Puts the old mod
   back when the new one doesn't start. Only when Sam asks. Each branch holds the ones before it, so only the last pull has to be merged.
 - `server-scripts/`: Windows scripts for running and backing up the server.
@@ -140,7 +146,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
 - **A card is drawn in one place:** `cards/CardArt`, on the screen and in the card menus. Four heights, picked by the length of the story.
 - **Menu pictures have a limit:** a player's game puts those of all mods on one sheet. Ours stay under 13.4 million points together (`AssetsTest`). A frame in several sizes = one picture with a plain middle and `VerticalBorder`, never one per size.
-- **After a CMBBSR, once Sam has joined the live server:** count `Texture atlas rejected` in the newest `%APPDATA%\Hytale\UserData\Logs\*_client.log` (lines since that join): it must be 0. The server never sees a refused picture. `AssetsTest` guards the size before. Only when Sam wants to look first: `run-sam.sh` in `C:\SkyIslandsTestRun`.
+- **After Showtime, once Sam has joined the live server:** count `Texture atlas rejected` in the newest `%APPDATA%\Hytale\UserData\Logs\*_client.log` (lines since that join): it must be 0. The server never sees a refused picture. `AssetsTest` guards the size before. Only when Sam wants to look first: `run-sam.sh` in `C:\SkyIslandsTestRun`.
 - **A player's picture** is drawn by `cards/AvatarPainter` (plain Java) from what `cards/AvatarLook` reads: the player's look and Hytale's own files. crafthead.net is only the backup.
 - **Where the lobby, market and landing are:** always ask `hub/Spots`, never `registry().starter()`: an admin can move them (`/iadmin set`).
 - **A new command** also gets its entry in `src/main/resources/commands.json` (English and French, forms, example): `GuideTest` fails without it. The All commands page reads it.
@@ -154,6 +160,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   for a button that stands for a command (Pull #28; `NextMenuTest` checks it).
 - **A new page:** open it with `ui/OpenPages.show`, call `OpenPages.keys` in its build and `OpenPages.nav` first in its click handler, and put `#Back` in the footer and
   `$S.@CloseKey #X {}` before `$S.@TopGears {}`. Back reopens the same page object, so its `build` must reset flags like `done`.
+- **A page with places inside it (tabs, page 2, a filter):** implement `OpenPages.Steps` (`step`, `goTo`) and call `OpenPages.stepped(this, before)` after a change of place, so Back walks through every one (Pull #34). Never for something a key does (vote, build, delete): Back repeats nothing.
 - **Menu texts are plain Strings**, never a `Message`: a joined one disconnects the player (it did in /testlist).
 - New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in
   `normalized()`, a `Field`, a row, help and values in `IslandCreatorPage`, and the French in `lang/fr-ui.txt`.

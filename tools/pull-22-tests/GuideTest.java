@@ -39,7 +39,7 @@ public class GuideTest {
     static void walk(String path, AbstractCommand c, Set<String> known, Set<String> missing, int[] count) {
         if (!(c instanceof AbstractCommandCollection)) {
             count[0]++;
-            if (!known.contains(path)) missing.add(path);
+            if (known.stream().noneMatch(k -> k.equals(path) || k.startsWith(path + " ") && CommandsTest.problem(k.substring(1)) == null)) missing.add(path);
         }
         for (AbstractCommand s : c.getSubCommands().values()) walk(path + " " + s.getName(), s, known, missing, count);
     }
@@ -71,7 +71,7 @@ public class GuideTest {
         Set<String> gone = new TreeSet<>(), refused = new TreeSet<>(), half = new TreeSet<>(), wide = new TreeSet<>(), same = new TreeSet<>(), words = new TreeSet<>();
         int forms = 0, buttons = 0;
         for (CommandGuide.Entry e : all) {
-            if (CommandGuide.find(CommandsTest.ROOTS, e.path()) == null) gone.add(e.name());
+            if (CommandGuide.find(CommandsTest.ROOTS, e.path()) == null && CommandsTest.problem(e.name().substring(1)) != null) gone.add(e.name());
             for (String also : e.line.also) if (CommandsTest.problem(also.substring(1)) != null) gone.add(also);
             for (String[] t : new String[][]{e.line.en, e.line.fr}) {
                 if (t.length != 2 || t[0].isBlank() || t[1].isBlank()) half.add(e.name());

@@ -27,6 +27,28 @@ public class NextMenuTest {
     static class C extends A {
     }
 
+    /** A page with places inside it, like the gears of the menu. */
+    static class D extends A implements com.skyislands.ui.OpenPages.Steps {
+        String at = "1";
+
+        @Override
+        public String step() {
+            return at;
+        }
+
+        @Override
+        public void goTo(String step, com.hypixel.hytale.component.Ref<com.hypixel.hytale.server.core.universe.world.storage.EntityStore> r,
+                         com.hypixel.hytale.component.Store<com.hypixel.hytale.server.core.universe.world.storage.EntityStore> s) {
+            at = step;
+        }
+
+        void go(String to) {
+            String was = at;
+            at = to;
+            com.skyislands.ui.OpenPages.stepped(this, was);
+        }
+    }
+
     static int bad;
 
     static void check(boolean ok, String what) {
@@ -129,22 +151,61 @@ public class NextMenuTest {
         check(kept.get("mine", doors) && kept.get("mine", lamps) && !kept.get("old", doors) && kept.get("old", lamps)
                 && kept.get("new", doors) && !kept.get("new", lamps), "visitor defaults: new islands only");
 
-        // Back: the page before, not every step in between
-        var from = Class.forName("com.skyislands.ui.OpenPages").getDeclaredMethod("cameFrom", com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class,
-                com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class);
-        from.setAccessible(true);
-        A menu = new A(), menu2 = new A();
-        B list = new B(), list2 = new B();
-        C card = new C();
+        // Pull #34: Back goes through every step, one at a time, in the order the player did them (Sam)
+        Class<?> pagesClass = Class.forName("com.skyislands.ui.OpenPages");
+        Class<?> pageClass = com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage.class;
+        var from = pagesClass.getDeclaredMethod("cameFrom", pageClass, pageClass);
+        var stepBack = pagesClass.getDeclaredMethod("stepBack", pageClass);
+        var takePlace = pagesClass.getDeclaredMethod("takePlace", pageClass, pageClass);
+        var fromField = pagesClass.getDeclaredField("FROM");
+        for (var a : List.of(from, stepBack, takePlace, fromField)) a.setAccessible(true);
+        Map<?, ?> before = (Map<?, ?>) fromField.get(null);
+        D menu = new D(), menu2 = new D();
+        B list = new B(), again = new B();
+        C card = new C(), other = new C();
         from.invoke(null, menu, null);
+        check(!com.skyislands.ui.OpenPages.canGoBack(menu), "a menu just opened has no Back");
+        menu.go("4");
+        menu.go("3");
         from.invoke(null, list, menu);
-        from.invoke(null, list2, list);
-        from.invoke(null, card, list2);
-        check(com.skyislands.ui.OpenPages.backLeadsTo(list, A.class) && com.skyislands.ui.OpenPages.backLeadsTo(list2, A.class)
-                && com.skyislands.ui.OpenPages.backLeadsTo(card, B.class), "Back goes to the page before, and page 2 of a list goes back to the menu");
+        from.invoke(null, card, list);
         from.invoke(null, menu2, card);
-        from.invoke(null, list2, card);   // Back from the card: the list keeps its own way back
-        check(!com.skyislands.ui.OpenPages.backLeadsTo(menu2, C.class) && com.skyislands.ui.OpenPages.backLeadsTo(list2, A.class), "no going round in circles");
+        StringBuilder walk = new StringBuilder();
+        A at = menu2;
+        for (int i = 0; i < 20 && at != null; i++) {   // press Back until it stops
+            String step = (String) stepBack.invoke(null, at);
+            if (step != null) ((D) at).goTo(step, null, null);
+            else at = (A) before.get(at);
+            if (at != null) walk.append(at.getClass().getSimpleName()).append(at instanceof D d ? d.at : "").append(' ');
+        }
+        check(walk.toString().equals("C B D3 D4 D1 "), "Back walks through every page and gear: " + walk);
+        check(!com.skyislands.ui.OpenPages.canGoBack(menu), "and then it's at the start");
+        from.invoke(null, again, list);
+        check(before.get(again) == menu, "the same page drawn again after one of its keys isn't a step");
+        B creator = new B(), creator2 = new B();
+        C map = new C();
+        from.invoke(null, creator, menu);
+        from.invoke(null, map, creator);
+        takePlace.invoke(null, creator2, map);
+        check(before.get(creator2) == menu, "Back on the map gives the creator its old way back, not a circle");
+        for (String c : List.of("command.IslandMenuPage", "command.IslandSettingsPage", "command.IslandChestsPage", "ui.IslandListPage", "ui.CommandsPage", "market.MarketGuidePage",
+                "market.MarketShopPage", "checklist.ChecklistPage"))
+            check(com.skyislands.ui.OpenPages.Steps.class.isAssignableFrom(Class.forName("com.skyislands." + c)), c + " remembers its steps");
+
+        // Pull #34: Sam's other wishes that can be read from the files
+        String set = Files.readString(ui.resolve("IslandSettingsPage.ui")), menuJava = Files.readString(Path.of("src/main/java/com/skyislands/command/IslandMenuPage.java"));
+        check(!set.contains("#TabVisitors") && !set.contains("#TabName"), "Visitors and Change name aren't tabs of the permissions menu");
+        check(menuUi.contains("@SmallBlueKey #Info") && menuUi.contains("@SmallPinkKey #Log") && menuUi.contains("#TabGear5") && !menuUi.contains("#Spots"), "blue and pink keys, the sixth gear, no lobby spots in Explore");
+        check(menuJava.contains("sender, EXPLORE);   // Pull #34"), "/i opens on Explore");
+        for (String key : List.of("KeyTeal", "KeySmallGold", "KeyStepTeal", "KeySmallBlue", "KeySmallPink", "KeyLocked")) {   // gold on all four sides
+            var img = javax.imageio.ImageIO.read(ui.resolve(key + "@2x.png").toFile());
+            int w = img.getWidth(), h = img.getHeight(), x = w / 2, low = -1;
+            for (int y = 0; y < h; y++) if ((img.getRGB(x, y) >>> 24) == 255) low = y;
+            int edge = img.getRGB(x, low - 6);   // the outline is 4 thick
+            int r = edge >> 16 & 255, b = edge & 255;
+            check(key.equals("KeyLocked") || r > b + 30 && r > 80, key + " has its gold edge at the bottom too: " + Integer.toHexString(edge));
+        }
+
         
         var scale = SocialService.class.getDeclaredMethod("borderScale", double.class, double.class);
         scale.setAccessible(true);

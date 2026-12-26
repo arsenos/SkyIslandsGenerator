@@ -40,16 +40,22 @@ Group #Frame {
     Group { Anchor: (Left: 0, Top: 122, Width: 222, Height: 40); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); Padding: (Horizontal: 20); Label #ColExplore { Anchor: (Full: 0); Text: "Explore"; Style: @PlateLabel; } }
   }
   Group #Tab2 {
-    Anchor: (Left: 1212, Top: 370, Width: 222, Height: 168);
+    Anchor: (Left: 1212, Top: 270, Width: 222, Height: 168);
     Button #TabGear2 { Anchor: (Left: 51, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab2.png"), Hovered: (Background: "ClockTab2Hovered.png"), Pressed: (Background: "ClockTab2Hovered.png"), Sounds: $C.@ButtonSounds); Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignGift.png"; } }
     Group #TabOn2 { Anchor: (Left: 51, Top: 0, Width: 120, Height: 120); Visible: false; Sprite { Anchor: (Full: 0); TexturePath: "ClockTab2On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; } Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignGift.png"; } }
     Group { Anchor: (Left: 0, Top: 122, Width: 222, Height: 40); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); Padding: (Horizontal: 20); Label #ColRewards { Anchor: (Full: 0); Text: "Votes and rewards"; Style: @PlateLabel; } }
   }
   Group #Tab3 {
-    Anchor: (Left: 1212, Top: 570, Width: 222, Height: 168);
+    Anchor: (Left: 1212, Top: 470, Width: 222, Height: 168);
     Button #TabGear3 { Anchor: (Left: 51, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab3.png"), Hovered: (Background: "ClockTab3Hovered.png"), Pressed: (Background: "ClockTab3Hovered.png"), Sounds: $C.@ButtonSounds); Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignHelp.png"; } }
     Group #TabOn3 { Anchor: (Left: 51, Top: 0, Width: 120, Height: 120); Visible: false; Sprite { Anchor: (Full: 0); TexturePath: "ClockTab3On.png"; Frame: (Width: 120, Height: 120, PerRow: 4, Count: 12); FramesPerSecond: 5; } Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignHelp.png"; } }
     Group { Anchor: (Left: 0, Top: 122, Width: 222, Height: 40); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); Padding: (Horizontal: 20); Label #ColHelp { Anchor: (Full: 0); Text: "Help"; Style: @PlateLabel; } }
+  }
+  // Pull #34: no group of keys behind it: it opens the All commands page
+  Group #Tab5 {
+    Anchor: (Left: 1212, Top: 670, Width: 222, Height: 168);
+    Button #TabGear5 { Anchor: (Left: 51, Top: 0, Width: 120, Height: 120); Style: (Default: (Background: "ClockTab1.png"), Hovered: (Background: "ClockTab1Hovered.png"), Pressed: (Background: "ClockTab1Hovered.png"), Sounds: $C.@ButtonSounds); Group { Anchor: (Left: 38, Top: 38, Width: 44, Height: 44); Background: "SignCommands.png"; } }
+    Group { Anchor: (Left: 0, Top: 122, Width: 222, Height: 40); Background: (TexturePath: "ClockPlate.png", HorizontalBorder: 24, VerticalBorder: 14); Padding: (Horizontal: 20); Label #ColCommands { Anchor: (Full: 0); Text: "Commands"; Style: @PlateLabel; } }
   }
 
   // the night disc: title, hint, keys, close
@@ -69,8 +75,8 @@ Group #Frame {
     Group #Row0 { Anchor: (Height: 66); Visible: false; $S.@GoldKey #MakeBig { @Text = "Make a new island"; @Anchor = (Left: 74, Top: 0, Width: 420); } }
     // Pull #31, by color: gold, the pages (teal), what happens right away (copper), and where a key takes you (purple)
     Group #Row1 { Anchor: (Height: 48); LayoutMode: Center; $S.@SmallGoldKey #Make { @Text = "Make a new island"; @Anchor = (Width: 420); } }
-    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Info { @Text = "Island info"; @Anchor = (Width: 283); } $S.@SmallTealKey #Visitors { @Text = "Visitors"; @Anchor = (Width: 283); } }
-    Group #Row3 { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Perms { @Text = "Visitor permissions"; @Anchor = (Width: 283); } $S.@SmallTealKey #Log { @Text = "Block log"; @Anchor = (Width: 283); } }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallBlueKey #Info { @Text = "Island info"; @Anchor = (Width: 283); } $S.@SmallPinkKey #Log { @Text = "Block log"; @Anchor = (Width: 283); } }
+    Group #Row3 { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Perms { @Text = "Visitor permissions"; @Anchor = (Width: 283); } $S.@SmallTealKey #Visitors { @Text = "Visitors"; @Anchor = (Width: 283); } }
     Group #Row4 { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Trust { @Text = "Trusted players"; @Anchor = (Width: 283); } $S.@SmallTealKey #Partners { @Text = "Allies"; @Anchor = (Width: 283); } }
     Group #Row5 { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Name { @Text = "Change name"; @Anchor = (Width: 283); } $S.@SmallTealKey #Card { @Text = "Island Cards"; @Anchor = (Width: 283); } }
     Group #Gap1 { Anchor: (Height: 6); }
@@ -91,7 +97,6 @@ Group #Frame {
     $S.@PurpleKey #Survival { @Text = "Survival world"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #GoHome { @Text = "Go home"; @Anchor = (Left: 74, Width: 420); }
     // admins only
-    $S.@SmallTealKey #Spots { @Text = "Lobby, market and landing"; @Anchor = (Left: 74, Width: 420); Visible: false; }
   }
 
   Group #Page2 {
@@ -152,18 +157,19 @@ Group #Frame {
       Label #MyRank { Anchor: (Left: 336, Top: 14, Width: 214, Height: 32); Style: (...$S.@HintLabel, TextColor: $S.@Name, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
       Label #MyLicences { Anchor: (Left: 336, Top: 48, Width: 214, Height: 28); Style: (...$S.@HintLabel, TextColor: $S.@Name, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
     }
-    $S.@TealKey #Characters { @Text = "Character Cards"; @Anchor = (Left: 74, Width: 420); }
-    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Steps { @Text = "First steps"; @Anchor = (Width: 283); } $S.@SmallTealKey #Achievements { @Text = "Achievements"; @Anchor = (Width: 283); } }
-    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Stats { @Text = "My stats"; @Anchor = (Width: 283); } $S.@SmallTealKey #Titles { @Text = "My titles"; @Anchor = (Width: 283); } }
-    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Licences { @Text = "My licences"; @Anchor = (Width: 283); } $S.@SmallTealKey #Settings { @Text = "My settings"; @Anchor = (Width: 283); } }
-    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Stall { @Text = "My stall"; @Anchor = (Width: 283); } $S.@SmallTealKey #Friends { @Text = "My friends"; @Anchor = (Width: 283); } }
+    $S.@GoldKey #Characters { @Text = "Character Cards"; @Anchor = (Left: 74, Width: 420); }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Achievements { @Text = "Achievements"; @Anchor = (Width: 283); } $S.@SmallTealKey #Stats { @Text = "My stats"; @Anchor = (Width: 283); } }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #Steps { @Text = "First steps"; @Anchor = (Width: 283); } $S.@SmallTealKey #Titles { @Text = "My titles"; @Anchor = (Width: 283); } }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallCopperKey #Licences { @Text = "My licences"; @Anchor = (Width: 283); } $S.@SmallCopperKey #Stall { @Text = "My stall"; @Anchor = (Width: 283); } }
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallBlueKey #Friends { @Text = "My friends"; @Anchor = (Width: 283); } $S.@SmallBlueKey #Settings { @Text = "My settings"; @Anchor = (Width: 283); } }
     Group { Anchor: (Height: 6); }
     $S.@RedKey #StuckToo { @Text = "I'm stuck"; @Anchor = (Left: 74, Width: 420); }
   }
 
   // Pull #29: under every group of keys, so the way back to the lobby is always in sight
   $S.@PurpleKey #Lobby { @Text = "Return to lobby"; @Anchor = (Left: 510, Top: 784, Width: 420); }
-  $S.@SmallTealKey #Close { @Text = "Close"; @Anchor = (Left: 620, Top: 848, Width: 200); }
+  // Pull #34: Back shows only when there is a step to go back to; without it Close stands in the middle
+  Group { Anchor: (Left: 560, Top: 848, Width: 320, Height: 46); LayoutMode: Center; $S.@StepTealKey #Back { @Text = "Back"; @Anchor = (Width: 130); Visible: false; } $S.@StepTealKey #Close { @Text = "Close"; @Anchor = (Width: 130); } }
 
   // Pull #33: a question over the menu (ui/Ask)
   Group #AskHolder { Anchor: (Full: 0); Visible: false; }

@@ -184,7 +184,8 @@ public class ClockworkArt {
 
     // ---------------------------------------------------------------- the keys (buttons)
     /**
-     * A thick raised metal key. state: 0 waiting, 1 pointed at (rises, brighter, glows), 2 pressed (sinks, no side), 3 locked.
+     * A raised metal key with a gold frame all the way around it (Sam, Pull #34: "B is a real fix"). state: 0 waiting,
+     * 1 pointed at (rises, brighter, glows), 2 pressed (sinks, darker), 3 locked.
      * Only the middle is stretched sideways; a key is always shown at its own height, so the rivets stay round.
      */
     static final int KEY_BORDER = 15, STEP_BORDER = 8;
@@ -197,9 +198,9 @@ public class ClockworkArt {
 
     /** Without rivets a key can be narrow: the square keys for -, +, ? and page numbers. */
     static Pix key(int h, int[] k, int state, boolean small, boolean rivets) {
-        int w = (rivets ? KEY_BORDER : STEP_BORDER) * 2 + 8 - 2 * (KEY_MARGIN - 1), side = small ? 3 : 4, rise = small ? 1 : 2;
+        int w = (rivets ? KEY_BORDER : STEP_BORDER) * 2 + 8 - 2 * (KEY_MARGIN - 1), side = 1, rise = small ? 1 : 2;   // side: the frame's lower edge
         int body = h - 2 - side - rise - 1;                       // frame + face
-        int top = state == 1 ? 1 : state == 2 ? 1 + rise + side - 1 : 1 + rise;
+        int top = state == 1 ? 1 : state == 2 ? 2 + rise : 1 + rise;
         int deep = state == 1 ? side + rise - 1 : state == 2 ? 1 : side;
         Pix p = new Pix(w, h);
         int face = k[0], strip = k[1], dark = k[2];
@@ -213,16 +214,13 @@ public class ClockworkArt {
             face = mix(face, dark, 0.35);
             strip = mix(k[0], k[1], 0.25);
         }
-        // side, then outline around body and side
+        // the outline, then the lower edge
         p.rect(1, top - 1 + 1, w - 2, body + deep, SHADOW);
         p.rect(2, top - 1, w - 4, body + deep + 2, SHADOW);
         for (int y = 0; y < deep; y++) {
-            int c = y == 0 ? mix(gold[2], SHADOW, 0.25) : y == deep - 1 ? mix(dark, SHADOW, 0.45) : dark;
-            p.rect(2, top + body + y, w - 4, 1, c);
-            p.set(2, top + body + y, mix(gold[2], SHADOW, 0.35));
-            p.set(3, top + body + y, gold[2]);
-            p.set(w - 3, top + body + y, mix(gold[2], SHADOW, 0.35));
-            p.set(w - 4, top + body + y, gold[2]);
+            boolean last = y == deep - 1;
+            p.rect(2, top + body + y, w - 4, 1, last ? mix(gold[2], SHADOW, 0.3) : mix(gold[1], gold[2], y == 0 ? 0.75 : 0.45));
+            if (!last) p.set(2, top + body + y, gold[1]);
         }
         // gold frame, 2 thick
         p.rect(2, top, w - 4, body, gold[1]);
@@ -598,6 +596,8 @@ public class ClockworkArt {
             save(key(19, keys[i], s, true), "KeySmall" + names[i] + states[s] + "@2x", 4);
             save(key(19, keys[i], s, true, false), "KeyStep" + names[i] + states[s] + "@2x", 4);
         }
+        int[][] small = {{0x1F55C4, 0x8FC0FF, 0x0E2A66}, {0xB83A8C, 0xFFA6DC, 0x5A1744}};   // Pull #34, only small: blue and pink
+        for (int i = 0; i < 2; i++) for (int s = 0; s < 3; s++) save(key(19, small[i], s, true), "KeySmall" + (i == 0 ? "Blue" : "Pink") + states[s] + "@2x", 4);
         save(key(26, KEY_GRAY, 3, false), "KeyLocked@2x", 4);
         save(key(19, KEY_GRAY, 3, true), "KeySmallLocked@2x", 4);
         save(key(19, KEY_GRAY, 3, true, false), "KeyStepLocked@2x", 4);

@@ -44,15 +44,18 @@ import java.util.Set;
  * is in the menu since Pull #31) and "Allies" (partners to end, requests to answer, and online neighbours to ask). Their buttons run the
  * same commands as typed (/island name, /island setvisit, /island partner ...) as the player, so every check in
  * those commands still counts.
+ *
+ * <p>Pull #34: three tabs are left, together "Permissions And Allies". Change name and Visitors are pages of their own, without tabs,
+ * opened by their buttons in the island menu.
  */
-public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSettingsPage.Data> {
+public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSettingsPage.Data> implements com.skyislands.ui.OpenPages.Steps {
     static final String PAGE_UI = "Pages/SkyIslands/IslandSettingsPage.ui";
     static final String ROW_UI = "Pages/SkyIslands/IslandSettingsRow.ui";
     static final int MAX_ROWS = 12;
     /** Rows of the Visitors tab; the list scrolls. */
     private static final int MAX_VISITORS = 60;
 
-    /** The five tabs. */
+    /** Three tabs, and two that are a page of their own (NAME, VISITORS). */
     enum Tab { PERMS, TRUST, NAME, PARTNERS, VISITORS }
 
     public static final class Data {
@@ -62,9 +65,9 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .append(new KeyedCodec<>(KEY_NAME, Codec.STRING), (d, v) -> d.nameText = v, d -> d.nameText).add()
                 .build();
-        /** "close", "tab:perms", "tab:trust", "tab:name", "tab:partners", "flag:<KEY>", "untrust:<uuid>", "build:<uuid>",
+        /** "close", "tab:perms", "tab:trust", "tab:partners", "flag:<KEY>", "untrust:<uuid>", "build:<uuid>",
          *  "visit:<uuid>", "name:save", "name:remove", "pask:<name>", "paccept:<name>",
-         *  "pdeny:<name>", "pend:<name>", "tab:visitors", "kick:<uuid>", "ban:<uuid>" (both ask first), "sure", "unsure", "unban:<uuid>". */
+         *  "pdeny:<name>", "pend:<name>", "kick:<uuid>", "ban:<uuid>" (both ask first), "sure", "unsure", "unban:<uuid>". */
         String action;
         /** The name typed in the name box (only with "name:save"). */
         String nameText;
@@ -106,6 +109,12 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         cmd.append(PAGE_UI);
         com.skyislands.social.Fr.ui(cmd, player, "#NameLabel.Text", "Island name", "#NameSave.Text", "Save name",
                 "#NameRemove.Text", "Remove name");
+        if (tab == Tab.NAME) {   // only a text box and two keys: a small frame
+            com.hypixel.hytale.server.core.ui.Anchor frame = new com.hypixel.hytale.server.core.ui.Anchor();
+            frame.setWidth(com.hypixel.hytale.server.core.ui.Value.of(760));
+            frame.setHeight(com.hypixel.hytale.server.core.ui.Value.of(500));
+            cmd.setObject("#Frame.Anchor", frame);
+        }
         fill(cmd, events);
     }
 
@@ -123,30 +132,46 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
                 new EventData().append(Data.KEY_ACTION, action), false);
     }
 
+    private boolean alone() {
+        return tab == Tab.NAME || tab == Tab.VISITORS;
+    }
+
+    @Override
+    public String step() {
+        return tab.name();
+    }
+
+    @Override
+    public void goTo(@Nonnull String step, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        tab = Tab.valueOf(step);
+        status = "";
+        pendingEnd = "";
+        asking = "";
+        redraw(store);
+    }
+
     private void fill(UICommandBuilder cmd, UIEventBuilder events) {
         com.skyislands.ui.OpenPages.keys(cmd, events, player);
         bind(events, "#TabPerms", "tab:perms");
         bind(events, "#TabTrust", "tab:trust");
-        bind(events, "#TabName", "tab:name");
         bind(events, "#TabPartners", "tab:partners");
-        bind(events, "#TabVisitors", "tab:visitors");
-        Clock.tab(cmd, "#TabVisitors", fr(player, "Visitors"), tab == Tab.VISITORS);
+        cmd.set("#Tabs.Visible", !alone());
+        cmd.set("#Title.Text", fr(player, tab == Tab.NAME ? "Change name" : tab == Tab.VISITORS ? "Visitors" : "Permissions And Allies"));
         Clock.tab(cmd, "#TabPerms", fr(player, "Visitor permissions"), tab == Tab.PERMS);
         Clock.tab(cmd, "#TabTrust", fr(player, "Trusted players"), tab == Tab.TRUST);
-        Clock.tab(cmd, "#TabName", fr(player, "Change name"), tab == Tab.NAME);
         Clock.tab(cmd, "#TabPartners", fr(player, "Allies"), tab == Tab.PARTNERS);
         cmd.set("#StatusText.Text", fr(player, status));
         cmd.clear("#Rows");
         cmd.set("#NamePanel.Visible", tab == Tab.NAME);
         IslandPlot plot = plot();
         if (plot == null) {
-            cmd.set("#Title.Text", fr(player, "Island settings"));
+            cmd.set("#Where.Text", "");
             cmd.set("#Hint.Text", fr(player, "That island is gone."));
             return;
         }
         String where = IslandProtectCommands.label(service, plot);
         String own = Visits.nameOf(plot);   // an island's own name stays as it is
-        cmd.set("#Title.Text", own != null ? own : fr(player, plot.isStarter() ? "Starter Lobby" : where));
+        cmd.set("#Where.Text", own != null ? own : fr(player, plot.isStarter() ? "Starter Lobby" : where));
         if (tab == Tab.NAME) {
             fillName(cmd, events, plot);
             return;
@@ -419,13 +444,14 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         boolean allowed = plot != null && (plot.ownerUuid().equals(player.getUuid().toString())
                 || com.skyislands.protect.IslandProtection.isAdmin(player));
         if (a.startsWith("tab:")) {
+            if (alone()) return;
+            String was = step();
             tab = switch (a) {
                 case "tab:trust" -> Tab.TRUST;
-                case "tab:name" -> Tab.NAME;
                 case "tab:partners" -> Tab.PARTNERS;
-                case "tab:visitors" -> Tab.VISITORS;
                 default -> Tab.PERMS;
             };
+            com.skyislands.ui.OpenPages.stepped(this, was);
             status = "";
             pendingEnd = "";
             asking = "";
