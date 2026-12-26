@@ -1,7 +1,7 @@
 # Pull #31, version 0.23.0: working notes
 
 Sam's list from Dec 25, 2026 (Sam tested 0.22.0 in the game). "Pick" = a design choice made with Claude Duet; change it if Hytale can't do it, and say so.
-When everything is done: PMBBSR (Sam typed it on Dec 25; if players are on the server, ask first).
+When everything is done: MBBSR (Sam typed it on Dec 25; if players are on the server, ask first).
 
 ## Chat, keys, border
 1. Each chat message once. Cause: EssentialsPlus `ignoreChatCancellations` is true. Try false on the test copy, check chat still reaches Discord.
@@ -32,7 +32,7 @@ When everything is done: PMBBSR (Sam typed it on Dec 25; if players are on the s
 22. Sky Bounties: Back and Hand in items do nothing (16/16 gold). Find the cause, then test every button of every menu. Hand in button next to each item. Pick: gold when enough, gray when not; "Hand in items" gives everything ready.
 23. (Added by Sam during the work) Staff commands show only to staff on the All commands page: players see none, moderators only the Moderators group, admins both. Test it with all three ranks.
 ## How
-One branch, one pull, one agent. Check all 22 in Hytale's files, then code, then build and test on the test copy. Commit after each group. EN + FR. Full plain-words PR description. A /testlist line per item. Update "Every feature" in Notion and the Discord feature text. Leave the real server alone until PMBBSR. At the end: what's done, what isn't, what couldn't be checked.
+One branch, one pull, one agent. Check all 22 in Hytale's files, then code, then build and test on the test copy. Commit after each group. EN + FR. Full plain-words PR description. A /testlist line per item. Update "Every feature" in Notion and the Discord feature text. Leave the real server alone until MBBSR. At the end: what's done, what isn't, what couldn't be checked.
 
 ## Findings
 - 22: cause: `Bounties.show` opens its page two world steps later, `OpenPages.run` closes the menu after one, so it's close-then-open and the new page's buttons are dead.
@@ -48,7 +48,7 @@ Built, all tests at 0 failed, and the test copy starts with all the other mods a
 ## Done
 | # | What changed |
 |---|---|
-| 1 | Set on the test copy. The real server's setting is changed at PMBBSR |
+| 1 | Set on the test copy. The real server's setting is changed at MBBSR |
 | 2 | I opens and closes the menu (the letter I only: a key you picked yourself opens it, but doesn't close it) |
 | 3 | Sparkles 20 blocks along the border, from inside and outside, fewer and smaller than Show my border |
 | 4 | F is left to an item that uses it, for cards and for rides |
@@ -76,4 +76,4 @@ Built, all tests at 0 failed, and the test copy starts with all the other mods a
 - 21: a landing with real players. The saved file, the restart and a damaged file are tested.
 
 ## How to undo
-PMBBSR keeps a backup in `C:\HytaleBackups\manual`. The old mod is `SkyIslandsGenerator-0.22.0.jar`. `spots.json` can be deleted: everything is at the usual spots again.
+MBBSR keeps a backup in `C:\HytaleBackups\manual`. The old mod is `SkyIslandsGenerator-0.22.0.jar`. `spots.json` can be deleted: everything is at the usual spots again.

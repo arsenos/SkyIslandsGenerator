@@ -13,11 +13,15 @@ A change passes each gate before the next. Say in the pull's report and in the h
 | 3 | **Look close** | Render with the real block shapes, from every side and up close. | `ModelPreview`, `PagePreviews`, `WorldArt.java` | Things that look fine from far away |
 | 4 | **Checks** | Scripts for what eyes miss. | `build.sh`, `tests.sh` (`tools/pull-22-tests`), `FrenchTest`, `GuideTest`, `NextMenuTest`, `HopTest` | Compile errors, missing French, missing `commands.json` entries, dead menu buttons |
 | 5 | **Test copy** | Boot the server on the test copy (`C:\SkyIslandsTestRun`) and read the log. Run the Testing Checklist (`/testlist`, F10). A plugin inside a copy of the jar can act as a pretend player. | `test-and-install.md`, `checklist/`, the "test plugin in a copy" trick (ran, see `build-tests.md`) | Crashes, dead buttons, stacked builds, lost saves |
-| 6 | **Together** | Boot the test copy with the other mods loaded. Look for clashes. | Not written down yet (see "Open" below) | Two mods that work alone and break each other |
-| 7 | **Sam's game** | Only with Sam's yes. Back up, then PMBBSR. Sam gets a short try list, each line tick or X. | `PMBBSR.bat` (only when Sam types it), `IN-GAME-TESTS.md`, the "section 6" lists in each `PULL-N-REPORT.md` | How it looks, moves and feels |
+| 6 | **Together** | Boot the test copy with the other mods loaded. Look for clashes. | `run.sh` in `C:\SkyIslandsTestRun`: all the other mods are in its `mods` folder. First written record: Pull #31 | Two mods that work alone and break each other |
+| 7 | **Sam's game** | Only with Sam's yes. Back up, then MBBSR. Sam gets a short try list, each line tick or X. | `MBBSR.bat` (only when Sam types it), `IN-GAME-TESTS.md`, the "section 6" lists in each `PULL-N-REPORT.md` | How it looks, moves and feels |
 | 8 | **Log it** | Fix the X's, bump the version in its four places, write the pull report, update the Discord feature list and Notion. | `PULL-N-REPORT.md`, `TEST-RESULTS.md`, `discord-features.json`, CLAUDE.md "Where it stands" | Lost history, "you said it worked" loops |
 
 ## The habits from the guide that we add
+
+- **Words and colors only:** gates 5 and 6 may be skipped for a change that touches nothing else. Gate 4 always runs. Say in the report that they were skipped.
+- **Test before the next list:** Sam tests a pull in the game (gate 7) before the next one starts. About 10 items per pull at most.
+- **Gate 8 once per pull:** Notion is updated when the pull goes on the server, not at every change.
 
 - **Name the gate.** Every pull report and handoff says which gate was the last one passed, and which were skipped and why. If a gate can't run where Claude is working, say so; don't go quiet.
 - **Two failed fixes, stop.** After two failed attempts at the same problem, write down what is known, what was tried and what is still unknown, then change approach. Read the actual error before changing code.
@@ -41,5 +45,5 @@ The skill's labels stay: `[jar]`, `[code]`, `[ran]`, `[outside]`, `[server]`. Ad
 ## Open (not decided, not built)
 
 - **Gate 4 checks the guide suggests and we don't have yet:** "every block touches its neighbours", "a player can walk to every floor", "no two mods contain the same file path". Worth a script if build-building work grows.
-- **Gate 6:** no written record of how the test copy runs with the other mods. Write one down the first time it is done.
+- **Gate 6:** done and written down in `PULL-31-REPORT.md` (EssentialsPlus had taken three of our commands).
 - **Tracked Hytale files:** the guide says never to publish Hytale's own files. `_deploy/` (for example `Gondola.blockymodel.bak-full` and the `.tar.xz`) is in git. Check whether those are Hytale's files before the next push. Not changed here.

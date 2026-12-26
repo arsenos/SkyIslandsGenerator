@@ -1,5 +1,5 @@
 <#
-    pmbbsr.ps1  -  Pull, Merge, Backup, Build, Swap, Restart. Double-click PMBBSR.bat in the project folder.
+    mbbsr.ps1  -  Merge, Backup, Build, Swap, Restart. Double-click MBBSR.bat in the project folder.
 
       1. Pull + Merge   Merge-Pull.bat: you pick a pull, it is built and tested, then merged on GitHub (you type MERGE).
       2. Backup         world, mods and settings of the server, as one zip in C:\HytaleBackups\manual.
@@ -86,8 +86,8 @@ foreach ($f in $mods, $UpdateTool, $Java) { if (-not (Test-Path -LiteralPath $f)
 if (-not $NoMerge) {
     Say '1. Pull and merge' Cyan
     $env:NO_INSTALL = '1'
-    $env:PMBBSR_REPO = $repo
-    & cmd.exe /d /c 'call "%PMBBSR_REPO%\Merge-Pull.bat"'
+    $env:MBBSR_REPO = $repo
+    & cmd.exe /d /c 'call "%MBBSR_REPO%\Merge-Pull.bat"'
     if ($LASTEXITCODE -ne 0) { Stop-Here 'The pull was not merged. The server was not touched.' }
     $here = & git -C $repo rev-parse --abbrev-ref HEAD
     if ($here -ne 'main' -or (& git -C $repo rev-parse HEAD) -ne (& git -C $repo rev-parse origin/main)) {
@@ -122,13 +122,13 @@ Say ("Backup: $zip ($inZip files, {0:N0} MB)" -f ((Get-Item -LiteralPath $zip).L
 # --- 3. Build and swap ---
 Say '3. Build and swap' Cyan
 $before = @(Get-ModJar)
-$safe = Join-Path $env:TEMP ('pmbbsr-' + (Get-Date -Format 'yyyyMMddHHmmss'))
+$safe = Join-Path $env:TEMP ('mbbsr-' + (Get-Date -Format 'yyyyMMddHHmmss'))
 New-Item -ItemType Directory -Path $safe | Out-Null
 $before | Copy-Item -Destination $safe
 # by name, so spaces in a path do no harm
-$env:PMBBSR_TOOL = $UpdateTool
-$env:PMBBSR_REPO = $repo
-& cmd.exe /d /c 'call "%PMBBSR_TOOL%" "%PMBBSR_REPO%" < nul'
+$env:MBBSR_TOOL = $UpdateTool
+$env:MBBSR_REPO = $repo
+& cmd.exe /d /c 'call "%MBBSR_TOOL%" "%MBBSR_REPO%" < nul'
 $now = @(Get-ModJar)
 if ($now.Count -ne 1 -or $now[0].Name -ne "SkyIslandsGenerator-$version.jar") { Stop-Here "The swap did not work: the server has $(@($now | ForEach-Object Name) -join ', '). The server is off. The backup is $zip" }
 

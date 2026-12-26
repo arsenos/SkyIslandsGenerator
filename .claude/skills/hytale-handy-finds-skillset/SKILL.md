@@ -13,15 +13,17 @@ Checked on **Hytale server 0.8.3** (revision 0c944668). After a Hytale update, c
 
 Sam's rules, Dec 25, 2026. They win over older notes.
 
-- **Pulls:** Pull N = PR #N. One branch, one merge per batch, one agent.
+- **Pulls:** Pull N = PR #N. One branch, one merge per batch, one agent. About 10 items at most, then Sam types `/clear`. A bigger list is split into several pulls; nothing is dropped.
+- **One pull at a time:** Sam tests it in the game before the next list starts.
 - **Order:** check in Hytale's files, then code, then build and test on the test copy (`C:\SkyIslandsTestRun`). Never code a guess about Hytale.
-- **PMBBSR**, only when Sam types it: merge only the last pull, back up the server, build, swap, restart (stop it cleanly first), check the log, tell Sam to hop in.
+  Skip the full test copy only when a change is just words or colors. The build and the automatic tests still run.
+- **MBBSR** (was PMBBSR; the old name means the same), only when Sam types it: merge only the last pull, back up the server, build, swap, restart (stop it cleanly first), check the log, tell Sam to hop in.
   If players are on, ask first.
 - **Players' texts** in English and French. Lists are menus, not chat text. Clockwork style for every visual (`CLAUDE.md`).
 - **Each pull:** a full PR description in plain words, and a `/testlist` line per change.
-- **Each merged pull or changed feature:** update Notion and the Discord feature text (`discord-features.json`, English and French). Never tick Sam's own test lines.
+- **Once per pull, when it goes on the server** (not at every change): update Notion and the Discord feature text (`discord-features.json`, English and French). Never tick Sam's own test lines.
 - **Effort:** high; extra high on a second try at a fix.
-- **Questions:** pick a sensible default and say which. Ask only what is really Sam's call, one question at a time.
+- **Questions:** pick a sensible default and say which. Ask only what is really Sam's call, one question at a time. Sam answers right in your session, not through another chat.
 - **Answers:** short, in simple full words, with a short recap (Sam forgets fast). "Whats up" = what is running, what waits on Sam, what's next.
 - **Usage:** quiet output, `/compact` after each part, suggest `/clear` between jobs.
 - **Never:** suggest anything for after the opening, put game files on GitHub, or have the bot token in a chat.

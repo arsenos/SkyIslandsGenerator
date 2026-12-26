@@ -20,7 +20,7 @@
     { "id": "look", "title": "16. The Clockwork look" }
   ],
   "tests": [
-    { "id": "install-version", "category": "install", "pull": "21", "version": "0.13.0", "source": "0.13.0 part 1", "name": "The right version", "expect": "The top of this list shows the version of the mod. It is the one that PMBBSR names at its end." },
+    { "id": "install-version", "category": "install", "pull": "21", "version": "0.13.0", "source": "0.13.0 part 1", "name": "The right version", "expect": "The top of this list shows the version of the mod. It is the one that MBBSR names at its end." },
     { "id": "install-old-island", "category": "install", "pull": "21", "version": "0.13.0", "source": "0.13.0 part 1", "name": "Old island", "expect": "Go to an island you already had, and walk to a part of it where nobody has been. It looks the same as before: no seam, no wall, and no veins in the rock." },
 
     { "id": "lobby-boat", "category": "lobby", "pull": "21", "version": "0.13.0", "source": "0.13.0 part 2", "guess": true, "name": "Boat", "expect": "Type /iadmin arrival test. You see past the mast, from behind yourself; the normal view comes back when you land.", "go": "iadmin arrival test" },

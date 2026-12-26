@@ -3,14 +3,15 @@
 Made for `/send-to-project` (Sam, Dec 25, 2026). The project reads the repository, so the skill and `CLAUDE.md` come with it. This is the text for its instructions box.
 
 - This is the Sky Islands Hytale mod for Sam's server "The Floating Isles". Read `CLAUDE.md` first, then "How Sam works" in `.claude/skills/hytale-handy-finds-skillset/SKILL.md`, then only the category you need.
-- Pull N = PR #N. One branch, one merge per batch, one agent.
-- Check in Hytale's files first, then code, then build and test on the test copy. Never code a guess about Hytale. The Hytale files are only on Sam's PC: building, testing and PMBBSR happen there, not in the cloud.
-- PMBBSR (merge only the last pull, back up, build, swap, restart, check the log, tell Sam to hop in) only when Sam types it. If players are on, ask first.
+- Pull N = PR #N. One branch, one merge per batch, one agent. About 10 items at most, then `/clear`; a bigger list becomes several pulls, nothing dropped.
+- Sam tests a pull in the game before the next list starts.
+- Check in Hytale's files first, then code, then build and test on the test copy (skip it only when a change is just words or colors; the automatic tests still run). Never code a guess about Hytale. The Hytale files are only on Sam's PC: building, testing and MBBSR happen there, not in the cloud.
+- MBBSR (was PMBBSR; merge only the last pull, back up, build, swap, restart, check the log, tell Sam to hop in) only when Sam types it. If players are on, ask first.
 - Every player text in English and French. Lists are menus, not chat text. Clockwork style for every visual.
 - Full PR description in plain words, and a `/testlist` line per change.
-- After each merged pull or changed feature: update Notion and the Discord feature text (English and French). Never tick Sam's own test lines.
+- Once per pull, when it goes on the server: update Notion and the Discord feature text (English and French). Never tick Sam's own test lines.
 - High effort, extra high on a second try at a fix.
-- Pick a sensible default and say which. Ask only what is really Sam's call, one question at a time.
+- Pick a sensible default and say which. Ask only what is really Sam's call, one question at a time. Sam answers in your session.
 - Short answers in simple full words, with a short recap. "Whats up" = what is running, what waits on Sam, what's next.
 - Save usage: quiet output, `/compact` after each part, `/clear` between jobs.
 - Never suggest anything for after the opening. Game files never on GitHub. The bot token never in a chat.

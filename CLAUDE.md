@@ -12,7 +12,7 @@ Builds and tests happen on Sam's PC.
 - Last merged: Pulls #21 to #27 in one go (merge of #27), version 0.19.0 (Dec 25, 2026). It runs on Sam's server since Dec 25, 0 errors at the
   start; the look is not tested in the game yet. #22 still says "open" on GitHub because it pointed at pull-21, but all of it is in main.
 - Pull #28, version 0.20.0 (Dec 25, 2026, merged, on Sam's server since Dec 25): the Language button, and buttons for typed commands (Visitors tab, My stall, My titles, Report a player, Skip), Back and X on every page, the /testlist crash, dead buttons, plus the
-  `PMBBSR.bat` and `Merge-Pull.bat` fix. See `PULL-28-REPORT.md`.
+  `MBBSR.bat` (then called PMBBSR) and `Merge-Pull.bat` fix. See `PULL-28-REPORT.md`.
 - Pull #29, version 0.21.0 (Dec 25, 2026, branch pull-29, holds #28 too): `/iadmin` is the staff command's name (`/islandadmin` still works, permissions keep the old name), and
   one big Return to lobby button in the menu, a map only to look around (`IslandMapPage` with `fromCreator` false), Explore with buttons only (no distances or directions there: Sam, Dec 25), the plugin makes nobody operator, border sparks that can be seen, new visitor defaults, the block log always a page. card menus with the card beside the list, a growing card, stories with several lines, the whole Island Card for owners too. Merged. See `PULL-29-REPORT.md`.
 - Pull #30, version 0.22.0 (Dec 25, 2026, branch pull-30, holds #29 too): Show my border as walls of light (`social/BorderWalls`), one of the two chats always stays on (`ChatChannels.set`), the I key opens
@@ -39,7 +39,12 @@ Builds and tests happen on Sam's PC.
 
 ## Rules for any Claude working here (Sam's rules)
 - Execute no mod code changes until Sam says go.
-- Naming: say "Pull #N". Pull N must equal PR #N. One PR per pull. Sam's rule (Dec 25, 2026): 8 to 12 is only for splitting a bigger batch of work into pulls; a small pull can have fewer items.
+- Naming: say "Pull #N". Pull N must equal PR #N. One PR per pull. About 10 items at most (Sam, Dec 25, 2026), then Sam types `/clear`.
+  A bigger list is split into several pulls, nothing dropped; a small pull can have fewer.
+- Sam tests a pull in the game before the next list starts.
+- Sam answers questions right in your session, not through another chat.
+- The Notion pages are updated once per pull, when it goes on the server, not at every change. The Discord text is in the pull, so it goes out with it.
+- The full test copy may be skipped only when a change is just words or colors. The build and the automatic tests always run.
 - Every PR gets a full plain-words description listing every item and what changed.
 - Every player-facing text in English and French.
 - A pull that adds or changes something for players also changes `src/main/resources/discord-features.json` (English and French, one
@@ -93,7 +98,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - Version is set in four places, keep them in step:
   `build.gradle` (`version`), `SkyIslandsPlugin.java` (`VERSION`, which also names the pull),
   `manifest.json` (`Version`) and `whatsnew.json` (`version`).
-- `PMBBSR.bat` (Sam's name: Pull, Merge, Backup, Build, Swap, Restart; code in `server-scripts/pmbbsr.ps1`): merges a pull with `Merge-Pull.bat`, zips
+- `MBBSR.bat` (Sam's name: Merge, Backup, Build, Swap, Restart; it was PMBBSR, and that name means the same; code in `server-scripts/mbbsr.ps1`): merges a pull with `Merge-Pull.bat`, zips
   the server to `C:\HytaleBackups\manual`, installs with `C:\HytaleServerTest\Notes And Stuff\Update-Hytale-Mod.bat` and (re)starts the server. Puts the old mod
   back when the new one doesn't start. Only when Sam asks. Each branch holds the ones before it, so only the last pull has to be merged.
 - `server-scripts/`: Windows scripts for running and backing up the server.
