@@ -22,6 +22,7 @@ import com.skyislands.grid.IslandPlot;
 import com.skyislands.moderation.IslandBans;
 import com.skyislands.moderation.IslandTrust;
 import com.skyislands.protect.IslandFlags;
+import com.skyislands.ui.Wanted;
 import com.skyislands.protect.Partners;
 import com.skyislands.social.Visits;
 import com.skyislands.ui.Clock;
@@ -65,7 +66,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .append(new KeyedCodec<>(KEY_NAME, Codec.STRING), (d, v) -> d.nameText = v, d -> d.nameText).add()
                 .build();
-        /** "close", "tab:perms", "tab:trust", "tab:partners", "flag:<KEY>", "untrust:<uuid>", "build:<uuid>",
+        /** "close", "tab:perms", "tab:trust", "tab:partners", "flag:<KEY>:on" (or off), "untrust:<uuid>", "build:<uuid>",
          *  "visit:<uuid>", "name:save", "name:remove", "pask:<name>", "paccept:<name>",
          *  "pdeny:<name>", "pend:<name>", "kick:<uuid>", "ban:<uuid>" (both ask first), "sure", "unsure", "unban:<uuid>". */
         String action;
@@ -195,7 +196,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
                 cmd.set(row + " #Info.Text", fr(player, f.description));
                 cmd.set(row + " #Value.Text", fr(player, on ? "ON" : "OFF"));
                 Clock.gear(cmd, row, on);
-                bind(events, Clock.key(cmd, row, "#A", fr(player, on ? "Turn off" : "Turn on"), on), "flag:" + f.name());
+                bind(events, Clock.key(cmd, row, "#A", fr(player, on ? "Turn off" : "Turn on"), on), Wanted.key("flag", f.name(), on));
                 i++;
             }
             return;
@@ -461,11 +462,11 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
                 || a.startsWith("pdeny:") || a.startsWith("pend:")) {
             handleAction(a, data, store);
             return;   // the page is redrawn when the command has answered
-        } else if (a.startsWith("flag:")) {
+        } else if (Wanted.read("flag", a) instanceof Wanted w) {   // Pull #47: on or off, never "the other way"
             try {
-                IslandFlags.Flag f = IslandFlags.Flag.valueOf(a.substring(5));
-                boolean on = !IslandFlags.get().get(plot.id(), f);
-                IslandFlags.get().set(plot.id(), f, on);
+                IslandFlags.Flag f = IslandFlags.Flag.valueOf(w.what());
+                boolean on = w.on();
+                if (IslandFlags.get().get(plot.id(), f) != on) IslandFlags.get().set(plot.id(), f, on);
                 status = fr(player, SETTING_NAMES.getOrDefault(f.name(), IslandProtectCommands.settingName(f))) + ": " + fr(player, on ? "ON" : "OFF");
             } catch (IllegalArgumentException e) {
                 status = "";

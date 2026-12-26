@@ -24,6 +24,7 @@ import com.skyislands.social.Fr;
 import com.skyislands.social.SocialStore;
 import com.skyislands.ui.Clock;
 import com.skyislands.ui.OpenPages;
+import com.skyislands.ui.Wanted;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -69,14 +70,15 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
     @Override
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         cmd.append(UI + "MusicPage.ui");
-        Fr.ui(cmd, player, "#PageTitle.Text", "Island music", "#Stop.Text", "Stop");
+        Fr.ui(cmd, player, "#PageTitle.Text", "Island music", "#Stop.Text", "Stop", "#Quiet.Text", "Off for me", "#QuietOff.Text", "On for me");
         OpenPages.keys(cmd, events, player);
         if (IslandProtection.isAdmin(player)) {   // Pull #43
             cmd.set("#Ours.Visible", true);
             cmd.set("#Ours.Text", t("Our own songs"));
             events.addEventBinding(CustomUIEventBindingType.Activating, "#Ours", new EventData().append(Data.KEY_ACTION, "ours"), false);
         }
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#Quiet", new EventData().append(Data.KEY_ACTION, "quiet"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Quiet", new EventData().append(Data.KEY_ACTION, "quiet:me:on"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#QuietOff", new EventData().append(Data.KEY_ACTION, "quiet:me:off"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Stop", new EventData().append(Data.KEY_ACTION, "stop"), false);
         fill(cmd, events);
     }
@@ -89,7 +91,8 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
         cmd.set("#Hint.Text", t(off ? "Island music is off for you. Other players still hear it."
                 : plot == null ? "Stand on your island to pick its song."
                 : pick ? "Everybody on this island hears the song you pick, again and again." : "Only the owner picks the song of this island."));
-        cmd.set("#Quiet.Text", t(off ? "On for me" : "Off for me"));
+        cmd.set("#Quiet.Visible", !off);
+        cmd.set("#QuietOff.Visible", off);
         cmd.set("#Stop.Visible", pick && playing != null);
         cmd.clear("#Rows");
         for (int i = 0; i < songs.size(); i++) {
@@ -116,9 +119,9 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
             OpenPages.show(store, ref, new OurSongsPage(player));
             return;
         }
-        if (a.equals("quiet")) {
+        if (Wanted.read("quiet", a) instanceof Wanted w) {
             SocialStore.PlayerData me = SocialStore.player(player.getUuid().toString());
-            me.musicOff = !me.musicOff;
+            me.musicOff = w.on();   // Pull #47: never "the other way"
             SocialStore.savePlayers();
         } else if (a.equals("stop") && mayPick()) {
             IslandMusic.play(plot, "");

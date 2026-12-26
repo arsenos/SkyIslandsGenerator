@@ -171,10 +171,10 @@ manifest.json and whatsnew.json.
 | Idea | Decision | Why |
 |---|---|---|
 | Landing sparkle burst | **Done (round 1)** | Existing landing code, one call, name checked in Assets.zip |
-| Gate burst when you go through a survival gate (`Teleport`) | Later | Real, name checked; needs the gate-enter hook in `PortalService`, not read yet |
-| Burst when a card is saved (`Dust_Sparkles_Light`) | Later | Name checked; needs a hook in the card save path |
-| Sparkle on a market sale | Later, not started | Sale flow is spread over `Sale`, `MarketService` and chests; a mistake could touch money, so it gets its own careful round |
-| Leaves or butterflies on islands (`Leaves_Oak_Wind`, `Butterflies_GS`) | Later | Names checked; every island would send more packets, so it needs a limit and a server-speed test first |
+| Gate burst when you go through a survival gate (`Teleport`) | Done in Pull #26 | Purple sparks for the players around |
+| Burst when a card is saved (`Dust_Sparkles_Light`) | Done | Gold sparks, `CardsPage` |
+| Sparkle on a market sale | Done in Pull #26 | After the money and the item, so it cannot touch them |
+| Leaves or butterflies on islands (`Leaves_Oak_Wind`, `Butterflies_GS`) | Done in Pull #39 | With a limit |
 | Brighter border sparkles | Done in Pull #29 and #30 | Sam saw none: they started fully see-through. Now the edge is drawn with shapes of light too, which need no particles |
 | New menu art or `.ui` look changes | Later | Can't see the menus here; needs an in-game check per screen |
 | Intro film (was Pull #23) | Moved | Not in this round |

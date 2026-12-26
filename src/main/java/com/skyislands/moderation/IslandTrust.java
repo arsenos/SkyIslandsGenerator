@@ -200,6 +200,11 @@ public final class IslandTrust {
         save();
     }
 
+    /** Pull #47: gives this chest ({@code on}) or takes it; nothing happens when it is so already. */
+    public static void setChest(@Nonnull String islandId, @Nonnull String uuid, int x, int y, int z, boolean on) {
+        if (chestsOf(islandId, uuid).contains(key(x, y, z)) != on) toggleChest(islandId, uuid, x, y, z);
+    }
+
     /** Gives or takes one chest; returns true if the player can now open it. */
     public static boolean toggleChest(@Nonnull String islandId, @Nonnull String uuid, int x, int y, int z) {
         Set<String> set = CHESTS.computeIfAbsent(islandId, k -> new ConcurrentHashMap<>())
