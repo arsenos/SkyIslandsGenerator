@@ -138,7 +138,11 @@ public final class IslandBans {
         if (s == null) return;
         LAST_SENT.put(player.getUuid(), System.currentTimeMillis());
         player.sendMessage(com.skyislands.social.Fr.raw(player, ModIO.PREFIX + message).color(com.skyislands.social.Tone.NO.hex));
-        s.teleportToIsland(player, s.registry().starter());
+        // Pull #31: the lobby can be on an island they are banned from; then the first lobby
+        com.skyislands.hub.Spots.Spot lobby = com.skyislands.hub.Spots.get(com.skyislands.hub.Spots.Kind.LOBBY);
+        Map<String, String> there = lobby == null ? null : BANS.get(lobby.island());
+        if (there != null && there.containsKey(player.getUuid().toString())) s.teleportToIsland(player, s.registry().starter());
+        else com.skyislands.hub.Spots.toLobby(s, player);
     }
 
     /** True if the player stands inside this island's claim (in a sky world). */

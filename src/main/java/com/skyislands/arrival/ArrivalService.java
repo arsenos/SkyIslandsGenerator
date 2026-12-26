@@ -428,11 +428,20 @@ public final class ArrivalService {
         double[] sp = ShaperCache.get(lobby).spawnPoint();
         ArrivalConfig c = config;
         f.plazaY = sp[1];
-        f.land = freeLandingSpot(store, p, sp);
+        com.skyislands.hub.Spots.Spot picked = com.skyislands.hub.Spots.get(com.skyislands.hub.Spots.Kind.LANDING);
+        if (picked != null) {   // Pull #31: exactly where an admin stood, nobody beside it: there may be no room around
+            sp = picked.at();
+            f.plazaY = sp[1];
+        }
+        f.land = picked != null ? new Vector3d(sp[0], sp[1], sp[2]) : freeLandingSpot(store, p, sp);
         // come in over open sky: from the side the lobby spawn looks out to
         double dx = 1, dz = 0;
         try {
             double[] d = com.skyislands.protect.StarterChest.openViewDirection(lobby);
+            if (picked != null) {
+                Vector3d look = picked.transform().getDirection();
+                d = new double[]{look.x, look.z};
+            }
             double l = Math.hypot(d[0], d[1]);
             if (l > 1e-6) {
                 dx = d[0] / l;
@@ -865,6 +874,7 @@ public final class ArrivalService {
         IslandService s = service;
         IslandPlot lobby = starter();
         if (s == null || lobby == null) return;
+        if (com.skyislands.hub.Spots.send(com.skyislands.hub.Spots.Kind.LANDING, p)) return;   // Pull #31
         try {
             if (spot != null) {
                 World sky = IslandService.skyWorldFor(p);

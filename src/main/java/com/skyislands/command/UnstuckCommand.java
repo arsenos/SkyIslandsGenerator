@@ -80,13 +80,12 @@ public final class UnstuckCommand extends AbstractPlayerCommand {
             // no ride, or rides not loaded
         }
         IslandPlot home = service.registry().findByOwner(player.getUuid().toString()).orElse(null);
-        String where = "your island";
         if (home == null) {
-            home = service.registry().starter();
-            where = "the Starter Lobby";
+            com.skyislands.hub.Spots.toLobby(service, player);
+            return "the Starter Lobby";
         }
         service.teleportToIsland(player, home);
-        return where;
+        return "your island";
     }
 
     private static String secs(long ms) {

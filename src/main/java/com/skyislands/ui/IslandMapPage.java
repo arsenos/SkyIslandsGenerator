@@ -462,10 +462,16 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     private void onVisit() {
         IslandPlot p = looked;
         if (p == null || isPortal(p)) return;
-        if (!p.isStarter() && !com.skyislands.moderation.VisitGuard.isOpenTo(playerRef, p)) return;
+        boolean lobby = isLobby(p), market = isTrading(p);
+        if (!p.isStarter() && !lobby && !market && !com.skyislands.moderation.VisitGuard.isOpenTo(playerRef, p)) return;
         done = true;
-        if (p.isStarter()) {
-            OpenPages.run(playerRef, playerRef, this, isTrading(p) ? "island market" : "island lobby");
+        if (lobby || market) {
+            OpenPages.run(playerRef, playerRef, this, lobby ? "island lobby" : "island market");
+            return;
+        }
+        if (p.isStarter()) {   // the first lobby or market, after an admin moved it
+            OpenPages.close(playerRef, this);
+            service.teleportToIsland(playerRef, p);
             return;
         }
         String no = com.skyislands.moderation.VisitGuard.refuseVisit(playerRef, p);
@@ -805,8 +811,10 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                 islandMark[i] = "P";
             } else if (isTrading(p)) {
                 islandMark[i] = "T";
-            } else if (p.isStarter()) {
+            } else if (isLobby(p)) {
                 islandMark[i] = "L";
+            } else if (p.isStarter()) {
+                // the first lobby or market: no letter, nobody is sent there any more
             } else if (p.ownerUuid().equals(me)) {
                 islandMark[i] = String.valueOf(mine.indexOf(p) + 1);
             } else if (!p.ownerName().isEmpty()) {
@@ -1039,21 +1047,26 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     }
 
     private static boolean isTrading(IslandPlot p) {
-        return p.isStarter() && p.id().startsWith("hub-");
+        return com.skyislands.hub.Spots.isOn(com.skyislands.hub.Spots.Kind.MARKET, p);   // Pull #31: an admin can move it
+    }
+
+    private static boolean isLobby(IslandPlot p) {
+        return com.skyislands.hub.Spots.isOn(com.skyislands.hub.Spots.Kind.LOBBY, p);
     }
 
     private static String islandColor(IslandPlot p, String me) {
         if (isPortal(p)) return C_PORTAL;
+        if (isLobby(p)) return C_LOBBY;
         if (isTrading(p)) return C_TRADING;
-        if (p.isStarter()) return C_LOBBY;
         return p.ownerUuid().equals(me) ? C_MINE : C_OTHER;
     }
 
     /** "the starter lobby", "Southern Gate (portal island)", "your island #2", "Bob's island". */
     private String describe(IslandPlot p) {
         if (isPortal(p)) return p.ownerName() + L(" (portal island)", " (île du portail)");
+        if (isLobby(p)) return L("the starter lobby", "l'île de départ");
         if (isTrading(p)) return L("the market island", "l'île du marché");
-        if (p.isStarter()) return L("the starter lobby", "l'île de départ");
+        if (p.isStarter()) return p.id().startsWith("hub-") ? L("the first market", "le premier marché") : L("the first lobby", "le premier lobby");
         String me = playerRef.getUuid().toString();
         if (p.ownerUuid().equals(me)) {
             int n = service.registry().findAllByOwner(me).indexOf(p) + 1;
@@ -1097,7 +1110,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         pushWay(cmd, p);
         cmd.set("#Visit.Visible", p != null && !isPortal(p));
         if (p != null) {   // gray when the owner lets nobody in
-            boolean open = p.isStarter() || com.skyislands.moderation.VisitGuard.isOpenTo(playerRef, p);
+            boolean open = p.isStarter() || isLobby(p) || isTrading(p) || com.skyislands.moderation.VisitGuard.isOpenTo(playerRef, p);
             cmd.set("#Visit.Text", t(open ? "Visit" : "Closed to visitors"));
             cmd.set("#Visit.Disabled", !open);
         }

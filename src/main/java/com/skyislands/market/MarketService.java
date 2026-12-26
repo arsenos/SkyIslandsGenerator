@@ -484,6 +484,13 @@ public final class MarketService {
     }
 
     @Nonnull
+    /** Pull #31: how many stalls are rented. */
+    public static int rented() {
+        synchronized (LOCK) {
+            return state.stalls.size();
+        }
+    }
+
     static List<Stall> allStalls() {
         List<Stall> out = new ArrayList<>();
         synchronized (LOCK) {

@@ -157,6 +157,8 @@ public class SkyIslandsWorldGen implements IWorldGen {
     @Nonnull
     @Override
     public Transform[] getSpawnPoints(int seed) {
+        com.skyislands.hub.Spots.Spot lobby = com.skyislands.hub.Spots.get(com.skyislands.hub.Spots.Kind.LOBBY);   // Pull #31
+        if (lobby != null) return new Transform[]{lobby.transform()};
         double[] p = starter().spawnPoint();
         return new Transform[]{new Transform(p[0], p[1], p[2])};
     }

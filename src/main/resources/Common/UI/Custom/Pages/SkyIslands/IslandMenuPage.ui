@@ -92,6 +92,7 @@ Group #Frame {
     $S.@TealKey #Map { @Text = "Island map"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #Market { @Text = "Market island"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #Stuck { @Text = "I'm stuck"; @Anchor = (Left: 74, Width: 420); }
+    $S.@TealKey #Spots { @Text = "Lobby, market and landing"; @Anchor = (Left: 74, Width: 420); Visible: false; }
   }
 
   Group #Page2 {

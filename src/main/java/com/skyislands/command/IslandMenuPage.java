@@ -66,6 +66,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             new Entry("#Map", "Island map", "island map"),
             new Entry("#Market", "Market island", "island market"),
             new Entry("#Lobby", "Return to lobby", "island lobby"),
+            new Entry("#Spots", "Lobby, market and landing", "iadmin set"),   // Pull #31: admins only
             new Entry("#Stuck", "I'm stuck", "island unstuck"),
             new Entry("#Vote", "Vote for this island", "island vote"),
             new Entry("#Top", "Top islands", "island top"),
@@ -175,6 +176,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
                 cmd.set(e.id() + ".Visible", false);
                 continue;
             }
+            if (e.id().equals("#Spots")) cmd.set("#Spots.Visible", com.skyislands.protect.IslandProtection.isAdmin(player));
             if (OWNERS.contains(e.id())) cmd.set(e.id() + ".Visible", owner);
             bind(events, e.id(), e.id());
         }

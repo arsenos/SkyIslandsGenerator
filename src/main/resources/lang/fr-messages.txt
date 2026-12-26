@@ -524,3 +524,6 @@ Stand in your stall #{} ({}) next to the chest. => Tiens-toi dans ton kiosque n�
 #{} {}: {} offers => n° {} {} : {} offres
 You don't have a stall. Nearest free one: #{}: {}. /market claim takes the nearest free stall. => Tu n'as pas de kiosque. Le plus proche de libre : n° {}, {}. /market claim prend le kiosque libre le plus proche.
 Your stall #{}: {}, any height. => Ton kiosque n° {} : {}, à toutes les hauteurs.
+Say lobby, market or landing: /iadmin set lobby => Écris lobby, market ou landing : /iadmin set lobby
+Only admins can do that. => Seuls les admins peuvent faire ça.
+The server's lobby, market or landing is on this island. Move it first: /iadmin set => Le lobby, le marché ou l'arrivée du serveur est sur cette île. Déplace-le d'abord : /iadmin set

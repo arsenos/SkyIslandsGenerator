@@ -70,6 +70,7 @@ iadmin balloons => ballons
 iadmin balloonspeed => vitesseballons
 iadmin board => panneau
 iadmin bountyreset => resetprimes
+iadmin set => placer
 iadmin chatfilter => filtrechat
 iadmin chestdebug => infocoffre
 iadmin chestframe => repèrecoffre

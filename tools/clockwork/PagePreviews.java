@@ -342,6 +342,19 @@ public class PagePreviews {
         return java.util.Map.of("Left", left, "Top", top, "Width", width, "Height", height);
     }
 
+    /** Pull #31: admins: where the lobby, market and landing are. */
+    static void spots() throws IOException {
+        String[] names = {"Lobby", "Market", "Landing of new players"};
+        for (int k = 0; k < 2; k++) {
+            open("SpotsPage");
+            ui.set("#PageTitle.Text", t("Lobby, market and landing")).set("#Hint.Text", k == 0 ? t("Stand where you want it, look the way players should look, then press Set it here.") : "");
+            for (int i = 0; i < 3; i++) ui.set("#Name" + i + ".Text", t(names[i])).set("#Where" + i + ".Text", i == 0 ? (fr ? "Île d'Arseno, à 412 blocs, ouest" : "Arseno's island, 412 blocks, west") : t("The usual spot")).set("#Undo" + i + ".Visible", i == 0).set("#Undo" + i + ".Text", t("Undo")).set("#Go" + i + ".Text", t("Go there")).set("#Set" + i + ".Text", t("Set it here"));
+            ui.set("#Rows.Visible", k == 0).set("#Ask.Visible", k == 1).set("#AskKeys.Visible", k == 1).set("#Yes.Text", t("Yes, do it")).set("#No.Text", t("No"));
+            if (k == 1) ui.set("#Ask.Text", t("Return to lobby will bring every player right here, where you stand. The lobby you have now stays and stays protected. Are you sure?"));
+            save("spots " + (k + 1));
+        }
+    }
+
     /** Pull #31: the island's own page, who visited, and the stalls. */
     static void people() throws IOException {
         open("IslandInfoPage");
@@ -442,6 +455,7 @@ public class PagePreviews {
         for (int k = 0; k < 5; k++) {
             open("IslandMenuPage");
             ui.set("#Page" + k + ".Visible", true).set("#TabOn" + k + ".Visible", true).set("#TabGear" + k + ".Visible", false).set("#Hint.Text", t(hints[k])).set("#PageTitle.Text", t(new String[]{"Your island", "Explore", "Votes and rewards", "Help", "My character"}[k]));
+            if (k == 1) ui.set("#Spots.Visible", true);
             save("menu " + (k + 1));
         }
         for (boolean make : new boolean[]{true, false}) {   // no island yet; an owner who can't make another
@@ -659,6 +673,7 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         pages.put("map", PagePreviews::map);
         pages.put("cards", PagePreviews::cards);
         pages.put("people", PagePreviews::people);
+        pages.put("spots", PagePreviews::spots);
         pages.put("lists", PagePreviews::sheets);
         pages.put("checklist", PagePreviews::checklist);
         pages.put("commands", PagePreviews::commands);

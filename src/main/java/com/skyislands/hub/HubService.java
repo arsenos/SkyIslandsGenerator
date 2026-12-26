@@ -637,7 +637,8 @@ public final class HubService {
         out.add("~ Sky Waypoints ~");
         IslandPlot trading = tradingPlot();
         if (trading != null) {
-            out.add("Market Island: " + where(from, trading.centerWorldX(), trading.centerWorldZ())
+            Spots.Spot moved = Spots.get(Spots.Kind.MARKET);
+            out.add("Market Island: " + where(from, moved == null ? trading.centerWorldX() : moved.x(), moved == null ? trading.centerWorldZ() : moved.z())
                     + (trading.built() ? "  (/i market)" : "  (being built)"));
         }
         int gates = 0;
@@ -678,6 +679,7 @@ public final class HubService {
     /** /iadmin hub status|rebuild|refresh */
     public static void addToAdmin(@Nonnull AbstractCommandCollection admin, @Nonnull IslandService svc) {
         admin.addSubCommand(new Admin());
+        SpotsPage.addToAdmin(admin, svc);   // Pull #31
     }
 
     private static void say(CommandContext ctx, String text) {
@@ -696,6 +698,7 @@ public final class HubService {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            if (Spots.send(Spots.Kind.MARKET, player)) return;   // Pull #31: where an admin put it
             IslandPlot p = tradingPlot();
             if (p == null || !p.built()) {
                 say(ctx, "The market island is still being built. Try again in a minute.");
