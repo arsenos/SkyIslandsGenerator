@@ -22,6 +22,7 @@ All [jar] in 0.8.3 unless it says otherwise. Our code: `film`, `music`.
 - `Volume` and the categories are in dB. `AudioCat_Music_In_Game` stands at -14, its parent `AudioCat_Music` at 0: a voice goes on the parent. Both follow the player's Music slider.
 - Force a silent container (`Music/Unique/Silence.ogg`) a second before, so the game's own music has faded.
 - The server never hears back from the game when a track really starts: keep a delay that can be changed (`soundStartsAfterMs`).
+- **Volume of our own sounds for one player** (Pull #42): a category of our own (`Server/Audio/AudioCategories`), sent again to that player with `UpdateAudioCategories(AddOrUpdate, {index: copy of toPacket()})` and another `volume`. In the packet that is a plain factor (1 = 0 dB), in the file it is dB [jar]. Loads and builds on the test copy [ran]; not heard yet.
 
 ## Land for a camera that jumps between islands
 - `ChunkTracker` [jar]: when the player's body moves, it takes back everything outside the new view and sends the new land from the middle out, at most `getMaxSectionsPerSecond()` a second: 360 for a player over the internet, 2560 on the same PC. `setMaxSectionsPerSecond` changes it per player. `isLoaded(sectionX, sectionY, sectionZ)`: this section was sent.

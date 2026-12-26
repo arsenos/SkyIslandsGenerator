@@ -946,6 +946,19 @@
      "state": "ok"
     },
     {
+     "icon": "🔉",
+     "en": {
+      "name": "Music buttons",
+      "text": "In My settings: make island music quieter, louder, or mute it. It counts just for you."
+     },
+     "fr": {
+      "name": "Boutons de musique",
+      "text": "Dans Mes réglages : baisse la musique des îles, monte-la ou coupe-la. Ça compte juste pour toi."
+     },
+     "since": "0.32.0",
+     "state": "ok"
+    },
+    {
      "icon": "🦋",
      "en": {
       "name": "Leaves and butterflies",

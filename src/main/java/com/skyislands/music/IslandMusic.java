@@ -4,6 +4,9 @@ import com.hypixel.hytale.builtin.audio.components.ForcedMusicTracker;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
+import com.hypixel.hytale.protocol.UpdateType;
+import com.hypixel.hytale.protocol.packets.assets.UpdateAudioCategories;
+import com.hypixel.hytale.server.core.asset.type.audiocategory.config.AudioCategory;
 import com.hypixel.hytale.server.core.asset.type.musiccontainer.config.MusicContainer;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
@@ -37,6 +40,14 @@ public final class IslandMusic {
     private static final Map<UUID, Integer> HEARS = new ConcurrentHashMap<>();
     /** Pull #40: the sound of the trailer goes before everything, also for who switched the islands' songs off. */
     private static final Map<UUID, Integer> FILM = new ConcurrentHashMap<>();
+    /** Pull #42: the sound category of all our songs. Each player gets it with a volume of their own. */
+    static final String CATEGORY = "AudioCat_SkyIslands_Songs";
+    /** The volume each player's game has now. Nobody here: 100. */
+    private static final Map<UUID, Sent> LEVELS = new ConcurrentHashMap<>();
+
+    private record Sent(PlayerRef player, int percent) {
+    }
+
     private static ScheduledExecutorService ticker;
     private static volatile boolean warned;
 
@@ -63,6 +74,7 @@ public final class IslandMusic {
         ticker = null;
         HEARS.clear();
         FILM.clear();
+        LEVELS.clear();
     }
 
     /** World thread. From now on this player hears only this container (made for films); null = what belongs to where they stand. */
@@ -79,6 +91,7 @@ public final class IslandMusic {
         try {
             HEARS.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
             FILM.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
+            LEVELS.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
             for (World w : Universe.get().getWorlds().values()) {
                 if (w.getPlayerCount() == 0) continue;
                 w.execute(() -> {
@@ -104,6 +117,7 @@ public final class IslandMusic {
 
     /** World thread. */
     static void hear(@Nonnull PlayerRef p, @Nonnull World w) {
+        loudness(p);
         Integer now = HEARS.get(p.getUuid());
         int want = 0;
         Integer film = FILM.get(p.getUuid());
@@ -123,6 +137,63 @@ public final class IslandMusic {
         t.setCurrentContainerIndex(want);   // the game sends it by itself
         if (want == 0) HEARS.remove(p.getUuid());
         else HEARS.put(p.getUuid(), want);
+    }
+
+    /** Tells this player's game how loud our songs are, when it doesn't know yet. The song goes on; only its volume changes. */
+    private static void loudness(PlayerRef p) {
+        int want = level(p);
+        Sent now = LEVELS.get(p.getUuid());
+        if (want == (now == null || now.player() != p ? Loudness.NORMAL : now.percent())) return;
+        UpdateAudioCategories packet = volume(want);
+        if (packet == null) return;
+        p.getPacketHandler().writeNoCache(packet);
+        LEVELS.put(p.getUuid(), new Sent(p, want));
+    }
+
+    /** What a player's game needs to know to play our songs this loud, or null when our category isn't there. */
+    private static UpdateAudioCategories volume(int percent) {
+        AudioCategory ours = AudioCategory.getAssetMap().getAsset(CATEGORY);
+        if (ours == null) return null;
+        com.hypixel.hytale.protocol.AudioCategory c = new com.hypixel.hytale.protocol.AudioCategory(ours.toPacket());   // a copy: the server keeps its own for everybody
+        c.volume = Loudness.volume(c.volume, percent);
+        return new UpdateAudioCategories(UpdateType.AddOrUpdate, Map.of(AudioCategory.getAssetMap().getIndex(CATEGORY), c));
+    }
+
+    /** /iadmin ambienttest: makes this message for every step, as it would be sent. */
+    @Nonnull
+    public static String rehearse() {
+        StringBuilder s = new StringBuilder("Music volume, " + list().size() + " songs:");
+        for (int p = Loudness.LOWEST; p <= Loudness.HIGHEST; p += Loudness.STEP) {
+            UpdateAudioCategories packet = volume(p);
+            if (packet == null) return "Music volume: the category " + CATEGORY + " is missing";
+            com.hypixel.hytale.protocol.AudioCategory c = packet.categories.values().iterator().next();
+            s.append(String.format(java.util.Locale.ROOT, " %d%% = %.2f", p, c.volume));
+            if (p == Loudness.HIGHEST) s.append(", number ").append(packet.categories.keySet().iterator().next()).append(" below ").append(c.parentAudioCategoryIndex).append(", ").append(packet.computeSize()).append(" bytes");
+        }
+        return s.toString();
+    }
+
+    /** In percent. */
+    public static int level(@Nonnull PlayerRef p) {
+        return Loudness.of(SocialStore.player(p.getUuid().toString()).musicLevel);
+    }
+
+    public static boolean muted(@Nonnull PlayerRef p) {
+        return SocialStore.player(p.getUuid().toString()).musicOff;
+    }
+
+    /** World thread: one step louder or quieter, for this player only. */
+    public static void step(@Nonnull PlayerRef p, @Nonnull World w, boolean louder) {
+        SocialStore.player(p.getUuid().toString()).musicLevel = Loudness.next(level(p), louder);
+        SocialStore.savePlayers();
+        hear(p, w);
+    }
+
+    /** World thread: mutes the songs for this player, or brings them back. */
+    public static void mute(@Nonnull PlayerRef p, @Nonnull World w, boolean off) {
+        SocialStore.player(p.getUuid().toString()).musicOff = off;
+        SocialStore.savePlayers();
+        hear(p, w);
     }
 
     /** The song this island plays, or "". */

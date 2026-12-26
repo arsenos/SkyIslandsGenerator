@@ -1031,3 +1031,8 @@ You're watching your island being built. Watch the film after. => Tu regardes to
 Get off first, then you can watch the film. => Descends d'abord, ensuite tu peux voir le film.
 You can't watch a film during a fight. => Tu ne peux pas voir un film pendant un combat.
 The Floating Isles => The Floating Isles
+# Pull #42: the music buttons in My settings
+Quieter => Baisser
+Louder => Monter
+Muted => Coupée
+Only you hear this change. => Ce changement compte seulement pour toi.

@@ -230,6 +230,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
+            IslandCommand.say(ctx, com.skyislands.music.IslandMusic.rehearse());
             double[] at = com.skyislands.hub.Spots.at(com.skyislands.hub.Spots.Kind.LANDING);
             for (World w : com.hypixel.hytale.server.core.universe.Universe.get().getWorlds().values()) {
                 if (!IslandService.isSkyWorld(w) || at == null) continue;
