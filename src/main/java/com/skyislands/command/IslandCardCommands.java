@@ -56,7 +56,13 @@ final class IslandCardCommands {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
+            // Pull #36: on an island of theirs only that one's cards; elsewhere the only one they have, or they choose
+            IslandPlot plot = IslandProtectCommands.islandHere(service, player, false);
+            if (plot == null && service.registry().findAllByOwner(player.getUuid().toString()).stream().filter(p -> !p.isStarter()).count() > 1) {
+                CardsPage.openChoice(service, player, ref, store);
+                return;
+            }
+            if (plot == null) plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot != null) CardsPage.openIsland(service, player, ref, store, plot);
         }
     }

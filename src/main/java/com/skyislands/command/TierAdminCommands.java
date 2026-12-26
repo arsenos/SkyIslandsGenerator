@@ -128,7 +128,7 @@ public final class TierAdminCommands {
             StringBuilder sb = new StringBuilder("Tiers:");
             for (Tiers.Tier x : Tiers.all()) {
                 sb.append(" ").append(x.name()).append(" (").append(x.maxWidth()).append(" wide, ")
-                        .append(x.maxIslands()).append(" islands);");
+                        .append(x.maxIslands()).append(" islands, ").append(x.maxStalls()).append(x.maxStalls() == 1 ? " stall);" : " stalls);");
             }
             IslandCommand.say(ctx, sb.toString());
             IslandCommand.say(ctx, "Grant with: /iadmin tier <player> <tier>, or /perm user add <uuid> skyislands.tier.<tier>, "

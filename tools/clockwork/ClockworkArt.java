@@ -680,7 +680,7 @@ public class ClockworkArt {
             int mood = Integer.parseInt(m[1], 16);
             card("CardBig_" + m[0], mood, m[2], m[3], CARD_HEIGHT);
             int face = mix(mood, SHADOW, 0.5);
-            save(badge(110, 17, face, mix(mood, 0xFFFFFF, 0.35), mix(mood, SHADOW, 0.78)), "CardBadge_" + m[0], 4);
+            save(badge(110, 17, face, mix(mood, 0xFFFFFF, 0.35), mix(mood, SHADOW, 0.78)), "CardBadge_" + m[0], 2);   // Pull #36: at its real size, the middle stretches
             save(bar(115, 28, 22, mood, medallion(26, mood, m[3])), "CardSmall_" + m[0], 4);
             Pix o = new Pix(32, 32);
             o.put(medallion(26, mood, m[3]), 3, 3);
@@ -783,7 +783,7 @@ public class ClockworkArt {
      */
     static final int CARD_HEIGHT = 150, PLAIN = 26;
 
-    /** A raised plate of one color: the mood at the bottom of an Island Card. */
+    /** A raised plate of one color: the motto at the bottom of an Island Card. */
     static Pix badge(int w, int h, int face, int light, int side) {
         Pix p = new Pix(w, h);
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {

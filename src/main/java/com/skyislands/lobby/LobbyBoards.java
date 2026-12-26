@@ -66,6 +66,8 @@ public final class LobbyBoards {
     /** A player this close to a board keeps its text up to date. */
     private static final double BOARD_RANGE = 80;
     static final double LINE_SPACING = 0.3;
+    /** Pull #36: the look a board gets now. */
+    private static final int LOOK = 36;
 
     public static final String WELCOME = "welcome", RULES = "rules", TUTORIAL = "tutorial", COMMANDS = "commands", TOP = "top";
     /** Board names, in their order on the lobby (left to right seen from the landing circle), then top. */
@@ -94,12 +96,15 @@ public final class LobbyBoards {
 
     /** lobby-boards.json */
     static final class Config {
-        int configVersion = 5;
+        int configVersion = 6;
         String help = "Board texts for the Starter Lobby. Each line is wrapped to wrapWidth characters on the board; "
                 + "an empty line \"\" leaves a gap. Change text in game with /iadmin board, or edit here and run "
-                + "/iadmin board reload. The top board's island list is filled in by the mod (topCount islands).";
+                + "/iadmin board reload. The top board's island list is filled in by the mod (topCount islands, 9 at most). "
+                + "pictures: false shows floating text instead of the pictures. A changed text becomes a real picture at the next start.";
         int wrapWidth = 40;
         int topCount = 5;
+        /** Pull #36: the texts as a picture on the board. False = floating text, as before. */
+        Boolean pictures = true;
         LinkedHashMap<String, BoardText> boards = new LinkedHashMap<>();
     }
 
@@ -116,6 +121,8 @@ public final class LobbyBoards {
         int height;
         /** Placed by the mod (default layout) rather than /iadmin board spawn. */
         boolean auto;
+        /** Pull #36: which look stands there: 36 = night stone with a picture, less = older. */
+        int look;
     }
 
     /** lobby-boards-placed.json */
@@ -139,6 +146,7 @@ public final class LobbyBoards {
     private static State state = new State();
     private static ScheduledExecutorService scheduler;
     private static final Map<Integer, FloatingText> TEXTS = new ConcurrentHashMap<>();
+    private static final Map<Integer, BoardFace> FACES = new ConcurrentHashMap<>();
     private static final Map<String, Boolean> BUSY = new ConcurrentHashMap<>();
     private static volatile List<String> topLines = List.of();
     private static volatile long topAt;
@@ -155,6 +163,15 @@ public final class LobbyBoards {
         stateFile = plugin.getDataDirectory().resolve("lobby-boards-placed.json");
         loadConfig();
         loadState();
+        // Pull #36: once the server is up and before anyone can join
+        plugin.getEventRegistry().register(com.hypixel.hytale.server.core.event.events.BootEvent.class, event -> {
+            List<BoardFace.Content> all = new ArrayList<>();
+            for (String b : NAMES) all.add(content(b));
+            all.add(com.skyislands.hub.HubService.boardContent(false));
+            all.add(com.skyislands.hub.HubService.boardContent(true));
+            String pack = plugin.getIdentifier().toString();
+            BoardFace.prepare(all, (name, bytes) -> BoardFace.add(pack, name, bytes));
+        });
         ScheduledExecutorService s = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "SkyIslands-LobbyBoards");
             t.setDaemon(true);
@@ -186,6 +203,7 @@ public final class LobbyBoards {
             }
         }
         TEXTS.clear();
+        FACES.clear();   // never saved, so they are gone with the world
         BUSY.clear();
     }
 
@@ -200,7 +218,7 @@ public final class LobbyBoards {
     private static final String NEW_RIDE_EN = "Getting around: look at a sky whale's deck or a balloon's basket and press F to ride it, or pay for a ride at a balloon station.",
             NEW_RIDE_FR = "Se déplacer : regarde le pont d'une baleine du ciel ou la nacelle d'une montgolfière et appuie sur F pour y monter, "
                     + "ou paie un voyage à une station de montgolfières.";
-    static final Map<String, String> CHANGED_LINES = Map.of(
+    static final Map<String, String> CHANGED_LINES = new HashMap<>(Map.of(
             "Full rules: /rules", "Full rules: /i rules",   // Pull #22: /rules belongs to EssentialsPlus, which shows its own
             "/rules: full rules", "/i rules: full rules",
             "Toutes les règles : /rules", "Toutes les règles : /i rules",
@@ -211,7 +229,12 @@ public final class LobbyBoards {
             "/i create : crée ton île", NEW_CMD_FR,
             "Getting around: ride whales and hot air balloons between the isles. Catch one with a grappling hook, or pay for a ride at a balloon station.", NEW_RIDE_EN,
             "Se déplacer : monte sur les baleines et les montgolfières entre les îles. Attrapes-en une avec un grappin, "
-                    + "ou paie un voyage à une station de montgolfières.", NEW_RIDE_FR);
+                    + "ou paie un voyage à une station de montgolfières.", NEW_RIDE_FR));
+
+    static {   // Pull #36: /i ally is its name since Pull #31
+        CHANGED_LINES.put("/i partner: share the gap with a neighbor", "/i ally: share the gap with a neighbor");
+        CHANGED_LINES.put("/i partner : partage l'espace avec un voisin", "/i ally : partage l'espace avec un voisin");
+    }
 
     static Config defaults() {
         Config c = new Config();
@@ -377,16 +400,17 @@ public final class LobbyBoards {
             c.configVersion = 2;
             write = true;
         }
-        if (c.configVersion < 5) {
-            // Pull #21, #22 and #30: only the lines nobody changed
+        if (c.configVersion < 6) {
+            // Pull #21, #22, #30 and #36: only the lines nobody changed
             for (BoardText t : c.boards.values()) {
                 if (t != null && t.lines != null) t.lines.replaceAll(s -> s == null ? "" : CHANGED_LINES.getOrDefault(s, s));
             }
-            c.configVersion = 5;
+            c.configVersion = 6;
             write = true;
         }
         if (c.wrapWidth < 16) c.wrapWidth = 40;
         if (c.topCount < 1) c.topCount = 5;
+        if (c.pictures == null) c.pictures = true;
         c.help = d.help;
         synchronized (LOCK) {
             config = c;
@@ -515,6 +539,68 @@ public final class LobbyBoards {
         topAt = 0;
     }
 
+    private static final String FRENCH_SIDE = "French boards: west side";
+
+    /** Pull #36: true while the boards show their texts as pictures. */
+    public static boolean pictures() {
+        synchronized (LOCK) {
+            return !Boolean.FALSE.equals(config.pictures) && BoardFace.prepared();
+        }
+    }
+
+    /** Pull #36: what a board says, for its picture. */
+    @Nonnull
+    static BoardFace.Content content(String board) {
+        String base = baseOf(board);
+        boolean french = !base.equals(board);
+        BoardText t, en;
+        int topCount;
+        synchronized (LOCK) {
+            t = config.boards.get(board);
+            en = config.boards.get(base);
+            topCount = config.topCount;
+        }
+        boolean auto = french && (t == null || ((t.title == null || t.title.isBlank()) && (t.lines == null || t.lines.isEmpty())));
+        if (auto) t = en;
+        if (t == null) t = new BoardText("");
+        List<String> lines = new ArrayList<>();
+        for (String line : t.lines) {
+            String l = line == null ? "" : auto && !line.isBlank() ? com.skyislands.social.Fr.toFrench(line) : line;
+            lines.add(french ? com.skyislands.command.FrenchCommands.in(l) : l);
+        }
+        while (!lines.isEmpty() && lines.getLast().isBlank()) lines.removeLast();
+        String title = t.title == null ? "" : auto ? com.skyislands.social.Fr.toFrench(t.title.strip()) : t.title.strip();
+        return new BoardFace.Content(title, List.copyOf(lines), french ? "" : FRENCH_SIDE, TOP.equals(base) ? Math.clamp(topCount, 1, 9) : 0, false);
+    }
+
+    /** Pull #36: "Arseno's island", "L'île d'Arseno", or the island's own name; with its number when it isn't the first (0 = never). */
+    @Nonnull
+    public static String islandName(@Nonnull IslandPlot p, int number, boolean french) {
+        String no = number > 1 ? " " + number : "";
+        return com.skyislands.social.Visits.labelOr(p, french ? "L'île" + no + " " + com.skyislands.social.Fr.of(p.ownerName()) : p.ownerName() + "'s island" + no);
+    }
+
+    /** Pull #36: the rows of the top board. */
+    private static List<BoardArt.Row> topRows(boolean french, int count) {
+        List<BoardArt.Row> out = new ArrayList<>();
+        try {
+            List<VoteService.Entry> ranking = VoteService.ranking();
+            for (int i = 0; i < Math.min(count, ranking.size()); i++) {
+                VoteService.Entry e = ranking.get(i);
+                out.add(new BoardArt.Row(String.valueOf(i + 1), islandName(e.plot(), 0, french), "", e.votes() + (e.votes() == 1 ? " vote" : " votes")));
+            }
+        } catch (RuntimeException e) {
+            out.clear();
+        }
+        if (out.isEmpty()) out.add(new BoardArt.Row("1", french ? "Aucun vote cette semaine" : "No votes yet this week", "", ""));
+        return out;
+    }
+
+    /** How many blocks high this board's panel has to be. */
+    private static int rowsFor(String board) {
+        return pictures() ? BoardFace.blocks(content(board)) : heightFor(displayLines(board).size());
+    }
+
     /** The lines shown on a board (title, then the wrapped text; the top board gets its island list). */
     static List<String> displayLines(String board) {
         String base = baseOf(board);
@@ -535,8 +621,10 @@ public final class LobbyBoards {
         // batch 13: each side says which language it is and where the other one is
         // Pull #14 (item 16): the first line only in the board's own language (Sam read the old mixed line as the
         // titles being swapped)
-        out.add(french ? "[ Français ]  Panneaux en anglais : côté nord" : "[ English ]  French boards: west side");
-        out.add("");
+        if (!french) {   // Pull #36: no such line on the French boards (Sam)
+            out.add("[ English ]  " + FRENCH_SIDE);
+            out.add("");
+        }
         if (t.title != null && !t.title.isBlank()) {
             out.add("~ " + (auto ? com.skyislands.social.Fr.toFrench(t.title.strip()) : t.title.strip()) + " ~");
             out.add("");
@@ -619,6 +707,7 @@ public final class LobbyBoards {
         c.fz = p.fz;
         c.height = p.height;
         c.auto = p.auto;
+        c.look = p.look;
         return c;
     }
 
@@ -635,7 +724,7 @@ public final class LobbyBoards {
     @Nullable
     static Placed place(World w, String board, int x, int yHint, int z, int fx, int fz, boolean auto) {
         ChunkStore cs = w.getChunkStore();
-        int h = heightFor(displayLines(board).size());
+        int h = rowsFor(board);
         int floor = BoardShape.floorAt(cs, x, z, fx, fz, yHint);
         if (floor == PortalFrames.UNLOADED) return null;
         Placed p = new Placed();
@@ -648,6 +737,7 @@ public final class LobbyBoards {
         p.fz = fz;
         p.height = h;
         p.auto = auto;
+        p.look = LOOK;
         if (!BoardShape.build(cs, p)) return null;
         synchronized (LOCK) {
             p.id = state.nextId++;
@@ -662,6 +752,8 @@ public final class LobbyBoards {
         if (!BoardShape.clear(w.getChunkStore(), p)) return false;
         FloatingText t = TEXTS.remove(p.id);
         if (t != null) t.despawn(w.getEntityStore().getStore());
+        BoardFace face = FACES.remove(p.id);
+        if (face != null) face.despawn(w.getEntityStore().getStore());
         synchronized (LOCK) {
             state.placed.removeIf(q -> q.id == p.id);
         }
@@ -832,23 +924,36 @@ public final class LobbyBoards {
         Store<EntityStore> store = w.getEntityStore().getStore();
         for (Placed p : placedIn(name)) {
             if (!anyPlayerNear(w, p.x + 0.5, p.z + 0.5, BOARD_RANGE)) continue;
-            List<String> lines = displayLines(p.board);
-            int need = heightFor(lines.size());
-            if (need > p.height) {
-                // longer text: rebuild taller (the old shape is cleared first)
+            boolean pictures = pictures();
+            int need = rowsFor(p.board);
+            if (need > p.height || pictures && need != p.height || p.look < LOOK) {
+                // another length of text, or (Pull #36) a board in an older look: the old shape is cleared first, the spot stays
                 if (!BoardShape.clear(w.getChunkStore(), p)) continue;
                 Placed grown = copy(p);
                 grown.height = need;
+                grown.look = LOOK;
+                if (p.look < LOOK) LOG.at(Level.INFO).log("[SkyIslands] Lobby board " + p.board + " has the new look, at " + p.x + ", " + p.y + ", " + p.z);
                 if (!BoardShape.build(w.getChunkStore(), grown)) continue;
                 synchronized (LOCK) {
-                    for (Placed q : state.placed) if (q.id == p.id) q.height = need;
+                    for (Placed q : state.placed) if (q.id == p.id) {
+                        q.height = need;
+                        q.look = LOOK;
+                    }
                 }
                 saveState();
                 p = grown;
             }
             FloatingText t = TEXTS.computeIfAbsent(p.id, k -> new FloatingText());
+            BoardFace face = FACES.computeIfAbsent(p.id, k -> new BoardFace());
+            if (pictures) {
+                t.despawn(store);
+                BoardFace.Content c = content(p.board);
+                face.update(store, p.x, p.y, p.z, p.fx, p.fz, c, c.rows() > 0 ? topRows(p.board.endsWith(FR), c.rows()) : List.of(), false);
+                continue;
+            }
+            face.despawn(store);
             double[] at = BoardShape.textTop(p);
-            t.update(store, at[0], at[1], at[2], p.fx, p.fz, LINE_SPACING, lines);
+            t.update(store, at[0], at[1], at[2], p.fx, p.fz, LINE_SPACING, displayLines(p.board));
         }
     }
 

@@ -31,8 +31,8 @@ import java.nio.file.Path;
  *   "terrainV27SinceMillis": ...,  // filled in automatically: islands made after this get the Pull #27 towers, gears and veins
  *   "autoIslandOnFirstJoin": false, // true = new players get a random island right away (old behaviour)
  *   "tiers": [                     // rank tiers; a player gets the highest tier whose permission
- *     {"name":"default","maxWidth":600,"maxIslands":3},   // "skyislands.tier.<name>" they hold.
- *     {"name":"tier2","maxWidth":1000,"maxIslands":4}     // The first entry is the default tier.
+ *     {"name":"default","maxWidth":600,"maxIslands":3,"maxStalls":1},   // "skyislands.tier.<name>" they hold.
+ *     {"name":"tier2","maxWidth":1000,"maxIslands":4,"maxStalls":2}     // The first entry is the default tier.
  *   ]   // If missing, the default tier takes maxPlayerIslandWidth / maxIslandsPerPlayer (migration).
  * }
  */
@@ -112,7 +112,7 @@ public final class SkyConfig {
         int version = o.has("configVersion") ? o.get("configVersion").getAsInt() : 0;
         if (version < 6) {
             Tiers.Tier base = tierList.get(0);
-            tierList.set(0, new Tiers.Tier(base.name(), base.maxWidth(), 1));
+            tierList.set(0, new Tiers.Tier(base.name(), base.maxWidth(), 1, base.maxStalls()));
         }
         // Batch 7 (config version 7): half the open sky kept between islands, applied once to an
         // older config.json. Existing islands don't move; new islands may be placed closer.
@@ -124,7 +124,7 @@ public final class SkyConfig {
         if (version < 8) {
             Tiers.Tier base = tierList.get(0);
             String name = "default".equalsIgnoreCase(base.name()) ? "starter" : base.name();
-            tierList.set(0, new Tiers.Tier(name, 800, base.maxIslands()));
+            tierList.set(0, new Tiers.Tier(name, 800, base.maxIslands(), base.maxStalls()));
         }
         maxWidth = tierList.get(0).maxWidth();
         perPlayer = tierList.get(0).maxIslands();
@@ -166,6 +166,7 @@ public final class SkyConfig {
             jt.addProperty("name", tier.name());
             jt.addProperty("maxWidth", tier.maxWidth());
             jt.addProperty("maxIslands", tier.maxIslands());
+            jt.addProperty("maxStalls", tier.maxStalls());
             arr.add(jt);
         }
         out.add("tiers", arr);
@@ -184,18 +185,20 @@ public final class SkyConfig {
                 if (name.isEmpty() || !seen.add(name)) continue;
                 list.add(new Tiers.Tier(name,
                         clamp(get(jt, "maxWidth", legacyWidth), SkyGrid.MIN_ISLAND_WIDTH, SkyGrid.MAX_NEW_ISLAND_WIDTH),
-                        clamp(get(jt, "maxIslands", legacyIslands), 0, 1000)));
+                        clamp(get(jt, "maxIslands", legacyIslands), 0, 1000),
+                        // Pull #36 (Sam: 1 stall for starters, more for donators): 1, 2, 3, 4 until the file says something else
+                        clamp(get(jt, "maxStalls", Math.min(4, list.size() + 1)), 0, 50)));
             }
         }
         if (list.isEmpty()) {
             // Migration: no tiers yet. The old single settings become the default tier.
-            list.add(new Tiers.Tier("default", legacyWidth, legacyIslands));
-            list.add(new Tiers.Tier("tier2", Math.max(legacyWidth, 650), 4));
-            list.add(new Tiers.Tier("tier3", Math.max(legacyWidth, 800), 5));
-            list.add(new Tiers.Tier("tier4", Math.max(legacyWidth, 1000), 8));
+            list.add(new Tiers.Tier("default", legacyWidth, legacyIslands, 1));
+            list.add(new Tiers.Tier("tier2", Math.max(legacyWidth, 650), 4, 2));
+            list.add(new Tiers.Tier("tier3", Math.max(legacyWidth, 800), 5, 3));
+            list.add(new Tiers.Tier("tier4", Math.max(legacyWidth, 1000), 8, 4));
         } else if (!"default".equals(list.get(0).name()) && !"starter".equals(list.get(0).name())) {
             // the base rank is "starter" since batch 11 ("default" before)
-            list.add(0, new Tiers.Tier("default", legacyWidth, legacyIslands));
+            list.add(0, new Tiers.Tier("default", legacyWidth, legacyIslands, 1));
         }
         return list;
     }

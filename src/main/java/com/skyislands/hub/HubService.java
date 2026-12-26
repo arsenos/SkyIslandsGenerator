@@ -95,6 +95,8 @@ public final class HubService {
     /** Worlds with a world-thread job in flight (no piling up). */
     private static final Map<String, Boolean> BUSY = new ConcurrentHashMap<>();
     private static final Map<String, WaypointBoard> BOARDS = new ConcurrentHashMap<>();
+    /** Pull #36: the same boards as pictures. */
+    private static final Map<String, com.skyislands.lobby.BoardFace> FACES = new ConcurrentHashMap<>();
     private static final Map<String, Merchants> MERCHANTS = new ConcurrentHashMap<>();
     private static long lastPlaceAttempt;
 
@@ -105,6 +107,8 @@ public final class HubService {
         Map<String, Boolean> marketBuilt = new HashMap<>();
         /** world name -> board structure position {x, y, z} (floor y) */
         Map<String, int[]> board = new HashMap<>();
+        /** Pull #36: "world" and "world|fr" -> the look of the board that stands there (36 = night stone with a picture) */
+        Map<String, Integer> look = new HashMap<>();
         /** world name -> plaza floor Y of the market there */
         Map<String, Integer> plazaY = new HashMap<>();
         /** world name -> plaza centre cleared (old builds had a trunk post right where /i market lands) */
@@ -145,6 +149,7 @@ public final class HubService {
             }
         }
         despawnMerchants();
+        FACES.clear();   // never saved, so they are gone with the world
         BOARDS.clear();
         BUSY.clear();
     }
@@ -181,6 +186,7 @@ public final class HubService {
                 if (s != null) {
                     if (s.marketBuilt == null) s.marketBuilt = new HashMap<>();
                     if (s.board == null) s.board = new HashMap<>();
+                    if (s.look == null) s.look = new HashMap<>();
                     if (s.plazaY == null) s.plazaY = new HashMap<>();
                     if (s.centreClear == null) s.centreClear = new HashMap<>();
                     state = s;
@@ -420,15 +426,16 @@ public final class HubService {
         if (anyPlayerNear(w, sp[0], sp[2], BOARD_RANGE)) {
             int[] pos = ensureBoard(w, sp);
             if (pos != null) {
-                WaypointBoard board = BOARDS.computeIfAbsent(name, k -> new WaypointBoard());
-                board.update(store, pos, lines);
+                pos = newLook(w, name, pos);
+                if (pos != null) front(store, name, pos, lines, false);
             }
             // Pull #21: the French copy next to it
             int[] fr = pos == null ? null : ensureFrenchBoard(w, sp);
             if (fr != null) {
                 List<String> french = new ArrayList<>();
                 for (String l : lines) french.add(french(l));
-                BOARDS.computeIfAbsent(name + "|fr", k -> new WaypointBoard()).update(store, fr, french);
+                fr = newLook(w, name + "|fr", fr);
+                if (fr != null) front(store, name + "|fr", fr, french, true);
             }
         }
         // --- market + merchants on the trading island
@@ -441,6 +448,93 @@ public final class HubService {
                 }
             }
         }
+    }
+
+    /** Pull #36: World thread. Swaps a board from an older version for the new look, on the same spot. Its position, or null while that waits. */
+    @Nullable
+    private static int[] newLook(World w, String key, int[] pos) {
+        synchronized (LOCK) {
+            if (state.look.getOrDefault(key, 0) >= 36) return pos;
+        }
+        if (!MarketBuilder.clearBoard(w.getChunkStore(), pos)) return null;
+        int[] built = MarketBuilder.stand(w.getChunkStore(), pos[0], pos[1], pos[2]);
+        if (built == null) return null;
+        synchronized (LOCK) {
+            state.look.put(key, 36);
+        }
+        save();
+        LOG.at(Level.INFO).log("[SkyIslands] Waypoint board " + key + " has the new look, at " + pos[0] + ", " + pos[1] + ", " + pos[2]);
+        return built;
+    }
+
+    /** Pull #36: the panel with its rows, or the floating lines when the pictures are off. */
+    private static void front(Store<EntityStore> store, String key, int[] pos, List<String> lines, boolean fr) {
+        WaypointBoard old = BOARDS.computeIfAbsent(key, k -> new WaypointBoard());
+        com.skyislands.lobby.BoardFace face = FACES.computeIfAbsent(key, k -> new com.skyislands.lobby.BoardFace());
+        if (com.skyislands.lobby.LobbyBoards.pictures()) {
+            old.despawn(store);
+            face.update(store, pos[0], pos[1], pos[2], 0, -1, boardContent(fr), rows(fr), true);
+        } else {
+            face.despawn(store);
+            old.update(store, pos, lines);
+        }
+    }
+
+    private static final int BOARD_LINES = 6, BOARD_GATES = 2;
+
+    /** Pull #36: the title and the foot of the waypoint board, with room for its rows. */
+    @Nonnull
+    public static com.skyislands.lobby.BoardFace.Content boardContent(boolean fr) {
+        return new com.skyislands.lobby.BoardFace.Content(fr ? "Repères du ciel" : "Sky Waypoints", List.of(), fr ? "Marché, portails et îles" : "Market, gates and top islands", BOARD_LINES, true);
+    }
+
+    /** Pull #36: the rows of the waypoint board: the market, the gates that were found, the three best islands. */
+    @Nonnull
+    static List<com.skyislands.lobby.BoardArt.Row> rows(boolean fr) {
+        List<com.skyislands.lobby.BoardArt.Row> out = new ArrayList<>();
+        IslandService s = service;
+        if (s == null) return out;
+        double[] from;
+        try {
+            from = ShaperCache.get(s.registry().starter()).spawnPoint();
+        } catch (RuntimeException e) {
+            return out;
+        }
+        IslandPlot trading = tradingPlot();
+        if (trading != null) {
+            Spots.Spot moved = Spots.get(Spots.Kind.MARKET);
+            String how = fr ? com.skyislands.command.FrenchCommands.in("Tape /i market").replace("marche", "marché") : "Type /i market";
+            out.add(new com.skyislands.lobby.BoardArt.Row("M", fr ? "Île du marché" : "Market Island", trading.built() ? how : fr ? "en construction" : "being built",
+                    distance(from[0], from[2], moved == null ? trading.centerWorldX() : moved.x(), moved == null ? trading.centerWorldZ() : moved.z(), fr)));
+        }
+        int gates = 0;
+        try {
+            for (PortalService.ActivePortal p : PortalService.active()) {
+                if (!p.found() || gates >= BOARD_GATES) continue;
+                gates++;
+                String who = p.finder() == null || p.finder().isBlank() ? "" : (fr ? "trouvé par " : "found by ") + p.finder();
+                out.add(new com.skyislands.lobby.BoardArt.Row("P", fr ? french(p.gateName()) : p.gateName(), who, distance(from[0], from[2], p.x(), p.z(), fr)));
+            }
+        } catch (RuntimeException ignored) {
+            // portal service not running
+        }
+        if (gates == 0) out.add(new com.skyislands.lobby.BoardArt.Row("P", fr ? "Portail de survie" : "Survival Gate", fr ? "pas encore trouvé cette semaine" : "not found yet this week", ""));
+        try {
+            List<VoteService.Entry> ranking = VoteService.ranking();
+            for (int i = 0; i < Math.min(3, ranking.size()); i++) {
+                VoteService.Entry e = ranking.get(i);
+                IslandPlot p = e.plot();
+                out.add(new com.skyislands.lobby.BoardArt.Row(String.valueOf(i + 1), com.skyislands.lobby.LobbyBoards.islandName(p, e.number(), fr),
+                        e.votes() + (e.votes() == 1 ? " vote" : " votes"), distance(from[0], from[2], p.centerWorldX(), p.centerWorldZ(), fr)));
+            }
+            if (ranking.isEmpty()) {
+                out.add(new com.skyislands.lobby.BoardArt.Row("1", fr ? "Meilleures îles" : "Top islands",
+                        fr ? com.skyislands.command.FrenchCommands.in("pas encore de votes : /i vote") : "no votes yet: /i vote", ""));
+            }
+        } catch (RuntimeException ignored) {
+            // vote service not running
+        }
+        return out;
     }
 
     /** World thread. Builds the lobby's waypoint board in this world once; its position, or null while not loaded. */
@@ -457,6 +551,8 @@ public final class HubService {
             if (!MarketBuilder.clearBoard(w.getChunkStore(), pos)) return null;
             WaypointBoard old = BOARDS.remove(name);
             if (old != null) old.despawn(w.getEntityStore().getStore());
+            com.skyislands.lobby.BoardFace face = FACES.remove(name);
+            if (face != null) face.despawn(w.getEntityStore().getStore());
             synchronized (LOCK) {
                 state.board.remove(name);
             }
@@ -468,6 +564,7 @@ public final class HubService {
         int[] built = MarketBuilder.buildBoard(w.getChunkStore(), sp);
         if (built == null) return null;
         synchronized (LOCK) {
+            state.look.put(name, 36);
             state.board.put(name, built);
         }
         save();
@@ -486,6 +583,7 @@ public final class HubService {
         int[] built = MarketBuilder.buildBoard(w.getChunkStore(), sp, MarketBuilder.FRENCH_BOARD_EAST);
         if (built == null) return null;
         synchronized (LOCK) {
+            state.look.put(key, 36);
             state.board.put(key, built);
         }
         save();

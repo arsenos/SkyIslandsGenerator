@@ -392,7 +392,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             case "#Daily" -> com.skyislands.social.DailyReward.open(player);
             case "#Licences" -> com.skyislands.licence.IslandLicences.openPage(service, player);
             case "#Settings" -> com.skyislands.social.MySettingsPage.open(player, ref, store);
-            case "#Stall" -> com.skyislands.market.StallPage.open(player, ref, store);
+            case "#Stall" -> com.skyislands.market.StallsPage.openMine(player, ref, store);
             default -> close();
         }
     }

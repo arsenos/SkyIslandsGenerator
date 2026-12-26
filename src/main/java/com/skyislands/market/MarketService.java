@@ -596,8 +596,9 @@ public final class MarketService {
                     if (first == null || s.index < first.index) first = s;
                 }
             }
-            if (mine >= cfg.stallsPerPlayer) {
-                return (cfg.stallsPerPlayer == 1 ? "You already have stall #" + (first.index + 1) + "."
+            int most = mostStalls(player);
+            if (mine >= most) {
+                return (mine == 1 ? "You already have stall #" + (first.index + 1) + "."
                         : "You already have " + mine + " stalls (the most allowed).") + " /market where shows it, /market unclaim gives it up.";
             }
             boolean[] taken = new boolean[g.count()];
@@ -638,11 +639,29 @@ public final class MarketService {
                 + ". Only you can build there. Place a chest in it to sell from, then /market price <item> <price>.";
     }
 
+    /** Pull #36: how many stalls this player's rank may rent. */
+    static int mostStalls(@Nonnull PlayerRef player) {
+        int most = Math.max(cfg.stallsPerPlayer, com.skyislands.grid.Tiers.tierFor(player).maxStalls());
+        boolean staff = IslandProtection.isAdmin(player) || player.hasPermission(com.skyislands.moderation.Moderation.MODERATOR_PERMISSION);
+        return staff ? Math.max(most, cfg.stallsForStaff) : most;
+    }
+
+    /** Pull #36: World thread: true when a stall is free and this player may rent one (more). */
+    static boolean mayRent(@Nonnull PlayerRef player) {
+        return stallsOf(player.getUuid().toString()).size() < mostStalls(player) && stallFree();
+    }
+
     /** /market unclaim. */
     @Nonnull
     static String unclaim(@Nonnull PlayerRef player, @Nonnull World world) {
+        return unclaim(player, world, -1);
+    }
+
+    /** Pull #36: {@code index} is the stall picked in the menu; -1 = the one they stand in, else their first. The same for the methods below. */
+    @Nonnull
+    static String unclaim(@Nonnull PlayerRef player, @Nonnull World world, int index) {
         String me = player.getUuid().toString();
-        Stall target = pickOwn(player, me);
+        Stall target = pickOwn(player, me, index);
         if (target == null) return "You don't have a stall.";
         if (target.chest != null && target.chestWorld != null) {
             World cw = Universe.get().getWorld(target.chestWorld);
@@ -683,10 +702,25 @@ public final class MarketService {
         }
     }
 
+    /** Pull #36: this stall, when it is this player's, else null; -1 as {@link #mine}. */
+    @Nullable
+    static Stall own(@Nonnull PlayerRef player, int index) {
+        return pickOwn(player, player.getUuid().toString(), index);
+    }
+
     /** The owner's stall they stand in, else their first one. */
     @Nullable
     private static Stall pickOwn(PlayerRef player, String me) {
+        return pickOwn(player, me, -1);
+    }
+
+    @Nullable
+    private static Stall pickOwn(PlayerRef player, String me, int index) {
         List<Stall> mine = stallsOf(me);
+        if (index >= 0) {
+            for (Stall s : mine) if (s.index == index) return s;
+            return null;   // never another one than the one that was picked
+        }
         if (mine.isEmpty()) return null;
         StallGrid g = grid;
         double[] pos = position(player);
@@ -751,9 +785,14 @@ public final class MarketService {
     /** /market chest: the container next to the owner (or the first one in their stall) becomes the stall chest. */
     @Nonnull
     static String setChest(@Nonnull PlayerRef player, @Nonnull World world) {
+        return setChest(player, world, -1);
+    }
+
+    @Nonnull
+    static String setChest(@Nonnull PlayerRef player, @Nonnull World world, int index) {
         String me = player.getUuid().toString();
         StallGrid g = ensureGrid();
-        Stall s = pickOwn(player, me);
+        Stall s = pickOwn(player, me, index);
         if (s == null || g == null) return "You don't have a stall. /market claim takes one.";
         double[] pos = position(player);
         if (pos == null || g.indexAt((int) Math.floor(pos[0]), (int) Math.floor(pos[2])) != s.index) {
@@ -866,8 +905,13 @@ public final class MarketService {
     /** /market price */
     @Nonnull
     static String setPrice(@Nonnull PlayerRef player, @Nonnull World world, @Nonnull String itemArg, int price) {
+        return setPrice(player, world, itemArg, price, -1);
+    }
+
+    @Nonnull
+    static String setPrice(@Nonnull PlayerRef player, @Nonnull World world, @Nonnull String itemArg, int price, int index) {
         String me = player.getUuid().toString();
-        Stall s = pickOwn(player, me);
+        Stall s = pickOwn(player, me, index);
         if (s == null) return "You don't have a stall. /market claim takes one.";
         if (price < 1 || price > MAX_PRICE) return "Price must be between 1 and " + MAX_PRICE + ".";
         String item = resolveItem(itemArg, s, world);
@@ -885,8 +929,13 @@ public final class MarketService {
     /** /market unprice */
     @Nonnull
     static String removePrice(@Nonnull PlayerRef player, @Nonnull World world, @Nonnull String itemArg) {
+        return removePrice(player, world, itemArg, -1);
+    }
+
+    @Nonnull
+    static String removePrice(@Nonnull PlayerRef player, @Nonnull World world, @Nonnull String itemArg, int index) {
         String me = player.getUuid().toString();
-        Stall s = pickOwn(player, me);
+        Stall s = pickOwn(player, me, index);
         if (s == null) return "You don't have a stall.";
         String item = resolveItem(itemArg, s, world);
         boolean removed;
@@ -902,9 +951,14 @@ public final class MarketService {
     /** /market npc: the keeper stands where the owner stands (inside their stall). */
     @Nonnull
     static String setNpcSpot(@Nonnull PlayerRef player) {
+        return setNpcSpot(player, -1);
+    }
+
+    @Nonnull
+    static String setNpcSpot(@Nonnull PlayerRef player, int index) {
         String me = player.getUuid().toString();
         StallGrid g = grid;
-        Stall s = pickOwn(player, me);
+        Stall s = pickOwn(player, me, index);
         double[] pos = position(player);
         if (s == null || g == null) return "You don't have a stall.";
         if (pos == null || g.indexAt((int) Math.floor(pos[0]), (int) Math.floor(pos[2])) != s.index) {

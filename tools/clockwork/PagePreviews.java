@@ -321,8 +321,24 @@ public class PagePreviews {
     }
 
     /** A card as cards/CardArt lays it out; its numbers are asked from there. */
+    static final String[] FOUR_NAMES = {"Things to do", "Rumor", "House rules", "Who lives here"}, FOUR = {"eat soup, tell a story, play dice", "the cellar door hums when it rains", "boots off, no fire, feed the cat", "Mira Windborne, Old Tobble"};
+
+    static String motto() {
+        return fr ? "Personne ne repart d'ici le ventre vide" : "Nobody leaves here with an empty belly!!";   // 39 and 40 letters
+    }
+
+    static String quoted() {
+        return fr ? "\u00ab\u00a0" + motto() + "\u00a0\u00bb" : '"' + motto() + '"';
+    }
+
+    static java.util.Map<String, Object> plate(String look) {
+        return java.util.Map.of("TexturePath", "CardBadge_" + look + ".png", "HorizontalBorder", 24.0, "VerticalBorder", 12.0);
+    }
+
     static void card(String at, boolean island, String title, String story, int step) throws IOException {
-        String roles = island ? t("Roles wanted") + ": cook, guard, stranger" : "";
+        String[] four = fr ? new String[]{"manger une soupe, jouer aux dés", "la porte de la cave fredonne", "bottes dehors, pas de feu", "Mira Windborne, Old Tobble"} : FOUR;
+        String roles = "";
+        if (island) for (int i = 0; i < 4; i++) roles += (i > 0 ? "\n" : "") + t(FOUR_NAMES[i]) + ": " + (story.length() > 200 ? (four[i] + ", and so much more to see and hear here").substring(0, 60) : four[i]);
         int[] p = com.skyislands.cards.CardLayout.of(story, roles, island ? 1 : 2, island, true);
         double w = island ? 520 : 440, high = p[0], left = island ? 0 : 40;
         String look = island ? "COZY" : "GOLDEN";
@@ -333,7 +349,7 @@ public class PagePreviews {
         ui.set(at + "#Story.Text", story).set(at + "#Story.Anchor", box(p[2], island ? 86 : 80, p[3], p[4]));
         if (island) {
             ui.set(at + "#Roles.Text", roles).set(at + "#Roles.Anchor", box(p[2], p[5], p[3], p[6]));
-            ui.set(at + "#Badge.Visible", true).set(at + "#Badge.Background", "CardBadge_COZY.png").set(at + "#BadgeText.Text", t("Cozy")).set(at + "#Badge.Anchor", box(150, high - 56, 220, 34));
+            ui.set(at + "#Badge.Visible", true).set(at + "#Badge.Background", plate("COZY")).set(at + "#BadgeText.Text", quoted()).set(at + "#Badge.Anchor", box(50, high - 56, 420, 34));
         } else {
             ui.set(at + "#Home.Visible", true).set(at + "#HomeText.Text", t("From") + ": Puffrise Isle").set(at + "#Home.Anchor", box(26, high - 56, 388, 30));
             ui.set(at + "#Role.Visible", true).set(at + "#RoleText.Text", t("Role") + ": Sky sailor").set(at + "#Role.Anchor", box(26, high - 90, 388, 30));
@@ -360,7 +376,7 @@ public class PagePreviews {
     /** Pull #31: the island's own page, who visited, and the stalls. */
     static void people() throws IOException {
         open("IslandInfoPage");
-        ui.set("#PageTitle.Text", fr ? "Île d'Arseno" : "Arseno's island").set("#WaitText.Text", t("The picture is being drawn...")).set("#Badge.Visible", true).set("#Badge.Background", "CardBadge_COZY.png").set("#BadgeText.Text", t("Cozy"));
+        ui.set("#PageTitle.Text", fr ? "Île d'Arseno" : "Arseno's island").set("#WaitText.Text", t("The picture is being drawn...")).set("#Badge.Visible", true).set("#Badge.Background", plate("COZY")).set("#BadgeText.Text", quoted());
         String[][] f = {{"Visitor", "Owner", "Arseno"}, {"Map", "Size", fr ? "800 blocs" : "800 blocks"}, {"Log", "Made on", fr ? "21 déc. 2026" : "Dec 21 2026"}, {"Star", "Votes this week", "12"}, {"Check", "Visitors", t("Trusted players only")}};
         for (int i = 0; i < f.length; i++) {
             String r = row("#Rows", i, "SheetFact");
@@ -404,14 +420,28 @@ public class PagePreviews {
             for (int k = 0; k < (i == 2 ? 0 : i == 1 ? 1 : 3); k++) ui.set(at + "#Good" + k + ".Visible", true).set(at + "#Icon" + k + ".ItemId", "Food_Bread").set(at + "#GoodName" + k + ".Text", new String[]{"Bread", "Cobblestone Stairs", "Iron Pickaxe"}[k]).set(at + "#Price" + k + ".Text", (25 * (k + 1)) + " $");
         }
         save("people 5 stalls");
+
+        for (int n : new int[]{2, 0}) {   // Pull #36: My stalls
+            open("StallsPage");
+            ui.set("#PageTitle.Text", t("My stalls")).set("#Count.Text", t(n == 0 ? "No money is waiting for you" : "Waiting for you: 1,240 $")).set("#Go.Text", t("Go to the market")).set("#Mine.Visible", true).set("#Mine.Text", t("All stalls")).set("#Rent.Visible", true).set("#Rent.Text", t(n == 0 ? "Rent a stall" : "Rent another stall"));
+            ui.set("#Empty.Visible", n == 0).set("#Empty.Text", t("You have no stall yet. Rent one and sell your things, even while you are away."));
+            if (n > 0) ui.append("#Rows", P + "StallsLine.ui");
+            for (int i = 0; i < n; i++) {
+                ui.append("#Rows[0]", P + "StallCard.ui");
+                String at = "#Rows[0][" + i + "] ";
+                ui.set(at + "#Owner.Text", t("Stall #" + (i == 0 ? 2 : 5))).set(at + "#View.Text", t("My items")).set(at + "#GoThere.Text", t("Go there")).set(at + "#Far.Text", t((40 + 13 * i) + " blocks, north-east")).set(at + "#RoofMine.Visible", true).set(at + "#More.Text", i == 0 ? t("+2 more") : "").set(at + "#Nothing.Visible", false);
+                for (int k = 0; k < (i == 1 ? 1 : 3); k++) ui.set(at + "#Good" + k + ".Visible", true).set(at + "#Icon" + k + ".ItemId", "Food_Bread").set(at + "#GoodName" + k + ".Text", new String[]{"Bread", "Cobblestone Stairs", "Iron Pickaxe"}[k]).set(at + "#Price" + k + ".Text", (25 * (k + 1)) + " $");
+            }
+            save(n == 0 ? "people 7 no stall" : "people 6 my stalls");
+        }
     }
 
     static void cards() throws IOException {
         for (int k = 0; k < 2; k++) {   // 0 a character, 1 an island
             open("CardsPage");
-            ui.set("#PageTitle.Text", t(k == 1 ? "Island Cards" : "Character Cards")).set("#Hint.Text", t(k == 1 ? "Visitors see the card that is in use."
+            ui.set("#PageTitle.Text", t(k == 1 ? "Cards of Arseno's island #2" : "Character Cards")).set("#Hint.Text", t(k == 1 ? "These cards are only for this island. Visitors see the one in use."
                     : "Players see the card that is in use when they look at you and press the Use key (F)."));
-            String[][] c = k == 1 ? new String[][]{{"The Lantern Tavern", "Cozy"}, {"Old Clock Tower", "Mysterious"}} : new String[][]{{"Mira Windborne", "Sky sailor"}, {"Old Tobble", "Clock mender"}, {"Pim", "Lost apprentice"}};
+            String[][] c = k == 1 ? new String[][]{{"The Lantern Tavern", quoted()}, {"Old Clock Tower", t("Mysterious")}} : new String[][]{{"Mira Windborne", "Sky sailor"}, {"Old Tobble", "Clock mender"}, {"Pim", "Lost apprentice"}};
             for (int i = 0; i < c.length; i++) {
                 String r = row("#Rows", i, "CardRow");
                 ui.set(r + "#Name.Text", c[i][0]).set(r + "#Info.Text", t(c[i][1])).set(r + "#InUse.Text", i == 0 ? t("In use") : "").set(r + "#Use.Visible", i > 0);
@@ -427,15 +457,31 @@ public class PagePreviews {
             card(at, k == 1, c[0][0], "The tavern hangs under the oldest island of the sky, where the wind sings in the chains. Every night a stranger tells a story, and nobody pays for soup until it is finished. Mind the cat, she bites captains. Ask for the third key.".substring(0, k == 1 ? 230 : 220), 1);
             save("cards " + (k + 1) + " long story");
 
+            if (k == 1) {   // Pull #36: several islands: choose one first
+                open("CardsPage");
+                ui.set("#PageTitle.Text", t("Island Cards")).set("#Hint.Text", t("Every island has its own cards. Which island do you want?")).set("#New.Visible", false).set("#None.Visible", false).set("#NoCard.Visible", true).set("#NoCard.Text", t("The cards of the island you choose show here."));
+                for (int i = 0; i < 2; i++) {
+                    String r = row("#Rows", i, "CardRow");
+                    ui.set(r + "#Name.Text", i == 0 ? "Puffrise Isle" : t("Arseno's island #2")).set(r + "#Info.Text", i == 0 ? "The Lantern Tavern" : t("No card in use")).set(r + "#InUse.Text", "").set(r + "#Use.Visible", false).set(r + "#Delete.Visible", false).set(r + "#Edit.Text", t("Open"));
+                    gear(r, i == 0);
+                }
+                save("cards 3 choose");
+            }
+
             open("CardsPage");
             ui.set("#ListBox.Visible", false).set("#EditBox.Visible", true).set("#PageTitle.Text", t(k == 1 ? "Island Cards" : "Character Cards")).set("#Hint.Text", t("Only the first line is needed."));
-            String[] label = k == 1 ? new String[]{"Title", "Story", "Roles wanted"} : new String[]{"Name", "Role", "Homeland", "Story"};
-            String[] hint = k == 1 ? new String[]{"Needed. Like: The Lantern Tavern", "What is going on here?", "Like: cook, guard, stranger"}
+            if (k == 1) {
+                ui.set("#PageTitle.Text", t("Cards of Arseno's island #2")).set("#Line2.Visible", false).set("#Hint2.Visible", false).set("#FourLines.Visible", true).set("#FourHint.Text", t("All four are optional. An empty one does not show on the card."));
+                for (int q = 0; q < 4; q++) ui.set("#FourLabel" + q + ".Text", t(FOUR_NAMES[q])).set("#Four" + q + ".Value", FOUR[q]);
+                ui.set("#MottoLine.Visible", true).set("#MottoLabel.Text", t("Motto")).set("#Motto.Value", motto()).set("#MottoHint.Text", t("Your own words: a mood, a motto or a catchphrase. Up to 40 letters.")).set("#LookHint.Text", t("Orange, with a lantern and bricks"));
+            }
+            String[] label = k == 1 ? new String[]{"Title", "Story"} : new String[]{"Name", "Role", "Homeland", "Story"};
+            String[] hint = k == 1 ? new String[]{"Needed. Like: The Lantern Tavern", "What is going on here?"}
                     : new String[]{"Needed. Like: Mira Windborne", "Like: sky sailor", "Where do they come from?", "Who are they, and what do they want?"};
-            String[] value = k == 1 ? new String[]{"The Lantern Tavern", "Warm soup and wild stories.\nThe fire never goes out.\nMind the cat.", "cook, guard, stranger"} : new String[]{"Mira Windborne", "Sky sailor", "Puffrise Isle", "She looks for the lost clock.\nNever without her spyglass."};
+            String[] value = k == 1 ? new String[]{"The Lantern Tavern", "Warm soup and wild stories.\nThe fire never goes out.\nMind the cat."} : new String[]{"Mira Windborne", "Sky sailor", "Puffrise Isle", "She looks for the lost clock.\nNever without her spyglass."};
             for (int i = 0; i < label.length; i++) ui.set("#Label" + i + ".Text", t(label[i])).set("#Hint" + i + ".Text", t(hint[i])).set((k == 1 && i == 1 ? "#Story1" : "#Box" + i) + ".Value", value[i]);
             ui.set("#Box1.Visible", k == 0).set("#Story1.Visible", k == 1);
-            ui.set("#Line3.Visible", k == 0).set("#Ornaments.Visible", k == 1).set("#OrnCOZY.Visible", true).set("#LookLabel.Text", t(k == 1 ? "Mood" : "Frame")).set("#Look.Text", t(k == 1 ? "Cozy" : "Golden"));
+            ui.set("#Line3.Visible", k == 0).set("#Ornaments.Visible", k == 1).set("#OrnCOZY.Visible", true).set("#LookLabel.Text", t(k == 1 ? "Border" : "Frame")).set("#Look.Text", t(k == 1 ? "Cozy" : "Golden"));
             if (k == 0) ui.set("#LookHint.Text", t("What the edge of the card looks like")).set("#AvatarBox.Visible", true).set("#AvatarHint.Text", t("Your avatar is on your cards. After you change your look, it can take up to a day."));
             else {
                 ui.set("#PictureBox.Visible", true).set("#LinkHint.Text", t("Post it on our Discord, copy its link and paste it here."));

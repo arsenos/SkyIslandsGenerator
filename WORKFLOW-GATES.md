@@ -20,7 +20,7 @@ A change passes each gate before the next. Say in the pull's report and in the h
 ## The habits from the guide that we add
 
 - **Words and colors only:** gates 5 and 6 may be skipped for a change that touches nothing else. Gate 4 always runs. Say in the report that they were skipped.
-- **Test before the next list:** Sam tests a pull in the game (gate 7) before the next one starts. About 10 items per pull at most.
+- **Showtime covers every planned pull (set in cement, Sam, Dec 26, 2026):** when one pull is live, start the next at once, without waiting for his test. He tests in the game (gate 7) when he can. About 10 items per pull at most.
 - **Gate 8 twice per pull:** Notion is updated when the pull is ready to test, and again when it is on the server. Sam's list for the next pull is there too ("read my list").
 
 - **Name the gate.** Every pull report and handoff says which gate was the last one passed, and which were skipped and why. If a gate can't run where Claude is working, say so; don't go quiet.

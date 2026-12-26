@@ -13,8 +13,8 @@ Checked on **Hytale server 0.8.3** (revision 0c944668). After a Hytale update, c
 
 Sam's rules, Dec 25, 2026. They win over older notes.
 
-- **Pulls:** Pull N = PR #N. One branch, one merge per batch, one agent. About 10 items at most, then Sam types `/clear`. A bigger list is split into several pulls; nothing is dropped.
-- **One pull at a time:** Sam tests it in the game before the next list starts.
+- **Pulls:** Pull N = PR #N. One branch, one merge per batch, one agent. About 10 items at most; Sam types `/clear` after the last planned pull. A bigger list is split into several pulls; nothing is dropped.
+- **SET IN CEMENT (Sam, Dec 26, 2026): Showtime covers EVERY planned pull, one after the other.** About 10 items each; when one is live, start the next at once. No waiting for his test or a new "Showtime". On hold rows stay out.
 - **Order:** check in Hytale's files, then code, then build and test on the test copy (`C:\SkyIslandsTestRun`). Never code a guess about Hytale.
   Skip the full test copy only when a change is just words or colors. The build and the automatic tests still run.
 - **Showtime** (Sam, Dec 26, 2026; it was CMBBSR, MBBSR and PMBBSR, those names mean the same). He says "it's showtime!", "run Showtime" or "execute Showtime", and that is the go for the whole job. All steps, in this order: 1. read every Notion row of the pull in detail (title, text, pictures, comments), 2. code, 3. test on the test copy, 4. merge, 5. backup, 6. build, 7. swap, 8. restart, 9. check the log, update Notion and tell Sam to test on the live server.

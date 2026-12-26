@@ -29,6 +29,8 @@ public final class Clockwork {
         GOLD_HALF("Rock_Gold_Brick_Smooth_Half", "Rock_Gold_Brick_Half", "Rock_Stone_Brick_Half"),
         /** The dark face behind texts, and the gaps in a gear. */
         NIGHT("Rock_Slate_Brick_Smooth", "Rock_Volcanic_Brick_Smooth", "Rock_Stone_Brick_Smooth"),
+        /** The posts of a lobby board (Pull #36). */
+        SLATE("Rock_Slate_Brick", "Rock_Slate_Brick_Smooth", "Rock_Stone_Brick"),
         STONE("Rock_Stone_Brick_Smooth", "Rock_Stone_Brick"),
         COBBLE("Rock_Stone_Cobble", "Rock_Stone_Brick"),
         /** The survival gate's own crystal: it stays, the gate is found again by it. */
@@ -111,6 +113,23 @@ public final class Clockwork {
         out.add(new Cell(0, height + 2, 0, tip == Part.TEAL_TIP ? Part.TEAL : Part.PURPLE));
         out.add(new Cell(1, height + 2, 0, Part.COPPER));
         out.add(new Cell(0, height + 3, 0, Part.GOLD));
+        return out;
+    }
+
+    /**
+     * Pull #36: a lobby board of night stone (Sam's pick "3"): slate posts with gold corners and a crystal, a dark back for the
+     * panel's picture, which is {@code rows} blocks high. The three gears on top are pictures (lobby/BoardFace), so no blocks there.
+     */
+    public static List<Cell> nightBoard(int half, int rows, Part tip) {
+        List<Cell> out = new ArrayList<>();
+        for (int k = -half; k <= half; k++) {
+            boolean post = Math.abs(k) == half;
+            for (int y = 1; y <= rows + 1; y++) {
+                boolean corner = post && (y == 1 || y == rows + 1);
+                out.add(new Cell(k, y, 0, corner ? Part.LATTICE : post ? Part.SLATE : Part.NIGHT));
+            }
+            if (post) out.add(new Cell(k, rows + 2, 0, tip));   // a big crystal needs a whole block under it
+        }
         return out;
     }
 

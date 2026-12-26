@@ -147,7 +147,7 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
         String was = step();
         switch (a) {
             case "stall" -> {
-                StallPage.open(player, ref, store);
+                StallsPage.openMine(player, ref, store);
                 return;
             }
             case "next" -> topic++;

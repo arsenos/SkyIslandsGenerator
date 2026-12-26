@@ -58,9 +58,9 @@ Group #CardRoot {
       Label #StoryTiny { Anchor: (Left: 230, Top: 86, Width: 266, Height: 146); Style: @StoryTiny; Visible: false; }
       Label #Roles { Anchor: (Left: 230, Top: 200, Width: 266, Height: 40); Style: @Roles; }
     }
-    // the mood: a small raised badge in its own color, at the very bottom
+    // Pull #36: the owner's motto on a raised plate in the border's color, at the very bottom
     Group #Badge {
-      Anchor: (Left: 150, Top: 246, Width: 220, Height: 34);
+      Anchor: (Left: 50, Top: 246, Width: 420, Height: 34);
       Visible: false;
       Label #BadgeText { Anchor: (Left: 12, Right: 12, Top: 0, Height: 28); Style: @Badge; }
     }

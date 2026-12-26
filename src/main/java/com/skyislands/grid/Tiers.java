@@ -14,17 +14,18 @@ public final class Tiers {
 
     public static final String PERMISSION_PREFIX = "skyislands.tier.";
 
-    public record Tier(String name, int maxWidth, int maxIslands) {
+    /** {@code maxStalls}: Pull #36, how many market stalls this rank may rent. */
+    public record Tier(String name, int maxWidth, int maxIslands, int maxStalls) {
         public String permission() {
             return PERMISSION_PREFIX + name;
         }
     }
 
     private static volatile List<Tier> tiers = List.of(
-            new Tier("starter", 800, 1),
-            new Tier("tier2", 650, 4),
-            new Tier("tier3", 800, 5),
-            new Tier("tier4", 1000, 8));
+            new Tier("starter", 800, 1, 1),
+            new Tier("tier2", 650, 4, 2),
+            new Tier("tier3", 800, 5, 3),
+            new Tier("tier4", 1000, 8, 4));
 
     private Tiers() {}
 

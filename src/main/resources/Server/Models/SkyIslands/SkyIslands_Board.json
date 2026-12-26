@@ -1,0 +1,11 @@
+{
+  "Model": "NPC/SkyIslands/Board/Board.blockymodel",
+  "Texture": "NPC/SkyIslands/Board/Gears_Purple.png",
+  "EyeHeight": 0.1,
+  "HitBox": {
+    "Max": { "X": 0.1, "Y": 0.2, "Z": 0.1 },
+    "Min": { "X": -0.1, "Y": 0, "Z": -0.1 }
+  },
+  "MinScale": 1.6,
+  "MaxScale": 1.6
+}

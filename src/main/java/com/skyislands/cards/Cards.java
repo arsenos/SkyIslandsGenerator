@@ -257,6 +257,19 @@ public final class Cards {
         return card == null || card.mood == null ? CardLook.Mood.NONE : card.mood;
     }
 
+    /** Pull #36: the words on the plate of an island's card in use, as this reader sees them, or "". */
+    @Nonnull
+    public static String plateOf(@Nonnull PlayerRef reader, @Nonnull String plotId) {
+        CardStore.Card card = store == null ? null : store.active(true, plotId);
+        return card == null ? "" : CardArt.plate(reader, card);
+    }
+
+    /** Pull #36: that plate in the color of this look. */
+    @Nonnull
+    public static com.hypixel.hytale.server.core.ui.PatchStyle plateStyle(@Nonnull CardLook.Mood look) {
+        return CardArt.plateStyle(look);
+    }
+
     /** Runs this once, from a background thread, when this player's first picture has been saved. */
     static void whenAvatar(@Nonnull java.util.UUID player, @Nonnull Runnable then) {
         AvatarPictures a = avatars;

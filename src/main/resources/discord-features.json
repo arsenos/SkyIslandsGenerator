@@ -860,11 +860,11 @@
      "icon": "🏝️",
      "en": {
       "name": "Island Cards",
-      "text": "Give your island a story: a title, the story, the roles you're looking for and a picture. Pick one of 12 moods, like cozy or spooky, and the whole card changes its look. Visitors see it when they arrive, and nobody has to play along. The story can have several lines. Up to 3 cards per island."
+      "text": "Give your island a story: a title, the story, a picture and your own motto. Add things to do, a rumor, house rules or who lives here, only if you want. Pick one of 12 borders, like cozy or spooky, and the whole card changes its look. Visitors see it when they arrive, and nobody has to play along. The story can have several lines. Up to 3 cards per island."
      },
      "fr": {
       "name": "Cartes d'île",
-      "text": "Donne une histoire à ton île : un titre, l'histoire, les rôles recherchés et une image. Choisis une des 12 ambiances, comme chaleureuse ou effrayante, et toute la carte change d'allure. Les visiteurs la voient en arrivant, et personne n'est obligé de jouer le jeu. L'histoire peut avoir plusieurs lignes. Jusqu'à 3 cartes par île."
+      "text": "Donne une histoire à ton île : un titre, l'histoire, une image et ta propre devise. Ajoute des choses à faire, une rumeur, des règles ou les habitants, seulement si tu veux. Choisis une des 12 bordures, comme chaleureuse ou effrayante, et toute la carte change d'allure. Les visiteurs la voient en arrivant, et personne n'est obligé de jouer le jeu. L'histoire peut avoir plusieurs lignes. Jusqu'à 3 cartes par île."
      },
      "since": "0.14.0",
      "state": "soon"
@@ -1215,11 +1215,11 @@
      "icon": "🏪",
      "en": {
       "name": "Rent a stall",
-      "text": "Click the sign of a free one, or type `/market claim`. One each, and only you can build in it."
+      "text": "Click the sign of a free one, or type `/market claim`. One each to start, more with a higher rank, and only you can build in it."
      },
      "fr": {
       "name": "Loue un kiosque",
-      "text": "Clique sur le panneau d'un kiosque libre, ou tape `/market claim`. Un chacun, et toi seul peux y construire."
+      "text": "Clique sur le panneau d'un kiosque libre, ou tape `/market claim`. Un chacun pour commencer, plus avec un meilleur rang, et toi seul peux y construire."
      },
      "state": "ok"
     },
@@ -1227,11 +1227,11 @@
      "icon": "📦",
      "en": {
       "name": "Fill it",
-      "text": "Put a chest in your stall and open My stall in the Market guide: pick the chest, set your prices and collect your money there. No typing needed."
+      "text": "Put a chest in your stall and open My stall in the menu. It shows a card for each stall you rent. Press My items: pick the chest, set your prices and collect your money there. No typing needed."
      },
      "fr": {
       "name": "Remplis-le",
-      "text": "Mets un coffre dans ton kiosque et ouvre Mon kiosque dans le Guide du marché : choisis le coffre, fixe tes prix et prends ton argent là. Rien à taper."
+      "text": "Mets un coffre dans ton kiosque et ouvre Mon kiosque dans le menu. Il montre une carte pour chaque kiosque que tu loues. Appuie sur Mes objets : choisis le coffre, fixe tes prix et prends ton argent là. Rien à taper."
      },
      "state": "ok"
     },
@@ -1560,11 +1560,11 @@
      "icon": "🪧",
      "en": {
       "name": "Boards",
-      "text": "Welcome, rules, quick start and commands, in English and French."
+      "text": "Welcome, rules, quick start and commands, in English and French, on night blue panels with turning gears."
      },
      "fr": {
       "name": "Panneaux",
-      "text": "Bienvenue, règles, premiers pas et commandes, en anglais et en français."
+      "text": "Bienvenue, règles, premiers pas et commandes, en anglais et en français, sur des panneaux bleu nuit avec des engrenages qui tournent."
      },
      "state": "ok"
     },

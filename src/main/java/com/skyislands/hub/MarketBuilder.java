@@ -154,8 +154,13 @@ final class MarketBuilder {
 
     /** Board stands this many blocks south (+Z) of the lobby spawn, facing it (Pull #15 item 2: 5 further out). */
     static final int BOARD_OFFSET = 12;
-    /** Rows of text the waypoint board has room for. */
-    private static final int BOARD_ROWS = 4;
+    /** How high the waypoint board was up to Pull #35. */
+    private static final int OLD_ROWS = 4;
+
+    /** Pull #36: how many blocks high the panel is now. */
+    static int boardRows() {
+        return Math.max(OLD_ROWS, com.skyislands.lobby.BoardFace.blocks(HubService.boardContent(false)));
+    }
 
     /**
      * Pull #15 (item 2): takes down a waypoint board built by an older version ({x, floorY, z}): its posts,
@@ -163,7 +168,7 @@ final class MarketBuilder {
      */
     static boolean clearBoard(ChunkStore cs, int[] pos) {
         int bx = pos[0], f = pos[1], bz = pos[2];
-        if (!PortalFrames.ensureLoaded(cs, bx - 4, f - 2, bz - 2, bx + 4, f + 8, bz + 1)) return false;
+        if (!PortalFrames.ensureLoaded(cs, bx - 4, f - 2, bz - 2, bx + 4, f + Clockwork.boardTop(boardRows()) + 1, bz + 1)) return false;
         java.util.Set<Integer> ours = new java.util.HashSet<>();
         for (String[] names : new String[][]{POST, PLANKS, LANTERN}) {
             for (String n : names) {
@@ -172,7 +177,7 @@ final class MarketBuilder {
             }
         }
         for (int dx = -3; dx <= 3; dx++) {
-            for (int y = f + 1; y <= f + Clockwork.boardTop(BOARD_ROWS); y++) {
+            for (int y = f + 1; y <= f + Clockwork.boardTop(boardRows()); y++) {
                 int b = PortalFrames.blockAt(cs, bx + dx, y, bz);
                 if (ours.contains(b) || Builds.metal(b)) PortalFrames.setAt(cs, bx + dx, y, bz, 0);
             }
@@ -195,7 +200,7 @@ final class MarketBuilder {
         int bx = (int) Math.floor(spawn[0]) + east;
         int bz = (int) Math.floor(spawn[2]) + BOARD_OFFSET;
         int hint = (int) Math.floor(spawn[1]) - 2;
-        if (!PortalFrames.ensureLoaded(cs, bx - 4, hint - 14, bz - 2, bx + 4, hint + 12, bz + 1)) return null;
+        if (!PortalFrames.ensureLoaded(cs, bx - 4, hint - 14, bz - 2, bx + 4, hint + 20, bz + 1)) return null;
         int f = PortalFrames.NONE;
         for (int dx = -3; dx <= 3; dx++) {
             int g = Builds.groundUnder(cs, bx + dx, bz, hint + 8, hint - 12);   // not a board that stands here already
@@ -203,11 +208,19 @@ final class MarketBuilder {
             if (g != PortalFrames.NONE) f = Math.max(f, g);
         }
         if (f == PortalFrames.NONE) f = hint;
+        return stand(cs, bx, f, bz);
+    }
+
+    /** Pull #36: puts the board on this very spot. The old one was taken down with {@link #clearBoard}. Null if not loaded yet. */
+    @Nullable
+    static int[] stand(ChunkStore cs, int bx, int f, int bz) {
+        int top = f + Clockwork.boardTop(boardRows());
+        if (!PortalFrames.ensureLoaded(cs, bx - 4, f - 5, bz - 2, bx + 4, top + 1, bz + 1)) return null;
         int foot = Builds.id(Clockwork.Part.RIVETS);
         // clear the spot and a row in front
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -1; dz <= 0; dz++) {
-                for (int y = f + 1; y <= f + Clockwork.boardTop(BOARD_ROWS); y++) {
+                for (int y = f + 1; y <= top; y++) {
                     if (PortalFrames.blockAt(cs, bx + dx, y, bz + dz) > 0) PortalFrames.setAt(cs, bx + dx, y, bz + dz, 0);
                 }
             }
@@ -217,7 +230,7 @@ final class MarketBuilder {
                 PortalFrames.setAt(cs, bx + dx, f - dy, bz, foot);
             }
         }
-        Builds.put(cs, bx, f, bz, Clockwork.board(3, BOARD_ROWS, true, Clockwork.Part.TEAL_TIP));
+        Builds.put(cs, bx, f, bz, Clockwork.nightBoard(3, boardRows(), Clockwork.Part.TEAL_TIP));
         return new int[]{bx, f, bz};
     }
 }

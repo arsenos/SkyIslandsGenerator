@@ -1,6 +1,7 @@
 package com.skyislands.cards;
 
 import com.hypixel.hytale.server.core.ui.Anchor;
+import com.hypixel.hytale.server.core.ui.PatchStyle;
 import com.hypixel.hytale.server.core.ui.Value;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
@@ -32,9 +33,9 @@ final class CardArt {
         return island ? "Pages/SkyIslands/CardHud.ui" : "Pages/SkyIslands/CharacterHud.ui";
     }
 
-    /** Pull #31: the four heights a card can have. Pull #32: one frame per look, whose plain middle stretches to them. */
-    static final int[] HEIGHTS = {300, 370, 450, 540};
-    static final int ISLAND_WIDTH = 520, CHARACTER_WIDTH = 440;
+    /** Pull #31: the heights a card can have (Pull #36: a fifth, for a card with every line filled in). Pull #32: one frame per look, whose plain middle stretches to them. */
+    static final int[] HEIGHTS = {300, 370, 450, 540, 600};
+    static final int ISLAND_WIDTH = 520, CHARACTER_WIDTH = 440, PLATE_WIDTH = 420;
 
     /** How a card is laid out: its height, the story's place, and whether the story is in small letters. */
     record Plan(int step, int storyLeft, int storyWidth, int storyHeight, int rolesTop, int rolesHeight, boolean tiny) {
@@ -49,7 +50,7 @@ final class CardArt {
 
     /** The first height everything fits in. Only when even the tallest is too small, the story gets small letters. */
     static Plan plan(@Nonnull PlayerRef reader, @Nonnull CardStore.Card c, boolean island) {
-        return island ? plan(line(c, 1), named(reader, "Roles wanted", c, 2), mood(c) == CardLook.Mood.NONE ? 0 : 1, true, pictured(c, true))
+        return island ? plan(line(c, 1), four(reader, c), plate(reader, c).isEmpty() ? 0 : 1, true, pictured(c, true))
                 : plan(line(c, 3), "", (line(c, 1).isEmpty() ? 0 : 1) + (line(c, 2).isEmpty() ? 0 : 1), false, true);
     }
 
@@ -70,11 +71,41 @@ final class CardArt {
         return last;
     }
 
+    /** Pull #36: the four lines an owner may fill in, the empty ones left out. */
+    static final String[] FOUR = {"Things to do", "Rumor", "House rules", "Who lives here"};
+
+    static String four(PlayerRef reader, CardStore.Card c) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < FOUR.length; i++) {
+            String l = named(reader, FOUR[i], c, CardStore.FOUR + i);
+            if (!l.isEmpty()) out.append(out.isEmpty() ? "" : "\n").append(l);
+        }
+        return out.toString();
+    }
+
+    /** Pull #36: the words on the plate at the bottom of an Island Card: the motto between quotes, the mood's word on an old card, or "". */
+    @Nonnull
+    static String plate(@Nullable PlayerRef reader, @Nonnull CardStore.Card c) {
+        String motto = c.motto();
+        if (motto == null) return mood(c) == CardLook.Mood.NONE ? "" : Fr.text(reader, mood(c).label);
+        return motto.isEmpty() ? "" : quoted(motto, Fr.isFrench(reader));
+    }
+
+    static String quoted(String words, boolean french) {
+        return french ? "\u00ab\u00a0" + words + "\u00a0\u00bb" : '"' + words + '"';
+    }
+
+    /** The plate in the color of this look: its ends keep their shape, only the middle stretches. */
+    @Nonnull
+    public static PatchStyle plateStyle(@Nonnull CardLook.Mood look) {
+        return new PatchStyle().setTexturePath(Value.of("Pages/SkyIslands/CardBadge_" + look.name() + ".png")).setHorizontalBorder(Value.of(24)).setVerticalBorder(Value.of(12));
+    }
+
     /** Puts the empty card in this group of a menu; {@code at} is then the group's name with a space. */
     static void place(@Nonnull UICommandBuilder cmd, @Nonnull String group, boolean island) {
         cmd.append(group, file(island));
         cmd.setObject(group + (island ? " #CardRoot" : " #CharRoot") + ".Anchor",
-                island ? box(0, 8, ISLAND_WIDTH, HEIGHTS[3]) : box(40, 8, CHARACTER_WIDTH, HEIGHTS[3]));
+                island ? box(0, 8, ISLAND_WIDTH, HEIGHTS[HEIGHTS.length - 1]) : box(40, 8, CHARACTER_WIDTH, HEIGHTS[3]));
     }
 
     private static CardLook.Mood mood(CardStore.Card c) {
@@ -117,12 +148,13 @@ final class CardArt {
         cmd.set(story + ".Visible", true);
         cmd.setObject(story + ".Anchor", box(plan.storyLeft(), island ? 86 : 80, plan.storyWidth(), plan.storyHeight()));
         if (island) {
-            cmd.set(at + "#Roles.Text", named(reader, "Roles wanted", card, 2));
+            cmd.set(at + "#Roles.Text", four(reader, card));
             cmd.setObject(at + "#Roles.Anchor", box(plan.storyLeft(), plan.rolesTop(), plan.storyWidth(), Math.max(1, plan.rolesHeight())));
-            if (mood(card) != CardLook.Mood.NONE) {
-                cmd.set(at + "#BadgeText.Text", Fr.text(reader, mood(card).label));
-                cmd.set(at + "#Badge.Background", "Pages/SkyIslands/CardBadge_" + look + ".png");
-                cmd.setObject(at + "#Badge.Anchor", box((ISLAND_WIDTH - 220) / 2, low - 34, 220, 34));
+            String plate = plate(reader, card);
+            if (!plate.isEmpty()) {
+                cmd.set(at + "#BadgeText.Text", plate);
+                cmd.setObject(at + "#Badge.Background", plateStyle(mood(card)));
+                cmd.setObject(at + "#Badge.Anchor", box((ISLAND_WIDTH - PLATE_WIDTH) / 2, low - 34, PLATE_WIDTH, 34));
             }
         } else {
             String[] labels = {"From", "Role"};
@@ -154,7 +186,7 @@ final class CardArt {
                      boolean island, @Nullable String picture) {
         cmd.set(at + "#Words.Visible", true);
         cmd.set(at + "#Pictured.Visible", pictured(card, island));
-        if (island) cmd.set(at + "#Badge.Visible", mood(card) != CardLook.Mood.NONE);
+        if (island) cmd.set(at + "#Badge.Visible", !plate(reader, card).isEmpty());
         else cmd.set(at + "#CharNobody.Visible", picture == null);
         if (picture != null) cmd.set(at + (island ? "#CardPicture" : "#CharPicture") + ".Background", picture);
     }
