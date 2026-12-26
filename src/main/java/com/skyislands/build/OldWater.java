@@ -96,6 +96,7 @@ public final class OldWater {
         private final Path done;
         private final ScheduledExecutorService w;
         private List<int[]> todo = new ArrayList<>();
+        private final List<String> where = new ArrayList<>();
         private final Set<Long> found = new HashSet<>();
         private int at, round = 1, wiped, chunks, missing, failed, said;
         private final List<CompletableFuture<Ref<ChunkStore>>> ahead = new ArrayList<>();
@@ -139,7 +140,7 @@ public final class OldWater {
 
         private List<int[]> claims() {
             List<int[]> out = new ArrayList<>();
-            for (IslandPlot p : service.registry().allPlots()) out.add(IslandProtection.claimBounds(p));
+            for (IslandPlot p : service.registry().allPlots()) if (com.skyislands.grid.Realms.current(p)) out.add(IslandProtection.claimBounds(p));
             return out;
         }
 
@@ -202,13 +203,15 @@ public final class OldWater {
                     int n = wipe(cs, ref, s);
                     if (n > 0) {
                         wiped += n;
+                        if (where.size() < 60) where.add(s[0] * 32 + " " + s[1] * 32 + " " + s[2] * 32 + " (" + n + ")");
                         found.add(ChunkUtil.indexChunk(s[0], s[2]));
                     }
                 }
                 at++;
                 if (at / 10 / SAY_EVERY > said) {
                     said = at / 10 / SAY_EVERY;
-                    LOG.at(Level.INFO).log("[SkyIslands] Old water: " + at / 10 + " of " + todo.size() / 10 + " chunks, " + wiped + " block(s) so far");
+                    LOG.at(Level.INFO).log("[SkyIslands] Old water: " + at / 10 + " of " + todo.size() / 10 + " chunks, " + wiped + " block(s) so far " + where);
+                    where.clear();
                 }
             }
             return true;
@@ -225,6 +228,7 @@ public final class OldWater {
                 for (int z = s[2] * 32; z < s[2] * 32 + 32; z++) {
                     for (int x = s[0] * 32; x < s[0] * 32 + 32; x++) {
                         if (fluids.getFluidId(x, y, z) == 0) continue;
+                        if (n == 0 && taken(s[0], s[2], claims())) return 0;   // an island was made here since the start
                         if (n++ == 0) {
                             blocks = store.getComponent(ref, BlockSection.getComponentType());
                             section = store.getComponent(ref, ChunkSection.getComponentType());
