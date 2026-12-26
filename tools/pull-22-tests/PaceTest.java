@@ -43,6 +43,16 @@ public class PaceTest {
         for (double o = 0; o < 29; o += 1) if (o + run(o, 300)[0] > 33) ok("a slice never pushes the world over its time at " + o, false);
         ok("a slice never pushes the world over its time", true);
 
+        // Pull #44: whose turn it is. A name with d is a delete; the boxes are {minX, minZ, maxX, maxZ}
+        Map<String, int[]> box = Map.of("d1", new int[]{0, 0, 1000, 1000}, "d2", new int[]{9000, 0, 9500, 500}, "far", new int[]{3000, 0, 3300, 300}, "far2", new int[]{4000, 0, 4300, 300}, "near", new int[]{1050, 0, 1350, 300});
+        java.util.function.Function<List<String>, List<String>> turns = l -> BuildOrder.of(l, n -> n.startsWith("d"), (d, n) -> BuildOrder.near(box.get(d), box.get(n), 96));
+        ok("a new island goes before a delete that is running", turns.apply(List.of("d1", "far")).equals(List.of("far", "d1")));
+        ok("... but waits for a delete right beside it", turns.apply(List.of("d1", "near")).equals(List.of("d1", "near")));
+        ok("... and not for a delete asked after it", turns.apply(List.of("near", "d1")).equals(List.of("near", "d1")));
+        ok("new islands keep their order, deletes too", turns.apply(List.of("d2", "far", "d1", "far2")).equals(List.of("far", "far2", "d2", "d1")));
+        ok("nobody is left out", turns.apply(List.of("d1", "near", "d2", "far")).equals(List.of("far", "d1", "near", "d2")));
+        ok("near: 96 blocks apart counts, 97 doesn't", BuildOrder.near(new int[]{0, 0, 10, 10}, new int[]{106, 0, 120, 10}, 96) && !BuildOrder.near(new int[]{0, 0, 10, 10}, new int[]{107, 0, 120, 10}, 96));
+
         // config.json of the live server before this version
         Path f = Files.createTempFile("sky", ".json");
         String old = "{\"configVersion\":8,\"maxPlayerIslandWidth\":800,\"maxIslandsPerPlayer\":1,\"bufferBlocksPerSide\":250,\"adminMaxWidth\":1500,\"tiers\":[{\"name\":\"starter\",\"maxWidth\":800,\"maxIslands\":1},"

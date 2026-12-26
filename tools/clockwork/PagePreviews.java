@@ -423,10 +423,6 @@ public class PagePreviews {
         return fr ? "\u00ab\u00a0" + motto() + "\u00a0\u00bb" : '"' + motto() + '"';
     }
 
-    static java.util.Map<String, Object> plate(String look) {
-        return java.util.Map.of("TexturePath", "CardBadge_" + look + ".png", "HorizontalBorder", 24.0, "VerticalBorder", 12.0);
-    }
-
     static void card(String at, boolean island, String title, String story, int step) throws IOException {
         String[] four = fr ? new String[]{"manger une soupe, jouer aux dés", "la porte de la cave fredonne", "bottes dehors, pas de feu", "Mira Windborne, Old Tobble"} : FOUR;
         String roles = "";
@@ -441,7 +437,7 @@ public class PagePreviews {
         ui.set(at + "#Story.Text", story).set(at + "#Story.Anchor", box(p[2], island ? 86 : 80, p[3], p[4]));
         if (island) {
             ui.set(at + "#Roles.Text", roles).set(at + "#Roles.Anchor", box(p[2], p[5], p[3], p[6]));
-            ui.set(at + "#Badge.Visible", true).set(at + "#Badge.Background", plate("COZY")).set(at + "#BadgeText.Text", quoted()).set(at + "#Badge.Anchor", box(50, high - 56, 420, 34));
+            ui.set(at + "#Badge.Visible", true).set(at + "#PlateCOZY.Visible", true).set(at + "#BadgeText.Text", quoted()).set(at + "#Badge.Anchor", box(50, high - 56, 420, 34));
         } else {
             ui.set(at + "#Home.Visible", true).set(at + "#HomeText.Text", t("From") + ": Puffrise Isle").set(at + "#Home.Anchor", box(26, high - 56, 388, 30));
             ui.set(at + "#Role.Visible", true).set(at + "#RoleText.Text", t("Role") + ": Sky sailor").set(at + "#Role.Anchor", box(26, high - 90, 388, 30));
@@ -468,7 +464,7 @@ public class PagePreviews {
     /** Pull #31: the island's own page, who visited, and the stalls. */
     static void people() throws IOException {
         open("IslandInfoPage");
-        ui.set("#PageTitle.Text", fr ? "Île d'Arseno" : "Arseno's island").set("#WaitText.Text", t("The picture is being drawn...")).set("#Badge.Visible", true).set("#Badge.Background", plate("COZY")).set("#BadgeText.Text", quoted());
+        ui.set("#PageTitle.Text", fr ? "Île d'Arseno" : "Arseno's island").set("#WaitText.Text", t("The picture is being drawn...")).set("#Badge.Visible", true).set("#PlateCOZY.Visible", true).set("#BadgeText.Text", quoted());
         String[][] f = {{"Visitor", "Owner", "Arseno"}, {"Map", "Size", fr ? "800 blocs" : "800 blocks"}, {"Log", "Made on", fr ? "21 déc. 2026" : "Dec 21 2026"}, {"Star", "Votes this week", "12"}, {"Check", "Visitors", t("Trusted players only")}};
         for (int i = 0; i < f.length; i++) {
             String r = row("#Rows", i, "SheetFact");

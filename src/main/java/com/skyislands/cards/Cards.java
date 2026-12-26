@@ -283,9 +283,8 @@ public final class Cards {
     }
 
     /** Pull #36: that plate in the color of this look. */
-    @Nonnull
-    public static com.hypixel.hytale.server.core.ui.PatchStyle plateStyle(@Nonnull CardLook.Mood look) {
-        return CardArt.plateStyle(look);
+    public static void plateLook(@Nonnull com.hypixel.hytale.server.core.ui.builder.UICommandBuilder cmd, @Nonnull CardLook.Mood look) {
+        CardArt.plateLook(cmd, "", look);
     }
 
     /** Runs this once, from a background thread, when this player's first picture has been saved. */

@@ -58,6 +58,20 @@ public class NextMenuTest {
 
     public static void main(String[] args) throws Exception {
         Pattern closes = Pattern.compile("(?<![\\w.])close\\(\\);"), opens = Pattern.compile("handleCommand\\(|Page\\.open\\w*\\(|openCustomPage\\(|\\bshow\\(store|OpenPages\\.run\\(");
+        // Pull #44: Hytale's server sends this name misspelled and the player's game disconnects. Put the border in the .ui file.
+        List<String> kicks = new ArrayList<>();
+        try (var s = Files.walk(Path.of("src/main/java"))) {
+            for (Path p : s.filter(x -> x.toString().endsWith(".java")).toList())
+                if (Files.readString(p).contains(".setHorizontalBorder(")) kicks.add(p.getFileName().toString());
+        }
+        check(kicks.isEmpty(), "no picture border sent from Java (it kicks the player) " + kicks);
+        Path uis = Path.of("src/main/resources/Common/UI/Custom/Pages/SkyIslands");
+        for (String f : new String[]{"CardHud.ui", "IslandInfoPage.ui"}) {
+            String text = Files.readString(uis.resolve(f));
+            boolean all = true;
+            for (var m : com.skyislands.cards.CardLook.Mood.values()) all &= text.contains("Group #Plate" + m.name() + " {") && text.contains("CardBadge_" + m.name() + ".png");
+            check(all, f + " has a plate for every mood");
+        }
         List<String> wrong = new ArrayList<>();
         int seen = 0;
         try (var s = Files.walk(Path.of("src/main/java"))) {
