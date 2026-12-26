@@ -44,12 +44,24 @@ public class CommandsTest {
     /** True when the command itself, or one of its forms, takes exactly n words. */
     @SuppressWarnings("unchecked")
     static boolean takes(AbstractCommand c, int n) {
+        if (n > c.getRequiredArguments().size() && extra(c)) return true;   // Pull #31: "/i turnin 2"
         boolean only = c instanceof com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
         if (!only && c.getRequiredArguments().size() == n) return true;
         for (AbstractCommand v : (java.util.Collection<AbstractCommand>) c.getVariantCommands()) {
             if (v.getRequiredArguments().size() == n) return true;
         }
         return false;
+    }
+
+    /** Commands that let more words follow (CommandText.allowExtraWords). */
+    static boolean extra(AbstractCommand c) {
+        try {
+            var f = AbstractCommand.class.getDeclaredField("allowsExtraArguments");
+            f.setAccessible(true);
+            return f.getBoolean(c);
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
     }
 
     /** null when the typed line is fine, else why not. A line that stops at a group of commands ("/island") is fine. */

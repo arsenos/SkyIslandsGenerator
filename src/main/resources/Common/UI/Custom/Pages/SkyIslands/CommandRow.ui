@@ -14,10 +14,10 @@ Group {
       LayoutMode: Left;
       FlexWeight: 1;
       Style: (Hovered: (Background: #F6E3A8(0.10)), Pressed: (Background: #F6E3A8(0.18)), Sounds: $C.@ButtonSounds);
-      Label #Name { Anchor: (Width: 228); Style: (...$S.@ValueLabel, FontSize: 16, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
-      Label #Info { FlexWeight: 1; Style: (...$S.@HintLabel, FontSize: 15, TextColor: $S.@Name, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+      Label #Name { Anchor: (Width: 228); Style: (...$S.@ValueLabel, FontSize: 18, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+      Label #Info { FlexWeight: 1; Style: (...$S.@HintLabel, FontSize: 17, TextColor: $S.@Name, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
     }
-    $S.@SmallGoldKey #Run { @Text = "Run"; @Anchor = (Width: 138, Top: 3); Visible: false; }
-    $S.@SmallPurpleKey #Write { @Text = "Write"; @Anchor = (Width: 138, Top: 3); Visible: false; }
+    $S.@SmallCopperKey #Run { @Text = "Run"; @Anchor = (Width: 138, Top: 3); Visible: false; }
+    $S.@SmallCopperKey #Write { @Text = "Write"; @Anchor = (Width: 138, Top: 3); Visible: false; }
   }
 }

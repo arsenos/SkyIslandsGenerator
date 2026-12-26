@@ -18,12 +18,12 @@ Group {
       Group {
         LayoutMode: Left;
         Anchor: (Width: 240, Right: 6);
-        Label #Label { Style: (...$S.@RowLabel, FontSize: 14); }
-        $S.@StepPurpleKey #Help { @Text = "?"; @Anchor = (Width: 40, Left: 2); Visible: false; }
+        Label #Label { Style: (...$S.@RowLabel, FontSize: 15); }
+        $S.@StepTealKey #Help { @Text = "?"; @Anchor = (Width: 40, Left: 2); Visible: false; }
       }
 
       $S.@ClockDropdown #Input { @Anchor = (Width: 330, Top: 4, Right: 166); }
-      $S.@SmallPurpleKey #Randomize { @Text = "Randomize"; @Anchor = (Width: 152); }
+      $S.@SmallCopperKey #Randomize { @Text = "Randomize"; @Anchor = (Width: 152); }
     }
   }
 

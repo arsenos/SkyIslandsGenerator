@@ -13,11 +13,11 @@ Group {
       LayoutMode: Top;
       FlexWeight: 1;
       Anchor: (Top: 7);
-      Label #Form { Anchor: (Height: 24); Style: (...$S.@ValueLabel, FontSize: 16, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
-      Label #What { Anchor: (Height: 22); Style: (...$S.@HintLabel, FontSize: 15, TextColor: $S.@Name, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+      Label #Form { Anchor: (Height: 24); Style: (...$S.@ValueLabel, FontSize: 18, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+      Label #What { Anchor: (Height: 22); Style: (...$S.@HintLabel, FontSize: 17, TextColor: $S.@Name, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
     }
-    $S.@SmallGoldKey #Run { @Text = "Run"; @Anchor = (Width: 230, Top: 7); Visible: false; }
+    $S.@SmallCopperKey #Run { @Text = "Run"; @Anchor = (Width: 230, Top: 7); Visible: false; }
     $S.@SmallRedKey #Sure { @Text = "Yes, do it"; @Anchor = (Width: 230, Top: 7); Visible: false; }
-    $S.@SmallPurpleKey #Write { @Text = "Write in the chat"; @Anchor = (Width: 230, Top: 7); Visible: false; }
+    $S.@SmallCopperKey #Write { @Text = "Write in the chat"; @Anchor = (Width: 230, Top: 7); Visible: false; }
   }
 }

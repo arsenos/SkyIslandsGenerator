@@ -15,6 +15,6 @@ Group {
     Label #Price { Anchor: (Width: 160); Style: $S.@ValueLabel; }
     Label #Stock { Anchor: (Width: 100); Style: $S.@HintLabel; }
     Group { FlexWeight: 1; }
-    $S.@SmallGoldKey #Buy { @Text = "Buy 1"; @Anchor = (Width: 190, Top: 6); }
+    $S.@SmallCopperKey #Buy { @Text = "Buy 1"; @Anchor = (Width: 190, Top: 6); }
   }
 }

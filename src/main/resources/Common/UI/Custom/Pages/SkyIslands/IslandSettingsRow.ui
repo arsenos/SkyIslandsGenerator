@@ -15,11 +15,11 @@ Group {
     Label #Name { Anchor: (Width: 204); Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
     Label #Info { FlexWeight: 1; Style: (...$S.@HintLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
     Label #Value { Anchor: (Width: 58, Left: 6); Style: $S.@ValueLabel; }
-    $S.@SmallTealKey #A { @Text = ""; @Anchor = (Width: 148); Visible: false; }
+    $S.@SmallCopperKey #A { @Text = ""; @Anchor = (Width: 148); Visible: false; }
     $S.@SmallRedKey #ARed { @Text = ""; @Anchor = (Width: 148); Visible: false; }
-    $S.@SmallTealKey #B { @Text = ""; @Anchor = (Width: 156); Visible: false; }
+    $S.@SmallCopperKey #B { @Text = ""; @Anchor = (Width: 156); Visible: false; }
     $S.@SmallRedKey #BRed { @Text = ""; @Anchor = (Width: 156); Visible: false; }
-    $S.@SmallTealKey #C { @Text = ""; @Anchor = (Width: 128); Visible: false; }
+    $S.@SmallCopperKey #C { @Text = ""; @Anchor = (Width: 128); Visible: false; }
     $S.@SmallRedKey #CRed { @Text = ""; @Anchor = (Width: 128); Visible: false; }
   }
 }

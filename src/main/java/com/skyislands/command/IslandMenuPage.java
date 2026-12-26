@@ -33,11 +33,15 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
 
     public static final class Data {
         static final String KEY_ACTION = "Action";
+        static final String KEY_TYPED = "@Typed";
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
+                .append(new KeyedCodec<>(KEY_TYPED, Codec.STRING), (d, v) -> d.typed = v, d -> d.typed).add()
                 .build();
-        /** "close", "make", "tab-0" to "tab-3", "chat-en", "chat-fr" or a button's id. */
+        /** "close", "make", "tab-0" to "tab-4", "typed", "chat-en", "chat-fr" or a button's id. */
         String action;
+        /** What is in the box nobody sees. */
+        String typed;
 
         public Data() {
         }
@@ -82,8 +86,8 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             new Entry("#SetVisit", "Visitors arrive where I stand", "island setvisit"),
             new Entry("#SetVisitSpawn", "Visitors arrive at the island spawn", "island setvisit clear"),
             // Pull #22, item 1: partners and the island's name open their tabs in Settings
-            new Entry("#Partners", "Partners", "island partner"),
-            new Entry("#Name", "Name and arrival", "island name"));
+            new Entry("#Partners", "Allies", "island ally"),
+            new Entry("#Name", "Change name", "island name"));
     /** Only for players who own an island. */
     private static final List<String> OWNERS = List.of("#Home", "#Perms", "#Trust", "#Visitors", "#Log", "#Border", "#Card",
             "#SetVisit", "#SetVisitSpawn", "#Partners", "#Name");
@@ -92,12 +96,17 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
     /** Hidden while EssentialsPlus has no Discord invite. */
     private static final List<String> NEEDS_DISCORD = List.of("#Discord");
     /** The two chat buttons: button id, chat language, English label. Hidden when chats are off. */
-    private static final String[][] CHATS = {{"#ChatEn", "en", "English chat"}, {"#ChatFr", "fr", "French chat"}};
+    private static final String[][] CHATS = {{"#ChatEn", "en", "English chat", "#ChatEnOff"}, {"#ChatFr", "fr", "French chat", "#ChatFrOff"}};
 
     /** Pull #23: the four small gears on the rim, and the hint of their group of buttons. */
-    private static final int TABS = 4, EXPLORE = 1, HELP = 3;
+    private static final int TABS = 5, EXPLORE = 1, HELP = 3;
+    /** The title is the name of the picked gear (Sam, Pull #31). */
+    private static final String[] TITLES = {"Your island", "Explore", "Votes and rewards", "Help", "My character"};
     private static final String[] HINTS = {"Pick what you want to do. You can also type the commands: see All commands.", "Pick where you want to go.",
-            "Vote, do bounties, and see how you rank.", "New here? Start with the first steps."};
+            "Vote, do bounties, and see how you rank.", "New here? Start with the first steps.",
+            "Who are you in these islands? Your card shows it."};
+    /** Pull #31: I closes the menu too. Not in the first moment (that is the I that opened it), and a key held down doesn't count. */
+    private static final long OPENING_MS = 600, HELD_MS = 150;
     private static final String NO_ISLAND = "You don't have an island yet. Press Make my island to start.";
 
     private final IslandService service;
@@ -107,6 +116,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
     private int first;
     private boolean done;
     private boolean owner;
+    private long openedAt, typedAt;
 
     private IslandMenuPage(IslandService service, PlayerRef player, Object sender) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
@@ -142,10 +152,17 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
         done = false;   // Back can bring this menu again, on the group of buttons it was on
-        Fr.ui(cmd, player, "#PageTitle.Text", "Island menu", "#Close.Text", "Close", "#Make.Text", "Make my island",
+        Fr.ui(cmd, player, "#Close.Text", "Close", "#Make.Text", "Make my island",
                 "#MakeBig.Text", "Make my island",
-                "#ColIsland.Text", "Your island", "#ColExplore.Text", "Explore", "#ColRewards.Text", "Votes and rewards", "#ColHelp.Text", "Help");
+                "#ColIsland.Text", "Your island", "#ColExplore.Text", "Explore", "#ColRewards.Text", "Votes and rewards", "#ColHelp.Text", "Help", "#ColCharacter.Text", "My character");
         owner = !service.registry().findAllByOwner(player.getUuid().toString()).isEmpty();
+        openedAt = System.currentTimeMillis();
+        keyBox(cmd, events);
+        String here = ownIslandHere(ref, store);
+        if (here != null) {
+            cmd.set("#IslandName.Text", here);
+            cmd.set("#IslandName.Visible", true);
+        }
         tab(cmd, first);
         for (int i = 0; i < TABS; i++) bind(events, "#TabGear" + i, "tab-" + i);
         for (Entry e : ENTRIES) {
@@ -166,11 +183,47 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
         cmd.set("#Make.Visible", make && owner);
         // Pull #29: a row without keys takes no room, so what's left stays in the middle
         cmd.set("#Row0.Visible", make && !owner);
-        for (String row : List.of("#Row1", "#Row3", "#Row4", "#Row5")) cmd.set(row + ".Visible", owner);
-        cmd.set("#Row6.Visible", com.skyislands.cards.Cards.ready());
+        cmd.set("#Row1.Visible", make && owner);
+        for (String row : List.of("#Row3", "#Row4", "#Row5", "#Gap1", "#Gap2")) cmd.set(row + ".Visible", owner);
+        cmd.set("#Tab4.Visible", com.skyislands.cards.Cards.ready());
         bind(events, "#Make", "make");
         bind(events, "#MakeBig", "make");
         bind(events, "#Close", "close");
+    }
+
+    /** The island's name when the player stands on an island of their own (not one where they are only trusted), else null. */
+    @javax.annotation.Nullable
+    private String ownIslandHere(Ref<EntityStore> ref, Store<EntityStore> store) {
+        try {
+            var t = store.getComponent(ref, com.hypixel.hytale.server.core.modules.entity.component.TransformComponent.getComponentType());
+            if (t == null || !IslandService.isSkyWorld(store.getExternalData().getWorld())) return null;
+            var plot = new com.skyislands.protect.IslandProtection(service.registry())
+                    .plotAt((int) Math.floor(t.getPosition().x), (int) Math.floor(t.getPosition().z));
+            if (plot == null || plot.isStarter() || !plot.ownerUuid().equals(player.getUuid().toString())) return null;
+            String own = com.skyislands.social.Visits.nameOf(plot);   // a name the player gave stays as it is
+            return own != null ? own : Fr.text(player, IslandProtectCommands.label(service, plot));
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** A new box each time, so the keyboard is on it again after a click on a button. */
+    private static void keyBox(UICommandBuilder cmd, UIEventBuilder events) {
+        if (!com.skyislands.social.SocialConfig.get().menuKey) return;
+        cmd.clear("#KeyHolder");
+        cmd.append("#KeyHolder", "Pages/SkyIslands/MenuKeyBox.ui");
+        events.addEventBinding(CustomUIEventBindingType.ValueChanged, "#KeyHolder[0]",
+                new EventData().append(Data.KEY_ACTION, "typed").append(Data.KEY_TYPED, "#KeyHolder[0].Value"), false);
+    }
+
+    /** Something was typed while the menu is open: an i closes it. */
+    private void typed(String text) {
+        long now = System.currentTimeMillis();
+        boolean held = now - typedAt < HELD_MS, opening = now - openedAt < OPENING_MS;
+        typedAt = now;
+        if (held || opening || text == null || !text.toLowerCase(java.util.Locale.ROOT).endsWith("i")) return;
+        done = true;
+        close();
     }
 
     /** Pull #23: shows one group of buttons. Its gear on the rim turns gold and spins; the others are copper and still. */
@@ -180,6 +233,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             cmd.set("#TabOn" + i + ".Visible", i == tab);
             cmd.set("#TabGear" + i + ".Visible", i != tab);
         }
+        cmd.set("#PageTitle.Text", Fr.text(player, TITLES[tab]));
         cmd.set("#Hint.Text", Fr.text(player, tab == 0 && !owner ? NO_ISLAND : HINTS[tab]));
     }
 
@@ -187,24 +241,38 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
     private void chatButtons(UICommandBuilder cmd, UIEventBuilder events) {
         boolean on = ChatChannels.enabled();
         for (String[] c : CHATS) {
-            cmd.set(c[0] + ".Visible", on);
-            if (!on) continue;
+            if (!on) {
+                cmd.set(c[0] + ".Visible", false);
+                continue;
+            }
             boolean hears = ChatChannels.hears(player.getUuid(), c[1]);
-            cmd.set(c[0] + ".Text", Fr.text(player, c[2] + ": " + (hears ? "on" : "off")));
+            String text = Fr.text(player, c[2] + ": " + (hears ? "on" : "off"));
+            // Pull #31: a green key when it's on, a gray one when it's off
+            cmd.set(c[0] + ".Visible", hears);
+            cmd.set(c[3] + ".Visible", !hears);
+            cmd.set(c[0] + ".Text", text);
+            cmd.set(c[3] + ".Text", text);
             bind(events, c[0], "chat-" + c[1]);
+            bind(events, c[3], "chat-" + c[1]);
         }
     }
 
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         if (done || data.action == null) return;   // a double click would run the command twice
+        if (data.action.equals("typed")) {
+            typed(data.typed);
+            return;
+        }
         if (data.action.startsWith("tab-")) {      // Pull #23: another group of buttons, the menu stays open
             int tab = data.action.charAt(data.action.length() - 1) - '0';
             if (tab < 0 || tab >= TABS) return;
             UICommandBuilder cmd = new UICommandBuilder();
             first = tab;
             tab(cmd, tab);
-            sendUpdate(cmd, new UIEventBuilder(), false);
+            UIEventBuilder events = new UIEventBuilder();
+            keyBox(cmd, events);
+            sendUpdate(cmd, events, false);
             return;
         }
         if (data.action.startsWith("chat-")) {     // Pull #22, item 7: flip one chat, keep the menu open
@@ -213,6 +281,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             UICommandBuilder cmd = new UICommandBuilder();
             UIEventBuilder events = new UIEventBuilder();
             chatButtons(cmd, events);
+            keyBox(cmd, events);
             // Pull #30: why both buttons changed, or which chat they're in now
             cmd.set("#Hint.Text", Fr.text(player, back ? ChatChannels.backOn(lang) : ChatChannels.where(player)));
             sendUpdate(cmd, events, false);

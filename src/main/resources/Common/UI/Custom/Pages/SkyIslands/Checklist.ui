@@ -64,21 +64,21 @@ Group #Frame {
             LayoutMode: Left;
             Anchor: (Height: 48);
             Label #ItemText { FlexWeight: 1; Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
-            $S.@SmallPurpleKey #SaveItem { @Text = "No"; @Anchor = (Width: 120); }
-            $S.@SmallGoldKey #SaveItemOn { @Text = "Yes"; @Anchor = (Width: 120); Visible: false; }
+            $S.@SmallOffKey #SaveItem { @Text = "No"; @Anchor = (Width: 120); }
+            $S.@SmallGreenKey #SaveItemOn { @Text = "Yes"; @Anchor = (Width: 120); Visible: false; }
           }
           Group {
             LayoutMode: Left;
             Anchor: (Height: 48);
             Label #PlaceText { FlexWeight: 1; Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
-            $S.@SmallPurpleKey #SavePlace { @Text = "No"; @Anchor = (Width: 120); }
-            $S.@SmallGoldKey #SavePlaceOn { @Text = "Yes"; @Anchor = (Width: 120); Visible: false; }
+            $S.@SmallOffKey #SavePlace { @Text = "No"; @Anchor = (Width: 120); }
+            $S.@SmallGreenKey #SavePlaceOn { @Text = "Yes"; @Anchor = (Width: 120); Visible: false; }
           }
           Label #FormHint { FlexWeight: 1; Style: $S.@HintWrapLabel; }
           Group {
             LayoutMode: Left;
             Anchor: (Height: 60);
-            $S.@PurpleKey #FormCancel { @Text = "Cancel"; @Anchor = (Width: 180); }
+            $S.@TealKey #FormCancel { @Text = "Cancel"; @Anchor = (Width: 180); }
             Group { FlexWeight: 1; }
             $S.@GoldKey #FormSave { @Text = "Add it"; @Anchor = (Width: 260); }
           }
@@ -103,21 +103,21 @@ Group #Frame {
           Group {
             LayoutMode: Left;
             Anchor: (Height: 50);
-            $S.@SmallPurpleKey #R1 { @Text = "Looks wrong"; @Anchor = (Width: 258, Right: 8); }
+            $S.@SmallCopperKey #R1 { @Text = "Looks wrong"; @Anchor = (Width: 258, Right: 8); }
             $S.@SmallGoldKey #R1On { @Text = "Looks wrong"; @Anchor = (Width: 258, Right: 8); Visible: false; }
-            $S.@SmallPurpleKey #R2 { @Text = "Doesn't work"; @Anchor = (Width: 258, Right: 8); }
+            $S.@SmallCopperKey #R2 { @Text = "Doesn't work"; @Anchor = (Width: 258, Right: 8); }
             $S.@SmallGoldKey #R2On { @Text = "Doesn't work"; @Anchor = (Width: 258, Right: 8); Visible: false; }
-            $S.@SmallPurpleKey #R3 { @Text = "Wrong size or place"; @Anchor = (Width: 258); }
+            $S.@SmallCopperKey #R3 { @Text = "Wrong size or place"; @Anchor = (Width: 258); }
             $S.@SmallGoldKey #R3On { @Text = "Wrong size or place"; @Anchor = (Width: 258); Visible: false; }
           }
           Group {
             LayoutMode: Left;
             Anchor: (Height: 50);
-            $S.@SmallPurpleKey #R4 { @Text = "Sound is off"; @Anchor = (Width: 258, Right: 8); }
+            $S.@SmallCopperKey #R4 { @Text = "Sound is off"; @Anchor = (Width: 258, Right: 8); }
             $S.@SmallGoldKey #R4On { @Text = "Sound is off"; @Anchor = (Width: 258, Right: 8); Visible: false; }
-            $S.@SmallPurpleKey #R5 { @Text = "Lag or crash"; @Anchor = (Width: 258, Right: 8); }
+            $S.@SmallCopperKey #R5 { @Text = "Lag or crash"; @Anchor = (Width: 258, Right: 8); }
             $S.@SmallGoldKey #R5On { @Text = "Lag or crash"; @Anchor = (Width: 258, Right: 8); Visible: false; }
-            $S.@SmallPurpleKey #R6 { @Text = "Not fun or confusing"; @Anchor = (Width: 258); }
+            $S.@SmallCopperKey #R6 { @Text = "Not fun or confusing"; @Anchor = (Width: 258); }
             $S.@SmallGoldKey #R6On { @Text = "Not fun or confusing"; @Anchor = (Width: 258); Visible: false; }
           }
         }
@@ -129,10 +129,10 @@ Group #Frame {
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60);
-      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
       Group { FlexWeight: 1; }
-      $S.@PurpleKey #OnlyLeft { @Text = "Only what's left"; @Anchor = (Width: 300, Right: 12); }
-      $S.@PurpleKey #OnlyLeftOn { @Text = "Show all"; @Anchor = (Width: 300, Right: 12); Visible: false; }
+      $S.@CopperKey #OnlyLeft { @Text = "Only what's left"; @Anchor = (Width: 300, Right: 12); }
+      $S.@CopperKey #OnlyLeftOn { @Text = "Show all"; @Anchor = (Width: 300, Right: 12); Visible: false; }
       $S.@GoldKey #Add { @Text = "Add a test"; @Anchor = (Width: 240); }
     }
   }

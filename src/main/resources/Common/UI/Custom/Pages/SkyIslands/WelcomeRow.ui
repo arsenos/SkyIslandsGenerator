@@ -8,6 +8,6 @@ Group {
   Group { Anchor: (Left: 16, Top: 22, Width: 18, Height: 18); Background: "ClockGemTeal.png"; }
   Label #Text {
     Anchor: (Left: 46, Right: 16, Top: 4, Height: 54);
-    Style: (...$S.@HintWrapLabel, FontSize: 15, TextColor: $S.@Name, VerticalAlignment: Center);
+    Style: (...$S.@HintWrapLabel, FontSize: 17, TextColor: $S.@Name, VerticalAlignment: Center);
   }
 }

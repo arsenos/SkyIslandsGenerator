@@ -19,24 +19,24 @@ Group #Frame {
     Group #Tabs {
       LayoutMode: Left;
       Anchor: (Height: 46, Bottom: 4);
-      $S.@SmallPurpleKey #TabPerms { @Text = "Permissions"; @Anchor = (Width: 196, Right: 4); }
+      $S.@SmallTealKey #TabPerms { @Text = "Permissions"; @Anchor = (Width: 196, Right: 4); }
       $S.@SmallGoldKey #TabPermsOn { @Text = "Permissions"; @Anchor = (Width: 196, Right: 4); Visible: false; }
-      $S.@SmallPurpleKey #TabTrust { @Text = "Trusted players"; @Anchor = (Width: 226, Right: 4); }
+      $S.@SmallTealKey #TabTrust { @Text = "Trusted players"; @Anchor = (Width: 226, Right: 4); }
       $S.@SmallGoldKey #TabTrustOn { @Text = "Trusted players"; @Anchor = (Width: 226, Right: 4); Visible: false; }
       // Pull #22, item 1: the name box and the partners
-      $S.@SmallPurpleKey #TabName { @Text = "Name and arrival"; @Anchor = (Width: 226, Right: 4); }
-      $S.@SmallGoldKey #TabNameOn { @Text = "Name and arrival"; @Anchor = (Width: 226, Right: 4); Visible: false; }
-      $S.@SmallPurpleKey #TabPartners { @Text = "Partners"; @Anchor = (Width: 160, Right: 4); }
-      $S.@SmallGoldKey #TabPartnersOn { @Text = "Partners"; @Anchor = (Width: 160, Right: 4); Visible: false; }
+      $S.@SmallTealKey #TabName { @Text = "Change name"; @Anchor = (Width: 226, Right: 4); }
+      $S.@SmallGoldKey #TabNameOn { @Text = "Change name"; @Anchor = (Width: 226, Right: 4); Visible: false; }
+      $S.@SmallTealKey #TabPartners { @Text = "Allies"; @Anchor = (Width: 160, Right: 4); }
+      $S.@SmallGoldKey #TabPartnersOn { @Text = "Allies"; @Anchor = (Width: 160, Right: 4); Visible: false; }
       // Pull #28: kick, ban and unban
-      $S.@SmallPurpleKey #TabVisitors { @Text = "Visitors"; @Anchor = (Width: 148); }
+      $S.@SmallTealKey #TabVisitors { @Text = "Visitors"; @Anchor = (Width: 148); }
       $S.@SmallGoldKey #TabVisitorsOn { @Text = "Visitors"; @Anchor = (Width: 148); Visible: false; }
     }
 
     Label #Hint { Anchor: (Height: 24); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
     $S.@ThinRule { @Anchor = (Top: 4, Bottom: 8); }
 
-    // Pull #22, item 1: the "Name and arrival" tab. Shown only on that tab (the Java sets it).
+    // Pull #22, item 1: the "Change name" tab. Shown only on that tab (the Java sets it).
     Group #NamePanel {
       LayoutMode: Top;
       Visible: false;
@@ -51,23 +51,16 @@ Group #Frame {
         $S.@GoldKey #NameSave { @Text = "Save name"; @Anchor = (Width: 260, Right: 12); }
         $S.@RedKey #NameRemove { @Text = "Remove name"; @Anchor = (Width: 260); }
       }
-      $S.@ThinRule { @Anchor = (Bottom: 14); }
-      Group {
-        LayoutMode: Left;
-        Anchor: (Height: 60);
-        $S.@TealKey #ArriveHere { @Text = "Visitors arrive where I stand"; @Anchor = (Width: 450, Right: 12); }
-        $S.@TealKey #ArriveSpawn { @Text = "Visitors arrive at the island spawn"; @Anchor = (Width: 460); }
-      }
     }
 
     Group #Rows { LayoutMode: TopScrolling; ScrollbarStyle: $S.@ClockScrollbar; FlexWeight: 1; }
 
-    Label #StatusText { Anchor: (Height: 24, Top: 4); Style: (...$S.@ValueLabel, FontSize: 14, HorizontalAlignment: Center); }
+    Label #StatusText { Anchor: (Height: 24, Top: 4); Style: (...$S.@ValueLabel, FontSize: 16, HorizontalAlignment: Center); }
 
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60);
-      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
       Group { FlexWeight: 1; }
     }
   }

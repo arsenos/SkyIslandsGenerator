@@ -19,12 +19,12 @@ Group {
       Group {
         LayoutMode: Left;
         Anchor: (Width: 240, Right: 6);
-        Label #Label { Style: (...$S.@RowLabel, FontSize: 14); }
-        $S.@StepPurpleKey #Help { @Text = "?"; @Anchor = (Width: 40, Left: 2); Visible: false; }
+        Label #Label { Style: (...$S.@RowLabel, FontSize: 16); }
+        $S.@StepTealKey #Help { @Text = "?"; @Anchor = (Width: 40, Left: 2); Visible: false; }
       }
 
       // Pull #17: one exact step down / up (10 blocks for the width), for when dragging jumps too far.
-      $S.@StepPurpleKey #Minus { @Text = "-"; @Anchor = (Width: 44); }
+      $S.@StepCopperKey #Minus { @Text = "-"; @Anchor = (Width: 44); }
 
       FloatSlider #Input {
         Anchor: (Width: 262, Height: 12, Left: 14, Right: 14, Top: 17);
@@ -36,9 +36,9 @@ Group {
         Step: 0.001;
       }
 
-      $S.@StepPurpleKey #Plus { @Text = "+"; @Anchor = (Width: 44, Right: 10); }
+      $S.@StepCopperKey #Plus { @Text = "+"; @Anchor = (Width: 44, Right: 10); }
       Label #ValueLabel { Anchor: (Width: 108); Style: $S.@ValueLabel; }
-      $S.@SmallPurpleKey #Randomize { @Text = "Randomize"; @Anchor = (Width: 152); }
+      $S.@SmallCopperKey #Randomize { @Text = "Randomize"; @Anchor = (Width: 152); }
     }
   }
 

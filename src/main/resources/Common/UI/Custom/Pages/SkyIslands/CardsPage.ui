@@ -36,9 +36,9 @@ Group #Frame {
       Group #ListFooter {
         LayoutMode: Left;
         Anchor: (Height: 60);
-        $S.@PurpleKey #Leave { @Text = "Back"; @Anchor = (Width: 180); }
+        $S.@TealKey #Leave { @Text = "Back"; @Anchor = (Width: 180); }
         Group { FlexWeight: 1; }
-        $S.@PurpleKey #None { @Text = "Use no card"; @Anchor = (Width: 280, Right: 12); }
+        $S.@CopperKey #None { @Text = "Use no card"; @Anchor = (Width: 280, Right: 12); }
         $S.@GoldKey #New { @Text = "New card"; @Anchor = (Width: 260); }
       }
     }
@@ -133,7 +133,7 @@ Group #Frame {
           Group #AvatarNobody { Anchor: (Left: 8, Top: 8, Width: 60, Height: 60); Background: "AvatarNobody.png"; }
           Group #AvatarPicture { Anchor: (Full: 6); Visible: false; }
         }
-        $S.@SmallTealKey #UpdatePicture { @Text = "Update my picture"; @Anchor = (Width: 280, Right: 14, Top: 15); }
+        $S.@SmallCopperKey #UpdatePicture { @Text = "Update my picture"; @Anchor = (Width: 280, Right: 14, Top: 15); }
         Label #AvatarHint { FlexWeight: 1; Style: (...$S.@HintLabel, Wrap: true); }
       }
 
@@ -145,17 +145,17 @@ Group #Frame {
           LayoutMode: Left;
           Anchor: (Height: 48, Top: 4);
           Label #PictureLabel { Anchor: (Width: 170); Text: "Picture"; Style: $S.@RowLabel; }
-          $S.@StepPurpleKey #Pic0 { @Anchor = (Width: 133, Right: 4); }
+          $S.@StepCopperKey #Pic0 { @Anchor = (Width: 133, Right: 4); }
           $S.@StepGoldKey #Pic0On { @Anchor = (Width: 133, Right: 4); Visible: false; }
-          $S.@StepPurpleKey #Pic1 { @Anchor = (Width: 133, Right: 4); }
+          $S.@StepCopperKey #Pic1 { @Anchor = (Width: 133, Right: 4); }
           $S.@StepGoldKey #Pic1On { @Anchor = (Width: 133, Right: 4); Visible: false; }
-          $S.@StepPurpleKey #Pic2 { @Anchor = (Width: 133, Right: 4); }
+          $S.@StepCopperKey #Pic2 { @Anchor = (Width: 133, Right: 4); }
           $S.@StepGoldKey #Pic2On { @Anchor = (Width: 133, Right: 4); Visible: false; }
-          $S.@StepPurpleKey #Pic3 { @Anchor = (Width: 133, Right: 4); }
+          $S.@StepCopperKey #Pic3 { @Anchor = (Width: 133, Right: 4); }
           $S.@StepGoldKey #Pic3On { @Anchor = (Width: 133, Right: 4); Visible: false; }
-          $S.@StepPurpleKey #Pic4 { @Anchor = (Width: 133, Right: 4); }
+          $S.@StepCopperKey #Pic4 { @Anchor = (Width: 133, Right: 4); }
           $S.@StepGoldKey #Pic4On { @Anchor = (Width: 133, Right: 4); Visible: false; }
-          $S.@StepPurpleKey #Pic5 { @Anchor = (Width: 133); }
+          $S.@StepCopperKey #Pic5 { @Anchor = (Width: 133); }
           $S.@StepGoldKey #Pic5On { @Anchor = (Width: 133); Visible: false; }
         }
 
@@ -164,7 +164,7 @@ Group #Frame {
           Anchor: (Height: 48, Top: 4);
           Label #LinkLabel { Anchor: (Width: 170); Text: "Or your own"; Style: $S.@RowLabel; }
           $S.@ClockTextField #Link { @Anchor = (Width: 660, Right: 10, Top: 3); }
-          $S.@SmallTealKey #Load { @Text = "Load"; @Anchor = (Width: 150); }
+          $S.@SmallCopperKey #Load { @Text = "Load"; @Anchor = (Width: 150); }
         }
         Label #LinkHint { Anchor: (Height: 22, Left: 174); Style: $S.@HintLabel; }
       }
@@ -174,7 +174,7 @@ Group #Frame {
       Group #EditFooter {
         LayoutMode: Left;
         Anchor: (Height: 60);
-        $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
+        $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
         Group { FlexWeight: 1; }
         $S.@GoldKey #Save { @Text = "Save"; @Anchor = (Width: 260); }
       }

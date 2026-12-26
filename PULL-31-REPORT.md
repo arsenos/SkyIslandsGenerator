@@ -36,3 +36,11 @@ One branch, one pull, one agent. Check all 22 in Hytale's files, then code, then
 
 ## Findings
 - 22: cause: `Bounties.show` opens its page two world steps later, `OpenPages.run` closes the menu after one, so it's close-then-open and the new page's buttons are dead.
+
+## Done so far
+- 22 pages from the menu had dead buttons because the menu closed one step before the new page opened. Fixed in `OpenPages.run`, `Sheet.open`, `Bounties.show`. A Hand in button per bounty.
+- 2 the I key closes the menu (a hidden text box, only for the letter I). 4 F is left to an item that uses it. 23 staff commands by rank.
+- 7, 8 bigger texts, button colors by what they do. No dark outline around the words: the game draws it as dark boxes, so the button faces are darker instead.
+- 9 sentences were translated twice. 11, 12, 13, 14 the menu. Sam, Dec 25: each page is named after its gear, buttons grouped by color.
+- 16 distances with an arrow, 17 the map's title and Visit, 18 Ally, 20 the licence warning (one licence = one island owned, so exactly one is used, once the island is claimed).
+- Sam, Dec 25: Sam tests in the game, no pretend player. Not clicked by anyone yet: every button of every menu. The licence limit needs a player who isn't admin.

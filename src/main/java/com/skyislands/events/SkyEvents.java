@@ -540,7 +540,14 @@ public final class SkyEvents {
             LOG.at(Level.INFO).log("[SkyIslands] Sky creature " + role + ": spawned " + spawned + "/" + count
                     + " at " + (int) x + ", " + (int) y + ", " + (int) z + " in " + world.getName());
             if (spawned > 0) {
-                announce("A great creature is circling the sky near (x, z) " + approx(x, z) + ".");
+                for (PlayerRef p : Universe.get().getPlayers()) {   // Pull #31: how far it is from each player
+                    try {
+                        var at = p.getTransform().getPosition();
+                        p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "A great creature is circling the sky: " + com.skyislands.util.Where.of(at.x, at.z, x, z) + "."));
+                    } catch (RuntimeException ignored) {
+                        // leaving, or in another world
+                    }
+                }
             }
         });
         return "Sky creature (" + role + ") spawning near " + approx(x, z) + ", y " + (int) y + ".";

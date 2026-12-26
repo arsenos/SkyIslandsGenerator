@@ -166,7 +166,7 @@ public final class CommandsPage extends InteractiveCustomUIPage<CommandsPage.Dat
     }
 
     private static void note(UICommandBuilder cmd, String in, int i, String word, String means) {
-        cmd.append(in, UI + (TextFit.lines(means, 15, 640) > 1 ? "CommandNoteTall.ui" : "CommandNote.ui"));
+        cmd.append(in, UI + (TextFit.lines(means, 17, 640) > 1 ? "CommandNoteTall.ui" : "CommandNote.ui"));
         cmd.set(in + "[" + i + "] #Word.Text", word);
         cmd.set(in + "[" + i + "] #Means.Text", means);
     }

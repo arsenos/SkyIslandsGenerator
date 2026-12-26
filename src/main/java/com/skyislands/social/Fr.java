@@ -224,6 +224,24 @@ public final class Fr {
         return english;
     }
 
+    /**
+     * Pull #31: a French line with %s parts, each part in French too: "Derniers visiteurs de %s" with "Arseno's island" gives "Derniers
+     * visiteurs de l'île d'Arseno". Before, the English part stayed in, and the finished line was translated a second time.
+     */
+    @Nonnull
+    static String fill(@Nonnull String french, @Nonnull Object... args) {
+        StringBuilder out = new StringBuilder();
+        int from = 0, n = 0;
+        while (true) {
+            int at = french.indexOf("%s", from);
+            if (at < 0 || n >= args.length) break;
+            out.append(french, from, at);
+            join(out, part(String.valueOf(args[n++])));
+            from = at + 2;
+        }
+        return out.append(french.substring(from)).toString().replace("%%", "%");
+    }
+
     /** Pull #29: "de Sam", but "d'Arseno". */
     @Nonnull
     public static String of(@Nonnull String name) {
@@ -256,6 +274,7 @@ public final class Fr {
         if (i.matches()) return "l'île" + (i.group(1) == null ? "" : " " + of(i.group(1))) + (i.group(2) == null ? "" : " n° " + i.group(2));
         String exact = EXACT.get(v);
         if (exact != null) return exact;
+        if (WHERE.matcher(v).matches()) return toFrench(v);   // Pull #31: "3349 blocks, west"
         // Pull #22: "3 seconds", "1 hour"
         Matcher t = TIME.matcher(v);
         if (!t.matches()) return v;
@@ -263,5 +282,6 @@ public final class Fr {
         return t.group(1) + (unit.equals("hour") ? " heure" : unit.equals("day") ? " jour" : " " + unit) + t.group(3);
     }
 
+    private static final Pattern WHERE = Pattern.compile("[0-9]+ blocks, [a-z-]+");
     private static final Pattern TIME = Pattern.compile("([0-9]+) (second|minute|hour|day)(s?)");
 }

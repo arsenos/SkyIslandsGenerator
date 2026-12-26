@@ -30,7 +30,7 @@ public final class SocialConfig {
             "Share just one chest: /island trust <player> chest",
             "/island map shows your protected square.",
             "Vote for an island you like with /island vote; /island top shows this week's best.",
-            "Neighbours can share the gap between their islands with /island partner.",
+            "Neighbours can share the gap between their islands with /island ally.",
             "Tell staff about a problem with /report <player> <what happened>.",
             "The survival portal is on the east side of the Starter Lobby. It resets every week: the sign beside it says when.",
             "Sell while you're offline: /market claim gets you a stall on the market island.",
@@ -47,7 +47,7 @@ public final class SocialConfig {
             "Partage un seul coffre : /island trust <joueur> chest",
             "/island map montre ton carré protégé.",
             "Vote pour une île que tu aimes avec /island vote; /island top montre les meilleures de la semaine.",
-            "Des voisins peuvent partager l'espace entre leurs îles avec /island partner.",
+            "Des voisins peuvent partager l'espace entre leurs îles avec /island ally.",
             "Signale un problème au personnel avec /report <joueur> <ce qui s'est passé>.",
             "Le portail de survie est du côté est de l'île de départ. Il se réinitialise chaque semaine : le panneau à côté dit quand.",
             "Vends même hors ligne : /market claim te donne un kiosque sur l'île du marché.",
@@ -174,11 +174,16 @@ public final class SocialConfig {
                 c.version = 14;
             }
             if (c.tipsEn == null) c.tipsEn = new SocialConfig().tipsEn;
+            // Pull #31: Partner is called Ally now, also in tips a server saved before
+            c.tipsEn = new ArrayList<>(c.tipsEn);
+            c.tipsEn.replaceAll(s -> s.replace("/island partner", "/island ally"));
             if (c.basicPermissions == null) c.basicPermissions = new SocialConfig().basicPermissions;
             // Pull #15 (items 11, 20): add the new basic permissions to an existing social.json, no file to delete
             c.basicPermissions = new ArrayList<>(c.basicPermissions);
             for (String perm : DEFAULT_BASIC_PERMISSIONS) if (!c.basicPermissions.contains(perm)) c.basicPermissions.add(perm);
             if (c.tipsFr == null) c.tipsFr = new SocialConfig().tipsFr;
+            c.tipsFr = new ArrayList<>(c.tipsFr);
+            c.tipsFr.replaceAll(s -> s.replace("/island partner", "/island ally"));
             if (c.discordStatusWebhook == null) c.discordStatusWebhook = "";
             if (c.discordNewsWebhook == null) c.discordNewsWebhook = "";
             if (c.discordNewsPosted == null) c.discordNewsPosted = "";

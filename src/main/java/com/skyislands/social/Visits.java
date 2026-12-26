@@ -30,6 +30,8 @@ public final class Visits {
     private static final Pattern NAME_OK = Pattern.compile("[\\p{L}\\p{N} '\\-]{2," + NAME_MAX + "}");
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.ROOT)
             .withZone(ZoneId.systemDefault());
+    /** The French months as they are written short. */
+    private static final String[] MONTHS = {"janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc."};
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.ROOT)
             .withZone(ZoneId.systemDefault());
 
@@ -146,6 +148,14 @@ public final class Visits {
         d.awayVisits = 0;
         d.awayVotes = 0;
         SocialStore.savePlayers();
+    }
+
+    /** Pull #31: "Dec 21", or "21 déc." for a French reader. */
+    @Nonnull
+    public static String day(long millis, boolean french) {
+        var d = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault());
+        return french ? (d.getDayOfMonth() == 1 ? "1er" : String.valueOf(d.getDayOfMonth())) + " " + MONTHS[d.getMonthValue() - 1]
+                : DateTimeFormatter.ofPattern("MMM d", Locale.ROOT).format(d);
     }
 
     /** The visitor log lines, newest first (at most max). */

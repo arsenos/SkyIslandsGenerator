@@ -19,12 +19,12 @@ Group #Frame {
     // batch 13 (item 43): both languages at once, one line each, nothing guessed
     Label #Question {
       Anchor: (Height: 48);
-      Style: (...$S.@HintWrapLabel, FontSize: 16, TextColor: $S.@Name, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Style: (...$S.@HintWrapLabel, FontSize: 18, TextColor: $S.@Name, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "English: which language do you want for menus and messages?";
     }
     Label #QuestionFr {
       Anchor: (Height: 48);
-      Style: (...$S.@HintWrapLabel, FontSize: 16, TextColor: $S.@Name, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Style: (...$S.@HintWrapLabel, FontSize: 18, TextColor: $S.@Name, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "Français : quelle langue veux-tu pour les menus et les messages ?";
     }
 
@@ -34,11 +34,11 @@ Group #Frame {
       LayoutMode: Left;
       Anchor: (Height: 60);
       Group { FlexWeight: 1; }
-      $S.@GoldKey #English { @Text = "English"; @Anchor = (Width: 250, Right: 16); }
-      $S.@GoldKey #French { @Text = "Français"; @Anchor = (Width: 250); }
+      $S.@CopperKey #English { @Text = "English"; @Anchor = (Width: 250, Right: 16); }
+      $S.@CopperKey #French { @Text = "Français"; @Anchor = (Width: 250); }
       Group { FlexWeight: 1; }
     }
-    $S.@SmallPurpleKey #Back { @Text = "Back  |  Retour"; @Anchor = (Width: 250, Top: 10); }
+    $S.@SmallTealKey #Back { @Text = "Back  |  Retour"; @Anchor = (Width: 250, Top: 10); }
   }
 
   $S.@CloseKey #X {}

@@ -350,7 +350,7 @@ public final class IslandProtectCommands {
             IslandCommand.say(ctx, err != null ? err : "Walls of golden light show the edge for 10 seconds.");
             com.skyislands.protect.ProtectionConfig cfg = com.skyislands.protect.ProtectionConfig.get();
             if (cfg.buildOnlyInClaims()) {
-                IslandCommand.say(ctx, "Outside protected areas nobody but admins builds, except in a strip shared with a partner (/island partner).");
+                IslandCommand.say(ctx, "Outside protected areas nobody but admins builds, except in a strip shared with an ally (/island ally).");
             }
         }
 

@@ -25,7 +25,7 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
 
     private static final String UI = "Pages/SkyIslands/";
     /** Widths of the text in SheetRow.ui, with and without a value on the right. */
-    private static final int WIDE = 740, NARROW = 530, SIZE = 15;
+    private static final int WIDE = 740, NARROW = 530, SIZE = 17;
     private static final int MOST = 200;
     private static final String HAND = "hand";
     /** No player's name: names have no spaces. */

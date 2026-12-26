@@ -54,7 +54,7 @@ public final class Achievements {
         add(new Achievement("explorer", "Explorer", "Explorateur", "Explorer", "Explorateur",
                 "Visit 10 different islands", "Visite 10 îles différentes", d -> d.islandsVisited >= 10));
         add(new Achievement(GOOD_NEIGHBOUR, "Good Neighbour", "Bon voisin", "Good Neighbour", "Bon voisin",
-                "Become partners with a neighbour", "Deviens partenaire avec un voisin", d -> false));
+                "Become allies with a neighbour", "Deviens allié avec un voisin", d -> false));
         add(new Achievement("portal_raider", "Portal Raider", "Pilleur de portail", "Raider", "Pilleur",
                 "Be first to beat a survival boss", "Sois le premier à battre un boss de survie", d -> d.bossesBeaten >= 1));
         add(new Achievement(ISLAND_OF_THE_WEEK, "Island of the Week", "Île de la semaine", "Champion", "Champion",

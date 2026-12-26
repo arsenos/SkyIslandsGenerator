@@ -17,8 +17,10 @@ public class ClockworkArt {
             BRASS = 0xB8862F, PURPLE = 0x7A4FE0, TEAL = 0x4FD1D9, NAVY = 0x12133C, ROW = 0x1B1B52, SELECTED = 0x33258A,
             SHADOW = 0x04051A, NAME = 0xFFF3D0, SMALL_TEXT = 0xB9B2E8;
     /** face, light strip, side */
-    static final int[] KEY_PURPLE = {0x7B4DF0, 0xA98BFF, 0x3D2196}, KEY_TEAL = {0x17A3B0, 0x7DF0EE, 0x0A515E},
-            KEY_GOLD = {0xE8A92F, 0xFFE39A, 0x8A5312}, KEY_RED = {0xD9435E, 0xFF9BA9, 0x7A1830}, KEY_GRAY = {0x3A3768, 0x5D5A94, 0x1C1A40};
+    static final int[] KEY_PURPLE = {0x5A2FC8, 0xA98BFF, 0x2C1675}, KEY_TEAL = {0x0A626D, 0x5FD6D8, 0x06363E},
+            KEY_GOLD = {0xE8A92F, 0xFFE39A, 0x8A5312}, KEY_RED = {0xA82239, 0xFF9BA9, 0x5A0F22}, KEY_GRAY = {0x3A3768, 0x5D5A94, 0x1C1A40},
+            // Pull #31: copper = does it right away, green = on, off = the gray key of something that is off
+            KEY_COPPER = {0x9A4B1E, 0xF0A878, 0x4F230C}, KEY_GREEN = {0x1B6B33, 0x8FE6A0, 0x0C3819}, KEY_OFF = {0x474475, 0x8E8ACB, 0x232048};
     /** light edge, face, dark edge */
     static final int[] M_GOLD = {GOLD_LIGHT, GOLD, GOLD_DARK}, M_COPPER = {0xEBA877, COPPER, COPPER_DARK}, M_BRASS = {0xE3BE72, BRASS, 0x5E4212},
             M_IRON = {0x8481B8, 0x4A477C, 0x24224C};
@@ -203,7 +205,7 @@ public class ClockworkArt {
         int face = k[0], strip = k[1], dark = k[2];
         int[] gold = state == 3 ? new int[]{0x77749F, 0x55527F, 0x2C2A52} : new int[]{GOLD_LIGHT, GOLD, GOLD_DARK};
         if (state == 1) {
-            face = mix(face, strip, 0.38);
+            face = mix(face, strip, 0.2);   // not more, or the words get hard to read
             strip = mix(strip, 0xFFFFFF, 0.45);
             gold = new int[]{0xFFF7D8, 0xF3C765, 0x9A6E2C};
         }
@@ -558,6 +560,29 @@ public class ClockworkArt {
     static Path out;
     static int count;
 
+    /** Pull #31: a gold arrow, 0 = up (north), then clockwise in steps of 45 degrees. */
+    static Pix arrow(int way) {
+        Pix p = new Pix(13, 13);
+        String[] up = {"......#......", ".....###.....", "....#####....", "...#######...", "..#########..", ".....###.....", ".....###.....", ".....###.....", ".....###.....", ".....###.....", "............."};
+        String[] corner = {".............", "....#######..", ".....######..", "......#####..", ".....######..", "....#######..", "...#####.##..", "..#####...#..", ".#####.......", "..###........", "...#........."};
+        String[] g = way % 2 == 0 ? up : corner;
+        for (int y = 0; y < g.length; y++) for (int x = 0; x < 13; x++) {
+            if (g[y].charAt(x) != '#') continue;
+            int a = x, b = y + 1;
+            for (int k = 0; k < way / 2; k++) {
+                int n = 12 - b;
+                b = a;
+                a = n;
+            }
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if (a + d[0] >= 0 && a + d[0] < 13 && b + d[1] >= 0 && b + d[1] < 13 && !ARROW.contains(way + ":" + (a + d[0]) + ":" + (b + d[1]))) p.set(a + d[0], b + d[1], SHADOW);
+            ARROW.add(way + ":" + a + ":" + b);
+            p.set(a, b, y < 3 ? GOLD_LIGHT : GOLD);
+        }
+        return p;
+    }
+
+    private static final java.util.Set<String> ARROW = new java.util.HashSet<>();
+
     static void save(Pix p, String name, int k) throws IOException {
         ImageIO.write(p.scale(k), "png", out.resolve(name + ".png").toFile());
         count++;
@@ -566,9 +591,9 @@ public class ClockworkArt {
     public static void main(String[] args) throws IOException {
         out = Path.of(args.length > 0 ? args[0] : "src/main/resources/Common/UI/Custom/Pages/SkyIslands");
         Files.createDirectories(out);
-        String[] names = {"Purple", "Teal", "Gold", "Red"}, states = {"", "Hovered", "Pressed"};
-        int[][] keys = {KEY_PURPLE, KEY_TEAL, KEY_GOLD, KEY_RED};
-        for (int i = 0; i < 4; i++) for (int s = 0; s < 3; s++) {
+        String[] names = {"Purple", "Teal", "Gold", "Red", "Copper", "Green", "Off"}, states = {"", "Hovered", "Pressed"};
+        int[][] keys = {KEY_PURPLE, KEY_TEAL, KEY_GOLD, KEY_RED, KEY_COPPER, KEY_GREEN, KEY_OFF};
+        for (int i = 0; i < keys.length; i++) for (int s = 0; s < 3; s++) {
             save(key(26, keys[i], s, false), "Key" + names[i] + states[s] + "@2x", 4);
             save(key(19, keys[i], s, true), "KeySmall" + names[i] + states[s] + "@2x", 4);
             save(key(19, keys[i], s, true, false), "KeyStep" + names[i] + states[s] + "@2x", 4);
@@ -576,6 +601,8 @@ public class ClockworkArt {
         save(key(26, KEY_GRAY, 3, false), "KeyLocked@2x", 4);
         save(key(19, KEY_GRAY, 3, true), "KeySmallLocked@2x", 4);
         save(key(19, KEY_GRAY, 3, true, false), "KeyStepLocked@2x", 4);
+
+        for (int i = 0; i < 8; i++) save(arrow(i), "ClockArrow" + i + "@2x", 4);
 
         save(frame(64, 64, NAVY, M_GOLD, M_COPPER, false), "ClockFrame@2x", 4);
         save(stud(), "ClockRivet@2x", 4);

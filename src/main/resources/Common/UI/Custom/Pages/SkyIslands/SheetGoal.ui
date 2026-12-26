@@ -34,6 +34,6 @@ Group {
         ItemIcon #RewardIcon { Anchor: (Width: 40, Height: 40, Top: 2); }
       }
     }
-    $S.@SmallGoldKey #Hand { @Text = "Hand in"; @Anchor = (Width: 160, Left: 12, Top: 21); Visible: false; }
+    $S.@SmallCopperKey #Hand { @Text = "Hand in"; @Anchor = (Width: 160, Left: 12, Top: 21); Visible: false; }
   }
 }

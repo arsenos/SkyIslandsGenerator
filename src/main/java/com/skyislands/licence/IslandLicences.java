@@ -131,6 +131,11 @@ public final class IslandLicences {
         return Math.clamp(max - service.registry().findAllByOwner(player.getUuid().toString()).size(), 0, MAX);
     }
 
+    /** Pull #31: how many licences this player has left, or -1 when none is used up (no island limit, or licences are off). */
+    public static int left(@Nonnull IslandService service, @Nonnull PlayerRef player) {
+        return !enabled() || service.maxIslandsFor(player) == Integer.MAX_VALUE ? -1 : due(service, player);
+    }
+
     /** Why this player can't use a licence now, or null if they have one on them. World thread. */
     @Nullable
     public static String missingReason(@Nonnull IslandService service, @Nonnull PlayerRef player) {

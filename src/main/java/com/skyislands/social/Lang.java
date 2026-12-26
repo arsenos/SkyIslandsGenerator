@@ -135,6 +135,7 @@ public final class Lang {
         String[] s = TEXT.get(key);
         if (s == null) return key;
         String pattern = FR.equals(lang) ? s[1] : s[0];
+        if (FR.equals(lang)) return com.skyislands.social.Fr.fill(pattern, args);   // Pull #31
         try {
             return args.length == 0 ? pattern : String.format(Locale.ROOT, pattern, args);
         } catch (RuntimeException e) {

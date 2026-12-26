@@ -16,14 +16,14 @@ Group #Frame {
     Group #TitleBar {
       LayoutMode: Left;
       Anchor: (Height: 46);
-      $S.@SmallTealKey #LastIsland { @Text = "Use my last island"; @Anchor = (Width: 280); }
+      $S.@SmallCopperKey #LastIsland { @Text = "Use my last island"; @Anchor = (Width: 280); }
       Label #PageTitle { FlexWeight: 1; Text: "Island Creator"; Style: $S.@TitleLabel; }
       Group { Anchor: (Width: 280); }
     }
     $S.@GearRule { @Anchor = (Bottom: 2); }
 
     // Pull #17: how many island licences the player holds
-    Label #LicenceInfo { Anchor: (Height: 24, Bottom: 4); Style: (...$S.@ValueLabel, FontSize: 14, HorizontalAlignment: Center); Text: ""; }
+    Label #LicenceInfo { Anchor: (Height: 24, Bottom: 4); Style: (...$S.@ValueLabel, FontSize: 16, HorizontalAlignment: Center); Text: ""; }
 
     // Pull #17: copy another island's settings from its code
     Group #CodeRow {
@@ -35,7 +35,7 @@ Group #Frame {
         Label #CodeLabel { Anchor: (Width: 220); Text: "Copy an island"; Style: $S.@RowLabel; }
         Label #CodeHint { FlexWeight: 1; Text: "Type an island's 6-character code."; Style: $S.@HintLabel; }
         $S.@ClockTextField #CodeInput { @Anchor = (Width: 150, Top: 4, Right: 8); }
-        $S.@SmallTealKey #CopyCode { @Text = "Copy"; @Anchor = (Width: 190); }
+        $S.@SmallCopperKey #CopyCode { @Text = "Copy"; @Anchor = (Width: 190); }
       }
     }
 
@@ -57,7 +57,7 @@ Group #Frame {
         Label #PvpValue { Anchor: (Width: 70, Right: 8); Text: "(OFF)"; Style: $S.@ValueLabel; }
         // red turns the danger on, teal turns it off; the Java shows one of them
         $S.@SmallRedKey #PvpRed { @Text = "Turn PvP on"; @Anchor = (Width: 230, Top: 5); }
-        $S.@SmallTealKey #Pvp { @Text = "Turn PvP off"; @Anchor = (Width: 230, Top: 5); Visible: false; }
+        $S.@SmallCopperKey #Pvp { @Text = "Turn PvP off"; @Anchor = (Width: 230, Top: 5); Visible: false; }
       }
     }
 
@@ -67,7 +67,7 @@ Group #Frame {
       ScrollbarStyle: $S.@ClockScrollbar;
       Padding: (Left: 4, Right: 2);
 
-      Label #CopyInfo { Anchor: (Height: 24, Top: 4); Style: (...$S.@ValueLabel, FontSize: 14); Visible: false; }
+      Label #CopyInfo { Anchor: (Height: 24, Top: 4); Style: (...$S.@ValueLabel, FontSize: 16); Visible: false; }
 
       Group #Rows { LayoutMode: Top; }
     }
@@ -78,10 +78,10 @@ Group #Frame {
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60, Top: 4);
-      $S.@PurpleKey #RandomizeAll { @Text = "Randomize island"; @Anchor = (Width: 300); }
+      $S.@CopperKey #RandomizeAll { @Text = "Randomize island"; @Anchor = (Width: 300); }
       Group { FlexWeight: 1; }
-      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 190, Right: 8); }
-      $S.@GoldKey #Create { @Text = "Next: pick a spot"; @Anchor = (Width: 340); }
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 190, Right: 8); }
+      $S.@TealKey #Create { @Text = "Next: pick a spot"; @Anchor = (Width: 340); }
     }
   }
 

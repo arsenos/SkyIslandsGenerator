@@ -305,14 +305,14 @@ public class PagePreviews {
                     ui.set(line + "[" + x + "] #Fill.Background", new UiPreview.Argb(0xFF000000 | c));
                 }
             }
-            ui.set("#ViewLabel.Text", fr ? "Centre de la carte 0, 0  (le nord est en haut)" : "Map centre 0, 0  (north is up)").set("#ScaleLabel.Text", fr ? "1 case = 50 blocs" : "1 square = 50 blocks");
+            ui.set("#ViewLabel.Text", fr ? "Le nord est en haut" : "North is at the top").set("#ScaleLabel.Text", fr ? "1 case = 50 blocs" : "1 square = 50 blocks");
             ui.set("#Back.Text", t("Back to creator"));
             if (ask == 1) ui.set("#BuildButtons.Visible", false).set("#WatchButtons.Visible", true).set("#StatusText.Visible", true).set("#StatusText.Text", fr ? "Veux-tu regarder l'île se construire ?" : "Would you like to watch the island being built?");
             save("map " + (ask + 1));
             if (ask == 1) {   // Pull #29: the same page, only to look around
                 ui.set("#WatchButtons.Visible", false).set("#StatusText.Visible", false).set("#WidthRow.Visible", false).set("#Back.Text", t("Back")).set("#PageTitle.Text", t("Island map"));
                 for (int i : new int[]{3, 4, 5}) ui.set("#Legend[" + i + "].Visible", false);
-                ui.set("#PickPlate #Title.Text", t("Clicked island")).set("#InfoTitle.Text", fr ? "L'île de Miri" : "Miri's island").set("#Info.Text", fr ? "Propriétaire : Miri. 300 blocs de large, en 450, -700. 1240 blocs NE de toi." : "Owner: Miri. 300 blocks wide, at 450, -700. 1240 blocks NE of you.");
+                ui.set("#PickPlate #Title.Text", t("Clicked island")).set("#InfoTitle.Text", fr ? "L'île de Miri" : "Miri's island").set("#Info.Text", fr ? "Propriétaire : Miri. 300 blocs de large." : "Owner: Miri. 300 blocks wide.").set("#Way.Visible", true).set("#Arrow1.Visible", true).set("#WayText.Text", fr ? "1240 blocs, nord-est" : "1240 blocks, north-east").set("#Visit.Visible", true);
                 save("map 3 look");
             }
         }
@@ -370,23 +370,23 @@ public class PagePreviews {
 
     /** The main menu, one picture per group of buttons, and the island list. */
     static void menu() throws IOException {
-        String[] hints = {"Pick what you want to do. You can also type the commands: see All commands.", "Pick where you want to go.", "Vote, do bounties, and see how you rank.", "New here? Start with the first steps."};
-        for (int k = 0; k < 4; k++) {
+        String[] hints = {"Pick what you want to do. You can also type the commands: see All commands.", "Pick where you want to go.", "Vote, do bounties, and see how you rank.", "New here? Start with the first steps.", "Who are you in these islands? Your card shows it."};
+        for (int k = 0; k < 5; k++) {
             open("IslandMenuPage");
-            ui.set("#Page" + k + ".Visible", true).set("#TabOn" + k + ".Visible", true).set("#TabGear" + k + ".Visible", false).set("#Hint.Text", t(hints[k]));
+            ui.set("#Page" + k + ".Visible", true).set("#TabOn" + k + ".Visible", true).set("#TabGear" + k + ".Visible", false).set("#Hint.Text", t(hints[k])).set("#PageTitle.Text", t(new String[]{"Your island", "Explore", "Votes and rewards", "Help", "My character"}[k]));
             save("menu " + (k + 1));
         }
         for (boolean make : new boolean[]{true, false}) {   // no island yet; an owner who can't make another
             open("IslandMenuPage");
             ui.set("#Page0.Visible", true).set("#TabOn0.Visible", true).set("#TabGear0.Visible", false).set("#Hint.Text", t(make ? "You don't have an island yet. Press Make my island to start." : hints[0]));
-            if (make) for (String id : new String[]{"#Row1", "#Row3", "#Row4", "#Row5", "#Visitors", "#Card", "#SetVisit", "#SetVisitSpawn"}) ui.set(id + ".Visible", false);
+            if (make) for (String id : new String[]{"#Row1", "#Row3", "#Row4", "#Row5", "#Visitors", "#Card", "#SetVisit", "#SetVisitSpawn", "#Border", "#Home", "#Gap1", "#Gap2"}) ui.set(id + ".Visible", false);
             ui.set("#Row0.Visible", make).set("#Make.Visible", false);
             save(make ? "menu 1 no island" : "menu 1 one island");
         }
 for (String off : new String[]{"en", "fr"}) {   // Pull #30: one of the two chats always stays on
     open("IslandMenuPage");
-    ui.set("#Page3.Visible", true).set("#TabOn3.Visible", true).set("#TabGear3.Visible", false).set("#Hint.Text", t(com.skyislands.social.ChatChannels.backOn(off)));
-    ui.set("#ChatEn.Text", t("English chat: " + (off.equals("en") ? "off" : "on"))).set("#ChatFr.Text", t("French chat: " + (off.equals("fr") ? "off" : "on")));
+    ui.set("#Page3.Visible", true).set("#PageTitle.Text", t("Help")).set("#TabOn3.Visible", true).set("#TabGear3.Visible", false).set("#Hint.Text", t(com.skyislands.social.ChatChannels.backOn(off)));
+    for (String[] c : new String[][]{{"#ChatEn", "en", "English chat: "}, {"#ChatFr", "fr", "French chat: "}}) for (boolean on : new boolean[]{true, false}) ui.set(c[0] + (on ? "" : "Off") + ".Text", t(c[2] + (on ? "on" : "off"))).set(c[0] + (on ? "" : "Off") + ".Visible", on != off.equals(c[1]));
     save("menu 4 chat back on " + off);
 }
 open("IslandListPage");

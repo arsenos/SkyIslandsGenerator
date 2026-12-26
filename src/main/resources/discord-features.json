@@ -641,12 +641,12 @@
     {
      "icon": "🌉",
      "en": {
-      "name": "Partners",
-      "text": "Neighbours can share the sky between their islands and build bridges. Ask with `/i partner` and their name."
+      "name": "Allies",
+      "text": "Neighbours can share the sky between their islands and build bridges. Ask with `/i ally` and their name."
      },
      "fr": {
-      "name": "Partenaires",
-      "text": "Deux voisins peuvent partager le ciel entre leurs îles et bâtir des ponts. Demande avec `/i partner` et son nom."
+      "name": "Alliés",
+      "text": "Deux voisins peuvent partager le ciel entre leurs îles et bâtir des ponts. Demande avec `/i ally` et son nom."
      },
      "state": "ok"
     },

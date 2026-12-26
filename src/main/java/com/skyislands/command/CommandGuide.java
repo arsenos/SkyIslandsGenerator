@@ -193,7 +193,9 @@ public final class CommandGuide {
     /** True when the server has this command and the player may use it. */
     public boolean may(@Nonnull PlayerRef player, @Nonnull Entry e) {
         try {
-            if (e.line.who.equals("mod") && !Reports.isStaff(player)) return false;   // these are open to everyone and say no themselves
+            // Pull #31, by rank and not by what the command itself lets through: players see no staff command, moderators only theirs
+            if (e.line.who.equals("mod") && !Reports.isStaff(player)) return false;
+            if (e.line.who.equals("admin") && !com.skyislands.protect.IslandProtection.isAdmin(player)) return false;
             AbstractCommand c = find(CommandManager.get().getCommandRegistration(), e.path());
             return c != null && c.hasPermission(player);
         } catch (RuntimeException | LinkageError ex) {

@@ -62,6 +62,14 @@ public final class VisitGuard {
         return null;
     }
 
+    /** Pull #31: true when this island lets this player in. Only asks: no waiting time starts and nothing is counted. */
+    public static boolean isOpenTo(@Nonnull PlayerRef visitor, @Nonnull IslandPlot target) {
+        String uuid = visitor.getUuid().toString();
+        if (IslandProtection.isAdmin(visitor) || target.ownerUuid().equals(uuid)) return true;
+        return !IslandBans.isBanned(target, uuid) && (IslandTrust.canVisitClosed(target, uuid)
+                || com.skyislands.protect.IslandFlags.get().get(target.id(), com.skyislands.protect.IslandFlags.Flag.VISITS_OPEN));
+    }
+
     /** Milliseconds left before this player counts as out of a fight (0 if not fighting). */
     public static long combatLeftMs(@Nonnull UUID player) {
         Long hit = LAST_PLAYER_HIT.get(player);
