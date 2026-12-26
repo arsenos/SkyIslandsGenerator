@@ -18,8 +18,8 @@ import java.util.logging.Level;
 final class CardScreen implements CardWatch.Screen {
 
     static final String KEY = "SkyIslandsCard";
-    /** The picture is shown 96 wide: twice that is sharp on a big screen. */
-    static final int PICTURE_WIDTH = 192;
+    /** The picture is shown 192 wide; the drawn ones are 320. */
+    static final int PICTURE_WIDTH = 320;
 
     @Override
     public void big(String playerUuid, String plotId, CardStore.Card card) {
@@ -80,19 +80,20 @@ final class CardScreen implements CardWatch.Screen {
             cmd.append(CardArt.file(true));
             if (big) {
                 CardArt.draw(cmd, getPlayerRef(), "", card, true);
-                CardArt.size(cmd, "", card, true, CardArt.STEPS[0]);
+                CardArt.size(cmd, getPlayerRef(), "", card, true, CardArt.STEPS[0]);
                 return;
             }
             CardLook.Mood mood = card.mood == null ? CardLook.Mood.NONE : card.mood;
             String color = String.format("#%06X", mood.color);
             cmd.set("#Small.Visible", true);
-            CardHuds.border(cmd, "#Small" + mood.name(), "#SmallEdge", "CardSmall_" + mood.name() + ".png", color);
+            if (CardHuds.has("CardSmall_" + mood.name() + ".png")) cmd.set("#Small" + mood.name() + ".Visible", true);
+            else CardHuds.edge(cmd, "#SmallEdge", color);
             cmd.set("#SmallTitle.Text", line(0));
             cmd.set("#SmallTitle.Style.TextColor", color);
         }
 
         void grow(UICommandBuilder cmd, double part) {
-            CardArt.size(cmd, "", card, true, part);
+            CardArt.size(cmd, getPlayerRef(), "", card, true, part);
             if (part < 1) return;
             grown = true;
             CardArt.fill(cmd, getPlayerRef(), "", card, true, picture);

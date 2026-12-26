@@ -208,15 +208,25 @@ public class PicturesTest {
     static void texts() {
         String story = "Une vieille auberge accrochée au bord du ciel, où des marins racontent des histoires de baleines géantes et de tempêtes sans fin. On cherche encore qui a volé la lanterne sacrée du phare, et pourquoi les cloches sonnent seules la nuit tombée.".substring(0, 240);
         String roles = "Rôles recherchés: " + "cuisinier, garde du pont, étranger mystérieux, marin perdu, musicien, voleur, ami";
-        check("longest story, no picture", TextFit.fits(story, 12, 376, 70) || TextFit.fits(story, 9, 376, 70));
-        check("longest story, picture", TextFit.fits(story, 11, 270, 92));
-        check("longest roles, no picture", TextFit.fits(roles, 12, 376, 35));
-        check("longest roles, picture", TextFit.fits(roles, 11, 270, 31));
-        String caps = "UNE GRANDE AVENTURE NOUS ATTEND ".repeat(8).substring(0, 240);
-        check("240 capitals fit in the small size", TextFit.fits(caps, 9, 376, 70) && TextFit.fits(caps, 9, 270, 92));
-        check("220 capitals on a character fit in the small size", TextFit.fits(caps.substring(0, 220), 8, 194, 118) && TextFit.fits(caps.substring(0, 220), 8, 194, 87));
+        // Pull #31: the card grows with its text, so nothing may be cut, whatever a player writes
+        for (boolean pictured : new boolean[]{true, false}) for (String s : new String[]{story, caps(240), "a\nb\nc\nd\ne\nf\ng\nh"}) {
+            CardArt.Plan p = CardArt.plan(s, roles, 1, true, pictured);
+            check("island card, picture " + pictured + ": " + s.length() + " letters in " + p.height(), p.rolesTop() + p.rolesHeight() <= p.height() - 56 && TextFit.fits(s, p.tiny() ? 11 : 14, p.storyWidth(), p.storyHeight()));
+        }
+        CardArt.Plan c = CardArt.plan(caps(220), "", 2, false, true);
+        check("character card: 220 capitals in " + c.height(), 80 + c.storyHeight() <= c.height() - 90);
+        check("a short story gets the small card", CardArt.plan("Soup.", "", 1, true, true).step() == 0);
         check("a very long word is counted", TextFit.lines("a".repeat(200), 12, 376) >= 3);
         check("nothing takes no line", TextFit.lines(" ", 12, 376) == 0);
+    }
+
+    static String caps(int n) {
+        return "UNE GRANDE AVENTURE NOUS ATTEND ".repeat(8).substring(0, n);
+    }
+
+    static void size(Path ui, String picture, int w, int h) throws Exception {
+        BufferedImage img = ImageIO.read(ui.resolve(picture + ".png").toFile());
+        if (img.getWidth() != 2 * w || img.getHeight() != 2 * h) check(picture + " is " + img.getWidth() + "x" + img.getHeight() + ", not twice " + w + "x" + h, false);
     }
 
     /** The pictures are twice the size they're shown at, they exist, and Java only names things that are in the layout. */
@@ -238,19 +248,24 @@ public class PicturesTest {
                 }
             }
             check(f + ": " + n + " pictures at the right size", good && n == switch (f) {
-                case "CardHud.ui" -> 26;
-                case "CharacterHud.ui" -> 6;
+                case "CardHud.ui" -> 13;       // the small cards; the big frames come from Java (below)
+                case "CharacterHud.ui" -> 0;
                 default -> 13;
             });
             check(f + ": brackets match", text.chars().filter(c -> c == '{').count() == text.chars().filter(c -> c == '}').count()
                     && text.chars().filter(c -> c == '(').count() == text.chars().filter(c -> c == ')').count());
         }
+        // Pull #31: every frame in four heights, and a badge per mood
+        for (CardLook.Mood m : CardLook.Mood.values()) {
+            for (int i = 0; i < 4; i++) size(ui, "CardBig_" + m + "_" + i, 520, CardArt.HEIGHTS[i]);
+            if (m != CardLook.Mood.NONE) size(ui, "CardBadge_" + m, 220, 34);
+        }
         for (CardLook.Mood m : CardLook.Mood.values()) {
             String hud = Files.readString(ui.resolve("CardHud.ui")), page = Files.readString(ui.resolve("CardsPage.ui"));
-            if (!hud.contains("#Big" + m + " ") || !hud.contains("#Small" + m + " ") || !page.contains("#Orn" + m + " ")) check("mood " + m, false);
+            if (!hud.contains("#Small" + m + " ") || !page.contains("#Orn" + m + " ")) check("mood " + m, false);
         }
         for (CardLook.Frame fr : CardLook.Frame.values()) {
-            if (!Files.readString(ui.resolve("CharacterHud.ui")).contains("#Frame" + fr + " ")) check("frame " + fr, false);
+            for (int i = 0; i < 4; i++) size(ui, "CharFrame_" + fr + "_" + i, 440, CardArt.HEIGHTS[i]);
         }
         names(java.resolve("cards/CardScreen.java"), ui.resolve("CardHud.ui"));
         names(java.resolve("cards/CharacterCard.java"), ui.resolve("CharacterHud.ui"));

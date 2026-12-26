@@ -519,6 +519,27 @@ public final class MarketService {
     }
 
     @Nullable
+    /** Pull #31: puts a player in front of a stall, on the side of the middle of the market. To the market itself when the ground isn't loaded. */
+    static void goTo(@Nonnull PlayerRef player, int index) {
+        IslandPlot p = plot();
+        StallGrid g = ensureGrid();
+        World world = service.skyWorldFor(player);
+        if (p == null || g == null || world == null) return;
+        double[] c = g.centre(index), home = com.skyislands.worldgen.ShaperCache.get(p).spawnPoint();
+        int[] b = g.bounds(index);
+        double far = Math.max(1, Math.hypot(home[0] - c[0], home[2] - c[1])), out = Math.max(b[2] - b[0], b[3] - b[1]) / 2.0 + 2;
+        double x = c[0] + (home[0] - c[0]) / far * out, z = c[1] + (home[2] - c[1]) / far * out;
+        world.execute(() -> {
+            int y = com.skyislands.util.Builds.groundUnder(world.getChunkStore(), (int) Math.floor(x), (int) Math.floor(z), (int) home[1] + 12, (int) home[1] - 24);
+            if (y == com.skyislands.portals.PortalFrames.NONE || y == com.skyislands.portals.PortalFrames.UNLOADED) {
+                service.teleportToIsland(player, p);
+                return;
+            }
+            var look = com.hypixel.hytale.math.vector.Rotation3f.lookAt(c[0] - x, -0.12, c[1] - z);
+            IslandService.teleport(player, world, new com.hypixel.hytale.math.vector.Transform(new org.joml.Vector3d(x, y + 1.1, z), look));
+        });
+    }
+
     static double[] position(@Nonnull PlayerRef p) {
         try {
             Vector3d v = p.getTransform().getPosition();

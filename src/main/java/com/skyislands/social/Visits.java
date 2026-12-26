@@ -158,6 +158,55 @@ public final class Visits {
                 : DateTimeFormatter.ofPattern("MMM d", Locale.ROOT).format(d);
     }
 
+    /** Pull #31: one visit: when, who (uuid) and their name. */
+    public record Visit(long time, @Nonnull String uuid, @Nonnull String name) {
+    }
+
+    /** The visits, newest first (at most max). */
+    @Nonnull
+    public static List<Visit> visits(@Nonnull IslandPlot plot, int max) {
+        List<Visit> out = new ArrayList<>();
+        SocialStore.IslandData d = SocialStore.islandIfKnown(plot.id());
+        if (d == null) return out;
+        synchronized (d) {
+            for (String row : d.visitors) {
+                String[] p = row.split("\\|", 3);
+                if (out.size() >= max) break;
+                try {
+                    if (p.length == 3) out.add(new Visit(Long.parseLong(p[0]), p[1], p[2]));
+                } catch (NumberFormatException ignored) {
+                    // skip a damaged line
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Pull #31: "just now", "5 minutes ago", "4 days ago". */
+    @Nonnull
+    public static String ago(long time) {
+        long min = Math.max(0, System.currentTimeMillis() - time) / 60_000L;
+        if (min < 1) return "just now";
+        long n = min < 60 ? min : min < 1440 ? min / 60 : min / 1440;
+        return n + (min < 60 ? " minute" : min < 1440 ? " hour" : " day") + (n == 1 ? "" : "s") + " ago";
+    }
+
+    /** Pull #31: the facts of the island page, in the reader's language: a picture, a label and a value. */
+    @Nonnull
+    public static List<Object[]> facts(@Nonnull PlayerRef reader, @Nonnull IslandPlot plot) {
+        List<Object[]> out = new ArrayList<>();
+        boolean fr = Fr.isFrench(reader);
+        if (!plot.isStarter()) out.add(new Object[]{com.skyislands.ui.Sheet.Sign.VISITOR, "Owner", plot.ownerName().isEmpty() ? "?" : plot.ownerName()});
+        out.add(new Object[]{com.skyislands.ui.Sheet.Sign.MAP, "Size", plot.islandWidth() + (fr ? " blocs" : " blocks")});
+        if (plot.createdAtMillis() > 0) out.add(new Object[]{com.skyislands.ui.Sheet.Sign.LOG, "Made on", day(plot.createdAtMillis(), fr)
+                + " " + Instant.ofEpochMilli(plot.createdAtMillis()).atZone(ZoneId.systemDefault()).getYear()});
+        out.add(new Object[]{com.skyislands.ui.Sheet.Sign.HOME, "Style", preset(reader, plot)});
+        out.add(new Object[]{com.skyislands.ui.Sheet.Sign.STAR, "Votes this week", String.valueOf(com.skyislands.vote.VoteService.votesFor(plot.id()))});
+        boolean open = com.skyislands.protect.IslandFlags.get().get(plot.id(), com.skyislands.protect.IslandFlags.Flag.VISITS_OPEN);
+        out.add(new Object[]{com.skyislands.ui.Sheet.Sign.CHECK, "Visitors", Fr.text(reader, open ? "Welcome" : "Trusted players only")});
+        return out;
+    }
+
     /** The visitor log lines, newest first (at most max). */
     @Nonnull
     public static List<String> log(@Nonnull IslandPlot plot, int max) {
@@ -223,7 +272,7 @@ public final class Visits {
         return out;
     }
 
-    private static String preset(PlayerRef reader, IslandPlot plot) {
+    static String preset(PlayerRef reader, IslandPlot plot) {
         List<String> parts = new ArrayList<>();
         parts.add(pretty(plot.shapePreset().name()));
         String biomes = com.skyislands.social.Fr.text(reader, pretty(plot.primaryBiome().name()));

@@ -1,0 +1,28 @@
+$S = "SkyStyle.ui";
+
+// Pull #31: a fact with a small picture in front: "Votes this week   12". Java shows one picture.
+Group {
+  Anchor: (Height: 52);
+  Group { Anchor: (Left: 0, Right: 8, Top: 2, Height: 48); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+  Group {
+    Anchor: (Left: 14, Top: 9, Width: 34, Height: 34);
+    Group #IconHelp { Anchor: (Full: 0); Background: "SignHelp.png"; Visible: false; }
+    Group #IconStar { Anchor: (Full: 0); Background: "SignStar.png"; Visible: false; }
+    Group #IconStats { Anchor: (Full: 0); Background: "SignStats.png"; Visible: false; }
+    Group #IconBounty { Anchor: (Full: 0); Background: "SignBounty.png"; Visible: false; }
+    Group #IconTrophy { Anchor: (Full: 0); Background: "SignTrophy.png"; Visible: false; }
+    Group #IconMap { Anchor: (Full: 0); Background: "SignMap.png"; Visible: false; }
+    Group #IconMarket { Anchor: (Full: 0); Background: "SignMarket.png"; Visible: false; }
+    Group #IconLog { Anchor: (Full: 0); Background: "SignLog.png"; Visible: false; }
+    Group #IconVisitor { Anchor: (Full: 0); Background: "SignVisitor.png"; Visible: false; }
+    Group #IconRules { Anchor: (Full: 0); Background: "SignRules.png"; Visible: false; }
+    Group #IconCheck { Anchor: (Full: 0); Background: "SignCheck.png"; Visible: false; }
+    Group #IconHome { Anchor: (Full: 0); Background: "SignHome.png"; Visible: false; }
+  }
+  Group {
+    LayoutMode: Left;
+    Anchor: (Left: 60, Right: 24, Top: 2, Height: 48);
+    Label #Text { FlexWeight: 1; Style: (...$S.@HintLabel, TextColor: $S.@Name, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+    Label #Right { Anchor: (Width: 230, Left: 8); Style: (...$S.@ValueLabel, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+  }
+}

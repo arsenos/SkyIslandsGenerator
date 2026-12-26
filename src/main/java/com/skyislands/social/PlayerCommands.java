@@ -109,7 +109,7 @@ public final class PlayerCommands {
             com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Achievements").sign(com.skyislands.ui.Sheet.Sign.TROPHY).hint("Each achievement gives you a title for the chat. Pick yours with My titles.").go("My titles", "title")
                     .progress(d.achievements.size(), Achievements.ALL.size());
             for (Achievements.Achievement a : Achievements.ALL.values()) {
-                sheet.line(d.achievements.contains(a.id()) ? com.skyislands.ui.Sheet.Gem.TEAL : com.skyislands.ui.Sheet.Gem.OFF,
+                sheet.line(d.achievements.contains(a.id()) ? com.skyislands.ui.Sheet.Gem.GOLD : com.skyislands.ui.Sheet.Gem.OFF,
                         a.name(lang) + " - " + a.how(lang), a.title(lang));
             }
             sheet.open(player);
@@ -149,14 +149,14 @@ public final class PlayerCommands {
             long mins = (d.playedMillis / 60_000L) % 60;
             boolean self = uuid.equals(reader.getUuid().toString());
             com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet(self ? "My stats" : "Player stats").sign(com.skyislands.ui.Sheet.Sign.STATS).head(Lang.t(reader, "stats.head", name).replaceAll(" ?:$", ""))
-                    .pair((fr ? "Temps de jeu : " : "Time played: ") + hours + " h " + mins + " min")
-                    .pair((fr ? "Îles visitées : " : "Islands visited: ") + d.islandsVisited)
-                    .pair((fr ? "Blocs posés : " : "Blocks placed: ") + d.blocksPlaced)
-                    .pair((fr ? "Boss battus : " : "Bosses beaten: ") + d.bossesBeaten)
-                    .pair((fr ? "Votes reçus : " : "Votes received: ") + d.votesReceived)
-                    .pair((fr ? "Visites reçues : " : "Visits received: ") + d.visitsReceived)
-                    .pair((fr ? "Succès : " : "Achievements: ") + d.achievements.size() + " / " + Achievements.ALL.size())
-                    .pair((fr ? "Jours de suite : " : "Login streak: ") + d.streak);
+                    .fact(com.skyislands.ui.Sheet.Sign.LOG, (fr ? "Temps de jeu" : "Time played"), hours + " h " + mins + " min")
+                    .fact(com.skyislands.ui.Sheet.Sign.MAP, (fr ? "Îles visitées" : "Islands visited"), String.valueOf(d.islandsVisited))
+                    .fact(com.skyislands.ui.Sheet.Sign.HOME, (fr ? "Blocs posés" : "Blocks placed"), String.valueOf(d.blocksPlaced))
+                    .fact(com.skyislands.ui.Sheet.Sign.BOUNTY, (fr ? "Boss battus" : "Bosses beaten"), String.valueOf(d.bossesBeaten))
+                    .fact(com.skyislands.ui.Sheet.Sign.STAR, (fr ? "Votes reçus" : "Votes received"), String.valueOf(d.votesReceived))
+                    .fact(com.skyislands.ui.Sheet.Sign.VISITOR, (fr ? "Visites reçues" : "Visits received"), String.valueOf(d.visitsReceived))
+                    .fact(com.skyislands.ui.Sheet.Sign.TROPHY, (fr ? "Succès" : "Achievements"), String.valueOf(d.achievements.size() + " / " + Achievements.ALL.size()))
+                    .fact(com.skyislands.ui.Sheet.Sign.CHECK, (fr ? "Jours de suite" : "Login streak"), String.valueOf(d.streak));
             if (self) {
                 int top = DailyReward.days();
                 if (top > 0) sheet.hint("Your daily rewards grow with your login streak: " + Math.min(d.streak, top) + " of " + top + " days.")

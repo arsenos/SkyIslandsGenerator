@@ -1,0 +1,2 @@
+// Pull #31: three stalls side by side
+Group { LayoutMode: Left; Anchor: (Height: 276); }

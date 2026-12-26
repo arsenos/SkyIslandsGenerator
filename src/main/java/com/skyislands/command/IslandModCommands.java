@@ -220,8 +220,8 @@ public final class IslandModCommands {
                 IslandCommand.say(ctx, "Nobody is banned from " + where + ".");
                 return;
             }
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Banned players").sign(com.skyislands.ui.Sheet.Sign.VISITOR).hint("Let someone in again with /island unban <player>.");
-            for (String who : bans.values()) sheet.line(who);
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Banned players").sign(com.skyislands.ui.Sheet.Sign.VISITOR).hint("They can't come to your island. Let someone in again with their button.");
+            bans.forEach((uuid, who) -> sheet.person(uuid, who, "", "").key("Let in again", com.skyislands.ui.Sheet.Color.COPPER, "island unban " + who));
             sheet.open(ctx);
         }
     }
@@ -248,11 +248,14 @@ public final class IslandModCommands {
         }
         for (int i = (page - 1) * LOG_PAGE; i < Math.min(all.size(), page * LOG_PAGE); i++) {
             GriefLog.Entry e = all.get(i);
-            // the French line starts with how long ago it was, like the English one
-            String[] part = com.skyislands.social.Fr.text(player, "  " + ago(e.time()) + "  " + e.name() + " " + e.describe()
-                    + " at " + e.x() + " " + e.y() + " " + e.z()).strip().split("  ", 2);
-            sheet.line("break".equals(e.action()) ? com.skyislands.ui.Sheet.Gem.GOLD : com.skyislands.ui.Sheet.Gem.TEAL,
-                    part[part.length - 1], part.length == 2 ? part[0] : "");
+            boolean broke = "break".equals(e.action());
+            String id = broke || com.skyislands.moderation.GriefLog.AIR.equals(e.after()) ? e.before() : e.after();
+            String what = com.skyislands.ui.Clock.name(player, id, id.replace('_', ' '));
+            // Pull #31: who (with their picture), what, and how far from here instead of coordinates
+            var here = player.getTransform().getPosition();
+            sheet.person(e.uuid(), e.name() == null || e.name().isBlank() ? "?" : e.name(), com.skyislands.social.Fr.text(player, (broke ? "broke " : "placed ") + what)
+                    + ", " + com.skyislands.social.Fr.text(player, com.skyislands.util.Where.of(here.x, here.z, e.x(), e.z())),
+                    com.skyislands.social.Visits.ago(e.time()));
         }
         sheet.open(ctx);
     }

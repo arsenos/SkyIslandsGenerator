@@ -143,6 +143,7 @@ final class CharacterCard {
         protected void build(@Nonnull UICommandBuilder cmd) {
             cmd.append(CardArt.file(false));
             CardArt.draw(cmd, getPlayerRef(), "", card, false);
+            CardArt.fill(cmd, getPlayerRef(), "", card, false, null);
         }
 
         /** The player's own picture is there. */

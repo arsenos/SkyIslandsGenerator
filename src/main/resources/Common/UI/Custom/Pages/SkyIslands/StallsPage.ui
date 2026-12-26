@@ -1,0 +1,40 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Pull #31: every rented stall of the market as a small stall. market/StallsPage fills it.
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 1130, Height: 860);
+  $S.@Frame {}
+
+  Group #Panel {
+    LayoutMode: Top;
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
+
+    Label #PageTitle { Anchor: (Height: 34); Text: "Market stalls"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 4); }
+    Group { Anchor: (Height: 40, Bottom: 8); Group { Anchor: (Width: 340, Height: 36); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); Label #Count { Anchor: (Full: 0); Style: (...$S.@ValueLabel, HorizontalAlignment: Center); } } }
+    Label #Empty { Anchor: (Height: 120); Style: (...$S.@HintWrapLabel, FontSize: 18, TextColor: $S.@Name, HorizontalAlignment: Center, VerticalAlignment: Center); Visible: false; }
+    Group #Rows {
+      LayoutMode: TopScrolling;
+      ScrollbarStyle: $S.@ClockScrollbar;
+      FlexWeight: 1;
+    }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 60, Top: 8);
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 160); }
+      Group { FlexWeight: 1; }
+      $S.@TealKey #Mine { @Text = "My stall"; @Anchor = (Width: 220, Right: 12); Visible: false; }
+      $S.@PurpleKey #Go { @Text = "Go to the market"; @Anchor = (Width: 290, Right: 12); }
+      $S.@GoldKey #Rent { @Text = "Rent a stall"; @Anchor = (Width: 270); Visible: false; }
+    }
+  }
+
+  $S.@CloseKey #X {}
+  $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignMarket.png"; }
+}

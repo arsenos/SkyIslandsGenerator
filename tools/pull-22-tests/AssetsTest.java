@@ -63,6 +63,7 @@ public class AssetsTest {
                 }
             }
         }
+        PROPS.add("AutoSelectAll");   // Pull #31: in Hytale's own documentation of the text field, though none of its files uses it
         // blocks and items of the other mods next to it (picture frames, floors...)
         Path mods = zip.resolveSibling("mods");
         if (Files.isDirectory(mods)) try (var s = Files.list(mods)) {

@@ -448,8 +448,8 @@ public final class Bounties {
             for (int i = 0; i < sorted.size(); i++) {
                 var e = sorted.get(i);
                 if (i >= 20 && !e.getKey().equals(me)) continue;   // the first 20, and yourself
-                sheet.line(e.getKey().equals(me) || i == 0 ? com.skyislands.ui.Sheet.Gem.GOLD : com.skyislands.ui.Sheet.Gem.TEAL,
-                        (i + 1) + ". " + names.getOrDefault(e.getKey(), "?"), String.valueOf(e.getValue()));
+                sheet.person(e.getKey(), (i + 1) + ". " + names.getOrDefault(e.getKey(), "?"), e.getKey().equals(me) ? "That's you" : "",
+                        String.valueOf(e.getValue()));   // Pull #31: with their picture
             }
             sheet.open(ctx);
         }

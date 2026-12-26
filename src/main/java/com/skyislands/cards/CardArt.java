@@ -32,10 +32,49 @@ final class CardArt {
         return island ? "Pages/SkyIslands/CardHud.ui" : "Pages/SkyIslands/CharacterHud.ui";
     }
 
+    /** Pull #31: the four heights a card can have; ClockworkArt draws every frame in each of them. */
+    static final int[] HEIGHTS = {300, 370, 450, 540};
+    static final int ISLAND_WIDTH = 520, CHARACTER_WIDTH = 440;
+
+    /** How a card is laid out: its height, the story's place, and whether the story is in small letters. */
+    record Plan(int step, int storyLeft, int storyWidth, int storyHeight, int rolesTop, int rolesHeight, boolean tiny) {
+        int height() {
+            return HEIGHTS[step];
+        }
+    }
+
+    static boolean pictured(@Nonnull CardStore.Card c, boolean island) {
+        return !island || Cards.pictures() && c.picture != null;
+    }
+
+    /** The first height everything fits in. Only when even the tallest is too small, the story gets small letters. */
+    static Plan plan(@Nonnull PlayerRef reader, @Nonnull CardStore.Card c, boolean island) {
+        return island ? plan(line(c, 1), named(reader, "Roles wanted", c, 2), mood(c) == CardLook.Mood.NONE ? 0 : 1, true, pictured(c, true))
+                : plan(line(c, 3), "", (line(c, 1).isEmpty() ? 0 : 1) + (line(c, 2).isEmpty() ? 0 : 1), false, true);
+    }
+
+    /** {@code low}: how many badges or lines stand at the bottom. */
+    static Plan plan(@Nonnull String story, @Nonnull String roles, int low, boolean island, boolean pictured) {
+        int left = island ? pictured ? 230 : 24 : 160, width = island ? pictured ? 266 : 472 : 252;
+        int top = island ? 86 : 80, picture = pictured ? island ? 146 : 120 : 0;
+        int rolesHeight = roles.isEmpty() ? 0 : TextFit.height(roles, 13, width) + 4;
+        int below = 8 + (island ? low * 38 : low * 34) + 22;
+        Plan last = null;
+        for (int size : new int[]{14, 11}) {
+            int storyHeight = TextFit.height(story, size, width) + 4;
+            for (int i = 0; i < HEIGHTS.length; i++) {
+                last = new Plan(i, left, width, storyHeight, top + storyHeight + (story.isEmpty() ? 0 : 8), rolesHeight, size == 11);
+                if (top + Math.max(picture, storyHeight + (rolesHeight == 0 ? 0 : rolesHeight + 8)) + below <= HEIGHTS[i]) return last;
+            }
+        }
+        return last;
+    }
+
     /** Puts the empty card in this group of a menu; {@code at} is then the group's name with a space. */
     static void place(@Nonnull UICommandBuilder cmd, @Nonnull String group, boolean island) {
         cmd.append(group, file(island));
-        cmd.setObject(group + (island ? " #CardRoot" : " #CharRoot") + ".Anchor", island ? box(0, 8, 420, 220) : box(80, 8, 250, 276));
+        cmd.setObject(group + (island ? " #CardRoot" : " #CharRoot") + ".Anchor",
+                island ? box(0, 8, ISLAND_WIDTH, HEIGHTS[3]) : box(40, 8, CHARACTER_WIDTH, HEIGHTS[3]));
     }
 
     private static CardLook.Mood mood(CardStore.Card c) {
@@ -56,69 +95,71 @@ final class CardArt {
 
     /** The frame, the title and the text, without a picture yet. The .ui file is already there. */
     static void draw(@Nonnull UICommandBuilder cmd, @Nonnull PlayerRef reader, @Nonnull String at, @Nonnull CardStore.Card card, boolean island) {
+        Plan plan = plan(reader, card, island);
+        int low = plan.height() - 22;
+        String look = island ? mood(card).name() : frame(card).name();
+        String color = String.format("#%06X", island ? mood(card).color : frame(card).color);
+        cmd.setObject(at + (island ? "#CardRoot" : "#CharRoot") + ".Anchor", root(at, island, plan.height()));
         if (island) {
-            CardLook.Mood mood = mood(card);
-            String color = String.format("#%06X", mood.color);
             cmd.set(at + "#Big.Visible", true);
-            CardHuds.border(cmd, at + "#Big" + mood.name(), at + "#BigEdge", "CardBig_" + mood.name() + ".png", color);
-            cmd.set(at + "#BigTitle.Text", line(card, 0));
-            cmd.set(at + "#BigTitle.Style.TextColor", color);
-            for (String label : new String[]{"#PlainMood", "#PicMood"}) {
-                cmd.set(at + label + ".Text", mood == CardLook.Mood.NONE ? "" : Fr.text(reader, mood.label));
-                cmd.set(at + label + ".Style.TextColor", color);
+            cmd.setObject(at + "#Big.Anchor", box(0, 0, ISLAND_WIDTH, plan.height()));
+        }
+        String file = (island ? "CardBig_" : "CharFrame_") + look + "_" + plan.step() + ".png";
+        if (CardHuds.has(file)) cmd.set(at + (island ? "#BigFrame" : "#CharFrame") + ".Background", "Pages/SkyIslands/" + file);
+        else CardHuds.edge(cmd, at + (island ? "#BigEdge" : "#CharEdge"), color);
+        cmd.set(at + (island ? "#BigTitle" : "#CharName") + ".Text", line(card, 0));
+        cmd.set(at + (island ? "#BigTitle" : "#CharName") + ".Style.TextColor", color);
+        String story = at + (plan.tiny() ? "#StoryTiny" : "#Story");
+        cmd.set(story + ".Text", line(card, island ? 1 : 3));
+        cmd.set(story + ".Visible", true);
+        cmd.setObject(story + ".Anchor", box(plan.storyLeft(), island ? 86 : 80, plan.storyWidth(), plan.storyHeight()));
+        if (island) {
+            cmd.set(at + "#Roles.Text", named(reader, "Roles wanted", card, 2));
+            cmd.setObject(at + "#Roles.Anchor", box(plan.storyLeft(), plan.rolesTop(), plan.storyWidth(), Math.max(1, plan.rolesHeight())));
+            if (mood(card) != CardLook.Mood.NONE) {
+                cmd.set(at + "#BadgeText.Text", Fr.text(reader, mood(card).label));
+                cmd.set(at + "#Badge.Background", "Pages/SkyIslands/CardBadge_" + look + ".png");
+                cmd.setObject(at + "#Badge.Anchor", box((ISLAND_WIDTH - 220) / 2, low - 34, 220, 34));
             }
         } else {
-            CardLook.Frame frame = frame(card);
-            String color = String.format("#%06X", frame.color);
-            CardHuds.border(cmd, at + "#Frame" + frame.name(), at + "#CharEdge", "CharFrame_" + frame.name() + ".png", color);
-            cmd.set(at + "#CharName.Text", line(card, 0));
-            cmd.set(at + "#CharName.Style.TextColor", color);
+            String[] labels = {"From", "Role"};
+            for (int k = 0; k < 2; k++) {   // the homeland at the very bottom, the role above it
+                String text = named(reader, labels[k], card, 2 - k), row = at + (k == 0 ? "#Home" : "#Role");
+                if (text.isEmpty()) continue;
+                low -= 34;
+                cmd.set(row + "Text.Text", text);
+                cmd.set(row + ".Visible", true);
+                cmd.setObject(row + ".Anchor", box(26, low, 388, 30));
+            }
         }
-        fill(cmd, reader, at, card, island, null);
     }
 
-    /** The text beside the picture of this name; null = without one (a character then has the plain figure). */
+    /** On the screen the island's card stands left and a character's right; in a menu both have their own spot. */
+    private static Anchor root(String at, boolean island, int height) {
+        if (!at.isEmpty()) return island ? box(0, 8, ISLAND_WIDTH, height) : box(40, 8, CHARACTER_WIDTH, height);
+        if (island) return box(16, 16, ISLAND_WIDTH, height);
+        Anchor a = new Anchor();
+        a.setRight(Value.of(16));
+        a.setTop(Value.of(16));
+        a.setWidth(Value.of(CHARACTER_WIDTH));
+        a.setHeight(Value.of(height));
+        return a;
+    }
+
+    /** Everything on the full-size card. The picture of this name; null = it isn't there yet (the plain figure, or the house). */
     static void fill(@Nonnull UICommandBuilder cmd, @Nonnull PlayerRef reader, @Nonnull String at, @Nonnull CardStore.Card card,
                      boolean island, @Nullable String picture) {
-        if (island) {
-            String roles = named(reader, "Roles wanted", card, 2);
-            cmd.set(at + "#Plain.Visible", picture == null);
-            cmd.set(at + "#Pictured.Visible", picture != null);
-            if (picture == null) {
-                CardHuds.text(cmd, at + "#PlainStory", line(card, 1), 12, 9, 376, 70);
-                CardHuds.text(cmd, at + "#PlainRoles", roles, 12, 9, 376, 35);
-            } else {
-                cmd.set(at + "#CardPicture.Background", picture);
-                CardHuds.text(cmd, at + "#PicStory", line(card, 1), 11, 9, 270, 92);
-                CardHuds.text(cmd, at + "#PicRoles", roles, 11, 9, 270, 31);
-            }
-            return;
-        }
-        boolean plain = picture == null && !Cards.pictures();
-        cmd.set(at + "#Plain.Visible", plain);
-        cmd.set(at + "#Pictured.Visible", !plain);
-        String box = at + (plain ? "#Plain" : "#Pic");
-        cmd.set(box + "Role.Text", named(reader, "Role", card, 1));
-        cmd.set(box + "Home.Text", named(reader, "From", card, 2));
-        if (plain) {
-            CardHuds.text(cmd, at + "#PlainStory", line(card, 3), 11, 8, 194, 118);
-        } else {
-            cmd.set(at + "#CharNobody.Visible", picture == null);
-            if (picture != null) cmd.set(at + "#CharPicture.Background", picture);
-            CardHuds.text(cmd, at + "#PicStory", line(card, 3), 10, 8, 194, 87);
-        }
+        cmd.set(at + "#Words.Visible", true);
+        cmd.set(at + "#Pictured.Visible", pictured(card, island));
+        if (island) cmd.set(at + "#Badge.Visible", mood(card) != CardLook.Mood.NONE);
+        else cmd.set(at + "#CharNobody.Visible", picture == null);
+        if (picture != null) cmd.set(at + (island ? "#CardPicture" : "#CharPicture") + ".Background", picture);
     }
 
-    /** The card at this part of its size. Below 1 only its frame shows; at 1 its title too, and the caller fills the rest again. */
-    static void size(@Nonnull UICommandBuilder cmd, @Nonnull String at, @Nonnull CardStore.Card card, boolean island, double part) {
-        int w = island ? 420 : 250, h = island ? 220 : 276;
-        cmd.setObject(at + (island ? "#Big" + mood(card).name() : "#Frame" + frame(card).name()) + ".Anchor",
-                box(0, 0, (int) Math.round(w * part), (int) Math.round(h * part)));
-        cmd.set(at + (island ? "#BigTitle" : "#CharName") + ".Visible", part >= 1);
-        if (part < 1) {
-            cmd.set(at + "#Plain.Visible", false);
-            cmd.set(at + "#Pictured.Visible", false);
-        }
+    /** The card at this part of its size: below 1 only its frame shows, at 1 the caller fills the rest. */
+    static void size(@Nonnull UICommandBuilder cmd, @Nonnull PlayerRef reader, @Nonnull String at, @Nonnull CardStore.Card card, boolean island, double part) {
+        int w = island ? ISLAND_WIDTH : CHARACTER_WIDTH, h = plan(reader, card, island).height();
+        cmd.setObject(at + (island ? "#BigFrame" : "#CharFrame") + ".Anchor", box(0, 0, (int) Math.round(w * part), (int) Math.round(h * part)));
     }
 
     static Anchor box(int left, int top, int width, int height) {

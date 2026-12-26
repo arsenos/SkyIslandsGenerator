@@ -146,16 +146,12 @@ public final class IslandSocialCommands {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
             String label = IslandProtectCommands.label(service, plot);
-            List<String> rows = Visits.log(plot, 15);
-            if (rows.isEmpty()) {
-                Lang.say(player, "visit.log.none", label);
-                return;
-            }
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Who visited").sign(com.skyislands.ui.Sheet.Sign.VISITOR).hint(Lang.t(player, "visit.log.head", label));
-            for (String r : rows) {
-                String[] part = r.split("  ", 2);   // when, then who
-                sheet.line(com.skyislands.ui.Sheet.Gem.TEAL, part[part.length - 1], part.length == 2 ? part[0] : "");
-            }
+            List<Visits.Visit> visits = Visits.visits(plot, 15);
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Who visited").sign(com.skyislands.ui.Sheet.Sign.VISITOR);
+            // Pull #31: a card per visitor, and a friendly page when nobody came yet
+            if (visits.isEmpty()) sheet.empty(com.skyislands.ui.Sheet.Sign.VISITOR, "Nobody has visited yet. Invite a friend to come and see your island!");
+            else sheet.hint(Lang.t(player, "visit.log.head", label));
+            for (Visits.Visit v : visits) sheet.person(v.uuid(), v.name(), Visits.ago(v.time()), "");
             sheet.open(player);
         }
     }
@@ -187,10 +183,7 @@ public final class IslandSocialCommands {
                 return;
             }
             String fallback = plot.isStarter() ? "the Starter Lobby" : IslandProtectCommands.label(service, plot);
-            List<String> lines = Visits.infoCard(player, plot, fallback);
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Island info").sign(com.skyislands.ui.Sheet.Sign.HOME).head(lines.get(0));
-            for (String line : lines.subList(1, lines.size())) sheet.pair(line);
-            sheet.open(player);
+            com.skyislands.ui.IslandInfoPage.open(player, ref, store, plot, Visits.labelOr(plot, fallback));   // Pull #31: a page of its own
         }
     }
 }

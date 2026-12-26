@@ -266,9 +266,9 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         if (c == null) return;
         CardArt.place(cmd, "#CardSpot", island);
         CardArt.draw(cmd, player, SPOT, c, island);
-        CardArt.size(cmd, SPOT, c, island, CardArt.STEPS[0]);
+        CardArt.size(cmd, player, SPOT, c, island, CardArt.STEPS[0]);
         CardArt.grow(part -> later(run, up -> {
-            CardArt.size(up, SPOT, c, island, part);
+            CardArt.size(up, player, SPOT, c, island, part);
             if (part < 1) return;
             grown = true;
             CardArt.fill(up, player, SPOT, c, island, island ? cardPicture : avatar);

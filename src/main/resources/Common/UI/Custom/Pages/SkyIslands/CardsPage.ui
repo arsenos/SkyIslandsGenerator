@@ -5,7 +5,7 @@ $C.@PageOverlay {}
 
 // Character Cards and Island Cards share this menu. #ListBox and #EditBox take turns; the Java sets every text.
 Group #Frame {
-  Anchor: (Width: 1360, Height: 860);
+  Anchor: (Width: 1470, Height: 860);
   $S.@Frame {}
 
   Group #Panel {
@@ -26,8 +26,8 @@ Group #Frame {
         LayoutMode: Left;
         FlexWeight: 1;
         Group {
-          Anchor: (Width: 420, Right: 20);
-          Label #NoCard { Anchor: (Left: 30, Top: 60, Width: 360, Height: 80); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); Visible: false; }
+          Anchor: (Width: 520, Right: 20);
+          Label #NoCard { Anchor: (Left: 60, Top: 60, Width: 400, Height: 80); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); Visible: false; }
           Group #CardSpot { Anchor: (Full: 0); }
         }
         Group #Rows { LayoutMode: Top; FlexWeight: 1; }

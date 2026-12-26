@@ -1,0 +1,3 @@
+$S = "SkyStyle.ui";
+// Pull #31: the same after Copy was pressed: the code is selected, so Ctrl+C copies it (the game lets no server copy by itself)
+$S.@ClockTextField #Code { @Anchor = (Left: 0, Top: 0, Width: 280); IsReadOnly: true; AutoFocus: true; AutoSelectAll: true; }

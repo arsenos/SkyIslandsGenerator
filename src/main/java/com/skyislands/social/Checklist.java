@@ -66,7 +66,7 @@ public final class Checklist {
         for (Step s : STEPS) {
             boolean ok = d.checklistDone || d.checklist.contains(s.id());
             if (ok) done++;
-            sheet.line(ok ? com.skyislands.ui.Sheet.Gem.TEAL : com.skyislands.ui.Sheet.Gem.OFF, Lang.FR.equals(lang) ? s.fr() : s.en(), ok ? "Done" : "");
+            sheet.line(ok ? com.skyislands.ui.Sheet.Gem.TEAL : com.skyislands.ui.Sheet.Gem.OFF, (Lang.FR.equals(lang) ? s.fr() : s.en()).replaceAll(" \\(/.*\\)$", ""), ok ? "Done" : "");   // Pull #31: no typed commands on a page
         }
         return sheet.hint(done == STEPS.size() ? Lang.text(lang, "check.done") : "Five things to try first. Each one is ticked by itself.")
                 .progress(done, STEPS.size());

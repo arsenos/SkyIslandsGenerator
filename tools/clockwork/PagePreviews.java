@@ -318,6 +318,78 @@ public class PagePreviews {
         }
     }
 
+    /** A card as cards/CardArt lays it out; its numbers are asked from there. */
+    static void card(String at, boolean island, String title, String story, int step) throws IOException {
+        String roles = island ? t("Roles wanted") + ": cook, guard, stranger" : "";
+        int[] p = com.skyislands.cards.CardLayout.of(story, roles, island ? 1 : 2, island, true);
+        double w = island ? 520 : 440, high = p[0], left = island ? 0 : 40;
+        String look = island ? "COZY" : "GOLDEN";
+        ui.set(at + (island ? "#CardRoot" : "#CharRoot") + ".Anchor", box(left, 8, w, high)).set(at + "#Words.Visible", true).set(at + "#Pictured.Visible", true);
+        if (island) ui.set(at + "#Big.Visible", true).set(at + "#Big.Anchor", box(0, 0, w, high));
+        ui.set(at + (island ? "#BigFrame" : "#CharFrame") + ".Anchor", box(0, 0, w, high)).set(at + (island ? "#BigFrame" : "#CharFrame") + ".Background", (island ? "CardBig_" : "CharFrame_") + look + "_" + p[1] + ".png");
+        ui.set(at + (island ? "#BigTitle" : "#CharName") + ".Text", title);
+        ui.set(at + "#Story.Text", story).set(at + "#Story.Anchor", box(p[2], island ? 86 : 80, p[3], p[4]));
+        if (island) {
+            ui.set(at + "#Roles.Text", roles).set(at + "#Roles.Anchor", box(p[2], p[5], p[3], p[6]));
+            ui.set(at + "#Badge.Visible", true).set(at + "#Badge.Background", "CardBadge_COZY.png").set(at + "#BadgeText.Text", t("Cozy")).set(at + "#Badge.Anchor", box(150, high - 56, 220, 34));
+        } else {
+            ui.set(at + "#Home.Visible", true).set(at + "#HomeText.Text", t("From") + ": Puffrise Isle").set(at + "#Home.Anchor", box(26, high - 56, 388, 30));
+            ui.set(at + "#Role.Visible", true).set(at + "#RoleText.Text", t("Role") + ": Sky sailor").set(at + "#Role.Anchor", box(26, high - 90, 388, 30));
+        }
+    }
+
+    static java.util.Map<String, Double> box(double left, double top, double width, double height) {
+        return java.util.Map.of("Left", left, "Top", top, "Width", width, "Height", height);
+    }
+
+    /** Pull #31: the island's own page, who visited, and the stalls. */
+    static void people() throws IOException {
+        open("IslandInfoPage");
+        ui.set("#PageTitle.Text", fr ? "Île d'Arseno" : "Arseno's island").set("#WaitText.Text", t("The picture is being drawn...")).set("#Badge.Visible", true).set("#Badge.Background", "CardBadge_COZY.png").set("#BadgeText.Text", t("Cozy"));
+        String[][] f = {{"Visitor", "Owner", "Arseno"}, {"Map", "Size", fr ? "800 blocs" : "800 blocks"}, {"Log", "Made on", fr ? "21 déc. 2026" : "Dec 21 2026"}, {"Home", "Style", fr ? "Montagne, Forêt de pins + Neige" : "Mountain, Pine Forest + Snow"}, {"Star", "Votes this week", "12"}, {"Check", "Visitors", t("Trusted players only")}};
+        for (int i = 0; i < f.length; i++) {
+            String r = row("#Rows", i, "SheetFact");
+            ui.set(r + "#Icon" + f[i][0] + ".Visible", true).set(r + "#Text.Text", t(f[i][1])).set(r + "#Right.Text", f[i][2]);
+        }
+        ui.append("#CodeHolder", P + "CodeField.ui");
+        ui.set("#CodeBox.Visible", true).set("#CodeLabel.Text", t("Island code: whoever has it can copy your island")).set("#Copy.Text", t("Copy")).set("#CodeHolder #Code.Value", "K7M2QX").set("#Who.Visible", true).set("#Who.Text", t("Who visited"));
+        save("people 1 island");
+
+        String[][] v = {{"Miri", "5 minutes ago"}, {"SableQuinn", "3 hours ago"}, {"Tomo", "4 days ago"}};
+        for (int k = 0; k < 2; k++) {
+            open("SheetPage");
+            ui.set("#Frame.Anchor", java.util.Map.of("Width", 900.0, "Height", k == 0 ? 530.0 : 440.0)).set("#SignVisitor.Visible", true).set("#PageTitle.Text", t("Who visited"));
+            if (k == 0) ui.set("#Hint.Visible", true).set("#Hint.Text", fr ? "Derniers visiteurs de l'île d'Arseno :" : "Latest visitors of Arseno's island:");
+            for (int i = 0; i < (k == 0 ? 3 : 0); i++) {
+                String r = row("#Rows", i, "SheetPerson");
+                ui.set(r + "#Name.Text", v[i][0]).set(r + "#Small.Text", t(v[i][1]));
+            }
+            if (k == 1) ui.set(row("#Rows", 0, "SheetEmpty") + "#Text.Text", t("Nobody has visited yet. Invite a friend to come and see your island!")).set("#Rows[0] #IconVisitor.Visible", true);
+            save(k == 0 ? "people 2 visitors" : "people 3 nobody");
+        }
+        open("SheetPage");
+        ui.set("#Frame.Anchor", java.util.Map.of("Width", 900.0, "Height", 486.0)).set("#SignStar.Visible", true).set("#PageTitle.Text", t("Top islands")).set("#Go.Visible", true).set("#Go.Text", t("Vote for this island"));
+        for (int i = 0; i < 3; i++) {
+            String r = row("#Rows", i, "SheetPerson");
+            ui.set(r + "#Name.Text", (i + 1) + ". " + new String[]{"Puffrise Isle", "The Lantern Tavern", "Moss Harbor"}[i]).set(r + "#Small.Text", t("Owner") + ": " + v[i][0]).set(r + "#Right.Visible", true).set(r + "#Right.Text", (9 - i) + " votes").set(r + "#GoPurple.Visible", true).set(r + "#GoPurple.Text", t("Visit"));
+        }
+        save("people 4 top");
+
+        open("StallsPage");
+        ui.set("#PageTitle.Text", t("Market stalls")).set("#Count.Text", t("4 of 12 stalls rented")).set("#Go.Text", t("Go to the market")).set("#Rent.Visible", true).set("#Rent.Text", t("Rent a stall"));
+        String[] who = {"Arseno", "Miri", "SableQuinn", "Tomo"};
+        for (int i = 0; i < 4; i++) {
+            if (i % 3 == 0) ui.append("#Rows", P + "StallsLine.ui");
+            String at = "#Rows[" + i / 3 + "]";
+            ui.append(at, P + "StallCard.ui");
+            at += "[" + i % 3 + "] ";
+            ui.set(at + "#Owner.Text", who[i]).set(at + "#View.Text", t("View")).set(at + "#GoThere.Text", t("Go there")).set(at + "#Far.Text", t((40 + 13 * i) + " blocks, north-east")).set(at + "#RoofMine.Visible", i == 0);
+            ui.set(at + "#Nothing.Visible", i == 2).set(at + "#NothingText.Text", t("Nothing for sale")).set(at + "#More.Text", i == 0 ? t("+2 more") : "");
+            for (int k = 0; k < (i == 2 ? 0 : i == 1 ? 1 : 3); k++) ui.set(at + "#Good" + k + ".Visible", true).set(at + "#Icon" + k + ".ItemId", "Food_Bread").set(at + "#GoodName" + k + ".Text", new String[]{"Bread", "Cobblestone Stairs", "Iron Pickaxe"}[k]).set(at + "#Price" + k + ".Text", (25 * (k + 1)) + " $");
+        }
+        save("people 5 stalls");
+    }
+
     static void cards() throws IOException {
         for (int k = 0; k < 2; k++) {   // 0 a character, 1 an island
             open("CardsPage");
@@ -332,16 +404,12 @@ public class PagePreviews {
             }
             String at = "#CardSpot ";
             ui.append("#CardSpot", P + (k == 1 ? "CardHud" : "CharacterHud") + ".ui");
-            if (k == 1) {
-                ui.set(at + "#CardRoot.Anchor", java.util.Map.of("Left", 0.0, "Top", 8.0, "Width", 420.0, "Height", 220.0));
-                ui.set(at + "#Big.Visible", true).set(at + "#BigCOZY.Visible", true).set(at + "#BigTitle.Text", c[0][0]).set(at + "#PlainMood.Text", t("Cozy")).set(at + "#PlainStory.Visible", true).set(at + "#PlainRoles.Visible", true);
-                ui.set(at + "#PlainStory.Text", "Warm soup and wild stories.\nThe fire never goes out.\nMind the cat.").set(at + "#PlainRoles.Text", t("Roles wanted") + ": cook, guard, stranger");
-            } else {
-                ui.set(at + "#CharRoot.Anchor", java.util.Map.of("Left", 80.0, "Top", 8.0, "Width", 250.0, "Height", 276.0));
-                ui.set(at + "#FrameGOLDEN.Visible", true).set(at + "#CharName.Text", c[0][0]).set(at + "#Plain.Visible", false).set(at + "#Pictured.Visible", true).set(at + "#PicStory.Visible", true);
-                ui.set(at + "#PicRole.Text", t("Role") + ": Sky sailor").set(at + "#PicHome.Text", t("From") + ": Puffrise Isle").set(at + "#PicStory.Text", "She looks for the lost clock.\nNever without her spyglass.");
-            }
+            card(at, k == 1, c[0][0], k == 1 ? "Warm soup and wild stories.\nThe fire never goes out.\nMind the cat." : "She looks for the lost clock.\nNever without her spyglass.", 0);
             save("cards " + (k + 1) + " list");
+            ui.clear("#CardSpot");
+            ui.append("#CardSpot", P + (k == 1 ? "CardHud" : "CharacterHud") + ".ui");
+            card(at, k == 1, c[0][0], "The tavern hangs under the oldest island of the sky, where the wind sings in the chains. Every night a stranger tells a story, and nobody pays for soup until it is finished. Mind the cat, she bites captains. Ask for the third key.".substring(0, k == 1 ? 230 : 220), 1);
+            save("cards " + (k + 1) + " long story");
 
             open("CardsPage");
             ui.set("#ListBox.Visible", false).set("#EditBox.Visible", true).set("#PageTitle.Text", t(k == 1 ? "Island Cards" : "Character Cards")).set("#Hint.Text", t("Only the first line is needed."));
@@ -590,6 +658,7 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         pages.put("creator", PagePreviews::creator);
         pages.put("map", PagePreviews::map);
         pages.put("cards", PagePreviews::cards);
+        pages.put("people", PagePreviews::people);
         pages.put("lists", PagePreviews::sheets);
         pages.put("checklist", PagePreviews::checklist);
         pages.put("commands", PagePreviews::commands);
