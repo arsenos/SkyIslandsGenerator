@@ -1,6 +1,7 @@
 {
-  "version": "0.33.1",
+  "version": "0.34.0",
   "en": [
+    "Small key hints at the bottom right of your screen. They change with what you're doing. Turn them off in My settings, Key hints.",
     "Island Cards with a motto or a mood show again without sending you out of the game.",
     "A new island no longer waits behind an island that is being deleted.",
     "Songs made just for The Floating Isles are on their way. They'll take turns while you play, and some places get their own.",
@@ -8,6 +9,7 @@
     "The film has its final French voice, with subtitles that follow it."
   ],
   "fr": [
+    "De petits rappels de touches en bas à droite de ton écran. Ils changent selon ce que tu fais. Coupe-les dans Mes réglages, Rappels de touches.",
     "Les cartes d'île avec une devise ou une ambiance s'affichent de nouveau sans te sortir du jeu.",
     "Une nouvelle île n'attend plus derrière une île qu'on supprime.",
     "Des chansons faites juste pour The Floating Isles s'en viennent. Elles joueront à tour de rôle, et certains endroits auront la leur.",

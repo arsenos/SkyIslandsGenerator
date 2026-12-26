@@ -1,0 +1,100 @@
+// Pull #45: the key hints at the bottom right of the screen (prompts/ActionPrompts). All rows stand here, hidden; the Java shows the ones that
+// fit what the player is doing, and moves the column up when the game has something in that corner. Half see-through: the pictures are drawn
+// that way (ClockworkArt), the letters have it in their color.
+@Words = LabelStyle(FontSize: 16, RenderBold: true, TextColor: #FFF3D0(0.6), HorizontalAlignment: End, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10);
+@Letter = LabelStyle(FontName: "Secondary", FontSize: 15, RenderBold: true, RenderUppercase: true, TextColor: #8FF0F5(0.65), HorizontalAlignment: Center, VerticalAlignment: Center);
+@Letters = LabelStyle(...@Letter, FontSize: 12, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8);
+
+Group #ActionPrompts {
+  Anchor: (Right: 44, Bottom: 44, Width: 420, Height: 260);
+  LayoutMode: Bottom;
+
+  Group #RowGlider {
+    Visible: false;
+    Anchor: (Height: 28, Top: 8);
+    Group { Anchor: (Right: 2, Top: 0, Width: 24, Height: 28); Background: "PromptMouse.png"; }
+    Group { Anchor: (Right: 36, Top: 2, Width: 24, Height: 24); Background: "PromptGlider.png"; }
+    Label #TextGlider { Anchor: (Right: 68, Top: 0, Width: 300, Height: 28); Text: "Open the glider"; Style: @Words; }
+  }
+
+  Group #RowOff {
+    Visible: false;
+    Anchor: (Height: 28, Top: 8);
+    Group { Anchor: (Right: 0, Top: 0, Width: 28, Height: 28); Background: "PromptKey28.png"; }
+    Label #KeyOff { Anchor: (Right: 0, Top: 0, Width: 28, Height: 27); Text: "F"; Style: @Letter; }
+    Group { Anchor: (Right: 36, Top: 2, Width: 24, Height: 24); Background: "PromptOff.png"; }
+    Label #TextOff { Anchor: (Right: 68, Top: 0, Width: 300, Height: 28); Text: "Step off"; Style: @Words; }
+  }
+
+  Group #RowCard {
+    Visible: false;
+    Anchor: (Height: 28, Top: 8);
+    Group { Anchor: (Right: 0, Top: 0, Width: 28, Height: 28); Background: "PromptKey28.png"; }
+    Label #KeyCard { Anchor: (Right: 0, Top: 0, Width: 28, Height: 27); Text: "F"; Style: @Letter; }
+    Group { Anchor: (Right: 36, Top: 2, Width: 24, Height: 24); Background: "PromptCard.png"; }
+    Label #TextCard { Anchor: (Right: 68, Top: 0, Width: 300, Height: 28); Text: "See their card"; Style: @Words; }
+  }
+
+  Group #RowSwim {
+    Visible: false;
+    Anchor: (Height: 28, Top: 8);
+    Group { Anchor: (Right: 0, Top: 0, Width: 58, Height: 28); Background: "PromptKey58.png"; }
+    Label #KeySwim { Anchor: (Right: 0, Top: 0, Width: 58, Height: 27); Text: "Space"; Style: @Letters; }
+    Group { Anchor: (Right: 66, Top: 2, Width: 24, Height: 24); Background: "PromptUp.png"; }
+    Label #TextSwim { Anchor: (Right: 98, Top: 0, Width: 300, Height: 28); Text: "Swim up"; Style: @Words; }
+  }
+
+  Group #RowTests {
+    Visible: false;
+    Anchor: (Height: 28, Top: 8);
+    Group { Anchor: (Right: 0, Top: 0, Width: 44, Height: 28); Background: "PromptKey44.png"; }
+    Label #KeyTests { Anchor: (Right: 0, Top: 0, Width: 44, Height: 27); Text: "F10"; Style: @Letters; }
+    Group { Anchor: (Right: 52, Top: 2, Width: 24, Height: 24); Background: "PromptTest.png"; }
+    Label #TextTests { Anchor: (Right: 84, Top: 0, Width: 300, Height: 28); Text: "Testing Checklist"; Style: @Words; }
+  }
+
+  Group #RowMake {
+    Visible: false;
+    Anchor: (Height: 28, Top: 8);
+    Group { Anchor: (Right: 0, Top: 0, Width: 28, Height: 28); Background: "PromptKey28.png"; }
+    Label #KeyMake { Anchor: (Right: 0, Top: 0, Width: 28, Height: 27); Text: "I"; Style: @Letter; }
+    Group { Anchor: (Right: 36, Top: 2, Width: 24, Height: 24); Background: "PromptIsland.png"; }
+    Label #TextMake { Anchor: (Right: 68, Top: 0, Width: 300, Height: 28); Text: "Make your island"; Style: @Words; }
+  }
+
+  Group #RowMenu {
+    Visible: false;
+    Anchor: (Height: 28, Top: 8);
+    Group { Anchor: (Right: 0, Top: 0, Width: 28, Height: 28); Background: "PromptKey28.png"; }
+    Label #KeyMenu { Anchor: (Right: 0, Top: 0, Width: 28, Height: 27); Text: "I"; Style: @Letter; }
+    Group { Anchor: (Right: 36, Top: 2, Width: 24, Height: 24); Background: "PromptMenu.png"; }
+    Label #TextMenu { Anchor: (Right: 68, Top: 0, Width: 300, Height: 28); Text: "Menu"; Style: @Words; }
+  }
+
+  Group #RowBag {
+    Visible: false;
+    Anchor: (Height: 28, Top: 8);
+    Group { Anchor: (Right: 0, Top: 0, Width: 44, Height: 28); Background: "PromptKey44.png"; }
+    Label #KeyBag { Anchor: (Right: 0, Top: 0, Width: 44, Height: 27); Text: "Tab"; Style: @Letters; }
+    Group { Anchor: (Right: 52, Top: 2, Width: 24, Height: 24); Background: "PromptBag.png"; }
+    Label #TextBag { Anchor: (Right: 84, Top: 0, Width: 300, Height: 28); Text: "Inventory"; Style: @Words; }
+  }
+
+  Group #RowMap {
+    Visible: false;
+    Anchor: (Height: 28, Top: 8);
+    Group { Anchor: (Right: 0, Top: 0, Width: 28, Height: 28); Background: "PromptKey28.png"; }
+    Label #KeyMap { Anchor: (Right: 0, Top: 0, Width: 28, Height: 27); Text: "M"; Style: @Letter; }
+    Group { Anchor: (Right: 36, Top: 2, Width: 24, Height: 24); Background: "PromptMap.png"; }
+    Label #TextMap { Anchor: (Right: 68, Top: 0, Width: 300, Height: 28); Text: "Map"; Style: @Words; }
+  }
+
+  Group #RowChat {
+    Visible: false;
+    Anchor: (Height: 28, Top: 8);
+    Group { Anchor: (Right: 0, Top: 0, Width: 58, Height: 28); Background: "PromptKey58.png"; }
+    Label #KeyChat { Anchor: (Right: 0, Top: 0, Width: 58, Height: 27); Text: "Enter"; Style: @Letters; }
+    Group { Anchor: (Right: 66, Top: 2, Width: 24, Height: 24); Background: "PromptChat.png"; }
+    Label #TextChat { Anchor: (Right: 98, Top: 0, Width: 300, Height: 28); Text: "Chat"; Style: @Words; }
+  }
+}

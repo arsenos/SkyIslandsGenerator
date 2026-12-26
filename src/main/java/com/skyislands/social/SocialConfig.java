@@ -105,6 +105,8 @@ public final class SocialConfig {
     public boolean clockworkTitles = true;
     /** Pull #26: our gear markers on Hytale's map and compass (lobby, market, gate, your islands). */
     public boolean mapMarkers = true;
+    /** Pull #45: small key hints at the bottom right that change with what a player is doing (each player can turn theirs off); false = Hytale's own list. */
+    public boolean actionPrompts = true;
     public int chatLineLeft = 48;
     public int chatLineBottom = 228;
 

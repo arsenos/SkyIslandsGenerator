@@ -581,6 +581,58 @@ public class ClockworkArt {
 
     private static final java.util.Set<String> ARROW = new java.util.HashSet<>();
 
+    // ---------------------------------------------------------------- Pull #45: the key hints on the screen (Sam picked the teal ones)
+    static final java.util.Map<String, String[]> PROMPTS = new java.util.LinkedHashMap<>();
+
+    static {
+        PROMPTS.put("Menu",new String[]{"....###....",".##.###.##.",".#########.","..##...##..","###.....###","###..#..###","###.....###","..##...##..",".#########.",".##.###.##.","....###...."});
+        PROMPTS.put("Bag",new String[]{"....###....","...#...#...","..#######..",".#.......#.",".#.#####.#.",".#.#...#.#.",".#.#.#.#.#.",".#.#####.#.",".#.......#.",".#.......#.","..#######.."});
+        PROMPTS.put("Map",new String[]{"...........","##...##...#","#.###..###.","#..#...#..#","#..#...#..#","#..#.#.#..#","#..#...#..#","#..#...#..#","#.###..###.","##...##...#","..........."});
+        PROMPTS.put("Chat",new String[]{"...........",".#########.","#.........#","#.#.#.#.#.#","#.........#","#.#####...#","#.........#",".####.####.","....#.#....","....##.....","....#......"});
+        PROMPTS.put("Card",new String[]{"...........","###########","#.........#","#.##......#","#.##.####.#","#....####.#","#.##......#","#.##.###..#","#.........#","###########","..........."});
+        PROMPTS.put("Island",new String[]{".....##....","...####....","....#.##...","....#......",".#########.","###########",".#.......#.","..#.....#..","...#...#...","....#.#....",".....#....."});
+        PROMPTS.put("Off",new String[]{".....#.....","....#.#....","...#...#...","....#.#....",".....#.....","...........",".....#.....",".....#.....","..#..#..#..","...#.#.#...",".....#....."});
+        PROMPTS.put("Glider",new String[]{"...........",".....#.....","...##.##...",".##.....##.","#.........#","###########","..#..#..#..","...#.#.#...","....###....",".....#.....",".....#....."});
+        PROMPTS.put("Up",new String[]{".....#.....","....###....","...#.#.#...","..#..#..#..",".....#.....",".....#.....","...........",".##...##...","#..#.#..#.#","....#....#.","..........."});
+        PROMPTS.put("Test",new String[]{"..#######..","..#.....#..","..#....##..","..#...#.#..","..##.#..#..","..#.#...#..","..#.....#..","..#.###.#..","..#.....#..","..#######..","..........."});
+    }
+
+    /** See-through on purpose, so {@link Pix#set} is no use here. */
+    static void glass(Pix p, int x, int y, int rgb, double alpha) {
+        p.a[y * p.w + x] = (int) (alpha * 255) << 24 | rgb;
+    }
+
+    /** A key: a teal line, gold in the corners, purple light at the foot. */
+    static Pix promptKey(int w) {
+        Pix p = new Pix(w, 14);
+        for (int y = 0; y < p.h; y++) for (int x = 0; x < w; x++) {
+            boolean ex = x == 0 || x == w - 1, ey = y == 0 || y == p.h - 1;
+            if (ex && ey) continue;
+            boolean corner = (x <= 1 || x >= w - 2) && (y <= 1 || y >= p.h - 2);
+            if (ex || ey || corner) glass(p, x, y, corner ? 0xD9A441 : 0x4FD1D9, 0.6);
+            else glass(p, x, y, y == p.h - 2 ? 0x7A4FE0 : 0x12133C, y == p.h - 2 ? 0.3 : 0.54);
+        }
+        return p;
+    }
+
+    /** A mouse with its left button lit. */
+    static Pix promptMouse() {
+        String[] g = {"...######...", "..#..##..#..", ".#XXX##...#.", ".#XXX##...#.", ".#XXX##...#.", ".#XXX##...#.", ".##########.", ".#........#.", ".#........#.", ".#........#.", ".#........#.", "..#......#..", "...######..."};
+        Pix p = new Pix(12, 14);
+        for (int y = 0; y < g.length; y++) for (int x = 0; x < 12; x++) {
+            char c = g[y].charAt(x);
+            if (c != '.') glass(p, x, y, 0x4FD1D9, c == '#' ? 0.6 : 0.47);
+            else if (x > 1 && x < 10 && y > 1 && y < 12) glass(p, x, y, 0x12133C, 0.52);
+        }
+        return p;
+    }
+
+    static Pix promptIcon(String[] g) {
+        Pix p = new Pix(12, 12);
+        for (int k = 1; k >= 0; k--) for (int y = 0; y < 11; y++) for (int x = 0; x < 11; x++) if (g[y].charAt(x) == '#') glass(p, x + k, y + k, k == 1 ? SHADOW : 0xA98BFF, k == 1 ? 0.3 : 0.6);
+        return p;
+    }
+
     static void save(Pix p, String name, int k) throws IOException {
         ImageIO.write(p.scale(k), "png", out.resolve(name + ".png").toFile());
         count++;
@@ -603,6 +655,9 @@ public class ClockworkArt {
         save(key(19, KEY_GRAY, 3, true, false), "KeyStepLocked@2x", 4);
 
         for (int i = 0; i < 8; i++) save(arrow(i), "ClockArrow" + i + "@2x", 4);
+        for (int w : new int[]{28, 44, 58}) save(promptKey(w / 2), "PromptKey" + w + "@2x", 4);
+        save(promptMouse(), "PromptMouse@2x", 4);
+        for (var e : PROMPTS.entrySet()) save(promptIcon(e.getValue()), "Prompt" + e.getKey() + "@2x", 4);
 
         save(frame(64, 64, NAVY, M_GOLD, M_COPPER, false), "ClockFrame@2x", 4);
         save(stud(), "ClockRivet@2x", 4);

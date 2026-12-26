@@ -73,6 +73,8 @@ public final class SocialStore {
         public boolean musicOff;
         /** Pull #42: how loud these songs are for them, in percent (music/Loudness). null = never changed. */
         public Integer musicLevel;
+        /** Pull #45: this player turned the key hints at the bottom right off. */
+        public boolean promptsOff;
     }
 
     /** Everything kept per island (by plot id). */

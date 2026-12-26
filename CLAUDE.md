@@ -7,7 +7,8 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Pull #44, version 0.33.1 (Dec 26, 2026, branch pull-44): two repairs: players thrown out by the plate on an island card, and a new island no longer waits behind a delete. See `PULL-44-REPORT.md`.
+- Pull #45, version 0.34.0 (Dec 26, 2026, branch pull-45): key hints at the bottom right that change with what a player is doing, with a switch in My settings. See `PULL-45-REPORT.md`. No planned pull left: the next one comes from Sam's list.
+- Pull #44, version 0.33.1 (Dec 26, 2026, branch pull-44, merged, on Sam's server): two repairs: players thrown out by the plate on an island card, and a new island no longer waits behind a delete. See `PULL-44-REPORT.md`.
 - Pull #43, version 0.33.0 (Dec 26, 2026, branch pull-43): our own songs take turns, the market can have its own, all off until Sam turns them on in `/iadmin music`; their files are in the `Songs` folder beside the server. See `PULL-43-REPORT.md`. No planned pull left: the next one comes from Sam's list.
 - Pull #42, version 0.32.0 (Dec 26, 2026, branch pull-42, merged, on Sam's server): music buttons in My settings (quieter, louder, mute) for the songs of islands, for each player alone. See `PULL-42-REPORT.md`.
 - Pull #41, version 0.31.1 (Dec 26, 2026, branch pull-41, merged, on Sam's server): the final French voice of the trailer, with its own subtitle times. See `PULL-41-REPORT.md`.
@@ -56,7 +57,7 @@ Builds and tests happen on Sam's PC.
   (`notion-get-comments` on each row, `include_resolved` true; `fetch` does not show them). Write every separate wish as its own line in a checklist, and compare that checklist with what was built.
   A row is Done only when every wish in it is built; else it stays open and says what is left. Pull #33 missed 2 comments and 3 lines this way.
 - **SET IN CEMENT (Sam, Dec 26, 2026): a proposal comes with a drawing.** Whenever Claude proposes or adds something that can be seen in the game (a button, color, menu, board, build), it shows a picture of it in the same answer, without being asked.
-  Draw it with `tools/clockwork` in a copy outside the repo, never in the mod itself, and send the picture to Sam.
+  Draw it with `tools/clockwork` in a copy outside the repo, never in the mod itself, and send the picture to Sam. **SET IN CEMENT (Sam, Dec 26, 2026): Sam approves the drawing before anything is built or changed.**
 - **"Lock in cement" (Sam, Dec 26, 2026):** when Sam says this, or "cement", the rule he just gave is written here (made new, or the old one corrected) at once, marked SET IN CEMENT, and holds from then on in every chat.
 - **SET IN CEMENT (Sam, Dec 26, 2026): MEDIA.** every drawing, screenshot, picture, video or audio file (song, sound, voice), made by Claude or uploaded by Sam, in any chat, also goes to the thread called MEDIA: send that thread one message, at the end of the work, with the full path and what each one shows or plays. It keeps copies in `G:\Sky Islands MEDIA`.
 - **SET IN CEMENT (Sam, Dec 26, 2026): FINAL VERSIONS GO TO MEDIA BY THEMSELVES.** The moment Sam approves or locks something that can be seen or heard ("lock it", "locked in", "that's the one"), the thread that made it sends the final file to MEDIA in that same turn, without being asked: full path, what it is, the word FINAL, and which older version it replaces. The older ones stay in the gallery. Then it tells Sam in one line that it's done.
@@ -64,10 +65,12 @@ Builds and tests happen on Sam's PC.
 - **SET IN CEMENT (Sam, Dec 26, 2026): remember the palettes.** Every drawing, build and prefab uses the colors of "The look: Clockwork" below, in a pristine cyberpunk way (clean, neon in purple and teal only, gold and copper frames). Which exact block is which color: `finds/prefabs-scenes.md` in the skill.
 - **SET IN CEMENT (Sam, Dec 26, 2026): threads may work in parallel, never two agents on the same task.** Different threads with different tasks can run at the same time, no need to ask Sam. One task = one thread, one agent, no helpers. Look first who is working (`list_sessions`): when another thread is on the same task, or changing the same files, don't start a second one on it. Pictures and sounds for MEDIA are kept and sent in one message at the end of the work, as the last thing.
 - **SET IN CEMENT (Sam, Dec 26, 2026): Showtime covers EVERY planned pull, one after the other.** About 10 items per pull, and when one is live, start the next at once, until no planned row is left. Don't wait for his test or for a new "Showtime" in between. Rows On hold stay out.
+- **SET IN CEMENT (Sam, Dec 26, 2026): THE WHOLE LOOP, EVERY TIME.** Before coding, check with the other threads that you're up to date (`list_sessions` and how they ended, GitHub, unsaved changes in this folder, the Notion list). Then code it, do the whole Showtime without being asked again, and go again at once when another pull is left. A drawing Sam still has to approve comes first (above).
 - **"Server Portrait" (Sam, Dec 26, 2026):** when Sam says this, in any thread, give the rundown of The Floating Isles in the chat, in English, from what we have at that moment. Order: name, slogan, short description, story and theme, vibe and tone, palette, what players can do,
   what makes it different, who it's for, rules in short, languages and versions, tags, what's ready (logo, banner, trailer, pictures, Discord) and what's missing, and what only Sam can give (address, Discord invite, opening date). Read it fresh, never from memory: Notion "Rules and decisions" (slogan and poems, word for word),
   "The look: Clockwork" below, `discord-features.json`, `whatsnew.json`, the live `rules.txt`, Notion "Road to opening" and "Art list". Only what is on the live server counts as there; mark what Sam hasn't approved, leave a gap where we don't know. It only tells: it posts and changes nothing.
 - **Work with Sam in English (Sam, Dec 26, 2026)**, also when Sam writes in French. Texts for players stay in both languages.
+- **Setup files (Sam, Dec 26, 2026):** collect all the fixes first; make the setup file only once Sam says the list is complete.
 - **How a pull goes (Sam, Dec 25, 2026):**
   1. Ideas: Sam adds one row per idea under "Next pull" in the Notion To-do list (link below).
   2. Design: on "read my list", show a picture of each thing that can be seen in the game, one line of text for the rest. No code yet.
@@ -87,7 +90,7 @@ Builds and tests happen on Sam's PC.
 - A pull that adds or changes something for players also changes `src/main/resources/discord-features.json` (English and French, one
   entry per feature with its own `icon` emoji; `state` ok, soon or off; `since` = the version) and the Notion page "Every feature". No staff tools in that file. The
   mod edits its Discord posts from it at the next start (`social/FeaturePosts.java`), so never post that list by hand.
-- Every Discord channel exists twice, one English and one French (Dec 24, Sam; screenshots apart). Anything the mod posts there takes
+- Every Discord channel exists twice, one English and one French (Dec 24, Sam; screenshots too since Dec 26). Anything the mod posts there takes
   one webhook link per language, and never mixes both languages in a channel.
 - Every in-game list should get a UI menu, not chat text, where possible.
 - Save usage: one thread per job, one agent, no helpers. Read this file, not old chats.
@@ -176,6 +179,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - **A new command** also gets its entry in `src/main/resources/commands.json` (English and French, forms, example): `GuideTest` fails without it. The All commands page reads it.
   And a French name in `lang/fr-commands.txt` (`FrenchCommandsTest`). Register it with `command/OwnCommands`, else another mod can take its name.
 - **A platform players ride:** `RideService.registerPlatform`; where they look is `ride/Hop` (plain Java, `HopTest`), the F key and the line on screen `ride/HopOn`.
+- **The key hints** (Pull #45): `prompts/PromptPlan` says which lines show when (plain Java, `PromptsTest`), `prompts/ActionPrompts` shows them and hides Hytale's own list (`HudComponent.InputBindings`). A new key of ours = a `Hint`, its row in `ActionPromptsHud.ui`, its icon in `ClockworkArt.PROMPTS`.
 - **A key of our own:** a file in `Server/InputActions` + `PlayerInputActionEvent` (`checklist/ChecklistKey`, F10; `command/MenuKey`, I).
 - **Something in the world that one player must see:** shapes of light (`social/BorderWalls`), not particles alone: Sam saw no border for three versions. Draw it first with `BorderPreview.java`.
 - **A question over a page** (are you sure, a warning): `ui/Ask`, with `Group #AskHolder` at the end of the page's frame. While it is up the page ignores its other clicks.
