@@ -475,6 +475,7 @@ Vote for this island => Voter pour cette île
 Top islands => Meilleures îles
 Sky Bounties => Primes du ciel
 Hand in items => Remettre des objets
+Hand in => Remettre
 Bounty ranking => Classement des primes
 Achievements => Succès
 My stats => Mes statistiques

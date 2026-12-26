@@ -27,6 +27,7 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
     /** Widths of the text in SheetRow.ui, with and without a value on the right. */
     private static final int WIDE = 740, NARROW = 530, SIZE = 15;
     private static final int MOST = 200;
+    private static final String HAND = "hand";
     /** No player's name: names have no spaces. */
     private static final String EVERYONE = "every one";
 
@@ -95,7 +96,10 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
         int n = 0;
         for (Sheet.Row r : sheet.rows) {
             if (n >= MOST) break;
-            row(cmd, "#Rows[" + n++ + "]", r);
+            String at = "#Rows[" + n + "]";
+            row(cmd, at, r);
+            if (r.goal() != null && r.goal().ready()) bind(events, at + " #Hand", HAND + n);
+            n++;
         }
         gone = false;   // Back can bring this page again
         OpenPages.keys(cmd, events, player);
@@ -157,6 +161,22 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
             cmd.set(at + " #RewardIcon.ItemId", Clock.item(g.reward()));
             cmd.set(at + " #Reward.Visible", true);
         }
+        if (!g.done() && g.command() != null) {   // gold when there is enough, gray when not
+            cmd.set(at + " #Hand.Text", t("Hand in"));
+            cmd.set(at + " #Hand.Disabled", !g.ready());
+            cmd.set(at + " #Hand.Visible", true);
+        }
+    }
+
+    /** The command of the Hand in key of that line, or null. */
+    private String hand(String action) {
+        if (!action.startsWith(HAND)) return null;
+        try {
+            Sheet.Goal g = sheet.rows.get(Integer.parseInt(action.substring(HAND.length()))).goal();
+            return g != null && g.ready() ? g.command() : null;
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            return null;
+        }
     }
 
     /** Only a name that is in the list, so nothing else ends up behind the command. */
@@ -179,7 +199,7 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
             case "pick" -> picked(data.pick);
             case "prev" -> sheet.page > 1 ? sheet.pageCommand + (sheet.page - 1) : null;
             case "next" -> sheet.page < sheet.pages ? sheet.pageCommand + (sheet.page + 1) : null;
-            default -> null;
+            default -> hand(data.action);
         };
         if (command == null) return;
         gone = true;

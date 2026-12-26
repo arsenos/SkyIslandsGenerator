@@ -19,12 +19,17 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /** Which menu is on the player's screen, and going from one menu to the next. */
 public final class OpenPages {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
+
+    /** How long a command gets to put its own menu up before the old one is closed. A few world steps, too short to notice. */
+    private static final long CLOSE_AFTER_MS = 350;
 
     private OpenPages() {
     }
@@ -41,7 +46,16 @@ public final class OpenPages {
             CommandManager.get().handleCommand(sender, command).whenComplete((v, err) -> {
                 try {
                     World w = player.getWorldUuid() == null ? null : Universe.get().getWorld(player.getWorldUuid());
-                    if (w != null) w.execute(() -> close(player, page));   // after a page the command itself has queued
+                    if (w == null) return;
+                    // Pull #31: not on the next step. A command may need several steps to open its page (Sky Bounties needed two),
+                    // and closing in between left that page with dead buttons.
+                    CompletableFuture.delayedExecutor(CLOSE_AFTER_MS, TimeUnit.MILLISECONDS).execute(() -> {
+                        try {
+                            w.execute(() -> close(player, page));
+                        } catch (RuntimeException ignored) {
+                            // the world is closing
+                        }
+                    });
                 } catch (RuntimeException ignored) {
                     // they left
                 }
