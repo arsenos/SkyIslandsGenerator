@@ -14,5 +14,5 @@ Group {
     Group { Anchor: (Left: 5, Top: 5, Width: 4, Height: 4); Background: (Color: #FFFFFF(0.55)); }
   }
 
-  Label #Text { Style: (...$S.@HintLabel, TextColor: $S.@Name); }
+  Label #Text { FlexWeight: 1; Style: (...$S.@HintLabel, TextColor: $S.@Name, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 12); }
 }

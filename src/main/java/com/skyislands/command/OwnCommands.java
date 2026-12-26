@@ -30,6 +30,7 @@ public final class OwnCommands {
         String name = "?";
         try {
             AbstractCommand c = command.get();
+            FrenchCommands.name(c);   // Pull #31
             name = c.getName();
             OURS.put(name, command);
             plugin.getCommandRegistry().registerCommand(c);
@@ -43,12 +44,25 @@ public final class OwnCommands {
         OURS.forEach((name, command) -> {
             try {
                 if (ours(CommandManager.get().getCommandRegistration().get(name))) return;
-                plugin.getCommandRegistry().registerCommand(command.get());
+                plugin.getCommandRegistry().registerCommand(french(command.get()));
                 LOG.at(Level.INFO).log("[SkyIslands] /" + name + " was taken by another command; it's ours again.");
             } catch (RuntimeException | LinkageError e) {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] /" + name + " belongs to another command.");
             }
         });
+    }
+
+    /** Pull #31: plugin setup. Another mod can set up its commands after our start, so this waits until all of them are ready. */
+    public static void whenAllReady(@Nonnull JavaPlugin plugin) {
+        plugin.getEventRegistry().register(com.hypixel.hytale.server.core.event.events.BootEvent.class, event -> {
+            takeBack(plugin);
+            FrenchCommands.others(plugin);
+        });
+    }
+
+    private static AbstractCommand french(AbstractCommand c) {
+        FrenchCommands.name(c);
+        return c;
     }
 
     static boolean ours(Object command) {

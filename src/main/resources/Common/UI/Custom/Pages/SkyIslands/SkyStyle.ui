@@ -8,7 +8,7 @@ $C = "../../Common.ui";
 @GoldDark = #7A5520;
 @Title = #FFE39A;
 @Name = #FFF3D0;
-@Small = #B9B2E8;
+@Small = #D6D1F7;
 @Night = #04051A;
 @Panel = #12133C;
 @RowColor = #1B1B52;
@@ -16,39 +16,46 @@ $C = "../../Common.ui";
 
 // ---------------------------------------------------------------- texts
 // Never use OutlineColor, in the game it draws a dark box behind every word (Sam, Dec 25, 2026).
-@TitleLabel = LabelStyle(FontName: "Secondary", FontSize: 24, TextColor: @Title, RenderUppercase: true, RenderBold: true, LetterSpacing: 2, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 14);
-@SectionLabel = LabelStyle(FontName: "Secondary", FontSize: 14, TextColor: @Title, RenderUppercase: true, RenderBold: true, LetterSpacing: 1, VerticalAlignment: Center);
-@RowLabel = LabelStyle(FontSize: 15, TextColor: @Name, RenderBold: true, VerticalAlignment: Center);
-@ValueLabel = LabelStyle(FontSize: 15, TextColor: @Title, RenderBold: true, VerticalAlignment: Center);
-@HintLabel = LabelStyle(FontSize: 14, TextColor: @Small, VerticalAlignment: Center);
-@HintWrapLabel = LabelStyle(FontSize: 14, TextColor: @Small, Wrap: true);
-@InfoTitleLabel = LabelStyle(FontName: "Secondary", FontSize: 16, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, TextColor: @Name, VerticalAlignment: Center);
-@StatusLabel = LabelStyle(FontSize: 14, TextColor: #FF9BA9, VerticalAlignment: Center);
+@TitleLabel = LabelStyle(FontName: "Secondary", FontSize: 26, TextColor: @Title, RenderUppercase: true, RenderBold: true, LetterSpacing: 2, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 14);
+@SectionLabel = LabelStyle(FontName: "Secondary", FontSize: 16, TextColor: @Title, RenderUppercase: true, RenderBold: true, LetterSpacing: 1, VerticalAlignment: Center);
+@RowLabel = LabelStyle(FontSize: 17, TextColor: @Name, RenderBold: true, VerticalAlignment: Center);
+@ValueLabel = LabelStyle(FontSize: 17, TextColor: @Title, RenderBold: true, VerticalAlignment: Center);
+@HintLabel = LabelStyle(FontSize: 16, TextColor: @Small, VerticalAlignment: Center);
+@HintWrapLabel = LabelStyle(FontSize: 16, TextColor: @Small, Wrap: true);
+@InfoTitleLabel = LabelStyle(FontName: "Secondary", FontSize: 18, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, TextColor: @Name, VerticalAlignment: Center);
+@StatusLabel = LabelStyle(FontSize: 16, TextColor: #FF9BA9, VerticalAlignment: Center);
 
 // ---------------------------------------------------------------- keys (buttons)
 // The text moves with the key: it sits at the start (pointed at, 4 higher), the center, or the end (pressed, 4 lower) of a
 // box that is a little taller than one line.
-@KeyLabel = LabelStyle(FontName: "Secondary", FontSize: 15, TextColor: #FFFFFF, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9);
+@KeyLabel = LabelStyle(FontName: "Secondary", FontSize: 17, TextColor: #FFF8E4, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9);
 @KeyUp = LabelStyle(...@KeyLabel, VerticalAlignment: Start);
 @KeyDown = LabelStyle(...@KeyLabel, VerticalAlignment: End, TextColor: #E6E0FF);
-@KeyOff = LabelStyle(...@KeyLabel, TextColor: #8F8BC0);
-@SmallKeyLabel = LabelStyle(...@KeyLabel, FontSize: 12, LetterSpacing: 0, MinShrinkTextToFitFontSize: 8);
+@KeyOff = LabelStyle(...@KeyLabel, TextColor: #B5B1DC);
+@SmallKeyLabel = LabelStyle(...@KeyLabel, FontSize: 14, LetterSpacing: 0, MinShrinkTextToFitFontSize: 8);
 @SmallKeyUp = LabelStyle(...@SmallKeyLabel, VerticalAlignment: Start);
 @SmallKeyDown = LabelStyle(...@SmallKeyLabel, VerticalAlignment: End, TextColor: #E6E0FF);
-@SmallKeyOff = LabelStyle(...@SmallKeyLabel, TextColor: #8F8BC0);
+@SmallKeyOff = LabelStyle(...@SmallKeyLabel, TextColor: #B5B1DC);
+// gold is bright, so its words are dark
+@GoldKeyLabel = LabelStyle(...@KeyLabel, TextColor: #12133C);
+@GoldKeyUp = LabelStyle(...@KeyUp, TextColor: #12133C);
+@GoldKeyDown = LabelStyle(...@KeyDown, TextColor: #12133C);
+@GoldSmallKeyLabel = LabelStyle(...@SmallKeyLabel, TextColor: #12133C);
+@GoldSmallKeyUp = LabelStyle(...@SmallKeyUp, TextColor: #12133C);
+@GoldSmallKeyDown = LabelStyle(...@SmallKeyDown, TextColor: #12133C);
 
 @KeyLocked = PatchStyle(TexturePath: "KeyLocked.png", HorizontalBorder: 30, VerticalBorder: 14);
 @SmallKeyLocked = PatchStyle(TexturePath: "KeySmallLocked.png", HorizontalBorder: 30, VerticalBorder: 12);
 
-// Gold: the main action, and buying
+// Pull #31, the color says what a key does. Teal: another page of the menu, also Back. Purple: takes you somewhere. Copper: does it right
+// away. Gold: create, save, and the picked tab. Red: delete, danger. Green: on. Off: off, but it can be pressed.
 @GoldKeyStyle = TextButtonStyle(
-  Default: (Background: (TexturePath: "KeyGold.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
-  Hovered: (Background: (TexturePath: "KeyGoldHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
-  Pressed: (Background: (TexturePath: "KeyGoldPressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyDown),
+  Default: (Background: (TexturePath: "KeyGold.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @GoldKeyLabel),
+  Hovered: (Background: (TexturePath: "KeyGoldHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @GoldKeyUp),
+  Pressed: (Background: (TexturePath: "KeyGoldPressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @GoldKeyDown),
   Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
   Sounds: $C.@ButtonSounds,
 );
-// Purple: travel, and going from one page to another
 @PurpleKeyStyle = TextButtonStyle(
   Default: (Background: (TexturePath: "KeyPurple.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
   Hovered: (Background: (TexturePath: "KeyPurpleHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
@@ -56,7 +63,6 @@ $C = "../../Common.ui";
   Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
   Sounds: $C.@ButtonSounds,
 );
-// Teal: friendly actions
 @TealKeyStyle = TextButtonStyle(
   Default: (Background: (TexturePath: "KeyTeal.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
   Hovered: (Background: (TexturePath: "KeyTealHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
@@ -64,7 +70,6 @@ $C = "../../Common.ui";
   Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
   Sounds: $C.@ButtonSounds,
 );
-// Red: danger
 @RedKeyStyle = TextButtonStyle(
   Default: (Background: (TexturePath: "KeyRed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
   Hovered: (Background: (TexturePath: "KeyRedHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
@@ -72,10 +77,31 @@ $C = "../../Common.ui";
   Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
   Sounds: $C.@ButtonsCancel,
 );
+@CopperKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyCopper.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
+  Hovered: (Background: (TexturePath: "KeyCopperHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
+  Pressed: (Background: (TexturePath: "KeyCopperPressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyDown),
+  Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
+  Sounds: $C.@ButtonSounds,
+);
+@GreenKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyGreen.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
+  Hovered: (Background: (TexturePath: "KeyGreenHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
+  Pressed: (Background: (TexturePath: "KeyGreenPressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyDown),
+  Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
+  Sounds: $C.@ButtonSounds,
+);
+@OffKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyOff.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyLabel),
+  Hovered: (Background: (TexturePath: "KeyOffHovered.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyUp),
+  Pressed: (Background: (TexturePath: "KeyOffPressed.png", HorizontalBorder: 30, VerticalBorder: 14), LabelStyle: @KeyDown),
+  Disabled: (Background: @KeyLocked, LabelStyle: @KeyOff),
+  Sounds: $C.@ButtonSounds,
+);
 @SmallGoldKeyStyle = TextButtonStyle(
-  Default: (Background: (TexturePath: "KeySmallGold.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyLabel),
-  Hovered: (Background: (TexturePath: "KeySmallGoldHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyUp),
-  Pressed: (Background: (TexturePath: "KeySmallGoldPressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyDown),
+  Default: (Background: (TexturePath: "KeySmallGold.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @GoldSmallKeyLabel),
+  Hovered: (Background: (TexturePath: "KeySmallGoldHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @GoldSmallKeyUp),
+  Pressed: (Background: (TexturePath: "KeySmallGoldPressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @GoldSmallKeyDown),
   Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
   Sounds: $C.@ButtonSounds,
 );
@@ -100,26 +126,57 @@ $C = "../../Common.ui";
   Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
   Sounds: $C.@ButtonsCancel,
 );
+@SmallCopperKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeySmallCopper.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyLabel),
+  Hovered: (Background: (TexturePath: "KeySmallCopperHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyUp),
+  Pressed: (Background: (TexturePath: "KeySmallCopperPressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyDown),
+  Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
+  Sounds: $C.@ButtonSounds,
+);
+@SmallGreenKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeySmallGreen.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyLabel),
+  Hovered: (Background: (TexturePath: "KeySmallGreenHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyUp),
+  Pressed: (Background: (TexturePath: "KeySmallGreenPressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyDown),
+  Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
+  Sounds: $C.@ButtonSounds,
+);
+@SmallOffKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeySmallOff.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyLabel),
+  Hovered: (Background: (TexturePath: "KeySmallOffHovered.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyUp),
+  Pressed: (Background: (TexturePath: "KeySmallOffPressed.png", HorizontalBorder: 30, VerticalBorder: 12), LabelStyle: @SmallKeyDown),
+  Disabled: (Background: @SmallKeyLocked, LabelStyle: @SmallKeyOff),
+  Sounds: $C.@ButtonSounds,
+);
+
 
 @GoldKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @GoldKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
 @PurpleKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @PurpleKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
 @TealKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @TealKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
 @RedKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @RedKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
+@CopperKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @CopperKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
+@GreenKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @GreenKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
+@OffKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @OffKeyStyle; Anchor: (...@Anchor, Height: 60); Padding: (Horizontal: 34, Top: 13, Bottom: 19); Text: @Text; };
 @SmallGoldKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallGoldKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
 @SmallPurpleKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallPurpleKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
 @SmallTealKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallTealKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
 @SmallRedKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallRedKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
+@SmallCopperKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallCopperKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
+@SmallGreenKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallGreenKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
+@SmallOffKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @SmallOffKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 29, Top: 10, Bottom: 16); Text: @Text; };
 
 // Square keys for short things: -, +, ?, <, >, OK, X, a page number. No rivets, so they can be narrow.
-@StepLabel = LabelStyle(...@KeyLabel, FontSize: 14, LetterSpacing: 0, MinShrinkTextToFitFontSize: 9);
+@StepLabel = LabelStyle(...@KeyLabel, FontSize: 16, LetterSpacing: 0, MinShrinkTextToFitFontSize: 9);
 @StepUp = LabelStyle(...@StepLabel, VerticalAlignment: Start);
 @StepDown = LabelStyle(...@StepLabel, VerticalAlignment: End, TextColor: #E6E0FF);
-@StepOff = LabelStyle(...@StepLabel, TextColor: #8F8BC0);
+@StepOff = LabelStyle(...@StepLabel, TextColor: #B5B1DC);
+@GoldStepLabel = LabelStyle(...@StepLabel, TextColor: #12133C);
+@GoldStepUp = LabelStyle(...@StepUp, TextColor: #12133C);
+@GoldStepDown = LabelStyle(...@StepDown, TextColor: #12133C);
 @StepLocked = PatchStyle(TexturePath: "KeyStepLocked.png", HorizontalBorder: 16, VerticalBorder: 12);
 @StepGoldKeyStyle = TextButtonStyle(
-  Default: (Background: (TexturePath: "KeyStepGold.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepLabel),
-  Hovered: (Background: (TexturePath: "KeyStepGoldHovered.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepUp),
-  Pressed: (Background: (TexturePath: "KeyStepGoldPressed.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepDown),
+  Default: (Background: (TexturePath: "KeyStepGold.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @GoldStepLabel),
+  Hovered: (Background: (TexturePath: "KeyStepGoldHovered.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @GoldStepUp),
+  Pressed: (Background: (TexturePath: "KeyStepGoldPressed.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @GoldStepDown),
   Disabled: (Background: @StepLocked, LabelStyle: @StepOff),
   Sounds: $C.@ButtonSounds,
 );
@@ -144,20 +201,44 @@ $C = "../../Common.ui";
   Disabled: (Background: @StepLocked, LabelStyle: @StepOff),
   Sounds: $C.@ButtonsCancel,
 );
+@StepCopperKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyStepCopper.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepLabel),
+  Hovered: (Background: (TexturePath: "KeyStepCopperHovered.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepUp),
+  Pressed: (Background: (TexturePath: "KeyStepCopperPressed.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepDown),
+  Disabled: (Background: @StepLocked, LabelStyle: @StepOff),
+  Sounds: $C.@ButtonSounds,
+);
+@StepGreenKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyStepGreen.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepLabel),
+  Hovered: (Background: (TexturePath: "KeyStepGreenHovered.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepUp),
+  Pressed: (Background: (TexturePath: "KeyStepGreenPressed.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepDown),
+  Disabled: (Background: @StepLocked, LabelStyle: @StepOff),
+  Sounds: $C.@ButtonSounds,
+);
+@StepOffKeyStyle = TextButtonStyle(
+  Default: (Background: (TexturePath: "KeyStepOff.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepLabel),
+  Hovered: (Background: (TexturePath: "KeyStepOffHovered.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepUp),
+  Pressed: (Background: (TexturePath: "KeyStepOffPressed.png", HorizontalBorder: 16, VerticalBorder: 12), LabelStyle: @StepDown),
+  Disabled: (Background: @StepLocked, LabelStyle: @StepOff),
+  Sounds: $C.@ButtonSounds,
+);
 @StepGoldKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepGoldKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
 @StepPurpleKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepPurpleKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
 @StepTealKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepTealKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
 @StepRedKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepRedKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
+@StepCopperKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepCopperKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
+@StepGreenKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepGreenKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
+@StepOffKey = TextButton { @Anchor = Anchor(); @Text = ""; Style: @StepOffKeyStyle; Anchor: (...@Anchor, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: @Text; };
 
 // The X in the top right corner of every page: closes the menu (ui/OpenPages.keys binds it, and #Back at the bottom).
-@CloseKey = TextButton { Style: @StepPurpleKeyStyle; Anchor: (Right: 30, Top: 62, Width: 48, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: "X"; };
+@CloseKey = TextButton { Style: @StepTealKeyStyle; Anchor: (Right: 30, Top: 62, Width: 48, Height: 46); Padding: (Horizontal: 10, Top: 10, Bottom: 16); Text: "X"; };
 
 // ---------------------------------------------------------------- text fields, dropdowns, sliders, scrollbars
 // Hytale draws the letters and the cursor of a text field itself: only the box around them is ours.
 @ClockTextField = TextField {
   @Anchor = Anchor();
   Style: InputFieldStyle(TextColor: @Name);
-  PlaceholderStyle: InputFieldStyle(TextColor: #8F8BC0);
+  PlaceholderStyle: InputFieldStyle(TextColor: #B5B1DC);
   Background: (TexturePath: "ClockField.png", Border: 10);
   Anchor: (...@Anchor, Height: 38);
   Padding: (Horizontal: 12);
@@ -167,7 +248,7 @@ $C = "../../Common.ui";
 @ClockTextBox = MultilineTextField {
   @Anchor = Anchor();
   Style: InputFieldStyle(TextColor: @Name);
-  PlaceholderStyle: InputFieldStyle(TextColor: #8F8BC0);
+  PlaceholderStyle: InputFieldStyle(TextColor: #B5B1DC);
   Background: (TexturePath: "ClockField.png", Border: 10);
   Anchor: (...@Anchor, Height: 108);
   Padding: (Horizontal: 12, Vertical: 9);

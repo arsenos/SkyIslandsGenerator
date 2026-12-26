@@ -144,7 +144,7 @@ public final class ReportCommands {
             say(ctx, "Use a report number, like /reports view 3.");
             return;
         }
-        switch (action.trim().toLowerCase(Locale.ROOT)) {
+        switch (com.skyislands.command.FrenchCommands.word(action).trim().toLowerCase(Locale.ROOT)) {
             case "list", "page" -> list(ctx, id);
             case "view", "show", "info" -> view(ctx, id);
             case "tp", "goto", "go" -> tp(ctx, staff, id);

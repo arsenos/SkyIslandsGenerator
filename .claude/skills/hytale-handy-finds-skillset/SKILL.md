@@ -1,13 +1,33 @@
 ---
 name: hytale-handy-finds-skillset
-description: Checked Hytale server facts for this mod (class, method and event names, .ui rules, pictures, economy, moderation, blocks, other mods, build and tests). Use before writing or checking Hytale plugin code, .ui files or assets in this repo.
+description: Checked Hytale server facts for this mod (class, method and event names, .ui rules, pictures, economy, moderation, blocks, other mods, build and tests), and the short list 'How Sam works'. Use at the start of any job in this repo, and before writing or checking Hytale plugin code, .ui files or assets.
 ---
 
 # HytaleHandyFindsSkillset
 
-An index. Read "Traps everywhere", then **only the category you need**. Don't read them all.
+An index. Read "How Sam works" and "Traps everywhere", then **only the category you need**. Don't read them all.
 
 Checked on **Hytale server 0.8.3** (revision 0c944668). After a Hytale update, check a name again before trusting it.
+
+## How Sam works
+
+Sam's rules, Dec 25, 2026. They win over older notes.
+
+- **Pulls:** Pull N = PR #N. One branch, one merge per batch, one agent. About 10 items at most, then Sam types `/clear`. A bigger list is split into several pulls; nothing is dropped.
+- **One pull at a time:** Sam tests it in the game before the next list starts.
+- **Order:** check in Hytale's files, then code, then build and test on the test copy (`C:\SkyIslandsTestRun`). Never code a guess about Hytale.
+  Skip the full test copy only when a change is just words or colors. The build and the automatic tests still run.
+- **MBBSR** (was PMBBSR; the old name means the same), only when Sam types it: merge only the last pull, back up the server, build, swap, restart (stop it cleanly first), check the log, tell Sam to hop in.
+  If players are on, ask first.
+- **Players' texts** in English and French. Lists are menus, not chat text. Clockwork style for every visual (`CLAUDE.md`).
+- **Each pull:** a full PR description in plain words, and a `/testlist` line per change.
+- **Once per pull, when it goes on the server** (not at every change): update Notion and the Discord feature text (`discord-features.json`, English and French). Never tick Sam's own test lines.
+- **Effort:** high; extra high on a second try at a fix.
+- **Questions:** pick a sensible default and say which. Ask only what is really Sam's call, one question at a time. Sam answers right in your session, not through another chat.
+- **Answers:** short, in simple full words, with a short recap (Sam forgets fast). "Whats up" = what is running, what waits on Sam, what's next.
+- **Usage:** quiet output, `/compact` after each part, suggest `/clear` between jobs.
+- **Never:** suggest anything for after the opening, put game files on GitHub, or have the bot token in a chat.
+- **Finding a file on Sam's PC:** `es -n 20 <name>` (Everything). It finds names only, not text inside files.
 
 ## Categories
 
@@ -22,6 +42,7 @@ Checked on **Hytale server 0.8.3** (revision 0c944668). After a Hytale update, c
 | [finds/blocks-assets.md](finds/blocks-assets.md) | Block names, NPC roles, particles (system or spawner), how `Assets.zip` is laid out | `worldgen/BlockPalette`, `eggs`, `ArrivalService` (landing sparkles), `src/main/resources/Server` |
 | [finds/other-mods.md](finds/other-mods.md) | What the installed mods do and how we may use them | everything reached by reflection |
 | [finds/build-tests.md](finds/build-tests.md) | Build, tests, looking a name up fast, decompiling | `tools/pull-22-tests`, `build.gradle` |
+| [finds/models-blender.md](finds/models-blender.md) | Blockbench, Blender, limits of a `.blockymodel` | models in `src/main/resources/Common` |
 | [friend-from-zip/README-FROM-A-FRIEND.md](friend-from-zip/README-FROM-A-FRIEND.md) | Notes from a friend's zip (Dec 25, 2026). **From a friend, not checked.** Notes only, nothing run | nothing yet |
 
 ## Marks

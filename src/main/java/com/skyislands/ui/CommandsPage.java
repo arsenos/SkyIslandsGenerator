@@ -118,7 +118,7 @@ public final class CommandsPage extends InteractiveCustomUIPage<CommandsPage.Dat
             if (!guide.in(e, group) || !guide.may(player, e)) continue;
             String at = "#Rows[" + n++ + "]";
             cmd.append("#Rows", UI + "CommandRow.ui");
-            cmd.set(at + " #Name.Text", e.name());
+            cmd.set(at + " #Name.Text", e.name(fr));
             cmd.set(at + " #Info.Text", e.about(fr));
             bind(events, at + " #Pick", "more:" + k);
             String key = at + (e.forms().get(0).ready() ? " #Run" : " #Write");
@@ -135,7 +135,7 @@ public final class CommandsPage extends InteractiveCustomUIPage<CommandsPage.Dat
         if (shown == null) return;
         boolean fr = Fr.isFrench(player);
         int k = guide.entries().indexOf(shown);
-        cmd.set("#PopName.Text", shown.name());
+        cmd.set("#PopName.Text", shown.name(fr));
         cmd.set("#PopAbout.Text", shown.about(fr));
         cmd.set("#PopMore.Text", shown.more(fr));
         cmd.set("#PopHint.Text", sure < 0 ? "" : t("Are you sure? Press the red key to do it."));
@@ -146,7 +146,7 @@ public final class CommandsPage extends InteractiveCustomUIPage<CommandsPage.Dat
             cmd.append("#Forms", UI + "CommandForm.ui");
             cmd.set(at + " #Form.Text", shown.shown(f, fr));
             String what = fr ? f.fr() : f.en();
-            cmd.set(at + " #What.Text", what.isEmpty() ? shown.about(fr) : what);
+            cmd.set(at + " #What.Text", what.isEmpty() ? shown.about(fr) : fr ? com.skyislands.command.FrenchCommands.in(what) : what);
             boolean red = sure == n;
             String key = at + (!f.ready() ? " #Write" : red ? " #Sure" : " #Run");
             cmd.set(key + ".Text", t(!f.ready() ? "Write in the chat" : red ? "Yes, do it" : "Run"));
@@ -160,13 +160,13 @@ public final class CommandsPage extends InteractiveCustomUIPage<CommandsPage.Dat
         for (int i = 0; i < words.size(); i++) note(cmd, "#Words", i, words.get(i).shown(), words.get(i).means());
         cmd.clear("#Notes");
         int i = 0;
-        if (!shown.example().isEmpty()) note(cmd, "#Notes", i++, t("For example"), shown.example());
-        if (!shown.also().isEmpty()) note(cmd, "#Notes", i++, t("Same as"), shown.also());
+        if (!shown.example().isEmpty()) note(cmd, "#Notes", i++, t("For example"), shown.example(fr));
+        if (!shown.also().isEmpty()) note(cmd, "#Notes", i++, t("Same as"), shown.also(fr));
         note(cmd, "#Notes", i, t("Who can use it"), shown.who(fr));
     }
 
     private static void note(UICommandBuilder cmd, String in, int i, String word, String means) {
-        cmd.append(in, UI + (TextFit.lines(means, 15, 640) > 1 ? "CommandNoteTall.ui" : "CommandNote.ui"));
+        cmd.append(in, UI + (TextFit.lines(means, 17, 640) > 1 ? "CommandNoteTall.ui" : "CommandNote.ui"));
         cmd.set(in + "[" + i + "] #Word.Text", word);
         cmd.set(in + "[" + i + "] #Means.Text", means);
     }
@@ -215,7 +215,7 @@ public final class CommandsPage extends InteractiveCustomUIPage<CommandsPage.Dat
         if (!f.ready()) {
             gone = true;
             OpenPages.close(player, this);
-            player.getPacketHandler().write(new OpenChatWithCommand(f.start()));
+            player.getPacketHandler().write(new OpenChatWithCommand(e.start(f, Fr.isFrench(player))));
         } else if (e.ask() && sure != n) {
             show(e, n);
         } else {

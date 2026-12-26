@@ -223,7 +223,7 @@ public final class Ranks {
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             PlayerRef target = ctx.get(player);
-            String r = ctx.get(rank).strip().toLowerCase(Locale.ROOT);
+            String r = com.skyislands.command.FrenchCommands.word(ctx.get(rank)).strip().toLowerCase(Locale.ROOT);
             boolean mod = r.startsWith("mod");
             boolean admin = r.startsWith("admin");
             if (!mod && !admin && !r.startsWith("starter") && !r.startsWith("player")) {

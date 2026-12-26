@@ -294,7 +294,7 @@ public final class IslandProtectCommands {
                 IslandCommand.say(ctx, "There's no setting called " + ctx.get(setting) + ". Pick one of: " + settingList() + ".");
                 return;
             }
-            Boolean on = switch (ctx.get(value).trim().toLowerCase(Locale.ROOT)) {
+            Boolean on = switch (FrenchCommands.word(ctx.get(value)).trim().toLowerCase(Locale.ROOT)) {
                 case "on", "true", "yes", "allow", "1" -> Boolean.TRUE;
                 case "off", "false", "no", "deny", "0" -> Boolean.FALSE;
                 default -> null;
@@ -350,7 +350,7 @@ public final class IslandProtectCommands {
             IslandCommand.say(ctx, err != null ? err : "Walls of golden light show the edge for 10 seconds.");
             com.skyislands.protect.ProtectionConfig cfg = com.skyislands.protect.ProtectionConfig.get();
             if (cfg.buildOnlyInClaims()) {
-                IslandCommand.say(ctx, "Outside protected areas nobody but admins builds, except in a strip shared with a partner (/island partner).");
+                IslandCommand.say(ctx, "Outside protected areas nobody but admins builds, except in a strip shared with an ally (/island ally).");
             }
         }
 

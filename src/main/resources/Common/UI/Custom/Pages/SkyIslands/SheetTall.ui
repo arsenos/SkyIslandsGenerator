@@ -13,7 +13,7 @@ Group {
   Group {
     LayoutMode: Left;
     Anchor: (Left: 46, Right: 24, Top: 2, Height: 60);
-    Label #Text { FlexWeight: 1; Style: (...$S.@HintWrapLabel, FontSize: 15, TextColor: $S.@Name, VerticalAlignment: Center); }
+    Label #Text { FlexWeight: 1; Style: (...$S.@HintWrapLabel, FontSize: 17, TextColor: $S.@Name, VerticalAlignment: Center); }
     Label #Right { Anchor: (Width: 200, Left: 10); Style: (...$S.@ValueLabel, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9); Visible: false; }
   }
 }

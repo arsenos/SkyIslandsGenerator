@@ -124,21 +124,11 @@ public final class MarketCommand extends AbstractCommandCollection {
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             StallGrid g = MarketService.ensureGrid();
-            List<MarketService.Stall> all = MarketService.allStalls();
             if (g == null) {
                 say(ctx, "The " + MarketService.ISLAND + " isn't ready yet. Try again in a minute.");
                 return;
             }
-            // Pull #25: a page, and all stalls instead of the first 20
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Market stalls").sign(com.skyislands.ui.Sheet.Sign.MARKET).progress(all.size(), g.count())
-                    .hint(all.isEmpty() ? "None yet. /market claim takes one." : "Browse one: /market shop <number>. Get there: /i market.")
-                    .go("Go to the market", "island market");
-            double[] pos = MarketService.position(player);
-            for (MarketService.Stall s : all) {
-                sheet.line(com.skyislands.ui.Sheet.Gem.TEAL, "#" + (s.index + 1) + " " + s.ownerName + ": " + s.prices.size()
-                        + (s.prices.size() == 1 ? " offer" : " offers"), MarketService.where(g, s.index, pos));
-            }
-            sheet.open(ctx);
+            StallsPage.open(player, ref, store);   // Pull #31: every stall as a small stall
         }
     }
 
@@ -273,7 +263,7 @@ public final class MarketCommand extends AbstractCommandCollection {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            if (ctx.get(action).trim().equalsIgnoreCase("release")) say(ctx, MarketService.release(ctx.get(number)));
+            if (com.skyislands.command.FrenchCommands.word(ctx.get(action)).trim().equalsIgnoreCase("release")) say(ctx, MarketService.release(ctx.get(number)));
             else say(ctx, "Usage: /iadmin market release <stall number>");
         }
     }
@@ -292,7 +282,7 @@ public final class MarketCommand extends AbstractCommandCollection {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String a = ctx.get(action).trim().toLowerCase(Locale.ROOT);
+            String a = com.skyislands.command.FrenchCommands.word(ctx.get(action)).trim().toLowerCase(Locale.ROOT);
             switch (a) {
                 case "release" -> {
                     if (!ctx.provided(number)) {

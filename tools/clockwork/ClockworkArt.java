@@ -17,8 +17,10 @@ public class ClockworkArt {
             BRASS = 0xB8862F, PURPLE = 0x7A4FE0, TEAL = 0x4FD1D9, NAVY = 0x12133C, ROW = 0x1B1B52, SELECTED = 0x33258A,
             SHADOW = 0x04051A, NAME = 0xFFF3D0, SMALL_TEXT = 0xB9B2E8;
     /** face, light strip, side */
-    static final int[] KEY_PURPLE = {0x7B4DF0, 0xA98BFF, 0x3D2196}, KEY_TEAL = {0x17A3B0, 0x7DF0EE, 0x0A515E},
-            KEY_GOLD = {0xE8A92F, 0xFFE39A, 0x8A5312}, KEY_RED = {0xD9435E, 0xFF9BA9, 0x7A1830}, KEY_GRAY = {0x3A3768, 0x5D5A94, 0x1C1A40};
+    static final int[] KEY_PURPLE = {0x5A2FC8, 0xA98BFF, 0x2C1675}, KEY_TEAL = {0x0A626D, 0x5FD6D8, 0x06363E},
+            KEY_GOLD = {0xE8A92F, 0xFFE39A, 0x8A5312}, KEY_RED = {0xA82239, 0xFF9BA9, 0x5A0F22}, KEY_GRAY = {0x3A3768, 0x5D5A94, 0x1C1A40},
+            // Pull #31: copper = does it right away, green = on, off = the gray key of something that is off
+            KEY_COPPER = {0x9A4B1E, 0xF0A878, 0x4F230C}, KEY_GREEN = {0x1B6B33, 0x8FE6A0, 0x0C3819}, KEY_OFF = {0x474475, 0x8E8ACB, 0x232048};
     /** light edge, face, dark edge */
     static final int[] M_GOLD = {GOLD_LIGHT, GOLD, GOLD_DARK}, M_COPPER = {0xEBA877, COPPER, COPPER_DARK}, M_BRASS = {0xE3BE72, BRASS, 0x5E4212},
             M_IRON = {0x8481B8, 0x4A477C, 0x24224C};
@@ -203,7 +205,7 @@ public class ClockworkArt {
         int face = k[0], strip = k[1], dark = k[2];
         int[] gold = state == 3 ? new int[]{0x77749F, 0x55527F, 0x2C2A52} : new int[]{GOLD_LIGHT, GOLD, GOLD_DARK};
         if (state == 1) {
-            face = mix(face, strip, 0.38);
+            face = mix(face, strip, 0.2);   // not more, or the words get hard to read
             strip = mix(strip, 0xFFFFFF, 0.45);
             gold = new int[]{0xFFF7D8, 0xF3C765, 0x9A6E2C};
         }
@@ -558,6 +560,29 @@ public class ClockworkArt {
     static Path out;
     static int count;
 
+    /** Pull #31: a gold arrow, 0 = up (north), then clockwise in steps of 45 degrees. */
+    static Pix arrow(int way) {
+        Pix p = new Pix(13, 13);
+        String[] up = {"......#......", ".....###.....", "....#####....", "...#######...", "..#########..", ".....###.....", ".....###.....", ".....###.....", ".....###.....", ".....###.....", "............."};
+        String[] corner = {".............", "....#######..", ".....######..", "......#####..", ".....######..", "....#######..", "...#####.##..", "..#####...#..", ".#####.......", "..###........", "...#........."};
+        String[] g = way % 2 == 0 ? up : corner;
+        for (int y = 0; y < g.length; y++) for (int x = 0; x < 13; x++) {
+            if (g[y].charAt(x) != '#') continue;
+            int a = x, b = y + 1;
+            for (int k = 0; k < way / 2; k++) {
+                int n = 12 - b;
+                b = a;
+                a = n;
+            }
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if (a + d[0] >= 0 && a + d[0] < 13 && b + d[1] >= 0 && b + d[1] < 13 && !ARROW.contains(way + ":" + (a + d[0]) + ":" + (b + d[1]))) p.set(a + d[0], b + d[1], SHADOW);
+            ARROW.add(way + ":" + a + ":" + b);
+            p.set(a, b, y < 3 ? GOLD_LIGHT : GOLD);
+        }
+        return p;
+    }
+
+    private static final java.util.Set<String> ARROW = new java.util.HashSet<>();
+
     static void save(Pix p, String name, int k) throws IOException {
         ImageIO.write(p.scale(k), "png", out.resolve(name + ".png").toFile());
         count++;
@@ -566,9 +591,9 @@ public class ClockworkArt {
     public static void main(String[] args) throws IOException {
         out = Path.of(args.length > 0 ? args[0] : "src/main/resources/Common/UI/Custom/Pages/SkyIslands");
         Files.createDirectories(out);
-        String[] names = {"Purple", "Teal", "Gold", "Red"}, states = {"", "Hovered", "Pressed"};
-        int[][] keys = {KEY_PURPLE, KEY_TEAL, KEY_GOLD, KEY_RED};
-        for (int i = 0; i < 4; i++) for (int s = 0; s < 3; s++) {
+        String[] names = {"Purple", "Teal", "Gold", "Red", "Copper", "Green", "Off"}, states = {"", "Hovered", "Pressed"};
+        int[][] keys = {KEY_PURPLE, KEY_TEAL, KEY_GOLD, KEY_RED, KEY_COPPER, KEY_GREEN, KEY_OFF};
+        for (int i = 0; i < keys.length; i++) for (int s = 0; s < 3; s++) {
             save(key(26, keys[i], s, false), "Key" + names[i] + states[s] + "@2x", 4);
             save(key(19, keys[i], s, true), "KeySmall" + names[i] + states[s] + "@2x", 4);
             save(key(19, keys[i], s, true, false), "KeyStep" + names[i] + states[s] + "@2x", 4);
@@ -576,6 +601,8 @@ public class ClockworkArt {
         save(key(26, KEY_GRAY, 3, false), "KeyLocked@2x", 4);
         save(key(19, KEY_GRAY, 3, true), "KeySmallLocked@2x", 4);
         save(key(19, KEY_GRAY, 3, true, false), "KeyStepLocked@2x", 4);
+
+        for (int i = 0; i < 8; i++) save(arrow(i), "ClockArrow" + i + "@2x", 4);
 
         save(frame(64, 64, NAVY, M_GOLD, M_COPPER, false), "ClockFrame@2x", 4);
         save(stud(), "ClockRivet@2x", 4);
@@ -651,7 +678,9 @@ public class ClockworkArt {
     static void cards() throws IOException {
         for (String[] m : MOODS) {
             int mood = Integer.parseInt(m[1], 16);
-            card("CardBig_" + m[0], mood, m[2], m[3]);
+            for (int i = 0; i < CARD_HEIGHTS.length; i++) card("CardBig_" + m[0] + "_" + i, mood, m[2], m[3], CARD_HEIGHTS[i]);
+            int face = mix(mood, SHADOW, 0.5);
+            save(badge(110, 17, face, mix(mood, 0xFFFFFF, 0.35), mix(mood, SHADOW, 0.78)), "CardBadge_" + m[0], 4);
             save(bar(115, 28, 22, mood, medallion(26, mood, m[3])), "CardSmall_" + m[0], 4);
             Pix o = new Pix(32, 32);
             o.put(medallion(26, mood, m[3]), 3, 3);
@@ -659,12 +688,14 @@ public class ClockworkArt {
         }
         save(bar(250, 20, 20, 0x4FD1D9, gear(MINI_BAR, 0, M_GOLD, C_TEAL)), "ChatLine", 4);
         save(nobody(), "AvatarNobody", 2);
-        charFrame("CharFrame_GOLDEN", M_GOLD, C_RED, 0xD9A441);
-        charFrame("CharFrame_WOODEN", new int[]{0xD9A06A, 0x9C673A, 0x50311A}, C_GOLD, 0x8E5E34);
-        charFrame("CharFrame_STONE", new int[]{0xD3DAE6, 0x8B93A3, 0x474E5E}, C_PURPLE, 0x8B93A3);
-        charFrame("CharFrame_LEAFY", new int[]{0xA9E8A6, 0x4C9A55, 0x1E5430}, C_GOLD, 0x4C9A55);
-        charFrame("CharFrame_CRYSTAL", new int[]{0xE6FBFF, 0x6FC9F2, 0x1F5F8A}, C_TEAL, 0x6FC9F2);
-        charFrame("CharFrame_CLOUDY", new int[]{0xFFFFFF, 0xDCE9F5, 0x8499BC}, C_PURPLE, 0xDCE9F5);
+        save(roof(0x0A626D, 0xF6E3A8), "StallRoof", 4);
+        save(roof(0x9A4B1E, 0xF6E3A8), "StallRoofMine", 4);
+        for (int i = 0; i < CARD_HEIGHTS.length; i++) charFrame("CharFrame_GOLDEN_" + i, M_GOLD, C_RED, 0xD9A441, CARD_HEIGHTS[i]);
+        for (int i = 0; i < CARD_HEIGHTS.length; i++) charFrame("CharFrame_WOODEN_" + i, new int[]{0xD9A06A, 0x9C673A, 0x50311A}, C_GOLD, 0x8E5E34, CARD_HEIGHTS[i]);
+        for (int i = 0; i < CARD_HEIGHTS.length; i++) charFrame("CharFrame_STONE_" + i, new int[]{0xD3DAE6, 0x8B93A3, 0x474E5E}, C_PURPLE, 0x8B93A3, CARD_HEIGHTS[i]);
+        for (int i = 0; i < CARD_HEIGHTS.length; i++) charFrame("CharFrame_LEAFY_" + i, new int[]{0xA9E8A6, 0x4C9A55, 0x1E5430}, C_GOLD, 0x4C9A55, CARD_HEIGHTS[i]);
+        for (int i = 0; i < CARD_HEIGHTS.length; i++) charFrame("CharFrame_CRYSTAL_" + i, new int[]{0xE6FBFF, 0x6FC9F2, 0x1F5F8A}, C_TEAL, 0x6FC9F2, CARD_HEIGHTS[i]);
+        for (int i = 0; i < CARD_HEIGHTS.length; i++) charFrame("CharFrame_CLOUDY_" + i, new int[]{0xFFFFFF, 0xDCE9F5, 0x8499BC}, C_PURPLE, 0xDCE9F5, CARD_HEIGHTS[i]);
     }
 
     /** Pull #25: the pictures of the corner messages (social/Notice.java), shown at 48 by 48. */
@@ -746,8 +777,37 @@ public class ClockworkArt {
         return y >= 33 && x >= 18 + Math.max(0, 35 - y) && x < 42 - Math.max(0, 35 - y);
     }
 
-    static void card(String name, int mood, String pattern, String sign) throws IOException {
-        int w = 210, h = 110, top = 12;
+    /** Pull #31: cards/CardArt has the same four heights (shown twice as big). */
+    static final int[] CARD_HEIGHTS = {150, 185, 225, 270};
+
+    /** A raised plate of one color: the mood at the bottom of an Island Card. */
+    static Pix badge(int w, int h, int face, int light, int side) {
+        Pix p = new Pix(w, h);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int d = Math.min(Math.min(x, w - 1 - x), Math.min(y, h - 1 - y));
+            if (d == 0 && (x == 0 || x == w - 1) && (y == 0 || y == h - 1)) continue;
+            int c = d == 0 ? SHADOW : y >= h - 4 ? side : y == 1 ? light : x == 1 || x == w - 2 ? mix(light, face, 0.5) : face;
+            p.set(x, y, c);
+        }
+        return p;
+    }
+
+    /** Pull #31: the striped roof of a stall in the list of stalls, shown at 316 by 60. */
+    static Pix roof(int a, int b) {
+        int w = 158, h = 30;
+        Pix p = new Pix(w, h);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int stripe = x / 14, in = x % 14, end = 24 + (in < 2 || in > 11 ? 0 : in < 4 || in > 9 ? 2 : 4);
+            if (y > end) continue;
+            int c = stripe % 2 == 0 ? a : b;
+            c = y == 0 || x == 0 || x == w - 1 || y == end ? SHADOW : y == 1 ? GOLD_LIGHT : y == 2 ? GOLD : y == 3 ? GOLD_DARK : y == 21 ? mix(c, SHADOW, 0.45) : y > 21 ? mix(c, SHADOW, 0.25) : in == 0 ? mix(c, SHADOW, 0.3) : c;
+            p.set(x, y, c);
+        }
+        return p;
+    }
+
+    static void card(String name, int mood, String pattern, String sign, int h) throws IOException {
+        int w = 260, top = 12;
         Pix p = new Pix(w, h);
         int[] k = {mix(mood, 0xFFFFFF, 0.75), mix(mood, 0xFFFFFF, 0.35), mood, mix(mood, SHADOW, 0.55)};
         Pix f = frame(w, h - top, NAVY, M_GOLD, M_COPPER, true);
@@ -758,13 +818,13 @@ public class ClockworkArt {
         save(p, name, 4);
     }
 
-    static void charFrame(String name, int[] metal, int[] gems, int mood) throws IOException {
-        Pix p = new Pix(125, 138);
-        Pix f = frame(125, 128, NAVY, metal, M_COPPER, true);
+    static void charFrame(String name, int[] metal, int[] gems, int mood, int h) throws IOException {
+        Pix p = new Pix(220, h);
+        Pix f = frame(220, h - 10, NAVY, metal, M_COPPER, true);
         tint(f, mood, "");
         p.put(f, 0, 10);
-        p.put(gear(new Gear(23, 10, 11.1, 8.4, 5.8, 4.4, 4, 2.2), 0, metal, gems), 51, 0);
-        for (int[] at : new int[][]{{4, 14}, {116, 14}, {4, 129}, {116, 129}}) p.put(gem(5, gems), at[0], at[1]);
+        p.put(gear(new Gear(23, 10, 11.1, 8.4, 5.8, 4.4, 4, 2.2), 0, metal, gems), 98, 0);
+        for (int[] at : new int[][]{{4, 14}, {211, 14}, {4, h - 9}, {211, h - 9}}) p.put(gem(5, gems), at[0], at[1]);
         save(p, name, 4);
     }
 

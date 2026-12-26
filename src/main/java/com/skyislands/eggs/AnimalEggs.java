@@ -107,7 +107,7 @@ public final class AnimalEggs {
 
     @Nullable
     private static Animal byName(String s) {
-        String t = s.strip().toLowerCase(Locale.ROOT);
+        String t = com.skyislands.command.FrenchCommands.word(s).strip().toLowerCase(Locale.ROOT);
         for (Animal a : ALL) if (a.name().equals(t)) return a;
         return null;
     }

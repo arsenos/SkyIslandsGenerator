@@ -19,11 +19,11 @@ Group #Frame {
       LayoutMode: Left;
       Anchor: (Height: 46, Bottom: 6);
       Group { FlexWeight: 1; }
-      $S.@SmallPurpleKey #Tab0 { @Text = "Rent a stall"; @Anchor = (Width: 260, Right: 4); }
+      $S.@SmallTealKey #Tab0 { @Text = "Rent a stall"; @Anchor = (Width: 260, Right: 4); }
       $S.@SmallGoldKey #Tab0On { @Text = "Rent a stall"; @Anchor = (Width: 260, Right: 4); Visible: false; }
-      $S.@SmallPurpleKey #Tab1 { @Text = "Sell"; @Anchor = (Width: 180, Right: 4); }
+      $S.@SmallTealKey #Tab1 { @Text = "Sell"; @Anchor = (Width: 180, Right: 4); }
       $S.@SmallGoldKey #Tab1On { @Text = "Sell"; @Anchor = (Width: 180, Right: 4); Visible: false; }
-      $S.@SmallPurpleKey #Tab2 { @Text = "Buy"; @Anchor = (Width: 180); }
+      $S.@SmallTealKey #Tab2 { @Text = "Buy"; @Anchor = (Width: 180); }
       $S.@SmallGoldKey #Tab2On { @Text = "Buy"; @Anchor = (Width: 180); Visible: false; }
       Group { FlexWeight: 1; }
     }
@@ -34,10 +34,10 @@ Group #Frame {
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60);
-      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180, Right: 12); }
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 180, Right: 12); }
       $S.@TealKey #Stall { @Text = "My stall"; @Anchor = (Width: 220); }
       Group { FlexWeight: 1; }
-      $S.@GoldKey #Next { @Text = "Next"; @Anchor = (Width: 200); }
+      $S.@TealKey #Next { @Text = "Next"; @Anchor = (Width: 200); }
     }
   }
 

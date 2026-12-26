@@ -101,10 +101,10 @@ public class NextMenuTest {
         check(boxes.isEmpty(), "no text has the outline that shows as dark boxes " + boxes);
         
         String menuUi = Files.readString(ui.resolve("IslandMenuPage.ui"));
-        check(menuUi.indexOf("#Lobby") == menuUi.lastIndexOf("#Lobby") && menuUi.indexOf("#Lobby") > menuUi.indexOf("#Page3"), "one lobby button, outside the four groups, so it always shows");
+        check(menuUi.indexOf("#Lobby") == menuUi.lastIndexOf("#Lobby") && menuUi.indexOf("#Lobby") > menuUi.indexOf("#Page4"), "one lobby button, outside the five groups, so it always shows");
 
         check(!menuUi.contains("#Place") && !menuUi.contains("blocks"), "Explore has only buttons, no distances (Sam, Dec 25)");
-        check(menuUi.split("LayoutMode: Middle;", -1).length == 5, "the buttons of all four groups stand in the middle");
+        check(menuUi.split("LayoutMode: Middle;", -1).length == 6, "the buttons of all five groups stand in the middle");
 
         // Pull #29: the map to look around (and its distance to a clicked island), and no rights given by the plugin at a join
         check(com.skyislands.hub.HubService.distance(0, 0, 0, -100, false).equals("100 blocks N") && com.skyislands.hub.HubService.distance(0, 0, -100, 0, true).equals("100 blocs O"), "distance and direction, English and French");

@@ -135,7 +135,7 @@ public final class ProtectionSystems {
         if (!ProtectionConfig.get().buildOnlyInClaims() || IslandProtection.isAdmin(player)) return false;
         if (Partners.canBuildInStrip(player, pos.x, pos.z)) return false;
         protection.tell(player, "You can only " + what + " on your own island (or one you're trusted on). "
-                + "Open sky stays clear; neighbours can share the gap with /island partner, so both can build in the gap between their islands.");
+                + "Open sky stays clear; neighbours can share the gap with /island ally, so both can build in the gap between their islands.");
         return true;
     }
 
@@ -420,7 +420,7 @@ public final class ProtectionSystems {
                         && !IslandProtection.isAdmin(player) && Partners.pairAt(pos.x, pos.z) != null
                         && !Partners.canBuildInStrip(player, pos.x, pos.z)) {
                     event.setCancelled(true);
-                    protection.tell(player, "That belongs to the island partners here: you can't open containers.");
+                    protection.tell(player, "That belongs to the island allies here: you can't open containers.");
                 }
                 return;
             }

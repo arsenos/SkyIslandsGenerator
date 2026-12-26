@@ -46,7 +46,7 @@ public final class ChecklistService {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The Testing Checklist's ticks could not be read; starting empty.");
         }
         try {
-            plugin.getCommandRegistry().registerCommand(new ChecklistCommand(dir, builtIn, custom, progress));
+            com.skyislands.command.OwnCommands.register(plugin, () -> new ChecklistCommand(dir, builtIn, custom, progress));
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not register /testlist (another plugin may have it).");
         }

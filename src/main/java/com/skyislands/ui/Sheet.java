@@ -32,14 +32,29 @@ public final class Sheet {
     /** The crystal in front of a line: teal = normal or done, gold = the one that counts, off = not yet. */
     public enum Gem {TEAL, GOLD, OFF}
 
-    /** One Sky Bounty: bring {@code need} of {@code item}; {@code have} is -1 when the bag can't be read. */
+    /** One Sky Bounty: bring {@code need} of {@code item}; {@code have} is -1 when the bag can't be read. {@code command} hands in this one. */
     public record Goal(String item, String itemName, int have, int need, boolean done, int points,
-                       @Nullable String reward, @Nonnull String rewardName, int rewardAmount) {
+                       @Nullable String reward, @Nonnull String rewardName, int rewardAmount, @Nullable String command) {
+        /** True when there is enough to hand it in. */
+        boolean ready() {
+            return !done && command != null && have >= need;
+        }
     }
 
     /** A line, a heading ({@code head}) or a bounty ({@code goal}). */
-    record Row(boolean head, Gem gem, String text, String right, @Nullable Goal goal) {
+    record Row(boolean head, Gem gem, String text, String right, @Nullable Goal goal, @Nullable Extra extra) {
+        Row(boolean head, Gem gem, String text, String right, @Nullable Goal goal) {
+            this(head, gem, text, right, goal, null);
+        }
     }
+
+    /** Pull #31: what makes a line more than text: a player ({@code person}), a picture ({@code sign}) and a key that runs a command. */
+    record Extra(boolean person, @Nullable String uuid, String small, @Nullable Sign sign, boolean empty,
+                 @Nullable String key, @Nullable Color color, @Nullable String command) {
+    }
+
+    /** The color of a key says what it does: purple takes you somewhere, teal opens a page, copper happens right away. */
+    public enum Color {PURPLE, TEAL, COPPER}
 
     final String title;
     final List<Row> rows = new ArrayList<>();
@@ -87,6 +102,36 @@ public final class Sheet {
     @Nonnull
     public Sheet line(@Nonnull Gem gem, @Nonnull String text, @Nonnull String right) {
         rows.add(new Row(false, gem, text, right, null));
+        return this;
+    }
+
+    /** Pull #31: a player with their picture, a small line under the name and a value on the right. */
+    @Nonnull
+    public Sheet person(@Nullable String uuid, @Nonnull String name, @Nonnull String small, @Nonnull String right) {
+        rows.add(new Row(false, Gem.TEAL, name, right, null, new Extra(true, uuid, small, null, false, null, null, null)));
+        return this;
+    }
+
+    /** Pull #31: a fact with a small picture in front of it. */
+    @Nonnull
+    public Sheet fact(@Nonnull Sign sign, @Nonnull String text, @Nonnull String right) {
+        rows.add(new Row(false, Gem.TEAL, text, right, null, new Extra(false, null, "", sign, false, null, null, null)));
+        return this;
+    }
+
+    /** Pull #31: instead of an empty list: a big picture and a friendly line. */
+    @Nonnull
+    public Sheet empty(@Nonnull Sign sign, @Nonnull String text) {
+        rows.add(new Row(false, Gem.OFF, text, "", null, new Extra(false, null, "", sign, true, null, null, null)));
+        return this;
+    }
+
+    /** Pull #31: a key on the player that was added last; it runs this command as the reader. */
+    @Nonnull
+    public Sheet key(@Nonnull String label, @Nonnull Color color, @Nonnull String command) {
+        Row r = rows.removeLast();
+        Extra x = r.extra();
+        rows.add(new Row(r.head(), r.gem(), r.text(), r.right(), r.goal(), new Extra(true, x.uuid(), x.small(), null, false, label, color, command)));
         return this;
     }
 
@@ -162,7 +207,7 @@ public final class Sheet {
             say(player);
             return;
         }
-        world.execute(() -> {
+        Runnable open = () -> {
             try {
                 Ref<EntityStore> ref = player.getReference();
                 if (!player.isValid() || ref == null || !ref.isValid()) return;
@@ -172,7 +217,10 @@ public final class Sheet {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The list \"" + title + "\" couldn't open; it goes in the chat");
                 say(player);
             }
-        });
+        };
+        // Pull #31: at once when we are already on the world's thread, so the page never comes a step late
+        if (world.isInThread()) open.run();
+        else world.execute(open);
     }
 
     private void say(PlayerRef player) {
@@ -193,7 +241,8 @@ public final class Sheet {
             } else if (r.head()) {
                 out.add("-- " + Fr.text(reader, r.text()));
             } else {
-                out.add("  " + Fr.text(reader, r.text()) + (r.right().isEmpty() ? "" : "  -  " + Fr.text(reader, r.right())));
+                String small = r.extra() == null || r.extra().small().isEmpty() ? "" : ": " + Fr.text(reader, r.extra().small());
+                out.add("  " + Fr.text(reader, r.text()) + small + (r.right().isEmpty() ? "" : "  -  " + Fr.text(reader, r.right())));
             }
         }
         if (pages > 1) out.add(Fr.text(reader, "Page " + page + " / " + pages) + (page < pages ? "  (/" + pageCommand + (page + 1) + ")" : ""));

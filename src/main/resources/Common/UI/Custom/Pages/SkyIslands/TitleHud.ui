@@ -11,7 +11,7 @@ Group #TitleRoot {
   }
   Label #BigTitleSecond {
     Anchor: (Left: 40, Right: 40, Top: 128, Height: 28);
-    Style: (...$S.@HintLabel, FontSize: 16, TextColor: $S.@Name, HorizontalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10);
+    Style: (...$S.@HintLabel, FontSize: 18, TextColor: $S.@Name, HorizontalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10);
   }
   $S.@TopGears {}
 }

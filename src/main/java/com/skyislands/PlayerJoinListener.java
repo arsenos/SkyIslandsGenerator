@@ -44,7 +44,9 @@ public final class PlayerJoinListener {
             World sky = IslandService.currentSkyWorld();
             if (sky == null) return;
             double[] sp = com.skyislands.worldgen.ShaperCache.get(service.registry().starter()).spawnPoint();
-            IslandService.teleport(player, sky, IslandService.spawnTransform(service.registry().starter(), sp));
+            if (!com.skyislands.hub.Spots.send(com.skyislands.hub.Spots.Kind.LANDING, player)) {   // Pull #31
+                IslandService.teleport(player, sky, IslandService.spawnTransform(service.registry().starter(), sp));
+            }
             com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.INFO)
                     .log("[SkyIslands] " + player.getUsername() + " joined for the first time outside the island world; moved to the Starter Lobby.");
             // the ready event may not fire again after the move: run the first join once they're there
@@ -86,6 +88,7 @@ public final class PlayerJoinListener {
             com.hypixel.hytale.logger.HytaleLogger.getLogger().at(java.util.logging.Level.WARNING).withCause(e)
                     .log("[SkyIslands] Welcome message / starter kit failed for " + player.getUsername());
         }
+        if (firstJoin && !arrival) com.skyislands.hub.Spots.send(com.skyislands.hub.Spots.Kind.LANDING, player);   // Pull #31
         // Arrival ride (first join, no island), or plaza + Welcome page after a ride cut short by a disconnect.
         try {
             com.skyislands.arrival.ArrivalService.onJoin(player, world,

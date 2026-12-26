@@ -28,16 +28,16 @@ Group #Frame {
         Group {
           LayoutMode: Left;
           Anchor: (Height: 46);
-          $S.@SmallTealKey #ZoomIn { @Text = "Zoom in"; @Anchor = (Width: 128); }
-          $S.@SmallTealKey #ZoomOut { @Text = "Zoom out"; @Anchor = (Width: 136); }
-          $S.@SmallPurpleKey #PanNorth { @Text = "North"; @Anchor = (Width: 138); }
+          $S.@SmallCopperKey #ZoomIn { @Text = "Zoom in"; @Anchor = (Width: 128); }
+          $S.@SmallCopperKey #ZoomOut { @Text = "Zoom out"; @Anchor = (Width: 136); }
+          $S.@SmallCopperKey #PanNorth { @Text = "North"; @Anchor = (Width: 138); }
           Label #ScaleLabel { FlexWeight: 1; Style: (...$S.@HintLabel, HorizontalAlignment: Center); Text: "1 square = 50 blocks"; }
         }
 
         Group {
           LayoutMode: Left;
           Anchor: (Height: 542);
-          $S.@StepPurpleKey #PanWest { @Text = "W"; @Anchor = (Width: 56, Top: 248, Right: 6); }
+          $S.@StepCopperKey #PanWest { @Text = "W"; @Anchor = (Width: 56, Top: 248, Right: 6); }
 
           // The brass frame, with 26 px of room on every side of the 49 x 10 px squares: the ring is 16 wide, and Pull #21's
           // spare room stays, so the map is inside its box even when the game rounds the squares up a little
@@ -48,14 +48,14 @@ Group #Frame {
             Group #Map { LayoutMode: Top; Anchor: (Width: 490, Height: 490); }
           }
 
-          $S.@StepPurpleKey #PanEast { @Text = "E"; @Anchor = (Width: 56, Top: 248, Left: 6); }
+          $S.@StepCopperKey #PanEast { @Text = "E"; @Anchor = (Width: 56, Top: 248, Left: 6); }
         }
 
         Group {
           LayoutMode: Left;
           Anchor: (Height: 46);
           Group { FlexWeight: 1; }
-          $S.@SmallPurpleKey #PanSouth { @Text = "South"; @Anchor = (Width: 138); }
+          $S.@SmallCopperKey #PanSouth { @Text = "South"; @Anchor = (Width: 138); }
           Group { FlexWeight: 1; }
         }
       }
@@ -72,18 +72,33 @@ Group #Frame {
 
         $S.@SectionPlate #PickPlate { @Text = "Your pick"; @Anchor = (Bottom: 6); }
         Label #InfoTitle { Anchor: (Left: 6, Height: 24); Style: $S.@InfoTitleLabel; Text: "No spot picked yet"; }
+
+        // Pull #31: how far the clicked island is, with an arrow that points there (north is up)
+        Group #Way {
+          LayoutMode: Left;
+          Anchor: (Left: 6, Height: 30, Top: 4);
+          Visible: false;
+          Group #Arrow0 { Anchor: (Width: 26, Height: 26, Top: 2, Right: 8); Background: "ClockArrow0.png"; Visible: false; }
+          Group #Arrow1 { Anchor: (Width: 26, Height: 26, Top: 2, Right: 8); Background: "ClockArrow1.png"; Visible: false; }
+          Group #Arrow2 { Anchor: (Width: 26, Height: 26, Top: 2, Right: 8); Background: "ClockArrow2.png"; Visible: false; }
+          Group #Arrow3 { Anchor: (Width: 26, Height: 26, Top: 2, Right: 8); Background: "ClockArrow3.png"; Visible: false; }
+          Group #Arrow4 { Anchor: (Width: 26, Height: 26, Top: 2, Right: 8); Background: "ClockArrow4.png"; Visible: false; }
+          Group #Arrow5 { Anchor: (Width: 26, Height: 26, Top: 2, Right: 8); Background: "ClockArrow5.png"; Visible: false; }
+          Group #Arrow6 { Anchor: (Width: 26, Height: 26, Top: 2, Right: 8); Background: "ClockArrow6.png"; Visible: false; }
+          Group #Arrow7 { Anchor: (Width: 26, Height: 26, Top: 2, Right: 8); Background: "ClockArrow7.png"; Visible: false; }
+          Label #WayText { FlexWeight: 1; Style: (...$S.@ValueLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+        }
         Label #Info {
-          Anchor: (Left: 6, Height: 128, Top: 2);
+          Anchor: (Left: 6, Height: 126, Top: 2);
           Style: (...$S.@HintWrapLabel, TextColor: $S.@Name);
           Text: "Click a teal square to pick where your island goes. Red is the no-build zone around islands; slate blue is land an island already protects. If your pick turns red, it is too close to another island and can't be built there.";
         }
-
         Group { FlexWeight: 1; }
         Group {
           LayoutMode: Top;
           Anchor: (Height: 94);
-          $S.@SmallPurpleKey #CenterMe { @Text = "Centre on me"; @Anchor = (Bottom: 2); }
-          $S.@SmallPurpleKey #CenterLobby { @Text = "Centre on lobby"; }
+          $S.@SmallCopperKey #CenterMe { @Text = "Centre on me"; @Anchor = (Bottom: 2); }
+          $S.@SmallCopperKey #CenterLobby { @Text = "Centre on lobby"; }
         }
       }
     }
@@ -94,7 +109,7 @@ Group #Frame {
       LayoutMode: Left;
       Anchor: (Height: 60);
 
-      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 280); }
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 280); }
       Group { FlexWeight: 1; }
 
       // Two button sets in the same place: the normal ones, and the "watch it build?" answer
@@ -105,15 +120,16 @@ Group #Frame {
         Group #BuildButtons {
           LayoutMode: Right;
           Anchor: (Full: 0);
-          $S.@TealKey #AutoPlace { @Text = "Closest free spot"; @Anchor = (Width: 350, Right: 8); }
+          $S.@CopperKey #AutoPlace { @Text = "Closest free spot"; @Anchor = (Width: 350, Right: 8); }
           $S.@GoldKey #Build { @Text = "Build here"; @Anchor = (Width: 350); }
+          $S.@PurpleKey #Visit { @Text = "Visit"; @Anchor = (Width: 350); Visible: false; }   // Pull #31: on the map to look around
         }
 
         Group #WatchButtons {
           LayoutMode: Right;
           Anchor: (Full: 0);
           Visible: false;
-          $S.@PurpleKey #WatchNo { @Text = "No, just build it"; @Anchor = (Width: 340, Right: 8); }
+          $S.@CopperKey #WatchNo { @Text = "No, just build it"; @Anchor = (Width: 340, Right: 8); }
           $S.@GoldKey #WatchYes { @Text = "Yes, watch it build"; @Anchor = (Width: 360); }
         }
       }

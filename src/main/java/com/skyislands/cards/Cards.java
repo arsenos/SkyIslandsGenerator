@@ -54,7 +54,7 @@ public final class Cards {
     }
 
     /** The one setting for every picture on the cards. */
-    static boolean pictures() {
+    public static boolean pictures() {
         return com.skyislands.social.SocialConfig.get().cardPictures;
     }
 
@@ -73,6 +73,12 @@ public final class Cards {
         PictureSender.install();
         java.util.Set<java.util.UUID> unknown = java.util.concurrent.ConcurrentHashMap.newKeySet();
         avatars = new AvatarPictures(dir.resolve("card-pictures").resolve("avatars"), id -> {
+            // Pull #31: drawn here from the game's own files; the public service, which knows few players, is only the backup
+            java.awt.image.BufferedImage own = AvatarLook.paint(id, AvatarSource.SIZE);
+            if (own != null) {
+                unknown.remove(id);
+                return own;
+            }
             AvatarSource.Answer got = AvatarSource.ask(AvatarSource.address(AvatarSource.SERVICE, id));
             if (got.unknown()) unknown.add(id);
             else unknown.remove(id);
@@ -80,6 +86,7 @@ public final class Cards {
             return got.picture();
         }, AVATAR_RETRY_MS);
         avatars.unknown = unknown::contains;
+        avatars.fresh = id -> AvatarLook.paint(id, AvatarSource.SIZE);
         CharacterCard.install();
         protection = new IslandProtection(service.registry());
         store = s;
@@ -94,6 +101,9 @@ public final class Cards {
             t.setDaemon(true);
             return t;
         });
+        // once Hytale has loaded its files: draws a made-up player, so the log says whether it works on this server
+        worker.schedule(() -> LOG.at(Level.INFO).log("[SkyIslands] Player pictures are drawn " + (AvatarLook.works() ? "here, from the game's own files."
+                : "by crafthead.net: the game's files weren't found.")), 60, TimeUnit.SECONDS);
         worker.scheduleWithFixedDelay(() -> {
             try {
                 Map<String, String> where = where();
@@ -152,6 +162,36 @@ public final class Cards {
     static Path avatar(@Nonnull java.util.UUID player) {
         AvatarPictures a = avatars;
         return a == null || !pictures() ? null : a.file(player);
+    }
+
+    /** Pull #31: a player's picture for any page. {@code ready} gets its name from a background thread once this viewer's game has it. */
+    public static void showFace(@Nonnull com.hypixel.hytale.server.core.universe.PlayerRef viewer, @Nonnull String who, @Nonnull java.util.function.Consumer<String> ready) {
+        try {
+            Path f = avatar(java.util.UUID.fromString(who));
+            if (f != null) PictureSender.show(viewer, f, AvatarSource.SIZE, ready);
+        } catch (IllegalArgumentException e) {
+            // no such player: the plain figure stays
+        }
+    }
+
+    /** Pull #31: the picture of an island: the one on its card in use, else its front, drawn when it isn't there yet. */
+    public static void showIsland(@Nonnull com.hypixel.hytale.server.core.universe.PlayerRef viewer, @Nonnull String plotId,
+                                  @Nullable com.hypixel.hytale.server.core.universe.world.World world, @Nonnull java.util.function.Consumer<String> ready) {
+        if (!pictures()) return;
+        CardStore.Card card = store == null ? null : store.active(true, plotId);
+        java.util.function.Supplier<Path> file = () -> {
+            Path own = card == null ? null : CardPictures.fileFor(plotId, card);
+            return own != null ? own : CardPictures.view(plotId, CardStore.Picture.SIDE_1);
+        };
+        if (file.get() != null) PictureSender.show(viewer, file.get(), 320, ready);
+        else drawViews(plotId, world, () -> PictureSender.show(viewer, file.get(), 320, ready));
+    }
+
+    /** Pull #31: the mood of an island's card in use, or NONE. */
+    @Nonnull
+    public static CardLook.Mood moodOf(@Nonnull String plotId) {
+        CardStore.Card card = store == null ? null : store.active(true, plotId);
+        return card == null || card.mood == null ? CardLook.Mood.NONE : card.mood;
     }
 
     /** Runs this once, from a background thread, when this player's first picture has been saved. */

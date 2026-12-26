@@ -41,7 +41,7 @@ public final class IslandTrust {
         @Nullable
         public static Level parse(@Nullable String s) {
             if (s == null) return null;
-            return switch (s.trim().toLowerCase(java.util.Locale.ROOT)) {
+            return switch (com.skyislands.command.FrenchCommands.word(s).trim().toLowerCase(java.util.Locale.ROOT)) {
                 case "visit", "visitor", "friend" -> VISIT;
                 case "build", "builder", "full" -> BUILD;
                 case "chest", "chests", "container", "containers" -> CHEST;

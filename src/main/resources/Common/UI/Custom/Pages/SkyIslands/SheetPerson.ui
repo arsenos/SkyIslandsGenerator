@@ -1,0 +1,26 @@
+$S = "SkyStyle.ui";
+
+// Pull #31: a player in the list page: their picture (a plain figure until it's there), name, a small line, a value and up to one key.
+Group {
+  Anchor: (Height: 72);
+  Group { Anchor: (Left: 0, Right: 8, Top: 2, Height: 68); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+  Group {
+    LayoutMode: Left;
+    Anchor: (Left: 14, Right: 24, Top: 2, Height: 68);
+    Group {
+      Anchor: (Width: 56, Height: 56, Top: 6, Right: 14);
+      Group #Nobody { Anchor: (Full: 0); Background: "AvatarNobody.png"; }
+      Group #Face { Anchor: (Full: 0); }
+    }
+    Group {
+      LayoutMode: Top;
+      FlexWeight: 1;
+      Label #Name { Anchor: (Height: 30, Top: 7); Style: (...$S.@RowLabel, FontSize: 19, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+      Label #Small { Anchor: (Height: 24); Style: (...$S.@HintLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+    }
+    Label #Right { Anchor: (Width: 170, Left: 10); Style: (...$S.@ValueLabel, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); Visible: false; }
+    $S.@SmallPurpleKey #GoPurple { @Anchor = (Width: 150, Left: 12, Top: 13); Visible: false; }
+    $S.@SmallTealKey #GoTeal { @Anchor = (Width: 150, Left: 12, Top: 13); Visible: false; }
+    $S.@SmallCopperKey #GoCopper { @Anchor = (Width: 190, Left: 12, Top: 13); Visible: false; }
+  }
+}

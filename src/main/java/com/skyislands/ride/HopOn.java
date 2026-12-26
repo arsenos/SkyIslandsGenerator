@@ -183,7 +183,8 @@ final class HopOn {
     private static boolean busy(Store<EntityStore> store, Ref<EntityStore> me) {
         Player p = store.getComponent(me, Player.getComponentType());
         return p == null || p.getMountEntityId() != 0 || store.getComponent(me, MountedComponent.getComponentType()) != null
-                || store.getComponent(me, DeathComponent.getComponentType()) != null || store.getComponent(me, Spectating.getComponentType()) != null;
+                || store.getComponent(me, DeathComponent.getComponentType()) != null || store.getComponent(me, Spectating.getComponentType()) != null
+                || com.skyislands.util.HeldItem.usesF(store, me);   // Pull #31: F is for the item in the hand
     }
 
     private static boolean onTheWay(PlayerRef player) {

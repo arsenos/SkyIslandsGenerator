@@ -266,9 +266,9 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         if (c == null) return;
         CardArt.place(cmd, "#CardSpot", island);
         CardArt.draw(cmd, player, SPOT, c, island);
-        CardArt.size(cmd, SPOT, c, island, CardArt.STEPS[0]);
+        CardArt.size(cmd, player, SPOT, c, island, CardArt.STEPS[0]);
         CardArt.grow(part -> later(run, up -> {
-            CardArt.size(up, SPOT, c, island, part);
+            CardArt.size(up, player, SPOT, c, island, part);
             if (part < 1) return;
             grown = true;
             CardArt.fill(up, player, SPOT, c, island, island ? cardPicture : avatar);
@@ -308,7 +308,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
             for (CardLook.Mood m : CardLook.Mood.values()) cmd.set("#Orn" + m.name() + ".Visible", m == CardLook.mood(look));
         } else {
             cmd.set("#AvatarHint.Text", t(Cards.avatar(player.getUuid()) == null ? "No picture of your avatar yet. It comes by itself; the button tries again now."
-                    : "Your avatar is on your cards. After you change your look, it can take up to a day."));
+                    : "Your avatar is on your cards. After you change your look, join again and it follows."));
             if (avatar != null) {
                 cmd.set("#AvatarPicture.Background", avatar);
                 cmd.set("#AvatarPicture.Visible", true);

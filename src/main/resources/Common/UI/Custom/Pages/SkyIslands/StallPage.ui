@@ -22,9 +22,9 @@ Group #Frame {
       LayoutMode: Left;
       Anchor: (Height: 46, Bottom: 6);
       Visible: false;
-      $S.@SmallTealKey #Chest { @Text = "Use the chest next to me"; @Anchor = (Width: 330, Right: 6); }
-      $S.@SmallTealKey #Npc { @Text = "Keeper stands here"; @Anchor = (Width: 300, Right: 6); }
-      $S.@SmallGoldKey #Earnings { @Text = "Collect my money"; @Anchor = (Width: 330); }
+      $S.@SmallCopperKey #Chest { @Text = "Use the chest next to me"; @Anchor = (Width: 330, Right: 6); }
+      $S.@SmallCopperKey #Npc { @Text = "Keeper stands here"; @Anchor = (Width: 300, Right: 6); }
+      $S.@SmallCopperKey #Earnings { @Text = "Collect my money"; @Anchor = (Width: 330); }
     }
     Group #PriceBar {
       LayoutMode: Left;
@@ -44,9 +44,9 @@ Group #Frame {
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60, Top: 4);
-      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 170, Right: 8); }
-      $S.@PurpleKey #Guide { @Text = "Market guide"; @Anchor = (Width: 250, Right: 8); }
-      $S.@PurpleKey #All { @Text = "All stalls"; @Anchor = (Width: 240); }
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 170, Right: 8); }
+      $S.@TealKey #Guide { @Text = "Market guide"; @Anchor = (Width: 250, Right: 8); }
+      $S.@TealKey #All { @Text = "All stalls"; @Anchor = (Width: 240); }
       Group { FlexWeight: 1; }
       $S.@RedKey #Unclaim { @Text = "Give up my stall"; @Anchor = (Width: 290); Visible: false; }
     }

@@ -30,7 +30,7 @@ public final class EventAdminCommands {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String arg = ctx.get(what).trim();
+            String arg = com.skyislands.command.FrenchCommands.word(ctx.get(what)).trim();
             if (arg.equalsIgnoreCase("list")) {
                 for (String line : SkyEvents.status()) {
                     IslandCommand.say(ctx, line);

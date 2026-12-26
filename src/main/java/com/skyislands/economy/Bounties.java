@@ -274,12 +274,14 @@ public final class Bounties {
     private static void show(@Nonnull PlayerRef player, @Nonnull String news) {
         World world = player.getWorldUuid() == null ? null : Universe.get().getWorld(player.getWorldUuid());
         if (world == null) return;
-        world.execute(() -> {
+        Runnable open = () -> {
             Ref<EntityStore> ref = player.getReference();
             if (!player.isValid() || ref == null || !ref.isValid()) return;
             Player p = ref.getStore().getComponent(ref, Player.getComponentType());
             sheet(player, p == null ? null : p.getInventory(), news).open(player);
-        });
+        };
+        if (world.isInThread()) open.run();
+        else world.execute(open);
     }
 
     @Nonnull
@@ -301,7 +303,7 @@ public final class Bounties {
             if (ok) done++;
             boolean reward = e.reward != null && !e.reward.isBlank() && e.rewardAmount > 0 && (items == null || items.getAsset(e.reward) != null);
             sheet.goal(new com.skyislands.ui.Sheet.Goal(e.item, pretty(e.item), have(bag, e.item), e.amount, ok, e.points,
-                    reward ? e.reward : null, reward ? pretty(e.reward) : "", e.rewardAmount));
+                    reward ? e.reward : null, reward ? pretty(e.reward) : "", e.rewardAmount, "island turnin " + (i + 1)));
         }
         if (list.isEmpty()) return sheet.hint("No bounties are posted right now.");
         sheet.hint(!news.isEmpty() ? news : done == list.size() ? "You've done every bounty this week. New ones come on Monday."
@@ -335,11 +337,12 @@ public final class Bounties {
         }
     }
 
-    /** /island turnin : hands in every bounty the player has the items for. */
+    /** /island turnin : hands in every bounty the player has the items for; /island turnin 2 : only the second one. */
     static final class TurnIn extends AbstractPlayerCommand {
         TurnIn() {
             super("turnin", "Hand in items for this week's Sky Bounties");
             setPermissionGroup(GameMode.Adventure);
+            com.skyislands.moderation.CommandText.allowExtraWords(this);
         }
 
         @Override
@@ -350,6 +353,9 @@ public final class Bounties {
                 ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "Your inventory isn't available right now."));
                 return;
             }
+            int only = -1;   // the Hand in key beside one item (Pull #31)
+            String word = com.skyislands.moderation.CommandText.rest(ctx, getName(), 0, "").strip();
+            if (word.matches("\\d{1,3}")) only = Integer.parseInt(word) - 1;
             Object container = p.getInventory().getCombinedHotbarFirst();
             String uuid = player.getUuid().toString();
             int handed = 0, gained = 0;
@@ -358,7 +364,7 @@ public final class Bounties {
                 rollIfNeeded(false);
                 List<Integer> mine = new ArrayList<>(state.claims.getOrDefault(uuid, List.of()));
                 for (int i = 0; i < state.current.size(); i++) {
-                    if (mine.contains(i)) continue;
+                    if (mine.contains(i) || only >= 0 && i != only) continue;
                     Entry e = state.current.get(i);
                     if (!take(container, e.item, e.amount)) {
                         missing.add(e.amount + " " + pretty(e.item));
@@ -442,8 +448,8 @@ public final class Bounties {
             for (int i = 0; i < sorted.size(); i++) {
                 var e = sorted.get(i);
                 if (i >= 20 && !e.getKey().equals(me)) continue;   // the first 20, and yourself
-                sheet.line(e.getKey().equals(me) || i == 0 ? com.skyislands.ui.Sheet.Gem.GOLD : com.skyislands.ui.Sheet.Gem.TEAL,
-                        (i + 1) + ". " + names.getOrDefault(e.getKey(), "?"), String.valueOf(e.getValue()));
+                sheet.person(e.getKey(), (i + 1) + ". " + names.getOrDefault(e.getKey(), "?"), e.getKey().equals(me) ? "That's you" : "",
+                        String.valueOf(e.getValue()));   // Pull #31: with their picture
             }
             sheet.open(ctx);
         }

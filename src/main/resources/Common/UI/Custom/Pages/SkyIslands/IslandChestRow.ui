@@ -13,7 +13,7 @@ Group {
     Label #Name { Anchor: (Width: 360); Style: $S.@RowLabel; }
     Label #Where { FlexWeight: 1; Style: $S.@HintLabel; }
     Group { Anchor: (Width: 36, Height: 36, Top: 5, Right: 4); Group #Online { Anchor: (Full: 0); Background: "GearOnline.png"; Visible: false; } Group #Away { Anchor: (Full: 0); Background: "GearAway.png"; } }
-    $S.@SmallPurpleKey #Tick { @Text = "No"; @Anchor = (Width: 120); }
-    $S.@SmallTealKey #TickOn { @Text = "Yes"; @Anchor = (Width: 120); Visible: false; }
+    $S.@SmallOffKey #Tick { @Text = "No"; @Anchor = (Width: 120); }
+    $S.@SmallGreenKey #TickOn { @Text = "Yes"; @Anchor = (Width: 120); Visible: false; }
   }
 }

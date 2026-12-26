@@ -40,8 +40,8 @@ import java.util.Set;
  * this world who aren't, closest first, with Build and Visit buttons. Picking chests for a chest-trusted
  * player stays a command (/island trust <player> chest), since it's done by opening the chests.
  *
- * <p>Pull #22, item 1: two more tabs. "Name and arrival" (a text field for the island's name, and where visitors
- * arrive) and "Partners" (partners to end, requests to answer, and online neighbours to ask). Their buttons run the
+ * <p>Pull #22, item 1: two more tabs. "Change name" (a text field for the island's name; where visitors arrive
+ * is in the menu since Pull #31) and "Allies" (partners to end, requests to answer, and online neighbours to ask). Their buttons run the
  * same commands as typed (/island name, /island setvisit, /island partner ...) as the player, so every check in
  * those commands still counts.
  */
@@ -63,7 +63,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
                 .append(new KeyedCodec<>(KEY_NAME, Codec.STRING), (d, v) -> d.nameText = v, d -> d.nameText).add()
                 .build();
         /** "close", "tab:perms", "tab:trust", "tab:name", "tab:partners", "flag:<KEY>", "untrust:<uuid>", "build:<uuid>",
-         *  "visit:<uuid>", "name:save", "name:remove", "arrive:here", "arrive:spawn", "pask:<name>", "paccept:<name>",
+         *  "visit:<uuid>", "name:save", "name:remove", "pask:<name>", "paccept:<name>",
          *  "pdeny:<name>", "pend:<name>", "tab:visitors", "kick:<uuid>", "ban:<uuid>" (both ask first), "sure", "unsure", "unban:<uuid>". */
         String action;
         /** The name typed in the name box (only with "name:save"). */
@@ -105,8 +105,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
         com.skyislands.social.Fr.ui(cmd, player, "#NameLabel.Text", "Island name", "#NameSave.Text", "Save name",
-                "#NameRemove.Text", "Remove name", "#ArriveHere.Text", "Visitors arrive where I stand",
-                "#ArriveSpawn.Text", "Visitors arrive at the island spawn");
+                "#NameRemove.Text", "Remove name");
         fill(cmd, events);
     }
 
@@ -134,8 +133,8 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         Clock.tab(cmd, "#TabVisitors", fr(player, "Visitors"), tab == Tab.VISITORS);
         Clock.tab(cmd, "#TabPerms", fr(player, "Permissions"), tab == Tab.PERMS);
         Clock.tab(cmd, "#TabTrust", fr(player, "Trusted players"), tab == Tab.TRUST);
-        Clock.tab(cmd, "#TabName", fr(player, "Name and arrival"), tab == Tab.NAME);
-        Clock.tab(cmd, "#TabPartners", fr(player, "Partners"), tab == Tab.PARTNERS);
+        Clock.tab(cmd, "#TabName", fr(player, "Change name"), tab == Tab.NAME);
+        Clock.tab(cmd, "#TabPartners", fr(player, "Allies"), tab == Tab.PARTNERS);
         cmd.set("#StatusText.Text", fr(player, status));
         cmd.clear("#Rows");
         cmd.set("#NamePanel.Visible", tab == Tab.NAME);
@@ -229,7 +228,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         if (i == 0) cmd.set("#Hint.Text", fr(player, "Nobody is trusted yet, and nobody else is online in this world."));
     }
 
-    /** Pull #22, item 1: the island's name in a text box, and where visitors arrive. */
+    /** Pull #22, item 1: the island's name in a text box. */
     private void fillName(UICommandBuilder cmd, UIEventBuilder events, IslandPlot plot) {
         String name = Visits.nameOf(plot);
         cmd.set("#NameInput.Value", name == null ? "" : name);
@@ -237,13 +236,11 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
         events.addEventBinding(CustomUIEventBindingType.Activating, "#NameSave", new EventData()
                 .append(Data.KEY_ACTION, "name:save").append(Data.KEY_NAME, "#NameInput.Value"), false);
         bind(events, "#NameRemove", "name:remove");
-        bind(events, "#ArriveHere", "arrive:here");
-        bind(events, "#ArriveSpawn", "arrive:spawn");
     }
 
     /** Pull #22, item 1: partners to end (press twice), requests to answer, and online neighbours to ask. */
     private void fillPartners(UICommandBuilder cmd, UIEventBuilder events, IslandPlot plot) {
-        cmd.set("#Hint.Text", fr(player, "Partners share the sky between two islands that face each other, side by side."));
+        cmd.set("#Hint.Text", fr(player, "Allies share the sky between two islands that face each other, side by side."));
         List<String[]> rows = new ArrayList<>();   // {name, kind}: kind partner, request or ask
         for (String other : Partners.partnersOf(plot.id())) {
             IslandPlot o = service.registry().findById(other).orElse(null);
@@ -261,7 +258,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             }
             if (near) rows.add(new String[]{p.getUsername(), "ask"});
         }
-        if (rows.isEmpty()) cmd.set("#Hint.Text", fr(player, "No partners yet. Nobody is online on a neighbouring island."));
+        if (rows.isEmpty()) cmd.set("#Hint.Text", fr(player, "No allies yet. Nobody is online on a neighbouring island."));
         int i = 0;
         for (String[] r : rows) {
             if (i >= MAX_ROWS) break;
@@ -272,16 +269,16 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             cmd.set(row + " #Value.Text", "");
             switch (r[1]) {
                 case "partner" -> {
-                    cmd.set(row + " #Info.Text", fr(player, "Partner"));
+                    cmd.set(row + " #Info.Text", fr(player, "Ally"));
                     bind(events, Clock.key(cmd, row, "#A", fr(player, pendingEnd.equals(name) ? "Press again to end" : "End"), true), "pend:" + name);
                 }
                 case "request" -> {
-                    cmd.set(row + " #Info.Text", fr(player, "Asks to partner up"));
+                    cmd.set(row + " #Info.Text", fr(player, "Asks to be your ally"));
                     bind(events, Clock.key(cmd, row, "#A", fr(player, "Accept"), false), "paccept:" + name);
                     bind(events, Clock.key(cmd, row, "#B", fr(player, "Decline"), true), "pdeny:" + name);
                 }
                 default -> {
-                    cmd.set(row + " #Info.Text", fr(player, "Online neighbour, not partners yet"));
+                    cmd.set(row + " #Info.Text", fr(player, "Online neighbour, not allies yet"));
                     Clock.gear(cmd, row, true);
                     bind(events, Clock.key(cmd, row, "#A", fr(player, "Ask"), false), "pask:" + name);
                 }
@@ -416,7 +413,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             asking = "";
         } else if (!allowed) {
             status = fr(player, "Only the island's owner can change this.");
-        } else if (a.startsWith("name:") || a.startsWith("arrive:") || a.startsWith("pask:") || a.startsWith("paccept:")
+        } else if (a.startsWith("name:") || a.startsWith("pask:") || a.startsWith("paccept:")
                 || a.startsWith("pdeny:") || a.startsWith("pend:")) {
             handleAction(a, data, store);
             return;   // the page is redrawn when the command has answered
@@ -475,26 +472,22 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             command = "island name " + plain.replace("'", "\\'");   // a ' in front of a word would open a quote
         } else if (a.equals("name:remove")) {
             command = "island name clear";
-        } else if (a.equals("arrive:here")) {
-            command = "island setvisit";
-        } else if (a.equals("arrive:spawn")) {
-            command = "island setvisit clear";
         } else if (a.startsWith("pend:")) {
             String name = a.substring(5);
             if (!pendingEnd.equals(name)) {
                 pendingEnd = name;   // the first press only asks
-                status = fr(player, "Press End again to end the partnership.");
+                status = fr(player, "Press End again to end the alliance.");
                 redraw(store);
                 return;
             }
             pendingEnd = "";
-            command = "island partner end " + name;
+            command = "island ally end " + name;
         } else if (a.startsWith("paccept:")) {
-            command = "island partner accept " + a.substring(8);
+            command = "island ally accept " + a.substring(8);
         } else if (a.startsWith("pdeny:")) {
-            command = "island partner deny " + a.substring(6);
+            command = "island ally deny " + a.substring(6);
         } else {
-            command = "island partner " + a.substring(5);   // pask:
+            command = "island ally " + a.substring(5);   // pask:
         }
         status = fr(player, "Sent. The answer is in the chat.");
         try {

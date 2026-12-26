@@ -293,45 +293,37 @@ public final class SocialService {
         return sparkle;
     }
 
+    /** Pull #31: from this many blocks away the sparkles of a border show, from inside and from outside (Sam: seen from 15). */
+    private static final double SPARKLE_FROM = 20;
+
     private static void sparkles(List<PlayerRef> online) {
         String sparkleId = sparkleSystem();
         boolean cubes = SocialConfig.get().borderWalls;
         if (sparkleId == null && !cubes) return;
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         for (PlayerRef p : online) {
-            IslandPlot plot = Chat.islandUnder(p);
-            if (plot == null || plot.isStarter() || !IslandProtection.isMember(plot, p.getUuid().toString())) continue;
             Vector3d pos;
             try {
                 pos = p.getTransform().getPosition();
             } catch (RuntimeException e) {
                 continue;
             }
-            int[] b = IslandProtection.claimBounds(plot);
-            // nearest point on each of the 4 edges; only edges within 32 blocks get a sparkle
-            for (int edge = 0; edge < 4; edge++) {
-                double ex, ez;
-                switch (edge) {
-                    case 0 -> { ex = b[0]; ez = clamp(pos.z, b[1], b[3]); }
-                    case 1 -> { ex = b[2] + 1; ez = clamp(pos.z, b[1], b[3]); }
-                    case 2 -> { ez = b[1]; ex = clamp(pos.x, b[0], b[2]); }
-                    default -> { ez = b[3] + 1; ex = clamp(pos.x, b[0], b[2]); }
-                }
-                double dx = ex - pos.x, dz = ez - pos.z;
-                if (dx * dx + dz * dz > 32 * 32) continue;
-                if (SPARKLE_LOGGED.add(p.getUuid())) {
-                    SocialStore.LOG.at(Level.INFO).log("[SkyIslands] Border sparkles (" + sparkleId + (cubes ? " and small gold cubes" : "")
-                            + ") showing for " + p.getUsername() + " at the edge of " + plot.id() + ", " + (int) Math.sqrt(dx * dx + dz * dz)
-                            + " blocks away.");
-                }
-                if (cubes) BorderWalls.twinkle(p, b, edge >= 2, ex, pos.y, ez, rnd);   // Pull #30: seen without particles too
-                if (sparkleId == null) continue;
-                for (int k = 0; k < 2; k++) {   // Pull #15: two soft glows per edge, closer to the player (Pull #14: one)
-                    double along = rnd.nextDouble(-6, 6);
-                    double x = edge < 2 ? ex : clamp(ex + along, b[0], b[2] + 1);
-                    double z = edge < 2 ? clamp(ez + along, b[1], b[3] + 1) : ez;
-                    double y = pos.y + rnd.nextDouble(0.3, 2.0);
-                    sendParticle(sparkleId, x, y, z, 1.0f, List.of(p));
+            for (IslandPlot plot : Chat.islandsNear(p, (int) SPARKLE_FROM)) {
+                if (plot.isStarter() || !IslandProtection.isMember(plot, p.getUuid().toString())) continue;
+                int[] b = IslandProtection.claimBounds(plot);
+                for (int edge = 0; edge < 4; edge++) {
+                    double[] e = BorderWalls.closest(b, edge, pos.x, pos.z);
+                    double far = Math.hypot(e[0] - pos.x, e[1] - pos.z);
+                    if (far > SPARKLE_FROM) continue;
+                    if (SPARKLE_LOGGED.add(p.getUuid())) {
+                        SocialStore.LOG.at(Level.INFO).log("[SkyIslands] Border sparkles (" + sparkleId + (cubes ? " and small gold cubes" : "")
+                                + ") showing for " + p.getUsername() + " at the edge of " + plot.id() + ", " + (int) far + " blocks away.");
+                    }
+                    if (cubes) BorderWalls.twinkle(p, b, edge >= 2, e[0], pos.y, e[1], far, rnd);   // seen without particles too
+                    if (sparkleId == null) continue;
+                    for (BorderWalls.Box glow : BorderWalls.twinkles(b, edge >= 2, e[0], pos.y, e[1], far, rnd).subList(0, 3)) {
+                        sendParticle(sparkleId, glow.x(), glow.y(), glow.z(), 0.7f, List.of(p));
+                    }
                 }
             }
         }

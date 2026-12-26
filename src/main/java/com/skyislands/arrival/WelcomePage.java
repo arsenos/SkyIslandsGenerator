@@ -122,6 +122,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
                     out.add("/i rules montre toutes les règles, y compris celles des îles, du marché et du monde de survie.");
                 }
             }
+            out.replaceAll(com.skyislands.command.FrenchCommands::in);
             return out;
         }
         switch (panel) {

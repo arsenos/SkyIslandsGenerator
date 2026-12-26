@@ -33,3 +33,9 @@ Our way sends to one player (`cards/PictureSender`; PartyPro uses the same messa
 
 ## Pictures from players
 - Only Discord's own picture addresses, no redirects, a size limit while reading, PNG or JPG, decoded and saved again by us (`cards/DiscordPicture`). **[outside]**
+
+## Drawing a player ourselves (Pull #31)
+- `PlayerSkin` holds the look, `CosmeticsModule.get().getRegistry()` the parts, `CommonAssetRegistry.getByName` their files once the server is up (not yet in plugin setup). **[server]**
+- `.blockymodel`: a piece hangs on the **middle** of its bone and its own offset is ignored; a negative stretch mirrors it. Gray textures are colored through a gradient picture. `CosmeticsModule.createModel` gives only the bare body. **[outside]**
+- `generateRandomSkin(new Random())` makes a look to test with. 24 random looks drew well, about 40 ms each. **[outside]**
+- crafthead.net doesn't know looks made in the game: only a backup.

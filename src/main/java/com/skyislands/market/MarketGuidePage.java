@@ -116,7 +116,7 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
         List<String> lines = all.get(topic).lines();
         for (int i = 0; i < lines.size(); i++) {
             cmd.append("#Rows", ROW_UI);
-            cmd.set("#Rows[" + i + "] #Text.Text", lines.get(i));
+            cmd.set("#Rows[" + i + "] #Text.Text", Fr.isFrench(player) ? com.skyislands.command.FrenchCommands.in(lines.get(i)) : lines.get(i));
         }
         cmd.set("#Next.Visible", topic < all.size() - 1);
         com.skyislands.ui.OpenPages.keys(cmd, events, player);

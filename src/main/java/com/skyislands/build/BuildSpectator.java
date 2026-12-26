@@ -614,8 +614,7 @@ public final class BuildSpectator {
                 s.teleportToIsland(player, plot.get());
                 return;
             }
-            IslandPlot lobby = s.registry().starter();
-            if (lobby != null) s.teleportToIsland(player, lobby);
+            com.skyislands.hub.Spots.toLobby(s, player);
             if (plot.isPresent()) {
                 World sky = IslandService.skyWorldFor(player);
                 if (sky != null) s.resumeBuildIfNeeded(sky, plot.get(), true);

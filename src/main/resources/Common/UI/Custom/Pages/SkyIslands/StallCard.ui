@@ -1,0 +1,19 @@
+$S = "SkyStyle.ui";
+
+// Pull #31: one stall: a striped roof with its owner, what it sells, how far it is, View and Go there.
+Group {
+  Anchor: (Width: 322, Height: 270, Right: 24);
+  Group { Anchor: (Left: 8, Top: 30, Width: 306, Height: 238); Background: (TexturePath: "ClockInset.png", Border: 10); }
+  Group #Roof { Anchor: (Left: 3, Top: 0, Width: 316, Height: 60); Background: "StallRoof.png"; }
+  Group #RoofMine { Anchor: (Left: 3, Top: 0, Width: 316, Height: 60); Background: "StallRoofMine.png"; Visible: false; }
+  Group { Anchor: (Left: 10, Top: 6, Width: 44, Height: 44); Group #Nobody { Anchor: (Full: 0); Background: "AvatarNobody.png"; } Group #Face { Anchor: (Full: 0); } }
+  Group { Anchor: (Left: 60, Top: 11, Width: 250, Height: 30); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); Label #Owner { Anchor: (Left: 10, Right: 10, Top: 0, Bottom: 0); Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); } }
+  Group #Good0 { LayoutMode: Left; Anchor: (Left: 26, Top: 68, Width: 270, Height: 40); Visible: false; ItemIcon #Icon0 { Anchor: (Width: 36, Height: 36, Top: 2, Right: 10); } Label #GoodName0 { FlexWeight: 1; Style: (...$S.@HintLabel, TextColor: $S.@Name, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); } Label #Price0 { Anchor: (Width: 86, Left: 6); Style: (...$S.@ValueLabel, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); } }
+  Group #Good1 { LayoutMode: Left; Anchor: (Left: 26, Top: 108, Width: 270, Height: 40); Visible: false; ItemIcon #Icon1 { Anchor: (Width: 36, Height: 36, Top: 2, Right: 10); } Label #GoodName1 { FlexWeight: 1; Style: (...$S.@HintLabel, TextColor: $S.@Name, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); } Label #Price1 { Anchor: (Width: 86, Left: 6); Style: (...$S.@ValueLabel, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); } }
+  Group #Good2 { LayoutMode: Left; Anchor: (Left: 26, Top: 146, Width: 270, Height: 40); Visible: false; ItemIcon #Icon2 { Anchor: (Width: 36, Height: 36, Top: 2, Right: 10); } Label #GoodName2 { FlexWeight: 1; Style: (...$S.@HintLabel, TextColor: $S.@Name, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); } Label #Price2 { Anchor: (Width: 86, Left: 6); Style: (...$S.@ValueLabel, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); } }
+  Group #Nothing { Anchor: (Left: 51, Top: 104, Width: 220, Height: 44); Background: (Color: #474475); Visible: false; Group { Anchor: (Full: 2); Background: (Color: #232048); } Label #NothingText { Anchor: (Full: 0); Style: (...$S.@HintLabel, HorizontalAlignment: Center); } }
+  Label #More { Anchor: (Left: 26, Top: 186, Width: 130, Height: 26); Style: $S.@HintLabel; }
+  Label #Far { Anchor: (Left: 110, Top: 186, Width: 186, Height: 26); Style: (...$S.@HintLabel, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+  $S.@SmallTealKey #View { @Text = "View"; @Anchor = (Left: 20, Top: 215, Width: 134); }
+  $S.@SmallPurpleKey #GoThere { @Text = "Go there"; @Anchor = (Left: 164, Top: 215, Width: 138); }
+}

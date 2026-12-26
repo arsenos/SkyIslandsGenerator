@@ -93,18 +93,25 @@ public class BorderTest {
         // the packet survives the trip: written and read back by Hytale's own code
         check(roundTrip(packet), "Hytale's own code writes and reads the piece without a complaint");
 
-        // ---- the small cubes near an edge stay on that edge
-        int[] b = {0, 0, 63, 63};
-        int off = 0, count = 0;
+        // ---- the everyday sparkles: on the border, on both sides of it, all along, up and down (Pull #31)
+        int[] b = {0, 0, 199, 199};
+        int off = 0, count = 0, low = 0, high = 0, left = 0, right = 0;
         for (int i = 0; i < 200; i++) {
             boolean alongX = i % 2 == 0;
-            for (BorderWalls.Box box : BorderWalls.twinkles(b, alongX, alongX ? 60 : 64, 100, alongX ? 0 : 61, rnd)) {
+            for (BorderWalls.Box box : BorderWalls.twinkles(b, alongX, alongX ? 190 : 200, 100, alongX ? 0 : 190, 15, rnd)) {
                 count++;
                 double fixed = alongX ? box.z() : box.x(), free = alongX ? box.x() : box.z();
-                if (fixed != (alongX ? 0 : 64) || free < 0 || free > 64 || box.y() < 100 || box.y() > 104 || box.w() < 0.1) off++;
+                if (fixed != (alongX ? 0 : 200) || free < 166 || free > 200 || box.y() < 88 || box.y() > 116 || box.w() < 0.15 || box.w() > 0.25) off++;
+                if (box.y() < 96) low++;
+                if (box.y() > 106) high++;
+                if (free < 175) left++;
+                if (free > 191) right++;
             }
         }
-        check(off == 0 && count == 1200, count + " small cubes, all on the edge, none past a corner");
+        check(off == 0 && count > 1200, count + " sparkles, all on the border, none past a corner, big enough at 15 blocks");
+        check(low > 100 && high > 100 && left > 100 && right > 100, "they are below, above, left and right of the player");
+        double[] in = BorderWalls.closest(b, 1, 185, 50), out = BorderWalls.closest(b, 1, 215, 50), past = BorderWalls.closest(b, 1, 215, -10);
+        check(in[0] == 200 && out[0] == 200 && in[1] == 50 && out[1] == 50 && past[1] == 0, "the same spot of the border from 15 blocks inside and 15 outside");
 
         // ---- Sam's "no sparkles": a particle that starts see-through is never seen, whatever its animation says
         List<String> unseen = new ArrayList<>();

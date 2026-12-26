@@ -1,0 +1,73 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Pull #31: admins only: where the lobby, the market and the first landing are. hub/SpotsPage fills it.
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 1000, Height: 620);
+  $S.@Frame {}
+
+  Group #Panel {
+    LayoutMode: Top;
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
+
+    Label #PageTitle { Anchor: (Height: 34); Text: "Lobby, market and landing"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 6); }
+    Label #Hint { Anchor: (Height: 48, Bottom: 8); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
+
+    Group #Rows {
+      LayoutMode: Top;
+      FlexWeight: 1;
+      Group #Row0 {
+        Anchor: (Height: 84);
+        Group { Anchor: (Left: 0, Right: 0, Top: 2, Height: 78); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+        Group { Anchor: (Left: 16, Top: 21, Width: 40, Height: 40); Background: "SignHome.png"; }
+        Label #Name0 { Anchor: (Left: 70, Top: 10, Width: 380, Height: 30); Style: (...$S.@RowLabel, FontSize: 19); }
+        Label #Where0 { Anchor: (Left: 70, Top: 40, Width: 400, Height: 28); Style: (...$S.@HintLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+        $S.@SmallRedKey #Undo0 { @Text = "Undo"; @Anchor = (Left: 478, Top: 20, Width: 130); Visible: false; }
+        $S.@SmallPurpleKey #Go0 { @Text = "Go there"; @Anchor = (Left: 616, Top: 20, Width: 140); }
+        $S.@SmallCopperKey #Set0 { @Text = "Set it here"; @Anchor = (Left: 764, Top: 20, Width: 156); }
+      }
+      Group #Row1 {
+        Anchor: (Height: 84);
+        Group { Anchor: (Left: 0, Right: 0, Top: 2, Height: 78); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+        Group { Anchor: (Left: 16, Top: 21, Width: 40, Height: 40); Background: "SignMarket.png"; }
+        Label #Name1 { Anchor: (Left: 70, Top: 10, Width: 380, Height: 30); Style: (...$S.@RowLabel, FontSize: 19); }
+        Label #Where1 { Anchor: (Left: 70, Top: 40, Width: 400, Height: 28); Style: (...$S.@HintLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+        $S.@SmallRedKey #Undo1 { @Text = "Undo"; @Anchor = (Left: 478, Top: 20, Width: 130); Visible: false; }
+        $S.@SmallPurpleKey #Go1 { @Text = "Go there"; @Anchor = (Left: 616, Top: 20, Width: 140); }
+        $S.@SmallCopperKey #Set1 { @Text = "Set it here"; @Anchor = (Left: 764, Top: 20, Width: 156); }
+      }
+      Group #Row2 {
+        Anchor: (Height: 84);
+        Group { Anchor: (Left: 0, Right: 0, Top: 2, Height: 78); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+        Group { Anchor: (Left: 16, Top: 21, Width: 40, Height: 40); Background: "SignMap.png"; }
+        Label #Name2 { Anchor: (Left: 70, Top: 10, Width: 380, Height: 30); Style: (...$S.@RowLabel, FontSize: 19); }
+        Label #Where2 { Anchor: (Left: 70, Top: 40, Width: 400, Height: 28); Style: (...$S.@HintLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+        $S.@SmallRedKey #Undo2 { @Text = "Undo"; @Anchor = (Left: 478, Top: 20, Width: 130); Visible: false; }
+        $S.@SmallPurpleKey #Go2 { @Text = "Go there"; @Anchor = (Left: 616, Top: 20, Width: 140); }
+        $S.@SmallCopperKey #Set2 { @Text = "Set it here"; @Anchor = (Left: 764, Top: 20, Width: 156); }
+      }
+    }
+    Label #Ask { Anchor: (Height: 200); Style: (...$S.@HintWrapLabel, FontSize: 19, TextColor: $S.@Name, HorizontalAlignment: Center, VerticalAlignment: Center); Visible: false; }
+    Group #AskKeys {
+      LayoutMode: Center;
+      Anchor: (Height: 60);
+      Visible: false;
+      $S.@CopperKey #Yes { @Text = "Yes, do it"; @Anchor = (Width: 260, Right: 16); }
+      $S.@TealKey #No { @Text = "No"; @Anchor = (Width: 200); }
+    }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 60, Top: 8);
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 160); }
+    }
+  }
+
+  $S.@CloseKey #X {}
+  $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignMap.png"; }
+}

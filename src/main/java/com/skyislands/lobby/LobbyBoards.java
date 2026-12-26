@@ -259,7 +259,7 @@ public final class LobbyBoards {
                 "/i list: see all the islands",
                 "/i name: name your island",
                 "/i trust: let friends visit, build or open chests",
-                "/i partner: share the gap with a neighbor",
+                "/i ally: share the gap with a neighbor",
                 "/i visitors: see who came by",
                 "",
                 "- Community -",
@@ -320,7 +320,7 @@ public final class LobbyBoards {
                 "/i list : vois toutes les îles",
                 "/i name : nomme ton île",
                 "/i trust : laisse tes amis visiter, construire ou ouvrir les coffres",
-                "/i partner : partage l'espace avec un voisin",
+                "/i ally : partage l'espace avec un voisin",
                 "/i visitors : vois qui est passé",
                 "",
                 "- Communauté -",
@@ -465,7 +465,7 @@ public final class LobbyBoards {
     @Nullable
     static String boardName(String typed) {
         if (typed == null) return null;
-        String t = typed.strip().toLowerCase(Locale.ROOT);
+        String t = com.skyislands.command.FrenchCommands.word(typed).strip().toLowerCase(Locale.ROOT);
         if (NAMES.contains(t)) return t;
         if (t.endsWith(FR) || t.endsWith("-french")) {
             String b = boardName(t.substring(0, t.lastIndexOf('-')));
@@ -546,7 +546,8 @@ public final class LobbyBoards {
             out.add("");
         }
         for (String line : t.lines) {
-            out.addAll(FloatingText.wrap(auto && !line.isBlank() ? com.skyislands.social.Fr.toFrench(line) : line, width));
+            String l = auto && !line.isBlank() ? com.skyislands.social.Fr.toFrench(line) : line;
+            out.addAll(FloatingText.wrap(french ? com.skyislands.command.FrenchCommands.in(l) : l, width));
         }
         // no blank line at the very end
         while (!out.isEmpty() && out.getLast().isEmpty()) out.removeLast();
@@ -558,7 +559,8 @@ public final class LobbyBoards {
         List<String> out = new ArrayList<>();
         for (String l : en) {
             if (l.equals("No votes yet this week.")) out.add("Aucun vote cette semaine pour l'instant.");
-            else out.add(l.replaceFirst("^(\\d+\\. )(.+)'s island( \\(.*)?$", "$1L'île de $2$3"));
+            else out.add(java.util.regex.Pattern.compile("^(\\d+\\. )(.+)'s island( \\(.*)?$").matcher(l)
+                    .replaceFirst(m -> java.util.regex.Matcher.quoteReplacement(m.group(1) + "L'île " + com.skyislands.social.Fr.of(m.group(2)) + (m.group(3) == null ? "" : m.group(3)))));
         }
         return out;
     }

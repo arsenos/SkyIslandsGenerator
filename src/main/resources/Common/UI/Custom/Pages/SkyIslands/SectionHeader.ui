@@ -9,5 +9,5 @@ Group {
   Group { FlexWeight: 1; }
 
   // Pull #22: rolls this section only; its right edge lines up with the rows' own Randomize buttons
-  $S.@SmallPurpleKey #RandomizeSection { @Text = "Randomize this section"; @Anchor = (Width: 292, Right: 8); }
+  $S.@SmallCopperKey #RandomizeSection { @Text = "Randomize this section"; @Anchor = (Width: 292, Right: 8); }
 }

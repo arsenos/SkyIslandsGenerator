@@ -46,7 +46,7 @@ Group #Frame {
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60, Top: 8);
-      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
     }
   }
 
@@ -80,7 +80,7 @@ Group #Frame {
           FlexWeight: 1;
           LayoutMode: TopScrolling;
           ScrollbarStyle: $S.@ClockScrollbar;
-          Label #PopMore { Anchor: (Left: 6, Right: 12, Bottom: 10); Style: (...$S.@HintWrapLabel, FontSize: 16, TextColor: $S.@Name); }
+          Label #PopMore { Anchor: (Left: 6, Right: 12, Bottom: 10); Style: (...$S.@HintWrapLabel, FontSize: 18, TextColor: $S.@Name); }
           Group #Forms { LayoutMode: Top; }
           Group #WordsBox {
             LayoutMode: Top;
@@ -96,7 +96,7 @@ Group #Frame {
           LayoutMode: Left;
           Anchor: (Height: 60, Top: 8);
           Label #PopHint { FlexWeight: 1; Style: (...$S.@ValueLabel, Wrap: true); }
-          $S.@PurpleKey #Shut { @Text = "Close"; @Anchor = (Width: 200); }
+          $S.@TealKey #Shut { @Text = "Close"; @Anchor = (Width: 200); }
         }
       }
       $S.@CloseKey #PopX {}

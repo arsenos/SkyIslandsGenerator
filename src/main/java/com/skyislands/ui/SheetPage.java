@@ -25,8 +25,9 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
 
     private static final String UI = "Pages/SkyIslands/";
     /** Widths of the text in SheetRow.ui, with and without a value on the right. */
-    private static final int WIDE = 740, NARROW = 530, SIZE = 15;
+    private static final int WIDE = 740, NARROW = 530, SIZE = 17;
     private static final int MOST = 200;
+    private static final String HAND = "hand";
     /** No player's name: names have no spaces. */
     private static final String EVERYONE = "every one";
 
@@ -92,12 +93,24 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
             events.addEventBinding(CustomUIEventBindingType.ValueChanged, "#Pick",
                     new EventData().append(Data.KEY_ACTION, "pick").append(Data.KEY_PICK, "#Pick.Value"), false);
         }
-        int n = 0;
+        int n = 0, high = 0;
         for (Sheet.Row r : sheet.rows) {
             if (n >= MOST) break;
-            row(cmd, "#Rows[" + n++ + "]", r);
+            String at = "#Rows[" + n + "]";
+            row(cmd, at, r);
+            if (r.goal() != null && r.goal().ready()) bind(events, at + " #Hand", HAND + n);
+            if (r.extra() != null && r.extra().key() != null) bind(events, at + key(r.extra()), HAND + n);
+            high += height(r);
+            n++;
         }
         gone = false;   // Back can bring this page again
+        // Pull #31: a short list gets a small frame, not a tall empty one
+        com.hypixel.hytale.server.core.ui.Anchor frame = new com.hypixel.hytale.server.core.ui.Anchor();
+        frame.setWidth(com.hypixel.hytale.server.core.ui.Value.of(900));
+        frame.setHeight(com.hypixel.hytale.server.core.ui.Value.of(Math.clamp(270 + high + (sheet.hint.isEmpty() ? 0 : 44) + (sheet.all > 0 ? 44 : 0)
+                + (sheet.pickCommand != null ? 52 : 0), 420, 860)));
+        cmd.setObject("#Frame.Anchor", frame);
+        faces(store.getExternalData().getWorld());
         OpenPages.keys(cmd, events, player);
         cmd.set("#Menu.Visible", OpenPages.hasPageBefore(this) && !OpenPages.backLeadsTo(this, com.skyislands.command.IslandMenuPage.class));
         bind(events, "#Menu", "menu");
@@ -116,7 +129,60 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
         }
     }
 
+    /** Pull #31: how much room a line takes: the heights in the .ui files. */
+    private int height(Sheet.Row r) {
+        if (r.goal() != null) return 92;
+        if (r.extra() != null) return r.extra().person() ? 72 : r.extra().empty() ? 170 : 52;
+        if (r.head()) return 54;
+        int lines = TextFit.lines(t(r.text()), SIZE, r.right().isEmpty() ? WIDE : NARROW);
+        return lines <= 1 ? 42 : lines == 2 ? 64 : 86;
+    }
+
+    private static String key(Sheet.Extra x) {
+        return " " + switch (x.color()) {
+            case PURPLE -> "#GoPurple";
+            case TEAL -> "#GoTeal";
+            case COPPER -> "#GoCopper";
+        };
+    }
+
+    static String sign(Sheet.Sign s) {
+        return s.name().charAt(0) + s.name().substring(1).toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** Pull #31: puts the players' own pictures in, each as soon as the reader's game has it. */
+    private void faces(com.hypixel.hytale.server.core.universe.world.World world) {
+        for (int i = 0; i < Math.min(MOST, sheet.rows.size()); i++) {
+            Sheet.Extra x = sheet.rows.get(i).extra();
+            if (x == null || x.uuid() == null) continue;
+            String at = "#Rows[" + i + "]";
+            com.skyislands.cards.Cards.showFace(player, x.uuid(), name -> world.execute(() -> {
+                if (gone || !player.isValid() || !OpenPages.isOpen(player, this)) return;
+                UICommandBuilder up = new UICommandBuilder();
+                up.set(at + " #Face.Background", name);
+                up.set(at + " #Nobody.Visible", false);
+                sendUpdate(up, new UIEventBuilder(), false);
+            }));
+        }
+    }
+
     private void row(UICommandBuilder cmd, String at, Sheet.Row r) {
+        Sheet.Extra x = r.extra();
+        if (x != null) {
+            cmd.append("#Rows", UI + (x.person() ? "SheetPerson.ui" : x.empty() ? "SheetEmpty.ui" : "SheetFact.ui"));
+            cmd.set(at + (x.person() ? " #Name.Text" : " #Text.Text"), t(r.text()));
+            if (x.sign() != null) cmd.set(at + " #Icon" + sign(x.sign()) + ".Visible", true);
+            if (x.person()) {
+                cmd.set(at + " #Small.Text", t(x.small()));
+                cmd.set(at + " #Right.Visible", !r.right().isEmpty());
+            }
+            if (!x.empty()) cmd.set(at + " #Right.Text", t(r.right()));
+            if (x.key() != null) {
+                cmd.set(at + key(x) + ".Text", t(x.key()));
+                cmd.set(at + key(x) + ".Visible", true);
+            }
+            return;
+        }
         if (r.goal() != null) {
             goal(cmd, at, r.goal());
             return;
@@ -157,6 +223,24 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
             cmd.set(at + " #RewardIcon.ItemId", Clock.item(g.reward()));
             cmd.set(at + " #Reward.Visible", true);
         }
+        if (!g.done() && g.command() != null) {   // gold when there is enough, gray when not
+            cmd.set(at + " #Hand.Text", t("Hand in"));
+            cmd.set(at + " #Hand.Disabled", !g.ready());
+            cmd.set(at + " #Hand.Visible", true);
+        }
+    }
+
+    /** The command of the Hand in key of that line, or null. */
+    private String hand(String action) {
+        if (!action.startsWith(HAND)) return null;
+        try {
+            Sheet.Row r = sheet.rows.get(Integer.parseInt(action.substring(HAND.length())));
+            if (r.extra() != null) return r.extra().command();
+            Sheet.Goal g = r.goal();
+            return g != null && g.ready() ? g.command() : null;
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            return null;
+        }
     }
 
     /** Only a name that is in the list, so nothing else ends up behind the command. */
@@ -179,7 +263,7 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
             case "pick" -> picked(data.pick);
             case "prev" -> sheet.page > 1 ? sheet.pageCommand + (sheet.page - 1) : null;
             case "next" -> sheet.page < sheet.pages ? sheet.pageCommand + (sheet.page + 1) : null;
-            default -> null;
+            default -> hand(data.action);
         };
         if (command == null) return;
         gone = true;

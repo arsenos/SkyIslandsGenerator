@@ -1,0 +1,22 @@
+$S = "SkyStyle.ui";
+
+// Pull #31: nothing in the list yet: a big picture and a friendly line.
+Group {
+  Anchor: (Height: 170);
+  Group {
+    Anchor: (Top: 18, Width: 72, Height: 72);
+    Group #IconHelp { Anchor: (Full: 0); Background: "SignHelp.png"; Visible: false; }
+    Group #IconStar { Anchor: (Full: 0); Background: "SignStar.png"; Visible: false; }
+    Group #IconStats { Anchor: (Full: 0); Background: "SignStats.png"; Visible: false; }
+    Group #IconBounty { Anchor: (Full: 0); Background: "SignBounty.png"; Visible: false; }
+    Group #IconTrophy { Anchor: (Full: 0); Background: "SignTrophy.png"; Visible: false; }
+    Group #IconMap { Anchor: (Full: 0); Background: "SignMap.png"; Visible: false; }
+    Group #IconMarket { Anchor: (Full: 0); Background: "SignMarket.png"; Visible: false; }
+    Group #IconLog { Anchor: (Full: 0); Background: "SignLog.png"; Visible: false; }
+    Group #IconVisitor { Anchor: (Full: 0); Background: "SignVisitor.png"; Visible: false; }
+    Group #IconRules { Anchor: (Full: 0); Background: "SignRules.png"; Visible: false; }
+    Group #IconCheck { Anchor: (Full: 0); Background: "SignCheck.png"; Visible: false; }
+    Group #IconHome { Anchor: (Full: 0); Background: "SignHome.png"; Visible: false; }
+  }
+  Label #Text { Anchor: (Top: 104, Left: 40, Right: 40, Height: 50); Style: (...$S.@HintWrapLabel, FontSize: 18, TextColor: $S.@Name, HorizontalAlignment: Center); }
+}

@@ -78,6 +78,13 @@ final class CardPictures {
         return Files.exists(f) ? f : null;
     }
 
+    /** One of the five views, or null when it isn't drawn yet. */
+    @Nullable
+    static Path view(@Nonnull String plotId, @Nonnull CardStore.Picture which) {
+        Path f = dir == null ? null : folder(plotId).resolve(viewName(which.ordinal()));
+        return f != null && Files.exists(f) ? f : null;
+    }
+
     private static String viewName(int view) {
         return view == 0 ? "top.png" : "side-" + view + ".png";
     }

@@ -14,7 +14,7 @@ Group {
     Label #Name { FlexWeight: 1; Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
     Label #Stock { Anchor: (Width: 100, Left: 6); Style: $S.@HintLabel; }
     Label #Price { Anchor: (Width: 160, Left: 6); Style: (...$S.@ValueLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
-    $S.@SmallGoldKey #SetPrice { @Text = "Set price"; @Anchor = (Width: 180, Top: 6); }
+    $S.@SmallCopperKey #SetPrice { @Text = "Set price"; @Anchor = (Width: 180, Top: 6); }
     // its own box, so the columns stay put on a row without this key
     Group { Anchor: (Width: 194, Height: 46, Top: 6); $S.@SmallRedKey #Stop { @Text = "Stop selling"; @Anchor = (Left: 4, Right: 0, Top: 0); } }
   }

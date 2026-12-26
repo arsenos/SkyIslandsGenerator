@@ -77,8 +77,8 @@ final class SkyMarkers implements WorldMapManager.MarkerProvider {
     private List<MapMarker> markers(World world, PlayerRef p) {
         List<MapMarker> out = new ArrayList<>();
         IslandPlot lobby = service.registry().starter(), market = HubService.tradingPlot();
-        if (lobby != null) out.add(marker(p, "Lobby", "Lobby", "Starter Lobby", spot(lobby)));
-        if (market != null && market.built()) out.add(marker(p, "Market", "Market", "Market Island", spot(market)));
+        if (lobby != null) out.add(marker(p, "Lobby", "Lobby", "Starter Lobby", Spots.at(Spots.Kind.LOBBY)));
+        if (market != null && market.built() || Spots.get(Spots.Kind.MARKET) != null) out.add(marker(p, "Market", "Market", "Market Island", Spots.at(Spots.Kind.MARKET)));
         int[] gate = PortalService.lobbyGate(world);
         if (gate != null) out.add(marker(p, "Gate", "Gate", "Survival gate", new double[]{gate[0] + 0.5, gate[1], gate[2] + 0.5}));
         String me = p.getUuid().toString();

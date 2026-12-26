@@ -218,12 +218,15 @@ public final class VoteCommands {
             com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Top islands").sign(com.skyislands.ui.Sheet.Sign.STAR)
                     .hint("Most admired islands, week " + VoteService.week() + ":").go("Vote for this island", "island vote");
             List<VoteService.Entry> ranked = VoteService.ranking();
-            if (ranked.isEmpty()) sheet.line(com.skyislands.ui.Sheet.Gem.OFF, "No votes yet. Stand on an island and use /island vote.", "");
+            if (ranked.isEmpty()) sheet.empty(com.skyislands.ui.Sheet.Sign.STAR, "No votes yet this week. Be the first: stand on an island you like and press Vote.");
             for (int i = 0; i < Math.min(10, ranked.size()); i++) {
                 VoteService.Entry e = ranked.get(i);
-                sheet.line(i == 0 ? com.skyislands.ui.Sheet.Gem.GOLD : com.skyislands.ui.Sheet.Gem.TEAL, (i + 1) + ". "
-                        + com.skyislands.social.Visits.labelOr(e.plot(), e.plot().ownerName() + ", island #" + Math.max(1, e.number())),
-                        e.votes() + (e.votes() == 1 ? " vote" : " votes"));
+                String owner = e.plot().ownerName();   // Pull #31: with the owner's picture and a Visit key
+                sheet.person(e.plot().ownerUuid(), (i + 1) + ". " + com.skyislands.social.Visits.labelOr(e.plot(), owner + ", island #" + Math.max(1, e.number())),
+                        "Owner: " + owner, e.votes() + (e.votes() == 1 ? " vote" : " votes"));
+                if (com.skyislands.moderation.VisitGuard.isOpenTo(player, e.plot())) {
+                    sheet.key("Visit", com.skyislands.ui.Sheet.Color.PURPLE, "island visit " + owner + " " + Math.max(1, e.number()));
+                }
             }
             sheet.head("You");
             String uuid = player.getUuid().toString();

@@ -219,6 +219,10 @@ public final class IslandService {
         if (!plot.ownerUuid().equals(player.getUuid().toString()) || plot.isStarter()) {
             throw new IllegalArgumentException("not your island");
         }
+        if (com.skyislands.hub.Spots.heldBy(plot.id()) != null) {   // Pull #31: every player goes there
+            player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] The server's lobby, market or landing is on this island. Move it first: /iadmin set"));
+            return;
+        }
         com.skyislands.grid.IslandRegistry.DELETING.add(plot.id());
         save();   // Pull #21: the "being deleted" mark is saved, so a restart halfway doesn't bring half an island back
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " is deleting " + plot.id());
@@ -260,13 +264,12 @@ public final class IslandService {
     private void sendEveryoneOff(@Nonnull World world, @Nonnull IslandPlot plot) {
         try {
             int[] b = com.skyislands.protect.IslandProtection.claimBounds(plot);
-            IslandPlot lobby = registry.starter();
             for (PlayerRef p : new java.util.ArrayList<>(world.getPlayerRefs())) {
                 try {
                     var pos = p.getTransform().getPosition();
                     int x = (int) Math.floor(pos.x), z = (int) Math.floor(pos.z);
                     if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue;
-                    teleportToIsland(p, lobby);
+                    com.skyislands.hub.Spots.toLobby(this, p);
                     p.sendMessage(com.skyislands.social.Fr.raw(p, "[Sky Islands] The island you were on is being deleted. You're back in the Starter Lobby."));
                 } catch (RuntimeException ignored) {
                     // left mid-check

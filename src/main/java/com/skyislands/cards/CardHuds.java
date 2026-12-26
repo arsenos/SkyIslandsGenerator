@@ -54,22 +54,14 @@ final class CardHuds {
         });
     }
 
-    /** Shows this border; a plain edge in the look's colour when the picture isn't in the mod's file. */
-    static void border(UICommandBuilder cmd, String group, String edge, String file, String color) {
-        if (CardHuds.class.getResource(FILES + file) != null) {
-            cmd.set(group + ".Visible", true);
-        } else {
-            cmd.set(edge + ".Visible", true);
-            cmd.setObject(edge + ".Background", new PatchStyle().setColor(Value.of(color)));
-        }
+
+    static boolean has(String picture) {
+        return CardHuds.class.getResource(FILES + picture) != null;
     }
 
-    /** Puts a text in the normal label, or in its small twin when it wouldn't fit. Line breaks go when even that is too small. */
-    static void text(UICommandBuilder cmd, String label, String text, int size, int tiny, int width, int height) {
-        boolean fits = TextFit.fits(text, size, width, height);
-        if (!fits && !TextFit.fits(text, tiny, width, height)) text = text.replace('\n', ' ');
-        String on = fits ? label : label + "Tiny";
-        cmd.set(on + ".Text", text);
-        cmd.set(on + ".Visible", !text.isEmpty());
+    /** A plain edge in the look's color, for when a border's picture isn't in the mod's file. */
+    static void edge(UICommandBuilder cmd, String edge, String color) {
+        cmd.set(edge + ".Visible", true);
+        cmd.setObject(edge + ".Background", new PatchStyle().setColor(Value.of(color)));
     }
 }

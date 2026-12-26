@@ -36,6 +36,8 @@ final class AvatarPictures {
     private final long retryMs;
     /** Pull #29: true when the service answered, but has no look for this player. */
     volatile java.util.function.Predicate<UUID> unknown = id -> false;
+    /** Pull #31: draws the player right here, or null. Used when they join, so a new look is on their card without asking. */
+    volatile Function<UUID, BufferedImage> fresh = id -> null;
     private final Set<UUID> asked = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> updated = new ConcurrentHashMap<>();
     private final Map<UUID, Long> tried = new ConcurrentHashMap<>();
@@ -87,7 +89,15 @@ final class AvatarPictures {
 
     /** A player is online. Fetches their picture if there is none yet; if that fails, once more later. Cheap to call often. */
     void seen(UUID player) {
-        if (!asked.add(player) || file(player) != null) return;
+        if (!asked.add(player)) return;
+        if (file(player) != null) {
+            try {
+                worker.execute(() -> refresh(player));
+            } catch (RejectedExecutionException ignored) {
+                // the server is stopping
+            }
+            return;
+        }
         long now = System.nanoTime();
         Long last = tried.put(player, now);
         // left and came back right away: the second try is still planned
@@ -124,6 +134,15 @@ final class AvatarPictures {
         }
     }
 
+    private void refresh(UUID player) {
+        try {
+            BufferedImage img = fresh.apply(player);
+            if (img != null && !Arrays.equals(Files.readAllBytes(path(player)), png(img))) save(player, img);
+        } catch (IOException | RuntimeException e) {
+            // the saved one stays
+        }
+    }
+
     private String updateNow(UUID player) {
         BufferedImage img = get(player);
         boolean had = file(player) != null;
@@ -132,7 +151,7 @@ final class AvatarPictures {
         if (img == null) return had ? "The picture service didn't answer. Your card keeps the picture it has." : "The picture service didn't answer. Try again later.";
         try {
             if (had && Arrays.equals(Files.readAllBytes(path(player)), png(img))) {
-                return "The picture is still the same. If you just changed your look, it can take up to a day.";
+                return "The picture is still the same. Change your look first, then join again.";
             }
         } catch (IOException ignored) {
             // then it's written again

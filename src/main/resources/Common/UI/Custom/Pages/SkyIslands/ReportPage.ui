@@ -26,7 +26,7 @@ Group #Frame {
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60, Top: 4);
-      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
       Group { FlexWeight: 1; }
       $S.@GoldKey #Send { @Text = "Send to the staff"; @Anchor = (Width: 340); }
     }

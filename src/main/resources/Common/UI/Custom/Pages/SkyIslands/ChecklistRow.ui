@@ -34,11 +34,11 @@ Group {
       ItemIcon #Icon { Anchor: (Full: 6); }
     }
     Label #ItemName { FlexWeight: 1; Style: (...$S.@HintLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
-    $S.@SmallGoldKey #Give { @Text = "Get it"; @Anchor = (Width: 120, Left: 6); Visible: false; }
+    $S.@SmallCopperKey #Give { @Text = "Get it"; @Anchor = (Width: 120, Left: 6); Visible: false; }
     $S.@SmallPurpleKey #Go { @Text = "Take me there"; @Anchor = (Width: 180, Left: 6); Visible: false; }
-    $S.@StepPurpleKey #Edit { @Text = "Edit"; @Anchor = (Width: 64, Left: 6); Visible: false; }
+    $S.@StepTealKey #Edit { @Text = "Edit"; @Anchor = (Width: 64, Left: 6); Visible: false; }
     $S.@StepRedKey #Del { @Text = "Delete"; @Anchor = (Width: 84, Left: 6); Visible: false; }
-    $S.@StepTealKey #Tick { @Text = "OK"; @Anchor = (Width: 64, Left: 14); }
+    $S.@StepCopperKey #Tick { @Text = "OK"; @Anchor = (Width: 64, Left: 14); }
     $S.@StepRedKey #Bad { @Text = "X"; @Anchor = (Width: 54, Left: 6); }
   }
 }

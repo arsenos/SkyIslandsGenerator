@@ -52,7 +52,8 @@ public final class IslandPartnerCommands {
         private final IslandService service;
 
         Partner(IslandService service) {
-            super("partner", "Share the sky between your island and a neighbour's: partner (alone opens the Partners tab) | <player> | accept [player] | deny [player] | end <player> | list");
+            super("ally", "Share the sky between your island and a neighbour's: ally (alone opens the Allies tab) | <player> | accept [player] | deny [player] | end <player> | list");
+            addAliases("partner");   // Pull #31: the old name keeps working
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
             addUsageVariant(new PartnerOne(service));
@@ -73,7 +74,7 @@ public final class IslandPartnerCommands {
         private final RequiredArg<String> first;
 
         PartnerOne(IslandService service) {
-            super("Ask a neighbour to partner up, or accept, deny, end, list or help");
+            super("Ask a neighbour to be your ally, or accept, deny, end, list or help");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
             this.first = withRequiredArg("player", "A neighbour's name, or accept, deny, end, list", ArgTypes.STRING);
@@ -82,18 +83,18 @@ public final class IslandPartnerCommands {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            String a = ctx.get(first).trim();
+            String a = FrenchCommands.word(ctx.get(first)).trim();
             switch (a.toLowerCase(java.util.Locale.ROOT)) {
                 case "accept" -> accept(service, ctx, player, null);
                 case "list" -> list(service, ctx, player);
                 case "deny" -> deny(ctx, player, null);
                 case "help" -> {
-                    say(ctx, "/i partner <player>: ask a neighbour to share the gap between your islands");
-                    say(ctx, "/i partner accept [player], /i partner deny [player]: answer a request");
-                    say(ctx, "/i partner end <player>: end a partnership (either of you can)");
-                    say(ctx, "/i partner list: your partners and requests");
+                    say(ctx, "/i ally <player>: ask a neighbour to share the gap between your islands");
+                    say(ctx, "/i ally accept [player], /i ally deny [player]: answer a request");
+                    say(ctx, "/i ally end <player>: end an alliance (either of you can)");
+                    say(ctx, "/i ally list: your allies and requests");
                 }
-                case "end" -> say(ctx, "Use /island partner end <player>.");
+                case "end" -> say(ctx, "Use /island ally end <player>.");
                 default -> request(service, ctx, player, a);
             }
         }
@@ -106,7 +107,7 @@ public final class IslandPartnerCommands {
         private final RequiredArg<String> name;
 
         PartnerTwo(IslandService service) {
-            super("Accept a request from a player, or end a partnership with them");
+            super("Accept a request from a player, or end an alliance with them");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
             this.action = withRequiredArg("action", "accept, deny or end", ArgTypes.STRING);
@@ -116,11 +117,11 @@ public final class IslandPartnerCommands {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            String a = ctx.get(action).trim().toLowerCase(java.util.Locale.ROOT);
+            String a = FrenchCommands.word(ctx.get(action)).trim().toLowerCase(java.util.Locale.ROOT);
             if (a.equals("accept")) accept(service, ctx, player, ctx.get(name).trim());
             else if (a.equals("end")) end(service, ctx, player, ctx.get(name).trim());
             else if (a.equals("deny")) deny(ctx, player, ctx.get(name).trim());
-            else say(ctx, "Use /island partner accept <player>, /island partner deny <player> or /island partner end <player>.");
+            else say(ctx, "Use /island ally accept <player>, /island ally deny <player> or /island ally end <player>.");
         }
     }
 
@@ -129,7 +130,7 @@ public final class IslandPartnerCommands {
         private final IslandService service;
 
         Deny(IslandService service) {
-            super("deny", "Decline incoming requests (partner requests); add a name to decline only theirs");
+            super("deny", "Decline incoming requests (ally requests); add a name to decline only theirs");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
             addUsageVariant(new DenyOne());
@@ -196,7 +197,7 @@ public final class IslandPartnerCommands {
             return;
         }
         if (Partners.arePartners(bestMine.id(), best.id())) {
-            say(ctx, "You're already partners with " + target.getUsername() + ".");
+            say(ctx, "You're already allies with " + target.getUsername() + ".");
             return;
         }
         long wait = RequestLimiter.check(player.getUuid().toString(), target.getUuid().toString(), "partner");
@@ -206,16 +207,16 @@ public final class IslandPartnerCommands {
         }
         Partners.putRequest(target.getUuid(), new Partners.Request(player.getUuid(), player.getUsername(), bestMine.id(),
                 best.id(), System.currentTimeMillis() + Partners.REQUEST_MS));
-        say(ctx, "Partner request sent to " + target.getUsername() + ". It lasts 2 minutes.");
-        target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] " + player.getUsername() + " wants to partner up: you'd both be able "
-                + "to build in the sky between your islands. /island partner accept " + player.getUsername()
-                + " or /island partner deny " + player.getUsername()));
+        say(ctx, "Ally request sent to " + target.getUsername() + ". It lasts 2 minutes.");
+        target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] " + player.getUsername() + " wants to be your ally: you'd both be able "
+                + "to build in the sky between your islands. /island ally accept " + player.getUsername()
+                + " or /island ally deny " + player.getUsername()));
     }
 
     private static void accept(IslandService service, CommandContext ctx, PlayerRef player, String fromName) {
         Partners.Request r = Partners.takeRequest(player.getUuid(), fromName);
         if (r == null) {
-            say(ctx, fromName == null ? "You have no partner requests." : "No partner request from " + fromName + ".");
+            say(ctx, fromName == null ? "You have no ally requests." : "No ally request from " + fromName + ".");
             return;
         }
         IslandPlot a = service.registry().findById(r.fromIsland()).orElse(null);
@@ -226,12 +227,11 @@ public final class IslandPartnerCommands {
         }
         Partners.add(a.id(), b.id());
         int[] s = Partners.strip(a, b);
-        String where = "x " + s[0] + " to " + s[2] + ", z " + s[1] + " to " + s[3];
-        say(ctx, "You and " + r.fromName() + " are now partners. You both can build in the sky between your islands (" + where + ").");
+        say(ctx, "You and " + r.fromName() + " are now allies. You both can build in the sky between your islands.");
         PlayerRef from = com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(r.from());
         if (from != null) {
             from.sendMessage(com.skyislands.social.Fr.raw(from, "[Sky Islands] " + player.getUsername() + " accepted. You can both build in the sky "
-                    + "between your islands (" + where + ")."));
+                    + "between your islands."));
         }
     }
 
@@ -241,16 +241,16 @@ public final class IslandPartnerCommands {
                 IslandPlot o = service.registry().findById(other).orElse(null);
                 if (o != null && o.ownerName().equalsIgnoreCase(name)) {
                     Partners.remove(m.id(), other);
-                    say(ctx, "Partnership with " + o.ownerName() + " ended. What's built between your islands stays, "
+                    say(ctx, "Your alliance with " + o.ownerName() + " ended. What's built between your islands stays, "
                             + "but only admins can change it now.");
                     PlayerRef p = com.hypixel.hytale.server.core.universe.Universe.get()
                             .getPlayer(java.util.UUID.fromString(o.ownerUuid()));
-                    if (p != null) p.sendMessage(com.skyislands.social.Fr.raw(p, "[Sky Islands] " + player.getUsername() + " ended your island partnership."));
+                    if (p != null) p.sendMessage(com.skyislands.social.Fr.raw(p, "[Sky Islands] " + player.getUsername() + " ended your alliance."));
                     return;
                 }
             }
         }
-        say(ctx, "You aren't partners with " + name + ". See /island partner list.");
+        say(ctx, "You aren't allies with " + name + ". See /island ally list.");
     }
 
     private static void list(IslandService service, CommandContext ctx, PlayerRef player) {
@@ -263,12 +263,12 @@ public final class IslandPartnerCommands {
                 sb.append(o.ownerName().isEmpty() ? other : o.ownerName());
             }
         }
-        say(ctx, sb.isEmpty() ? "You have no island partners. /island partner <neighbour> sends a request."
-                : "Your partners: " + sb + ".");
+        say(ctx, sb.isEmpty() ? "You have no island allies. /island ally <neighbour> sends a request."
+                : "Your allies: " + sb + ".");
         List<Partners.Request> in = Partners.requestsTo(player.getUuid());
         if (!in.isEmpty()) {
             say(ctx, "Waiting for your answer: " + String.join(", ", in.stream().map(Partners.Request::fromName).toList())
-                    + " (/island partner accept <player> or /island partner deny <player>).");
+                    + " (/island ally accept <player> or /island ally deny <player>).");
         }
     }
 
@@ -279,7 +279,7 @@ public final class IslandPartnerCommands {
             if (r == null) break;
             n++;
             PlayerRef from = com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(r.from());
-            if (from != null) from.sendMessage(com.skyislands.social.Fr.raw(from, "[Sky Islands] " + player.getUsername() + " declined your partner request."));
+            if (from != null) from.sendMessage(com.skyislands.social.Fr.raw(from, "[Sky Islands] " + player.getUsername() + " declined your ally request."));
         }
         say(ctx, n == 0 ? (fromName == null ? "You have no requests to decline." : "No request from " + fromName + ".")
                 : "Declined " + n + " request" + (n == 1 ? "" : "s") + ".");

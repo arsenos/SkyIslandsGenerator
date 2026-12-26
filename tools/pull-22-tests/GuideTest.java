@@ -112,7 +112,7 @@ public class GuideTest {
 
         check("\"/i trust <player> chest\" puts \"/i trust \" in the chat box", new CommandGuide.Form("/i trust <player> chest", "", "").start().equals("/i trust "));
         CommandGuide.Entry trust = all.stream().filter(e -> e.name().equals("/i trust")).findFirst().orElseThrow();
-        check("French players read <joueur>", trust.shown(trust.forms().get(1), true).equals("/i trust <joueur>") && trust.words(true).get(0).shown().equals("<joueur>"));
+        check("French players read <joueur>", trust.shown(trust.forms().get(1), true).equals("/i confiance <joueur>") && trust.words(true).get(0).shown().equals("<joueur>"));
         Set<String> careless = new TreeSet<>(List.of("/i delete", "/market unclaim", "/iadmin votereset", "/iadmin bountyreset", "/iadmin portals reset", "/iadmin landing", "/mod cardpicture"));
         for (CommandGuide.Entry e : all) if (e.ask()) careless.remove(e.name());
         none("the ones that can't be undone ask first", careless);

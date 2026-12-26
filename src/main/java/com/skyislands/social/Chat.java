@@ -71,6 +71,24 @@ public final class Chat {
         }
     }
 
+    /** Pull #31: every island whose protected area is at most this many blocks away, the one under the player too. */
+    @Nonnull
+    static java.util.Set<IslandPlot> islandsNear(@Nonnull PlayerRef player, int far) {
+        java.util.Map<String, IslandPlot> out = new java.util.LinkedHashMap<>();
+        IslandProtection p = protection;
+        try {
+            if (p == null || !IslandService.isSkyWorld(Universe.get().getWorld(player.getWorldUuid()))) return java.util.Set.of();
+            Vector3d pos = player.getTransform().getPosition();
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                IslandPlot plot = p.plotAt((int) Math.floor(pos.x) + dx * far, (int) Math.floor(pos.z) + dz * far);
+                if (plot != null) out.put(plot.id(), plot);
+            }
+        } catch (RuntimeException e) {
+            return java.util.Set.of();
+        }
+        return new java.util.LinkedHashSet<>(out.values());
+    }
+
     public static void sendIslandChat(@Nonnull PlayerRef player, @Nonnull String raw) {
         String text = com.skyislands.moderation.ChatFilter.filter(raw.strip());
         if (text.isEmpty()) return;

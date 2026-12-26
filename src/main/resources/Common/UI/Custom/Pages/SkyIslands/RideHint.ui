@@ -18,5 +18,5 @@ Group #RideHint {
     Background: $S.@StepLocked;
     Label { Anchor: (Left: 0, Right: 0, Top: 10, Height: 20); Text: "F"; Style: (...$S.@StepOff, VerticalAlignment: Center); }
   }
-  Label #RideText { Anchor: (Left: 76, Right: 24, Bottom: 4, Height: 48); Style: (...$S.@RowLabel, FontSize: 17, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+  Label #RideText { Anchor: (Left: 76, Right: 24, Bottom: 4, Height: 48); Style: (...$S.@RowLabel, FontSize: 19, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
 }

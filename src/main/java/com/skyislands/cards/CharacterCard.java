@@ -101,6 +101,7 @@ final class CharacterCard {
             Ref<EntityStore> me = viewer.getReference();
             if (me == null || !me.isValid()) return;
             Store<EntityStore> store = me.getStore();
+            if (com.skyislands.util.HeldItem.usesF(store, me)) return;   // Pull #31: F is for the item in the hand
             Ref<EntityStore> other = entity >= 0 ? store.getExternalData().getRefFromNetworkId(entity) : TargetUtil.getTargetEntity(me, REACH, store);
             if (other == null || !other.isValid()) return;
             PlayerRef target = store.getComponent(other, PlayerRef.getComponentType());
@@ -142,6 +143,7 @@ final class CharacterCard {
         protected void build(@Nonnull UICommandBuilder cmd) {
             cmd.append(CardArt.file(false));
             CardArt.draw(cmd, getPlayerRef(), "", card, false);
+            CardArt.fill(cmd, getPlayerRef(), "", card, false, null);
         }
 
         /** The player's own picture is there. */

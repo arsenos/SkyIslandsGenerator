@@ -126,21 +126,36 @@ final class BorderWalls {
         return Math.max(0.3, Math.min(8, far / 100));
     }
 
+    /** How far the everyday sparkles reach from the closest point of the border: along it, below and above the feet. */
+    static final double ALONG = 24, DOWN = 12, UP = 16;
+
+    /** The closest point {x, z} of one side: 0 = low x, 1 = high x, 2 = low z, 3 = high z. */
+    static double[] closest(@Nonnull int[] b, int edge, double x, double z) {
+        return edge < 2 ? new double[]{edge == 0 ? b[0] : b[2] + 1, Math.max(b[1], Math.min(b[3] + 1, z))}
+                : new double[]{Math.max(b[0], Math.min(b[2] + 1, x)), edge == 2 ? b[1] : b[3] + 1};
+    }
+
     /**
-     * A few small gold cubes on the edge near a player who comes close to it: the twinkles without particles.
+     * The everyday sparkles: small see-through cubes spread over the border near a player, on both sides of it (Pull #31: along it, up and
+     * down, not only at eye height; smaller up close, a bit bigger far away so they are still seen from 15 blocks).
      *
      * @param b   the area, so none of them stands past a corner
      * @param alongX whether this side runs along x
+     * @param far how far the player is from this side
      */
     @Nonnull
-    static List<Box> twinkles(@Nonnull int[] b, boolean alongX, double x, double y, double z, @Nonnull Random rnd) {
+    static List<Box> twinkles(@Nonnull int[] b, boolean alongX, double x, double y, double z, double far, @Nonnull Random rnd) {
         List<Box> out = new ArrayList<>();
-        for (int i = 0; i < 6; i++) {
-            double a = (alongX ? x : z) + rnd.nextDouble() * 16 - 8, size = 0.12 + rnd.nextDouble() * 0.14;
-            a = alongX ? Math.max(b[0], Math.min(b[2] + 1, a)) : Math.max(b[1], Math.min(b[3] + 1, a));
-            out.add(new Box(Kind.SPARK, alongX ? a : x, y + 0.2 + rnd.nextDouble() * 3, alongX ? z : a, size, size, size, true,
-                    i == 0 ? TEAL : i % 2 == 0 ? LIGHT : GOLD, 1f));
+        double lo = alongX ? b[0] : b[1], hi = (alongX ? b[2] : b[3]) + 1, mid = alongX ? x : z;
+        lo = Math.max(lo, mid - ALONG);
+        hi = Math.min(hi, mid + ALONG);
+        int columns = Math.max(3, (int) Math.round((hi - lo) / 4));   // one in every 4 blocks, so no part stays empty
+        for (int i = 0; i < columns; i++) {
+            double a = lo + (hi - lo) * (i + rnd.nextDouble()) / columns, size = 0.08 + far * 0.005 + rnd.nextDouble() * 0.06;
+            out.add(new Box(Kind.SPARK, alongX ? a : x, y - DOWN + rnd.nextDouble() * (DOWN + UP), alongX ? z : a, size, size, size, true,
+                    i % 5 == 0 ? TEAL : i % 2 == 0 ? LIGHT : GOLD, 0.6f));
         }
+        java.util.Collections.shuffle(out, rnd);
         return out;
     }
 
@@ -152,8 +167,8 @@ final class BorderWalls {
     }
 
     /** They stay a bit longer than the 2 seconds until the next ones, and fade out. */
-    static void twinkle(@Nonnull PlayerRef p, @Nonnull int[] b, boolean alongX, double x, double y, double z, @Nonnull Random rnd) {
-        send(p, twinkles(b, alongX, x, y, z, rnd), 2.4f, FADING);
+    static void twinkle(@Nonnull PlayerRef p, @Nonnull int[] b, boolean alongX, double x, double y, double z, double far, @Nonnull Random rnd) {
+        send(p, twinkles(b, alongX, x, y, z, far, rnd), 2.4f, FADING);
     }
 
     private static int send(PlayerRef p, List<Box> boxes, float seconds, int flags) {

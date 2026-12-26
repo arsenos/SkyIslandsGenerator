@@ -484,6 +484,13 @@ public final class MarketService {
     }
 
     @Nonnull
+    /** Pull #31: how many stalls are rented. */
+    public static int rented() {
+        synchronized (LOCK) {
+            return state.stalls.size();
+        }
+    }
+
     static List<Stall> allStalls() {
         List<Stall> out = new ArrayList<>();
         synchronized (LOCK) {
@@ -511,25 +518,35 @@ public final class MarketService {
         return String.join(" ", parts);
     }
 
-    static String compass(double dx, double dz) {
-        double bearing = Math.toDegrees(Math.atan2(dx, -dz));
-        if (bearing < 0) bearing += 360;
-        return new String[]{"north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"}[(int) Math.round(bearing / 45.0) % 8];
-    }
-
     static String where(StallGrid g, int index, @Nullable double[] from) {
-        int[] b = g.bounds(index);
+        // Pull #31: how far and which way, never coordinates
+        if (from == null) return "on the " + ISLAND;
         double[] c = g.centre(index);
-        String text = "x " + b[0] + " to " + b[2] + ", z " + b[1] + " to " + b[3];
-        if (from != null) {
-            double d = g.distance(index, from[0], from[2]);
-            text += d < 0.5 ? " (you're standing in it)" : " (" + Math.round(Math.hypot(c[0] - from[0], c[1] - from[2]))
-                    + " blocks " + compass(c[0] - from[0], c[1] - from[2]) + " of you)";
-        }
-        return text;
+        return g.distance(index, from[0], from[2]) < 0.5 ? "you're standing in it" : com.skyislands.util.Where.of(from[0], from[2], c[0], c[1]);
     }
 
     @Nullable
+    /** Pull #31: puts a player in front of a stall, on the side of the middle of the market. To the market itself when the ground isn't loaded. */
+    static void goTo(@Nonnull PlayerRef player, int index) {
+        IslandPlot p = plot();
+        StallGrid g = ensureGrid();
+        World world = service.skyWorldFor(player);
+        if (p == null || g == null || world == null) return;
+        double[] c = g.centre(index), home = com.skyislands.worldgen.ShaperCache.get(p).spawnPoint();
+        int[] b = g.bounds(index);
+        double far = Math.max(1, Math.hypot(home[0] - c[0], home[2] - c[1])), out = Math.max(b[2] - b[0], b[3] - b[1]) / 2.0 + 2;
+        double x = c[0] + (home[0] - c[0]) / far * out, z = c[1] + (home[2] - c[1]) / far * out;
+        world.execute(() -> {
+            int y = com.skyislands.util.Builds.groundUnder(world.getChunkStore(), (int) Math.floor(x), (int) Math.floor(z), (int) home[1] + 12, (int) home[1] - 24);
+            if (y == com.skyislands.portals.PortalFrames.NONE || y == com.skyislands.portals.PortalFrames.UNLOADED) {
+                service.teleportToIsland(player, p);
+                return;
+            }
+            var look = com.hypixel.hytale.math.vector.Rotation3f.lookAt(c[0] - x, -0.12, c[1] - z);
+            IslandService.teleport(player, world, new com.hypixel.hytale.math.vector.Transform(new org.joml.Vector3d(x, y + 1.1, z), look));
+        });
+    }
+
     static double[] position(@Nonnull PlayerRef p) {
         try {
             Vector3d v = p.getTransform().getPosition();
@@ -693,7 +710,7 @@ public final class MarketService {
         List<Stall> mine = stallsOf(player.getUuid().toString());
         if (mine.isEmpty()) {
             int free = nearestFree(g, pos);
-            out.add("You don't have a stall." + (free >= 0 ? " Nearest free one: #" + (free + 1) + " at " + where(g, free, pos)
+            out.add("You don't have a stall." + (free >= 0 ? " Nearest free one: #" + (free + 1) + ": " + where(g, free, pos)
                     + ". /market claim takes the nearest free stall." : " Every stall is taken right now."));
             out.add("Get to the " + ISLAND + " with /i market.");
             return out;
@@ -759,8 +776,7 @@ public final class MarketService {
         }
         if (found == null) return "No chest found in your stall. Place a chest (or barrel) inside it and try again.";
         registerChest(s.index, me, world.getName(), found);
-        return "Stall chest set at " + found[0] + ", " + found[1] + ", " + found[2]
-                + ". Put what you sell in it, then /market price <item> <price> (/market stock lists what's inside).";
+        return "Your stall chest is set. Put what you sell in it, then /market price <item> <price> (/market stock lists what's inside).";
     }
 
     private static void registerChest(int index, String owner, String worldName, int[] pos) {

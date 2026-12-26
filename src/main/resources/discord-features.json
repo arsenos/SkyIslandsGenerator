@@ -128,6 +128,71 @@
      "since": "0.22.0"
     },
     {
+     "icon": "🧑",
+     "en": {
+      "name": "Your own look on your card",
+      "text": "Your Character Card shows you, with your hair and clothes. Find it under My character in the menu."
+     },
+     "fr": {
+      "name": "Ton vrai look sur ta carte",
+      "text": "Ta carte de personnage te montre, avec tes cheveux et tes vêtements. Elle est sous Mon personnage dans le menu."
+     },
+     "state": "ok",
+     "since": "0.23.0"
+    },
+    {
+     "icon": "🏡",
+     "en": {
+      "name": "A page for every island",
+      "text": "`/i info` shows its picture, mood, owner, size and votes. Owners can copy the island's code there."
+     },
+     "fr": {
+      "name": "Une page pour chaque île",
+      "text": "`/i info` montre son image, son ambiance, son propriétaire, sa taille et ses votes. Le propriétaire peut y copier le code de l'île."
+     },
+     "state": "ok",
+     "since": "0.23.0"
+    },
+    {
+     "icon": "🧭",
+     "en": {
+      "name": "Visit from the map",
+      "text": "Click an island on `/i map` to see how far it is and which way, then press Visit."
+     },
+     "fr": {
+      "name": "Visiter depuis la carte",
+      "text": "Clique une île sur `/i carte` pour voir sa distance et sa direction, puis appuie sur Visiter."
+     },
+     "state": "ok",
+     "since": "0.23.0"
+    },
+    {
+     "icon": "🏪",
+     "en": {
+      "name": "See every stall",
+      "text": "`/market list` shows each stall with its goods and prices. Look inside or go there with a button."
+     },
+     "fr": {
+      "name": "Voir chaque kiosque",
+      "text": "`/market list` montre chaque kiosque avec ses articles et ses prix. Regarde dedans ou vas-y avec un bouton."
+     },
+     "state": "ok",
+     "since": "0.23.0"
+    },
+    {
+     "icon": "💬",
+     "en": {
+      "name": "Commands in French",
+      "text": "Every command has a French name too, like `/i carte` and `/i maison`."
+     },
+     "fr": {
+      "name": "Des commandes en français",
+      "text": "Chaque commande a aussi un nom français, comme `/i carte` et `/i maison`."
+     },
+     "state": "ok",
+     "since": "0.23.0"
+    },
+    {
      "icon": "🆕",
      "en": {
       "name": "What's new",
@@ -641,12 +706,12 @@
     {
      "icon": "🌉",
      "en": {
-      "name": "Partners",
-      "text": "Neighbours can share the sky between their islands and build bridges. Ask with `/i partner` and their name."
+      "name": "Allies",
+      "text": "Neighbours can share the sky between their islands and build bridges. Ask with `/i ally` and their name."
      },
      "fr": {
-      "name": "Partenaires",
-      "text": "Deux voisins peuvent partager le ciel entre leurs îles et bâtir des ponts. Demande avec `/i partner` et son nom."
+      "name": "Alliés",
+      "text": "Deux voisins peuvent partager le ciel entre leurs îles et bâtir des ponts. Demande avec `/i ally` et son nom."
      },
      "state": "ok"
     },

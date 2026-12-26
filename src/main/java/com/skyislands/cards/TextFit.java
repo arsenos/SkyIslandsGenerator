@@ -45,6 +45,11 @@ public final class TextFit {
         return lines;
     }
 
+    /** Pull #31: how high this text gets. */
+    static int height(String text, int size, int boxWidth) {
+        return (int) Math.ceil(lines(text, size, boxWidth) * size * LINE);
+    }
+
     public static boolean fits(String text, int size, int boxWidth, int boxHeight) {
         return lines(text, size, boxWidth) * size * LINE <= boxHeight;
     }

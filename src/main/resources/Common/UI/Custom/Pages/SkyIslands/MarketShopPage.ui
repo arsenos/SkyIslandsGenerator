@@ -28,23 +28,23 @@ Group #Frame {
 
     Label #EmptyText {
       Anchor: (Height: 40, Top: 20);
-      Style: (...$S.@HintLabel, FontSize: 16, HorizontalAlignment: Center);
+      Style: (...$S.@HintLabel, FontSize: 18, HorizontalAlignment: Center);
       Visible: false;
     }
 
     Group #Rows { LayoutMode: Top; FlexWeight: 1; }
 
-    Label #StatusText { Anchor: (Height: 24, Top: 4); Style: (...$S.@ValueLabel, FontSize: 14, HorizontalAlignment: Center); }
+    Label #StatusText { Anchor: (Height: 24, Top: 4); Style: (...$S.@ValueLabel, FontSize: 16, HorizontalAlignment: Center); }
 
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60);
-      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 170, Right: 6); }
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 170, Right: 6); }
       $S.@SmallTealKey #Guide { @Text = "How it works"; @Anchor = (Width: 218, Top: 7); }
       Group { FlexWeight: 1; }
-      $S.@SmallPurpleKey #Prev { @Text = "Previous"; @Anchor = (Width: 150, Top: 7); }
+      $S.@SmallTealKey #Prev { @Text = "Previous"; @Anchor = (Width: 150, Top: 7); }
       Label #PageLabel { Anchor: (Width: 100); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
-      $S.@SmallPurpleKey #Next { @Text = "Next"; @Anchor = (Width: 134, Top: 7); }
+      $S.@SmallTealKey #Next { @Text = "Next"; @Anchor = (Width: 134, Top: 7); }
     }
   }
 

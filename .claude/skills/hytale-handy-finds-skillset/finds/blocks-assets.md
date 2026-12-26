@@ -19,10 +19,18 @@
 - **There's no stalagmite block**, only prefabs. `Rock_Stone_Stalagmite*` always uses the fallback, seen in the log. **[ran]**
 - `Rock_Shale_Stalactites_Small` and `_Large` exist. **[jar]**
 - Some plants get their id another way than by file name, so "no file" isn't proof for those.
+- `Plant_Bush_Dry`, `Plant_Vine_Dry` (only an icon) and `Rock_Sandstone_Brick_Red` aren't items. `id(first, second)` falls back to `Plant_Bush_Dead`, `Plant_Vine` and
+  `Rock_Sandstone_Brick`, which exist. Check the fallback before calling a name wrong. **[jar]**
+- Item ids are `Category_Name`: `Ore_Adamantite`, `Ingredient_Bar_Copper`, `Tool_Pickaxe_Adamantite`. **[jar]**
 - Changing a name must not change old islands: see the terrain versions in `CLAUDE.md`.
 
 ## Animals
-- **No farm turkey:** there's a model, but no `Livestock_Turkey` role. The egg was taken out in Pull #22. **[jar]**
+- **There is a farm turkey:** the role is `Turkey` (`Server/NPC/Roles/Creature/Livestock/Turkey.json`), with `Turkey_Chick`, `Tamed_Turkey` and `Tamed_Turkey_Chick`, and a
+  group of the same name. Model: `Appearance: Turkey`. `Livestock_Turkey` doesn't exist: that wrong name is why the egg was taken out in Pull #22. **[jar]**
+- **Farm animals:** the roles are `Cow`, `Pig`, `Sheep`, `Chicken`, `Goat`, `Horse`, `Rabbit`, `Bunny`. No `Livestock_*` role exists; `eggs/AnimalEggs` tries the plain name first,
+  so it works. **[jar]**
+- **Pterodactyl:** role `Pterodactyl` (`Roles/Avian/Raptor`). Animations in `Common/NPC/Flying_Beast/Pterodactyl/Animations`, among them `Default/Idle`, `Fly/Fly_Idle`, `Fly/Fly_Glide`,
+  `Swim/Swim_Idle`. None for holding or carrying. **[jar]**, the hold in game **[not tested]**
 
 ## Our own assets
 - In `src/main/resources/Common` (what players download) and `Server`. The log says "Loaded pack: com.skyislands:SkyIslandsGenerator" when they're in. **[ran]**

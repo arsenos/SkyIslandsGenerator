@@ -16,19 +16,19 @@ Group #Frame {
     $S.@GearRule { @Anchor = (Bottom: 6); }
 
     Label #WeekLabel { Anchor: (Height: 22); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
-    Label #WinnerLabel { Anchor: (Height: 22, Bottom: 8); Style: (...$S.@ValueLabel, FontSize: 14, HorizontalAlignment: Center); }
+    Label #WinnerLabel { Anchor: (Height: 22, Bottom: 8); Style: (...$S.@ValueLabel, FontSize: 16, HorizontalAlignment: Center); }
 
     Group #Tabs {
       LayoutMode: Left;
       Anchor: (Height: 46, Bottom: 4);
-      $S.@SmallPurpleKey #TabMine { @Text = "Your islands"; @Anchor = (Width: 200, Right: 6); }
+      $S.@SmallTealKey #TabMine { @Text = "Your islands"; @Anchor = (Width: 200, Right: 6); }
       $S.@SmallGoldKey #TabMineOn { @Text = "Your islands"; @Anchor = (Width: 200, Right: 6); Visible: false; }
-      $S.@SmallPurpleKey #TabOthers { @Text = "Other players' islands"; @Anchor = (Width: 276, Right: 6); }
+      $S.@SmallTealKey #TabOthers { @Text = "Other players' islands"; @Anchor = (Width: 276, Right: 6); }
       $S.@SmallGoldKey #TabOthersOn { @Text = "Other players' islands"; @Anchor = (Width: 276, Right: 6); Visible: false; }
-      $S.@SmallPurpleKey #TabAll { @Text = "All islands"; @Anchor = (Width: 190); }
+      $S.@SmallTealKey #TabAll { @Text = "All islands"; @Anchor = (Width: 190); }
       $S.@SmallGoldKey #TabAllOn { @Text = "All islands"; @Anchor = (Width: 190); Visible: false; }
       Group { FlexWeight: 1; }
-      $S.@SmallTealKey #Sort { @Text = "Sort: most votes"; @Anchor = (Width: 226); }
+      $S.@SmallCopperKey #Sort { @Text = "Sort: most votes"; @Anchor = (Width: 226); }
     }
 
     Group {
@@ -53,7 +53,7 @@ Group #Frame {
         Background: (TexturePath: "ClockFrame.png", Border: 44);
         LayoutMode: Top;
         Padding: (Horizontal: 40, Top: 34, Bottom: 28);
-        Label #ConfirmText { Anchor: (Height: 58); Style: (...$S.@RowLabel, FontSize: 17, Wrap: true, HorizontalAlignment: Center); }
+        Label #ConfirmText { Anchor: (Height: 58); Style: (...$S.@RowLabel, FontSize: 19, Wrap: true, HorizontalAlignment: Center); }
         Group {
           LayoutMode: Left;
           Anchor: (Height: 60, Top: 6);
@@ -66,25 +66,25 @@ Group #Frame {
       Group { FlexWeight: 1; }
     }
 
-    Label #StatusText { Anchor: (Height: 22); Style: (...$S.@ValueLabel, FontSize: 14, HorizontalAlignment: Center); }
+    Label #StatusText { Anchor: (Height: 22); Style: (...$S.@ValueLabel, FontSize: 16, HorizontalAlignment: Center); }
 
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60);
-      $S.@PurpleKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
       Group { FlexWeight: 1; }
-      $S.@SmallPurpleKey #Prev { @Text = "<"; @Anchor = (Width: 68, Right: 4, Top: 7); }
-      $S.@SmallPurpleKey #P0 { @Text = "1"; @Anchor = (Width: 68, Right: 4, Top: 7); }
+      $S.@SmallTealKey #Prev { @Text = "<"; @Anchor = (Width: 68, Right: 4, Top: 7); }
+      $S.@SmallTealKey #P0 { @Text = "1"; @Anchor = (Width: 68, Right: 4, Top: 7); }
       $S.@SmallGoldKey #P0On { @Text = "1"; @Anchor = (Width: 68, Right: 4, Top: 7); Visible: false; }
-      $S.@SmallPurpleKey #P1 { @Text = "2"; @Anchor = (Width: 68, Right: 4, Top: 7); }
+      $S.@SmallTealKey #P1 { @Text = "2"; @Anchor = (Width: 68, Right: 4, Top: 7); }
       $S.@SmallGoldKey #P1On { @Text = "2"; @Anchor = (Width: 68, Right: 4, Top: 7); Visible: false; }
-      $S.@SmallPurpleKey #P2 { @Text = "3"; @Anchor = (Width: 68, Right: 4, Top: 7); }
+      $S.@SmallTealKey #P2 { @Text = "3"; @Anchor = (Width: 68, Right: 4, Top: 7); }
       $S.@SmallGoldKey #P2On { @Text = "3"; @Anchor = (Width: 68, Right: 4, Top: 7); Visible: false; }
-      $S.@SmallPurpleKey #P3 { @Text = "4"; @Anchor = (Width: 68, Right: 4, Top: 7); }
+      $S.@SmallTealKey #P3 { @Text = "4"; @Anchor = (Width: 68, Right: 4, Top: 7); }
       $S.@SmallGoldKey #P3On { @Text = "4"; @Anchor = (Width: 68, Right: 4, Top: 7); Visible: false; }
-      $S.@SmallPurpleKey #P4 { @Text = "5"; @Anchor = (Width: 68, Right: 4, Top: 7); }
+      $S.@SmallTealKey #P4 { @Text = "5"; @Anchor = (Width: 68, Right: 4, Top: 7); }
       $S.@SmallGoldKey #P4On { @Text = "5"; @Anchor = (Width: 68, Right: 4, Top: 7); Visible: false; }
-      $S.@SmallPurpleKey #Next { @Text = ">"; @Anchor = (Width: 68, Top: 7); }
+      $S.@SmallTealKey #Next { @Text = ">"; @Anchor = (Width: 68, Top: 7); }
       Label #PageLabel { Anchor: (Width: 100, Left: 8); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
     }
   }

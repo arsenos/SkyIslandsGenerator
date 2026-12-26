@@ -605,7 +605,8 @@ public final class HubService {
                 .replaceFirst("^" + java.util.regex.Pattern.quote("Survival Gate"), "Portail de survie")
                 .replace("(found by ", "(trouvé par ")
                 .replace("Gates: none found yet this week", "Portails : aucun trouvé cette semaine")
-                .replace("Top islands: no votes yet (/island vote)", "Meilleures îles : pas encore de votes (/island vote)")
+                .replace("Top islands: no votes yet (/island vote)", com.skyislands.command.FrenchCommands.in("Meilleures îles : pas encore de votes (/island vote)"))
+                .replaceFirst("^(#\\d+ )([AEIOUYÀÂÉÈÊÎÔaeiouyàâéèêîô].*)'s island( \\d+)? \\(", "$1L'île$3 d'$2 (")
                 .replaceFirst("^(#\\d+ )(.+)'s island( \\d+)? \\(", "$1L'île$3 de $2 (");
     }
 
@@ -636,7 +637,8 @@ public final class HubService {
         out.add("~ Sky Waypoints ~");
         IslandPlot trading = tradingPlot();
         if (trading != null) {
-            out.add("Market Island: " + where(from, trading.centerWorldX(), trading.centerWorldZ())
+            Spots.Spot moved = Spots.get(Spots.Kind.MARKET);
+            out.add("Market Island: " + where(from, moved == null ? trading.centerWorldX() : moved.x(), moved == null ? trading.centerWorldZ() : moved.z())
                     + (trading.built() ? "  (/i market)" : "  (being built)"));
         }
         int gates = 0;
@@ -677,6 +679,7 @@ public final class HubService {
     /** /iadmin hub status|rebuild|refresh */
     public static void addToAdmin(@Nonnull AbstractCommandCollection admin, @Nonnull IslandService svc) {
         admin.addSubCommand(new Admin());
+        SpotsPage.addToAdmin(admin, svc);   // Pull #31
     }
 
     private static void say(CommandContext ctx, String text) {
@@ -695,6 +698,7 @@ public final class HubService {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            if (Spots.send(Spots.Kind.MARKET, player)) return;   // Pull #31: where an admin put it
             IslandPlot p = tradingPlot();
             if (p == null || !p.built()) {
                 say(ctx, "The market island is still being built. Try again in a minute.");
@@ -742,7 +746,7 @@ public final class HubService {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String a = ctx.get(action).trim().toLowerCase(Locale.ROOT);
+            String a = com.skyislands.command.FrenchCommands.word(ctx.get(action)).trim().toLowerCase(Locale.ROOT);
             switch (a) {
                 case "rebuild" -> {
                     synchronized (LOCK) {

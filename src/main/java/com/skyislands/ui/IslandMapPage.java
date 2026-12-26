@@ -106,7 +106,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     /** Legend lines about picking a spot: not on the map to look around. */
     private static final List<String> PICK_COLORS = List.of(C_SELECTED, C_BAD_PICK, C_CLASH);
     /** What the keys of the map to look around may ask. Anything else belongs to picking a spot. */
-    private static final List<String> LOOK_ACTIONS = List.of("pan:N", "pan:S", "pan:W", "pan:E", "zoom:in", "zoom:out", "me", "lobby", "back");
+    private static final List<String> LOOK_ACTIONS = List.of("visit", "pan:N", "pan:S", "pan:W", "pan:E", "zoom:in", "zoom:out", "me", "lobby", "back");
 
     private final IslandService service;
     private final int minWidth;
@@ -133,6 +133,8 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     private boolean done;
     /** "Build here" was pressed: the page asks "Would you like to watch the island being built?". */
     private boolean askingWatch;
+    /** The question before it: Create or Cancel. */
+    private boolean askingLicence;
 
     private final String[] shownColor = new String[GRID * GRID];
     private final String[] shownMark = new String[GRID * GRID];
@@ -193,9 +195,12 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         }
         cmd.append(PAGE_UI);
         // Pull #15 (item 21): the map page in French for French players
-        com.skyislands.social.Fr.ui(cmd, playerRef, "#PageTitle.Text", fromCreator ? "Choose your island's spot" : "Island map",
+        // Pull #31: set for everyone, or an English player reads the creator's title on the map of the menu
+        cmd.set("#PageTitle.Text", t(fromCreator ? "Choose your island's spot" : "Island map"));
+        cmd.set("#PickPlate #Title.Text", t(fromCreator ? "Your pick" : "Clicked island"));
+        com.skyislands.social.Fr.ui(cmd, playerRef,
                 "#ZoomIn.Text", "Zoom in", "#ZoomOut.Text", "Zoom out", "#PanNorth.Text", "North", "#PanSouth.Text", "South",
-                "#PanWest.Text", "W", "#PanEast.Text", "E", "#LegendPlate #Title.Text", "Legend", "#PickPlate #Title.Text", fromCreator ? "Your pick" : "Clicked island",
+                "#PanWest.Text", "W", "#PanEast.Text", "E", "#LegendPlate #Title.Text", "Legend",
                 "#CenterMe.Text", "Centre on me", "#CenterLobby.Text", "Centre on lobby", "#AutoPlace.Text", "Closest free spot",
                 "#WatchNo.Text", "No, just build it", "#WatchYes.Text", "Yes, watch it build");
 
@@ -258,11 +263,13 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         OpenPages.closeKey(events);
         done = false;   // Back can bring this map again
         askingWatch = false;
+        askingLicence = false;
         bind(events, "#AutoPlace", "auto");
         bind(events, "#Build", "build");
         bind(events, "#WatchYes", "watchYes");
         bind(events, "#WatchNo", "watchNo");
 
+        bind(events, "#Visit", "visit");
         cmd.set("#AutoPlace.Visible", fromCreator);
         cmd.set("#Back.Text", t(fromCreator ? "Back to creator" : "Back"));
         cmd.set("#Build.Text", t("Build here"));
@@ -287,6 +294,17 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         String a = data.action;
         if ("close".equals(a)) {   // the X; a pick that wasn't answered is dropped
             OpenPages.close(playerRef, this);
+            return;
+        }
+        if (askingLicence && ("watchYes".equals(a) || "watchNo".equals(a))) {   // Create / Cancel
+            askingLicence = false;
+            if ("watchYes".equals(a)) {
+                askWatch();
+                return;
+            }
+            UICommandBuilder back = new UICommandBuilder();
+            endWatchQuestion(back);
+            sendUpdate(back, false);
             return;
         }
         if (askingWatch) {
@@ -341,6 +359,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             }
             case "lobby" -> moveView(0, 0);
             case "back" -> onBack(ref, store);
+            case "visit" -> onVisit();
             case "auto" -> onAuto(ref, store);
             case "build" -> onBuild(ref, store);
             default -> { }   // watchYes / watchNo outside the question: ignore
@@ -439,6 +458,40 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         sendUpdate(cmd, false);
     }
 
+    /** Pull #31: Visit on the clicked island, as if the command was typed, so every rule of a visit counts. */
+    private void onVisit() {
+        IslandPlot p = looked;
+        if (p == null || isPortal(p)) return;
+        boolean lobby = isLobby(p), market = isTrading(p);
+        if (!p.isStarter() && !lobby && !market && !com.skyislands.moderation.VisitGuard.isOpenTo(playerRef, p)) return;
+        done = true;
+        if (lobby || market) {
+            OpenPages.run(playerRef, playerRef, this, lobby ? "island lobby" : "island market");
+            return;
+        }
+        if (p.isStarter()) {   // the first lobby or market, after an admin moved it
+            OpenPages.close(playerRef, this);
+            service.teleportToIsland(playerRef, p);
+            return;
+        }
+        String no = com.skyislands.moderation.VisitGuard.refuseVisit(playerRef, p);
+        OpenPages.close(playerRef, this);
+        if (no != null) playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, no));
+        else service.teleportToIsland(playerRef, p);
+    }
+
+    /** How far the clicked island is, with its arrow. */
+    private void pushWay(UICommandBuilder cmd, @Nullable IslandPlot p) {
+        boolean show = p != null && meX != Integer.MIN_VALUE;
+        cmd.set("#Way.Visible", show);
+        int arrow = show ? com.skyislands.util.Where.arrow(meX, meZ, p.centerWorldX(), p.centerWorldZ()) : -1;
+        for (int i = 0; i < 8; i++) cmd.set("#Arrow" + i + ".Visible", i == arrow);
+        if (show) {
+            String far = t(com.skyislands.util.Where.of(meX, meZ, p.centerWorldX(), p.centerWorldZ()));
+            cmd.set("#WayText.Text", far.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + far.substring(1));
+        }
+    }
+
     private void onBack(Ref<EntityStore> ref, Store<EntityStore> store) {
         if (!fromCreator) {
             OpenPages.back(playerRef, this);
@@ -484,8 +537,8 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         pushCells(cmd);
         pushInfo(cmd);
         cmd.set("#StatusText.Text", com.skyislands.social.Fr.text(playerRef, autoShown.size() == 1
-                ? "Closest free spot picked: " + selX + ", " + selZ + ". Press Build here to build there, or press Closest free spot again for the next one."
-                : "Free spot number " + autoShown.size() + " picked: " + selX + ", " + selZ + ". Press Build here to build there, or press Closest free spot again for the next one."));
+                ? "Closest free spot picked. Press Build here to build there, or press Closest free spot again for the next one."
+                : "Free spot number " + autoShown.size() + " picked. Press Build here to build there, or press Closest free spot again for the next one."));
         cmd.set("#StatusText.Visible", true);
         sendUpdate(cmd, false);
         LOG.at(Level.INFO).log("[SkyIslands] Closest free spot for " + playerRef.getUsername() + " (width " + settings.width()
@@ -504,14 +557,35 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         }
         World world = store.getExternalData().getWorld();
         if (!checkCanCreate(world)) return;
-        // Sam (batch 8): ask first whether they want to watch it being built.
-        askWatch();
+        // Pull #31: first say that it takes a licence (not to someone without a limit), then ask about watching
+        int left = com.skyislands.licence.IslandLicences.left(service, playerRef);
+        if (left >= 0) askLicence(left);
+        else askWatch();   // Sam (batch 8): ask first whether they want to watch it being built.
+    }
+
+    /** Pull #31: Create or Cancel, with how many licences are left. Nothing is used until the island is really made. */
+    private void askLicence(int left) {
+        askingWatch = true;
+        askingLicence = true;
+        UICommandBuilder cmd = new UICommandBuilder();
+        cmd.set("#InfoTitle.Text", t("This uses 1 licence"));
+        cmd.set("#Info.Text", t("You have " + left + (left == 1 ? " Island licence" : " Island licences") + ", and " + Math.max(0, left - 1)
+                + " after this one. Press Create to go on. It is only used once your island is made. If you delete the island, the licence comes back."));
+        cmd.set("#BuildButtons.Visible", false);
+        cmd.set("#WatchButtons.Visible", true);
+        cmd.set("#WatchYes.Text", t("Create"));
+        cmd.set("#WatchNo.Text", t("Cancel"));
+        cmd.set("#Back.Text", L("Back to the map", "Retour à la carte"));
+        cmd.set("#StatusText.Visible", false);
+        sendUpdate(cmd, false);
     }
 
     /** Swaps the Build buttons for the "watch it build?" answer buttons and puts the question in the info box. */
     private void askWatch() {
         askingWatch = true;
         UICommandBuilder cmd = new UICommandBuilder();
+        cmd.set("#WatchYes.Text", t("Yes, watch it build"));
+        cmd.set("#WatchNo.Text", t("No, just build it"));
         cmd.set("#InfoTitle.Text", L("Watch it being built?", "La regarder se construire ?"));
         cmd.set("#Info.Text", L("Yes: you float high above this spot while it's built. You can't move, but you can "
                 + "look around and watch your island appear. You're set down on it when it's done (/island lobby "
@@ -531,6 +605,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
 
     /** Back to the normal map footer and pick info (does not send). */
     private void endWatchQuestion(UICommandBuilder cmd) {
+        askingLicence = false;
         askingWatch = false;
         cmd.set("#WatchButtons.Visible", false);
         cmd.set("#BuildButtons.Visible", true);
@@ -619,8 +694,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     }
 
     private void announce(IslandPlot plot, boolean watching) {
-        playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + "Claimed a " + plot.islandWidth() + "-block-wide spot at "
-                + plot.centerWorldX() + ", " + plot.centerWorldZ() + "."));
+        playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + "Claimed a " + plot.islandWidth() + "-block-wide spot for your island."));
         // Pull #21: a line of its own, because the two glued together had no French
         if (!watching) playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + "You'll be teleported when it's built."));
         playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + "Island code: " + IslandCodes.of(plot)
@@ -737,8 +811,10 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                 islandMark[i] = "P";
             } else if (isTrading(p)) {
                 islandMark[i] = "T";
-            } else if (p.isStarter()) {
+            } else if (isLobby(p)) {
                 islandMark[i] = "L";
+            } else if (p.isStarter()) {
+                // the first lobby or market: no letter, nobody is sent there any more
             } else if (p.ownerUuid().equals(me)) {
                 islandMark[i] = String.valueOf(mine.indexOf(p) + 1);
             } else if (!p.ownerName().isEmpty()) {
@@ -826,8 +902,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                 }
             }
         }
-        cmd.set("#ViewLabel.Text", L("Map centre " + viewX + ", " + viewZ + "  (north is up)",
-                "Centre de la carte " + viewX + ", " + viewZ + "  (le nord est en haut)"));
+        cmd.set("#ViewLabel.Text", L("North is at the top", "Le nord est en haut"));
         cmd.set("#ScaleLabel.Text", L("1 square = " + zoom + " blocks", "1 case = " + zoom + " blocs"));
         cmd.set("#ZoomIn.Disabled", zoomIdx == 0);
         cmd.set("#ZoomOut.Disabled", zoomIdx == ZOOMS.length - 1);
@@ -972,21 +1047,26 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     }
 
     private static boolean isTrading(IslandPlot p) {
-        return p.isStarter() && p.id().startsWith("hub-");
+        return com.skyislands.hub.Spots.isOn(com.skyislands.hub.Spots.Kind.MARKET, p);   // Pull #31: an admin can move it
+    }
+
+    private static boolean isLobby(IslandPlot p) {
+        return com.skyislands.hub.Spots.isOn(com.skyislands.hub.Spots.Kind.LOBBY, p);
     }
 
     private static String islandColor(IslandPlot p, String me) {
         if (isPortal(p)) return C_PORTAL;
+        if (isLobby(p)) return C_LOBBY;
         if (isTrading(p)) return C_TRADING;
-        if (p.isStarter()) return C_LOBBY;
         return p.ownerUuid().equals(me) ? C_MINE : C_OTHER;
     }
 
     /** "the starter lobby", "Southern Gate (portal island)", "your island #2", "Bob's island". */
     private String describe(IslandPlot p) {
         if (isPortal(p)) return p.ownerName() + L(" (portal island)", " (île du portail)");
+        if (isLobby(p)) return L("the starter lobby", "l'île de départ");
         if (isTrading(p)) return L("the market island", "l'île du marché");
-        if (p.isStarter()) return L("the starter lobby", "l'île de départ");
+        if (p.isStarter()) return p.id().startsWith("hub-") ? L("the first market", "le premier marché") : L("the first lobby", "le premier lobby");
         String me = playerRef.getUuid().toString();
         if (p.ownerUuid().equals(me)) {
             int n = service.registry().findAllByOwner(me).indexOf(p) + 1;
@@ -1027,6 +1107,13 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     /** Pull #29: the map to look around says what was clicked: the island, its owner, and how far it is. */
     private void pushLooked(UICommandBuilder cmd) {
         IslandPlot p = looked;
+        pushWay(cmd, p);
+        cmd.set("#Visit.Visible", p != null && !isPortal(p));
+        if (p != null) {   // gray when the owner lets nobody in
+            boolean open = p.isStarter() || isLobby(p) || isTrading(p) || com.skyislands.moderation.VisitGuard.isOpenTo(playerRef, p);
+            cmd.set("#Visit.Text", t(open ? "Visit" : "Closed to visitors"));
+            cmd.set("#Visit.Disabled", !open);
+        }
         if (p == null) {
             cmd.set("#InfoTitle.Text", L("Open sky", "Ciel libre"));
             cmd.set("#Info.Text", L("Click an island to see whose it is and how far away it is.", "Clique une île pour voir à qui elle est et à quelle distance."));
@@ -1035,8 +1122,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         String name = describe(p);
         StringBuilder info = new StringBuilder();
         if (!p.isStarter() && !isPortal(p) && !p.ownerName().isEmpty()) info.append(L("Owner: ", "Propriétaire : ")).append(p.ownerName()).append(". ");
-        info.append(L(p.islandWidth() + " blocks wide, at ", p.islandWidth() + " blocs de large, en ")).append(p.centerWorldX()).append(", ").append(p.centerWorldZ()).append(".");
-        if (meX != Integer.MIN_VALUE) info.append(" ").append(com.skyislands.hub.HubService.distance(meX, meZ, p.centerWorldX(), p.centerWorldZ(), fr())).append(L(" of you.", " de toi."));
+        info.append(L(p.islandWidth() + " blocks wide.", p.islandWidth() + " blocs de large."));
         cmd.set("#InfoTitle.Text", name.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + name.substring(1));
         cmd.set("#Info.Text", info.toString());
     }
@@ -1063,9 +1149,9 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         } else {
             int width = settings.width();
             int ax = selX, az = selZ;
-            title = L("Spot ", "Endroit ") + ax + ", " + az;
+            title = L("Your pick", "Ton choix");   // Pull #31: no coordinates
             String tooClose = L("Too close to another island", "Trop près d'une autre île");
-            String spot = L("Spot ", "L'endroit ") + ax + ", " + az;
+            String spot = L("This spot", "Cet endroit");
             IslandRegistry reg = service.registry();
             IslandPlot hit = plotAt(reg.allPlots(), selX, selZ);
             boolean refused = pickRefused(noBuildZones(reg.allPlots()));
@@ -1104,7 +1190,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
                     title = tooClose;
                     int gap = Math.max(Math.abs(ax - blocker.centerWorldX()), Math.abs(az - blocker.centerWorldZ()))
                             - SkyGrid.reach(width) - SkyGrid.reach(blocker.islandWidth());
-                    String where = describe(blocker) + L(" at ", " en ") + blocker.centerWorldX() + ", " + blocker.centerWorldZ();
+                    String where = describe(blocker);
                     String gapText = L((gap <= 0 ? "no gap (they would overlap)" : "only " + gap + " blocks")
                                     + " between their edges; " + buf + " are needed.",
                             (gap <= 0 ? "aucun espace (elles se chevaucheraient)" : "seulement " + gap + " blocs")
@@ -1165,7 +1251,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     }
 
     private String L(String en, String fr) {
-        return fr() ? fr : en;
+        return fr() ? com.skyislands.command.FrenchCommands.in(fr) : en;
     }
 
     private String t(String english) {

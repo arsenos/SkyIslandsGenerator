@@ -216,7 +216,7 @@ static void say(CommandContext ctx, String text) {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            service.teleportToIsland(player, service.registry().starter());
+            com.skyislands.hub.Spots.toLobby(service, player);
         }
     }
 
