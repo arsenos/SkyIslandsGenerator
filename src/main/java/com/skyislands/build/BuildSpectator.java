@@ -264,7 +264,7 @@ public final class BuildSpectator {
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " is watching " + plot.id() + " being built from "
                 + (int) spot.x + ", " + (int) spot.y + ", " + (int) spot.z);
         player.sendMessage(com.skyislands.social.Fr.raw(player, PREFIX + "You're floating high above your island so you can watch it being built. "
-                + "Look around freely; you'll be set down on it when it's done. Use /island lobby to stop watching."));
+                + "Look around freely; you'll be set down on it when it's done. Use /i lobby to stop watching."));
         return true;
     }
 
@@ -434,7 +434,7 @@ public final class BuildSpectator {
                 if (now >= w.nextHint) {
                     w.nextHint = now + 15_000L;
                     p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Hold tight, your island is still being built. "
-                            + "Use /island lobby to stop watching."));
+                            + "Use /i lobby to stop watching."));
                 }
                 boardOrFallBack(w, p, store);
                 return;

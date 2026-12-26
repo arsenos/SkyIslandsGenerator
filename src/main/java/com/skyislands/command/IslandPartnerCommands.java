@@ -94,7 +94,7 @@ public final class IslandPartnerCommands {
                     say(ctx, "/i ally end <player>: end an alliance (either of you can)");
                     say(ctx, "/i ally list: your allies and requests");
                 }
-                case "end" -> say(ctx, "Use /island ally end <player>.");
+                case "end" -> say(ctx, "Use /i ally end <player>.");
                 default -> request(service, ctx, player, a);
             }
         }
@@ -121,7 +121,7 @@ public final class IslandPartnerCommands {
             if (a.equals("accept")) accept(service, ctx, player, ctx.get(name).trim());
             else if (a.equals("end")) end(service, ctx, player, ctx.get(name).trim());
             else if (a.equals("deny")) deny(ctx, player, ctx.get(name).trim());
-            else say(ctx, "Use /island ally accept <player>, /island ally deny <player> or /island ally end <player>.");
+            else say(ctx, "Use /i ally accept <player>, /i ally deny <player> or /i ally end <player>.");
         }
     }
 
@@ -209,8 +209,8 @@ public final class IslandPartnerCommands {
                 best.id(), System.currentTimeMillis() + Partners.REQUEST_MS));
         say(ctx, "Ally request sent to " + target.getUsername() + ". It lasts 2 minutes.");
         target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] " + player.getUsername() + " wants to be your ally: you'd both be able "
-                + "to build in the sky between your islands. /island ally accept " + player.getUsername()
-                + " or /island ally deny " + player.getUsername()));
+                + "to build in the sky between your islands. /i ally accept " + player.getUsername()
+                + " or /i ally deny " + player.getUsername()));
     }
 
     private static void accept(IslandService service, CommandContext ctx, PlayerRef player, String fromName) {
@@ -250,7 +250,7 @@ public final class IslandPartnerCommands {
                 }
             }
         }
-        say(ctx, "You aren't allies with " + name + ". See /island ally list.");
+        say(ctx, "You aren't allies with " + name + ". See /i ally list.");
     }
 
     private static void list(IslandService service, CommandContext ctx, PlayerRef player) {
@@ -263,12 +263,12 @@ public final class IslandPartnerCommands {
                 sb.append(o.ownerName().isEmpty() ? other : o.ownerName());
             }
         }
-        say(ctx, sb.isEmpty() ? "You have no island allies. /island ally <neighbour> sends a request."
+        say(ctx, sb.isEmpty() ? "You have no island allies. /i ally <neighbour> sends a request."
                 : "Your allies: " + sb + ".");
         List<Partners.Request> in = Partners.requestsTo(player.getUuid());
         if (!in.isEmpty()) {
             say(ctx, "Waiting for your answer: " + String.join(", ", in.stream().map(Partners.Request::fromName).toList())
-                    + " (/island ally accept <player> or /island ally deny <player>).");
+                    + " (/i ally accept <player> or /i ally deny <player>).");
         }
     }
 

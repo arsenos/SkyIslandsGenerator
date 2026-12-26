@@ -575,7 +575,7 @@ public final class MarketService {
      */
     @Nonnull
     static String claim(@Nonnull PlayerRef player, @Nonnull World world, int wanted) {
-        if (!IslandService.isSkyWorld(world)) return "Go to the sky world first (/island lobby).";
+        if (!IslandService.isSkyWorld(world)) return "Go to the sky world first (/i lobby).";
         StallGrid g = ensureGrid();
         if (g == null || g.count() == 0) return "The " + ISLAND + " isn't ready yet. Try again in a minute.";
         String me = player.getUuid().toString();
@@ -721,6 +721,12 @@ public final class MarketService {
                     : s.chest[0] + ", " + s.chest[1] + ", " + s.chest[2]) + ". Offers: " + s.prices.size() + ".");
         }
         return out;
+    }
+
+    /** Pull #35: true when there is a stall to rent. World thread. */
+    static boolean stallFree() {
+        StallGrid g = ensureGrid();
+        return g != null && nearestFree(g, null) >= 0;
     }
 
     private static int nearestFree(StallGrid g, @Nullable double[] pos) {

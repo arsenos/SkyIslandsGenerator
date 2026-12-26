@@ -16,9 +16,12 @@ import java.util.Set;
  */
 final class PictureQueue {
 
-    /** Pixels a player's game gets at most until the next login: about 36 pictures of 192 x 144. */
+    /** Pixels a player's game gets at most until the next login: about four islands with their five sides, or 60 faces. */
     static final int MAX_PIXELS = 1_000_000;
-    static final int BATCH = 4;
+    /** Pull #35: all five sides of an island and a face go together, so the player's game rebuilds its pictures once. */
+    static final int BATCH = 8;
+    /** Pictures sent ahead stop here, so there is room left for the ones somebody really asks for. */
+    static final int AHEAD_PIXELS = 600_000;
     static final long PAUSE_MS = 3_000L;
 
     record Picture(String hash, byte[] png, int pixels) {
@@ -28,10 +31,25 @@ final class PictureQueue {
     private final Map<String, Picture> waiting = new LinkedHashMap<>();
     private final Map<String, List<Runnable>> ready = new LinkedHashMap<>();
     private int pixels;
+    private boolean urgent;
     private long lastBatch = Long.MIN_VALUE / 2;
 
     boolean has(String hash) {
         return there.contains(hash);
+    }
+
+    /** Pull #35: somebody looks at an empty place on an open page right now, so what waits may go although a page is open. */
+    void hurry() {
+        if (!waiting.isEmpty()) urgent = true;
+    }
+
+    boolean urgent() {
+        return urgent;
+    }
+
+    /** Pull #35: a picture nobody asked for yet, so it's there when somebody does. */
+    void ahead(Picture p) {
+        if (!there.contains(p.hash()) && !ready.containsKey(p.hash()) && pixels + p.pixels() <= AHEAD_PIXELS) add(p, () -> { });
     }
 
     /** False when this player's game has had enough pictures; then {@code whenThere} is never called. */
@@ -64,6 +82,7 @@ final class PictureQueue {
         }
         for (Picture p : out) waiting.remove(p.hash());
         lastBatch = now;
+        if (waiting.isEmpty()) urgent = false;
         return out;
     }
 

@@ -54,7 +54,7 @@ public final class IslandCommand extends AbstractPlayerCommand {
         // Replaces IslandProtectCommands.addTo(this, service): don't call both (duplicate subcommands).
         IslandTrustCommands.addTo(this, service);
         IslandModCommands.addTo(this, service);   // kick, ban, unban, bans, log
-        IslandPartnerCommands.addTo(this, service); // partner requests, /island deny
+        IslandPartnerCommands.addTo(this, service); // partner requests, /i deny
         IslandSocialCommands.addTo(this, service);  // batch 11: name, setvisit, visitors, info
         com.skyislands.economy.Bounties.addTo(this);
         VoteCommands.addTo(this, service);
@@ -68,7 +68,7 @@ public final class IslandCommand extends AbstractPlayerCommand {
         addSubCommand(new UnstuckCommand(service));
         addSubCommand(new com.skyislands.arrival.WelcomeCommand(service));
         IslandCardCommands.addTo(this, service);   // Pull #22: nothing until the cards are on
-        addSubCommand(new Help());   // Pull #14 (item 6): /i help and /island help
+        addSubCommand(new Help());   // Pull #14 (item 6): /i help and /i help
         addSubCommand(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // /i chat, in case another mod owns /chat
         addSubCommand(new com.skyislands.social.DiscordInvite.Cmd());   // Pull #22: /i discord (EssentialsPlus's invite)
     }
@@ -119,7 +119,7 @@ static void say(CommandContext ctx, String text) {
     static void doHome(IslandService service, CommandContext ctx, PlayerRef player, int n) {
         List<IslandPlot> mine = service.registry().findAllByOwner(player.getUuid().toString());
         if (mine.isEmpty()) {
-            say(ctx, "You don't have an island yet. Use /island create.");
+            say(ctx, "You don't have an island yet. Use /i create.");
             return;
         }
         if (n < 1 || n > mine.size()) {
@@ -145,7 +145,7 @@ static void say(CommandContext ctx, String text) {
             super("home", "Go to one of your islands");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.number = withOptionalArg("number", "Which of your islands (see /island list), default 1", ArgTypes.INTEGER);
+            this.number = withOptionalArg("number", "Which of your islands (see /i list), default 1", ArgTypes.INTEGER);
             addUsageVariant(new HomeNumber(service));
         }
 
@@ -165,7 +165,7 @@ static void say(CommandContext ctx, String text) {
             super("Go to one of your islands by number");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.number = withRequiredArg("number", "Which of your islands (see /island list)", ArgTypes.INTEGER);
+            this.number = withRequiredArg("number", "Which of your islands (see /i list)", ArgTypes.INTEGER);
         }
 
         @Override
@@ -267,7 +267,7 @@ static void say(CommandContext ctx, String text) {
             super("delete", "Delete one of your own islands (type it twice to confirm)");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            MultiWord.addTo(this, "Delete one of your islands by its number (see /island list)", "number", 1,
+            MultiWord.addTo(this, "Delete one of your islands by its number (see /i list)", "number", 1,
                     (ctx, store, ref, player, world, text) -> delete(ctx, player, world, MultiWord.number(text)));
         }
 
@@ -290,7 +290,7 @@ static void say(CommandContext ctx, String text) {
                 return;
             }
             if (n < 1 || n > mine.size()) {
-                say(ctx, "You have " + mine.size() + " island(s). Pick a number from 1 to " + mine.size() + " (see /island list).");
+                say(ctx, "You have " + mine.size() + " island(s). Pick a number from 1 to " + mine.size() + " (see /i list).");
                 return;
             }
             IslandPlot plot = mine.get(n - 1);
@@ -300,7 +300,7 @@ static void say(CommandContext ctx, String text) {
                 PENDING_DELETE.put(uuid, new Object[]{plot.id(), now});
                 say(ctx, "This deletes island #" + n + " (" + plot.islandWidth() + " blocks wide, code "
                         + com.skyislands.grid.IslandCodes.of(plot) + ") and everything built on it. It can't be undone."
-                        + " Type /island delete " + n + " again within 30 seconds to confirm.");
+                        + " Type /i delete " + n + " again within 30 seconds to confirm.");
                 return;
             }
             PENDING_DELETE.remove(uuid);
@@ -310,7 +310,7 @@ static void say(CommandContext ctx, String text) {
                 say(ctx, "You can only delete your own island.");
                 return;
             }
-            say(ctx, "Deleting island #" + n + ". When it's gone, use /island create to make a new one.");
+            say(ctx, "Deleting island #" + n + ". When it's gone, use /i create to make a new one.");
         }
     }
 
@@ -323,7 +323,7 @@ static void say(CommandContext ctx, String text) {
             super("copy", "Open the creator with a copy of another island (by its code)");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.code = withRequiredArg("code", "The 6-character island code (see /island list)", ArgTypes.STRING);
+            this.code = withRequiredArg("code", "The 6-character island code (see /i list)", ArgTypes.STRING);
         }
 
         @Override

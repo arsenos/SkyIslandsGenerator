@@ -19,7 +19,7 @@ final class CardScreen implements CardWatch.Screen {
 
     static final String KEY = "SkyIslandsCard";
     /** The picture is shown 192 wide; the drawn ones are 320. */
-    static final int PICTURE_WIDTH = 320;
+    static final int PICTURE_WIDTH = 256;
 
     @Override
     public void big(String playerUuid, String plotId, CardStore.Card card) {

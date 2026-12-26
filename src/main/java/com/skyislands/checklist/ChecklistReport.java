@@ -23,6 +23,8 @@ public final class ChecklistReport {
         public String lookedAt = "none";
         public String position = "none";
         public List<String> reasons = new ArrayList<>();
+        /** The tester's own words, or null. */
+        public String note;
         public List<String> recentErrors = new ArrayList<>();
     }
 
@@ -63,6 +65,7 @@ public final class ChecklistReport {
         b.append("Looked at: ").append(s.lookedAt).append(System.lineSeparator());
         b.append("What's wrong: ").append(s.reasons.isEmpty() ? "(not picked yet)" : String.join(", ", s.reasons))
                 .append(System.lineSeparator());
+        b.append("In their words: ").append(s.note == null ? "(nothing written)" : s.note).append(System.lineSeparator());
         b.append(System.lineSeparator()).append("Last mod errors (the ones the mod's log handler saw; none here does not mean none happened):")
                 .append(System.lineSeparator());
         if (s.recentErrors.isEmpty()) b.append("  (none seen)").append(System.lineSeparator());

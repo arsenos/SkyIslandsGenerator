@@ -605,7 +605,7 @@ public final class HubService {
                 .replaceFirst("^" + java.util.regex.Pattern.quote("Survival Gate"), "Portail de survie")
                 .replace("(found by ", "(trouvé par ")
                 .replace("Gates: none found yet this week", "Portails : aucun trouvé cette semaine")
-                .replace("Top islands: no votes yet (/island vote)", com.skyislands.command.FrenchCommands.in("Meilleures îles : pas encore de votes (/island vote)"))
+                .replace("Top islands: no votes yet (/i vote)", com.skyislands.command.FrenchCommands.in("Meilleures îles : pas encore de votes (/i vote)"))
                 .replaceFirst("^(#\\d+ )([AEIOUYÀÂÉÈÊÎÔaeiouyàâéèêîô].*)'s island( \\d+)? \\(", "$1L'île$3 d'$2 (")
                 .replaceFirst("^(#\\d+ )(.+)'s island( \\d+)? \\(", "$1L'île$3 de $2 (");
     }
@@ -661,7 +661,7 @@ public final class HubService {
                 out.add("#" + (i + 1) + " " + com.skyislands.social.Visits.labelOr(p, p.ownerName() + "'s island " + e.number()) + " (" + e.votes()
                         + (e.votes() == 1 ? " vote" : " votes") + "): " + where(from, p.centerWorldX(), p.centerWorldZ()));
             }
-            if (ranking.isEmpty()) out.add("Top islands: no votes yet (/island vote)");
+            if (ranking.isEmpty()) out.add("Top islands: no votes yet (/i vote)");
         } catch (RuntimeException ignored) {
             // vote service not running
         }

@@ -115,6 +115,9 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
     private static final long OPENING_MS = 600, HELD_MS = 150;
     private static final String NO_ISLAND = "You don't have an island yet. Press Make a new island to start.";
 
+    /** Pull #35: the gear each player was on, until they leave the server: every join has a connection of its own. */
+    private static final java.util.Map<Object, Integer> LAST = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
     private final IslandService service;
     private final PlayerRef player;
     private final Object sender;
@@ -136,7 +139,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
     /** World thread. {@code sender} is who typed the command; the buttons run theirs in the same name. */
     static void open(@Nonnull IslandService service, @Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref,
                      @Nonnull Store<EntityStore> store, @Nonnull Object sender) {
-        open(service, player, ref, store, sender, EXPLORE);   // Pull #34: Explore first (Sam)
+        open(service, player, ref, store, sender, LAST.getOrDefault(player.getPacketHandler(), EXPLORE));   // Pull #34: Explore first (Sam); Pull #35: then the gear they were on
     }
 
     /** Pull #29: /island waypoints. World thread. */
@@ -256,6 +259,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
 
     /** Pull #23: shows one group of buttons. Its gear on the rim turns gold and spins; the others are copper and still. */
     private void tab(UICommandBuilder cmd, int tab) {
+        LAST.put(player.getPacketHandler(), tab);
         for (int i = 0; i < TABS; i++) {
             cmd.set("#Page" + i + ".Visible", i == tab);
             cmd.set("#TabOn" + i + ".Visible", i == tab);

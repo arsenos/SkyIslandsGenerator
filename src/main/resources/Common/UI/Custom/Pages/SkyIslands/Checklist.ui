@@ -95,7 +95,7 @@ Group #Frame {
         Group #Reasons {
           Visible: false;
           LayoutMode: Top;
-          Anchor: (Top: 6, Height: 142);
+          Anchor: (Top: 6, Height: 204);
           Background: (TexturePath: "ClockRowTallSelected.png", HorizontalBorder: 14, VerticalBorder: 8);
           Padding: (Horizontal: 14, Top: 10);
 
@@ -120,6 +120,13 @@ Group #Frame {
             $S.@SmallCopperKey #R6 { @Text = "Not fun or confusing"; @Anchor = (Width: 258); }
             $S.@SmallGoldKey #R6On { @Text = "Not fun or confusing"; @Anchor = (Width: 258); Visible: false; }
           }
+          // Pull #35: in the tester's own words
+          Group {
+            LayoutMode: Left;
+            Anchor: (Height: 48, Top: 6);
+            $S.@ClockTextField #Note { @Anchor = (Width: 636, Right: 14, Top: 4); }
+            $S.@SmallGoldKey #NoteSave { @Text = "Save"; @Anchor = (Width: 140); }
+          }
         }
       }
     }
@@ -129,7 +136,8 @@ Group #Frame {
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60);
-      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 180); }
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 150, Right: 8); }
+      $S.@TealKey #Menu { @Text = "Menu"; @Anchor = (Width: 150, Right: 8); }
       Group { FlexWeight: 1; }
       $S.@CopperKey #OnlyLeft { @Text = "Only what's left"; @Anchor = (Width: 300, Right: 12); }
       $S.@CopperKey #OnlyLeftOn { @Text = "Show all"; @Anchor = (Width: 300, Right: 12); Visible: false; }

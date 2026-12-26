@@ -195,7 +195,7 @@ public final class WelcomeService {
         } else if (first) {
             sendWelcome(player, needKit);
         } else {
-            player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Welcome back! /island create, /island list, /island map, /i rules")
+            player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] Welcome back! /i create, /i list, /i map, /i rules")
                     .color(com.skyislands.social.Tone.HELP.hex));
         }
         if (needKit) {
@@ -215,12 +215,12 @@ public final class WelcomeService {
                 "=== Welcome to The Floating Isles! ===",
                 "You're in the Starter Lobby, floating high above the clouds.",
                 "Island licence - take it in your hand and right click to design and build your own floating island",
-                "/island list - your islands (teleport home)",
-                "/island map - map of all islands in the sky",
-                "/island visit - pick an island to visit, or /island visit <player>",
-                "/island trust <player> - let a friend build on your island (or /island invite)",
-                "/island permissions - choose what visitors can do on your island",
-                "/island bounties - weekly goals with rewards",
+                "/i list - your islands (teleport home)",
+                "/i map - map of all islands in the sky",
+                "/i visit - pick an island to visit, or /i visit <player>",
+                "/i trust <player> - let a friend build on your island (or /i invite)",
+                "/i permissions - choose what visitors can do on your island",
+                "/i bounties - weekly goals with rewards",
                 "Tip: /i is short for /island (e.g. /i home)",
                 "/i rules - server rules. Please read them!",
                 kit ? "A glider, food and torches were put in your inventory. Have fun!" : "Have fun!",

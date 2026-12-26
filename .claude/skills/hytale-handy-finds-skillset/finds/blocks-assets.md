@@ -73,3 +73,4 @@
   2 no edge lines, 4 no faces. The game takes it away after `seconds`; `ClearDebugShapes` takes all of them away at once. No permission or setting that hides them was found. **[jar]**
 - One see-through wall against a bright sky is hard to see: use solid bars, and make them thicker further away (0.3 at 30 blocks, 3 at 300). Drawn with `BorderPreview.java`. **[outside]**
 - Quick look in the game, for an operator: `/debug shape cube`. **[jar]**
+- **Setting a block to empty leaves its water or lava:** that lives in a `FluidSection` of its own. Clear both (`fluids.setFluid(x, y, z, 0, (byte) 0)`), and look again after a while: what's left flows on. See `build/IslandBuilder`, `build/OldWater`. **[server]**

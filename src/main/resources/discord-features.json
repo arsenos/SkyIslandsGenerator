@@ -720,6 +720,19 @@
      "since": "0.25.0"
     },
     {
+     "icon": "🏠",
+     "en": {
+      "name": "A Menu button on every page",
+      "text": "Beside Back: one press takes you straight to the island menu, on the gear you were on last."
+     },
+     "fr": {
+      "name": "Un bouton Menu sur chaque page",
+      "text": "À côté de Retour : une pression t'amène droit au menu de l'île, sur le dernier engrenage où tu étais."
+     },
+     "state": "ok",
+     "since": "0.26.0"
+    },
+    {
      "icon": "📸",
      "en": {
       "name": "Island pictures from every side",

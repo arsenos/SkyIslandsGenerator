@@ -37,7 +37,6 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     static final String PAGE_UI = "Pages/SkyIslands/WelcomePage.ui";
-    static final String ROW_UI = "Pages/SkyIslands/WelcomeRow.ui";
     private static final int PANELS = 3;
 
     /** What the client sends back. */
@@ -106,16 +105,16 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
                     out.add("The Floating Isles est un monde d'îles flottantes bien au-dessus des nuages.");
                     out.add("Crée ta propre île et regarde-la se construire. Elle est à toi : seuls toi et les amis "
                             + "à qui tu fais confiance pouvez y construire.");
-                    out.add("Visite les îles des autres joueurs avec la carte des îles ou /island visit, et vote pour "
+                    out.add("Visite les îles des autres joueurs avec la carte des îles ou /i visit, et vote pour "
                             + "ta préférée chaque semaine.");
-                    out.add("Tu es sur l'île de départ. /island lobby te ramène toujours ici.");
+                    out.add("Tu es sur l'île de départ. /i lobby te ramène toujours ici.");
                 }
                 case 1 -> {
                     out.add("Portail de survie hebdomadaire : un portail sur l'île de départ mène à un monde de survie "
                             + "avec des boss. Il se réinitialise chaque semaine.");
                     out.add("Marché des joueurs : sur l'île du marché, les joueurs tiennent leurs propres kiosques.");
                     out.add("Monte des baleines célestes et des montgolfières, plane sur les vents et relève les "
-                            + "primes de la semaine (/island bounties).");
+                            + "primes de la semaine (/i bounties).");
                 }
                 default -> {
                     out.addAll(WelcomeService.mainRules("fr"));
@@ -130,16 +129,16 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
                 out.add("The Floating Isles is a world of floating islands high above the clouds.");
                 out.add("Design your own island and watch it being built. It's yours: only you and the friends you "
                         + "trust can build on it.");
-                out.add("Visit other players' islands from the island map or with /island visit, and vote for your "
+                out.add("Visit other players' islands from the island map or with /i visit, and vote for your "
                         + "favourite each week.");
-                out.add("You're standing on the Starter Lobby. /island lobby always brings you back here.");
+                out.add("You're standing on the Starter Lobby. /i lobby always brings you back here.");
             }
             case 1 -> {
                 out.add("Weekly survival portal: a portal on the Starter Lobby leads to a survival world with bosses. "
                         + "It resets every week.");
                 out.add("Player market: on the market island, players run their own stalls and trade with each other.");
                 out.add("Ride sky whales and hot-air balloons, glide on the winds and take on the weekly bounties "
-                        + "(/island bounties).");
+                        + "(/i bounties).");
             }
             default -> {
                 out.addAll(WelcomeService.mainRules("en"));
@@ -175,8 +174,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
         cmd.clear("#Rows");
         List<String> rows = lines(panel, lang);
         for (int i = 0; i < rows.size(); i++) {
-            cmd.append("#Rows", ROW_UI);
-            cmd.set("#Rows[" + i + "] #Text.Text", rows.get(i));
+            com.skyislands.ui.Paragraph.add(cmd, "#Rows", i, rows.get(i), 880);
         }
         cmd.set("#Back.Visible", panel > 0);
         com.skyislands.ui.OpenPages.closeKey(events);
@@ -212,6 +210,10 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
                 close();
                 return;
             }
+            case "menu" -> {
+                com.skyislands.ui.OpenPages.menu(player, this);
+                return;
+            }
             case "later" -> {
                 close();
                 player.sendMessage(com.skyislands.social.Fr.raw(player, ArrivalService.PREFIX + "Whenever you're ready, take your Island licence in your hand and "
@@ -221,7 +223,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
             case "create" -> {
                 World world = store.getExternalData().getWorld();
                 if (!service.canCreateAnother(player)) {
-                    status = "You can't create another island right now. /island list shows yours.";
+                    status = "You can't create another island right now. /i list shows yours.";
                     break;
                 }
                 com.skyislands.ui.IslandCreatorPage.openFromButton(service, player, ref, store, world);

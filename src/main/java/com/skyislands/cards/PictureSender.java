@@ -9,6 +9,8 @@ import com.hypixel.hytale.protocol.packets.setup.RequestCommonAssetsRebuild;
 import com.hypixel.hytale.server.core.asset.common.CommonAsset;
 import com.hypixel.hytale.server.core.io.PacketHandler;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -43,6 +45,8 @@ final class PictureSender {
 
     /** Time for the game to put the new pictures in place before a card uses them. */
     private static final long SETTLE_MS = 1_000L;
+    /** How often a player with an open page is looked at again. */
+    private static final long LOOK_AGAIN_MS = 500L;
     private static final int PART_BYTES = 2_621_440;
     private static final int KEEP = 128;
 
@@ -81,21 +85,55 @@ final class PictureSender {
      * right away when the game already has it; never when it can't be sent. The picture is at most {@code width} wide.
      */
     static void show(@Nonnull PlayerRef player, @Nullable Path file, int width, @Nonnull Consumer<String> ready) {
+        show(player, file, width, false, ready);
+    }
+
+    /**
+     * Pull #35: new pictures make the player's game put its pictures together again, and an open page flashes or goes black
+     * while that happens. So they wait until no page is open, unless {@code now}: the page is about this very picture.
+     */
+    static void show(@Nonnull PlayerRef player, @Nullable Path file, int width, boolean now, @Nonnull Consumer<String> ready) {
+        if (file == null) return;
+        with(player, (to, q) -> {
+            PictureQueue.Picture p = load(file, width);
+            q.add(p, () -> ready.accept("Pages/SkyIslands/" + name(p)));
+            if (now) q.hurry();
+        });
+    }
+
+    /** Pull #35: pictures this player may look at soon, all in one go. */
+    static void ahead(@Nonnull PlayerRef player, @Nonnull Map<Path, Integer> widths) {
+        with(player, (to, q) -> {
+            for (Map.Entry<Path, Integer> e : widths.entrySet()) {
+                try {
+                    q.ahead(load(e.getKey(), e.getValue()));
+                } catch (IOException gone) {
+                    // being drawn again: the next round has it
+                }
+            }
+        });
+    }
+
+    private interface Work {
+        void run(PacketHandler to, PictureQueue q) throws IOException;
+    }
+
+    private static void with(PlayerRef player, Work work) {
         ScheduledExecutorService w;
         synchronized (PictureSender.class) {
             w = worker;
         }
-        if (w == null || file == null) return;
+        if (w == null) return;
         try {
             w.execute(() -> {
                 try {
                     PacketHandler to = player.getPacketHandler();
                     PLAYERS.keySet().removeIf(h -> !h.stillActive());
                     if (to == null || !to.stillActive()) return;
-                    PictureQueue.Picture p = load(file, width);
                     PictureQueue q = PLAYERS.computeIfAbsent(to, k -> new PictureQueue());
                     boolean idle = q.delay(0) < 0;
-                    if (q.add(p, () -> ready.accept("Pages/SkyIslands/" + name(p))) && idle) plan(w, to, q);
+                    work.run(to, q);
+                    if (idle) plan(w, player, to, q);
                 } catch (IOException | RuntimeException | LinkageError e) {
                     Cards.LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Could not send a card picture");
                 }
@@ -122,22 +160,48 @@ final class PictureSender {
         return p;
     }
 
-    private static void plan(ScheduledExecutorService w, PacketHandler to, PictureQueue q) {
+    private static void plan(ScheduledExecutorService w, PlayerRef player, PacketHandler to, PictureQueue q) {
         long wait = q.delay(System.currentTimeMillis());
         if (wait < 0) return;
         // a moment, so pictures asked for together go together
-        w.schedule(() -> {
-            if (!to.stillActive()) return;
+        w.schedule(() -> whenFree(w, player, to, q), Math.max(100L, wait), TimeUnit.MILLISECONDS);
+    }
+
+    /** Sends the next batch once the player has no page open. */
+    private static void whenFree(ScheduledExecutorService w, PlayerRef player, PacketHandler to, PictureQueue q) {
+        if (!to.stillActive()) return;
+        if (q.urgent()) {
+            send(w, player, to, q);
+            return;
+        }
+        CompletableFuture<Boolean> open = new CompletableFuture<>();
+        try {
+            World world = player.getWorldUuid() == null ? null : Universe.get().getWorld(player.getWorldUuid());
+            if (world != null) world.execute(() -> open.complete(com.skyislands.ui.OpenPages.anyOpen(player)));
+        } catch (RuntimeException e) {
+            // on their way to another world: asked again below
+        }
+        open.completeOnTimeout(true, 2, TimeUnit.SECONDS).whenComplete((busy, err) -> {
             try {
-                List<PictureQueue.Picture> batch = q.next(System.currentTimeMillis());
-                for (PictureQueue.Picture p : batch) to.write(packets(p));
-                to.writeNoCache(new RequestCommonAssetsRebuild());   // once for the whole batch: this is the part that costs
-                w.schedule(() -> q.arrived(batch), SETTLE_MS, TimeUnit.MILLISECONDS);
-                plan(w, to, q);
-            } catch (RuntimeException | LinkageError e) {
-                Cards.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not send card pictures; the cards show without them.");
+                if (busy == null || busy) w.schedule(() -> whenFree(w, player, to, q), LOOK_AGAIN_MS, TimeUnit.MILLISECONDS);
+                else w.execute(() -> send(w, player, to, q));
+            } catch (RejectedExecutionException ignored) {
+                // the server is stopping
             }
-        }, Math.max(100L, wait), TimeUnit.MILLISECONDS);
+        });
+    }
+
+    private static void send(ScheduledExecutorService w, PlayerRef player, PacketHandler to, PictureQueue q) {
+        if (!to.stillActive()) return;
+        try {
+            List<PictureQueue.Picture> batch = q.next(System.currentTimeMillis());
+            for (PictureQueue.Picture p : batch) to.write(packets(p));
+            to.writeNoCache(new RequestCommonAssetsRebuild());   // once for the whole batch: this is the part that costs
+            w.schedule(() -> q.arrived(batch), SETTLE_MS, TimeUnit.MILLISECONDS);
+            plan(w, player, to, q);
+        } catch (RuntimeException | LinkageError e) {
+            Cards.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not send card pictures; the cards show without them.");
+        }
     }
 
     private static ToClientPacket[] packets(PictureQueue.Picture p) {

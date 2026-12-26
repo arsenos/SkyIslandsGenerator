@@ -216,7 +216,7 @@ public final class VoteCommands {
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Top islands").sign(com.skyislands.ui.Sheet.Sign.STAR)
-                    .hint("Most admired islands, week " + VoteService.week() + ":").go("Vote for this island", "island vote");
+                    .hint("Most admired islands, week " + VoteService.week() + ":").act("Vote for this island", "island vote");
             List<VoteService.Entry> ranked = VoteService.ranking();
             if (ranked.isEmpty()) sheet.empty(com.skyislands.ui.Sheet.Sign.STAR, "No votes yet this week. Be the first: stand on an island you like and press Vote.");
             for (int i = 0; i < Math.min(10, ranked.size()); i++) {

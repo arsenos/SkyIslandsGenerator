@@ -27,34 +27,34 @@ public final class SocialConfig {
     public int tipMinutes = 15;
     public List<String> tipsEn = new ArrayList<>(List.of(
             "Stuck in the sky? /unstuck sends you home.",
-            "Share just one chest: /island trust <player> chest",
-            "/island map shows your protected square.",
-            "Vote for an island you like with /island vote; /island top shows this week's best.",
-            "Neighbours can share the gap between their islands with /island ally.",
+            "Share just one chest: /i trust <player> chest",
+            "/i map shows your protected square.",
+            "Vote for an island you like with /i vote; /i top shows this week's best.",
+            "Neighbours can share the gap between their islands with /i ally.",
             "Tell staff about a problem with /report <player> <what happened>.",
             "The survival portal is on the east side of the Starter Lobby. It resets every week: the sign beside it says when.",
             "Sell while you're offline: /market claim gets you a stall on the market island.",
-            "/island log shows who changed blocks on your island.",
-            "Close your island to visitors with /island permissions visits off (trusted players still get in).",
-            "Give your island a name with /island name <name>.",
-            "Choose where visitors arrive with /island setvisit.",
+            "/i log shows who changed blocks on your island.",
+            "Close your island to visitors with /i permissions visits off (trusted players still get in).",
+            "Give your island a name with /i name <name>.",
+            "Choose where visitors arrive with /i setvisit.",
             "Show up to 2 titles in chat with /title. /achievements shows how to earn them.",
             "Talk only to the people on this island with /ic.",
             "Talk in English with /en, in French with /fr, or to everyone with /all.",
             "Français? Tape /lang fr."));
     public List<String> tipsFr = new ArrayList<>(List.of(
             "Coincé dans le ciel? /unstuck te ramène chez toi.",
-            "Partage un seul coffre : /island trust <joueur> chest",
-            "/island map montre ton carré protégé.",
-            "Vote pour une île que tu aimes avec /island vote; /island top montre les meilleures de la semaine.",
-            "Des voisins peuvent partager l'espace entre leurs îles avec /island ally.",
+            "Partage un seul coffre : /i trust <joueur> chest",
+            "/i map montre ton carré protégé.",
+            "Vote pour une île que tu aimes avec /i vote; /i top montre les meilleures de la semaine.",
+            "Des voisins peuvent partager l'espace entre leurs îles avec /i ally.",
             "Signale un problème au personnel avec /report <joueur> <ce qui s'est passé>.",
             "Le portail de survie est du côté est de l'île de départ. Il se réinitialise chaque semaine : le panneau à côté dit quand.",
             "Vends même hors ligne : /market claim te donne un kiosque sur l'île du marché.",
-            "/island log montre qui a changé des blocs sur ton île.",
-            "Ferme ton île aux visiteurs avec /island permissions visits off (les joueurs de confiance entrent quand même).",
-            "Donne un nom à ton île avec /island name <nom>.",
-            "Choisis où arrivent les visiteurs avec /island setvisit.",
+            "/i log montre qui a changé des blocs sur ton île.",
+            "Ferme ton île aux visiteurs avec /i permissions visits off (les joueurs de confiance entrent quand même).",
+            "Donne un nom à ton île avec /i name <nom>.",
+            "Choisis où arrivent les visiteurs avec /i setvisit.",
             "Affiche jusqu'à 2 titres dans le chat avec /title. /achievements explique comment les gagner.",
             "Parle seulement aux gens sur cette île avec /ic.",
             "Parle en français avec /fr, en anglais avec /en, ou à tout le monde avec /all.",
@@ -176,14 +176,14 @@ public final class SocialConfig {
             if (c.tipsEn == null) c.tipsEn = new SocialConfig().tipsEn;
             // Pull #31: Partner is called Ally now, also in tips a server saved before
             c.tipsEn = new ArrayList<>(c.tipsEn);
-            c.tipsEn.replaceAll(s -> s.replace("/island partner", "/island ally"));
+            c.tipsEn.replaceAll(s -> s.replace("/island partner", "/i ally").replace("/island ", "/i "));   // Pull #35: /i everywhere
             if (c.basicPermissions == null) c.basicPermissions = new SocialConfig().basicPermissions;
             // Pull #15 (items 11, 20): add the new basic permissions to an existing social.json, no file to delete
             c.basicPermissions = new ArrayList<>(c.basicPermissions);
             for (String perm : DEFAULT_BASIC_PERMISSIONS) if (!c.basicPermissions.contains(perm)) c.basicPermissions.add(perm);
             if (c.tipsFr == null) c.tipsFr = new SocialConfig().tipsFr;
             c.tipsFr = new ArrayList<>(c.tipsFr);
-            c.tipsFr.replaceAll(s -> s.replace("/island partner", "/island ally"));
+            c.tipsFr.replaceAll(s -> s.replace("/island partner", "/i ally").replace("/island ", "/i "));
             if (c.discordStatusWebhook == null) c.discordStatusWebhook = "";
             if (c.discordNewsWebhook == null) c.discordNewsWebhook = "";
             if (c.discordNewsPosted == null) c.discordNewsPosted = "";

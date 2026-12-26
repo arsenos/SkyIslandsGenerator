@@ -44,8 +44,8 @@ public final class IslandInfoPage extends InteractiveCustomUIPage<IslandInfoPage
     private boolean gone;
     /** Pull #34: the side the picture shows: 0 from the top, 1 to 4 from the north, east, south and west, -1 the owner's own picture. */
     private int side;
-    /** After the first turn the player's game has all the sides, so the next turns are quick. */
-    private boolean sent;
+    /** Pull #35: the pictures the player's game has, by side; the last is the owner's own. World thread only. */
+    private final String[] pictures = new String[6];
     private static final String[] SIDES = {"Seen from the top", "Seen from the north", "Seen from the east", "Seen from the south", "Seen from the west"};
 
     private IslandInfoPage(PlayerRef player, IslandPlot plot, String name) {
@@ -111,14 +111,18 @@ public final class IslandInfoPage extends InteractiveCustomUIPage<IslandInfoPage
         bind(events, "#Who", "who");
         bind(events, "#Vote", "vote");
         World world = store.getExternalData().getWorld();
-        // drawn just now: the side that is picked by then
-        int[] from = {side};
-        Cards.showIsland(player, plot.id(), world, () -> from[0] = side, picture -> picture(world, picture, from[0]));
+        // Pull #35: all sides at once. Asked for one by one, the page went black at the first turn (Sam's video).
+        Cards.showSides(player, plot.id(), world, (from, picture) -> picture(world, picture, from));
+    }
+
+    private int shown() {
+        return side < 0 ? pictures.length - 1 : side;
     }
 
     private void picture(World world, String picture, int from) {
         world.execute(() -> {
-            if (gone || from != side || !player.isValid() || !OpenPages.isOpen(player, this)) return;   // turned again since
+            pictures[from] = picture;
+            if (gone || from != shown() || !player.isValid() || !OpenPages.isOpen(player, this)) return;   // turned again since
             UICommandBuilder up = new UICommandBuilder();
             up.set("#Picture.Background", picture);
             sendUpdate(up, new UIEventBuilder(), false);
@@ -130,17 +134,12 @@ public final class IslandInfoPage extends InteractiveCustomUIPage<IslandInfoPage
     }
 
     /** Pull #34: the next side: north, east, south, west, the top, and round again. */
-    private void turn(World world) {
+    private void turn() {
         side = side < 0 ? 1 : (side + 1) % SIDES.length;
         UICommandBuilder cmd = new UICommandBuilder();
         cmd.set("#Turn.Text", turnText());
+        if (pictures[shown()] != null) cmd.set("#Picture.Background", pictures[shown()]);   // else it comes by itself
         sendUpdate(cmd, new UIEventBuilder(), false);
-        for (int i = 0; i < SIDES.length; i++) {
-            int from = (side + i) % SIDES.length;
-            if (i > 0 && sent) break;
-            Cards.showIsland(player, plot.id(), world, () -> from, picture -> picture(world, picture, from));
-        }
-        sent = true;
     }
 
     /** The code in its box; {@code picked}: selected, so Ctrl+C takes it. */
@@ -158,7 +157,7 @@ public final class IslandInfoPage extends InteractiveCustomUIPage<IslandInfoPage
             return;
         }
         switch (data.action) {
-            case "turn" -> turn(store.getExternalData().getWorld());
+            case "turn" -> turn();
             case "copy" -> {
                 UICommandBuilder cmd = new UICommandBuilder();
                 code(cmd, true);

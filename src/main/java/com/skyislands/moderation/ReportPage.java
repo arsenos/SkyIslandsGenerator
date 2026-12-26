@@ -30,7 +30,7 @@ public final class ReportPage extends InteractiveCustomUIPage<ReportPage.Data> {
     private static final int MOST = 100;
 
     public static final class Data {
-        static final String KEY_ACTION = "Action", KEY_NAME = "Who", KEY_REASON = "Reason";
+        static final String KEY_ACTION = "Action", KEY_NAME = "@Who", KEY_REASON = "@Reason";
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .append(new KeyedCodec<>(KEY_NAME, Codec.STRING), (d, v) -> d.who = v, d -> d.who).add()

@@ -60,7 +60,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
 
     public static final class Data {
         static final String KEY_ACTION = "Action";
-        static final String KEY_NAME = "NameText";
+        static final String KEY_NAME = "@NameText";
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .append(new KeyedCodec<>(KEY_NAME, Codec.STRING), (d, v) -> d.nameText = v, d -> d.nameText).add()
@@ -478,7 +478,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
             // Pull #21: the chest level (the player keeps any chest they already had), then the list to tick
             String uuid = a.substring(7);
             if (IslandBans.isBanned(plot, uuid)) {
-                status = fr(player, "That player is banned here. Use /island unban first.");
+                status = fr(player, "That player is banned here. Use /i unban first.");
             } else if (!uuid.equals(plot.ownerUuid()) && !plot.trustedPlayers().contains(uuid)) {
                 PlayerRef target = IslandService.onlinePlayer(uuid);
                 String name = target != null ? target.getUsername() : IslandTrust.containers(plot.id()).get(uuid);
@@ -577,7 +577,7 @@ public final class IslandSettingsPage extends InteractiveCustomUIPage<IslandSett
 
     private String trust(IslandPlot plot, String uuid, boolean build) {
         if (uuid.equals(plot.ownerUuid())) return "";
-        if (IslandBans.isBanned(plot, uuid)) return fr(player, "That player is banned here. Use /island unban first.");
+        if (IslandBans.isBanned(plot, uuid)) return fr(player, "That player is banned here. Use /i unban first.");
         PlayerRef target = IslandService.onlinePlayer(uuid);
         String name = target != null ? target.getUsername() : IslandProtectCommands.displayName(plot, uuid);
         String where = IslandProtectCommands.label(service, plot);

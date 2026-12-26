@@ -113,7 +113,7 @@ public final class IslandModCommands {
                 online.sendMessage(com.skyislands.social.Fr.raw(online, "[Sky Islands] You are banned from " + where + "."));
             }
         }
-        return shown + " is banned from " + where + (hadTrust ? " (and no longer trusted)." : ".") + " Undo with /island unban " + shown + ".";
+        return shown + " is banned from " + where + (hadTrust ? " (and no longer trusted)." : ".") + " Undo with /i unban " + shown + ".";
     }
 
     /** /island kick <player> */
@@ -179,7 +179,7 @@ public final class IslandModCommands {
             super("unban", "Let a banned player visit your island again");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.name = withRequiredArg("player", "Player name (see /island bans) or UUID", ArgTypes.STRING);
+            this.name = withRequiredArg("player", "Player name (see /i bans) or UUID", ArgTypes.STRING);
         }
 
         @Override
@@ -192,7 +192,7 @@ public final class IslandModCommands {
             String tUuid = IslandBans.findBannedUuidByName(plot.id(), arg);
             if (tUuid == null) tUuid = resolve(plot, arg);
             if (tUuid == null || !IslandBans.unban(plot.id(), tUuid)) {
-                IslandCommand.say(ctx, arg + " isn't banned from " + where + ". See /island bans.");
+                IslandCommand.say(ctx, arg + " isn't banned from " + where + ". See /i bans.");
                 return;
             }
             IslandCommand.say(ctx, arg + " can visit " + where + " again.");

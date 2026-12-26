@@ -21,6 +21,8 @@ public final class RulesCommand extends CommandBase {
         setPermissionGroup(GameMode.Adventure);
     }
 
+    private static final java.util.Set<String> TITLES = java.util.Set.of("Server rules", "Règles du serveur");
+
     @Override
     protected void executeSync(@Nonnull CommandContext ctx) {
         String lang = Lang.EN;
@@ -37,6 +39,8 @@ public final class RulesCommand extends CommandBase {
         com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Server rules").sign(com.skyislands.ui.Sheet.Sign.RULES)
                 .hint(fr ? "Tu vois un problème? Utilise /report." : "See something wrong? Use /report.");
         for (String line : WelcomeService.rules(lang)) {
+            // Pull #35: the first heading of the file is the title of the page already
+            if (WelcomeService.isHeading(line) && TITLES.contains(WelcomeService.headingText(line).strip())) continue;
             if (WelcomeService.isHeading(line)) sheet.head(WelcomeService.headingText(line));
             else if (!line.isBlank()) sheet.line(line);
         }

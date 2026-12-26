@@ -249,7 +249,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         } catch (IllegalArgumentException e) {
             return "You can only delete your own island.";
         }
-        return "Deleting " + name + ". Use /island create to make a new one.";
+        return "Deleting " + name + ". Use /i create to make a new one.";
     }
 
     @Override

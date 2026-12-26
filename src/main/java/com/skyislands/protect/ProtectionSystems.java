@@ -135,7 +135,7 @@ public final class ProtectionSystems {
         if (!ProtectionConfig.get().buildOnlyInClaims() || IslandProtection.isAdmin(player)) return false;
         if (Partners.canBuildInStrip(player, pos.x, pos.z)) return false;
         protection.tell(player, "You can only " + what + " on your own island (or one you're trusted on). "
-                + "Open sky stays clear; neighbours can share the gap with /island ally, so both can build in the gap between their islands.");
+                + "Open sky stays clear; neighbours can share the gap with /i ally, so both can build in the gap between their islands.");
         return true;
     }
 
@@ -433,7 +433,7 @@ public final class ProtectionSystems {
                     event.setCancelled(true);
                     player.sendMessage(com.skyislands.social.Fr.raw(player, "[Sky Islands] " + pick.name()
                             + (given ? " can now open this chest." : " can no longer open this chest.")
-                            + " Open more, or /island chest done."));
+                            + " Open more, or /i chest done."));
                     return;
                 }
             }
@@ -567,7 +567,7 @@ public final class ProtectionSystems {
             PlayerRef pr = actor(chunk, index);
             if (pr != null && HINTED.add(pr.getUuid())) {
                 pr.sendMessage(com.skyislands.social.Fr.raw(pr, 
-                        "[Sky Islands] The bottom of the sky caught you. Use /island home to fly back to your island, or /island lobby."));
+                        "[Sky Islands] The bottom of the sky caught you. Use /i home to fly back to your island, or /i lobby."));
             }
         }
     }

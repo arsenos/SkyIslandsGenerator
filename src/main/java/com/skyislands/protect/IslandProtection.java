@@ -171,7 +171,7 @@ public final class IslandProtection {
      */
     public void deny(@Nonnull PlayerRef player, @Nonnull IslandPlot plot, @Nonnull String what) {
         String rest = ": you can't " + what + " here.";
-        tell(player, plot.isStarter() ? "This is " + whose(plot) + " (server island)" + rest : "This is " + whose(plot) + rest + " Ask the owner to /island trust you.");
+        tell(player, plot.isStarter() ? "This is " + whose(plot) + " (server island)" + rest : "This is " + whose(plot) + rest + " Ask the owner to /i trust you.");
     }
 
     /** Sends one "[Sky Islands] " line, sharing deny()'s 3-second throttle. */

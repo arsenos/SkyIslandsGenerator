@@ -43,8 +43,8 @@ Group #Frame {
     Group #Footer {
       LayoutMode: Left;
       Anchor: (Height: 60, Top: 8);
-      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 160); }
-      $S.@TealKey #Menu { @Text = "Menu"; @Anchor = (Width: 160, Left: 8); }
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 150); }
+      $S.@TealKey #Menu { @Text = "Menu"; @Anchor = (Width: 150, Left: 8); }
       Group { FlexWeight: 1; }
       Group #Pager {
         LayoutMode: Left;
@@ -54,6 +54,8 @@ Group #Frame {
         Label #PageLabel { Anchor: (Width: 94); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
         $S.@SmallTealKey #Next { @Text = "Next"; @Anchor = (Width: 136, Top: 7); }
       }
+      // Pull #35: teal opens another page, gold does something
+      $S.@TealKey #GoPage { @Anchor = (Width: 270); Visible: false; }
       $S.@GoldKey #Go { @Anchor = (Width: 270); Visible: false; }
     }
   }

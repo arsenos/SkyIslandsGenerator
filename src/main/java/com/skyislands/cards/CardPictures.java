@@ -22,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -46,6 +47,8 @@ final class CardPictures {
     private static volatile Path dir;
     private static ScheduledExecutorService worker;
     private static final Set<String> DRAWING = ConcurrentHashMap.newKeySet();
+    /** Pull #35: who waits for the views that are being drawn: more than one may ask. */
+    private static final Map<String, List<Runnable>> WAITING = new ConcurrentHashMap<>();
     private static final Map<String, Long> LAST_LOAD = new ConcurrentHashMap<>();
 
     private CardPictures() {
@@ -64,6 +67,7 @@ final class CardPictures {
         if (worker != null) worker.shutdownNow();
         worker = null;
         DRAWING.clear();
+        WAITING.clear();
     }
 
     private static Path folder(String plotId) {
@@ -97,11 +101,13 @@ final class CardPictures {
      */
     static void drawViews(@Nonnull World world, @Nonnull IslandPlot plot, @Nonnull Runnable done) {
         ScheduledExecutorService w = worker;
-        if (w == null || !DRAWING.add(plot.id())) return;
+        if (w == null) return;
+        WAITING.computeIfAbsent(plot.id(), k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(done);
+        if (!DRAWING.add(plot.id())) return;
         try {
             Path top = folder(plot.id()).resolve(viewName(0));
             if (Files.exists(top) && System.currentTimeMillis() - Files.getLastModifiedTime(top).toMillis() < FRESH_MS) {
-                DRAWING.remove(plot.id());
+                forget(plot);
                 return;
             }
         } catch (IOException ignored) {
@@ -114,18 +120,18 @@ final class CardPictures {
                 int x0 = Math.max(c[0], shape.minX() - 8), z0 = Math.max(c[1], shape.minZ() - 8);
                 int x1 = Math.min(c[2], shape.maxX() + 8), z1 = Math.min(c[3], shape.maxZ() + 8);
                 if (x1 <= x0 || z1 <= z0) {
-                    DRAWING.remove(plot.id());
+                    forget(plot);
                     return;
                 }
                 IslandViews views = new IslandViews(new Reader(world, shape), x0, 12, z0, x1, 300, z1);
-                slice(world, plot, views, done);
+                slice(world, plot, views);
             } catch (RuntimeException e) {
                 failed(plot, e);
             }
         });
     }
 
-    private static void slice(World world, IslandPlot plot, IslandViews views, Runnable done) {
+    private static void slice(World world, IslandPlot plot, IslandViews views) {
         world.execute(() -> {
             boolean finished;
             try {
@@ -138,28 +144,34 @@ final class CardPictures {
             if (w == null || w.isShutdown()) return;
             try {
                 if (!finished) {
-                    w.schedule(() -> slice(world, plot, views, done), 50, TimeUnit.MILLISECONDS);
+                    w.schedule(() -> slice(world, plot, views), 50, TimeUnit.MILLISECONDS);
                     return;
                 }
                 w.execute(() -> {
                     try {
                         if (views.empty()) return;
                         for (int v = 0; v < 5; v++) write(folder(plot.id()).resolve(viewName(v)), views.draw(v));
-                        done.run();
+                        List<Runnable> all = WAITING.remove(plot.id());
+                        if (all != null) all.forEach(Runnable::run);
                     } catch (IOException | RuntimeException e) {
                         failed(plot, e);
                     } finally {
-                        DRAWING.remove(plot.id());
+                        forget(plot);
                     }
                 });
             } catch (java.util.concurrent.RejectedExecutionException e) {
-                DRAWING.remove(plot.id());   // the server is stopping
+                forget(plot);   // the server is stopping
             }
         });
     }
 
-    private static void failed(IslandPlot plot, Exception e) {
+    private static void forget(IslandPlot plot) {
         DRAWING.remove(plot.id());
+        WAITING.remove(plot.id());
+    }
+
+    private static void failed(IslandPlot plot, Exception e) {
+        forget(plot);
         Cards.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not draw the pictures of " + plot.id());
     }
 

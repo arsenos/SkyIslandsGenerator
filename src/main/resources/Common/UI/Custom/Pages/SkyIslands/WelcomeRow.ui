@@ -1,13 +1,13 @@
 $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
-// One paragraph of the Welcome page and the market guide (wraps onto a second line when long), with a gem in front.
+// One paragraph of the Welcome page and the market guide, with a gem in front. ui/Paragraph makes it taller for three lines or more.
 Group {
   Anchor: (Height: 62);
-  Group { Anchor: (Left: 0, Right: 0, Top: 2, Height: 58); Background: (TexturePath: "ClockBox.png", Border: 10); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 2, Bottom: 2); Background: (TexturePath: "ClockBox.png", Border: 10); }
   Group { Anchor: (Left: 16, Top: 22, Width: 18, Height: 18); Background: "ClockGemTeal.png"; }
   Label #Text {
-    Anchor: (Left: 46, Right: 16, Top: 4, Height: 54);
+    Anchor: (Left: 46, Right: 16, Top: 4, Bottom: 4);
     Style: (...$S.@HintWrapLabel, FontSize: 17, TextColor: $S.@Name, VerticalAlignment: Center);
   }
 }

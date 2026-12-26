@@ -104,8 +104,10 @@ public final class LanguagePage extends InteractiveCustomUIPage<LanguagePage.Dat
                 new EventData().append(Data.KEY, Lang.FR), false);
         // a new player picks first; from the menu they can go back or close without a pick
         cmd.set("#Back.Visible", !thenWelcome);
+        cmd.set("#Menu.Visible", !thenWelcome);
         cmd.set("#X.Visible", !thenWelcome);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Back", new EventData().append(Data.KEY, "back"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Menu", new EventData().append(Data.KEY, "menu"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#X", new EventData().append(Data.KEY, "close"), false);
     }
 
