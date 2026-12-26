@@ -48,7 +48,7 @@ public final class BalloonAdminCommands {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String arg = ctx.get(what).trim().toLowerCase(Locale.ROOT);
+            String arg = com.skyislands.command.FrenchCommands.word(ctx.get(what)).trim().toLowerCase(Locale.ROOT);
             switch (arg) {
                 case "spawn" -> IslandCommand.say(ctx, BalloonService.spawnNow());
                 case "test" -> IslandCommand.say(ctx, ctx.isPlayer()

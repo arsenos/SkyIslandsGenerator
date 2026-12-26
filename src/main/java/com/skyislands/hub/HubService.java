@@ -605,7 +605,8 @@ public final class HubService {
                 .replaceFirst("^" + java.util.regex.Pattern.quote("Survival Gate"), "Portail de survie")
                 .replace("(found by ", "(trouvé par ")
                 .replace("Gates: none found yet this week", "Portails : aucun trouvé cette semaine")
-                .replace("Top islands: no votes yet (/island vote)", "Meilleures îles : pas encore de votes (/island vote)")
+                .replace("Top islands: no votes yet (/island vote)", com.skyislands.command.FrenchCommands.in("Meilleures îles : pas encore de votes (/island vote)"))
+                .replaceFirst("^(#\\d+ )([AEIOUYÀÂÉÈÊÎÔaeiouyàâéèêîô].*)'s island( \\d+)? \\(", "$1L'île$3 d'$2 (")
                 .replaceFirst("^(#\\d+ )(.+)'s island( \\d+)? \\(", "$1L'île$3 de $2 (");
     }
 
@@ -742,7 +743,7 @@ public final class HubService {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String a = ctx.get(action).trim().toLowerCase(Locale.ROOT);
+            String a = com.skyislands.command.FrenchCommands.word(ctx.get(action)).trim().toLowerCase(Locale.ROOT);
             switch (a) {
                 case "rebuild" -> {
                     synchronized (LOCK) {

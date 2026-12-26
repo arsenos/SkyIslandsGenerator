@@ -57,7 +57,7 @@ public final class IslandFlags {
         /** Accepts the JSON key (visitorsCanOpenDoors) or a loose spelling (doors, visitors_can_open_doors). */
         @Nullable
         public static Flag parse(@Nonnull String text) {
-            String t = text.trim().toLowerCase(Locale.ROOT).replace("_", "").replace("-", "");
+            String t = com.skyislands.command.FrenchCommands.word(text).trim().toLowerCase(Locale.ROOT).replace("_", "").replace("-", "");
             for (Flag f : values()) {
                 if (f.key.toLowerCase(Locale.ROOT).equals(t)) return f;
             }

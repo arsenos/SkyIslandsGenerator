@@ -72,11 +72,6 @@ Group #Frame {
 
         $S.@SectionPlate #PickPlate { @Text = "Your pick"; @Anchor = (Bottom: 6); }
         Label #InfoTitle { Anchor: (Left: 6, Height: 24); Style: $S.@InfoTitleLabel; Text: "No spot picked yet"; }
-        Label #Info {
-          Anchor: (Left: 6, Height: 126, Top: 2);
-          Style: (...$S.@HintWrapLabel, TextColor: $S.@Name);
-          Text: "Click a teal square to pick where your island goes. Red is the no-build zone around islands; slate blue is land an island already protects. If your pick turns red, it is too close to another island and can't be built there.";
-        }
 
         // Pull #31: how far the clicked island is, with an arrow that points there (north is up)
         Group #Way {
@@ -92,6 +87,11 @@ Group #Frame {
           Group #Arrow6 { Anchor: (Width: 26, Height: 26, Top: 2, Right: 8); Background: "ClockArrow6.png"; Visible: false; }
           Group #Arrow7 { Anchor: (Width: 26, Height: 26, Top: 2, Right: 8); Background: "ClockArrow7.png"; Visible: false; }
           Label #WayText { FlexWeight: 1; Style: (...$S.@ValueLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+        }
+        Label #Info {
+          Anchor: (Left: 6, Height: 126, Top: 2);
+          Style: (...$S.@HintWrapLabel, TextColor: $S.@Name);
+          Text: "Click a teal square to pick where your island goes. Red is the no-build zone around islands; slate blue is land an island already protects. If your pick turns red, it is too close to another island and can't be built there.";
         }
         Group { FlexWeight: 1; }
         Group {

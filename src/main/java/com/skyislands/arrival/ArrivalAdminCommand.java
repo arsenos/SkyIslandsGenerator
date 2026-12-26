@@ -29,7 +29,7 @@ public final class ArrivalAdminCommand extends CommandBase {
 
     @Override
     protected void executeSync(@Nonnull CommandContext ctx) {
-        String a = ctx.get(what).toLowerCase(Locale.ROOT);
+        String a = com.skyislands.command.FrenchCommands.word(ctx.get(what)).toLowerCase(Locale.ROOT);
         switch (a) {
             case "status" -> say(ctx, ArrivalService.status());
             case "reload" -> say(ctx, ArrivalService.reload());

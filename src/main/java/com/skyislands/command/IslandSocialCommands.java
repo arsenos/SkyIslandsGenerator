@@ -66,7 +66,7 @@ public final class IslandSocialCommands {
         private static void setName(IslandService service, CommandContext ctx, PlayerRef player, String text) {
             IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
             if (plot == null) return;
-            if (text.equalsIgnoreCase("clear") || text.equalsIgnoreCase("none")) {
+            if (FrenchCommands.word(text).equals("clear") || text.equalsIgnoreCase("none")) {
                 Visits.setName(plot, null);
                 Lang.say(player, "name.cleared");
                 return;

@@ -130,7 +130,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         protected void executeSync(@Nonnull CommandContext ctx) {
             double[] o = com.skyislands.protect.ChestDelivery.carryOffset();
             double down = o[0], back = o[1], side = o[2];
-            switch (ctx.get(what).strip().toLowerCase(java.util.Locale.ROOT)) {
+            switch (com.skyislands.command.FrenchCommands.word(ctx.get(what)).strip().toLowerCase(java.util.Locale.ROOT)) {
                 case "reset" -> {
                     down = com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_DOWN;
                     back = com.skyislands.protect.ChestDelivery.DEFAULT_CARRY_BACK;
@@ -230,7 +230,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String v = ctx.get(mode).trim().toUpperCase(java.util.Locale.ROOT);
+            String v = com.skyislands.command.FrenchCommands.word(ctx.get(mode)).trim().toUpperCase(java.util.Locale.ROOT);
             try {
                 com.skyislands.protect.ChestDelivery.setFrame(com.skyislands.protect.ChestDelivery.Frame.valueOf(v));
             } catch (IllegalArgumentException e) {

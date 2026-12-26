@@ -294,7 +294,7 @@ public final class IslandProtectCommands {
                 IslandCommand.say(ctx, "There's no setting called " + ctx.get(setting) + ". Pick one of: " + settingList() + ".");
                 return;
             }
-            Boolean on = switch (ctx.get(value).trim().toLowerCase(Locale.ROOT)) {
+            Boolean on = switch (FrenchCommands.word(ctx.get(value)).trim().toLowerCase(Locale.ROOT)) {
                 case "on", "true", "yes", "allow", "1" -> Boolean.TRUE;
                 case "off", "false", "no", "deny", "0" -> Boolean.FALSE;
                 default -> null;

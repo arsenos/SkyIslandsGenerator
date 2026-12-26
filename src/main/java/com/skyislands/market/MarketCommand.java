@@ -273,7 +273,7 @@ public final class MarketCommand extends AbstractCommandCollection {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            if (ctx.get(action).trim().equalsIgnoreCase("release")) say(ctx, MarketService.release(ctx.get(number)));
+            if (com.skyislands.command.FrenchCommands.word(ctx.get(action)).trim().equalsIgnoreCase("release")) say(ctx, MarketService.release(ctx.get(number)));
             else say(ctx, "Usage: /iadmin market release <stall number>");
         }
     }
@@ -292,7 +292,7 @@ public final class MarketCommand extends AbstractCommandCollection {
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            String a = ctx.get(action).trim().toLowerCase(Locale.ROOT);
+            String a = com.skyislands.command.FrenchCommands.word(ctx.get(action)).trim().toLowerCase(Locale.ROOT);
             switch (a) {
                 case "release" -> {
                     if (!ctx.provided(number)) {

@@ -83,7 +83,7 @@ public final class IslandPartnerCommands {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            String a = ctx.get(first).trim();
+            String a = FrenchCommands.word(ctx.get(first)).trim();
             switch (a.toLowerCase(java.util.Locale.ROOT)) {
                 case "accept" -> accept(service, ctx, player, null);
                 case "list" -> list(service, ctx, player);
@@ -117,7 +117,7 @@ public final class IslandPartnerCommands {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            String a = ctx.get(action).trim().toLowerCase(java.util.Locale.ROOT);
+            String a = FrenchCommands.word(ctx.get(action)).trim().toLowerCase(java.util.Locale.ROOT);
             if (a.equals("accept")) accept(service, ctx, player, ctx.get(name).trim());
             else if (a.equals("end")) end(service, ctx, player, ctx.get(name).trim());
             else if (a.equals("deny")) deny(ctx, player, ctx.get(name).trim());

@@ -84,6 +84,11 @@ public final class CommandGuide {
         }
 
         @Nonnull
+        public String name(boolean french) {
+            return french ? FrenchCommands.in(name()) : name();
+        }
+
+        @Nonnull
         public List<Form> forms() {
             return forms;
         }
@@ -95,12 +100,12 @@ public final class CommandGuide {
 
         @Nonnull
         public String about(boolean french) {
-            return (french ? line.fr : line.en)[0];
+            return french ? FrenchCommands.in(line.fr[0]) : line.en[0];
         }
 
         @Nonnull
         public String more(boolean french) {
-            return (french ? line.fr : line.en)[1];
+            return french ? FrenchCommands.in(line.fr[1]) : line.en[1];
         }
 
         /** Other names of the same command, "/unstuck". */
@@ -110,8 +115,18 @@ public final class CommandGuide {
         }
 
         @Nonnull
+        public String also(boolean french) {
+            return french ? FrenchCommands.in(also()) : also();
+        }
+
+        @Nonnull
         public String example() {
             return line.example;
+        }
+
+        @Nonnull
+        public String example(boolean french) {
+            return french ? FrenchCommands.in(example()) : example();
         }
 
         @Nonnull
@@ -122,7 +137,14 @@ public final class CommandGuide {
         /** The form as players read it: {@code /i trust <joueur>} in French. */
         @Nonnull
         public String shown(@Nonnull Form f, boolean french) {
-            return french ? BLANK.matcher(f.write()).replaceAll(m -> Matcher.quoteReplacement("<" + file.words.get(m.group(1))[1] + ">")) : f.write();
+            return french ? FrenchCommands.in(BLANK.matcher(f.write()).replaceAll(m -> Matcher.quoteReplacement("<" + file.words.get(m.group(1))[1] + ">"))) : f.write();
+        }
+
+        /** Pull #31: for the chat box, in the language of the reader. */
+        @Nonnull
+        public String start(@Nonnull Form f, boolean french) {
+            String s = f.start(), t = french ? FrenchCommands.in(s) : s;
+            return s.endsWith(" ") && !t.endsWith(" ") ? t + " " : t;
         }
 
         /** Every word to fill in, once, in the order of the forms. */
@@ -133,10 +155,14 @@ public final class CommandGuide {
                 Matcher m = BLANK.matcher(f.write());
                 while (m.find()) {
                     String[] all = file.words.get(m.group(1)), own = line.words.get(m.group(1));
-                    out.putIfAbsent(m.group(1), new Word("<" + all[french ? 1 : 0] + ">", own != null ? own[french ? 1 : 0] : all[french ? 3 : 2]));
+                    out.putIfAbsent(m.group(1), new Word("<" + all[french ? 1 : 0] + ">", say(own != null ? own[french ? 1 : 0] : all[french ? 3 : 2], french)));
                 }
             }
             return new ArrayList<>(out.values());
+        }
+
+        private static String say(String text, boolean french) {
+            return french ? FrenchCommands.in(text) : text;
         }
 
         /** The words of the command itself, without the slash: {@code i, trust}. */

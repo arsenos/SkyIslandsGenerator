@@ -80,7 +80,7 @@ final class FeaturePosts {
                 if (sb.length() > 0) sb.append("\n\n");
                 sb.append(l.get("icon").getAsString()).append(" **").append(t.get("name").getAsString()).append("**");
                 if (state.equals("soon")) sb.append("  \u00B7  *").append(features.getAsJsonObject("soon").get(lang).getAsString()).append('*');
-                sb.append('\n').append(t.get("text").getAsString());
+                sb.append('\n').append(Lang.FR.equals(lang) ? com.skyislands.command.FrenchCommands.in(t.get("text").getAsString()) : t.get("text").getAsString());
             }
             if (sb.length() == 0) continue;   // every line is off
             JsonObject e = new JsonObject();

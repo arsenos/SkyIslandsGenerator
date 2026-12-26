@@ -30,6 +30,7 @@ public final class OwnCommands {
         String name = "?";
         try {
             AbstractCommand c = command.get();
+            FrenchCommands.name(c);   // Pull #31
             name = c.getName();
             OURS.put(name, command);
             plugin.getCommandRegistry().registerCommand(c);
@@ -43,12 +44,18 @@ public final class OwnCommands {
         OURS.forEach((name, command) -> {
             try {
                 if (ours(CommandManager.get().getCommandRegistration().get(name))) return;
-                plugin.getCommandRegistry().registerCommand(command.get());
+                plugin.getCommandRegistry().registerCommand(french(command.get()));
                 LOG.at(Level.INFO).log("[SkyIslands] /" + name + " was taken by another command; it's ours again.");
             } catch (RuntimeException | LinkageError e) {
                 LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] /" + name + " belongs to another command.");
             }
         });
+        FrenchCommands.others(plugin);
+    }
+
+    private static AbstractCommand french(AbstractCommand c) {
+        FrenchCommands.name(c);
+        return c;
     }
 
     static boolean ours(Object command) {

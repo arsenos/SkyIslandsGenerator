@@ -58,7 +58,7 @@ public final class PlayerCommands {
                 line(player, "  " + String.join(", ", earned), Tone.TEXT.hex);
                 return;
             }
-            if (arg.equalsIgnoreCase("clear") || arg.equalsIgnoreCase("none") || arg.equalsIgnoreCase("aucun")) {
+            if (com.skyislands.command.FrenchCommands.word(arg).equals("clear") || arg.equalsIgnoreCase("none") || arg.equalsIgnoreCase("aucun")) {
                 clear(player);
                 Lang.say(player, "title.cleared");
                 return;

@@ -1238,7 +1238,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     }
 
     private String L(String en, String fr) {
-        return fr() ? fr : en;
+        return fr() ? com.skyislands.command.FrenchCommands.in(fr) : en;
     }
 
     private String t(String english) {

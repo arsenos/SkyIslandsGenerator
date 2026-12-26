@@ -73,7 +73,7 @@ public final class CommandText {
         if (line == null) return fallback;
         String[] words = line.trim().replaceFirst("^/", "").split("\\s+");
         for (int i = 0; i < words.length; i++) {
-            if (!words[i].equalsIgnoreCase(commandWord)) continue;
+            if (!com.skyislands.command.FrenchCommands.named(words[i], commandWord)) continue;
             int start = i + 1 + skipWords;
             if (start >= words.length) return fallback;
             String joined = String.join(" ", java.util.Arrays.copyOfRange(words, start, words.length));

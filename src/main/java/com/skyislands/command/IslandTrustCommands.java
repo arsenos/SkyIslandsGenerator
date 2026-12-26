@@ -304,7 +304,8 @@ public final class IslandTrustCommands {
             chest(ctx, player, "menu");
         }
 
-        private void chest(CommandContext ctx, PlayerRef player, String a) {
+        private void chest(CommandContext ctx, PlayerRef player, String typed) {
+            String a = FrenchCommands.word(typed);
             if (a.equals("done")) {
                 IslandTrust.Pick p = IslandTrust.picking(player.getUuid());
                 IslandTrust.stopPicking(player.getUuid());

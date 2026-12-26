@@ -123,7 +123,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
             hint = fr ? "Prix à l'unité. Les ventes restent ouvertes même quand le vendeur est absent." + (bal >= 0 ? "  Ton solde : " + cur.format(bal) + "." : "")
                     : "Prices are per item. Sales are open even when the owner is away." + (bal >= 0 ? "  Your balance: " + cur.format(bal) + "." : "");
         }
-        cmd.set("#ShopHint.Text", hint);
+        cmd.set("#ShopHint.Text", fr ? com.skyislands.command.FrenchCommands.in(hint) : hint);
         cmd.set("#PageLabel.Text", "Page " + (page + 1) + " / " + pages);
         cmd.set("#StatusText.Text", com.skyislands.social.Fr.text(player, status));
         cmd.set("#EmptyText.Visible", all.isEmpty());

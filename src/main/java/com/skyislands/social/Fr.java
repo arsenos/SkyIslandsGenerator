@@ -168,7 +168,7 @@ public final class Fr {
     public static String text(@Nullable Object reader, @Nonnull String english) {
         PlayerRef p = reader instanceof PlayerRef pr ? pr : reader instanceof CommandContext c ? senderOf(c) : null;
         if (!isFrench(p)) return english;
-        return toFrench(english);
+        return com.skyislands.command.FrenchCommands.in(toFrench(english));   // Pull #31: the commands in it too
     }
 
     /**
@@ -180,7 +180,7 @@ public final class Fr {
         PlayerRef p = reader instanceof PlayerRef pr ? pr : reader instanceof CommandContext c ? senderOf(c) : null;
         if (!isFrench(p)) return;
         for (int i = 0; i + 1 < selectorAndEnglish.length; i += 2) {
-            cmd.set(selectorAndEnglish[i], toFrench(selectorAndEnglish[i + 1]));
+            cmd.set(selectorAndEnglish[i], com.skyislands.command.FrenchCommands.in(toFrench(selectorAndEnglish[i + 1])));
         }
     }
 
@@ -239,7 +239,7 @@ public final class Fr {
             join(out, part(String.valueOf(args[n++])));
             from = at + 2;
         }
-        return out.append(french.substring(from)).toString().replace("%%", "%");
+        return com.skyislands.command.FrenchCommands.in(out.append(french.substring(from)).toString().replace("%%", "%"));
     }
 
     /** Pull #29: "de Sam", but "d'Arseno". */
