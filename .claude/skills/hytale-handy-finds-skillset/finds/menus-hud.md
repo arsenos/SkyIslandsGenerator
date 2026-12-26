@@ -93,3 +93,6 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
 - **Close, then open a page two steps later = dead buttons** on the new one. Open over the old page (`OpenPages.run`). **[game]** (the bug), fix **[not tested]**
 - **A key while a menu is open** never reaches the server. What works: a hidden text box with `AutoFocus`, which reports the letter typed (`OpenPages.keys`). **[jar]**, **[not tested]** in game
 - The menu fonts have no arrow characters: draw arrows as pictures. No clipboard for mods: a text field with `AutoSelectAll` (in Hytale's UI docs, not in its own `.ui` files), then Ctrl+C. **[jar]**
+- **Hytale's own key list at the bottom right** (Inventory Tab, Map M) is `HudComponent.InputBindings`, at Right 50 / Bottom 50: `HudManager.hideHudComponents(player, HudComponent.InputBindings)` takes it off, `showHudComponents` brings it back. It grows with a block in the hand, while gliding and on a mount. A weapon's Abilities sit in the same corner (Right 50, Bottom 40, 136 high). (Pull #45, read in the files)
+- **A column that grows upward:** `LayoutMode: Bottom` with hidden rows: a row with `Visible: false` takes no room. A see-through color is `#RRGGBB(0.6)`. Both are in Hytale's own `.ui` files. (Pull #45)
+- **A server can't read a player's own key bindings.** Show Hytale's first keys. (Pull #45)

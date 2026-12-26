@@ -1,11 +1,11 @@
 $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
-// Pull #33: the player's own switches: the language, the two chats and (Pull #42) the music of islands (social/MySettingsPage).
+// Pull #33: the player's own switches: the language, the two chats and (Pull #42) the music of islands, (Pull #45) the key hints (social/MySettingsPage).
 $C.@PageOverlay {}
 
 Group #Frame {
-  Anchor: (Width: 820, Height: 630);
+  Anchor: (Width: 820, Height: 700);
   $S.@Frame {}
 
   Group #Panel {
@@ -66,6 +66,17 @@ Group #Frame {
         $S.@SmallOffKey #MusicUpOff { @Text = "Louder"; @Anchor = (Width: 140, Left: 4); Visible: false; }
         $S.@SmallGreenKey #MusicOn { @Text = "On"; @Anchor = (Width: 140, Left: 8); }
         $S.@SmallOffKey #MusicMuted { @Text = "Muted"; @Anchor = (Width: 140, Left: 8); Visible: false; }
+      }
+    }
+    Group #PromptsRow {
+      Anchor: (Height: 64, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Left: 18, Right: 12, Top: 9, Height: 46);
+        Label #PromptsLabel { FlexWeight: 1; Text: "Key hints"; Style: (...$S.@RowLabel, FontSize: 19); }
+        $S.@SmallGreenKey #PromptsOn { @Text = "On"; @Anchor = (Width: 170, Left: 8); }
+        $S.@SmallOffKey #PromptsOff { @Text = "Off"; @Anchor = (Width: 170, Left: 8); Visible: false; }
       }
     }
     Group { FlexWeight: 1; }

@@ -946,6 +946,19 @@
      "state": "ok"
     },
     {
+     "icon": "⌨️",
+     "en": {
+      "name": "Key hints",
+      "text": "Small keys at the bottom right show what you can press now. They change with what you're doing, and you can turn them off in My settings."
+     },
+     "fr": {
+      "name": "Rappels de touches",
+      "text": "De petites touches en bas à droite montrent ce que tu peux faire. Elles changent selon le moment, et tu peux les couper dans Mes réglages."
+     },
+     "since": "0.34.0",
+     "state": "ok"
+    },
+    {
      "icon": "🔉",
      "en": {
       "name": "Music buttons",

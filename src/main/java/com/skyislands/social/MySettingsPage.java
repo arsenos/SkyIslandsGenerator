@@ -16,12 +16,13 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.music.IslandMusic;
 import com.skyislands.music.Loudness;
+import com.skyislands.prompts.ActionPrompts;
 import com.skyislands.ui.Clock;
 import com.skyislands.ui.OpenPages;
 
 import javax.annotation.Nonnull;
 
-/** Pull #33: My settings (from My character): the player's language, the two chats and (Pull #42) the music of islands. World thread only. */
+/** Pull #33: My settings (from My character): the player's language, the two chats (Pull #42) the music of islands and (Pull #45) the key hints. World thread only. */
 public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage.Data> {
     static final String PAGE_UI = "Pages/SkyIslands/MySettingsPage.ui";
 
@@ -61,7 +62,7 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         cmd.append(PAGE_UI);
         Fr.ui(cmd, player, "#PageTitle.Text", "My settings", "#LangLabel.Text", "Language", "#ChatEnLabel.Text", "English chat", "#ChatFrLabel.Text", "French chat",
                 "#MusicLabel.Text", "Island music", "#MusicDown.Text", "Quieter", "#MusicDownOff.Text", "Quieter", "#MusicUp.Text", "Louder", "#MusicUpOff.Text", "Louder",
-                "#MusicOn.Text", "On", "#MusicMuted.Text", "Muted",
+                "#MusicOn.Text", "On", "#MusicMuted.Text", "Muted", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
                 "#Hint.Text", "Changes count right away.");
         fill(cmd, events);
     }
@@ -82,6 +83,12 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         cmd.set("#MusicMuted.Visible", muted);
         bind(events, "#MusicOn", "music-mute");
         bind(events, "#MusicMuted", "music-on");
+        cmd.set("#PromptsRow.Visible", ActionPrompts.enabled());
+        boolean hints = ActionPrompts.wants(player);
+        cmd.set("#PromptsOn.Visible", hints);
+        cmd.set("#PromptsOff.Visible", !hints);
+        bind(events, "#PromptsOn", "hints-off");
+        bind(events, "#PromptsOff", "hints-on");
         step(cmd, events, "#MusicDown", "#MusicDownOff", "music-down", !muted && level > Loudness.LOWEST);
         step(cmd, events, "#MusicUp", "#MusicUpOff", "music-up", !muted && level < Loudness.HIGHEST);
     }
@@ -113,6 +120,10 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
             music(a, store.getExternalData().getWorld());
             return;
         }
+        if (a.equals("hints-on") || a.equals("hints-off")) {
+            hints(a.equals("hints-on"));
+            return;
+        }
         String lang = a.endsWith("-" + Lang.FR) ? Lang.FR : a.endsWith("-" + Lang.EN) ? Lang.EN : null;
         if (lang == null) return;
         if (a.startsWith("lang-")) {
@@ -129,6 +140,16 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         fill(cmd, events);
         // Pull #30: one of the two always stays on, so say why both changed, or where they talk now
         cmd.set("#StatusText.Text", t(back ? ChatChannels.backOn(lang) : ChatChannels.where(player)));
+        sendUpdate(cmd, events, false);
+    }
+
+    /** Pull #45: the small keys at the bottom right, for this player only. */
+    private void hints(boolean on) {
+        ActionPrompts.set(player, on);
+        UICommandBuilder cmd = new UICommandBuilder();
+        UIEventBuilder events = new UIEventBuilder();
+        fill(cmd, events);
+        cmd.set("#StatusText.Text", t(on ? "The key hints are back, at the bottom right." : "The key hints are off for you."));
         sendUpdate(cmd, events, false);
     }
 

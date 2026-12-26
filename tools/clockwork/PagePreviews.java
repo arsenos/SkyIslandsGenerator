@@ -780,6 +780,17 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         }
     }
 
+    /** Pull #45: the key hints, in every situation, at the place they have on a screen of 1920 by 1080. */
+    static void prompts() throws IOException {
+        String[][] when = {{"walking", "Menu", "Bag", "Map", "Chat"}, {"no island", "Make", "Bag", "Map", "Chat"}, {"falling", "Glider"}, {"riding", "Off", "Menu", "Map"},
+                {"a player", "Card", "Menu", "Bag", "Chat"}, {"water", "Swim", "Menu", "Map"}, {"admin", "Tests", "Menu", "Bag", "Map", "Chat"}};
+        for (String[] w : when) {
+            open("ActionPromptsHud");
+            for (int i = 1; i < w.length; i++) ui.set("#Row" + w[i] + ".Visible", true);
+            save("prompts " + w[0]);
+        }
+    }
+
     /** Pull #30: the All commands page, with the real texts of commands.json. */
     static void commands() throws IOException {
         commandList("island", 5);
@@ -876,6 +887,7 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         pages.put("checklist", PagePreviews::checklist);
         pages.put("commands", PagePreviews::commands);
         pages.put("ride", PagePreviews::ride);
+        pages.put("prompts", PagePreviews::prompts);
         for (int k = 0; k < 2; k++) {
             fr = k == 1;
             for (var e : pages.entrySet()) if (only.equals("all") || only.contains(e.getKey())) e.getValue().draw();
