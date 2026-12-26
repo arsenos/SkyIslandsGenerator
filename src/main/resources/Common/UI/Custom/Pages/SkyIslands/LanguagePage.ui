@@ -2,8 +2,10 @@ $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
 $C.@PageOverlay {}
+// Pull #39: for a new player this is the very first thing on the screen: nothing else can be seen behind it
+Group #Night { Anchor: (Full: 0); Background: #04051A; Visible: false; }
 
-// Batch 11: first thing after the arrival, pick English or French (also /lang).
+// Batch 11: pick English or French (also /lang).
 Group #Frame {
   Anchor: (Width: 680, Height: 460);
   $S.@Frame {}

@@ -118,7 +118,7 @@ public final class OpenPages {
     }
     
     static void cameFrom(@Nonnull CustomUIPage page, @Nullable CustomUIPage old) {
-        if (old == null || old == page || FROM.containsKey(page) || old instanceof com.skyislands.arrival.RideSkipPage) return;
+        if (old == null || old == page || FROM.containsKey(page) || old instanceof com.skyislands.arrival.RideSkipPage || com.skyislands.film.Films.isFilm(old)) return;
         if (LEFT.remove(old)) return;
         // Pull #34: every step counts (Sam). Only the very same place drawn again, after one of its keys, isn't a new one.
         if (samePlace(old, page)) follow(page, old);

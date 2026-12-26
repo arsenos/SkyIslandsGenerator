@@ -234,7 +234,13 @@ public final class BoardFace {
 
     /** Shows this board. (x, floorY, z) is the board's middle column and the floor it stands on; it looks to (fx, fz). {@code roof}: a board with a roof (Pull #38). */
     public void update(@Nonnull Store<EntityStore> store, int x, int floorY, int z, int fx, int fz, @Nonnull Content c, @Nonnull List<BoardArt.Row> rows, boolean teal, boolean roof) {
-        List<Piece> want = pieces(c, rows, teal, roof);
+        update(store, x, floorY, z, fx, fz, c, rows, teal, roof, List.of());
+    }
+
+    /** Same, with the pictures of these islands under the rows (Pull #39). */
+    public void update(@Nonnull Store<EntityStore> store, int x, int floorY, int z, int fx, int fz, @Nonnull Content c, @Nonnull List<BoardArt.Row> rows, boolean teal, boolean roof,
+                       @Nonnull List<String> islands) {
+        List<Piece> want = pieces(c, rows, teal, roof, islands);
         front = roof ? 1 : 0;
         String at = x + "," + floorY + "," + z + "," + fx + "," + fz + "," + front;
         boolean good = at.equals(shownAt) && refs.size() == want.size();
@@ -268,7 +274,62 @@ public final class BoardFace {
         }
     }
 
+    // ------------------------------------------------------------------ the pictures of the best voted islands (Pull #39)
+
+    static final int PHOTO_W = 56, PHOTO_H = 42, PHOTO_SHARP = 4, PHOTOS = 3;
+    /** Island -> its picture among the mod's files. */
+    private static final Map<String, String> PHOTO = new ConcurrentHashMap<>();
+
+    private static String photoModel(int place) {
+        return DIR + "Photo_" + place + ".blockymodel";
+    }
+
+    /** Once, at the start. An island that gets its first picture later is on the board after the next start. */
+    static void preparePictures(@Nonnull Map<String, java.nio.file.Path> files, @Nonnull java.util.function.BiConsumer<String, byte[]> add) {
+        if (files.isEmpty()) return;
+        for (int i = 0; i < PHOTOS; i++) {
+            double x = (i - 1) * (PHOTO_W + 4);
+            add.accept(photoModel(i), model(quad(x, -PHOTO_H / 2.0, 0.8, PHOTO_W * PHOTO_SHARP, PHOTO_H * PHOTO_SHARP, 0, 0, 1.0 / PHOTO_SHARP, 1.0 / PHOTO_SHARP)));
+        }
+        for (Map.Entry<String, java.nio.file.Path> e : files.entrySet()) {
+            try {
+                String name = DIR + "Photo_" + PHOTO.size() + ".png";
+                add.accept(name, png(photo(javax.imageio.ImageIO.read(e.getValue().toFile())), PHOTO_W * PHOTO_SHARP, 192));
+                PHOTO.put(e.getKey(), name);
+            } catch (java.io.IOException | RuntimeException x) {
+                LOG.at(Level.FINE).withCause(x).log("[SkyIslands] No board picture for " + e.getKey());
+            }
+        }
+    }
+
+    /** The picture in a thin gold frame, cut to our shape, on a sheet whose sides are 32, 64, 96... */
+    static int[] photo(java.awt.image.BufferedImage from) throws java.io.IOException {
+        if (from == null) throw new java.io.IOException("not a picture");
+        int w = PHOTO_W * PHOTO_SHARP, h = PHOTO_H * PHOTO_SHARP, edge = PHOTO_SHARP;
+        java.awt.image.BufferedImage b = new java.awt.image.BufferedImage(w, 192, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g = b.createGraphics();
+        g.setColor(new java.awt.Color(0xD9A441));
+        g.fillRect(0, 0, w, h);
+        double scale = Math.max((w - 2.0 * edge) / from.getWidth(), (h - 2.0 * edge) / from.getHeight());
+        int cw = (int) ((w - 2 * edge) / scale), ch = (int) ((h - 2 * edge) / scale), cx = (from.getWidth() - cw) / 2, cy = (from.getHeight() - ch) / 2;
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.drawImage(from, edge, edge, w - edge, h - edge, cx, cy, cx + cw, cy + ch, null);
+        g.dispose();
+        return b.getRGB(0, 0, w, 192, null, 0, w);
+    }
+
     static List<Piece> pieces(Content c, List<BoardArt.Row> rows, boolean teal, boolean roof) {
+        return pieces(c, rows, teal, roof, List.of());
+    }
+
+    static List<Piece> pieces(Content c, List<BoardArt.Row> rows, boolean teal, boolean roof, List<String> islands) {
+        List<List<String>> photos = new ArrayList<>();
+        for (int i = 0; i < Math.min(PHOTOS, islands.size()); i++) {
+            String picture = PHOTO.get(islands.get(i));
+            if (picture != null) photos.add(List.of(photoModel(i), picture));
+        }
+        // the pictures take the room of the last two rows, so the board keeps its size
+        int most = photos.isEmpty() || c.rows < 5 ? c.rows : c.rows - 2;
         BoardArt.Panel p = panel(c);
         List<Piece> out = new ArrayList<>();
         String ready = READY.get(c);
@@ -281,12 +342,16 @@ public final class BoardFace {
         }
         int y = p.rowsTop(), n = 0;
         for (BoardArt.Row r : rows) {
-            if (n++ >= c.rows) break;
+            if (n++ >= most) break;
             List<List<BoardArt.Word>> w = BoardArt.rowWords(r, c.two, y, BoardFace::sub);
             boolean small = !w.get(1).isEmpty();
             out.add(line(strip(c.two, small), bar(r.badge(), c.two), w.get(0), p.high() - w.get(0).getFirst().y()));
             if (small) out.add(line(NONE, PLAIN, w.get(1), p.high() - w.get(1).getFirst().y()));
             y += (c.two ? BoardArt.ROW_TWO : BoardArt.ROW_ONE) + BoardArt.ROW_GAP;
+        }
+        if (most < c.rows) {
+            int under = p.rowsTop() + most * ((c.two ? BoardArt.ROW_TWO : BoardArt.ROW_ONE) + BoardArt.ROW_GAP) + 2;
+            out.add(new Piece(NONE, PLAIN, List.copyOf(photos), (p.high() - under) / (double) BoardArt.BLOCK, 1.2));
         }
         return List.copyOf(out);
     }

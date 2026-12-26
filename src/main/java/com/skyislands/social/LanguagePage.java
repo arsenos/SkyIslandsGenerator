@@ -49,6 +49,38 @@ public final class LanguagePage extends InteractiveCustomUIPage<LanguagePage.Dat
     @Nullable
     private final Runnable then;
 
+    /** Pull #39: a new player: this menu is the very first thing they see; what comes next, once, also after Esc. */
+    @Nullable
+    private Runnable first;
+
+    /** World thread. The very first page of a new player, on a black screen. {@code next} runs on the world thread, whatever they do here. */
+    public static void openFirst(@Nullable IslandService service, @Nonnull PlayerRef player, @Nonnull Runnable next) {
+        try {
+            Ref<EntityStore> ref = player.getReference();
+            if (ref == null || !ref.isValid()) return;
+            LanguagePage page = new LanguagePage(service, player, true, null);
+            page.first = next;
+            com.skyislands.ui.OpenPages.show(ref.getStore(), ref, page);
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not open the language page for " + player.getUsername());
+            next.run();
+        }
+    }
+
+    private boolean goOn() {
+        Runnable next = first;
+        first = null;
+        if (next == null) return false;
+        next.run();
+        return true;
+    }
+
+    /** Esc: no language picked, so English for now, and they are asked again after landing. */
+    @Override
+    public void onDismiss(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        if (first != null) store.getExternalData().getWorld().execute(this::goOn);   // not in here: the page is still being put away
+    }
+
     private LanguagePage(IslandService service, PlayerRef player, boolean thenWelcome, @Nullable Runnable then) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
         this.service = service;
@@ -103,6 +135,7 @@ public final class LanguagePage extends InteractiveCustomUIPage<LanguagePage.Dat
         events.addEventBinding(CustomUIEventBindingType.Activating, "#French",
                 new EventData().append(Data.KEY, Lang.FR), false);
         // a new player picks first; from the menu they can go back or close without a pick
+        cmd.set("#Night.Visible", first != null);
         cmd.set("#Back.Visible", !thenWelcome);
         cmd.set("#Menu.Visible", !thenWelcome);
         cmd.set("#X.Visible", !thenWelcome);
@@ -122,6 +155,7 @@ public final class LanguagePage extends InteractiveCustomUIPage<LanguagePage.Dat
         Lang.set(player, pick);
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " picked the language " + pick);
         Lang.say(player, "lang.set");
+        if (goOn()) return;   // the film takes this page's place
         if (thenWelcome) {
             // the Welcome page replaces this one
             com.skyislands.arrival.WelcomePage.open(service, player);

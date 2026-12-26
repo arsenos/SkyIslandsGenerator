@@ -29,6 +29,19 @@ public class BoardPreview {
                 boolean top = b.equals("top");
                 BoardArt.Panel p = BoardArt.panel(t.title, lines, top ? 5 : 0, false, fr ? "" : "French boards: west side", false, BoardFace::sub);
                 all.add(BoardArt.picture(p, top ? List.of(new BoardArt.Row("1", fr ? "L'île d'Arseno" : "Arseno's island", "", "12 votes"), new BoardArt.Row("2", "Cloudhaven", "", "1 vote")) : List.of(), false, BoardFace::sub));
+                if (top && a.length > 1) {   // Pull #39: three island pictures under the rows, as BoardFace hangs them
+                    BufferedImage board = all.getLast();
+                    Graphics2D gb = board.createGraphics();
+                    int y = p.rowsTop() + 3 * (BoardArt.ROW_ONE + BoardArt.ROW_GAP) + 2;
+                    for (int i = 0; i < 3; i++) {
+                        int[] px = BoardFace.photo(ImageIO.read(new File(a[1 + i % (a.length - 1)])));
+                        BufferedImage ph = new BufferedImage(BoardFace.PHOTO_W * BoardFace.PHOTO_SHARP, 192, BufferedImage.TYPE_INT_ARGB);
+                        ph.setRGB(0, 0, ph.getWidth(), 192, px, 0, ph.getWidth());
+                        ph = ph.getSubimage(0, 0, ph.getWidth(), BoardFace.PHOTO_H * BoardFace.PHOTO_SHARP);
+                        gb.drawImage(ph, BoardArt.WIDE / 2 + (i - 1) * (BoardFace.PHOTO_W + 4) - BoardFace.PHOTO_W / 2, y, BoardFace.PHOTO_W, BoardFace.PHOTO_H, null);
+                    }
+                    System.out.println("pictures end at " + (y + BoardFace.PHOTO_H) + " of " + p.high());
+                }
                 System.out.println((fr ? "FR " : "EN ") + b + ": " + p.blocks() + " blocks high");
             }
             int high = all.stream().mapToInt(BufferedImage::getHeight).max().orElse(0) * 2 + 20;

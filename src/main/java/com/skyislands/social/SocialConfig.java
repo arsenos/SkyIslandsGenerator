@@ -116,6 +116,8 @@ public final class SocialConfig {
     /** Pull #30: F while looking at the platform of a balloon or a sky whale sits a player down on it, from at most this many blocks away (4 to 320; the game shows them up to about 245). */
     public boolean rideKey = true;
     public int rideReach = 240;
+    /** Pull #39: leaves fall from the trees and butterflies fly over the flowers, by day. */
+    public boolean leavesAndButterflies = true;
 
     public boolean holidaySnow = true;
     /** Month-day range (inclusive, may wrap over New Year) when snow falls on the Starter Lobby. */

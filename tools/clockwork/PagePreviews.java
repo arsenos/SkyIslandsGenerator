@@ -184,6 +184,44 @@ public class PagePreviews {
         save("skip");
     }
 
+    /** Pull #39: the words over a film, the guest book, island music, and Island info with its new keys. */
+    static void new39() throws IOException {
+        for (int k = 0; k < 2; k++) {
+            open("FilmPage");
+            ui.set("#Dark4.Visible", false).set("#Skip.Text", t("Skip"));
+            if (k == 0) ui.set("#Small.Text", t("First place")).set("#One.Text", "Cloudhaven").set("#Two.Text", (fr ? "Île de Miri" : "Island of Miri") + "  |  12 votes");
+            else ui.set("#Title.Visible", true).set("#TitleText.Text", "The Floating Isles").set("#One.Text", fr ? "Au bord des nuages, un pont suspendu…" : "Now open your eyes. The lanterns are bright.")
+                    .set("#Two.Text", fr ? "Et le vent demande : et toi, qui seras-tu ?" : "Who will you be, up here, tonight?");
+            save(k == 0 ? "39 film top" : "39 film first");
+        }
+        open("GuestBookPage");
+        ui.set("#PageTitle.Text", t("Guest book") + ": Cloudhaven").set("#NoteLabel.Text", t("Your note")).set("#Write.Visible", true).set("#Save.Visible", true).set("#Save.Text", t("Change my note"));
+        ui.set("#Hint.Text", t("One note each, up to 140 letters. You can change yours any time.")).set("#NoteInput.Value", fr ? "Superbe pont !" : "Lovely bridge!");
+        String[][] notes = {{"CloudBaker  |  2026-12-26", fr ? "Superbe pont !" : "Lovely bridge!"}, {"Tomo  |  2026-12-25", fr ? "J'ai passé une heure ici à regarder les baleines. La tour avec les engrenages est ma préférée de tout le ciel, merci de nous laisser entrer !"
+                : "I spent an hour here watching the whales. The tower with the gears is my favorite of the whole sky, thank you for letting us in!"}, {"TheVeryLongPlayerName  |  2026-12-24", fr ? "Bonjour de l'île voisine" : "Hello from the island next door"}};
+        for (int i = 0; i < notes.length; i++) {
+            String r = row("#Notes", i, "GuestBookNote");
+            ui.set(r + "#Name.Text", notes[i][0]).set(r + "#Text.Text", notes[i][1]).set(r + "#Delete.Visible", i == 0).set(r + "#Delete.Text", t("Delete"));
+        }
+        save("39 guest book");
+        open("MusicPage");
+        ui.set("#Now.Text", t("Now playing:") + " By the Campfire").set("#Hint.Text", t("Everybody on this island hears the song you pick, again and again.")).set("#Quiet.Text", t("Off for me")).set("#Stop.Visible", true).set("#Stop.Text", t("Stop"));
+        String[][] songs = {{"By the Campfire", "Night"}, {"Morning Breeze", "Sunny"}, {"Journeyman's Quest", "Adventure"}, {"Stars Above the Campfire", "Night"}, {"Sungleam Lagoon", "Sea"}, {"Kweebec Village, Night", "Village"}, {"Snowfall", "Winter"}};
+        for (int i = 0; i < songs.length; i++) {
+            String r = row("#Rows", i, "IslandSettingsRow");
+            ui.set(r + "#Name.Text", songs[i][0]).set(r + "#Info.Text", t(songs[i][1]));
+            gear(r, i == 0);
+            if (i > 0) key(r, "#A", "Play", false);
+        }
+        save("39 music");
+        for (boolean own : new boolean[]{true, false}) {
+            open("IslandInfoPage");
+            ui.set("#PageTitle.Text", "Cloudhaven").set("#Book.Visible", true).set("#Film.Visible", true).set("#Who.Visible", own).set("#Vote.Visible", !own);
+            for (String[] x : new String[][]{{"#Book", "Guest book"}, {"#Film", "Watch the film"}, {"#Who", "Visitors"}, {"#Vote", "Vote"}}) ui.set(x[0] + ".Text", t(x[1]));
+            save(own ? "39 info own" : "39 info other");
+        }
+    }
+
     static void chests() throws IOException {
         open("IslandChestsPage");
         ui.set("#Friend.Text", fr ? "Pour SableQuinn" : "For SableQuinn").set("#OtherFriend.Visible", true).set("#PageLabel.Text", "Page 1 / 2");
@@ -814,6 +852,7 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         pages.put("language", PagePreviews::language);
         pages.put("market", PagePreviews::market);
         pages.put("new38", PagePreviews::new38);
+        pages.put("new39", PagePreviews::new39);
         pages.put("typed", PagePreviews::typed);
         pages.put("welcome", PagePreviews::welcome);
         pages.put("creator", PagePreviews::creator);

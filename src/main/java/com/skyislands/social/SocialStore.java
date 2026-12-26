@@ -69,6 +69,8 @@ public final class SocialStore {
         /** Pull #33: friends, and who asked to become one (uuids). social/Friends keeps both sides in step. */
         public Set<String> friends = new LinkedHashSet<>();
         public Set<String> friendAsks = new LinkedHashSet<>();
+        /** Pull #39: this player doesn't want to hear the songs of islands. */
+        public boolean musicOff;
     }
 
     /** Everything kept per island (by plot id). */
@@ -78,6 +80,8 @@ public final class SocialStore {
         public double[] landing;
         /** Newest first: "epochMillis|uuid|name". At most {@link Visits#LOG_SIZE}. */
         public List<String> visitors = new ArrayList<>();
+        /** Pull #39: the song everybody on this island hears (music/Songs), or "". */
+        public String song = "";
     }
 
     private static Path playersFile;

@@ -491,7 +491,7 @@ public final class BuildSpectator {
 
     /** A frozen, invulnerable, never-saved, 1%-scale Empty_Role NPC at the spot, or null. */
     @Nullable
-    private static Ref<EntityStore> spawnAnchor(Store<EntityStore> store, Vector3d spot) {
+    public static Ref<EntityStore> spawnAnchor(Store<EntityStore> store, Vector3d spot) {
         try {
             NPCPlugin npc = NPCPlugin.get();
             if (!npc.hasRoleName(ANCHOR_ROLE)) {

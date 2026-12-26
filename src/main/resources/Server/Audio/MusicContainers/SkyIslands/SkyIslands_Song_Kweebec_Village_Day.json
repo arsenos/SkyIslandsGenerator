@@ -1,0 +1,9 @@
+{
+  "Type": "Random",
+  "AudioCategory": "AudioCat_Music_In_Game",
+  "Mode": "Random",
+  "LoopCount": 0,
+  "Children": [
+    { "Parent": "Track_Z1V_Kweebec_Village_Day", "SilenceAfter": { "Min": 3, "Max": 6 } }
+  ]
+}

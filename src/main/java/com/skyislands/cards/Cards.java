@@ -137,7 +137,8 @@ public final class Cards {
         Map<String, String> out = new HashMap<>();
         for (PlayerRef p : Universe.get().getPlayers()) {
             IslandPlot plot = com.skyislands.social.Chat.islandUnder(p);
-            out.put(p.getUuid().toString(), plot == null || plot.isStarter() ? null : plot.id());
+            // Pull #39: nobody is anywhere during a film; the Island Card shows when it is over
+            out.put(p.getUuid().toString(), plot == null || plot.isStarter() || com.skyislands.film.Films.busy(p.getUuid()) ? null : plot.id());
         }
         return out;
     }
@@ -255,6 +256,23 @@ public final class Cards {
     public static CardLook.Mood moodOf(@Nonnull String plotId) {
         CardStore.Card card = store == null ? null : store.active(true, plotId);
         return card == null || card.mood == null ? CardLook.Mood.NONE : card.mood;
+    }
+
+    /** Pull #39: a picture of this island as a file: the owner's own one on the card in use, else the mod's view from the north; null when there is none yet. */
+    @Nullable
+    public static Path pictureOf(@Nonnull String plotId) {
+        if (!pictures()) return null;
+        CardStore.Card card = store == null ? null : store.active(true, plotId);
+        Path own = card == null ? null : CardPictures.fileFor(plotId, card);
+        return own != null ? own : CardPictures.view(plotId, CardStore.Picture.SIDE_1);
+    }
+
+    /** Pull #39: the owner's own motto on the card in use, or null. */
+    @Nullable
+    public static String mottoOf(@Nonnull String plotId) {
+        CardStore.Card card = store == null ? null : store.active(true, plotId);
+        String m = card == null ? null : card.motto();
+        return m == null || m.isBlank() ? null : m;
     }
 
     /** Pull #36: the words on the plate of an island's card in use, as this reader sees them, or "". */

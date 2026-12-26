@@ -1,0 +1,23 @@
+$S = "SkyStyle.ui";
+
+// Pull #39: one note in a guest book: the writer's picture, name and day, what they wrote, and a red key for the owner, the staff and the writer.
+Group {
+  Anchor: (Height: 94);
+  Group { Anchor: (Left: 0, Right: 8, Top: 2, Height: 90); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+  Group {
+    LayoutMode: Left;
+    Anchor: (Left: 14, Right: 24, Top: 2, Height: 90);
+    Group {
+      Anchor: (Width: 64, Height: 64, Top: 13, Right: 14);
+      Group #Nobody { Anchor: (Full: 0); Background: "AvatarNobody.png"; }
+      Group #Face { Anchor: (Full: 0); }
+    }
+    Group {
+      LayoutMode: Top;
+      FlexWeight: 1;
+      Label #Name { Anchor: (Height: 26, Top: 7); Style: (...$S.@RowLabel, FontSize: 18, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+      Label #Text { Anchor: (Height: 50); Style: (...$S.@HintWrapLabel, FontSize: 17, TextColor: $S.@Name); }
+    }
+    $S.@SmallRedKey #Delete { @Text = "Delete"; @Anchor = (Width: 160, Left: 12, Top: 24); Visible: false; }
+  }
+}

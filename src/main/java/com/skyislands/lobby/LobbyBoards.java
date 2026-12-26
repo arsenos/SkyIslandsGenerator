@@ -173,6 +173,7 @@ public final class LobbyBoards {
             all.add(com.skyislands.hub.HubService.boardContent(true));
             String pack = plugin.getIdentifier().toString();
             BoardFace.prepare(all, (name, bytes) -> BoardFace.add(pack, name, bytes));
+            islandPictures((name, bytes) -> BoardFace.add(pack, name, bytes));
         });
         ScheduledExecutorService s = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "SkyIslands-LobbyBoards");
@@ -595,6 +596,34 @@ public final class LobbyBoards {
     /** Pull #38: the top board says what this week's contest is about. A new week's theme gets its picture at the next start. */
     private static String themeLine(boolean french) {
         return (french ? "Thème de la semaine : " : "This week's theme: ") + VoteService.theme().name(french);
+    }
+
+    /** Pull #39: at the start, a picture of the islands with votes, then of the others, for the top board: a model can't get a new picture while people play. */
+    private static void islandPictures(java.util.function.BiConsumer<String, byte[]> add) {
+        try {
+            java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>();
+            for (VoteService.Entry e : VoteService.ranking()) ids.add(e.plot().id());
+            for (IslandPlot p : service.registry().allPlots()) if (!p.isStarter()) ids.add(p.id());
+            java.util.Map<String, java.nio.file.Path> files = new java.util.LinkedHashMap<>();
+            for (String id : ids) {
+                java.nio.file.Path f = com.skyislands.cards.Cards.pictureOf(id);
+                if (f != null && files.size() < MOST_PICTURES) files.put(id, f);
+            }
+            BoardFace.preparePictures(files, add);
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The top board shows no island pictures");
+        }
+    }
+
+    private static final int MOST_PICTURES = 24;
+
+    /** Pull #39: the three best voted islands, for their pictures at the bottom of the top board. */
+    private static List<String> topThree() {
+        try {
+            return VoteService.ranking().stream().limit(3).map(e -> e.plot().id()).toList();
+        } catch (RuntimeException e) {
+            return List.of();
+        }
     }
 
     /** Pull #36: the rows of the top board. */
@@ -1031,7 +1060,7 @@ public final class LobbyBoards {
             if (pictures) {
                 t.despawn(store);
                 BoardFace.Content c = content(p.board);
-                face.update(store, p.x, p.y, p.z, p.fx, p.fz, c, c.rows() > 0 ? topRows(p.board.endsWith(FR), c.rows()) : List.of(), BoardShape.teal(p.board), p.look >= LOOK);
+                face.update(store, p.x, p.y, p.z, p.fx, p.fz, c, c.rows() > 0 ? topRows(p.board.endsWith(FR), c.rows()) : List.of(), BoardShape.teal(p.board), p.look >= LOOK, c.rows() > 0 ? topThree() : List.of());
                 continue;
             }
             face.despawn(store);

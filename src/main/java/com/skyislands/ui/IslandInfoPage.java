@@ -109,6 +109,14 @@ public final class IslandInfoPage extends InteractiveCustomUIPage<IslandInfoPage
         cmd.set("#Who.Visible", own);
         cmd.set("#Vote.Text", t("Vote"));
         cmd.set("#Vote.Visible", !own && !plot.isStarter());
+        // Pull #39: the guest book of every island but the lobby, and the film of the one you stand on
+        IslandPlot here = com.skyislands.social.Chat.islandUnder(player);
+        cmd.set("#Book.Text", t("Guest book"));
+        cmd.set("#Book.Visible", !plot.isStarter());
+        cmd.set("#Film.Text", t("Watch the film"));
+        cmd.set("#Film.Visible", here != null && here.id().equals(plot.id()));
+        bind(events, "#Book", "book");
+        bind(events, "#Film", "film");
         bind(events, "#Who", "who");
         bind(events, "#Vote", "vote");
         World world = store.getExternalData().getWorld();
@@ -164,6 +172,11 @@ public final class IslandInfoPage extends InteractiveCustomUIPage<IslandInfoPage
                 code(cmd, true);
                 cmd.set("#CodeLabel.Text", t("The code is selected: now press Ctrl+C"));
                 sendUpdate(cmd, new UIEventBuilder(), false);
+            }
+            case "book" -> com.skyislands.social.GuestBookPage.open(player, ref, store, plot);
+            case "film" -> {
+                gone = true;
+                OpenPages.run(player, player, this, "island tour");
             }
             case "who", "vote" -> {
                 gone = true;
