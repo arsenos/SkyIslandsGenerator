@@ -1,11 +1,15 @@
 {
-  "version": "0.33.0",
+  "version": "0.33.1",
   "en": [
+    "Island Cards with a motto or a mood show again without sending you out of the game.",
+    "A new island no longer waits behind an island that is being deleted.",
     "Songs made just for The Floating Isles are on their way. They'll take turns while you play, and some places get their own.",
     "Island music too loud, or too quiet? My settings now has buttons for it: Quieter, Louder and Mute. Only you hear the change.",
     "The film has its final French voice, with subtitles that follow it."
   ],
   "fr": [
+    "Les cartes d'île avec une devise ou une ambiance s'affichent de nouveau sans te sortir du jeu.",
+    "Une nouvelle île n'attend plus derrière une île qu'on supprime.",
     "Des chansons faites juste pour The Floating Isles s'en viennent. Elles joueront à tour de rôle, et certains endroits auront la leur.",
     "La musique des îles est trop forte, ou pas assez ? Mes réglages a maintenant des boutons : Baisser, Monter, et un pour la couper. Ça compte seulement pour toi.",
     "Le film a sa voix française définitive, avec des sous-titres qui la suivent."

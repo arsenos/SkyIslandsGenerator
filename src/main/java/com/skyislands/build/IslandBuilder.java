@@ -39,7 +39,7 @@ import java.util.logging.Level;
  *
  * Work is cut into 32x32x32 chunk sections, loaded a few sections ahead. Every 40 ms we hand the world thread a slice of
  * work, as big as {@link BuildPace} allows (at most 12 ms, less on a busy server, none when it can't keep up), so the server keeps ticking. One island at a time (builds and
- * deletes share this queue), server-wide.
+ * deletes share this queue), server-wide; whose turn it is says {@link BuildOrder}.
  */
 public final class IslandBuilder {
 
@@ -65,6 +65,24 @@ public final class IslandBuilder {
         return t;
     });
     private final ConcurrentLinkedQueue<Job> queue = new ConcurrentLinkedQueue<>();
+    /** Pull #44: a delete wipes old water up to two chunks past its island, and a chunk is 32 wide. */
+    private static final int DELETE_REACH = 96;
+
+    /** Pull #44: everything waiting or running, in the order it gets its turn. */
+    private List<Job> inOrder() {
+        return BuildOrder.of(queue, j -> j.clear, (d, j) -> d.world == j.world && BuildOrder.near(
+                com.skyislands.protect.IslandProtection.claimBounds(d.plot), com.skyislands.protect.IslandProtection.claimBounds(j.plot), DELETE_REACH));
+    }
+
+    /** Pull #44: how many jobs get their turn before this one. */
+    private int ahead(@Nonnull Job job) {
+        int n = 0;
+        for (Job j : inOrder()) {
+            if (j == job) return n;
+            if (!j.cancelled) n++;
+        }
+        return n;
+    }
 
     public void start() {
         ticker.scheduleAtFixedRate(this::tick, 200, TICK_MS, TimeUnit.MILLISECONDS);
@@ -80,7 +98,7 @@ public final class IslandBuilder {
 
     public int queuePosition(@Nonnull String plotId) {
         int i = 0;
-        for (Job j : queue) {
+        for (Job j : inOrder()) {
             if (j.plot.id().equals(plotId)) return i;
             i++;
         }
@@ -105,7 +123,7 @@ public final class IslandBuilder {
     /** 0-based position of this owner's first job in the queue (0 = running now), or -1. */
     public int ownerQueuePosition(@Nonnull String ownerUuid) {
         int i = 0;
-        for (Job j : queue) {
+        for (Job j : inOrder()) {
             if (j.cancelled) continue;
             if (ownerUuid.equals(j.plot.ownerUuid())) return i;
             i++;
@@ -131,9 +149,9 @@ public final class IslandBuilder {
             return;
         }
         ShaperCache.warm(plot);   // Pull #37: the shape is ready before anything in the world asks for it
-        int ahead = queueSize();
         Job job = new Job(world, plot, onDone, false);
         queue.add(job);
+        int ahead = ahead(job);
         if (ahead > 0) {
             job.notifyOwner("Your island is #" + (ahead + 1) + " in the build queue (" + ahead
                     + " ahead of it). It will start automatically.");
@@ -154,9 +172,9 @@ public final class IslandBuilder {
                 j.cancelled = true; // a running step finishes its slice, then the job is dropped without onDone
             }
         }
-        int ahead = queueSize();
         Job job = new Job(world, plot, onDone, true);
         queue.add(job);
+        int ahead = ahead(job);
         if (ahead > 0) {
             job.notifyOwner("Your island delete is #" + (ahead + 1) + " in the queue (" + ahead + " ahead of it).");
         }
@@ -176,7 +194,8 @@ public final class IslandBuilder {
 
     private void tick() {
         try {
-            Job job = queue.peek();
+            List<Job> order = inOrder();
+            Job job = order.isEmpty() ? null : order.getFirst();
             if (job == null || !job.idle.compareAndSet(true, false)) {
                 return;
             }
@@ -185,7 +204,7 @@ public final class IslandBuilder {
                 return;
             }
             if (!job.world.isAlive()) {
-                queue.poll();
+                queue.remove(job);
                 return;
             }
             if (System.currentTimeMillis() < job.notBefore) {

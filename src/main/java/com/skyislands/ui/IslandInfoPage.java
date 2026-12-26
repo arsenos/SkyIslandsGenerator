@@ -80,7 +80,7 @@ public final class IslandInfoPage extends InteractiveCustomUIPage<IslandInfoPage
         CardLook.Mood mood = Cards.moodOf(plot.id());
         String plate = Cards.plateOf(player, plot.id());   // Pull #36: the owner's own motto
         if (!plate.isEmpty()) {
-            cmd.setObject("#Badge.Background", Cards.plateStyle(mood));
+            Cards.plateLook(cmd, mood);
             cmd.set("#BadgeText.Text", plate);
             cmd.set("#Badge.Visible", true);
         }

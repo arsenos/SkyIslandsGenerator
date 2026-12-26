@@ -62,6 +62,19 @@ Group #CardRoot {
     Group #Badge {
       Anchor: (Left: 50, Top: 246, Width: 420, Height: 34);
       Visible: false;
+      Group #PlateNONE { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_NONE.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+      Group #PlateCOZY { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_COZY.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+      Group #PlateSPOOKY { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_SPOOKY.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+      Group #PlateWILD { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_WILD.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+      Group #PlateMYSTERIOUS { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_MYSTERIOUS.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+      Group #PlateCHEERFUL { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_CHEERFUL.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+      Group #PlateDREAMY { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_DREAMY.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+      Group #PlateGRIM { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_GRIM.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+      Group #PlatePEACEFUL { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_PEACEFUL.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+      Group #PlateLONELY { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_LONELY.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+      Group #PlateFROSTY { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_FROSTY.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+      Group #PlateREGAL { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_REGAL.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+      Group #PlateROWDY { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_ROWDY.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
       Label #BadgeText { Anchor: (Left: 12, Right: 12, Top: 0, Height: 28); Style: @Badge; }
     }
   }

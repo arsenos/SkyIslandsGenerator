@@ -54,6 +54,7 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
 - **Button states:** `Default`, `Hovered`, `Pressed`, `Disabled`, each with `Background` and (for `TextButton`) `LabelStyle`. A text that moves with the
   key: `VerticalAlignment` `Start`, `Center`, `End` in a box a bit taller than the line. **[jar]**, movement **[not tested]**
 - **Stretch without bending corners:** `(TexturePath, Border)` or `HorizontalBorder` and `VerticalBorder`. The middle stretches, so put rivets on their own. **[jar]**
+- **`PatchStyle.setHorizontalBorder` from Java throws the player out:** the server writes it as `HorizonzalBorder`, the game answers "Failed to apply CustomUI HUD commands" and leaves. In a `.ui` file the same border is fine: put it there and switch `Visible`. **[game]** (Pull #44)
 - `LabelStyle` has `OutlineColor`; Hytale uses it in the game's own `BossBar.ui` and `CombatText.ui`. No shadow. On our menus it shows as
   dark boxes behind the words, so we don't use it. **[ran]**
 - A `Sprite` whose `Anchor` differs from its `Frame` size is scaled (`GoblinBreach.ui`). **[jar]**

@@ -1,7 +1,6 @@
 package com.skyislands.cards;
 
 import com.hypixel.hytale.server.core.ui.Anchor;
-import com.hypixel.hytale.server.core.ui.PatchStyle;
 import com.hypixel.hytale.server.core.ui.Value;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
@@ -95,10 +94,12 @@ final class CardArt {
         return french ? "\u00ab\u00a0" + words + "\u00a0\u00bb" : '"' + words + '"';
     }
 
-    /** The plate in the color of this look: its ends keep their shape, only the middle stretches. */
-    @Nonnull
-    public static PatchStyle plateStyle(@Nonnull CardLook.Mood look) {
-        return new PatchStyle().setTexturePath(Value.of("Pages/SkyIslands/CardBadge_" + look.name() + ".png")).setHorizontalBorder(Value.of(24)).setVerticalBorder(Value.of(12));
+    /**
+     * The plate in the color of this look. Pull #44: the 13 plates stand in the .ui file and only one shows. Never send a {@code PatchStyle} with
+     * {@code setHorizontalBorder}: Hytale's server writes that name wrong ("HorizonzalBorder"), and the player's game disconnects.
+     */
+    public static void plateLook(@Nonnull UICommandBuilder cmd, @Nonnull String at, @Nonnull CardLook.Mood look) {
+        for (CardLook.Mood m : CardLook.Mood.values()) cmd.set(at + "#Plate" + m.name() + ".Visible", m == look);
     }
 
     /** Puts the empty card in this group of a menu; {@code at} is then the group's name with a space. */
@@ -153,7 +154,7 @@ final class CardArt {
             String plate = plate(reader, card);
             if (!plate.isEmpty()) {
                 cmd.set(at + "#BadgeText.Text", plate);
-                cmd.setObject(at + "#Badge.Background", plateStyle(mood(card)));
+                plateLook(cmd, at, mood(card));
                 cmd.setObject(at + "#Badge.Anchor", box((ISLAND_WIDTH - PLATE_WIDTH) / 2, low - 34, PLATE_WIDTH, 34));
             }
         } else {

@@ -26,7 +26,21 @@ Group #Frame {
         Group #Wait { Anchor: (Left: 148, Top: 82, Width: 96, Height: 96); Background: "SignHome.png"; }
         Label #WaitText { Anchor: (Left: 20, Top: 190, Width: 352, Height: 30); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
         Group #Picture { Anchor: (Left: 8, Top: 8, Width: 376, Height: 280); }
-        Group #Badge { Anchor: (Left: 6, Top: 16, Width: 380, Height: 34); Visible: false; Label #BadgeText { Anchor: (Left: 12, Right: 12, Top: 0, Height: 28); Style: (FontSize: 16, RenderBold: true, TextColor: #FFFFFF, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); } }
+        Group #Badge { Anchor: (Left: 6, Top: 16, Width: 380, Height: 34); Visible: false;
+          Group #PlateNONE { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_NONE.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Group #PlateCOZY { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_COZY.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Group #PlateSPOOKY { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_SPOOKY.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Group #PlateWILD { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_WILD.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Group #PlateMYSTERIOUS { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_MYSTERIOUS.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Group #PlateCHEERFUL { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_CHEERFUL.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Group #PlateDREAMY { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_DREAMY.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Group #PlateGRIM { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_GRIM.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Group #PlatePEACEFUL { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_PEACEFUL.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Group #PlateLONELY { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_LONELY.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Group #PlateFROSTY { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_FROSTY.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Group #PlateREGAL { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_REGAL.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Group #PlateROWDY { Anchor: (Full: 0); Background: (TexturePath: "CardBadge_ROWDY.png", HorizontalBorder: 24, VerticalBorder: 12); Visible: false; }
+          Label #BadgeText { Anchor: (Left: 12, Right: 12, Top: 0, Height: 28); Style: (FontSize: 16, RenderBold: true, TextColor: #FFFFFF, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); } }
         // Pull #34: one press, the next side: the four directions, then from the top
         $S.@SmallCopperKey #Turn { @Text = "Seen from the north"; @Anchor = (Left: 46, Top: 300, Width: 300); Visible: false; }
         Group #StyleBox {

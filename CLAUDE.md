@@ -7,6 +7,7 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
+- Pull #44, version 0.33.1 (Dec 26, 2026, branch pull-44): two repairs: players thrown out by the plate on an island card, and a new island no longer waits behind a delete. See `PULL-44-REPORT.md`.
 - Pull #43, version 0.33.0 (Dec 26, 2026, branch pull-43): our own songs take turns, the market can have its own, all off until Sam turns them on in `/iadmin music`; their files are in the `Songs` folder beside the server. See `PULL-43-REPORT.md`. No planned pull left: the next one comes from Sam's list.
 - Pull #42, version 0.32.0 (Dec 26, 2026, branch pull-42, merged, on Sam's server): music buttons in My settings (quieter, louder, mute) for the songs of islands, for each player alone. See `PULL-42-REPORT.md`.
 - Pull #41, version 0.31.1 (Dec 26, 2026, branch pull-41, merged, on Sam's server): the final French voice of the trailer, with its own subtitle times. See `PULL-41-REPORT.md`.
@@ -167,6 +168,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - **Text on something in the world** (Pull #36): `lobby/BoardFace` shows flat models with a picture `lobby/BoardArt` drew at the start; lines that change are letters hung on a model. `"pictures": false` in `lobby-boards.json` brings the floating text back. A new board look: raise `LobbyBoards.LOOK` and the 36 in `HubService`, and the old ones change once by themselves.
 - **An island's shape** (Pull #37): on the world thread use `ShaperCache.ready` when the code can do without, never make a wide one there (up to 2 seconds). `build/BuildPace` says how much of a tick the builder may take.
 - **A card is drawn in one place:** `cards/CardArt`, on the screen and in the card menus. Four heights, picked by the length of the story.
+- **Never `setHorizontalBorder` from Java** (Pull #44): Hytale writes it wrong and the player is thrown out. Put the picture with its borders in the `.ui` file and switch `Visible`. **Who is built first:** `build/BuildOrder` (new islands before deletes, unless side by side).
 - **Menu pictures have a limit:** a player's game puts those of all mods on one sheet. Ours stay under 13.4 million points together (`AssetsTest`). A frame in several sizes = one picture with a plain middle and `VerticalBorder`, never one per size.
 - **After Showtime, once Sam has joined the live server:** count `Texture atlas rejected` in the newest `%APPDATA%\Hytale\UserData\Logs\*_client.log` (lines since that join): it must be 0. The server never sees a refused picture. `AssetsTest` guards the size before. Only when Sam wants to look first: `run-sam.sh` in `C:\SkyIslandsTestRun`.
 - **A player's picture** is drawn by `cards/AvatarPainter` (plain Java) from what `cards/AvatarLook` reads: the player's look and Hytale's own files. crafthead.net is only the backup.
