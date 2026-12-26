@@ -21,7 +21,7 @@ A change passes each gate before the next. Say in the pull's report and in the h
 
 - **Words and colors only:** gates 5 and 6 may be skipped for a change that touches nothing else. Gate 4 always runs. Say in the report that they were skipped.
 - **Test before the next list:** Sam tests a pull in the game (gate 7) before the next one starts. About 10 items per pull at most.
-- **Gate 8 once per pull:** Notion is updated when the pull goes on the server, not at every change.
+- **Gate 8 twice per pull:** Notion is updated when the pull is ready to test, and again when it is on the server. Sam's list for the next pull is there too ("read my list").
 
 - **Name the gate.** Every pull report and handoff says which gate was the last one passed, and which were skipped and why. If a gate can't run where Claude is working, say so; don't go quiet.
 - **Two failed fixes, stop.** After two failed attempts at the same problem, write down what is known, what was tried and what is still unknown, then change approach. Read the actual error before changing code.

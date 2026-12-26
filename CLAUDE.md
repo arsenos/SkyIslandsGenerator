@@ -44,7 +44,8 @@ Builds and tests happen on Sam's PC.
   A bigger list is split into several pulls, nothing dropped; a small pull can have fewer.
 - Sam tests a pull in the game before the next list starts.
 - Sam answers questions right in your session, not through another chat.
-- The Notion pages are updated once per pull, when it goes on the server, not at every change. The Discord text is in the pull, so it goes out with it.
+- The Notion pages are updated twice per pull (Sam, Dec 25, 2026): when it is ready to test, and when it is on the server. Read the pages for old lines too. The Discord text is in the pull, so it goes out with it.
+- Sam's list for the next pull is in Notion: https://app.notion.com/p/4422f5afb27480589b54d9cd195577fa. On "read my list": read it, give the plan, wait for his go. When a pull is on the server, move its lines to Done there, with the pull's number. Never delete or reword his lines.
 - The full test copy may be skipped only when a change is just words or colors. The build and the automatic tests always run.
 - Every PR gets a full plain-words description listing every item and what changed.
 - Every player-facing text in English and French.

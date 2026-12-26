@@ -21,7 +21,7 @@ Sam's rules, Dec 25, 2026. They win over older notes.
   If players are on, ask first.
 - **Players' texts** in English and French. Lists are menus, not chat text. Clockwork style for every visual (`CLAUDE.md`).
 - **Each pull:** a full PR description in plain words, and a `/testlist` line per change.
-- **Once per pull, when it goes on the server** (not at every change): update Notion and the Discord feature text (`discord-features.json`, English and French). Never tick Sam's own test lines.
+- **Twice per pull** (ready to test, on the server): update Notion. The Discord feature text (`discord-features.json`, English and French) goes out with the pull. Sam's list for the next pull is in Notion, link in CLAUDE.md: on "read my list", read it, give the plan, wait for his go. Never tick Sam's own test lines.
 - **Effort:** high; extra high on a second try at a fix.
 - **Questions:** pick a sensible default and say which. Ask only what is really Sam's call, one question at a time. Sam answers right in your session, not through another chat.
 - **Answers:** short, in simple full words, with a short recap (Sam forgets fast). "Whats up" = what is running, what waits on Sam, what's next.
