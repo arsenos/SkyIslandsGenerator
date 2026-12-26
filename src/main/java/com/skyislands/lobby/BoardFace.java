@@ -216,7 +216,7 @@ public final class BoardFace {
     }
 
     /** Gives a file of ours to everyone who joins from now on. */
-    static void add(String pack, String name, byte[] bytes) {
+    public static void add(String pack, String name, byte[] bytes) {
         CommonAssetModule.get().addCommonAsset(pack, new CommonAsset(name, CommonAsset.hash(bytes), bytes) {
             @Override
             protected CompletableFuture<byte[]> getBlob0() {

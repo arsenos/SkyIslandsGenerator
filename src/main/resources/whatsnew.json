@@ -1,13 +1,13 @@
 {
-  "version": "0.32.0",
+  "version": "0.33.0",
   "en": [
+    "Songs made just for The Floating Isles are on their way. They'll take turns while you play, and some places get their own.",
     "Island music too loud, or too quiet? My settings now has buttons for it: Quieter, Louder and Mute. Only you hear the change.",
-    "The film has its final French voice, with subtitles that follow it.",
-    "The Floating Isles has its own film! One minute with a voice and music: the lobby, the market and this week's six best voted islands, live."
+    "The film has its final French voice, with subtitles that follow it."
   ],
   "fr": [
+    "Des chansons faites juste pour The Floating Isles s'en viennent. Elles joueront à tour de rôle, et certains endroits auront la leur.",
     "La musique des îles est trop forte, ou pas assez ? Mes réglages a maintenant des boutons : Baisser, Monter, et un pour la couper. Ça compte seulement pour toi.",
-    "Le film a sa voix française définitive, avec des sous-titres qui la suivent.",
-    "The Floating Isles a son film ! Une minute avec une voix et de la musique : le départ, le marché et les six îles les mieux votées de la semaine, en direct."
+    "Le film a sa voix française définitive, avec des sous-titres qui la suivent."
   ]
 }

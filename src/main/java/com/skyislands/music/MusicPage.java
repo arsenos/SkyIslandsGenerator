@@ -39,7 +39,7 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .build();
-        /** "play:<song id>", "stop" or "quiet". */
+        /** "play:<song id>", "stop", "quiet" or "ours". */
         String action;
 
         public Data() {
@@ -71,6 +71,11 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
         cmd.append(UI + "MusicPage.ui");
         Fr.ui(cmd, player, "#PageTitle.Text", "Island music", "#Stop.Text", "Stop");
         OpenPages.keys(cmd, events, player);
+        if (IslandProtection.isAdmin(player)) {   // Pull #43
+            cmd.set("#Ours.Visible", true);
+            cmd.set("#Ours.Text", t("Our own songs"));
+            events.addEventBinding(CustomUIEventBindingType.Activating, "#Ours", new EventData().append(Data.KEY_ACTION, "ours"), false);
+        }
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Quiet", new EventData().append(Data.KEY_ACTION, "quiet"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Stop", new EventData().append(Data.KEY_ACTION, "stop"), false);
         fill(cmd, events);
@@ -107,6 +112,10 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
         if (OpenPages.nav(player, this, a)) return;
+        if (a.equals("ours") && IslandProtection.isAdmin(player)) {
+            OpenPages.show(store, ref, new OurSongsPage(player));
+            return;
+        }
         if (a.equals("quiet")) {
             SocialStore.PlayerData me = SocialStore.player(player.getUuid().toString());
             me.musicOff = !me.musicOff;
