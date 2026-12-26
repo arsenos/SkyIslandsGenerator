@@ -14,12 +14,14 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.skyislands.music.IslandMusic;
+import com.skyislands.music.Loudness;
 import com.skyislands.ui.Clock;
 import com.skyislands.ui.OpenPages;
 
 import javax.annotation.Nonnull;
 
-/** Pull #33: My settings (from My character): the player's language and the two chats. World thread only. */
+/** Pull #33: My settings (from My character): the player's language, the two chats and (Pull #42) the music of islands. World thread only. */
 public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage.Data> {
     static final String PAGE_UI = "Pages/SkyIslands/MySettingsPage.ui";
 
@@ -58,6 +60,8 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         gone = false;
         cmd.append(PAGE_UI);
         Fr.ui(cmd, player, "#PageTitle.Text", "My settings", "#LangLabel.Text", "Language", "#ChatEnLabel.Text", "English chat", "#ChatFrLabel.Text", "French chat",
+                "#MusicLabel.Text", "Island music", "#MusicDown.Text", "Quieter", "#MusicDownOff.Text", "Quieter", "#MusicUp.Text", "Louder", "#MusicUpOff.Text", "Louder",
+                "#MusicOn.Text", "On", "#MusicMuted.Text", "Muted",
                 "#Hint.Text", "Changes count right away.");
         fill(cmd, events);
     }
@@ -71,6 +75,22 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         bind(events, "#LangFr", "lang-" + Lang.FR);
         chat(cmd, events, "#ChatEn", "#ChatEnOff", Lang.EN);
         chat(cmd, events, "#ChatFr", "#ChatFrOff", Lang.FR);
+        boolean muted = IslandMusic.muted(player);
+        int level = IslandMusic.level(player);
+        cmd.set("#MusicLevel.Text", level + "%");
+        cmd.set("#MusicOn.Visible", !muted);
+        cmd.set("#MusicMuted.Visible", muted);
+        bind(events, "#MusicOn", "music-mute");
+        bind(events, "#MusicMuted", "music-on");
+        step(cmd, events, "#MusicDown", "#MusicDownOff", "music-down", !muted && level > Loudness.LOWEST);
+        step(cmd, events, "#MusicUp", "#MusicUpOff", "music-up", !muted && level < Loudness.HIGHEST);
+    }
+
+    /** Copper when there is a step left, gray when there isn't or the music is muted. */
+    private static void step(UICommandBuilder cmd, UIEventBuilder events, String id, String off, String action, boolean can) {
+        cmd.set(id + ".Visible", can);
+        cmd.set(off + ".Visible", !can);
+        if (can) bind(events, id, action);
     }
 
     /** Green when that chat is on, gray when it's off. */
@@ -89,6 +109,10 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
         if (gone || OpenPages.nav(player, this, a)) return;
+        if (a.startsWith("music-")) {
+            music(a, store.getExternalData().getWorld());
+            return;
+        }
         String lang = a.endsWith("-" + Lang.FR) ? Lang.FR : a.endsWith("-" + Lang.EN) ? Lang.EN : null;
         if (lang == null) return;
         if (a.startsWith("lang-")) {
@@ -105,6 +129,24 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         fill(cmd, events);
         // Pull #30: one of the two always stays on, so say why both changed, or where they talk now
         cmd.set("#StatusText.Text", t(back ? ChatChannels.backOn(lang) : ChatChannels.where(player)));
+        sendUpdate(cmd, events, false);
+    }
+
+    /** Counts right away, and only for this player. */
+    private void music(String action, World world) {
+        switch (action) {
+            case "music-down" -> IslandMusic.step(player, world, false);
+            case "music-up" -> IslandMusic.step(player, world, true);
+            case "music-mute" -> IslandMusic.mute(player, world, true);
+            case "music-on" -> IslandMusic.mute(player, world, false);
+            default -> {
+                return;
+            }
+        }
+        UICommandBuilder cmd = new UICommandBuilder();
+        UIEventBuilder events = new UIEventBuilder();
+        fill(cmd, events);
+        cmd.set("#StatusText.Text", t(IslandMusic.muted(player) ? "Island music is off for you. Other players still hear it." : "Only you hear this change."));
         sendUpdate(cmd, events, false);
     }
 }

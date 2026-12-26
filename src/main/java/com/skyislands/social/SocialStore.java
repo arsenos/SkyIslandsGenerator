@@ -71,6 +71,8 @@ public final class SocialStore {
         public Set<String> friendAsks = new LinkedHashSet<>();
         /** Pull #39: this player doesn't want to hear the songs of islands. */
         public boolean musicOff;
+        /** Pull #42: how loud these songs are for them, in percent (music/Loudness). null = never changed. */
+        public Integer musicLevel;
     }
 
     /** Everything kept per island (by plot id). */

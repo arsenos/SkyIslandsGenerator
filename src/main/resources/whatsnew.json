@@ -1,15 +1,13 @@
 {
-  "version": "0.31.1",
+  "version": "0.32.0",
   "en": [
+    "Island music too loud, or too quiet? My settings now has buttons for it: Quieter, Louder and Mute. Only you hear the change.",
     "The film has its final French voice, with subtitles that follow it.",
-    "The Floating Isles has its own film! One minute with a voice and music: the lobby, the market and this week's six best voted islands, live.",
-    "Watch it any time: Top islands, Watch the film, or /i topfilm. Skip or Esc ends it.",
-    "Want your island in it? Collect votes: the film changes by itself every week."
+    "The Floating Isles has its own film! One minute with a voice and music: the lobby, the market and this week's six best voted islands, live."
   ],
   "fr": [
+    "La musique des îles est trop forte, ou pas assez ? Mes réglages a maintenant des boutons : Baisser, Monter, et un pour la couper. Ça compte seulement pour toi.",
     "Le film a sa voix française définitive, avec des sous-titres qui la suivent.",
-    "The Floating Isles a son film ! Une minute avec une voix et de la musique : le départ, le marché et les six îles les mieux votées de la semaine, en direct.",
-    "Regarde-le quand tu veux : Meilleures îles, Voir le film, ou /i topfilm. Passer ou Échap l'arrête.",
-    "Tu veux y voir ton île ? Récolte des votes : le film change tout seul chaque semaine."
+    "The Floating Isles a son film ! Une minute avec une voix et de la musique : le départ, le marché et les six îles les mieux votées de la semaine, en direct."
   ]
 }

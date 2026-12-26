@@ -618,6 +618,9 @@ public class PagePreviews {
         open("MySettingsPage");
         ui.set("#Hint.Text", t("Changes count right away.")).set("#LangEn.Visible", fr).set("#LangEnOn.Visible", !fr).set("#LangFr.Visible", !fr).set("#LangFrOn.Visible", fr).set("#LangFr.Text", "Français").set("#LangFrOn.Text", "Français").set("#ChatFr.Visible", false).set("#ChatFrOff.Visible", true);
         save("new 2 my settings");
+        open("MySettingsPage");   // Pull #42: as loud as it goes, and muted
+        ui.set("#Hint.Text", t("Changes count right away.")).set("#LangFr.Text", "Français").set("#MusicDown.Visible", false).set("#MusicDownOff.Visible", true).set("#MusicUp.Visible", false).set("#MusicUpOff.Visible", true).set("#MusicLevel.Text", "50%").set("#MusicOn.Visible", false).set("#MusicMuted.Visible", true).set("#StatusText.Text", t("Island music is off for you. Other players still hear it."));
+        save("new 2b my settings muted");
         open("FriendsPage");
         ui.set("#Hint.Text", t("A green gear means online. Visit takes you to a friend's island."));
         String[][] f = {{"h", "Wants to be your friend"}, {"Tomo", ""}, {"h", "Friends"}, {"Miri", "Online"}, {"SableQuinn", "Remove this friend: are you sure?"}, {"h", "Online now"}, {"Poluxa", ""}};

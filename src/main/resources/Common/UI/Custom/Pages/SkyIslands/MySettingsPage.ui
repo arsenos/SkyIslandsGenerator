@@ -1,11 +1,11 @@
 $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
-// Pull #33: the player's own switches: the language and the two chats (social/MySettingsPage).
+// Pull #33: the player's own switches: the language, the two chats and (Pull #42) the music of islands (social/MySettingsPage).
 $C.@PageOverlay {}
 
 Group #Frame {
-  Anchor: (Width: 820, Height: 560);
+  Anchor: (Width: 820, Height: 630);
   $S.@Frame {}
 
   Group #Panel {
@@ -50,6 +50,22 @@ Group #Frame {
         Label #ChatFrLabel { FlexWeight: 1; Text: "French chat"; Style: (...$S.@RowLabel, FontSize: 19); }
         $S.@SmallGreenKey #ChatFr { @Text = "On"; @Anchor = (Width: 170, Left: 8); }
         $S.@SmallOffKey #ChatFrOff { @Text = "Off"; @Anchor = (Width: 170, Left: 8); Visible: false; }
+      }
+    }
+    Group {
+      Anchor: (Height: 64, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Left: 18, Right: 12, Top: 9, Height: 46);
+        Label #MusicLabel { FlexWeight: 1; Text: "Island music"; Style: (...$S.@RowLabel, FontSize: 19); }
+        $S.@SmallCopperKey #MusicDown { @Text = "Quieter"; @Anchor = (Width: 140, Left: 8); }
+        $S.@SmallOffKey #MusicDownOff { @Text = "Quieter"; @Anchor = (Width: 140, Left: 8); Visible: false; }
+        Label #MusicLevel { Anchor: (Width: 66, Left: 4); Text: "100%"; Style: (...$S.@RowLabel, FontSize: 19, HorizontalAlignment: Center); }
+        $S.@SmallCopperKey #MusicUp { @Text = "Louder"; @Anchor = (Width: 140, Left: 4); }
+        $S.@SmallOffKey #MusicUpOff { @Text = "Louder"; @Anchor = (Width: 140, Left: 4); Visible: false; }
+        $S.@SmallGreenKey #MusicOn { @Text = "On"; @Anchor = (Width: 140, Left: 8); }
+        $S.@SmallOffKey #MusicMuted { @Text = "Muted"; @Anchor = (Width: 140, Left: 8); Visible: false; }
       }
     }
     Group { FlexWeight: 1; }
