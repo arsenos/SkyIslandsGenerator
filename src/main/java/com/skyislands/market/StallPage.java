@@ -50,18 +50,21 @@ public final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
     }
 
     private final PlayerRef player;
+    /** Pull #36: the stall every key of this page works on, wherever the player stands; -1 = not known yet. */
+    private int index;
     private String status = "";
     /** "Give up my stall" was pressed once; the second press does it. */
     private boolean sure;
 
-    private StallPage(@Nonnull PlayerRef player) {
+    private StallPage(@Nonnull PlayerRef player, int index) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
         this.player = player;
+        this.index = index;
     }
 
-    /** World thread. */
-    public static void open(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        IslandMapPage.show(store, ref, new StallPage(player));
+    /** World thread. The page of the player's own stall with this index. */
+    static void open(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, int index) {
+        IslandMapPage.show(store, ref, new StallPage(player, index));
     }
 
     private String t(String english) {
@@ -88,10 +91,11 @@ public final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
         }
         OpenPages.keys(cmd, events, player);
         cmd.set("#Guide.Visible", !OpenPages.backLeadsTo(this, MarketGuidePage.class));
-        MarketService.Stall s = MarketService.mine(player);
+        MarketService.Stall s = MarketService.own(player, index);
+        if (s != null) index = s.index;
         boolean has = s != null;
         for (String id : new String[]{"#Tools", "#PriceBar", "#Unclaim"}) cmd.set(id + ".Visible", has);
-        cmd.set("#Claim.Visible", !has && MarketService.stallFree());   // Pull #35: no key when there is nothing to rent
+        cmd.set("#Claim.Visible", !has && MarketService.mayRent(player));   // Pull #35: no key when there is nothing to rent
         cmd.set("#Unclaim.Text", t(sure ? "Press again to give up" : "Give up my stall"));
         cmd.set("#StatusText.Text", t(status));
         cmd.clear("#Rows");
@@ -99,7 +103,7 @@ public final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
         List<String> where = MarketService.whereText(player);
         if (!has) {
             cmd.set("#PageTitle.Text", t("My stall"));
-            cmd.set("#Hint.Text", t(where.getFirst()));
+            cmd.set("#Hint.Text", t(MarketService.mine(player) == null ? where.getFirst() : "You don't have that stall any more."));
             cmd.set("#ChestText.Text", "");
             return;
         }
@@ -154,20 +158,27 @@ public final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
                 OpenPages.run(player, player, this, "market list");
                 return;
             }
-            case "claim" -> status = MarketService.claim(player, world);
-            case "chest" -> status = MarketService.setChest(player, world);
-            case "npc" -> status = MarketService.setNpcSpot(player);
+            case "claim" -> {
+                index = -1;
+                status = MarketService.claim(player, world);
+            }
+            case "chest" -> status = MarketService.setChest(player, world, index);
+            case "npc" -> status = MarketService.setNpcSpot(player, index);
             case "earnings" -> status = MarketService.earnings(player);
             case "unclaim" -> {
                 sure = !was;
-                status = sure ? "Your stall and its prices go. Press the red button again if you are sure." : MarketService.unclaim(player, world);
+                status = sure ? "Your stall and its prices go. Press the red button again if you are sure." : MarketService.unclaim(player, world, index);
+                if (!sure && MarketService.own(player, index) == null) {   // it's gone: back to the stalls that are left
+                    StallsPage.openMineAfter(player, ref, store, status);
+                    return;
+                }
             }
             default -> {
                 if (a.startsWith("price:")) {
                     int price = price(data.price);
-                    status = price < 0 ? "Type a price first: a whole number, like 25." : MarketService.setPrice(player, world, a.substring(6), price);
+                    status = price < 0 ? "Type a price first: a whole number, like 25." : MarketService.setPrice(player, world, a.substring(6), price, index);
                 } else if (a.startsWith("stop:")) {
-                    status = MarketService.removePrice(player, world, a.substring(5));
+                    status = MarketService.removePrice(player, world, a.substring(5), index);
                 } else {
                     return;
                 }

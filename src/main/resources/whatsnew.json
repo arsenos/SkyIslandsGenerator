@@ -1,17 +1,17 @@
 {
-  "version": "0.26.0",
+  "version": "0.27.0",
   "en": [
-    "Every page has a Menu button beside Back. It goes straight to the island menu.",
-    "The menu opens on the gear you were on last.",
-    "Island info doesn't go black any more when you turn the picture.",
-    "Naming your island, setting a price on your stall and reporting a player: what you type is used now.",
-    "Lava and water left in the sky by old islands is gone."
+    "The lobby boards have a new look: night blue panels with a gold frame and turning gears.",
+    "Write your own motto on your Island Card.",
+    "Island Cards can have things to do, a rumor, house rules and who lives here. All optional.",
+    "Each island shows only its own cards.",
+    "My stall shows every stall you rent, what it sells and the money that waits for you."
   ],
   "fr": [
-    "Chaque page a un bouton Menu à côté de Retour. Il va droit au menu de l'île.",
-    "Le menu s'ouvre sur le dernier engrenage où tu étais.",
-    "Les infos de l'île ne deviennent plus noires quand tu tournes l'image.",
-    "Nommer ton île, mettre un prix dans ton kiosque et signaler un joueur : ce que tu écris est bien pris.",
-    "La lave et l'eau laissées dans le ciel par d'anciennes îles ont disparu."
+    "Les panneaux du lobby ont une nouvelle allure : bleu nuit, un cadre doré et des engrenages qui tournent.",
+    "Écris ta propre devise sur ta carte d'île.",
+    "Les cartes d'île peuvent avoir des choses à faire, une rumeur, des règles et les habitants. Rien n'est obligatoire.",
+    "Chaque île montre seulement ses propres cartes.",
+    "Mon kiosque montre chaque kiosque que tu loues, ce qu'il vend et l'argent qui t'attend."
   ]
 }

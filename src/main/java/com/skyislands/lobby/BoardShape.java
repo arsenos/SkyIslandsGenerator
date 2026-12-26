@@ -7,7 +7,7 @@ import com.skyislands.util.Clockwork;
 
 /**
  * The block work for batch 12 (world thread only): the lobby boards' shape and the landing circle. A board is
- * 7 blocks wide: a copper post at each end with a crystal on top and a dark face between them, as tall as its text
+ * 7 blocks wide: a slate post at each end with a crystal on top and a dark back between them (Pull #36), as tall as its text
  * needs. The look itself is in {@link Clockwork} (Pull #27).
  * Methods return false while their chunk sections aren't loaded (they're requested); the caller tries again.
  */
@@ -66,7 +66,7 @@ final class BoardShape {
                 PortalFrames.setAt(cs, bx, p.y - dy, bz, foot);
             }
         }
-        Builds.putTurned(cs, p.x, p.y, p.z, p.fx, p.fz, Clockwork.board(HALF, p.height, false, Clockwork.Part.PURPLE_TIP));
+        Builds.putTurned(cs, p.x, p.y, p.z, p.fx, p.fz, Clockwork.nightBoard(HALF, p.height, Clockwork.Part.PURPLE_TIP));
         return true;
     }
 
@@ -86,7 +86,7 @@ final class BoardShape {
 
     /** Where the first text line goes: {x, y, z}, just in front of the board's face, near its top. */
     static double[] textTop(LobbyBoards.Placed p) {
-        return new double[]{p.x + 0.5 + p.fx * 0.75, p.y + p.height + 0.7, p.z + 0.5 + p.fz * 0.75};
+        return new double[]{p.x + 0.5 + p.fx * 0.75, p.y + p.height + 0.6, p.z + 0.5 + p.fz * 0.75};
     }
 
     /**

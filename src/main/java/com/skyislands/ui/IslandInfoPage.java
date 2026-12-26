@@ -78,9 +78,10 @@ public final class IslandInfoPage extends InteractiveCustomUIPage<IslandInfoPage
         cmd.set("#PageTitle.Text", t(name));
         cmd.set("#WaitText.Text", Cards.pictures() ? t("The picture is being drawn...") : "");
         CardLook.Mood mood = Cards.moodOf(plot.id());
-        if (mood != CardLook.Mood.NONE) {
-            cmd.set("#Badge.Background", UI + "CardBadge_" + mood.name() + ".png");
-            cmd.set("#BadgeText.Text", t(mood.label));
+        String plate = Cards.plateOf(player, plot.id());   // Pull #36: the owner's own motto
+        if (!plate.isEmpty()) {
+            cmd.setObject("#Badge.Background", Cards.plateStyle(mood));
+            cmd.set("#BadgeText.Text", plate);
             cmd.set("#Badge.Visible", true);
         }
         int i = 0;

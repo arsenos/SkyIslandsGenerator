@@ -222,7 +222,9 @@ public class PicturesTest {
 
     static void texts() {
         String story = "Une vieille auberge accrochée au bord du ciel, où des marins racontent des histoires de baleines géantes et de tempêtes sans fin. On cherche encore qui a volé la lanterne sacrée du phare, et pourquoi les cloches sonnent seules la nuit tombée.".substring(0, 240);
-        String roles = "Rôles recherchés: " + "cuisinier, garde du pont, étranger mystérieux, marin perdu, musicien, voleur, ami";
+        String line = "manger une soupe, jouer aux dés, dormir sous les étoiles, rire";   // Pull #36: four lines of up to 60 letters
+        String roles = "À faire ici: " + line.substring(0, 60) + "\nRumeur: " + line.substring(0, 60) + "\nRègles: " + line.substring(0, 60) + "\nHabitants: " + line.substring(0, 60);
+        check("a motto of 40 capitals fits its plate", TextFit.lines(CardArt.quoted(caps(40), true), 11, CardArt.PLATE_WIDTH - 24) == 1);
         // Pull #31: the card grows with its text, so nothing may be cut, whatever a player writes
         for (boolean pictured : new boolean[]{true, false}) for (String s : new String[]{story, caps(240), "a\nb\nc\nd\ne\nf\ng\nh"}) {
             CardArt.Plan p = CardArt.plan(s, roles, 1, true, pictured);
@@ -283,7 +285,8 @@ public class PicturesTest {
         // Pull #32: one frame per look that stretches in its plain middle, and a badge per mood
         for (CardLook.Mood m : CardLook.Mood.values()) {
             stretches(ui, "CardHud.ui", "CardBig_" + m, "Full" + m, CardArt.ISLAND_WIDTH);
-            if (m != CardLook.Mood.NONE) size(ui, "CardBadge_" + m, 220, 34);
+            var badge = javax.imageio.ImageIO.read(ui.resolve("CardBadge_" + m + ".png").toFile());   // Pull #36: real size, its middle stretches
+            check("badge " + m, badge.getWidth() == 220 && badge.getHeight() == 34 && badge.getRGB(40, 17) == badge.getRGB(180, 17));
         }
         for (CardLook.Mood m : CardLook.Mood.values()) {
             String hud = Files.readString(ui.resolve("CardHud.ui")), page = Files.readString(ui.resolve("CardsPage.ui"));

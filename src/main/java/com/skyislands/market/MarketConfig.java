@@ -30,8 +30,10 @@ final class MarketConfig {
     int plazaClearance = 18;
     /** Stall corners must be this far inside the island's edge (circle of width/2). */
     int edgeMargin = 10;
-    /** Stalls one player may hold. */
+    /** Stalls every player may hold, whatever their rank. How many each rank gets is maxStalls in config.json's "tiers" (Pull #36). */
     int stallsPerPlayer = 1;
+    /** Pull #36: stalls a moderator or an admin may hold. */
+    int stallsForStaff = 4;
     /** Put 2-high wooden posts on a stall's corners when it is claimed (so the owner sees its edges). */
     boolean cornerPosts = true;
     /** Release a stall whose owner hasn't been online for this many days (0 = never). */
@@ -57,15 +59,18 @@ final class MarketConfig {
     @Nonnull
     static MarketConfig load(@Nonnull Path file) {
         MarketConfig c = null;
+        boolean old = false;
         try {
             if (Files.exists(file)) {
-                c = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), MarketConfig.class);
+                String text = Files.readString(file, StandardCharsets.UTF_8);
+                c = GSON.fromJson(text, MarketConfig.class);
+                old = !text.contains("\"stallsForStaff\"");   // so the new setting can be found in the file
             }
         } catch (Exception e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read market-config.json; using the defaults.");
             return new MarketConfig().clamp();
         }
-        boolean write = c == null;
+        boolean write = c == null || old;
         if (c == null) c = new MarketConfig();
         c.clamp();
         if (write) {
@@ -87,6 +92,7 @@ final class MarketConfig {
         plazaClearance = Math.clamp(plazaClearance, 0, 200);
         edgeMargin = Math.clamp(edgeMargin, 0, 100);
         stallsPerPlayer = Math.clamp(stallsPerPlayer, 1, 50);
+        stallsForStaff = Math.clamp(stallsForStaff, 1, 50);
         releaseAfterDaysOffline = Math.clamp(releaseAfterDaysOffline, 0, 3650);
         if (npcRoles == null) npcRoles = new ArrayList<>();
         npcRange = Math.clamp(npcRange, 8, 256);

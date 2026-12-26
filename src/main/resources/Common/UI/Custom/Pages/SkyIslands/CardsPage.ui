@@ -5,7 +5,7 @@ $C.@PageOverlay {}
 
 // Character Cards and Island Cards share this menu. #ListBox and #EditBox take turns; the Java sets every text.
 Group #Frame {
-  Anchor: (Width: 1470, Height: 860);
+  Anchor: (Width: 1470, Height: 920);
   $S.@Frame {}
 
   Group #Panel {
@@ -69,7 +69,7 @@ Group #Frame {
       }
       Label #Hint1 { Anchor: (Height: 22, Left: 174, Bottom: 4); Style: $S.@HintLabel; }
 
-      Group {
+      Group #Line2 {
         LayoutMode: Left;
         Anchor: (Height: 40);
         Label #Label2 { Anchor: (Width: 170); Style: $S.@RowLabel; }
@@ -77,7 +77,42 @@ Group #Frame {
       }
       Label #Hint2 { Anchor: (Height: 22, Left: 174, Bottom: 4); Style: $S.@HintLabel; }
 
-      // characters only: an Island Card has three lines
+      // Pull #36, islands only: four lines two by two, then the motto
+      Group #FourLines {
+        LayoutMode: Top;
+        Visible: false;
+        Group {
+          LayoutMode: Left;
+          Anchor: (Height: 40, Bottom: 4);
+          Label #FourLabel0 { Anchor: (Width: 170); Text: "Things to do"; Style: $S.@RowLabel; }
+          $S.@ClockTextField #Four0 { @Anchor = (Width: 330, Right: 16); }
+          Label #FourLabel1 { Anchor: (Width: 144); Text: "Rumor"; Style: $S.@RowLabel; }
+          $S.@ClockTextField #Four1 { @Anchor = (Width: 330); }
+        }
+        Group {
+          LayoutMode: Left;
+          Anchor: (Height: 40, Bottom: 4);
+          Label #FourLabel2 { Anchor: (Width: 170); Text: "House rules"; Style: $S.@RowLabel; }
+          $S.@ClockTextField #Four2 { @Anchor = (Width: 330, Right: 16); }
+          Label #FourLabel3 { Anchor: (Width: 144); Text: "Who lives here"; Style: $S.@RowLabel; }
+          $S.@ClockTextField #Four3 { @Anchor = (Width: 330); }
+        }
+        Label #FourHint { Anchor: (Height: 22, Left: 174, Bottom: 4); Text: "All four are optional. An empty one does not show on the card."; Style: $S.@HintLabel; }
+      }
+
+      Group #MottoLine {
+        LayoutMode: Top;
+        Visible: false;
+        Group {
+          LayoutMode: Left;
+          Anchor: (Height: 40);
+          Label #MottoLabel { Anchor: (Width: 170); Text: "Motto"; Style: $S.@RowLabel; }
+          $S.@ClockTextField #Motto { @Anchor = (Width: 820); }
+        }
+        Label #MottoHint { Anchor: (Height: 22, Left: 174, Bottom: 4); Text: "Your own words: a mood, a motto or a catchphrase. Up to 40 letters."; Style: $S.@HintLabel; }
+      }
+
+      // characters only
       Group #Line3 {
         LayoutMode: Top;
 

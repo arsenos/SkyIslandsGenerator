@@ -55,6 +55,20 @@ public final class IslandProtectCommands {
     @Nullable
     static IslandPlot targetIsland(IslandService service, CommandContext ctx, PlayerRef player, boolean allowStarter) {
         String uuid = player.getUuid().toString();
+        IslandPlot here = islandHere(service, player, allowStarter);
+        if (here != null) return here;
+        List<IslandPlot> mine = service.registry().findAllByOwner(uuid);
+        if (mine.isEmpty()) {
+            IslandCommand.say(ctx, "You don't own an island yet. Use /i create.");
+            return null;
+        }
+        return mine.get(0);
+    }
+
+    /** The island this player stands on, when it is theirs (or they are an admin), else null. */
+    @Nullable
+    static IslandPlot islandHere(IslandService service, PlayerRef player, boolean allowStarter) {
+        String uuid = player.getUuid().toString();
         boolean admin = IslandProtection.isAdmin(player);
         IslandPlot here = null;
         try {
@@ -66,15 +80,10 @@ public final class IslandProtectCommands {
         if (here != null && (here.ownerUuid().equals(uuid) || admin) && (allowStarter || !here.isStarter())) {
             return here;
         }
-        List<IslandPlot> mine = service.registry().findAllByOwner(uuid);
-        if (mine.isEmpty()) {
-            IslandCommand.say(ctx, "You don't own an island yet. Use /i create.");
-            return null;
-        }
-        return mine.get(0);
+        return null;
     }
 
-    static String label(IslandService service, IslandPlot plot) {
+    public static String label(IslandService service, IslandPlot plot) {
         if (plot.isStarter()) return "the Starter Lobby";
         List<IslandPlot> all = service.registry().findAllByOwner(plot.ownerUuid());
         int n = all.indexOf(plot) + 1;

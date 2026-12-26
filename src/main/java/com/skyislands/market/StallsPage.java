@@ -27,8 +27,11 @@ import com.skyislands.ui.Clock;
 import com.skyislands.util.Where;
 import java.util.Map;
 
-/** Pull #31: every rented stall as a small stall with a striped roof (/market list). World thread only. */
-final class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
+/**
+ * Pull #31: every rented stall as a small stall with a striped roof (/market list). Pull #36: {@link Mine}, the same page with
+ * only the player's own stalls, where they pick one. World thread only.
+ */
+public class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
     private static final String UI = "Pages/SkyIslands/";
     private static final int ACROSS = 3, MOST = 60;
 
@@ -38,20 +41,39 @@ final class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .build();
-        /** "rent", "mine", "go", "view:<index>", "there:<index>". */
+        /** "rent", "mine", "all", "go", "view:<index>", "items:<index>", "there:<index>". */
         String action;
     }
 
+    /** A class of its own, so Back sees two pages. */
+    private static final class Mine extends StallsPage {
+        private Mine(PlayerRef player, String status) {
+            super(player, status);
+        }
+    }
+
     private final PlayerRef player;
+    private final String status;
     private boolean gone;
 
-    private StallsPage(PlayerRef player) {
+    private StallsPage(PlayerRef player, String status) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
         this.player = player;
+        this.status = status;
+    }
+
+    /** World thread: My stalls. */
+    public static void openMine(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        IslandMapPage.show(store, ref, new Mine(player, ""));
+    }
+
+    /** World thread: My stalls instead of the page of a stall that was given up, so Back never leads there. */
+    static void openMineAfter(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull String status) {
+        OpenPages.showBefore(store, ref, new Mine(player, status));
     }
 
     static void open(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        IslandMapPage.show(store, ref, new StallsPage(player));
+        IslandMapPage.show(store, ref, new StallsPage(player, ""));
     }
 
     private String t(String english) {
@@ -69,21 +91,25 @@ final class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
         cmd.append(UI + "StallsPage.ui");
         World world = store.getExternalData().getWorld();
         StallGrid g = MarketService.ensureGrid();
-        List<MarketService.Stall> all = MarketService.allStalls();
+        boolean own = this instanceof Mine;
+        List<MarketService.Stall> all = own ? MarketService.stallsOf(player.getUuid().toString()) : MarketService.allStalls();
         int count = g == null ? 0 : g.count();
-        cmd.set("#PageTitle.Text", t("Market stalls"));
-        cmd.set("#Count.Text", t(all.size() + " of " + count + " stalls rented"));
-        cmd.set("#Empty.Text", t("No stall is rented yet. Be the first to sell something!"));
+        long owed = own ? MarketService.owed(player) : 0;
+        cmd.set("#PageTitle.Text", t(own ? "My stalls" : "Market stalls"));
+        cmd.set("#Count.Text", t(!own ? all.size() + " of " + count + " stalls rented" : owed > 0 ? "Waiting for you: " + MarketService.currency().format(owed) : "No money is waiting for you"));
+        cmd.set("#Empty.Text", t(own ? "You have no stall yet. Rent one and sell your things, even while you are away." : "No stall is rented yet. Be the first to sell something!"));
+        cmd.set("#Status.Text", t(status));
+        cmd.set("#Status.Visible", !status.isEmpty());
         cmd.set("#Empty.Visible", all.isEmpty());
         cmd.set("#Go.Text", t("Go to the market"));
-        cmd.set("#Mine.Text", t("My stall"));
-        cmd.set("#Rent.Text", t("Rent a stall"));
         boolean mine = MarketService.mine(player) != null;
-        cmd.set("#Mine.Visible", mine);
-        cmd.set("#Rent.Visible", !mine && all.size() < count);
+        cmd.set("#Mine.Text", t(own ? "All stalls" : "My stall"));
+        cmd.set("#Rent.Text", t(mine ? "Rent another stall" : "Rent a stall"));
+        cmd.set("#Mine.Visible", own || mine);
+        cmd.set("#Rent.Visible", MarketService.mayRent(player));
         OpenPages.keys(cmd, events, player);
         bind(events, "#Go", "go");
-        bind(events, "#Mine", "mine");
+        bind(events, "#Mine", own ? "all" : "mine");
         bind(events, "#Rent", "rent");
         double[] here = MarketService.position(player);
         for (int i = 0; i < Math.min(MOST, all.size()); i++) {
@@ -91,7 +117,11 @@ final class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
             String line = "#Rows[" + i / ACROSS + "]", at = line + "[" + i % ACROSS + "]";
             cmd.append(line, UI + "StallCard.ui");
             stall(cmd, at, all.get(i), g, here);
-            bind(events, at + " #View", "view:" + all.get(i).index);
+            if (own) {
+                cmd.set(at + " #Owner.Text", t("Stall #" + (all.get(i).index + 1)));
+                cmd.set(at + " #View.Text", t("My items"));
+            }
+            bind(events, at + " #View", (own ? "items:" : "view:") + all.get(i).index);
             bind(events, at + " #GoThere", "there:" + all.get(i).index);
             Cards.showFace(player, all.get(i).owner, picture -> world.execute(() -> {
                 if (gone || !player.isValid() || !OpenPages.isOpen(player, this)) return;
@@ -142,6 +172,10 @@ final class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
         if (a.startsWith("view:")) {
             gone = true;
             MarketShopPage.open(player, store.getExternalData().getWorld(), index);
+        } else if (a.startsWith("items:")) {
+            if (index < 0 || MarketService.own(player, index) == null) return;
+            gone = true;
+            StallPage.open(player, ref, store, index);
         } else if (a.startsWith("there:")) {
             if (MarketService.stall(index) == null) return;
             gone = true;
@@ -149,11 +183,16 @@ final class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
             MarketService.goTo(player, index);
         } else if (a.equals("mine")) {
             gone = true;
-            StallPage.open(player, ref, store);
+            openMine(player, ref, store);
+        } else if (a.equals("all")) {
+            gone = true;
+            open(player, ref, store);
+        } else if (a.equals("rent")) {   // Pull #36: the answer stands on the page, with the new stall in it
+            gone = true;
+            IslandMapPage.show(store, ref, new Mine(player, MarketService.claim(player, store.getExternalData().getWorld())));
         } else {
             String command = switch (a) {
                 case "go" -> "island market";
-                case "rent" -> "market claim";
                 default -> null;
             };
             if (command == null) return;

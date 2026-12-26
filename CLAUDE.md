@@ -7,7 +7,8 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Pull #35, version 0.26.0 (Dec 26, 2026, branch pull-35): repairs from Sam's videos: Menu beside Back everywhere, no black Island info, `/i` opens on the last gear, old lava in the sky gone, own words with an X, four dead text boxes. See `PULL-35-REPORT.md`. Next: #36 (boards, stalls, cards), #37 (ranks, big islands).
+- Pull #36, version 0.27.0 (Dec 26, 2026, branch pull-36): lobby boards as night panels drawn by the mod (`lobby/BoardArt`, `lobby/BoardFace`), old boards change by themselves, My stalls, stalls per rank, own motto and four lines on Island Cards, cards per island. See `PULL-36-REPORT.md`. Next: #37 (ranks, big islands).
+- Pull #35, version 0.26.0 (Dec 26, 2026, branch pull-35, merged, on Sam's server): repairs from Sam's videos: Menu beside Back everywhere, no black Island info, `/i` opens on the last gear, old lava in the sky gone, own words with an X, four dead text boxes. See `PULL-35-REPORT.md`. Next: #36 (boards, stalls, cards), #37 (ranks, big islands).
 - Pull #34, version 0.25.0 (Dec 26, 2026, branch pull-34): 10 rows about the menus: Back that remembers every step, the gold frame all around a key, blue and pink keys, a sixth gear, /i opens on Explore, Permissions And Allies, the turning picture in Island info, CMBBSR became Showtime. See `PULL-34-REPORT.md`. Next: #35 (boards, stalls, cards), #36 (ranks, big islands).
 - Pull #33, version 0.24.0 (Dec 26, 2026, branch pull-33, merged, on Sam's server): Sam's 11 rows about the menu: side gears, My character panel, one Visitors page, the red window before a build, Your islands, My settings, Daily reward, our own friends list. See `PULL-33-REPORT.md`.
 - Pull #32, version 0.23.1 (Dec 25, 2026, branch pull-32): the red crosses of 0.23.0. One frame per card look, a test on the size of all menu pictures, MBBSR became CMBBSR. See `PULL-32-REPORT.md`.
@@ -48,6 +49,7 @@ Builds and tests happen on Sam's PC.
   A row is Done only when every wish in it is built; else it stays open and says what is left. Pull #33 missed 2 comments and 3 lines this way.
 - **SET IN CEMENT (Sam, Dec 26, 2026): a proposal comes with a drawing.** Whenever Claude proposes or adds something that can be seen in the game (a button, color, menu, board, build), it shows a picture of it in the same answer, without being asked.
   Draw it with `tools/clockwork` in a copy outside the repo, never in the mod itself, and send the picture to Sam.
+- **SET IN CEMENT (Sam, Dec 26, 2026): Showtime covers EVERY planned pull, one after the other.** About 10 items per pull, and when one is live, start the next at once, until no planned row is left. Don't wait for his test or for a new "Showtime" in between. Rows On hold stay out.
 - **How a pull goes (Sam, Dec 25, 2026):**
   1. Ideas: Sam adds one row per idea under "Next pull" in the Notion To-do list (link below).
   2. Design: on "read my list", show a picture of each thing that can be seen in the game, one line of text for the rest. No code yet.
@@ -55,9 +57,9 @@ Builds and tests happen on Sam's PC.
   4. Build: on Showtime, read the rows and comments again, build only what he kept, test it, and put it on the live server.
   5. Test: Sam plays, presses X in `/testlist` or adds to his list. Log the pull in Notion's History.
   Order inside a pull: repair what's broken, then his X's and notes, then new things.
-- Naming: say "Pull #N". Pull N must equal PR #N. One PR per pull. About 10 items at most (Sam, Dec 25, 2026), then Sam types `/clear`.
+- Naming: say "Pull #N". Pull N must equal PR #N. One PR per pull. About 10 items at most (Sam, Dec 25, 2026); Sam types `/clear` after the last planned pull.
   A bigger list is split into several pulls, nothing dropped; a small pull can have fewer.
-- Sam tests a pull in the game before the next list starts.
+- Sam tests in the game when he can; a planned pull does not wait for it (Showtime, above).
 - Sam answers questions right in your session, not through another chat.
 - The Notion pages are updated twice per pull (Sam, Dec 25, 2026): when it is ready to test, and when it is on the server. Read the pages for old lines too. The Discord text is in the pull, so it goes out with it.
 - Sam's list for the next pull is the group "Next pull" of the Notion To-do list (Sam, Dec 25, 2026), one row per item: https://app.notion.com/p/4402f5afb2748126aa9afa5c6a72a098 (rows: `collection://4402f5af-b274-81b3-8dc6-000bd4dfa254`, `List` = Next pull). On "read my list": open every row there whose Status is To do or empty (details and pictures are inside the row, and its comments: always read those too), then do steps 2 and 3 above. On hold = an idea he isn't sure about: skip it. Claude keeps Status (Coding, To test, Done once it's on the server) and Pull ("Pull #N", add the choice when it's missing) up to date. Never delete or reword his rows. The old "To fix" page is closed: don't read it.
@@ -145,6 +147,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   find the ground with `Builds.groundUnder`, which skips our own metal.
 - Name a mod picture inside the `.ui` file and switch it on from Java with `Visible`: a path set from Java starts at `UI/Custom/`. A
   late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
+- **Text on something in the world** (Pull #36): `lobby/BoardFace` shows flat models with a picture `lobby/BoardArt` drew at the start; lines that change are letters hung on a model. `"pictures": false` in `lobby-boards.json` brings the floating text back. A new board look: raise `LobbyBoards.LOOK` and the 36 in `HubService`, and the old ones change once by themselves.
 - **A card is drawn in one place:** `cards/CardArt`, on the screen and in the card menus. Four heights, picked by the length of the story.
 - **Menu pictures have a limit:** a player's game puts those of all mods on one sheet. Ours stay under 13.4 million points together (`AssetsTest`). A frame in several sizes = one picture with a plain middle and `VerticalBorder`, never one per size.
 - **After Showtime, once Sam has joined the live server:** count `Texture atlas rejected` in the newest `%APPDATA%\Hytale\UserData\Logs\*_client.log` (lines since that join): it must be 0. The server never sees a refused picture. `AssetsTest` guards the size before. Only when Sam wants to look first: `run-sam.sh` in `C:\SkyIslandsTestRun`.
