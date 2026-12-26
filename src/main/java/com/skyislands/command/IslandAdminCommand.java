@@ -70,6 +70,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         addSubCommand(new com.skyislands.eggs.EggCommand());   // Pull #21
         addSubCommand(new UnstuckCommand.Admin(service));
         addSubCommand(new com.skyislands.social.Ranks.RankCmd());
+        addSubCommand(new com.skyislands.music.OurSongsPage.Command());   // Pull #43
         com.skyislands.lobby.BoardCommands.addToAdmin(this);          // batch 12: board, landing
         com.skyislands.market.StallSetup.addToAdmin(this);            // batch 12: stall
     }

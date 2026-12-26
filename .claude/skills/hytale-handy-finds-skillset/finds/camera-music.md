@@ -23,6 +23,8 @@ All [jar] in 0.8.3 unless it says otherwise. Our code: `film`, `music`.
 - Force a silent container (`Music/Unique/Silence.ogg`) a second before, so the game's own music has faded.
 - The server never hears back from the game when a track really starts: keep a delay that can be changed (`soundStartsAfterMs`).
 - **Volume of our own sounds for one player** (Pull #42): a category of our own (`Server/Audio/AudioCategories`), sent again to that player with `UpdateAudioCategories(AddOrUpdate, {index: copy of toPacket()})` and another `volume`. In the packet that is a plain factor (1 = 0 dB), in the file it is dB [jar]. Loads and builds on the test copy [ran]; not heard yet.
+- **Songs from a folder, no pack needed** (Pull #43): in `BootEvent`, add the bytes with `CommonAssetModule.addCommonAsset(pack, asset, false)` under `Music/...ogg`, then write each container as a .json in a temp folder and call `MusicContainer.getAssetStore().loadAssetsFromPaths(pack, files)`; the file name is the id [ran on the test copy]. The sound must be there first, the container checks it. Vorbis at 44100 or 48000.
+- Hytale's own songs measure -25 to -30 dB (RMS), our 8-bit ones about -12: `Volume` -14 makes them equal.
 
 ## Land for a camera that jumps between islands
 - `ChunkTracker` [jar]: when the player's body moves, it takes back everything outside the new view and sends the new land from the middle out, at most `getMaxSectionsPerSecond()` a second: 360 for a player over the internet, 2560 on the same PC. `setMaxSectionsPerSecond` changes it per player. `isLoaded(sectionX, sectionY, sectionZ)`: this section was sent.

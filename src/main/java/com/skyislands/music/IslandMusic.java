@@ -15,6 +15,8 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.IslandService;
 import com.skyislands.grid.IslandPlot;
+import com.skyislands.hub.Spots;
+import com.skyislands.lobby.BoardFace;
 import com.skyislands.social.Chat;
 import com.skyislands.social.SocialStore;
 
@@ -45,6 +47,14 @@ public final class IslandMusic {
     /** The volume each player's game has now. Nobody here: 100. */
     private static final Map<UUID, Sent> LEVELS = new ConcurrentHashMap<>();
 
+    /** Pull #43: our own songs take turns, for each player apart. */
+    private static final Map<UUID, Turns> TURNS = new ConcurrentHashMap<>();
+    /** Pull #43: the song an admin is listening to, for them alone. */
+    private static final Map<UUID, Listen> LISTEN = new ConcurrentHashMap<>();
+
+    private record Listen(OurSongs.Tune tune, long until) {
+    }
+
     private record Sent(PlayerRef player, int percent) {
     }
 
@@ -60,6 +70,13 @@ public final class IslandMusic {
         } catch (java.io.IOException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] songs.json can't be read; only the game's songs are in the list");
         }
+        try {
+            OurSongs.load(plugin.getDataDirectory());
+        } catch (java.io.IOException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] our-songs.json can't be read; none of our own songs plays");
+        }
+        String pack = plugin.getIdentifier().toString();
+        plugin.getEventRegistry().register(com.hypixel.hytale.server.core.event.events.BootEvent.class, e -> ownSongs(pack, plugin.getDataDirectory()));
         if (ticker != null) return;
         ticker = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "SkyIslands-Music");
@@ -69,12 +86,34 @@ public final class IslandMusic {
         ticker.scheduleWithFixedDelay(IslandMusic::tick, 5, 1, TimeUnit.SECONDS);
     }
 
+    /** Pull #43, once the server is up and before anyone can join: every song in the Songs folder becomes a sound and a music container. */
+    private static void ownSongs(String pack, java.nio.file.Path dataDir) {
+        try {
+            OurSongs.scan(OurSongs.folderFor(dataDir));
+            java.nio.file.Path made = java.nio.file.Files.createTempDirectory("skyislands-songs");
+            List<java.nio.file.Path> files = new ArrayList<>();
+            for (OurSongs.Tune t : OurSongs.all()) {
+                BoardFace.add(pack, t.sound(), java.nio.file.Files.readAllBytes(t.file()));
+                files.add(java.nio.file.Files.writeString(made.resolve(t.id() + ".json"), OurSongs.container(t)));
+            }
+            if (!files.isEmpty()) MusicContainer.getAssetStore().loadAssetsFromPaths(pack, files);
+            for (java.nio.file.Path f : files) java.nio.file.Files.deleteIfExists(f);
+            java.nio.file.Files.deleteIfExists(made);
+            long ready = OurSongs.all().stream().filter(t -> known(t.id())).count();
+            LOG.at(Level.INFO).log("[SkyIslands] Our own songs: " + ready + " of " + OurSongs.all().size() + " ready, from " + OurSongs.folder() + (OurSongs.unusable().isEmpty() ? "" : ". Can't be played: " + OurSongs.unusable()));
+        } catch (java.io.IOException | RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The Songs folder can't be read; none of our own songs plays");
+        }
+    }
+
     public static synchronized void stop() {
         if (ticker != null) ticker.shutdownNow();
         ticker = null;
         HEARS.clear();
         FILM.clear();
         LEVELS.clear();
+        TURNS.clear();
+        LISTEN.clear();
     }
 
     /** World thread. From now on this player hears only this container (made for films); null = what belongs to where they stand. */
@@ -92,6 +131,8 @@ public final class IslandMusic {
             HEARS.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
             FILM.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
             LEVELS.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
+            TURNS.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
+            LISTEN.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
             for (World w : Universe.get().getWorlds().values()) {
                 if (w.getPlayerCount() == 0) continue;
                 w.execute(() -> {
@@ -121,13 +162,24 @@ public final class IslandMusic {
         Integer now = HEARS.get(p.getUuid());
         int want = 0;
         Integer film = FILM.get(p.getUuid());
+        OurSongs.Tune own = null, listen = listening(p);
         if (film != null) {
             want = film;
+        } else if (listen != null) {
+            want = container(listen);
         } else if (IslandService.isSkyWorld(w) && !SocialStore.player(p.getUuid().toString()).musicOff) {
             IslandPlot plot = Chat.islandUnder(p);
             Songs.Song s = plot == null ? null : Songs.byId(songOf(plot));
             if (s != null) want = Math.max(0, MusicContainer.getAssetMap().getIndex(s.id()));   // a song that isn't there any more: silence of ours, the game's music
+            else {
+                own = ourTurn(p, plot);
+                if (own != null) want = container(own);
+            }
+            if (s != null) interrupted(p);
+        } else {
+            interrupted(p);
         }
+        if (film != null || listen != null) interrupted(p);
         if (now == null && want == 0 || now != null && now == want) return;
         Ref<EntityStore> ref = p.getReference();
         if (ref == null || !ref.isValid()) return;
@@ -137,6 +189,40 @@ public final class IslandMusic {
         t.setCurrentContainerIndex(want);   // the game sends it by itself
         if (want == 0) HEARS.remove(p.getUuid());
         else HEARS.put(p.getUuid(), want);
+    }
+
+    private static int container(OurSongs.Tune t) {
+        return Math.max(0, MusicContainer.getAssetMap().getIndex(t.id()));
+    }
+
+    private static void interrupted(PlayerRef p) {
+        Turns t = TURNS.get(p.getUuid());
+        if (t != null) t.interrupted();
+    }
+
+    /** Pull #43: our own song this player hears now where no island song plays: the place's songs, or else the ones that play everywhere. */
+    private static OurSongs.Tune ourTurn(PlayerRef p, IslandPlot plot) {
+        OurSongs.Place where = plot == null ? OurSongs.Place.EVERYWHERE : Spots.isOn(Spots.Kind.MARKET, plot) ? OurSongs.Place.MARKET : Spots.isOn(Spots.Kind.LOBBY, plot) ? OurSongs.Place.LOBBY : OurSongs.Place.EVERYWHERE;
+        List<OurSongs.Tune> songs = OurSongs.on(where);
+        if (songs.isEmpty() && where != OurSongs.Place.EVERYWHERE) songs = OurSongs.on(where = OurSongs.Place.EVERYWHERE);
+        return TURNS.computeIfAbsent(p.getUuid(), id -> new Turns()).now(where, songs, OurSongs.pauseMillis(where), System.currentTimeMillis());
+    }
+
+    /** The song this admin is trying out, or null. */
+    @javax.annotation.Nullable
+    static OurSongs.Tune listening(@Nonnull PlayerRef p) {
+        Listen l = LISTEN.get(p.getUuid());
+        if (l == null) return null;
+        if (System.currentTimeMillis() < l.until()) return l.tune();
+        LISTEN.remove(p.getUuid());
+        return null;
+    }
+
+    /** World thread: plays one of our songs once, for this player only; null = stop. */
+    static void listen(@Nonnull PlayerRef p, @Nonnull World w, @javax.annotation.Nullable OurSongs.Tune t) {
+        if (t == null) LISTEN.remove(p.getUuid());
+        else LISTEN.put(p.getUuid(), new Listen(t, System.currentTimeMillis() + t.seconds() * 1000L + Turns.TAIL));
+        hear(p, w);
     }
 
     /** Tells this player's game how loud our songs are, when it doesn't know yet. The song goes on; only its volume changes. */
@@ -170,6 +256,8 @@ public final class IslandMusic {
             s.append(String.format(java.util.Locale.ROOT, " %d%% = %.2f", p, c.volume));
             if (p == Loudness.HIGHEST) s.append(", number ").append(packet.categories.keySet().iterator().next()).append(" below ").append(c.parentAudioCategoryIndex).append(", ").append(packet.computeSize()).append(" bytes");
         }
+        s.append(". Our own songs:");
+        for (OurSongs.Tune t : OurSongs.all()) s.append(' ').append(t.name()).append(known(t.id()) ? OurSongs.isOn(t) ? " (on)" : " (off)" : " (MISSING)").append(',');
         return s.toString();
     }
 

@@ -206,7 +206,7 @@ public class PagePreviews {
         }
         save("39 guest book");
         open("MusicPage");
-        ui.set("#Now.Text", t("Now playing:") + " By the Campfire").set("#Hint.Text", t("Everybody on this island hears the song you pick, again and again.")).set("#Quiet.Text", t("Off for me")).set("#Stop.Visible", true).set("#Stop.Text", t("Stop"));
+        ui.set("#Ours.Visible", true).set("#Ours.Text", t("Our own songs")).set("#Now.Text", t("Now playing:") + " By the Campfire").set("#Hint.Text", t("Everybody on this island hears the song you pick, again and again.")).set("#Quiet.Text", t("Off for me")).set("#Stop.Visible", true).set("#Stop.Text", t("Stop"));
         String[][] songs = {{"By the Campfire", "Night"}, {"Morning Breeze", "Sunny"}, {"Journeyman's Quest", "Adventure"}, {"Stars Above the Campfire", "Night"}, {"Sungleam Lagoon", "Sea"}, {"Kweebec Village, Night", "Village"}, {"Snowfall", "Winter"}};
         for (int i = 0; i < songs.length; i++) {
             String r = row("#Rows", i, "IslandSettingsRow");
@@ -215,6 +215,18 @@ public class PagePreviews {
             if (i > 0) key(r, "#A", "Play", false);
         }
         save("39 music");
+        open("OurSongsPage");   // Pull #43
+        ui.set("#PageTitle.Text", t("Our own songs")).set("#Hint.Text", t("Players hear only the songs that are on. They take turns, with a pause in between.")).set("#Status.Text", t("Only you hear it now. You can close this menu.")).set("#Folder.Text", t("New song: put the .ogg file in this folder, then restart the server.") + "\n" + "C:\\HytaleServerTest\\Songs" + "\n" + t("Can't be played:") + " My_Song.mp3");
+        String[][] ours = {{"The Floating Isles", "2:17", "Everywhere"}, {"Clockwork Waltz", "2:10", "Everywhere"}, {"Gears Turning", "2:02", "Lobby"}, {"Carousel", "2:00", "Market"}, {"Golden Morning Full", "1:55", "Everywhere"}, {"Lantern Night Full", "2:24", "Everywhere"}, {"Midnight Gate Full", "2:05", "Everywhere"}, {"Open Sky Full", "2:26", "Everywhere"}};
+        for (int i = 0; i < ours.length; i++) {
+            String r = row("#Rows", i, "IslandSettingsRow");
+            ui.set(r + "#Name.Text", ours[i][0]).set(r + "#Info.Text", ours[i][1] + "  |  " + t("Plays:") + " " + t(ours[i][2]));
+            gear(r, i == 0 || i == 3);
+            key(r, "#A", i == 1 ? "Stop" : "Listen", false);
+            key(r, "#B", "Other place", false);
+            key(r, "#C", i == 0 || i == 3 ? "Turn off" : "Turn on", i == 0 || i == 3);
+        }
+        save("43 our songs");
         for (boolean own : new boolean[]{true, false}) {
             open("IslandInfoPage");
             ui.set("#PageTitle.Text", "Cloudhaven").set("#Book.Visible", true).set("#Film.Visible", true).set("#Who.Visible", own).set("#Vote.Visible", !own);

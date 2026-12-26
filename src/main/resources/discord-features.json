@@ -959,6 +959,19 @@
      "state": "ok"
     },
     {
+     "icon": "🎼",
+     "en": {
+      "name": "Our own songs",
+      "text": "Songs made for The Floating Isles. They take turns while you play, and some places get their own."
+     },
+     "fr": {
+      "name": "Nos propres chansons",
+      "text": "Des chansons faites pour The Floating Isles. Elles jouent à tour de rôle, et certains endroits ont la leur."
+     },
+     "since": "0.33.0",
+     "state": "soon"
+    },
+    {
      "icon": "🦋",
      "en": {
       "name": "Leaves and butterflies",
