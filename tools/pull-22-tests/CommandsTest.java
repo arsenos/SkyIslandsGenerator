@@ -114,6 +114,7 @@ public class CommandsTest {
 
     public static void main(String[] args) throws Exception {
         roots();
+        for (AbstractCommand c : new ArrayList<>(ROOTS.values())) FrenchCommands.name(c);   // Pull #31: /i carte works too
         // the ones that were refused before Dec 25
         for (String ok : new String[]{"title clear", "title Sky Lord", "title", "stats Sam", "stats", "market shop 3", "market shop",
                 "iadmin market release 3", "iadmin tier Sam vip", "iadmin tier Sam", "iadmin mute Sam 10",
