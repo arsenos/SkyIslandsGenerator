@@ -45,6 +45,7 @@ Sam's rules, Dec 25, 2026. They win over older notes.
 | [finds/other-mods.md](finds/other-mods.md) | What the installed mods do and how we may use them | everything reached by reflection |
 | [finds/build-tests.md](finds/build-tests.md) | Build, tests, joining the test copy with the real game, looking a name up fast, decompiling | `tools/pull-22-tests`, `build.gradle` |
 | [finds/models-blender.md](finds/models-blender.md) | Blockbench, Blender, limits of a `.blockymodel` | models in `src/main/resources/Common` |
+| [finds/prefabs-scenes.md](finds/prefabs-scenes.md) | Prefab files, turns, big blocks, the list of all 10,733 item names, realistic scene drawings, blocks for our palette, pristine cyberpunk | tools in `C:\SkyIslandsScenes`, not in the repo |
 | [friend-from-zip/README-FROM-A-FRIEND.md](friend-from-zip/README-FROM-A-FRIEND.md) | Notes from a friend's zip (Dec 25, 2026). **From a friend, not checked.** Notes only, nothing run | nothing yet |
 
 ## Marks

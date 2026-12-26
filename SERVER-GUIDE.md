@@ -9,7 +9,7 @@ The current player list is `src/main/resources/discord-features.json` (English a
 - **Players** use `/i` for almost everything, and `/i help` lists the commands. The I key opens the same menu.
 - **Staff** use `/iadmin`. Moderators also have `/mod`.
 - **Market** commands are `/market`.
-- **Islands:** one licence makes one island, up to 800 blocks wide. The feature list says players wait 5 to 10 minutes between islands. The older notes below say 10.
+- **Islands:** one licence makes one island, up to 800 blocks wide for Starter, 1000, 1200 and 1400 for the next three ranks, 3000 for admins. The feature list says players wait 5 to 10 minutes between islands. The older notes below say 10.
 - **Survival world:** the feature list says it resets on Sunday evening, Québec time. The older notes below say Monday 00:00 UTC.
 
 The sections marked as batch or Pull #14 and older are history. They describe old commands such as `/island` and `/island create`. The sections "Ops lockdown", "Kick and ban", "Performance" and "Crash restarts, backups, ports" at the end are still the operator's checklist.
@@ -408,7 +408,7 @@ Restart the server after editing config.json.
 
 ## Ops lockdown (do this before opening)
 
-Ops get every permission: no island limit, 1500-wide islands, and they bypass every protection.
+Ops get every permission: no island limit, 3000-wide islands, and they bypass every protection.
 Only you should be op.
 
 1. Check who is op: they are listed in `permissions.json` in the server folder. Remove anyone else in the server console with `op remove <name>` (type `/help op` if that name differs on your version).

@@ -44,3 +44,4 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 - `--auth-mode insecure` starts fine, but the normal game refuses it: "Server requires development mode which is not supported in this build". **[game]**
 - So a real game only joins with `--auth-mode authenticated`, as `C:\SkyIslandsTestRun\run-sam.sh` does, on `--bind 127.0.0.1`. That server needs its own login: `/auth status` shows it, `/auth login device` starts it, and Sam approves it himself. **[jar]**
 - Pretend players still need `--auth-mode offline` (`run.sh`). **[server]**
+- **The daily restart at 5:00 is on in the test copy too** (`social.json`, `dailyRestartEnabled`): a long run over the night stops there. **[server]**

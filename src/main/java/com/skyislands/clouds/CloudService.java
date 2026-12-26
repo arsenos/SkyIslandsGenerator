@@ -538,7 +538,11 @@ public final class CloudService {
                 // quick reject: the whole island is far below or above the cloud
                 if (y - clearY > plot.topElevationY() + 120 || y + clearY < plot.topElevationY() - 160) continue;
                 try {
-                    var sh = com.skyislands.worldgen.ShaperCache.get(plot);
+                    var sh = com.skyislands.worldgen.ShaperCache.ready(plot);
+                    if (sh == null) {   // Pull #37: still being calculated: no cloud there for now
+                        com.skyislands.worldgen.ShaperCache.warm(plot);
+                        return false;
+                    }
                     for (double ox = -clearXZ; ox <= clearXZ; ox += step) {
                         for (double oz = -clearXZ; oz <= clearXZ; oz += step) {
                             var col = sh.column((int) (x + ox), (int) (z + oz));

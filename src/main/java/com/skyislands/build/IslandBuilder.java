@@ -38,15 +38,13 @@ import java.util.logging.Level;
  *  2. pre-load a 5x5 chunk area around the spawn point so the owner lands on solid ground.
  *
  * Work is cut into 32x32x32 chunk sections, loaded a few sections ahead. Every 40 ms we hand the world thread a slice of
- * work capped at {@link #BUDGET_NANOS}, so the server keeps ticking. One island at a time (builds and
+ * work, as big as {@link BuildPace} allows (at most 12 ms, less on a busy server, none when it can't keep up), so the server keeps ticking. One island at a time (builds and
  * deletes share this queue), server-wide.
  */
 public final class IslandBuilder {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static final long TICK_MS = 40;
-    /** World-thread time per slice. 12 ms every 40 ms leaves the world thread most of each tick. */
-    private static final long BUDGET_NANOS = TimeUnit.MILLISECONDS.toNanos(12);
     /** Sections whose chunk load is requested ahead of the one being worked on. */
     private static final int PREFETCH_SECTIONS = 8;
     /** Wait this long after a claim before looking for existing chunks, so any chunk that was
@@ -132,6 +130,7 @@ public final class IslandBuilder {
         if (isQueued(plot.id())) {
             return;
         }
+        ShaperCache.warm(plot);   // Pull #37: the shape is ready before anything in the world asks for it
         int ahead = queueSize();
         Job job = new Job(world, plot, onDone, false);
         queue.add(job);
@@ -293,6 +292,9 @@ public final class IslandBuilder {
         List<Section> sweep = List.of();
         int roundWiped;
         int extraRounds;
+        /** Pull #37 */
+        final BuildPace pace = new BuildPace();
+        long startedAt;
 
         Job(World world, IslandPlot plot, Consumer<IslandPlot> onDone, boolean clear) {
             this.clear = clear;
@@ -439,6 +441,11 @@ public final class IslandBuilder {
                 LOG.at(Level.INFO).log("[SkyIslands] " + plot.id() + ": filled " + staleColumns + " old empty chunk column(s) live");
             }
             boolean done = sections != null && sectionIndex >= sections.size();
+            if (done && startedAt > 0) {
+                LOG.at(Level.INFO).log("[SkyIslands] " + plot.id() + " (" + plot.islandWidth() + " wide) " + (clear ? "deleted" : "made") + " in "
+                        + (System.nanoTime() - startedAt) / 1_000_000_000L + " s; " + pace.report());
+                startedAt = 0;
+            }
             if (done && fluidsWiped > 0 && !fluidLogged) {
                 fluidLogged = true;
                 LOG.at(Level.INFO).log("[SkyIslands] " + plot.id() + ": removed " + fluidsWiped + " block(s) of old water/lava");
@@ -448,8 +455,19 @@ public final class IslandBuilder {
 
         /** Runs on the world thread. */
         void step() {
+            long from = System.nanoTime(), step = world.getTickStepNanos(), tick = world.getTick();
+            if (startedAt == 0 && sectionIndex == 0) startedAt = from;
+            long budget = pace.next(world.getBufferedTickLengthMetricSet().getLastValue(), step, tick, from);
+            if (budget == 0) return;
+            try {
+                step(from + budget, pace.ahead(PREFETCH_SECTIONS, step));
+            } finally {
+                pace.spent(tick, System.nanoTime() - from);
+            }
+        }
+
+        private void step(long deadline, int prefetch) {
             ChunkStore chunkStore = world.getChunkStore();
-            long deadline = System.nanoTime() + BUDGET_NANOS;
             while (System.nanoTime() < deadline && sectionIndex < sections.size()) {
                 Section s = sections.get(sectionIndex);
                 if (ref == null || !ref.isValid()) {
@@ -462,7 +480,7 @@ public final class IslandBuilder {
                     }
                     // Ask for the next few sections now, so they load/generate while we work on this one
                     // (before, each section cost at least one extra 50 ms round-trip just to load).
-                    for (int i = sectionIndex + 1; i < sections.size() && i <= sectionIndex + PREFETCH_SECTIONS; i++) {
+                    for (int i = sectionIndex + 1; i < sections.size() && i <= sectionIndex + prefetch; i++) {
                         Section n = sections.get(i);
                         if (!ahead.containsKey(n) && !n.equals(s)) {
                             ahead.put(n, chunkStore.getChunkSectionReferenceAtBlockAsync(n.x0, n.y0, n.z0, SECTION_LOAD_FLAGS));

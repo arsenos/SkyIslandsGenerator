@@ -74,3 +74,7 @@
 - One see-through wall against a bright sky is hard to see: use solid bars, and make them thicker further away (0.3 at 30 blocks, 3 at 300). Drawn with `BorderPreview.java`. **[outside]**
 - Quick look in the game, for an operator: `/debug shape cube`. **[jar]**
 - **Setting a block to empty leaves its water or lava:** that lives in a `FluidSection` of its own. Clear both (`fluids.setFluid(x, y, z, 0, (byte) 0)`), and look again after a while: what's left flows on. See `build/IslandBuilder`, `build/OldWater`. **[server]**
+- **How busy a world is:** `world.getBufferedTickLengthMetricSet().getLastValue()` = nanoseconds of real work in the last tick, our `world.execute` jobs included, the waiting between ticks not. `getTickStepNanos()` = what a tick may take (33 ms). See `build/BuildPace`. **[server]**
+- **The game already limits how much land a player loads** (`ChunkTracker`: sections per second and per tick, for each player). Walking over land cost 1 to 4 ms of 33 a tick, so nothing of ours has to slow it. **[server]**
+- The builder fills only the land that was already saved. The rest of a new island is made by the world generator when somebody comes near. Deleting goes through all of it: 33 minutes for 3000 wide. **[server]**
+- An entity can only be put in land that is loaded: load it first (`PortalFrames.ensureLoaded`). **[server]**

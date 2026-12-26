@@ -5,10 +5,10 @@ public final class SkyGrid {
     public static final int TILE_SIZE = 100;
     /** Hard cap for any island. */
     public static final int MAX_ISLAND_WIDTH = 3000;
-    /** Biggest width for NEW islands (everyone, admins included). Old, bigger islands keep their size via MAX_ISLAND_WIDTH. */
-    public static final int MAX_NEW_ISLAND_WIDTH = 1000;
+    /** Biggest width for NEW islands of players, whatever their rank (Pull #37: 1400, before 1000). Old, bigger islands keep their size via MAX_ISLAND_WIDTH. */
+    public static final int MAX_NEW_ISLAND_WIDTH = 1400;
     /** Admins (ops / skyislands.unlimited) may create up to this; config adminMaxWidth. */
-    public static volatile int ADMIN_MAX_ISLAND_WIDTH = 1500;
+    public static volatile int ADMIN_MAX_ISLAND_WIDTH = 3000;
     /** Cap for islands players create themselves (building is done live, so bigger = slower). */
     public static volatile int MAX_PLAYER_ISLAND_WIDTH = 500;
     public static final int MIN_ISLAND_WIDTH = 60;

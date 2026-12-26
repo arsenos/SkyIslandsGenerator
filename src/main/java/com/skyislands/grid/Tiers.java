@@ -23,9 +23,9 @@ public final class Tiers {
 
     private static volatile List<Tier> tiers = List.of(
             new Tier("starter", 800, 1, 1),
-            new Tier("tier2", 650, 4, 2),
-            new Tier("tier3", 800, 5, 3),
-            new Tier("tier4", 1000, 8, 4));
+            new Tier("tier2", 1000, 4, 2),
+            new Tier("tier3", 1200, 5, 3),
+            new Tier("tier4", 1400, 8, 4));
 
     private Tiers() {}
 
