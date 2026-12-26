@@ -97,6 +97,37 @@ public final class AnimalEggs {
         return String.join(", ", ALL.stream().map(Animal::name).toList());
     }
 
+    /** Pull #38: an egg in the shop: the animal's English name and the item. */
+    public record Egg(@Nonnull String name, @Nonnull String item) {
+    }
+
+    /** Pull #38: the eggs whose animal and item this server has. */
+    @Nonnull
+    public static List<Egg> onSale() {
+        List<Egg> out = new ArrayList<>();
+        for (Animal a : ALL) if (role(a) != null && Item.getAssetMap().getAsset(a.item()) != null) out.add(new Egg(a.name(), a.item()));
+        return out;
+    }
+
+    /** Pull #38: one more of this egg fits in the bag. World thread. */
+    public static boolean room(@Nonnull Ref<EntityStore> ref, @Nonnull Egg egg) {
+        Player p = ref.getStore().getComponent(ref, Player.getComponentType());
+        return p != null && p.getInventory() != null && p.getInventory().getCombinedHotbarFirst().canAddItemStack(new ItemStack(egg.item(), 1));
+    }
+
+    /** Pull #38: puts one bought egg in the bag; false when it isn't there. World thread. */
+    public static boolean sell(@Nonnull Ref<EntityStore> ref, @Nonnull Egg egg) {
+        Animal a = byName(egg.name());
+        return a != null && give(ref, a, 1);
+    }
+
+    /** Pull #38: how many of this egg are in the bag. World thread. */
+    public static int have(@Nonnull Ref<EntityStore> ref, @Nonnull Egg egg) {
+        Player p = ref.getStore().getComponent(ref, Player.getComponentType());
+        return p == null || p.getInventory() == null ? 0
+                : p.getInventory().getCombinedHotbarFirst().countItemStacks(s -> egg.item().equals(s.getItemId()));
+    }
+
     /** The animals this server doesn't have, for /iadmin egg list. */
     @Nonnull
     public static List<String> missing() {

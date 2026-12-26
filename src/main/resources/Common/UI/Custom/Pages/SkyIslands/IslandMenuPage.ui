@@ -96,6 +96,7 @@ Group #Frame {
     $S.@PurpleKey #Market { @Text = "Market island"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #Survival { @Text = "Survival world"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #GoHome { @Text = "Go home"; @Anchor = (Left: 74, Width: 420); }
+    $S.@PurpleKey #Surprise { @Text = "Surprise visit"; @Anchor = (Left: 74, Width: 420); }
     // admins only
   }
 
@@ -113,6 +114,7 @@ Group #Frame {
         Label #VotingTitle { Anchor: (Height: 40, Bottom: 6); Text: "Voting"; Style: (...$S.@SectionLabel, FontSize: 18, HorizontalAlignment: Center); }
         $S.@CopperKey #Vote { @Text = "Vote for this island"; @Anchor = (Width: 283); }
         $S.@CopperKey #Top { @Text = "Top islands"; @Anchor = (Width: 283); }
+        $S.@CopperKey #Contest { @Text = "Weekly contest"; @Anchor = (Width: 283); }
       }
       Group {
         LayoutMode: Top;
@@ -136,7 +138,7 @@ Group #Frame {
     Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallTealKey #MarketHelp { @Text = "Market guide"; @Anchor = (Width: 283); } $S.@SmallTealKey #Discord { @Text = "Our Discord"; @Anchor = (Width: 283); } }
     Group { Anchor: (Height: 8); }
     $S.@TealKey #Commands { @Text = "All commands"; @Anchor = (Left: 74, Width: 420); }
-    $S.@RedKey #Report { @Text = "Report a player"; @Anchor = (Left: 74, Width: 420); }
+    $S.@RedKey #Report { @Text = "Report a problem"; @Anchor = (Left: 74, Width: 420); }
   }
 
   Group #Page4 {

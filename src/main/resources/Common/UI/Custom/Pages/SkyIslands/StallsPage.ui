@@ -15,7 +15,11 @@ Group #Frame {
 
     Label #PageTitle { Anchor: (Height: 34); Text: "Market stalls"; Style: $S.@TitleLabel; }
     $S.@GearRule { @Anchor = (Bottom: 4); }
-    Group { Anchor: (Height: 40, Bottom: 8); Group { Anchor: (Width: 340, Height: 36); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); Label #Count { Anchor: (Full: 0); Style: (...$S.@ValueLabel, HorizontalAlignment: Center); } } }
+    Group {
+      Anchor: (Height: 48, Bottom: 4);
+      Group { Anchor: (Width: 340, Height: 36); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); Label #Count { Anchor: (Full: 0); Style: (...$S.@ValueLabel, HorizontalAlignment: Center); } }
+      $S.@SmallTealKey #Eggs { @Text = "Animal eggs"; @Anchor = (Right: 0, Top: 0, Width: 250); }   // Pull #38: the egg shop
+    }
     Label #Status { Anchor: (Height: 44, Bottom: 6); Style: (...$S.@HintWrapLabel, TextColor: $S.@Title, HorizontalAlignment: Center, VerticalAlignment: Center); Visible: false; }
     Label #Empty { Anchor: (Height: 120); Style: (...$S.@HintWrapLabel, FontSize: 18, TextColor: $S.@Name, HorizontalAlignment: Center, VerticalAlignment: Center); Visible: false; }
     Group #Rows {

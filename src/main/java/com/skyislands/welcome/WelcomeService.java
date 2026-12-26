@@ -347,8 +347,13 @@ public final class WelcomeService {
             Path fr = rulesFile.resolveSibling("rules-fr.txt");
             if (!Files.exists(fr)) Files.write(fr, List.of(DEFAULT_RULES_FR), StandardCharsets.UTF_8);
             // Pull #15 (item 13): the picture frame rule goes into files written by older versions too
-            addRuleLine(rulesFile, "14. Picture frames", "13.", DEFAULT_RULES);
-            addRuleLine(fr, "14. Cadres photo", "13.", DEFAULT_RULES_FR);
+            addRuleLine(rulesFile, "14. Picture frames", "picture frames", "13.", DEFAULT_RULES);
+            addRuleLine(fr, "14. Cadres photo", "cadres photo", "13.", DEFAULT_RULES_FR);
+            // Pull #38: the voice chat rule (Sam picked the words), and Partner is called Ally since Pull #31
+            addRuleLine(rulesFile, "Voice chat:", "voice chat", "Rollbacks:", DEFAULT_RULES);
+            addRuleLine(fr, "Chat vocal :", "chat vocal", "Retours en arrière :", DEFAULT_RULES_FR);
+            swapRuleLine(rulesFile, "Partners: building in the gap between two islands needs both owners to agree with /i partner.", "Allies:", DEFAULT_RULES);
+            swapRuleLine(fr, "Partenaires : construire dans l'espace entre deux îles demande l'accord des deux propriétaires avec /i partner.", "Alliés :", DEFAULT_RULES_FR);
         } catch (IOException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not create rules.txt / rules-fr.txt");
         }
@@ -356,16 +361,14 @@ public final class WelcomeService {
 
     /**
      * Pull #15 (item 13): adds the default line starting with {@code key} after the line starting with
-     * {@code after} (or after the last numbered server rule) when the file has no line with that start yet.
+     * {@code after} (or after the last numbered server rule) when no line of the file has {@code word} in it yet.
      */
-    private static void addRuleLine(Path file, String key, String after, String[] defaults) throws IOException {
+    static void addRuleLine(Path file, String key, String word, String after, String[] defaults) throws IOException {
         if (!Files.exists(file)) return;
         String line = null;
         for (String d : defaults) if (d.startsWith(key)) line = d;
         if (line == null) return;
         List<String> cur = new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8));
-        String keyLow = key.toLowerCase(java.util.Locale.ROOT);
-        String word = keyLow.substring(keyLow.indexOf(' ') + 1);   // "picture frames" / "cadres photo"
         for (String l : cur) if (l.toLowerCase(java.util.Locale.ROOT).contains(word)) return;
         int at = -1;
         for (int i = 0; i < cur.size(); i++) if (cur.get(i).strip().startsWith(after)) at = i;
@@ -379,7 +382,23 @@ public final class WelcomeService {
         if (at < 0) cur.add(line);
         else cur.add(at + 1, line);
         Files.write(file, cur, StandardCharsets.UTF_8);
-        LOG.at(Level.INFO).log("[SkyIslands] Added the picture frame rule to " + file.getFileName());
+        LOG.at(Level.INFO).log("[SkyIslands] Added the rule about " + word + " to " + file.getFileName());
+    }
+
+    /** Pull #38: puts the default line starting with {@code key} in the place of an old default line, if nobody changed that one. */
+    static void swapRuleLine(Path file, String old, String key, String[] defaults) throws IOException {
+        List<String> cur = new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8));
+        for (String d : defaults) {
+            if (!d.startsWith(key)) continue;
+            boolean[] hit = {false};
+            cur.replaceAll(l -> {
+                if (!l.strip().equals(old)) return l;
+                hit[0] = true;
+                return d;
+            });
+            if (hit[0]) Files.write(file, cur, StandardCharsets.UTF_8);
+            return;
+        }
     }
 
     // ------------------------------------------------------------------ persistence

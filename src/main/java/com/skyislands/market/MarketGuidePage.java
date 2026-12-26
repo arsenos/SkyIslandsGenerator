@@ -56,7 +56,8 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
                         "1. Va sur l'île du marché et ouvre le coffre d'un kiosque, ou tape /market shop quand tu es devant.",
                         "2. Le menu montre chaque objet, son prix et combien il en reste.",
                         "3. Acheter 1 prend un objet et te le donne tout de suite. Garde une case libre.",
-                        "4. Tous les kiosques, dans Mon kiosque, montre ceux qui sont loués.")));
+                        "4. Tous les kiosques, dans Mon kiosque, montre ceux qui sont loués. Œufs d'animaux, sur la même page, en vend pour ton île.",
+                        "5. Des pièces ? Tu en reçois avec la récompense du jour, les primes du ciel et tes propres ventes.")));
         return List.of(
                 new Topic("Rent a stall", List.of(
                         "1. Go to the market island with /i market.",
@@ -72,7 +73,8 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
                         "1. Go to the market island and open a stall's chest, or type /market shop when you stand at it.",
                         "2. The menu shows each item, its price and how many are left.",
                         "3. Buy 1 takes one item and gives it to you right away. Keep a slot free.",
-                        "4. All stalls, in My stall, shows every rented stall.")));
+                        "4. All stalls, in My stall, shows every rented stall. Animal eggs, on the same page, sells animals for your island.",
+                        "5. Need coins? You get some with the daily reward, with Sky Bounties and with your own sales.")));
     }
 
     private final PlayerRef player;

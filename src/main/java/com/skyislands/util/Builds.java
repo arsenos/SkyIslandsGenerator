@@ -55,6 +55,39 @@ public final class Builds {
         return all;
     }
 
+    /** Where a cell of a plan goes when the plan's front (south) looks to (fx, fz) instead: turned as a whole, not mirrored. */
+    public static int[] facing(int x, int z, int fx, int fz) {
+        for (int q = quarters(fx, fz); q > 0; q--) {
+            int t = x;
+            x = z;
+            z = -t;
+        }
+        return new int[]{x, z};
+    }
+
+    /** Quarter turns from south to (fx, fz), as the server counts them: south 0, east 1, north 2, west 3. */
+    public static int quarters(int fx, int fz) {
+        return fz > 0 ? 0 : fx > 0 ? 1 : fz < 0 ? 2 : 3;
+    }
+
+    /** How a block of a plan is turned when the whole plan looks to (fx, fz). */
+    public static int turn(int turn, int fx, int fz) {
+        return turn - turn % 4 + (turn % 4 + quarters(fx, fz)) % 4;
+    }
+
+    /** Pull #38: places a plan with turned blocks, its front to (fx, fz). False if a spot wasn't loaded. */
+    public static boolean putFacing(ChunkStore cs, int x, int y, int z, int fx, int fz, List<Cell> plan) {
+        boolean all = true;
+        for (Cell c : plan) {
+            int id = id(c.part());
+            if (id <= 0) continue;
+            int[] d = facing(c.x(), c.z(), fx, fz);
+            all &= PortalFrames.setAtIndex(cs, x + d[0], y + c.y(), z + d[1], id, turn(c.turn(), fx, fz))
+                    || PortalFrames.blockAt(cs, x + d[0], y + c.y(), z + d[1]) == id;
+        }
+        return all;
+    }
+
     /** True for a worked metal or gold block, or the dark face of a board: never part of the ground of an island. */
     public static boolean metal(int id) {
         if (id <= 0) return false;

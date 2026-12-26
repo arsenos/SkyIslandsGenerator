@@ -34,6 +34,13 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 - Things that wait for a player can be built on the test copy without one: put a class `extends SkyIslandsPlugin` in a copy of the jar, point `Main` in its `manifest.json` to it,
   load the sections, call the builder with reflection and write the blocks to a file. That found old gates stacked over the new one. Never commit it. **[ran]**
 
+- **The real lobby without a player (Pull #38):** a second test folder with the newest backup of the live server, hard links to `Assets.zip` and `HytaleServer.jar`, and a copy of the jar whose `anyPlayerNear` says yes.
+  Compare the blocks before and after: it found a board standing on its old self. With nobody online the land goes to sleep between two looks, so keep it loaded (`ensureLoaded` every 250 ms). Take webhook links out first. **[ran]**
+- A Java error in a plain test can be hidden (Hytale's logger takes the error output): start its `main` from a small class that catches and prints. **[ran]**
+
+## Discord bot (Pull #38)
+- `moderation/DiscordTickets`: gateway over `java.net.http.WebSocket`, intents 0, buttons and forms only. A private thread is type 12; who manages threads can see it. Form questions have at most 45 letters, 5 per form. `TicketsTest` plays Discord. **[ran]**, with the real Discord **[not tested]**
+
 ## Reading the server's log from the mod
 - Hytale's logger never reaches `java.util.logging` handlers. `HytaleLoggerBackend.subscribe(CopyOnWriteArrayList<LogRecord>)` adds every line of the
   whole server to that list, so give it a subclass whose `add` filters and keeps nothing (`checklist/ErrorTail`). `unsubscribe` at the stop. **[ran]** (ChecklistTest)

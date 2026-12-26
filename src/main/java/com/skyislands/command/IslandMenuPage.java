@@ -71,6 +71,8 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             new Entry("#StuckToo", "I'm stuck", "island unstuck"),
             new Entry("#Vote", "Vote for this island", "island vote"),
             new Entry("#Top", "Top islands", "island top"),
+            new Entry("#Contest", "Weekly contest", "island contest"),   // Pull #38
+            new Entry("#Surprise", "Surprise visit", "island surprise"),
             new Entry("#Bounties", "Sky Bounties", "island bounties"),
             new Entry("#BountyTop", "Bounty ranking", "island bountytop"),
             new Entry("#Achievements", "Achievements", "achievements"),
@@ -81,7 +83,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             new Entry("#MarketHelp", "Market guide", "market help"),
             new Entry("#Rules", "Server rules", "island rules"),
             new Entry("#Commands", "All commands", "island help"),
-            new Entry("#Report", "Report a player", "report"),   // Pull #28: opens its page
+            new Entry("#Report", "Report a problem", "report"),   // Pull #28: opens its page
             // Pull #22, item 7: the last commands that had no button
             new Entry("#Welcome", "Replay the arrival", "island welcome"),
             new Entry("#Discord", "Our Discord", "island discord"),

@@ -66,6 +66,22 @@ public final class ReportCommands {
         }
     }
 
+    /** Pull #38: /bug opens the page, /bug and some words send them. */
+    public static final class Bug extends AbstractPlayerCommand {
+        public Bug() {
+            super("bug", "Report a bug: /bug <what happened>");
+            setPermissionGroup(GameMode.Adventure);
+            com.skyislands.command.MultiWord.addTo(this, "Report a bug: /bug <what happened>", "reason", 40,
+                    (ctx, store, ref, sender, world, text) -> say(ctx, Reports.submitBug(sender, text, "", "")));
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef sender, @Nonnull World world) {
+            ReportPage.openBug(sender, ref, store);
+        }
+    }
+
     // ------------------------------------------------------------------ /reports
 
     static boolean denied(CommandContext ctx, PlayerRef p) {
@@ -101,6 +117,8 @@ public final class ReportCommands {
         say(ctx, "Report #" + r.id() + (r.open() ? " (open)" : " (closed by " + r.closedBy() + ")"));
         say(ctx, "  Reported: " + r.reported() + "   Reporter: " + r.reporter());
         say(ctx, "  Reason: " + r.reason());
+        if (!r.expected().isEmpty()) say(ctx, "  Expected: " + r.expected());
+        if (!r.again().isEmpty()) say(ctx, "  Again: " + r.again());
         say(ctx, "  Where: " + (r.world().isEmpty() ? "?" : r.world()) + " " + r.x() + " " + r.y() + " " + r.z());
         say(ctx, "  When: " + Reports.when(r.time()));
         if (!r.open() && !r.note().isEmpty()) say(ctx, "  Note: " + r.note());

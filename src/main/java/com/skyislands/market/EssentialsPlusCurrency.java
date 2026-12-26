@@ -19,8 +19,8 @@ import java.util.logging.Level;
  * null or fails. Only a Double counts as a done payment here. The futures finish on EssentialsPlus's own threads, not
  * on a world thread, so nothing here waits: the market waits through the futures (see MarketService).
  *
- * <p>{@link #enabled()} asks EssentialsPlus on every call, so it turns on or off while the server runs. Left at "none" by
- * default: Sam decides when buying opens.
+ * <p>{@link #enabled()} asks EssentialsPlus on every call, so it turns on or off while the server runs. Sam opened buying in
+ * Pull #38.
  */
 final class EssentialsPlusCurrency implements Currency {
 

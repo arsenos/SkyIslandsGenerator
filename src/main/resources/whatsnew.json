@@ -1,13 +1,19 @@
 {
-  "version": "0.28.0",
+  "version": "0.29.0",
   "en": [
-    "Higher ranks can make wider islands: 1000, 1200 and 1400 blocks. Starters keep 800.",
-    "The server makes and deletes islands more gently when many players are on.",
-    "Islands you already have don't change."
+    "Buying is open at the market! You get coins every day, for Sky Bounties and from your own sales.",
+    "Animal eggs: buy a cow, a horse and more for your island. Market stalls, Animal eggs, or /market eggs.",
+    "Weekly contest: a new theme every week. See it in the menu, Votes and rewards.",
+    "Surprise visit: a key under Explore takes you to an island picked by chance.",
+    "The lobby has new boards with a roof, lights and gears.",
+    "Found a bug? /bug tells the staff. A blue line now says which chat you talk in."
   ],
   "fr": [
-    "Les meilleurs rangs peuvent faire des îles plus larges : 1000, 1200 et 1400 blocs. Les débutants gardent 800.",
-    "Le serveur crée et supprime les îles plus doucement quand il y a beaucoup de joueurs.",
-    "Les îles que tu as déjà ne changent pas."
+    "Les achats sont ouverts au marché ! Tu reçois des pièces chaque jour, avec les primes du ciel et tes ventes.",
+    "Œufs d'animaux : achète une vache, un cheval et plus pour ton île. Kiosques du marché, Œufs d'animaux, ou /market eggs.",
+    "Concours de la semaine : un nouveau thème chaque semaine. Vois-le dans le menu, Votes et récompenses.",
+    "Visite surprise : une touche sous Explorer t'emmène sur une île choisie au hasard.",
+    "L'île de départ a de nouveaux panneaux avec un toit, des lumières et des engrenages.",
+    "Un bogue ? /bug avertit l'équipe. Une ligne bleue dit maintenant dans quel chat tu parles."
   ]
 }

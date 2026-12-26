@@ -303,7 +303,8 @@ public final class Bounties {
             if (ok) done++;
             boolean reward = e.reward != null && !e.reward.isBlank() && e.rewardAmount > 0 && (items == null || items.getAsset(e.reward) != null);
             sheet.goal(new com.skyislands.ui.Sheet.Goal(e.item, pretty(e.item), have(bag, e.item), e.amount, ok, e.points,
-                    reward ? e.reward : null, reward ? pretty(e.reward) : "", e.rewardAmount, "island turnin " + (i + 1)));
+                    reward ? e.reward : null, reward ? pretty(e.reward) : "", e.rewardAmount, "island turnin " + (i + 1),
+                    com.skyislands.market.MarketService.coins(com.skyislands.market.MarketService.bountyCoins(e.points))));
         }
         if (list.isEmpty()) return sheet.hint("No bounties are posted right now.");
         sheet.hint(!news.isEmpty() ? news : done == list.size() ? "You've done every bounty this week. New ones come on Monday."
@@ -402,7 +403,10 @@ public final class Bounties {
                 synchronized (Bounties.class) {
                     total = state.renown.getOrDefault(uuid, 0);
                 }
-                show(player, "Bounty complete! +" + gained + " Sky Renown (total " + total + ").");
+                long coins = com.skyislands.market.MarketService.bountyCoins(gained);   // Pull #38: there has to be a way to earn some
+                com.skyislands.market.MarketService.earn(player, coins, "a Sky Bounty");
+                show(player, coins > 0 ? "Bounty complete! +" + gained + " Sky Renown (total " + total + ") and " + com.skyislands.market.MarketService.coins(coins) + "."
+                        : "Bounty complete! +" + gained + " Sky Renown (total " + total + ").");
                 if (handed >= 1) announce(player.getUsername() + " completed " + (handed == 1 ? "a Sky Bounty" : handed + " Sky Bounties") + "!");
             } else if (missing.isEmpty()) {
                 show(player, "");

@@ -54,8 +54,35 @@ public final class VoteService {
     private static String lastOwner;
     private static int lastNumber;
     private static int lastVotes;
+    /** Pull #38: the themes, this week's, and the one of the week that had a winner last ("" = before there were themes). */
+    private static List<VoteTheme> themes = VoteTheme.DEFAULTS;
+    private static VoteTheme theme = VoteTheme.DEFAULTS.getFirst();
+    private static VoteTheme lastTheme;
 
     private VoteService() {
+    }
+
+    /** Pull #38: the theme of this week's contest. */
+    @Nonnull
+    public static VoteTheme theme() {
+        synchronized (LOCK) {
+            return theme;
+        }
+    }
+
+    /** Pull #38: the theme the last winner won with, or null. */
+    @Nullable
+    public static VoteTheme lastTheme() {
+        synchronized (LOCK) {
+            return lastPlotId == null ? null : lastTheme;
+        }
+    }
+
+    /** Pull #38: whole hours until the vote closes: Monday 00:00 UTC. At least 1. */
+    public static long hoursLeft() {
+        java.time.LocalDateTime now = java.time.LocalDateTime.now(ZoneOffset.UTC);
+        java.time.LocalDateTime monday = now.toLocalDate().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY)).atStartOfDay();
+        return Math.max(1, java.time.Duration.between(now, monday).toHours());
     }
 
     public static void install(@Nonnull JavaPlugin plugin, @Nonnull IslandService islandService) {
@@ -63,6 +90,7 @@ public final class VoteService {
         service = islandService;
         file = plugin.getDataDirectory().resolve("votes.json");
         synchronized (LOCK) {
+            themes = VoteTheme.load(plugin.getDataDirectory().resolve("contest-themes.json"));
             load();
         }
         checkWeek();
@@ -199,7 +227,9 @@ public final class VoteService {
                 lastOwner = winner.plot().ownerName();
                 lastNumber = winner.number();
                 lastVotes = winner.votes();
+                lastTheme = theme;
             }
+            theme = VoteTheme.next(themes, theme.en());
             votes.clear();
             week = newWeek != null ? newWeek : currentWeek();
             save();
@@ -208,6 +238,7 @@ public final class VoteService {
             broadcast("[Sky Islands] The weekly vote for " + closed + " is closed. The most beautiful island is "
                     + com.skyislands.social.Visits.labelOr(winner.plot(), winner.plot().ownerName() + "'s island #" + Math.max(1, winner.number())) + ", with "
                     + winner.votes() + " vote" + (winner.votes() == 1 ? "" : "s") + ". Voting for the new week is open: /i vote.");
+            newTheme();
             try {
                 Trophy.place(winner.plot());
                 com.skyislands.social.Achievements.grant(winner.plot().ownerUuid(),
@@ -217,6 +248,20 @@ public final class VoteService {
             }
         } else {
             log("Vote week " + closed + " closed with no votes.");
+            newTheme();
+        }
+    }
+
+    /** Pull #38: everyone online hears this week's theme. */
+    private static void newTheme() {
+        VoteTheme t = theme();
+        log("Contest theme of " + week() + ": " + t.en());
+        try {
+            for (PlayerRef p : Universe.get().getPlayers()) {
+                com.skyislands.social.Notice.TROPHY.show(p, "The theme of this week's contest: " + t.name(com.skyislands.social.Fr.isFrench(p)));
+            }
+        } catch (RuntimeException e) {
+            log("Could not tell the players the new theme: " + e);
         }
     }
 
@@ -236,10 +281,14 @@ public final class VoteService {
         votes.clear();
         week = currentWeek();
         lastPlotId = null;
+        lastTheme = null;
+        theme = themes.getFirst();
         if (file == null || !Files.exists(file)) return;
         try {
             JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
             if (root.has("week")) week = root.get("week").getAsString();
+            VoteTheme saved = root.has("theme") ? GSON.fromJson(root.get("theme"), VoteTheme.class) : null;
+            if (saved != null && saved.clean() != null) theme = saved.clean();
             JsonObject v = root.getAsJsonObject("votes");
             if (v != null) v.entrySet().forEach(e -> votes.put(e.getKey(), e.getValue().getAsString()));
             JsonObject lw = root.getAsJsonObject("lastWinner");
@@ -249,6 +298,8 @@ public final class VoteService {
                 lastOwner = lw.has("owner") ? lw.get("owner").getAsString() : "?";
                 lastNumber = lw.has("number") ? lw.get("number").getAsInt() : 1;
                 lastVotes = lw.has("votes") ? lw.get("votes").getAsInt() : 0;
+                VoteTheme won = lw.has("theme") ? GSON.fromJson(lw.get("theme"), VoteTheme.class) : null;
+                lastTheme = won == null ? null : won.clean();
             }
         } catch (IOException | RuntimeException e) {
             log("Could not read votes.json, starting fresh: " + e);
@@ -261,6 +312,7 @@ public final class VoteService {
         try {
             JsonObject root = new JsonObject();
             root.addProperty("week", week);
+            root.add("theme", GSON.toJsonTree(theme));
             JsonObject v = new JsonObject();
             votes.forEach(v::addProperty);
             root.add("votes", v);
@@ -271,6 +323,7 @@ public final class VoteService {
                 lw.addProperty("owner", lastOwner);
                 lw.addProperty("number", lastNumber);
                 lw.addProperty("votes", lastVotes);
+                if (lastTheme != null) lw.add("theme", GSON.toJsonTree(lastTheme));
                 root.add("lastWinner", lw);
             }
             Files.createDirectories(file.getParent());

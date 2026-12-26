@@ -132,7 +132,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
                 : "Buying opens soon. Prices are shown so you can plan.";
         else {
             long bal = MarketService.cachedBalance(player.getUuid());   // Pull #22: never waits on the payment system
-            hint = fr ? "Prix à l'unité. Les ventes restent ouvertes même quand le vendeur est absent." + (bal >= 0 ? "  Ton solde : " + cur.format(bal) + "." : "")
+            hint = fr ? "Prix à l'unité. Les ventes restent ouvertes même quand le vendeur est absent." + (bal >= 0 ? "  Ton solde : " + com.skyislands.social.Fr.text(player, cur.format(bal)) + "." : "")
                     : "Prices are per item. Sales are open even when the owner is away." + (bal >= 0 ? "  Your balance: " + cur.format(bal) + "." : "");
         }
         cmd.set("#ShopHint.Text", fr ? com.skyislands.command.FrenchCommands.in(hint) : hint);
@@ -158,7 +158,7 @@ final class MarketShopPage extends InteractiveCustomUIPage<MarketShopPage.Data> 
             cmd.append("#Rows", ROW_UI);
             cmd.set(row + " #Name.Text", com.skyislands.ui.Clock.name(player, o.item, MarketService.pretty(o.item)));   // Pull #24: in the player's language
             cmd.set(row + " #Icon.ItemId", com.skyislands.ui.Clock.item(o.item));   // Pull #24: the item's own picture
-            cmd.set(row + " #Price.Text", cur.format(o.price));
+            cmd.set(row + " #Price.Text", com.skyislands.social.Fr.text(player, cur.format(o.price)));
             cmd.set(row + " #Stock.Text", o.stock < 0 ? "?" : o.stock == 0 ? (fr ? "Épuisé" : "Sold out") : String.valueOf(o.stock));
             boolean canBuy = !own && cur.enabled() && o.stock != 0;
             cmd.set(row + " #Buy.Visible", !own);

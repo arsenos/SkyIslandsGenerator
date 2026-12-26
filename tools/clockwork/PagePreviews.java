@@ -169,6 +169,7 @@ public class PagePreviews {
         save("titles");
 
         open("ReportPage");
+        tab("#TabPlayer", true);
         ui.set("#Hint.Text", t("Only the staff sees it. Pick a player, or type the name of someone who left.")).set("#NameInput.Value", "Tomo").set("#ReasonInput.Value", fr ? "A cassé ma ferme" : "Broke my farm");
         String[] on = {"CloudBaker", "Miri", "Tomo"};
         for (int i = 0; i < on.length; i++) {
@@ -203,6 +204,46 @@ public class PagePreviews {
         if (fr) return;
         open("LanguagePage");
         save("language");
+    }
+
+    /** Pull #38: the egg shop, a bug report, the weekly contest. */
+    static void new38() throws IOException {
+        for (boolean here : new boolean[]{true, false}) {
+            open("EggShopPage");
+            String[][] egg = {{"Chicken Egg", "40"}, {"Rabbit Egg", "40"}, {"Goat Egg", "80"}, {"Pig Egg", "80"}, {"Sheep Egg", "80"}, {"Cow Egg", "100"}, {"Horse Egg", "200"}};
+            ui.set("#Hint.Text", t("Right click with an egg on your island, and the animal comes out.")).set("#Money.Text", fr ? "Ton solde : 135 pièces" : "Your balance: 135 coins");
+            ui.set("#StatusText.Text", here ? "" : t("Go to the market island to buy an egg.")).set("#Go.Visible", !here);
+            for (int i = 0; i < egg.length; i++) {
+                String r = row("#Rows", i, "MarketOfferRow");
+                ui.set(r + "#Name.Text", t(egg[i][0])).set(r + "#Price.Text", egg[i][1] + (fr ? " pièces" : " coins")).set(r + "#Stock.Text", i == 1 ? "2" : "").set(r + "#Icon.ItemId", "Food_Egg").set(r + "#Buy.Text", t("Buy 1"));
+                if (!here) ui.state(r + "#Buy", "Disabled");
+            }
+            save(here ? "38 eggs" : "38 eggs from afar");
+        }
+        open("ReportPage");
+        tab("#TabBug", true);
+        ui.set("#Player.Visible", false).set("#Bug.Visible", true).set("#Send.Visible", false).set("#SendBug.Visible", true);
+        ui.set("#Hint.Text", t("Something in the game is broken? Tell us. Where you stand and the time go along by themselves."));
+        ui.set("#WhatInput.Value", fr ? "Mon ballon a traversé l'île" : "My balloon flew through the island");
+        save("38 bug");
+        open("SheetPage");
+        ui.set("#PageTitle.Text", t("Weekly contest")).set("#Hint.Visible", true).set("#Hint.Text", t("A new theme every week. Vote for the island that shows it best.")).set("#Go.Visible", true).set("#Go.Text", t("Islands to visit")).set("#SignTrophy.Visible", true);
+        String[][] rows = {{"H", "This week's theme"}, {"G", fr ? "Ville mécanique" : "Clockwork city", fr ? "finit dans 3 jours" : "ends in 3 days"},
+                {"R", fr ? "Des engrenages, des tuyaux et des tours qui ne dorment jamais." : "Gears, pipes and towers that never sleep.", ""}, {"H", "Ahead right now"},
+                {"P", "1. Miri", "4 votes"}, {"P", "2. Tomo", "2 votes"}, {"H", "Last winner"}, {"G", fr ? "Miri (île n° 1) a gagné la semaine 2026-W51 avec 3 votes." : "Miri's island #1 won 2026-W51 with 3 votes.", ""}, {"R", fr ? "Son thème : Port hanté" : "Its theme: Haunted harbor", ""}};
+        for (int i = 0; i < rows.length; i++) {
+            String[] x = rows[i];
+            if (x[0].equals("H")) ui.set(row("#Rows", i, "SheetHead") + "#Title.Text", t(x[1]));
+            else if (x[0].equals("P")) {
+                String r = row("#Rows", i, "SheetPerson");
+                ui.set(r + "#Name.Text", x[1]).set(r + "#Right.Text", x[2]);
+            } else {
+                String r = row("#Rows", i, "SheetRow");
+                ui.set(r + "#Text.Text", x[1]).set(r + "#Right.Visible", true).set(r + "#Right.Text", x[2]);
+                if (x[0].equals("G")) ui.set(r + "#GemTeal.Visible", false).set(r + "#GemGold.Visible", true);
+            }
+        }
+        save("38 contest");
     }
 
     static void market() throws IOException {
@@ -645,10 +686,11 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         open("SheetPage");
         ui.set("#PageTitle.Text", t("Sky Bounties")).set("#Hint.Visible", true).set("#Hint.Text", t("New ones every Monday. Carry the items in your hotbar or bag, then press Hand in."));
         ui.set("#Goal.Visible", true).set("#Goal #Progress #Bar.Value", 0.333).set("#GoalText.Text", "1 / 3").set("#Go.Visible", true).set("#Go.Text", t("Hand in items"));
-        String[][] g = {{"Food_Bread", "Bread", "32", "32", "50", "Tool_Pickaxe_Iron", "1"}, {"Rock_Stone_Cobble_Stairs", "Cobblestone Stairs", "12", "64", "80", "", ""}, {"Container_Bucket", "Bucket", "0", "2", "25", "Food_Bread", "8"}};
+        String[][] g = {{"Food_Bread", "Bread", "32", "32", "50", "Tool_Pickaxe_Iron", "1"}, {"Rock_Stone_Cobble_Stairs", "Cobblestone Stairs", "12", "64", "80", "", ""}, {"Container_Bucket", "Bucket", "0", "2", "25", "Food_Bread", "8"}};   // Pull #38: with coins
         for (int i = 0; i < 3; i++) {
             String r = row("#Rows", i, "SheetGoal");
             ui.set(r + "#Icon.ItemId", g[i][0]).set(r + "#Name.Text", g[i][1]).set(r + "#Count.Text", g[i][2] + " / " + g[i][3]).set(r + "#Points.Text", fr ? "+" + g[i][4] + " de renommée" : "+" + g[i][4] + " Sky Renown");
+            ui.set(r + "#Coins.Visible", true).set(r + "#Coins.Text", fr ? "+" + 5 * Integer.parseInt(g[i][4]) + " pièces" : "+" + 5 * Integer.parseInt(g[i][4]) + " coins");
             ui.set(r + "#Progress #Bar.Value", Double.parseDouble(g[i][2]) / Double.parseDouble(g[i][3]));
             if (i == 0) ui.set(r + "#Done.Visible", true).set(r + "#Done.Text", t("Done"));
             else if (!g[i][5].isEmpty()) ui.set(r + "#Reward.Visible", true).set(r + "#RewardText.Text", "x" + g[i][6]).set(r + "#RewardIcon.ItemId", g[i][5]);
@@ -771,6 +813,7 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         pages.put("chests", PagePreviews::chests);
         pages.put("language", PagePreviews::language);
         pages.put("market", PagePreviews::market);
+        pages.put("new38", PagePreviews::new38);
         pages.put("typed", PagePreviews::typed);
         pages.put("welcome", PagePreviews::welcome);
         pages.put("creator", PagePreviews::creator);

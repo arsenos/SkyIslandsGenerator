@@ -217,9 +217,14 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
         if (g.done()) {
             cmd.set(at + " #Done.Text", t("Done"));
             cmd.set(at + " #Done.Visible", true);
-        } else if (g.reward() != null) {
-            cmd.set(at + " #RewardText.Text", "x" + g.rewardAmount());
-            cmd.set(at + " #RewardIcon.ItemId", Clock.item(g.reward()));
+        } else if (g.reward() != null || !g.coins().isEmpty()) {
+            cmd.set(at + " #Coins.Text", t(g.coins()));   // Pull #38
+            if (g.reward() != null) {
+                cmd.set(at + " #RewardText.Text", "x" + g.rewardAmount());
+                cmd.set(at + " #RewardIcon.ItemId", Clock.item(g.reward()));
+            }
+            cmd.set(at + " #RewardText.Visible", g.reward() != null);
+            cmd.set(at + " #RewardIcon.Visible", g.reward() != null);
             cmd.set(at + " #Reward.Visible", true);
         }
         if (!g.done() && g.command() != null) {   // gold when there is enough, gray when not

@@ -95,6 +95,8 @@ public final class DailyReward {
         sheet.hint(today ? "You got today's reward. Come back tomorrow for the next one; a missed day starts over."
                 : "Your bag is full. Make room, then press Daily reward again.").progress(Math.min(streak, top), top);
         sheet.fact(com.skyislands.ui.Sheet.Sign.LOG, "Days in a row", String.valueOf(streak));
+        long coins = com.skyislands.market.MarketService.dayCoins();
+        if (coins > 0) sheet.fact(com.skyislands.ui.Sheet.Sign.MARKET, "Coins with each day's reward", com.skyislands.market.MarketService.coins(coins));
         for (int i = 0; i < top; i++) {
             Reward r = rewards.get(i);
             boolean got = i < streak, now = today && i == Math.min(streak, top) - 1;
@@ -133,7 +135,10 @@ public final class DailyReward {
         d.lastRewardDay = today;
         d.streak = streak;
         SocialStore.savePlayers();
-        Notice.GIFT.show(player, Lang.t(player, "reward.daily", streak, r.amount() + " x " + r.item().replace('_', ' ')));
+        long coins = com.skyislands.market.MarketService.dayCoins();   // Pull #38: something to spend at the market
+        com.skyislands.market.MarketService.earn(player, coins, "a daily reward");
+        Notice.GIFT.show(player, Lang.t(player, "reward.daily", streak, r.amount() + " x " + com.skyislands.ui.Clock.name(player, r.item(), r.item().replace('_', ' '))
+                + (coins > 0 ? " + " + Fr.text(player, com.skyislands.market.MarketService.coins(coins)) : "")));
         Achievements.check(player);
     }
 }

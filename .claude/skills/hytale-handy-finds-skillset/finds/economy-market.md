@@ -14,8 +14,10 @@
 - **Only a number means that the money moved.** Null or a failed future is a refusal. **[jar]**
 - It works for offline players, and answers on its own threads: go back to `world.execute` before touching items. **[jar]**
 - Ask `isAvailable()` each time. It may start after us.
-- Switched on with `"currency": "essentialsplus"` in `market-config.json`. The default is `none`: Sam decides when buying opens.
-- Nothing about money has been tried in game. **[not tested]**
+- Switched on with `"currency": "essentialsplus"` in `market-config.json`: the default since Pull #38 (Sam opened buying). `none` = off.
+- Its log says "Economy system enabled" and then "Economy system disabled" at every start, also when it is on (a missing `else` in its code). Ask `isAvailable()`. **[server]**
+- `startBalance` is 0 and nothing gives money: ours comes from the daily reward and the bounties (`MarketService.earn`). A player it never saw is refused (`PlayerNotFoundException`). **[server]**
+- Sell something of our own: `MarketService.charge`, the same safe way as a stall (used by the egg shop).
 
 ## Orbis Horizon
 - It has no coins that code can use. Rides are paid with life essences. **[jar]**

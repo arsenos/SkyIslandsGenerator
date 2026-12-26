@@ -134,7 +134,7 @@ public final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
             cmd.set(row + " #Icon.ItemId", Clock.item(item));
             cmd.set(row + " #Name.Text", Clock.name(player, item, MarketService.pretty(item)));
             cmd.set(row + " #Stock.Text", e.getValue() < 0 ? "?" : e.getValue() == 0 ? t("Sold out") : "x" + e.getValue());
-            cmd.set(row + " #Price.Text", price == null ? t("Not for sale") : cur.format(price));
+            cmd.set(row + " #Price.Text", price == null ? t("Not for sale") : t(cur.format(price)));
             cmd.set(row + " #Stop.Visible", price != null);
             events.addEventBinding(CustomUIEventBindingType.Activating, row + " #SetPrice", new EventData()
                     .append(Data.KEY_ACTION, "price:" + item).append(Data.KEY_PRICE, "#PriceInput.Value"), false);
