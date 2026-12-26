@@ -37,10 +37,43 @@ One branch, one pull, one agent. Check all 22 in Hytale's files, then code, then
 ## Findings
 - 22: cause: `Bounties.show` opens its page two world steps later, `OpenPages.run` closes the menu after one, so it's close-then-open and the new page's buttons are dead.
 
-## Done so far
-- 22 pages from the menu had dead buttons because the menu closed one step before the new page opened. Fixed in `OpenPages.run`, `Sheet.open`, `Bounties.show`. A Hand in button per bounty.
-- 2 the I key closes the menu (a hidden text box, only for the letter I). 4 F is left to an item that uses it. 23 staff commands by rank.
-- 7, 8 bigger texts, button colors by what they do. No dark outline around the words: the game draws it as dark boxes, so the button faces are darker instead.
-- 9 sentences were translated twice. 11, 12, 13, 14 the menu. Sam, Dec 25: each page is named after its gear, buttons grouped by color.
-- 16 distances with an arrow, 17 the map's title and Visit, 18 Ally, 20 the licence warning (one licence = one island owned, so exactly one is used, once the island is claimed).
-- Sam, Dec 25: Sam tests in the game, no pretend player. Not clicked by anyone yet: every button of every menu. The licence limit needs a player who isn't admin.
+- 1: EssentialsPlus sent its own copy of each message. `ignoreChatCancellations` must be false in its `config.json`.
+- 3: the sparkles looked only at the island you stand in, never from outside.
+- 6: crafthead.net was the only source used and doesn't know Hytale looks made in the game. The server has the player's look and Hytale's own files, so the mod draws the picture itself.
+- Found on the test copy: EssentialsPlus took `/lang`, `/unstuck` and `/rules` from us after our start, and its own commands got no French name because they didn't exist yet. Both now wait for `BootEvent`.
+
+## Last gate passed: 6 (`WORKFLOW-GATES.md`)
+Built, all tests at 0 failed, and the test copy starts with all the other mods and 0 errors from ours. Nobody has seen any of it in the game yet: that is gate 7, with the 25 new lines in `/testlist`.
+
+## Done
+| # | What changed |
+|---|---|
+| 1 | Set on the test copy. The real server's setting is changed at PMBBSR |
+| 2 | I opens and closes the menu (the letter I only: a key you picked yourself opens it, but doesn't close it) |
+| 3 | Sparkles 20 blocks along the border, from inside and outside, fewer and smaller than Show my border |
+| 4 | F is left to an item that uses it, for cards and for rides |
+| 5 | Big picture left, story right, badge at the bottom, four card heights |
+| 6 | Your own look, drawn by the mod and made again each time you join |
+| 7, 8 | Bigger texts, darker buttons, one color per kind of action |
+| 9 | Sentences were translated twice; fixed, dates too |
+| 10, 15 | Island page, visitor cards, small stalls, and the other lists with pictures and buttons. Copy selects the code, then Ctrl+C: Hytale has no clipboard for mods |
+| 11, 12, 13, 14 | Change name; My character; your island's name in the menu; the help page in Sam's order |
+| 16, 17 | "3349 blocks, west" with an arrow; Island map with Visit |
+| 18 | Ally everywhere, `/i partner` still works |
+| 19 | Every command of ours in French, and 24 of EssentialsPlus. A test fails when one has no French |
+| 20 | Warning before a licence is used. One licence = one island owned |
+| 21 | `/iadmin set` and an admin button in Explore: lobby, market and landing, with Undo. Saved in `spots.json` |
+| 22 | The menu closed one step before the new page opened, so its buttons were dead. A Hand in button per bounty |
+| 23 | Staff commands by rank |
+
+## Not done, or not the way it was asked
+- 8: no dark outline around button words. The game draws it as dark boxes, so the faces are darker instead.
+- 1: no mod sends the game chat to Discord, so there was nothing to check there.
+
+## Not checked
+- The licence limit and the staff commands with real players who aren't admin.
+- Every button of every menu, by hand. A test checks that each has something behind it, not that it works in the game.
+- 21: a landing with real players. The saved file, the restart and a damaged file are tested.
+
+## How to undo
+PMBBSR keeps a backup in `C:\HytaleBackups\manual`. The old mod is `SkyIslandsGenerator-0.22.0.jar`. `spots.json` can be deleted: everything is at the usual spots again.

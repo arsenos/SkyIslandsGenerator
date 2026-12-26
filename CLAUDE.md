@@ -7,15 +7,17 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
+- Pull #31, version 0.23.0 (Dec 25, 2026, branch pull-31): Sam's 23 items after testing 0.22.0. Cards twice as big, avatars drawn by the mod, French commands, Allies, pages with pictures,
+  `/iadmin set` for the lobby, market and landing. See `PULL-31-REPORT.md`. Last gate passed: 6. Not seen in the game yet.
 - Last merged: Pulls #21 to #27 in one go (merge of #27), version 0.19.0 (Dec 25, 2026). It runs on Sam's server since Dec 25, 0 errors at the
   start; the look is not tested in the game yet. #22 still says "open" on GitHub because it pointed at pull-21, but all of it is in main.
 - Pull #28, version 0.20.0 (Dec 25, 2026, merged, on Sam's server since Dec 25): the Language button, and buttons for typed commands (Visitors tab, My stall, My titles, Report a player, Skip), Back and X on every page, the /testlist crash, dead buttons, plus the
   `PMBBSR.bat` and `Merge-Pull.bat` fix. See `PULL-28-REPORT.md`.
 - Pull #29, version 0.21.0 (Dec 25, 2026, branch pull-29, holds #28 too): `/iadmin` is the staff command's name (`/islandadmin` still works, permissions keep the old name), and
-  one big Return to lobby button in the menu, a map only to look around (`IslandMapPage` with `fromCreator` false), Explore with buttons only (no distances or directions there: Sam, Dec 25), the plugin makes nobody operator, border sparks that can be seen, new visitor defaults, the block log always a page. card menus with the card beside the list, a growing card, stories with several lines, the whole Island Card for owners too. Not merged, not tried in the game. See `PULL-29-REPORT.md`.
+  one big Return to lobby button in the menu, a map only to look around (`IslandMapPage` with `fromCreator` false), Explore with buttons only (no distances or directions there: Sam, Dec 25), the plugin makes nobody operator, border sparks that can be seen, new visitor defaults, the block log always a page. card menus with the card beside the list, a growing card, stories with several lines, the whole Island Card for owners too. Merged. See `PULL-29-REPORT.md`.
 - Pull #30, version 0.22.0 (Dec 25, 2026, branch pull-30, holds #29 too): Show my border as walls of light (`social/BorderWalls`), one of the two chats always stays on (`ChatChannels.set`), the I key opens
   `/i` (`command/MenuKey`), All commands as a page that explains each one (`ui/CommandsPage`), F on a balloon's basket or a whale's deck sits you down (`ride/HopOn`), four fans per balloon, `/testlist` cleaned up,
-  the server's old French copy no longer wins. Not merged, not tried in the game. See `PULL-30-REPORT.md`.
+  the server's old French copy no longer wins. Merged, on Sam's server, tested by Sam in the game. See `PULL-30-REPORT.md`.
 - Before that: Pulls #17 to #20, version 0.12.0 (Dec 24, 2026).
 - Pull #21, version 0.13.0 (Dec 24, 2026): creator defaults, "Use my last island", map fix, new places, bugs from the
   Pull #19 tests, lobby, market and chat items. Not compiled or tested in game before the PR was opened.
@@ -58,12 +60,13 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   a friend: green center = online, dark = away. Progress bars: teal fill that ends in a gear.
 - Buttons are thick raised metal keys: gold frame, bright face, light strip on top, dark thick side below, a rivet left and right, white text
   without an outline (Sam, Dec 25: `OutlineColor` shows as dark boxes behind the words). Pointed at: rises, brighter, gold glow. Pressed: sinks, the side disappears.
-- Button colors: gold = main action, buying, and the picked tab; purple = travel and changing page; teal = friendly actions; red = danger; gray = locked.
+- Button colors say what a button does (Sam, Dec 25, Pull #31): teal = opens a page, Back too; purple = takes you somewhere; copper = does something right away; gold = makes or saves; red = deletes;
+  gray = locked or off; green = a chat that is on. Buttons of one color stand together. The picked tab is gold.
 - Gold frame #D9A441, light edge #F6E3A8, dark gold #7A5520. Copper #C4703A, dark copper #6E3A1E, brass #B8862F. Crystals: purple #7A4FE0, teal #4FD1D9.
 - Panel navy #12133C, row #1B1B52, selected row #33258A, shadow #04051A.
-- Keys (face, light, side): purple #7B4DF0 #A98BFF #3D2196; teal #17A3B0 #7DF0EE #0A515E; gold #E8A92F #FFE39A #8A5312; red #D9435E #FF9BA9 #7A1830;
-  gray #3A3768 #5D5A94 #1C1A40.
-- Text: titles #FFE39A, names #FFF3D0, small text #B9B2E8, on buttons #FFFFFF.
+- Keys (face, light, side): purple #5A2FC8 #A98BFF #2C1675; teal #0A626D #5FD6D8 #06363E; copper #9A4B1E #F0A878 #4F230C; gold #E8A92F #FFE39A #8A5312; red #A82239 #FF9BA9 #5A0F22;
+  green #1B6B33 #8FE6A0 #0C3819; gray #474475 #8E8ACB #232048.
+- Text: titles #FFE39A, names #FFF3D0, small text #D6D1F7, on buttons #FFFFFF, on gold buttons #12133C.
 - How: `tools/clockwork/ClockworkArt.java` (menus) and `WorldArt.java` (items, map, effects, sky) draw every picture from these codes (change it there, never by hand). `UiPreview.java` draws a `.ui` file
   as a picture and names texts that don't fit; `Previews.java` makes Sam's pictures. Shared pieces: `SkyStyle.ui`. What's done and what isn't: `VISUAL-UPGRADES.md`.
 
@@ -110,15 +113,18 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   Java, so test them outside the game (`tools/pull-22-tests`). Pictures are on since Pull #27 (`cardPictures` in `social.json` switches them off); until a player's own picture is there, the
   card shows `AvatarNobody.png`. A saved avatar is
   never deleted (Sam's wish). A picture made while the server runs goes through `PictureSender` only.
-- **A list for a player:** fill a `ui/Sheet` and `open(ctx)`: a page for players, text for the console. Never a long list in the chat. **A short message:** `social/Notice`
+- **A list for a player:** fill a `ui/Sheet` and `open(ctx)`: a page for players, text for the console. `person`, `fact`, `empty` and `key` give it faces, icons, a friendly empty page and buttons. Never a long list in the chat. **A short message:** `social/Notice`
   (corner of the screen, with a picture). **A chat color:** `social/Tone`, never a color code. **A name or floating text:** `util/Names`. **A big title:** `social/BigTitle`.
   **Sparks at a place or on a player:** `util/Bursts`. **A marker on the map:** `hub/SkyMarkers`.
 - **Something we build in the world:** its plan is a list of `util/Clockwork` parts (plain Java, `BuildPreview.java` draws it), `util/Builds` places it. Building it twice must never stack it:
   find the ground with `Builds.groundUnder`, which skips our own metal.
 - Name a mod picture inside the `.ui` file and switch it on from Java with `Visible`: a path set from Java starts at `UI/Custom/`. A
   late answer (payment, picture) may only redraw a page after `ui/OpenPages.isOpen`. `PlayerInteractEvent` is never fired.
-- **A card is drawn in one place:** `cards/CardArt`, on the screen and in the card menus.
+- **A card is drawn in one place:** `cards/CardArt`, on the screen and in the card menus. Four heights, picked by the length of the story.
+- **A player's picture** is drawn by `cards/AvatarPainter` (plain Java) from what `cards/AvatarLook` reads: the player's look and Hytale's own files. crafthead.net is only the backup.
+- **Where the lobby, market and landing are:** always ask `hub/Spots`, never `registry().starter()`: an admin can move them (`/iadmin set`).
 - **A new command** also gets its entry in `src/main/resources/commands.json` (English and French, forms, example): `GuideTest` fails without it. The All commands page reads it.
+  And a French name in `lang/fr-commands.txt` (`FrenchCommandsTest`). Register it with `command/OwnCommands`, else another mod can take its name.
 - **A platform players ride:** `RideService.registerPlatform`; where they look is `ride/Hop` (plain Java, `HopTest`), the F key and the line on screen `ride/HopOn`.
 - **A key of our own:** a file in `Server/InputActions` + `PlayerInputActionEvent` (`checklist/ChecklistKey`, F10; `command/MenuKey`, I).
 - **Something in the world that one player must see:** shapes of light (`social/BorderWalls`), not particles alone: Sam saw no border for three versions. Draw it first with `BorderPreview.java`.

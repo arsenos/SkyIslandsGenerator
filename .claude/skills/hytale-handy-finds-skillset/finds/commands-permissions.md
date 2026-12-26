@@ -24,3 +24,7 @@
 - Never give moderators EssentialsPlus's own permissions: they come with `/kick all` and bans of any length. Use our `/mod` commands.
 - Two mods with the same command name fight. Look at the installed mods first (`/discord` belongs to EssentialsPlus).
 - Can a player's name have a space? No rule found. Our `/mod` commands take one word. **[not tested]**
+- **Another mod can take our command's name after our start:** EssentialsPlus sets up after us and took `/lang`, `/unstuck` and `/rules`. The last one registered wins. Register through `command/OwnCommands`, which takes them back at `BootEvent`. **[server]**
+- **`BootEvent`** (`server.core.event.events`) is sent once, after every mod has started: `getEventRegistry().register(BootEvent.class, …)`. Look up other mods' commands there, not in `start()`. **[server]**
+- A command for everyone: `setPermissionGroup(GameMode.Adventure)`. More names: `addAliases`; the names of a subcommand need the parent's own map too (`FrenchCommands.name`). **[server]**
+- The console garbles é è à, so test accents outside it (`FrenchCommandsTest`). **[server]**

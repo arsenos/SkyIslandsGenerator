@@ -19,3 +19,4 @@ All of this is **[jar]**; the versions are the ones installed on Dec 24, 2026.
 - Reflection pattern: look the class and methods up once, keep null when something is missing, write one line in the log, turn that feature off.
   Good example: `market/EssentialsPlusCurrency`.
 - A mod updated on the server? Check the names we use again with `scripts/find.sh Name path/to/copy.jar`.
+- **EssentialsPlus shows each chat message twice** when `ignoreChatCancellations` is true: it ignores that we cancelled the message and sent our own. Set it to false. **[jar]**

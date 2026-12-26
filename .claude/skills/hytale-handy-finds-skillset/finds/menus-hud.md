@@ -88,3 +88,6 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
 - **Own markers on the map (M) and compass:** `world.getWorldMapManager().addMarkerProvider(key, provider)`; `provider.update(world, player, collector)` is asked often, once per
   player, so keep the list for a few seconds. `new MapMarkerBuilder(id, "X.png", transform).withName(Message).build()`, then `collector.addIgnoreViewDistance(marker)` (always) or
   `add` (only nearby). The picture is `Common/UI/WorldMap/MapMarkers/X.png`, 64 by 64. See `hub/SkyMarkers`. **[jar]**, loads **[server]**, look **[not tested]**
+- **Close, then open a page two steps later = dead buttons** on the new one. Open over the old page (`OpenPages.run`). **[game]** (the bug), fix **[not tested]**
+- **A key while a menu is open** never reaches the server. What works: a hidden text box with `AutoFocus`, which reports the letter typed (`OpenPages.keys`). **[jar]**, **[not tested]** in game
+- The menu fonts have no arrow characters: draw arrows as pictures. No clipboard for mods: a text field with `AutoSelectAll` (in Hytale's UI docs, not in its own `.ui` files), then Ctrl+C. **[jar]**
