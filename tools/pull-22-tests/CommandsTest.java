@@ -105,6 +105,7 @@ public class CommandsTest {
         root(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));
         for (String c : new String[]{"en", "fr", "all"}) root(new com.skyislands.social.PlayerCommands.TalkCmd(c));
         root(new com.skyislands.moderation.ReportCommands.Report());
+        root(new com.skyislands.moderation.ReportCommands.Bug());
         root(new com.skyislands.moderation.ReportCommands.ReportsCmd());
         root(new com.skyislands.moderation.ModCommand());
         root(new com.skyislands.arrival.WelcomeCommand(null));

@@ -82,13 +82,13 @@ public class BoardsTest {
             BoardArt.Panel p = BoardArt.panel(c.title(), c.lines(), c.rows(), c.two(), c.foot(), false, BoardFace::sub);
             List<BoardArt.Row> rows = c.rows() == 0 ? List.of() : c.two() ? List.of(new BoardArt.Row("M", "Île du marché", "Tape /i marché", "412 blocs NE"), new BoardArt.Row("P", "Portail", "", "3 blocs O"))
                     : List.of(new BoardArt.Row("1", "L'île d'Éloïse_99", "", "12 votes"), new BoardArt.Row("2", "x".repeat(80), "", "1 vote"));
-            int n = differ(build(BoardFace.pieces(c, rows, false), p.high()), BoardArt.picture(p, rows, c.two(), BoardFace::sub));
+            int n = differ(build(BoardFace.pieces(c, rows, false, false), p.high()), BoardArt.picture(p, rows, c.two(), BoardFace::sub));
             ok("the pieces in the world are the picture: " + c.title() + " (" + n + " dots differ)", n == 0);
             ok("no text runs out: " + c.title(), p.words().stream().allMatch(w -> w.x() >= BoardArt.textLeft() - 1 && w.x() + BoardArt.width(w.text().stripTrailing(), 1) <= BoardArt.WIDE - 9 && w.y() < p.high() - 12));
         }
         // a text changed in the game
         BoardFace.Content edited = new BoardFace.Content("Nouveau titre « là »", List.of("1. Une règle changée, tape /i maison !", "日本 ☃"), "", 0, false);
-        List<BoardFace.Piece> live = BoardFace.pieces(edited, List.of(), false);
+        List<BoardFace.Piece> live = BoardFace.pieces(edited, List.of(), false, true);
         ok("changed text: letters on a plain panel", live.size() > 2 && live.get(0).texture().endsWith("Plain.png"));
         BufferedImage shown = build(live, BoardFace.blocks(edited) * 40);
         Set<Integer> colors = new HashSet<>();
@@ -108,5 +108,45 @@ public class BoardsTest {
         ok("no block twice", spots.size() == cells.size());
         ok("a whole block under each crystal", cells.stream().filter(c -> c.part() == Clockwork.Part.PURPLE_TIP).allMatch(c -> cells.stream().anyMatch(b -> b.x() == c.x() && b.y() == c.y() - 1 && b.part() == Clockwork.Part.LATTICE)));
         ok("nothing above what is cleared", cells.stream().allMatch(c -> c.y() <= Clockwork.boardTop(7)));
+        roofs();
+    }
+
+    /** Pull #38: the board with a roof is, block for block, the one Sam picked (board-with-roof.txt: the drawing's own blocks, 8 rows, purple). */
+    private static void roofs() throws Exception {
+        Set<String> want = new TreeSet<>(java.nio.file.Files.readAllLines(java.nio.file.Path.of("tools/pull-22-tests/board-with-roof.txt")));
+        Set<String> have = new TreeSet<>();
+        for (Clockwork.Cell c : Clockwork.shrineBoard(8, false)) have.add(c.x() + " " + c.y() + " " + c.z() + " " + c.part().names[0] + " " + c.turn());
+        Set<String> more = new TreeSet<>(have), less = new TreeSet<>(want);
+        more.removeAll(want);
+        less.removeAll(have);
+        ok("the board Sam picked, block for block " + more + less, more.isEmpty() && less.isEmpty());
+        ok("its roof is under the top that is cleared", Clockwork.shrineBoard(8, true).stream().allMatch(c -> c.y() <= 8 + Clockwork.SHRINE_BOARD_ROOF));
+        // turned as a whole: the front goes where the board looks, the blocks turn along
+        for (int[] f : new int[][]{{0, 1}, {1, 0}, {0, -1}, {-1, 0}}) {
+            int[] d = com.skyislands.util.Builds.facing(0, 1, f[0], f[1]);
+            ok("front to " + f[0] + "," + f[1], d[0] == f[0] && d[1] == f[1]);
+        }
+        ok("upside down stays upside down", com.skyislands.util.Builds.turn(10, 1, 0) == 11 && com.skyislands.util.Builds.turn(10, 0, -1) == 8 && com.skyislands.util.Builds.turn(2, -1, 0) == 1);
+        // no two default boards touch, also not at the corner of the English and the French row
+        java.lang.reflect.Method spot = LobbyBoards.class.getDeclaredMethod("defaultSpot", String.class);
+        spot.setAccessible(true);
+        Map<String, String> taken = new HashMap<>();
+        List<String> close = new ArrayList<>();
+        Map<String, int[]> spots = new HashMap<>();
+        for (String b : LobbyBoards.NAMES) spots.put(b, (int[]) spot.invoke(null, b));
+        spots.put("waypoints", new int[]{0, 12, 0, -1});
+        spots.put("waypoints-fr", new int[]{11, 12, 0, -1});
+        spots.forEach((b, s) -> {
+            for (Clockwork.Cell c : Clockwork.shrineBoard(6, false)) {
+                if (c.y() != 0) continue;
+                int[] d = com.skyislands.util.Builds.facing(c.x(), c.z(), s[2], s[3]);
+                for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+                    String other = taken.get((s[0] + d[0] + x) + "," + (s[1] + d[1] + z));
+                    if (other != null && !other.equals(b)) close.add(b + "/" + other);
+                }
+                taken.put((s[0] + d[0]) + "," + (s[1] + d[1]), b);
+            }
+        });
+        ok("boards don't touch " + new TreeSet<>(close), close.isEmpty());
     }
 }

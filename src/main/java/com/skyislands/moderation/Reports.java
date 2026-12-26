@@ -41,13 +41,16 @@ import java.util.logging.Level;
  * <p>Discord: reports-config.json holds {@code "discordWebhookUrl": ""}. Empty = off. When Sam pastes
  * a webhook URL there (no restart needed), each new report is also posted to that channel, in the
  * background, with mentions disabled. Discord being down never blocks or loses a report.
+ *
+ * <p>Pull #38: a bug is a report too ({@link #submitBug}). It has its own two webhooks, one per language, because Discord has a
+ * bug channel for each.
  */
 public final class Reports {
 
     public static final long COOLDOWN_MS = 60_000;
     public static final int MAX_PER_HOUR = 5;
     public static final int REASON_MIN = 5;
-    public static final int REASON_MAX = 200;
+    public static final int REASON_MAX = 200, BUG_MAX = 300;
 
     /** One report. Mutable only through this class (under its lock). */
     public static final class Report {
@@ -57,6 +60,9 @@ public final class Reports {
         long time;
         boolean open = true;
         String closedBy = "", note = "";
+        /** Pull #38: "bug", or "" for a report about a player; and the two other answers of a bug report. */
+        String kind = "", expected = "", again = "";
+        boolean french;
         long closedAt;
         boolean discordSent;
 
@@ -64,6 +70,9 @@ public final class Reports {
         public String reporter() { return reporter; }
         public String reported() { return reported; }
         public String reason() { return reason; }
+        public boolean bug() { return "bug".equals(kind); }
+        public String expected() { return expected; }
+        public String again() { return again; }
         public String world() { return world; }
         public int x() { return x; }
         public int y() { return y; }
@@ -103,6 +112,8 @@ public final class Reports {
                     try {
                         Report r = ModIO.GSON.fromJson(el, Report.class);
                         if (r != null) {
+                            if (r.expected == null) r.expected = "";
+                            if (r.again == null) r.again = "";
                             REPORTS.add(r);
                             nextId = Math.max(nextId, r.id + 1);
                         }
@@ -117,11 +128,21 @@ public final class Reports {
             cfg.addProperty("_help", "Paste a Discord webhook URL (channel settings > Integrations > Webhooks) to also post "
                     + "new /report reports there. Leave empty to keep reports in game only. No restart needed.");
             cfg.addProperty("discordWebhookUrl", "");
+            cfg.addProperty("bugWebhookUrl", "");
+            cfg.addProperty("bugWebhookUrlFr", "");
             ModIO.saveJsonAsync(configFile, () -> cfg);
+        } else {
+            JsonObject cfg = ModIO.readObject(configFile);
+            if (cfg != null && !cfg.has("bugWebhookUrl")) {   // Pull #38: so the new settings can be found in the file
+                cfg.addProperty("_help_bugs", "bugWebhookUrl: the same for the bugs players report in the game, in English. bugWebhookUrlFr: the ones in French.");
+                cfg.addProperty("bugWebhookUrl", "");
+                cfg.addProperty("bugWebhookUrlFr", "");
+                ModIO.saveJsonAsync(configFile, () -> cfg);
+            }
         }
         long open = REPORTS.stream().filter(r -> r.open).count();
         ModIO.LOG.at(Level.INFO).log("[SkyIslands] Reports: " + open + " open, " + REPORTS.size() + " total. Discord "
-                + (webhookUrl() == null ? "off" : "on") + ".");
+                + (webhookUrl("discordWebhookUrl") == null ? "off" : "on") + ".");
     }
 
     private static void save() {
@@ -166,7 +187,7 @@ public final class Reports {
     }
 
     /** What {@link #submit} answers when the report went through. */
-    static final String SENT_TEXT = "Report sent to the staff.";
+    static final String SENT_TEXT = "Report sent to the staff.", BUG_SENT_TEXT = "Thank you! The staff got your bug report.";
 
     /** Files a report. Returns the one line to show the reporter. */
     @Nonnull
@@ -192,57 +213,79 @@ public final class Reports {
             return "You can't report yourself.";
         }
 
-        UUID rid = reporter.getUuid();
-        long now = System.currentTimeMillis();
-        if (!IslandProtection.isAdmin(reporter)) {
-            Deque<Long> times = SENT.computeIfAbsent(rid, k -> new ArrayDeque<>());
-            synchronized (times) {
-                while (!times.isEmpty() && now - times.peekFirst() > 3_600_000L) times.pollFirst();
-                if (!times.isEmpty() && now - times.peekLast() < COOLDOWN_MS) {
-                    return "Please wait a minute before sending another report.";
-                }
-                if (times.size() >= MAX_PER_HOUR) return "You've sent " + MAX_PER_HOUR + " reports this hour. Please wait a bit.";
-                times.addLast(now);
-            }
-        }
-
-        // Where: the reported player's spot if they're online, else the reporter's.
-        PlayerRef at = target != null ? target : reporter;
-        String world = "";
-        int x = 0, y = 0, z = 0;
-        try {
-            World w = Universe.get().getWorld(at.getWorldUuid());
-            if (w != null) world = w.getName();
-            Vector3d pos = at.getTransform().getPosition();
-            x = (int) Math.floor(pos.x);
-            y = (int) Math.floor(pos.y);
-            z = (int) Math.floor(pos.z);
-        } catch (RuntimeException ignored) {
-            // no position: 0 0 0
-        }
-
+        String wait = tooMany(reporter);
+        if (wait != null) return wait;
         Report r = new Report();
-        synchronized (Reports.class) {
-            r.id = nextId++;
-            r.reporter = reporter.getUsername();
-            r.reporterUuid = rid.toString();
-            r.reported = target != null ? target.getUsername() : name;
-            r.reportedUuid = targetUuid;
-            r.reason = reason;
-            r.world = world;
-            r.x = x;
-            r.y = y;
-            r.z = z;
-            r.time = now;
-            REPORTS.add(r);
-        }
-        save();
+        r.reported = target != null ? target.getUsername() : name;
+        r.reportedUuid = targetUuid;
+        r.reason = reason;
+        file(r, reporter, target != null ? target : reporter);   // where: the reported player's spot if they're online, else the reporter's
         ModIO.LOG.at(Level.INFO).log("[SkyIslands] Report #" + r.id + ": " + r.reporter + " reported " + r.reported
                 + ": " + reason);
         tellStaff("New report #" + r.id + ": " + r.reporter + " reported " + r.reported + ": \"" + reason
                 + "\". See /reports view " + r.id);
         postToDiscord(r, true);
         return SENT_TEXT;
+    }
+
+    /** Pull #38: a bug of the server. {@code expected} and {@code again} may be empty. Returns the one line to show the reporter. */
+    @Nonnull
+    public static String submitBug(@Nonnull PlayerRef reporter, @Nonnull String what, @Nonnull String expected, @Nonnull String again) {
+        Report r = new Report();
+        r.kind = "bug";
+        r.reported = "a bug";
+        r.reason = cleanReason(what);
+        r.expected = cleanReason(expected);
+        r.again = cleanReason(again);
+        r.french = com.skyislands.social.Fr.isFrench(reporter);
+        if (r.reason.length() < REASON_MIN) return "Please say what happened (at least " + REASON_MIN + " characters).";
+        if (Math.max(r.reason.length(), Math.max(r.expected.length(), r.again.length())) > BUG_MAX) return "Please keep each answer under " + BUG_MAX + " characters.";
+        String wait = tooMany(reporter);
+        if (wait != null) return wait;
+        file(r, reporter, reporter);
+        ModIO.LOG.at(Level.INFO).log("[SkyIslands] Report #" + r.id + ": " + r.reporter + " reported a bug: " + r.reason);
+        tellStaff("New report #" + r.id + ": " + r.reporter + " reported a bug: \"" + r.reason + "\". See /reports view " + r.id);
+        postToDiscord(r, true);
+        return BUG_SENT_TEXT;
+    }
+
+    /** What to tell somebody who sent too many reports, else null; then this one counts. */
+    @Nullable
+    private static String tooMany(PlayerRef reporter) {
+        if (IslandProtection.isAdmin(reporter)) return null;
+        long now = System.currentTimeMillis();
+        Deque<Long> times = SENT.computeIfAbsent(reporter.getUuid(), k -> new ArrayDeque<>());
+        synchronized (times) {
+            while (!times.isEmpty() && now - times.peekFirst() > 3_600_000L) times.pollFirst();
+            if (!times.isEmpty() && now - times.peekLast() < COOLDOWN_MS) {
+                return "Please wait a minute before sending another report.";
+            }
+            if (times.size() >= MAX_PER_HOUR) return "You've sent " + MAX_PER_HOUR + " reports this hour. Please wait a bit.";
+            times.addLast(now);
+        }
+        return null;
+    }
+
+    /** Numbers and saves a report: who sent it, when, and where {@code at} is. */
+    private static void file(Report r, PlayerRef reporter, PlayerRef at) {
+        try {
+            World w = Universe.get().getWorld(at.getWorldUuid());
+            if (w != null) r.world = w.getName();
+            Vector3d pos = at.getTransform().getPosition();
+            r.x = (int) Math.floor(pos.x);
+            r.y = (int) Math.floor(pos.y);
+            r.z = (int) Math.floor(pos.z);
+        } catch (RuntimeException ignored) {
+            // no position: 0 0 0
+        }
+        r.reporter = reporter.getUsername();
+        r.reporterUuid = reporter.getUuid().toString();
+        r.time = System.currentTimeMillis();
+        synchronized (Reports.class) {
+            r.id = nextId++;
+            REPORTS.add(r);
+        }
+        save();
     }
 
     // ------------------------------------------------------------------ staff actions
@@ -285,15 +328,15 @@ public final class Reports {
 
     /** The webhook URL from reports-config.json, or null when empty or not a Discord webhook. */
     @Nullable
-    static String webhookUrl() {
+    static String webhookUrl(@Nonnull String key) {
         JsonObject cfg = ModIO.readObject(configFile);
-        if (cfg == null || !cfg.has("discordWebhookUrl") || !cfg.get("discordWebhookUrl").isJsonPrimitive()) return null;
-        String url = cfg.get("discordWebhookUrl").getAsString().trim();
+        if (cfg == null || !cfg.has(key) || !cfg.get(key).isJsonPrimitive()) return null;
+        String url = cfg.get(key).getAsString().trim();
         if (url.isEmpty()) return null;
         if (!url.matches("https://(?:(?:ptb|canary)\\.)?discord(?:app)?\\.com/api/webhooks/\\S+")) {
             if (!warnedBadUrl) {
                 warnedBadUrl = true;
-                ModIO.LOG.at(Level.WARNING).log("[SkyIslands] reports-config.json: discordWebhookUrl is not a Discord "
+                ModIO.LOG.at(Level.WARNING).log("[SkyIslands] reports-config.json: " + key + " is not a Discord "
                         + "webhook URL (https://discord.com/api/webhooks/...). Reports stay in game only.");
             }
             return null;
@@ -303,9 +346,15 @@ public final class Reports {
 
     private static void postToDiscord(@Nonnull Report r, boolean retryOnce) {
         ModIO.async(() -> {
-            String url = webhookUrl();
+            String url = webhookUrl(!r.bug() ? "discordWebhookUrl" : r.french ? "bugWebhookUrlFr" : "bugWebhookUrl");
             if (url == null) return;
-            String content = "**Report #" + r.id + "**\n"
+            // Pull #38: a bug goes in the bug channel of its language, in that language
+            String content = r.bug() ? (r.french ? "**Bogue n° " + r.id + "**\nDe : " + r.reporter + "\nCe qui s'est passé : " + r.reason
+                    + (r.expected.isEmpty() ? "" : "\nCe qui devait se passer : " + r.expected) + (r.again.isEmpty() ? "" : "\nComment le reproduire : " + r.again) + "\nOù : "
+                    : "**Bug #" + r.id + "**\nFrom: " + r.reporter + "\nWhat happened: " + r.reason
+                    + (r.expected.isEmpty() ? "" : "\nWhat they expected: " + r.expected) + (r.again.isEmpty() ? "" : "\nHow to make it happen again: " + r.again) + "\nWhere: ")
+                    + (r.world.isEmpty() ? "?" : r.world) + " " + r.x + " " + r.y + " " + r.z + "\n" + (r.french ? "Quand : " : "When: ") + when(r.time)
+                    : "**Report #" + r.id + "**\n"
                     + "Reporter: " + r.reporter + "\n"
                     + "Reported: " + r.reported + "\n"
                     + "Reason: " + r.reason + "\n"

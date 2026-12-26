@@ -854,7 +854,7 @@
       "text": "Crée jusqu'à 5 personnages, avec un nom, un rôle, une terre natale et une histoire. Choisis-en un, ou aucun, et change quand tu veux. Seul le nom est nécessaire, et tu as le choix entre 6 cadres. Regarde un joueur et appuie sur F pour voir sa carte, avec une image de son propre look qui se charge toute seule."
      },
      "since": "0.14.0",
-     "state": "soon"
+     "state": "ok"
     },
     {
      "icon": "🏝️",
@@ -867,7 +867,7 @@
       "text": "Donne une histoire à ton île : un titre, l'histoire, une image et ta propre devise. Ajoute des choses à faire, une rumeur, des règles ou les habitants, seulement si tu veux. Choisis une des 12 bordures, comme chaleureuse ou effrayante, et toute la carte change d'allure. Les visiteurs la voient en arrivant, et personne n'est obligé de jouer le jeu. L'histoire peut avoir plusieurs lignes. Jusqu'à 3 cartes par île."
      },
      "since": "0.14.0",
-     "state": "soon"
+     "state": "ok"
     }
    ]
   },
@@ -891,6 +891,19 @@
       "name": "Visite des îles",
       "text": "`/i list` ou `/i visit` montre toutes les îles, avec des boutons pour visiter et voter. Tu connais le nom ? `/i visit` et le joueur."
      },
+     "state": "ok"
+    },
+    {
+     "icon": "🎲",
+     "en": {
+      "name": "Surprise visit",
+      "text": "A key under Explore, or `/i surprise`, takes you to an open island picked by chance. First the ones you have not seen yet."
+     },
+     "fr": {
+      "name": "Visite surprise",
+      "text": "Une touche sous Explorer, ou `/i surprise`, t'emmène sur une île ouverte choisie au hasard. D'abord celles que tu n'as pas encore vues."
+     },
+     "since": "0.29.0",
      "state": "ok"
     },
     {
@@ -1127,6 +1140,19 @@
      "state": "ok"
     },
     {
+     "icon": "🎨",
+     "en": {
+      "name": "Weekly contest theme",
+      "text": "Every week has its own theme, like a floating garden. `/i contest` shows the theme, who is ahead and how long it lasts."
+     },
+     "fr": {
+      "name": "Thème du concours",
+      "text": "Chaque semaine a son thème, comme un jardin flottant. `/i contest` montre le thème, qui est en tête et combien de temps il reste."
+     },
+     "since": "0.29.0",
+     "state": "ok"
+    },
+    {
      "icon": "💎",
      "en": {
       "name": "Sky Bounties",
@@ -1263,13 +1289,26 @@
      "icon": "💰",
      "en": {
       "name": "Buying from players",
-      "text": "Not open yet."
+      "text": "Pay with coins, right from the stall's page. The owner gets the coins, also while they are away."
      },
      "fr": {
       "name": "Acheter aux joueurs",
-      "text": "Pas encore ouvert."
+      "text": "Paie avec des pièces, directement dans la page du kiosque. Le propriétaire reçoit les pièces, même quand il est absent."
      },
-     "state": "soon"
+     "state": "ok"
+    },
+    {
+     "icon": "🪙",
+     "en": {
+      "name": "Ways to get coins",
+      "text": "Coins come with your daily reward, with every Sky Bounty you complete, and from what you sell at your stall."
+     },
+     "fr": {
+      "name": "Comment avoir des pièces",
+      "text": "Tu reçois des pièces avec ta récompense du jour, avec chaque prime du ciel réussie, et avec ce que tu vends à ton kiosque."
+     },
+     "since": "0.29.0",
+     "state": "ok"
     },
     {
      "icon": "🧙",
@@ -1287,14 +1326,14 @@
      "icon": "🥚",
      "en": {
       "name": "Animal eggs",
-      "text": "Each egg brings one animal to your island: cow, pig, sheep, chicken, goat, horse or rabbit."
+      "text": "Each egg brings one animal to your island: cow, pig, sheep, chicken, goat, horse or rabbit. Buy them on the market island: Market stalls, Animal eggs, or `/market eggs`."
      },
      "fr": {
       "name": "Œufs d'animaux",
-      "text": "Chaque œuf amène un animal sur ton île : vache, cochon, mouton, poule, chèvre, cheval ou lapin."
+      "text": "Chaque œuf amène un animal sur ton île : vache, cochon, mouton, poule, chèvre, cheval ou lapin. Achète-les sur l'île du marché : Kiosques du marché, Œufs d'animaux, ou `/market eggs`."
      },
      "since": "0.13.0",
-     "state": "off"
+     "state": "ok"
     },
     {
      "icon": "📖",
@@ -1510,13 +1549,39 @@
      "icon": "🚨",
      "en": {
       "name": "Rules and reports",
-      "text": "`/i rules` shows the rules. Report a player, in the menu's Help group, tells the staff. `/report` works too."
+      "text": "`/i rules` shows the rules. Report a problem, in the menu's Help group, tells the staff. `/report` works too."
      },
      "fr": {
       "name": "Règles et signalements",
-      "text": "`/i rules` montre les règles. Signaler un joueur, dans le groupe Aide du menu, avertit l'équipe. `/report` marche aussi."
+      "text": "`/i rules` montre les règles. Signaler un problème, dans le groupe Aide du menu, avertit l'équipe. `/report` marche aussi."
      },
      "state": "ok"
+    },
+    {
+     "icon": "🐛",
+     "en": {
+      "name": "Report a bug",
+      "text": "`/bug`, or the bug tab of Report a problem in the menu, tells the team what went wrong. Your place and the time go along by themselves."
+     },
+     "fr": {
+      "name": "Signaler un bogue",
+      "text": "`/bug`, ou l'onglet bogue de Signaler un problème dans le menu, dit à l'équipe ce qui ne va pas. L'endroit et l'heure partent avec."
+     },
+     "since": "0.29.0",
+     "state": "ok"
+    },
+    {
+     "icon": "🎫",
+     "en": {
+      "name": "Private tickets on Discord",
+      "text": "Two buttons on our Discord open a private ticket, for a bug or a problem with a player. Only you and the team can read it."
+     },
+     "fr": {
+      "name": "Billets privés sur Discord",
+      "text": "Deux boutons sur notre Discord ouvrent un billet privé, pour un bogue ou un problème avec un joueur. Seuls toi et l'équipe peuvent le lire."
+     },
+     "since": "0.29.0",
+     "state": "soon"
     },
     {
      "icon": "🔗",

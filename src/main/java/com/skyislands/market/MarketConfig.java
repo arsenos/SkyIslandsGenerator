@@ -9,7 +9,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Level;
 
 /** market-config.json in the plugin folder. Written with these defaults the first time. */
@@ -17,6 +19,18 @@ final class MarketConfig {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    private static final Map<String, Integer> EGG_PRICES = new LinkedHashMap<>();
+
+    static {
+        EGG_PRICES.put("chicken", 40);
+        EGG_PRICES.put("rabbit", 40);
+        EGG_PRICES.put("pig", 80);
+        EGG_PRICES.put("sheep", 80);
+        EGG_PRICES.put("goat", 80);
+        EGG_PRICES.put("cow", 100);
+        EGG_PRICES.put("horse", 200);
+    }
 
     /** The island the stalls are on (the trading island; players see it as "the market island"). */
     String islandId = "hub-trading";
@@ -45,9 +59,17 @@ final class MarketConfig {
     /** /market shop (no number) opens the stall you're in or within this many blocks of. */
     int shopRange = 8;
 
+    /** Pull #38: version of the last default change applied to this file (38 = buying opens with EssentialsPlus's coins). */
+    int version;
     /** "none" (buying off: "Buying opens soon"), "orbis" (Orbis Horizon balance, see OrbisHorizonCurrency) or
-     *  "essentialsplus" (EssentialsPlus balance, see EssentialsPlusCurrency). Default none: Sam switches it on. */
-    String currency = "none";
+     *  "essentialsplus" (EssentialsPlus balance, see EssentialsPlusCurrency; the default since Pull #38). */
+    String currency = "essentialsplus";
+    /** Pull #38: coins that come with the daily reward (0 = none). Without a currency nobody gets any. */
+    int coinsPerDay = 25;
+    /** Pull #38: coins for each point of Sky Renown a bounty gives: a bounty of 10 points pays 50 (0 = none). */
+    int coinsPerBountyPoint = 5;
+    /** Pull #38: the egg shop, /market eggs: animal and price in coins. An animal that isn't in it, or costs 0, isn't sold. */
+    Map<String, Integer> eggPrices = new LinkedHashMap<>(EGG_PRICES);
     /** TODO Thursday: Orbis Horizon's balance class and methods (see OrbisHorizonCurrency). */
     String orbisClass = "";
     String orbisInstance = "";
@@ -64,14 +86,18 @@ final class MarketConfig {
             if (Files.exists(file)) {
                 String text = Files.readString(file, StandardCharsets.UTF_8);
                 c = GSON.fromJson(text, MarketConfig.class);
-                old = !text.contains("\"stallsForStaff\"");   // so the new setting can be found in the file
+                old = !text.contains("\"stallsForStaff\"") || !text.contains("\"eggPrices\"");   // so the new settings can be found in the file
+                old |= c != null && c.open38();
             }
         } catch (Exception e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read market-config.json; using the defaults.");
             return new MarketConfig().clamp();
         }
         boolean write = c == null || old;
-        if (c == null) c = new MarketConfig();
+        if (c == null) {
+            c = new MarketConfig();
+            c.version = 38;
+        }
         c.clamp();
         if (write) {
             try {
@@ -84,7 +110,19 @@ final class MarketConfig {
         return c;
     }
 
+    /** Pull #38: Sam opened buying. Once: a "none" he writes later stays. True when the file has to be written. */
+    private boolean open38() {
+        if (version >= 38) return false;
+        version = 38;
+        if (currency == null || currency.isBlank() || currency.strip().equalsIgnoreCase("none")) currency = "essentialsplus";
+        return true;
+    }
+
     private MarketConfig clamp() {
+        coinsPerDay = Math.clamp(coinsPerDay, 0, 1_000_000);
+        coinsPerBountyPoint = Math.clamp(coinsPerBountyPoint, 0, 100_000);
+        if (eggPrices == null) eggPrices = new LinkedHashMap<>();
+        eggPrices.values().removeIf(p -> p == null);
         if (islandId == null || islandId.isBlank()) islandId = "hub-trading";
         stallSize = Math.clamp(stallSize, 4, 48);
         stallGap = Math.clamp(stallGap, 0, 16);

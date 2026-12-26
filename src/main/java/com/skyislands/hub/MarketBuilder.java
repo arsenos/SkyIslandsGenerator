@@ -192,7 +192,22 @@ final class MarketBuilder {
     }
 
     /** Pull #21: the French copy stands this many blocks east of the English one, in the same row. */
-    static final int FRENCH_BOARD_EAST = 9;
+    static final int FRENCH_BOARD_EAST = 11;
+    private static final int OLD_FRENCH_BOARD_EAST = 9;
+
+    /**
+     * Pull #38: World thread. Gives a flat waypoint board ({x, floorY, z}) its roof; the French one moves 2 blocks, so they don't touch. Its
+     * position then, the same array when somebody built something there (it stays flat), null while not loaded.
+     */
+    @Nullable
+    static int[] giveRoof(ChunkStore cs, double[] spawn, int[] pos, boolean french) {
+        int x = french && pos[0] == (int) Math.floor(spawn[0]) + OLD_FRENCH_BOARD_EAST ? pos[0] + FRENCH_BOARD_EAST - OLD_FRENCH_BOARD_EAST : pos[0];
+        int y = com.skyislands.lobby.BoardShape.roofSpot(cs, x, pos[1], pos[2], 0, -1, pos);
+        if (y == PortalFrames.UNLOADED) return null;
+        if (y == PortalFrames.NONE) return pos;
+        if (!clearBoard(cs, pos)) return null;
+        return com.skyislands.lobby.BoardShape.buildRoof(cs, x, y, pos[2], 0, -1, boardRows(), french) ? new int[]{x, y, pos[2]} : null;
+    }
 
     /** Same, {@code east} blocks further east. */
     @Nullable
@@ -202,16 +217,16 @@ final class MarketBuilder {
         int hint = (int) Math.floor(spawn[1]) - 2;
         if (!PortalFrames.ensureLoaded(cs, bx - 4, hint - 14, bz - 2, bx + 4, hint + 20, bz + 1)) return null;
         int f = PortalFrames.NONE;
-        for (int dx = -3; dx <= 3; dx++) {
+        for (int dx = -4; dx <= 4; dx++) {
             int g = Builds.groundUnder(cs, bx + dx, bz, hint + 8, hint - 12);   // not a board that stands here already
             if (g == PortalFrames.UNLOADED) return null;
             if (g != PortalFrames.NONE) f = Math.max(f, g);
         }
         if (f == PortalFrames.NONE) f = hint;
-        return stand(cs, bx, f, bz);
+        return com.skyislands.lobby.BoardShape.buildRoof(cs, bx, f, bz, 0, -1, boardRows(), east != 0) ? new int[]{bx, f, bz} : null;
     }
 
-    /** Pull #36: puts the board on this very spot. The old one was taken down with {@link #clearBoard}. Null if not loaded yet. */
+    /** Pull #36: puts the flat board on this very spot. The old one was taken down with {@link #clearBoard}. Null if not loaded yet. */
     @Nullable
     static int[] stand(ChunkStore cs, int bx, int f, int bz) {
         int top = f + Clockwork.boardTop(boardRows());

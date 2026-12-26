@@ -72,6 +72,8 @@ public final class BoardFace {
     private List<Piece> shown = List.of();
     private String shownAt = "";
     private long failedAt;
+    /** How many blocks the panel hangs in front of the board's middle: 1 under a roof. */
+    private int front;
 
     /** A word that belongs to /i, in English or French: it gets the color of a command. */
     public static boolean sub(@Nonnull String word) {
@@ -110,6 +112,10 @@ public final class BoardFace {
             }
             for (int rows = 1; rows <= BoardArt.MAX_ROWS; rows++) {
                 double top = (rows + 1) * BoardArt.BLOCK;
+                // Pull #38: on the roof, one block in front of the panel
+                double roof = BoardArt.BLOCK * 1.01;
+                add.accept(roofGears(rows), model(gear(0, top + 1.35 * BoardArt.BLOCK, roof + 1.2, 104, 0) + "," + gear(-68, top + 0.95 * BoardArt.BLOCK, roof, 68, 48)
+                        + "," + gear(68, top + 0.95 * BoardArt.BLOCK, roof, 68, 48)));
                 add.accept(gears(rows), model(gear(0, top + 10, 2, 90, 0) + "," + gear(-52, top + 4, 1, 60, 48) + "," + gear(52, top + 4, 1, 60, 48)));
                 int w = BoardArt.WIDE, h = rows * BoardArt.BLOCK;
                 add.accept(panelModel(rows), model(quad(0, h / 2.0, 0, w, h, 0, 0, 1, 1)));
@@ -152,6 +158,10 @@ public final class BoardFace {
 
     private static String gears(int rows) {
         return DIR + "Gears_" + rows + ".blockymodel";
+    }
+
+    private static String roofGears(int rows) {
+        return DIR + "RoofGears_" + rows + ".blockymodel";
     }
 
     private static String panelModel(int rows) {
@@ -222,10 +232,11 @@ public final class BoardFace {
 
     // ------------------------------------------------------------------ in the world
 
-    /** Shows this board. (x, floorY, z) is the board's middle column and the floor it stands on; it looks to (fx, fz). */
-    public void update(@Nonnull Store<EntityStore> store, int x, int floorY, int z, int fx, int fz, @Nonnull Content c, @Nonnull List<BoardArt.Row> rows, boolean teal) {
-        List<Piece> want = pieces(c, rows, teal);
-        String at = x + "," + floorY + "," + z + "," + fx + "," + fz;
+    /** Shows this board. (x, floorY, z) is the board's middle column and the floor it stands on; it looks to (fx, fz). {@code roof}: a board with a roof (Pull #38). */
+    public void update(@Nonnull Store<EntityStore> store, int x, int floorY, int z, int fx, int fz, @Nonnull Content c, @Nonnull List<BoardArt.Row> rows, boolean teal, boolean roof) {
+        List<Piece> want = pieces(c, rows, teal, roof);
+        front = roof ? 1 : 0;
+        String at = x + "," + floorY + "," + z + "," + fx + "," + fz + "," + front;
         boolean good = at.equals(shownAt) && refs.size() == want.size();
         for (Ref<EntityStore> r : refs) good &= r != null && r.isValid();
         if (good && want.equals(shown)) return;
@@ -257,12 +268,12 @@ public final class BoardFace {
         }
     }
 
-    static List<Piece> pieces(Content c, List<BoardArt.Row> rows, boolean teal) {
+    static List<Piece> pieces(Content c, List<BoardArt.Row> rows, boolean teal, boolean roof) {
         BoardArt.Panel p = panel(c);
         List<Piece> out = new ArrayList<>();
         String ready = READY.get(c);
-        List<List<String>> gears = List.of(List.of(gears(p.blocks()), DIR + (teal ? "Gears_Teal.png" : "Gears_Purple.png")));
-        out.add(new Piece(ready == null ? plainModel(p.blocks()) : panelModel(p.blocks()), ready == null ? PLAIN : ready, gears, 0, p.blocks() + 2.5));
+        List<List<String>> gears = List.of(List.of(roof ? roofGears(p.blocks()) : gears(p.blocks()), DIR + (teal ? "Gears_Teal.png" : "Gears_Purple.png")));
+        out.add(new Piece(ready == null ? plainModel(p.blocks()) : panelModel(p.blocks()), ready == null ? PLAIN : ready, gears, 0, p.blocks() + (roof ? 5 : 2.5)));
         if (ready == null) {
             Map<Integer, List<BoardArt.Word>> lines = new TreeMap<>();
             for (BoardArt.Word w : p.words()) lines.computeIfAbsent(w.y(), k -> new ArrayList<>()).add(w);
@@ -305,10 +316,10 @@ public final class BoardFace {
                 Map.of(), com.hypixel.hytale.protocol.Phobia.None, null);
     }
 
-    private static Ref<EntityStore> spawn(Store<EntityStore> store, Piece p, int x, int floorY, int z, int fx, int fz) {
+    private Ref<EntityStore> spawn(Store<EntityStore> store, Piece p, int x, int floorY, int z, int fx, int fz) {
         Holder<EntityStore> h = EntityStore.REGISTRY.newHolder();
         // just in front of the blocks (a line stands a bit further out than the panel: its model says how far)
-        double out = p.up == 0 ? 0.53 : 0.55;
+        double out = front + (p.up == 0 ? 0.53 : 0.55);
         Rotation3f rot = Rotation3f.lookAt(fx, 0.0, fz);
         h.addComponent(TransformComponent.getComponentType(), new TransformComponent(new Vector3d(x + 0.5 + fx * out, floorY + 1 + p.up, z + 0.5 + fz * out), rot));
         h.addComponent(HeadRotation.getComponentType(), new HeadRotation(rot));

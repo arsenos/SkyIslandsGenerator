@@ -19,8 +19,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /**
- * Pull #22: the blue line on screen that says which chat you talk in, just under the chat box. Off until
- * {@code chatLineOnScreen} is true in social.json; its place is there too. A look every second keeps it right after a
+ * Pull #22: the blue line on screen that says which chat you talk in, just under the chat box. On since
+ * Pull #38; {@code chatLineOnScreen} in social.json switches it off, and its place is there too. A look every second keeps it right after a
  * switch of chat or language and after a change of world (which takes every layer off the screen); it's only sent again
  * when it changed.
  */

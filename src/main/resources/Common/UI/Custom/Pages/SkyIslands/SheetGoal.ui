@@ -10,19 +10,19 @@ Group {
     Group { Anchor: (Width: 64, Height: 64, Top: 11, Right: 14); Background: (TexturePath: "ClockInset.png", Border: 10); ItemIcon #Icon { Anchor: (Full: 8); } }
     Group {
       LayoutMode: Top;
-      Anchor: (Width: 340);
+      Anchor: (Width: 300);
       Label #Name { Anchor: (Height: 30, Top: 10); Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9); }
       Group {
         LayoutMode: Left;
         Anchor: (Height: 36);
-        $S.@ClockBar #Progress { @Anchor = (Width: 230); }
+        $S.@ClockBar #Progress { @Anchor = (Width: 200); }
         Label #Count { FlexWeight: 1; Style: (...$S.@ValueLabel, HorizontalAlignment: Center); }
       }
     }
     Group { FlexWeight: 1; }
     Group {
       LayoutMode: Top;
-      Anchor: (Width: 165);
+      Anchor: (Width: 242);
       Label #Points { Anchor: (Height: 26, Top: 8); Style: (...$S.@ValueLabel, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9); }
       Label #Done { Anchor: (Height: 40); Style: (...$S.@ValueLabel, TextColor: #7DF0EE, HorizontalAlignment: End); Visible: false; }
       Group #Reward {
@@ -30,7 +30,8 @@ Group {
         Anchor: (Height: 44);
         Visible: false;
         Group { FlexWeight: 1; }
-        Label #RewardText { Anchor: (Width: 70, Right: 6); Style: (...$S.@RowLabel, HorizontalAlignment: End); }
+        Label #Coins { Anchor: (Width: 124, Right: 4); Style: (...$S.@ValueLabel, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+        Label #RewardText { Anchor: (Width: 58, Right: 6); Style: (...$S.@RowLabel, HorizontalAlignment: End); }
         ItemIcon #RewardIcon { Anchor: (Width: 40, Height: 40, Top: 2); }
       }
     }

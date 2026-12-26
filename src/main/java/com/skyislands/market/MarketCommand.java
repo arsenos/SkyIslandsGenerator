@@ -40,6 +40,7 @@ public final class MarketCommand extends AbstractCommandCollection {
         addSubCommand(new Npc());
         addSubCommand(new Earnings());
         addSubCommand(new Help());   // Pull #21
+        addSubCommand(new Eggs());   // Pull #38
     }
 
     /** For /iadmin: market status | release <stall number> | reload. */
@@ -76,6 +77,19 @@ public final class MarketCommand extends AbstractCommandCollection {
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             MarketGuidePage.open(player, ref, store, -1);
+        }
+    }
+
+    /** Pull #38: the egg shop. */
+    static final class Eggs extends Sub {
+        Eggs() {
+            super("eggs", "Buy animal eggs for your island / Acheter des œufs d'animaux");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            EggShopPage.open(player, ref, store);
         }
     }
 

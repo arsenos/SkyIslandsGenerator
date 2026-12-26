@@ -22,6 +22,8 @@ public final class Moderation {
      */
     public static final String MODERATOR_PERMISSION = "skyislands.moderator";
 
+    private static DiscordTickets tickets;
+
     private Moderation() {
     }
 
@@ -32,12 +34,18 @@ public final class Moderation {
         run("island bans", () -> IslandBans.install(dir, service));
         run("grief log", () -> GriefLog.install(dir, service.registry()));
         run("reports", () -> Reports.install(dir));
+        run("Discord tickets", () -> {   // Pull #38: off until there is a bot token in discord-tickets.json
+            tickets = new DiscordTickets(dir, DiscordTickets.API, DiscordTickets.GATEWAY,
+                    line -> ModIO.LOG.at(Level.INFO).log("[SkyIslands] " + line), Reports::tellStaff);
+            if (!tickets.start()) ModIO.LOG.at(Level.INFO).log("[SkyIslands] Discord tickets are off: there is no bot token in " + DiscordTickets.FILE + ".");
+        });
         run("moderation systems", () -> ModerationSystems.registerAll(plugin.getEntityStoreRegistry(), service.registry()));
     }
 
     /** Call from the plugin's shutdown(). */
     public static void stop() {
         run("stop", () -> {
+            if (tickets != null) tickets.stop();
             IslandBans.stop();
             GriefLog.stop();
             ModIO.flush();

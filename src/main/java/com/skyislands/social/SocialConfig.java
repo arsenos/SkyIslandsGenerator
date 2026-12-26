@@ -95,10 +95,10 @@ public final class SocialConfig {
     public boolean cardPictures = true;
 
     /**
-     * Pull #22: the blue line just under the chat box that says which chat you talk in. Left and Bottom are its place
+     * Pull #22, on since Pull #38: the blue line just under the chat box that says which chat you talk in. Left and Bottom are its place
      * (the chat box is 48 from the left; its lower edge is 256 from the bottom).
      */
-    public boolean chatLineOnScreen = false;
+    public boolean chatLineOnScreen = true;
     /** Pull #25: small messages in the corner of the screen (vote, achievement, sale...); false = in the chat, as before. */
     public boolean cornerMessages = true;
     /** Pull #25: the big titles on a gold plate with a gear; false = Hytale's own title. */
@@ -205,6 +205,10 @@ public final class SocialConfig {
                     c.tipsFr.add(fr);
                 }
                 c.version = 21;
+            }
+            if (c.version < 38) {
+                c.chatLineOnScreen = true;   // Pull #38: Sam wants to see it; once, so false stays false after this
+                c.version = 38;
             }
             c.afkTagMinutes = Math.max(1, c.afkTagMinutes);
             c.tipMinutes = Math.max(1, c.tipMinutes);

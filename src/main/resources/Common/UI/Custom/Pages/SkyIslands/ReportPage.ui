@@ -2,6 +2,7 @@ $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
 // Pull #28: a report to the staff: who (a player who is online, or a typed name) and what happened (moderation/ReportPage).
+// Pull #38: two tabs, A player and A bug. The Java shows one of #Player and #Bug.
 $C.@PageOverlay {}
 
 Group #Frame {
@@ -13,15 +14,40 @@ Group #Frame {
     Anchor: (Full: 0);
     Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
 
-    Label #PageTitle { Anchor: (Height: 34); Text: "Report a player"; Style: $S.@TitleLabel; }
+    Label #PageTitle { Anchor: (Height: 34); Text: "Report a problem"; Style: $S.@TitleLabel; }
     $S.@GearRule { @Anchor = (Bottom: 6); }
+    Group #Tabs {
+      LayoutMode: Left;
+      Anchor: (Height: 46, Bottom: 4);
+      Group { FlexWeight: 1; }
+      $S.@SmallTealKey #TabPlayer { @Text = "A player"; @Anchor = (Width: 230, Right: 4); }
+      $S.@SmallGoldKey #TabPlayerOn { @Text = "A player"; @Anchor = (Width: 230, Right: 4); Visible: false; }
+      $S.@SmallTealKey #TabBug { @Text = "A bug"; @Anchor = (Width: 230); }
+      $S.@SmallGoldKey #TabBugOn { @Text = "A bug"; @Anchor = (Width: 230); Visible: false; }
+      Group { FlexWeight: 1; }
+    }
     Label #Hint { Anchor: (Height: 40, Bottom: 4); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
+    Group #Bug {
+      LayoutMode: Top;
+      FlexWeight: 1;
+      Visible: false;
+      Label #WhatLabel { Anchor: (Height: 26, Bottom: 4); Text: "What happened"; Style: $S.@SectionLabel; }
+      $S.@ClockTextField #WhatInput { @Anchor = (Bottom: 14); }
+      Label #ExpectedLabel { Anchor: (Height: 26, Bottom: 4); Text: "What you expected (optional)"; Style: $S.@SectionLabel; }
+      $S.@ClockTextField #ExpectedInput { @Anchor = (Bottom: 14); }
+      Label #AgainLabel { Anchor: (Height: 26, Bottom: 4); Text: "How to make it happen again (optional)"; Style: $S.@SectionLabel; }
+      $S.@ClockTextField #AgainInput { @Anchor = (Bottom: 14); }
+    }
+    Group #Player {
+    LayoutMode: Top;
+    FlexWeight: 1;
     Label #NameLabel { Anchor: (Height: 26, Bottom: 4); Text: "Who"; Style: $S.@SectionLabel; }
     $S.@ClockTextField #NameInput { @Anchor = (Bottom: 8); }
     Label #ReasonLabel { Anchor: (Height: 26, Bottom: 4); Text: "What happened"; Style: $S.@SectionLabel; }
     $S.@ClockTextField #ReasonInput { @Anchor = (Bottom: 8); }
     $S.@ThinRule { @Anchor = (Bottom: 8); }
     Group #Rows { LayoutMode: TopScrolling; ScrollbarStyle: $S.@ClockScrollbar; FlexWeight: 1; }
+    }
     Label #StatusText { Anchor: (Height: 40, Top: 4); Style: (...$S.@HintWrapLabel, TextColor: $S.@Title, HorizontalAlignment: Center, VerticalAlignment: Center); }
     Group #Footer {
       LayoutMode: Left;
@@ -30,6 +56,7 @@ Group #Frame {
       $S.@TealKey #Menu { @Text = "Menu"; @Anchor = (Width: 150, Right: 8); }
       Group { FlexWeight: 1; }
       $S.@GoldKey #Send { @Text = "Send to the staff"; @Anchor = (Width: 340); }
+      $S.@GoldKey #SendBug { @Text = "Send to the staff"; @Anchor = (Width: 340); Visible: false; }
     }
   }
 

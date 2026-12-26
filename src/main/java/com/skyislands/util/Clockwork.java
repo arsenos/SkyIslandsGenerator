@@ -33,6 +33,22 @@ public final class Clockwork {
         SLATE("Rock_Slate_Brick", "Rock_Slate_Brick_Smooth", "Rock_Stone_Brick"),
         STONE("Rock_Stone_Brick_Smooth", "Rock_Stone_Brick"),
         COBBLE("Rock_Stone_Cobble", "Rock_Stone_Brick"),
+        /** The lobby boards of Pull #38. Navy wood, purple roof and light strings come from other packs: the last names are Hytale's own. */
+        NAVY("N1F_Wood_Bluewood_Planks", "Rock_Slate_Brick_Smooth"),
+        NAVY_PANEL("N1F_Wood_Bluewood_Decorative", "Rock_Slate_Brick_Decorative", "Rock_Slate_Brick"),
+        NAVY_MOSAIC("N1F_Wood_Bluewood_Ornate", "Rock_Slate_Brick_Ornate", "Rock_Slate_Brick"),
+        NAVY_FLOOR("Rock_Runic_Teal_Brick", "Rock_Slate_Brick_Smooth"),
+        MARBLE("Rock_Marble_Brick_Smooth", "Rock_Marble_Brick"),
+        MARBLE_FOOT("Rock_Marble_Brick_Pillar_Base", "Rock_Marble_Brick_Smooth"),
+        MARBLE_SHAFT("Rock_Marble_Brick_Pillar_Middle", "Rock_Marble_Brick_Smooth"),
+        MARBLE_STAIRS("Rock_Marble_Brick_Stairs", "Rock_Stone_Brick_Stairs"),
+        ROOF("Wood_Redwood_Roof_Purple", "Rock_Slate_Brick_Roof", "Wood_Redwood_Roof"),
+        GOLD_ROOF("Rock_Gold_Brick_Roof", "Wood_Redwood_Roof"),
+        PURPLE_LIGHTS("Purple_Crystal_Lights"),
+        TEAL_LIGHTS("Cyan_Crystal_Lights"),
+        PURPLE_GEM("Rock_Crystal_Purple_Medium", "Rock_Crystal_Purple_Large"),
+        TEAL_GEM("Rock_Crystal_Cyan_Medium", "Rock_Crystal_Cyan_Large"),
+        LAMP("Furniture_Temple_Light_Lantern", "Deco_Lantern"),
         /** The survival gate's own crystal: it stays, the gate is found again by it. */
         GATE_GLOW("Rock_Crystal_Void_Block", "Rock_Crystal_Purple_Block", "Rock_Crystal_Blue_Block"),
         PURPLE("Rock_Crystal_Purple_Block", "Rock_Crystal_Void_Block"),
@@ -63,7 +79,11 @@ public final class Clockwork {
         }
     }
 
-    public record Cell(int x, int y, int z, Part part) {
+    /** {@code turn}: how the block is turned, as the server counts it: quarter turns + 4 x tipped over + 16 x rolled. */
+    public record Cell(int x, int y, int z, Part part, int turn) {
+        public Cell(int x, int y, int z, Part part) {
+            this(x, y, z, part, 0);
+        }
     }
 
     private Clockwork() {
@@ -131,6 +151,56 @@ public final class Clockwork {
             if (post) out.add(new Cell(k, rows + 2, 0, tip));   // a big crystal needs a whole block under it
         }
         return out;
+    }
+
+    /** Half as wide and half as deep as a board of Pull #38 is, and how far above its text its crystals stand. */
+    public static final int SHRINE_BOARD_HALF = 4, SHRINE_BOARD_DEEP = 2, SHRINE_BOARD_ROOF = 5;
+
+    /**
+     * Pull #38: the lobby board Sam picked ("Grand roof"), its front to the south (+z): a marble step (y 0, in the ground), marble
+     * columns with gold heads, a purple roof with gold ends, light strings and a crystal on each side. The panel's picture, {@code rows}
+     * blocks high, hangs in front of z 1; the three gears are pictures on the roof (lobby/BoardFace).
+     */
+    public static List<Cell> shrineBoard(int rows, boolean teal) {
+        java.util.Map<List<Integer>, Cell> all = new java.util.LinkedHashMap<>();
+        java.util.function.Consumer<Cell> put = c -> all.put(List.of(c.x(), c.y(), c.z()), c);   // a later one takes the spot
+        int top = rows + 1;
+        for (int x = -4; x <= 4; x++) {
+            boolean end = Math.abs(x) == 4;
+            for (int z = -2; z <= 2; z++) {
+                boolean edge = Math.abs(z) == 2;
+                put.accept(new Cell(x, 0, z, end && edge ? Part.EMBLEM : end || edge ? Part.MARBLE : Part.NAVY_FLOOR));
+            }
+            Part roof = end ? Part.GOLD_ROOF : Part.ROOF, beam = end ? Part.GOLD : Part.NAVY;
+            put.accept(new Cell(x, top + 1, 2, roof));
+            put.accept(new Cell(x, top + 2, 1, roof));
+            put.accept(new Cell(x, top + 1, -2, roof, 2));
+            put.accept(new Cell(x, top + 2, -1, roof, 2));
+            for (int z = -1; z <= 1; z++) put.accept(new Cell(x, top + 1, z, end && z == 0 ? Part.NAVY_MOSAIC : beam));
+            put.accept(new Cell(x, top + 2, 0, beam));
+            put.accept(new Cell(x, top + 3, 0, end ? Part.EMBLEM : Part.GOLD_HALF));
+            if (end) {
+                put.accept(new Cell(x, top + 4, 0, teal ? Part.TEAL_GEM : Part.PURPLE_GEM));
+                put.accept(new Cell(x, 1, 1, Part.LAMP));
+            }
+        }
+        for (int x = -2; x <= 2; x++) {
+            boolean even = x % 2 == 0;
+            for (int y = 1; y < top; y++) for (int z = 0; z <= 1; z++) put.accept(new Cell(x, y, z, Part.NAVY));
+            for (int z = 0; z <= 1; z++) put.accept(new Cell(x, top, z, even ? Part.NAVY_MOSAIC : Part.NAVY_PANEL));
+            put.accept(new Cell(x, top, 2, even ? Part.TEAL_LIGHTS : Part.PURPLE_LIGHTS));
+        }
+        for (int x = -3; x <= 3; x += 6) {
+            for (int y = 1; y < top; y++) {
+                put.accept(new Cell(x, y, 0, y % 4 == 0 ? Part.NAVY_MOSAIC : Part.NAVY));
+                put.accept(new Cell(x, y, 1, y == 1 ? Part.MARBLE_FOOT : y == top - 1 ? Part.EMBLEM : Part.MARBLE_SHAFT));
+            }
+            put.accept(new Cell(x, top, 0, Part.NAVY_PANEL));
+            put.accept(new Cell(x, top, 1, Part.EMBLEM));
+            put.accept(new Cell(x, top, -1, Part.MARBLE_STAIRS, 8));    // upside down: they carry the roof
+            put.accept(new Cell(x, top, 2, Part.MARBLE_STAIRS, 10));
+        }
+        return new ArrayList<>(all.values());
     }
 
     /** How far above the floor a board can reach (its highest block). */

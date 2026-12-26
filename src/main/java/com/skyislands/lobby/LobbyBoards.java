@@ -66,8 +66,8 @@ public final class LobbyBoards {
     /** A player this close to a board keeps its text up to date. */
     private static final double BOARD_RANGE = 80;
     static final double LINE_SPACING = 0.3;
-    /** Pull #36: the look a board gets now. */
-    private static final int LOOK = 36;
+    /** The look a board gets now: 38 = with a roof. 37 = no room for that, so it stays as Pull #36 made it. */
+    static final int LOOK = 38, FLAT = 37;
 
     public static final String WELCOME = "welcome", RULES = "rules", TUTORIAL = "tutorial", COMMANDS = "commands", TOP = "top";
     /** Board names, in their order on the lobby (left to right seen from the landing circle), then top. */
@@ -96,7 +96,7 @@ public final class LobbyBoards {
 
     /** lobby-boards.json */
     static final class Config {
-        int configVersion = 6;
+        int configVersion = 7;
         String help = "Board texts for the Starter Lobby. Each line is wrapped to wrapWidth characters on the board; "
                 + "an empty line \"\" leaves a gap. Change text in game with /iadmin board, or edit here and run "
                 + "/iadmin board reload. The top board's island list is filled in by the mod (topCount islands, 9 at most). "
@@ -121,7 +121,7 @@ public final class LobbyBoards {
         int height;
         /** Placed by the mod (default layout) rather than /iadmin board spawn. */
         boolean auto;
-        /** Pull #36: which look stands there: 36 = night stone with a picture, less = older. */
+        /** Which look stands there: 38 = with a roof (Pull #38), 37 and 36 = flat night stone with a picture, less = older. */
         int look;
     }
 
@@ -137,6 +137,8 @@ public final class LobbyBoards {
         List<String> layout15 = new ArrayList<>();
         /** Pull #21: worlds where the ground around the boards was tidied up. */
         List<String> yards21 = new ArrayList<>();
+        /** Pull #38: worlds where the default boards have their roof and stand 11 apart, and where the ground fits them. */
+        List<String> layout38 = new ArrayList<>(), yards38 = new ArrayList<>();
     }
 
     private static IslandService service;
@@ -218,6 +220,11 @@ public final class LobbyBoards {
     private static final String NEW_RIDE_EN = "Getting around: look at a sky whale's deck or a balloon's basket and press F to ride it, or pay for a ride at a balloon station.",
             NEW_RIDE_FR = "Se déplacer : regarde le pont d'une baleine du ciel ou la nacelle d'une montgolfière et appuie sur F pour y monter, "
                     + "ou paie un voyage à une station de montgolfières.";
+    /** Pull #38: buying is open, and there is a way to get coins. */
+    private static final String NEW_MARKET_EN = "The market: rent a stall on the market island by clicking its sign, then sell your items, even while you're offline. "
+            + "Buy from other players with coins: you get some every day, and more for Sky Bounties.",
+            NEW_MARKET_FR = "Le marché : loue un kiosque sur l'île du marché en cliquant sur son panneau, puis vends tes objets, même hors ligne. "
+                    + "Achète aux autres joueurs avec des pièces : tu en reçois chaque jour, et plus avec les primes du ciel.";
     static final Map<String, String> CHANGED_LINES = new HashMap<>(Map.of(
             "Full rules: /rules", "Full rules: /i rules",   // Pull #22: /rules belongs to EssentialsPlus, which shows its own
             "/rules: full rules", "/i rules: full rules",
@@ -232,6 +239,10 @@ public final class LobbyBoards {
                     + "ou paie un voyage à une station de montgolfières.", NEW_RIDE_FR));
 
     static {   // Pull #36: /i ally is its name since Pull #31
+        CHANGED_LINES.put("The market: rent a stall on the market island by clicking its sign, then sell your items, even while you're offline. "
+                + "Buy from other players' stalls with your coins.", NEW_MARKET_EN);
+        CHANGED_LINES.put("Le marché : loue un kiosque sur l'île du marché en cliquant sur son panneau, puis vends tes objets, même hors ligne. "
+                + "Achète aux kiosques des autres joueurs avec tes pièces.", NEW_MARKET_FR);
         CHANGED_LINES.put("/i partner: share the gap with a neighbor", "/i ally: share the gap with a neighbor");
         CHANGED_LINES.put("/i partner : partage l'espace avec un voisin", "/i ally : partage l'espace avec un voisin");
     }
@@ -268,8 +279,7 @@ public final class LobbyBoards {
                 "",
                 NEW_RIDE_EN,
                 "",
-                "The market: rent a stall on the market island by clicking its sign, then sell your items, even while "
-                        + "you're offline. Buy from other players' stalls with your coins.",
+                NEW_MARKET_EN,
                 "",
                 "Lost? Type /checklist for your next step."));
         c.boards.put(COMMANDS, new BoardText("Useful commands",
@@ -329,8 +339,7 @@ public final class LobbyBoards {
                 "",
                 NEW_RIDE_FR,
                 "",
-                "Le marché : loue un kiosque sur l'île du marché en cliquant sur son panneau, puis vends tes objets, "
-                        + "même hors ligne. Achète aux kiosques des autres joueurs avec tes pièces.",
+                NEW_MARKET_FR,
                 "",
                 "Perdu ? Tape /checklist pour ta prochaine étape."));
         c.boards.put(COMMANDS + FR, new BoardText("Commandes utiles",
@@ -400,12 +409,12 @@ public final class LobbyBoards {
             c.configVersion = 2;
             write = true;
         }
-        if (c.configVersion < 6) {
-            // Pull #21, #22, #30 and #36: only the lines nobody changed
+        if (c.configVersion < 7) {
+            // Pull #21, #22, #30, #36 and #38: only the lines nobody changed
             for (BoardText t : c.boards.values()) {
                 if (t != null && t.lines != null) t.lines.replaceAll(s -> s == null ? "" : CHANGED_LINES.getOrDefault(s, s));
             }
-            c.configVersion = 6;
+            c.configVersion = 7;
             write = true;
         }
         if (c.wrapWidth < 16) c.wrapWidth = 40;
@@ -452,6 +461,8 @@ public final class LobbyBoards {
         if (s.landing == null) s.landing = new ArrayList<>();
         if (s.layout15 == null) s.layout15 = new ArrayList<>();
         if (s.yards21 == null) s.yards21 = new ArrayList<>();
+        if (s.layout38 == null) s.layout38 = new ArrayList<>();
+        if (s.yards38 == null) s.yards38 = new ArrayList<>();
         s.placed.removeIf(p -> p == null || p.board == null || p.world == null);
         for (Placed p : s.placed) s.nextId = Math.max(s.nextId, p.id + 1);
         synchronized (LOCK) {
@@ -569,6 +580,7 @@ public final class LobbyBoards {
             lines.add(french ? com.skyislands.command.FrenchCommands.in(l) : l);
         }
         while (!lines.isEmpty() && lines.getLast().isBlank()) lines.removeLast();
+        if (TOP.equals(base)) lines.addFirst(themeLine(french));
         String title = t.title == null ? "" : auto ? com.skyislands.social.Fr.toFrench(t.title.strip()) : t.title.strip();
         return new BoardFace.Content(title, List.copyOf(lines), french ? "" : FRENCH_SIDE, TOP.equals(base) ? Math.clamp(topCount, 1, 9) : 0, false);
     }
@@ -578,6 +590,11 @@ public final class LobbyBoards {
     public static String islandName(@Nonnull IslandPlot p, int number, boolean french) {
         String no = number > 1 ? " " + number : "";
         return com.skyislands.social.Visits.labelOr(p, french ? "L'île" + no + " " + com.skyislands.social.Fr.of(p.ownerName()) : p.ownerName() + "'s island" + no);
+    }
+
+    /** Pull #38: the top board says what this week's contest is about. A new week's theme gets its picture at the next start. */
+    private static String themeLine(boolean french) {
+        return (french ? "Thème de la semaine : " : "This week's theme: ") + VoteService.theme().name(french);
     }
 
     /** Pull #36: the rows of the top board. */
@@ -633,6 +650,7 @@ public final class LobbyBoards {
             out.addAll(french ? topIslandsFr(topIslands(topCount, width)) : topIslands(topCount, width));
             out.add("");
         }
+        if (TOP.equals(base)) out.addAll(FloatingText.wrap(themeLine(french), width));
         for (String line : t.lines) {
             String l = auto && !line.isBlank() ? com.skyislands.social.Fr.toFrench(line) : line;
             out.addAll(FloatingText.wrap(french ? com.skyislands.command.FrenchCommands.in(l) : l, width));
@@ -725,7 +743,10 @@ public final class LobbyBoards {
     static Placed place(World w, String board, int x, int yHint, int z, int fx, int fz, boolean auto) {
         ChunkStore cs = w.getChunkStore();
         int h = rowsFor(board);
-        int floor = BoardShape.floorAt(cs, x, z, fx, fz, yHint);
+        int floor = BoardShape.roofFloorAt(cs, x, z, fx, fz, yHint);
+        if (floor == PortalFrames.UNLOADED) return null;
+        boolean roof = auto || BoardYards.free(cs, x, floor, z, fx, fz, List.of());   // an admin's board may stand between things he built
+        if (!roof) floor = BoardShape.floorAt(cs, x, z, fx, fz, yHint);
         if (floor == PortalFrames.UNLOADED) return null;
         Placed p = new Placed();
         p.board = board;
@@ -737,7 +758,7 @@ public final class LobbyBoards {
         p.fz = fz;
         p.height = h;
         p.auto = auto;
-        p.look = LOOK;
+        p.look = roof ? LOOK : FLAT;
         if (!BoardShape.build(cs, p)) return null;
         synchronized (LOCK) {
             p.id = state.nextId++;
@@ -794,19 +815,19 @@ public final class LobbyBoards {
      */
     private static int[] defaultSpot(String board) {
         // Pull #15 (item 2): the rows touched at the corners. Both text rows now stand 24 blocks out from the
-        // landing circle, boards 9 blocks apart (centre to centre; boards are 7 wide), so the English row (north)
-        // and the French row (west) no longer meet. Both top-island boards stay where Pull #14 put them (east).
+        // landing circle, so the English row (north) and the French row (west) no longer meet. Pull #38: boards are 9 wide
+        // and stand 11 apart (centre to centre). Both top-island boards stay where Pull #14 put them (east).
         return switch (board) {
-            case WELCOME -> new int[]{-14, -24, 0, 1};
-            case RULES -> new int[]{-5, -24, 0, 1};
-            case TUTORIAL -> new int[]{4, -24, 0, 1};
-            case COMMANDS -> new int[]{13, -24, 0, 1};
+            case WELCOME -> new int[]{-15, -24, 0, 1};
+            case RULES -> new int[]{-4, -24, 0, 1};
+            case TUTORIAL -> new int[]{7, -24, 0, 1};
+            case COMMANDS -> new int[]{18, -24, 0, 1};
             // French row on the west side facing east (the waypoint board keeps the south side), in reading order
             // for someone facing them (z goes down)
-            case WELCOME + FR -> new int[]{-24, 13, 1, 0};
-            case RULES + FR -> new int[]{-24, 4, 1, 0};
-            case TUTORIAL + FR -> new int[]{-24, -5, 1, 0};
-            case COMMANDS + FR -> new int[]{-24, -14, 1, 0};
+            case WELCOME + FR -> new int[]{-24, 18, 1, 0};
+            case RULES + FR -> new int[]{-24, 7, 1, 0};
+            case TUTORIAL + FR -> new int[]{-24, -4, 1, 0};
+            case COMMANDS + FR -> new int[]{-24, -15, 1, 0};
             case TOP -> new int[]{26, -6, -1, 0};
             case TOP + FR -> new int[]{26, 6, -1, 0};
             default -> new int[]{26, -6, -1, 0};
@@ -842,6 +863,48 @@ public final class LobbyBoards {
         }
         if (moved > 0) LOG.at(Level.INFO).log("[SkyIslands] Lobby boards: moved " + moved + " board(s) to the Pull #15 spots in " + w.getName());
         return all;
+    }
+
+    /**
+     * Pull #38: World thread. Gives every default board its roof, 11 blocks apart. All in one go, when all of it is loaded. If somebody
+     * built something where one of them would stand, all of them stay as they are. True when nothing is left to do.
+     */
+    private static boolean giveRoofs(World w, double[] sp) {
+        int sx = (int) Math.floor(sp[0]), sy = (int) Math.floor(sp[1]), sz = (int) Math.floor(sp[2]);
+        ChunkStore cs = w.getChunkStore();
+        List<Placed> todo = new ArrayList<>();
+        List<BoardYards.Spot> old = new ArrayList<>();
+        for (Placed p : placedIn(w.getName())) {
+            if (!p.auto || p.look >= FLAT) continue;
+            todo.add(p);
+            old.add(new BoardYards.Spot(p.x, p.y, p.z, p.fx, p.fz));
+        }
+        if (todo.isEmpty()) return true;
+        if (!PortalFrames.ensureLoaded(cs, sx - 50, Math.max(0, sy - 20), sz - 50, sx + 50, Math.min(319, sy + 70), sz + 50)) return false;
+        String taken = null;
+        for (Placed p : todo) {
+            int[] d = defaultSpot(p.board);
+            int y = BoardShape.roofFloorAt(cs, sx + d[0], sz + d[1], d[2], d[3], sy);
+            if (y == PortalFrames.UNLOADED) return false;
+            if (!BoardYards.free(cs, sx + d[0], y, sz + d[1], d[2], d[3], old)) taken = p.board + " at " + (sx + d[0]) + ", " + y + ", " + (sz + d[1]);
+        }
+        if (taken != null) {
+            LOG.at(Level.WARNING).log("[SkyIslands] The lobby boards keep their flat look in " + w.getName() + ": something was built where the new one would stand (" + taken + ").");
+            return true;
+        }
+        for (Placed p : todo) if (!remove(w, p)) return false;
+        for (Placed p : todo) {
+            int[] d = defaultSpot(p.board);
+            if (place(w, p.board, sx + d[0], sy, sz + d[1], d[2], d[3], true) == null) {
+                synchronized (LOCK) {   // autoPlace puts it up later
+                    state.autoPlaced.remove(w.getName());
+                    state.autoPlaced.remove(w.getName() + "|fr");
+                }
+                saveState();
+            }
+        }
+        LOG.at(Level.INFO).log("[SkyIslands] " + todo.size() + " lobby boards have their roof now, in " + w.getName());
+        return true;
     }
 
     // ------------------------------------------------------------------ tick
@@ -910,6 +973,18 @@ public final class LobbyBoards {
                 }
                 saveState();
             }
+            boolean roofs;
+            synchronized (LOCK) {
+                roofs = state.layout38.contains(name);
+            }
+            if (laidOut && !roofs && giveRoofs(w, sp)) {
+                synchronized (LOCK) {
+                    if (!state.layout38.contains(name)) state.layout38.add(name);
+                    auto = state.autoPlaced.contains(name) && state.autoPlaced.contains(name + "|fr");
+                }
+                saveState();
+                roofs = true;
+            }
             if (!auto && autoPlace(w, sp, frOnly)) {
                 synchronized (LOCK) {
                     if (!state.autoPlaced.contains(name)) state.autoPlaced.add(name);
@@ -917,7 +992,7 @@ public final class LobbyBoards {
                 }
                 saveState();
                 LOG.at(Level.INFO).log("[SkyIslands] Lobby boards put up in " + name);
-            } else if (auto && laidOut) {
+            } else if (auto && laidOut && roofs) {
                 tidyYards(w, sp);
             }
         }
@@ -926,18 +1001,26 @@ public final class LobbyBoards {
             if (!anyPlayerNear(w, p.x + 0.5, p.z + 0.5, BOARD_RANGE)) continue;
             boolean pictures = pictures();
             int need = rowsFor(p.board);
-            if (need > p.height || pictures && need != p.height || p.look < LOOK) {
-                // another length of text, or (Pull #36) a board in an older look: the old shape is cleared first, the spot stays
-                if (!BoardShape.clear(w.getChunkStore(), p)) continue;
+            boolean older = p.look < FLAT;
+            if (older && p.auto) {
+                synchronized (LOCK) {
+                    if (!state.layout38.contains(name)) continue;   // giveRoofs does these, all together
+                }
+            }
+            if (need > p.height || pictures && need != p.height || older) {
+                // another length of text, or a board in an older look: the old shape is cleared first, the spot stays
+                ChunkStore cs = w.getChunkStore();
+                if (!PortalFrames.ensureLoaded(cs, p.x - 6, p.y - 6, p.z - 6, p.x + 6, p.y + 24, p.z + 6)) continue;
                 Placed grown = copy(p);
                 grown.height = need;
-                grown.look = LOOK;
-                if (p.look < LOOK) LOG.at(Level.INFO).log("[SkyIslands] Lobby board " + p.board + " has the new look, at " + p.x + ", " + p.y + ", " + p.z);
+                if (older) grown.look = !p.auto && BoardYards.free(cs, p.x, p.y, p.z, p.fx, p.fz, List.of(new BoardYards.Spot(p.x, p.y, p.z, p.fx, p.fz))) ? LOOK : FLAT;
+                if (!BoardShape.clear(cs, p)) continue;
+                if (older) LOG.at(Level.INFO).log("[SkyIslands] Lobby board " + p.board + " has the new look, at " + p.x + ", " + p.y + ", " + p.z);
                 if (!BoardShape.build(w.getChunkStore(), grown)) continue;
                 synchronized (LOCK) {
                     for (Placed q : state.placed) if (q.id == p.id) {
                         q.height = need;
-                        q.look = LOOK;
+                        q.look = grown.look;
                     }
                 }
                 saveState();
@@ -948,7 +1031,7 @@ public final class LobbyBoards {
             if (pictures) {
                 t.despawn(store);
                 BoardFace.Content c = content(p.board);
-                face.update(store, p.x, p.y, p.z, p.fx, p.fz, c, c.rows() > 0 ? topRows(p.board.endsWith(FR), c.rows()) : List.of(), false);
+                face.update(store, p.x, p.y, p.z, p.fx, p.fz, c, c.rows() > 0 ? topRows(p.board.endsWith(FR), c.rows()) : List.of(), BoardShape.teal(p.board), p.look >= LOOK);
                 continue;
             }
             face.despawn(store);
@@ -957,12 +1040,13 @@ public final class LobbyBoards {
         }
     }
 
-    /** Pull #21: World thread. Flat ground, a path and flowers around the boards, once per world, when all of them stand. */
+    /** Pull #21: World thread. Flat ground, a path and flowers around the boards, once per world, when all of them stand (once more for the wider ones of Pull #38). */
     private static void tidyYards(World w, double[] sp) {
         String name = w.getName();
         synchronized (LOCK) {
-            if (state.yards21.contains(name)) return;
+            if (state.yards38.contains(name)) return;
         }
+        if (!com.skyislands.hub.HubService.waypointBoardsReady(name)) return;
         List<int[]> waypoints = com.skyislands.hub.HubService.waypointBoards(name);
         if (waypoints.size() < 2) return;   // the French one isn't up yet
         List<BoardYards.Spot> spots = new ArrayList<>();
@@ -970,7 +1054,7 @@ public final class LobbyBoards {
         for (int[] b : waypoints) spots.add(new BoardYards.Spot(b[0], b[1], b[2], 0, -1));
         if (!BoardYards.make(w.getChunkStore(), sp, spots)) return;
         synchronized (LOCK) {
-            state.yards21.add(name);
+            state.yards38.add(name);
         }
         saveState();
         LOG.at(Level.INFO).log("[SkyIslands] Ground around the lobby boards tidied up in " + name);

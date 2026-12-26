@@ -32,9 +32,9 @@ public final class Sheet {
     /** The crystal in front of a line: teal = normal or done, gold = the one that counts, off = not yet. */
     public enum Gem {TEAL, GOLD, OFF}
 
-    /** One Sky Bounty: bring {@code need} of {@code item}; {@code have} is -1 when the bag can't be read. {@code command} hands in this one. */
+    /** One Sky Bounty: bring {@code need} of {@code item}; {@code have} is -1 when the bag can't be read. {@code command} hands in this one. {@code coins}: "50 coins", or "". */
     public record Goal(String item, String itemName, int have, int need, boolean done, int points,
-                       @Nullable String reward, @Nonnull String rewardName, int rewardAmount, @Nullable String command) {
+                       @Nullable String reward, @Nonnull String rewardName, int rewardAmount, @Nullable String command, @Nonnull String coins) {
         /** True when there is enough to hand it in. */
         boolean ready() {
             return !done && command != null && have >= need;
@@ -247,7 +247,7 @@ public final class Sheet {
             Goal g = r.goal();
             if (g != null) {
                 out.add("  " + (g.done() ? "[x] " : "[ ] ") + g.need() + " " + g.itemName() + "  ->  "
-                        + (g.reward() == null ? "" : g.rewardAmount() + " " + g.rewardName() + " + ") + g.points() + " " + Fr.text(reader, "Sky Renown"));
+                        + (g.reward() == null ? "" : g.rewardAmount() + " " + g.rewardName() + " + ") + (g.coins().isEmpty() ? "" : Fr.text(reader, g.coins()) + " + ") + g.points() + " " + Fr.text(reader, "Sky Renown"));
             } else if (r.head()) {
                 out.add("-- " + Fr.text(reader, r.text()));
             } else {

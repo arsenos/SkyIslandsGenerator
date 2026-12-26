@@ -41,7 +41,7 @@ public class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .build();
-        /** "rent", "mine", "all", "go", "view:<index>", "items:<index>", "there:<index>". */
+        /** "rent", "mine", "all", "go", "eggs", "view:<index>", "items:<index>", "there:<index>". */
         String action;
     }
 
@@ -111,6 +111,8 @@ public class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
         bind(events, "#Go", "go");
         bind(events, "#Mine", own ? "all" : "mine");
         bind(events, "#Rent", "rent");
+        cmd.set("#Eggs.Text", t("Animal eggs"));   // Pull #38
+        bind(events, "#Eggs", "eggs");
         double[] here = MarketService.position(player);
         for (int i = 0; i < Math.min(MOST, all.size()); i++) {
             if (i % ACROSS == 0) cmd.append("#Rows", UI + "StallsLine.ui");
@@ -147,7 +149,7 @@ public class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
             cmd.set(good + ".Visible", true);
             cmd.set(at + " #Icon" + n + ".ItemId", Clock.item(e.getKey()));
             cmd.set(at + " #GoodName" + n + ".Text", Clock.name(player, e.getKey(), MarketService.pretty(e.getKey())));
-            cmd.set(at + " #Price" + n + ".Text", MarketService.currency().format(e.getValue()));
+            cmd.set(at + " #Price" + n + ".Text", t(MarketService.currency().format(e.getValue())));
             n++;
         }
         cmd.set(at + " #More.Text", s.prices.size() > 3 ? t("+" + (s.prices.size() - 3) + " more") : "");
@@ -187,6 +189,9 @@ public class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
         } else if (a.equals("all")) {
             gone = true;
             open(player, ref, store);
+        } else if (a.equals("eggs")) {
+            gone = true;
+            EggShopPage.open(player, ref, store);
         } else if (a.equals("rent")) {   // Pull #36: the answer stands on the page, with the new stall in it
             gone = true;
             IslandMapPage.show(store, ref, new Mine(player, MarketService.claim(player, store.getExternalData().getWorld())));

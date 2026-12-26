@@ -275,6 +275,7 @@ public final class Fr {
         String exact = EXACT.get(v);
         if (exact != null) return exact;
         if (WHERE.matcher(v).matches()) return toFrench(v);   // Pull #31: "3349 blocks, west"
+        if (COINS.matcher(v).matches()) return v.replace("coin", "pièce");   // Pull #38: "25 coins"
         // Pull #22: "3 seconds", "1 hour"
         Matcher t = TIME.matcher(v);
         if (!t.matches()) return v;
@@ -282,6 +283,7 @@ public final class Fr {
         return t.group(1) + (unit.equals("hour") ? " heure" : unit.equals("day") ? " jour" : " " + unit) + t.group(3);
     }
 
+    private static final Pattern COINS = Pattern.compile("[0-9]+ coins?");
     private static final Pattern WHERE = Pattern.compile("[0-9]+ blocks, [a-z-]+");
     private static final Pattern TIME = Pattern.compile("([0-9]+) (second|minute|hour|day)(s?)");
 }

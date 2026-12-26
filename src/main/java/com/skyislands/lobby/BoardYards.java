@@ -3,6 +3,8 @@ package com.skyislands.lobby;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.skyislands.portals.PortalFrames;
+import com.skyislands.util.Builds;
+import com.skyislands.util.Clockwork;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayDeque;
@@ -25,11 +27,11 @@ final class BoardYards {
     record Spot(int x, int y, int z, int fx, int fz) {
     }
 
-    /** Half the yard's length along the board (boards stand 9 apart, so the yards of a row join up). */
-    private static final int ALONG = 4;
-    private static final int BACK = 2, FRONT = 5;
+    /** Half the yard's length along the board (boards stand 11 apart since Pull #38, so the yards of a row join up). */
+    private static final int ALONG = 5;
+    private static final int BACK = 3, FRONT = 6;
     /** The path runs over these rows in front of the board. */
-    private static final int PATH_FROM = 2, PATH_TO = 3;
+    private static final int PATH_FROM = 3, PATH_TO = 4;
     /** Ground more than this above or below the board stays as it is (a cliff or the edge, not a bump). */
     private static final int MAX_STEP = 6;
     private static final int SKY = 34;
@@ -64,13 +66,45 @@ final class BoardYards {
         if (!PortalFrames.ensureLoaded(cs, x0 - m, y0 - 14, z0 - m, x1 + m, y1 + SKY + 8, z1 + m)) return false;
         BoardYards y = new BoardYards(cs);
         for (Spot s : spots) {
-            for (int k = -BoardShape.HALF; k <= BoardShape.HALF; k++) y.boards.add(key(s.x + ax(s) * k, s.z + az(s) * k));
+            for (int[] c : under(s.x, s.z, s.fx, s.fz)) y.boards.add(key(c[0], c[1]));
         }
         for (Spot s : spots) y.yard(s);
         // one path per row, from the middle of the row to the landing circle
         Map<String, List<Spot>> rows = new HashMap<>();
         for (Spot s : spots) rows.computeIfAbsent(s.fx + "," + s.fz, k -> new ArrayList<>()).add(s);
         for (List<Spot> row : rows.values()) y.walkway(row, cx, cz);
+        return true;
+    }
+
+    /** The columns a board with a roof stands on. */
+    private static List<int[]> under(int x, int z, int fx, int fz) {
+        List<int[]> out = new ArrayList<>();
+        for (int a = -Clockwork.SHRINE_BOARD_HALF; a <= Clockwork.SHRINE_BOARD_HALF; a++) {
+            for (int b = -Clockwork.SHRINE_BOARD_DEEP; b <= Clockwork.SHRINE_BOARD_DEEP; b++) {
+                int[] d = Builds.facing(a, b, fx, fz);
+                out.add(new int[]{x + d[0], z + d[1]});
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Pull #38: is there room for a board with a roof, or did somebody build something there? {@code old}: the flat boards that stand
+     * now and go away, they don't count. Everything must be loaded.
+     */
+    static boolean free(@Nonnull ChunkStore cs, int x, int y, int z, int fx, int fz, @Nonnull List<Spot> old) {
+        BoardYards v = new BoardYards(cs);
+        for (Spot s : old) for (int k = -BoardShape.HALF; k <= BoardShape.HALF; k++) v.boards.add(key(s.x + ax(s) * k, s.z + az(s) * k));
+        for (int[] c : under(x, z, fx, fz)) if (!v.boards.contains(key(c[0], c[1])) && v.built(c[0], c[1], y)) return false;
+        return true;
+    }
+
+    /** Takes the plants and whole trees off the spot of a board with a roof. False if not loaded yet. */
+    static boolean clearFor(@Nonnull ChunkStore cs, int x, int y, int z, int fx, int fz, int top) {
+        int m = Clockwork.SHRINE_BOARD_HALF + TREE + 6;
+        if (!PortalFrames.ensureLoaded(cs, x - m, y - 14, z - m, x + m, top + SKY + 8, z + m)) return false;
+        BoardYards v = new BoardYards(cs);
+        for (int[] c : under(x, z, fx, fz)) v.clearPlants(c[0], c[1], y + 1, y + SKY);
         return true;
     }
 

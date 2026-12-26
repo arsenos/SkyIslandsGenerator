@@ -31,6 +31,8 @@ public final class VoteCommands {
         island.addSubCommand(new Visit(service));
         island.addSubCommand(new Vote(service));
         island.addSubCommand(new Top(service));
+        island.addSubCommand(new Contest());
+        island.addSubCommand(new Surprise(service));
     }
 
     public static void addToAdmin(@Nonnull AbstractCommandCollection admin, @Nonnull IslandService service) {
@@ -216,7 +218,7 @@ public final class VoteCommands {
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Top islands").sign(com.skyislands.ui.Sheet.Sign.STAR)
-                    .hint("Most admired islands, week " + VoteService.week() + ":").act("Vote for this island", "island vote");
+                    .hint("This week's theme: " + VoteService.theme().name(com.skyislands.social.Fr.isFrench(player))).act("Vote for this island", "island vote");
             List<VoteService.Entry> ranked = VoteService.ranking();
             if (ranked.isEmpty()) sheet.empty(com.skyislands.ui.Sheet.Sign.STAR, "No votes yet this week. Be the first: stand on an island you like and press Vote.");
             for (int i = 0; i < Math.min(10, ranked.size()); i++) {
@@ -254,6 +256,83 @@ public final class VoteCommands {
                 sheet.head("Last week").line(com.skyislands.ui.Sheet.Gem.GOLD, "Last winner: " + last, "");
             }
             sheet.open(ctx);
+        }
+    }
+
+    /** Pull #38: /island contest: this week's theme, who is ahead, and who won last. */
+    static final class Contest extends AbstractPlayerCommand {
+        Contest() {
+            super("contest", "This week's contest: the theme and who is ahead");
+            setPermissionGroup(GameMode.Adventure);
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            boolean fr = com.skyislands.social.Fr.isFrench(player);
+            com.skyislands.vote.VoteTheme theme = VoteService.theme();
+            long hours = VoteService.hoursLeft(), days = hours / 24;
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Weekly contest").sign(com.skyislands.ui.Sheet.Sign.TROPHY)
+                    .hint("A new theme every week. Vote for the island that shows it best.").go("Islands to visit", "island list");
+            sheet.head("This week's theme").line(com.skyislands.ui.Sheet.Gem.GOLD, theme.name(fr),
+                    days >= 2 ? "ends in " + days + " days" : hours == 1 ? "ends in 1 hour" : "ends in " + hours + " hours");
+            if (!theme.about(fr).isEmpty()) sheet.line(theme.about(fr));
+            sheet.head("Ahead right now");
+            List<VoteService.Entry> ranked = VoteService.ranking();
+            if (ranked.isEmpty()) sheet.line(com.skyislands.ui.Sheet.Gem.OFF, "No votes yet this week. Yours can be the first.", "");
+            for (int i = 0; i < Math.min(3, ranked.size()); i++) {
+                VoteService.Entry e = ranked.get(i);
+                String owner = e.plot().ownerName();
+                sheet.person(e.plot().ownerUuid(), (i + 1) + ". " + com.skyislands.social.Visits.labelOr(e.plot(), owner + ", island #" + Math.max(1, e.number())),
+                        "Owner: " + owner, e.votes() + (e.votes() == 1 ? " vote" : " votes"));
+                if (com.skyislands.moderation.VisitGuard.isOpenTo(player, e.plot())) {
+                    sheet.key("Visit", com.skyislands.ui.Sheet.Color.PURPLE, "island visit " + owner + " " + Math.max(1, e.number()));
+                }
+            }
+            String last = VoteService.lastWinnerText();
+            if (last != null) {
+                sheet.head("Last winner").line(com.skyislands.ui.Sheet.Gem.GOLD, last, "");
+                com.skyislands.vote.VoteTheme won = VoteService.lastTheme();
+                if (won != null) sheet.line("Its theme: " + won.name(fr));
+            }
+            sheet.open(ctx);
+        }
+    }
+
+    /** Pull #38: /island surprise: a trip to an island of somebody else, one the player hasn't seen yet when there is one. */
+    static final class Surprise extends AbstractPlayerCommand {
+        /** The island each player got last, so the next one is another one. */
+        private static final java.util.Map<java.util.UUID, String> LAST = new java.util.concurrent.ConcurrentHashMap<>();
+        private final IslandService service;
+
+        Surprise(IslandService service) {
+            super("surprise", "Visit an island picked by chance");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            String me = player.getUuid().toString();
+            IslandPlot under = plotUnder(service, player);
+            List<IslandPlot> open = service.registry().allPlots().stream()
+                    .filter(p -> !p.isStarter() && p.built() && !p.ownerUuid().equals(me) && !com.skyislands.grid.IslandRegistry.DELETING.contains(p.id())
+                            && !com.skyislands.grid.Realms.shared(p) && com.skyislands.grid.Realms.current(p) && com.skyislands.moderation.VisitGuard.isOpenTo(player, p)).toList();
+            String id = com.skyislands.vote.SurprisePick.pick(open.stream().map(IslandPlot::id).toList(),
+                    java.util.Set.copyOf(com.skyislands.social.SocialStore.player(me).visitedIslands), LAST.get(player.getUuid()), under == null ? null : under.id(), new java.util.Random());
+            IslandPlot to = open.stream().filter(p -> p.id().equals(id)).findFirst().orElse(null);
+            if (to == null) {
+                com.skyislands.social.Notice.VISITOR.show(player, "There is no other island to visit right now. Try again later.");
+                return;
+            }
+            String refused = com.skyislands.moderation.VisitGuard.refuseVisit(player, to);
+            if (refused != null) {
+                player.sendMessage(com.skyislands.social.Fr.raw(player, refused));
+                return;
+            }
+            LAST.put(player.getUuid(), to.id());
+            com.skyislands.social.Visits.go(service, player, to, to.ownerName() + "'s island #" + Math.max(1, VoteService.numberOf(to)));
         }
     }
 

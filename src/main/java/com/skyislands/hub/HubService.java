@@ -107,7 +107,7 @@ public final class HubService {
         Map<String, Boolean> marketBuilt = new HashMap<>();
         /** world name -> board structure position {x, y, z} (floor y) */
         Map<String, int[]> board = new HashMap<>();
-        /** Pull #36: "world" and "world|fr" -> the look of the board that stands there (36 = night stone with a picture) */
+        /** "world" and "world|fr" -> the look of the board that stands there (38 = with a roof, 37 = no room for one, 36 = flat night stone) */
         Map<String, Integer> look = new HashMap<>();
         /** world name -> plaza floor Y of the market there */
         Map<String, Integer> plazaY = new HashMap<>();
@@ -426,7 +426,7 @@ public final class HubService {
         if (anyPlayerNear(w, sp[0], sp[2], BOARD_RANGE)) {
             int[] pos = ensureBoard(w, sp);
             if (pos != null) {
-                pos = newLook(w, name, pos);
+                pos = newLook(w, sp, name, pos);
                 if (pos != null) front(store, name, pos, lines, false);
             }
             // Pull #21: the French copy next to it
@@ -434,7 +434,7 @@ public final class HubService {
             if (fr != null) {
                 List<String> french = new ArrayList<>();
                 for (String l : lines) french.add(french(l));
-                fr = newLook(w, name + "|fr", fr);
+                fr = newLook(w, sp, name + "|fr", fr);
                 if (fr != null) front(store, name + "|fr", fr, french, true);
             }
         }
@@ -450,20 +450,28 @@ public final class HubService {
         }
     }
 
-    /** Pull #36: World thread. Swaps a board from an older version for the new look, on the same spot. Its position, or null while that waits. */
+    /** World thread. Swaps a board from an older version for the one with a roof (Pull #38). Its position, or null while that waits. */
     @Nullable
-    private static int[] newLook(World w, String key, int[] pos) {
+    private static int[] newLook(World w, double[] sp, String key, int[] pos) {
+        int look;
         synchronized (LOCK) {
-            if (state.look.getOrDefault(key, 0) >= 36) return pos;
+            look = state.look.getOrDefault(key, 0);
         }
-        if (!MarketBuilder.clearBoard(w.getChunkStore(), pos)) return null;
-        int[] built = MarketBuilder.stand(w.getChunkStore(), pos[0], pos[1], pos[2]);
+        if (look >= 37) return pos;
+        int[] built = MarketBuilder.giveRoof(w.getChunkStore(), sp, pos, key.endsWith("|fr"));
         if (built == null) return null;
+        boolean roof = built != pos;
+        if (!roof && look < 36) {   // no room: at least the flat one of Pull #36
+            if (!MarketBuilder.clearBoard(w.getChunkStore(), pos)) return null;
+            built = MarketBuilder.stand(w.getChunkStore(), pos[0], pos[1], pos[2]);
+            if (built == null) return null;
+        }
         synchronized (LOCK) {
-            state.look.put(key, 36);
+            state.look.put(key, roof ? 38 : 37);
+            state.board.put(key, built);
         }
         save();
-        LOG.at(Level.INFO).log("[SkyIslands] Waypoint board " + key + " has the new look, at " + pos[0] + ", " + pos[1] + ", " + pos[2]);
+        LOG.at(Level.INFO).log("[SkyIslands] Waypoint board " + key + " has the new look, at " + built[0] + ", " + built[1] + ", " + built[2] + (roof ? "" : " (flat: something was built around it)"));
         return built;
     }
 
@@ -473,7 +481,7 @@ public final class HubService {
         com.skyislands.lobby.BoardFace face = FACES.computeIfAbsent(key, k -> new com.skyislands.lobby.BoardFace());
         if (com.skyislands.lobby.LobbyBoards.pictures()) {
             old.despawn(store);
-            face.update(store, pos[0], pos[1], pos[2], 0, -1, boardContent(fr), rows(fr), true);
+            face.update(store, pos[0], pos[1], pos[2], 0, -1, boardContent(fr), rows(fr), fr, state.look.getOrDefault(key, 0) >= 38);
         } else {
             face.despawn(store);
             old.update(store, pos, lines);
@@ -564,7 +572,7 @@ public final class HubService {
         int[] built = MarketBuilder.buildBoard(w.getChunkStore(), sp);
         if (built == null) return null;
         synchronized (LOCK) {
-            state.look.put(name, 36);
+            state.look.put(name, 38);
             state.board.put(name, built);
         }
         save();
@@ -583,12 +591,20 @@ public final class HubService {
         int[] built = MarketBuilder.buildBoard(w.getChunkStore(), sp, MarketBuilder.FRENCH_BOARD_EAST);
         if (built == null) return null;
         synchronized (LOCK) {
-            state.look.put(key, 36);
+            state.look.put(key, 38);
             state.board.put(key, built);
         }
         save();
         LOG.at(Level.INFO).log("[SkyIslands] French waypoint board built at " + built[0] + ", " + built[1] + ", " + built[2] + " in " + w.getName());
         return built;
+    }
+
+    /** Pull #38: true when both waypoint boards of this world stand as they stay. */
+    public static boolean waypointBoardsReady(@Nonnull String world) {
+        synchronized (LOCK) {
+            return state.board.get(world) != null && state.board.get(world + "|fr") != null
+                    && state.look.getOrDefault(world, 0) >= 37 && state.look.getOrDefault(world + "|fr", 0) >= 37;
+        }
     }
 
     /** Pull #21: {x, floor y, z} of the waypoint boards standing in this world (English first), facing north. */

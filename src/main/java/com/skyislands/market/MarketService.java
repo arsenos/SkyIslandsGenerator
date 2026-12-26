@@ -504,6 +504,7 @@ public final class MarketService {
 
     /** "Ingredient_Bar_Iron" -> "Iron Bar"-ish readable text. */
     static String pretty(String id) {
+        if (id.startsWith("SkyIslands_Egg_")) return id.substring(15) + " Egg";   // Pull #38
         String s = id;
         int colon = s.lastIndexOf(':');
         if (colon >= 0) s = s.substring(colon + 1);
@@ -1010,6 +1011,82 @@ public final class MarketService {
         return "Paying out " + currency.format(owed) + " from your stall sales...";
     }
 
+    /** Pull #38: "25 coins", or "" for none. */
+    @Nonnull
+    public static String coins(long amount) {
+        return amount <= 0 ? "" : currency.format(amount);
+    }
+
+    /** Pull #38: the coins that come with the daily reward, 0 while there is no money on the server. */
+    public static long dayCoins() {
+        return currency.enabled() ? cfg.coinsPerDay : 0;
+    }
+
+    /** Pull #38: the coins of a bounty with this many points, 0 while there is no money on the server. */
+    public static long bountyCoins(int points) {
+        return currency.enabled() ? (long) cfg.coinsPerBountyPoint * Math.max(0, points) : 0;
+    }
+
+    /** Pull #38: coins somebody earned with something they did. One that fails waits with their stall money and is tried again. Any thread. */
+    public static void earn(@Nonnull PlayerRef player, long amount, @Nonnull String what) {
+        if (amount <= 0) return;
+        pay(player.getUuid(), player.getUsername(), amount, what).whenComplete((ok, err) -> {
+            if (!(err == null && Boolean.TRUE.equals(ok))) addPending(player.getUuid().toString(), amount);
+        });
+    }
+
+    /** Pull #38: the player stands on the market island. */
+    static boolean atMarket(@Nonnull PlayerRef player, @Nonnull World world) {
+        IslandPlot p = plot();
+        double[] at = position(player);
+        return p != null && at != null && IslandService.isSkyWorld(world)
+                && Math.hypot(at[0] - p.centerWorldX(), at[2] - p.centerWorldZ()) <= p.islandWidth() / 2.0 + 30;
+    }
+
+    /** Pull #38: buys one animal egg from the server's egg shop. Paid like a stall item, only nobody gets the money. World thread. */
+    @Nonnull
+    static String buyEgg(@Nonnull PlayerRef buyer, @Nonnull Ref<EntityStore> ref, @Nonnull World world, @Nonnull com.skyislands.eggs.AnimalEggs.Egg egg,
+                         long shownPrice, @Nonnull Consumer<String> told) {
+        if (!currency.enabled()) return "Buying opens soon.";
+        if (!atMarket(buyer, world)) return "Go to the " + ISLAND + " to buy an egg.";
+        long price = eggPrice(egg);
+        if (price <= 0) return "That item isn't for sale any more.";
+        if (price != shownPrice) return "The price just changed to " + currency.format(price) + ". Check and buy again.";
+        if (!com.skyislands.eggs.AnimalEggs.room(ref, egg)) return "Your inventory is full.";
+        return charge(buyer, world, price, pretty(egg.item()), told, (paid, late) -> {
+            if (!paid) {
+                told.accept("You don't have " + currency.format(price) + ", or the payment didn't go through. Nothing was taken.");
+                return;
+            }
+            Sale sale = new Sale(() -> {
+            }, () -> refund(buyer.getUuid(), buyer.getUsername(), price));
+            String answer;
+            try {
+                if (late) {
+                    answer = "The payment came back too late, so nothing was bought. It has been given back to you.";
+                } else if (ref.isValid() && com.skyislands.eggs.AnimalEggs.sell(ref, egg)) {
+                    sale.given();
+                    answer = "Bought 1 " + pretty(egg.item()) + " for " + currency.format(price) + ".";
+                    LOG.at(Level.INFO).log("[SkyIslands] Egg shop: " + buyer.getUsername() + " bought 1 " + egg.item() + " for " + currency.format(price));
+                    refreshBalance(buyer.getUuid());
+                    com.skyislands.util.Bursts.on(buyer, com.skyislands.util.Bursts.GOLD);
+                } else {
+                    answer = "Your inventory is full. Your money was given back.";
+                }
+            } catch (Throwable t) {
+                LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Egg shop: a purchase of " + buyer.getUsername() + " stopped halfway");
+                answer = "Something went wrong with this purchase. Your money was given back.";
+            }
+            sale.undo();   // nothing when the egg was given
+            told.accept(answer);
+        });
+    }
+
+    /** Pull #38: what an egg costs, 0 = not for sale. */
+    static long eggPrice(@Nonnull com.skyislands.eggs.AnimalEggs.Egg egg) {
+        return Math.max(0, cfg.eggPrices.getOrDefault(egg.name(), 0));
+    }
+
     /** Adds money the market owes someone (a real failure: a refund or payment that didn't go through). */
     private static void addPending(@Nonnull String who, long amount) {
         synchronized (LOCK) {
@@ -1136,9 +1213,20 @@ public final class MarketService {
         Player p = store.getComponent(ref, Player.getComponentType());
         if (p == null || p.getInventory() == null) return "Your inventory isn't available right now.";
         if (!p.getInventory().getCombinedHotbarFirst().canAddItemStack(new ItemStack(item, 1))) return "Your inventory is full.";
+        String seller = s.owner;
+        return charge(buyer, world, price, pretty(item), told, (paid, late) -> finishBuy(buyer, ref, store, world, index, item, price, seller, paid, late, told));
+    }
+
+    /**
+     * Takes the money for one purchase, one at a time per player. Returns at once with the first status line; {@code finish}
+     * (was it paid, did it come too late) runs on the thread of {@code world}, and has to give the money back if it isn't used.
+     */
+    @Nonnull
+    private static String charge(@Nonnull PlayerRef buyer, @Nonnull World world, long price, @Nonnull String what,
+                                 @Nonnull Consumer<String> told, @Nonnull java.util.function.BiConsumer<Boolean, Boolean> finish) {
+        UUID me = buyer.getUuid();
         Object mark = new Object();
         if (BUYING.putIfAbsent(me, mark) != null) return "Your last purchase is still running. Wait a moment.";
-        String seller = s.owner;
 
         Consumer<String> safeTold = msg -> {
             try {
@@ -1172,7 +1260,7 @@ public final class MarketService {
             try {
                 world.execute(() -> {
                     try {
-                        finishBuy(buyer, ref, store, world, index, item, price, seller, ok, late.get(), told);
+                        finish.accept(ok, late.get());
                     } finally {
                         BUYING.remove(me, mark);
                     }
@@ -1183,7 +1271,7 @@ public final class MarketService {
                 BUYING.remove(me, mark);
             }
         });
-        return "Paying " + currency.format(price) + " for 1 " + pretty(item) + "...";
+        return "Paying " + currency.format(price) + " for 1 " + what + "...";
     }
 
     /**
