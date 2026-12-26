@@ -223,7 +223,7 @@ public final class VoteCommands {
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Top islands").sign(com.skyislands.ui.Sheet.Sign.STAR)
                     .hint("This week's theme: " + VoteService.theme().name(com.skyislands.social.Fr.isFrench(player))).act("Vote for this island", "island vote");
-            if (!VoteService.ranking().isEmpty()) sheet.go("Watch the film", "island topfilm");   // Pull #39
+            sheet.go("Watch the film", "island topfilm");   // Pull #40: the trailer, votes or not
             List<VoteService.Entry> ranked = VoteService.ranking();
             if (ranked.isEmpty()) sheet.empty(com.skyislands.ui.Sheet.Sign.STAR, "No votes yet this week. Be the first: stand on an island you like and press Vote.");
             for (int i = 0; i < Math.min(10, ranked.size()); i++) {

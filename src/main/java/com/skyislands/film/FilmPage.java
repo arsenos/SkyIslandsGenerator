@@ -16,15 +16,16 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.social.Fr;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
-/** Pull #39: the black, the bars, the words and the Skip key over a film. Skip and Esc both end it, at any moment. */
+/** Pull #39: the black, the bars, the words and the Skip key over a film; Pull #40: the sign with an island's name and the trailer's last screen. Skip and Esc both end it, at any moment. */
 final class FilmPage extends InteractiveCustomUIPage<FilmPage.Data> {
 
     static final String PAGE_UI = "Pages/SkyIslands/FilmPage.ui";
     /** All black. */
     static final int BLACK = 4;
-    /** The server's name, the same in both languages. */
-    private static final String NAME = "The Floating Isles";
+    static final String[] SLOGAN_EN = {"A Builder's Dream, Roleplayed to Life.", "Who Will You Be?"};
+    static final String[] SLOGAN_FR = {"Le r\u00eave des b\u00e2tisseurs, o\u00f9 chaque r\u00f4le prend vie.", "Et toi, qui seras-tu ?"};
 
     public static final class Data {
         static final String KEY_ACTION = "Action";
@@ -37,9 +38,17 @@ final class FilmPage extends InteractiveCustomUIPage<FilmPage.Data> {
         }
     }
 
-    /** The words of a shot, already in the player's language. */
-    record Words(@Nonnull String small, @Nonnull String one, @Nonnull String two, boolean title) {
-        static final Words NONE = new Words("", "", "", false);
+    /** The sign beside a top island: its place, its name, its owner and votes. */
+    record Sign(@Nonnull String place, @Nonnull String name, @Nonnull String by) {
+    }
+
+    /** The words of a shot, already in the player's language. {@code sign}: or null. {@code card}: the trailer's last screen, over everything. */
+    record Words(@Nonnull String small, @Nonnull String one, @Nonnull String two, @Nullable Sign sign, boolean card) {
+        static final Words NONE = new Words("", "", "");
+
+        Words(@Nonnull String small, @Nonnull String one, @Nonnull String two) {
+            this(small, one, two, null, false);
+        }
     }
 
     private final PlayerRef player;
@@ -84,8 +93,19 @@ final class FilmPage extends InteractiveCustomUIPage<FilmPage.Data> {
         cmd.set("#Small.Text", words.small());
         cmd.set("#One.Text", words.one());
         cmd.set("#Two.Text", words.two());
-        cmd.set("#Title.Visible", words.title());
-        cmd.set("#TitleText.Text", Fr.text(player, NAME));
+        // a short line and a long one: the second row is only there when it holds something
+        cmd.set("#Sign.Visible", words.sign() != null);
+        if (words.sign() != null) {
+            cmd.set("#Place.Text", words.sign().place());
+            cmd.set("#Name.Text", words.sign().name());
+            cmd.set("#By.Text", words.sign().by());
+        }
+        cmd.set("#Card.Visible", words.card());
+        if (words.card()) {   // the slogan, locked by Sam: two texts of their own, no translation
+            boolean fr = Fr.isFrench(player);
+            cmd.set("#Slogan.Text", fr ? SLOGAN_FR[0] : SLOGAN_EN[0]);
+            cmd.set("#Question.Text", fr ? SLOGAN_FR[1] : SLOGAN_EN[1]);
+        }
     }
 
     @Override

@@ -18,6 +18,15 @@ All [jar] in 0.8.3 unless it says otherwise. Our code: `film`, `music`.
 - A container of type `Random` with `LoopCount` 0 and one child plays that song again and again (made from the game's own playlists). A track alone has `LoopCount` 1. Our 27 containers load [ran on the test copy]; not heard yet.
 - A song is a file in an asset pack (`.ogg`). No web address.
 
+- **A sound of our own, once, from the start** (Pull #40, loads on the test copy, not heard yet): a `SingleTrack` container with `LoopCount` 1, `TransitionType` `Immediate` and `ResumeMemoryDuration` 0. Without that last one the game goes on where it left off when it comes back within 30 seconds [jar].
+- `Volume` and the categories are in dB. `AudioCat_Music_In_Game` stands at -14, its parent `AudioCat_Music` at 0: a voice goes on the parent. Both follow the player's Music slider.
+- Force a silent container (`Music/Unique/Silence.ogg`) a second before, so the game's own music has faded.
+- The server never hears back from the game when a track really starts: keep a delay that can be changed (`soundStartsAfterMs`).
+
+## Land for a camera that jumps between islands
+- `ChunkTracker` [jar]: when the player's body moves, it takes back everything outside the new view and sends the new land from the middle out, at most `getMaxSectionsPerSecond()` a second: 360 for a player over the internet, 2560 on the same PC. `setMaxSectionsPerSecond` changes it per player. `isLoaded(sectionX, sectionY, sectionZ)`: this section was sent.
+- The slow part is the server's own loading. Hold the next place first (`KeepLoaded.also`, 605 sections for 320 by 128 by 320 blocks: about 1 second), then only the sending is left at the cut.
+
 ## Land without a player
 - On a server without players, sections go away within a second. `util/KeepLoaded.hold` them first, then `PortalFrames.ensureLoaded` until it says true (`/iadmin ambienttest`).
 

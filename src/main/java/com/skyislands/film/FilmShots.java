@@ -112,6 +112,52 @@ public final class FilmShots {
         return new Shot(what, keys(cam, look, g, true, seconds));
     }
 
+    /** Pull #40: around something, coming closer or going away, up or down, on one curve. Slows down at the end. */
+    @Nonnull
+    public static Shot orbit(@Nonnull What what, @Nonnull Ground g, double x, double y, double z, double away0, double away1, double above0, double above1, double from, double turn, double seconds) {
+        int n = moments(seconds);
+        double[][] cam = new double[n + 1][], look = new double[n + 1][];
+        for (int i = 0; i <= n; i++) {
+            double t = i / (double) n, s = t + t * (1 - t) * 0.6, a = from + turn * t, r = away0 + (away1 - away0) * s;
+            cam[i] = new double[]{x + Math.cos(a) * r, y + above0 + (above1 - above0) * s, z + Math.sin(a) * r};
+            look[i] = new double[]{x, y, z};
+        }
+        return new Shot(what, keys(cam, look, g, true, seconds));
+    }
+
+    /** Pull #40: where open sky is nearest: {angle, blocks from x z, 1}; {from, 60, 0} when this island is too wide to have any near. */
+    @Nonnull
+    static double[] openSky(@Nonnull Ground g, int x, int z, double from) {
+        double[] best = {from, 60, 0};
+        for (int turn = 0; turn < 16; turn++) {
+            double a = from + turn * Math.PI / 8, dx = Math.cos(a), dz = Math.sin(a);
+            int far = 0;
+            for (int d = 8; d <= REACH; d += 4) if (g.top((int) Math.round(x + dx * d), (int) Math.round(z + dz * d)) != Ground.NONE) far = d;
+            double out = far + 14;
+            if (far > REACH - 20 || best[2] > 0 && out >= best[1] || !open(g, new double[]{x + dx * out, 0, z + dz * out})) continue;
+            best = new double[]{a, out, 1};
+        }
+        return best;
+    }
+
+    /** Pull #40: the rest of a shot, for a camera that starts late: the picture stays on the beat. */
+    @Nonnull
+    public static Shot after(@Nonnull Shot shot, double seconds) {
+        if (seconds <= 0) return shot;
+        List<Key> out = new ArrayList<>();
+        double at = 0;
+        for (Key k : shot.keys()) {
+            at += k.seconds();
+            if (at < seconds) continue;
+            out.add(out.isEmpty() ? new Key(k.x(), k.y(), k.z(), k.lookX(), k.lookY(), k.lookZ(), 0) : k);
+        }
+        if (out.isEmpty()) {
+            Key k = shot.keys().get(shot.keys().size() - 1);
+            out.add(new Key(k.x(), k.y(), k.z(), k.lookX(), k.lookY(), k.lookZ(), 0));
+        }
+        return new Shot(shot.what(), out);
+    }
+
     /** From one place to another, while the eyes go from one thing to another. Slows down at the end. */
     @Nonnull
     public static Shot fly(@Nonnull What what, @Nonnull Ground g, @Nonnull double[] from, @Nonnull double[] to, @Nonnull double[] lookFrom, @Nonnull double[] lookTo, double seconds) {
