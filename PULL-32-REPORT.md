@@ -17,7 +17,9 @@ Sam's report, Dec 25, 2026, right after 0.23.0 went on the server: most pictures
 | 4 | New step before the merge: Sam joins the test copy, and the game's log must show 0 refused pictures |
 | 5 | Two lines in `/testlist`: No red crosses, and Card frames, short and tall |
 
-## Last gate passed: see the end of this file
+## Last gate passed: 5, without its new last step
+The build passes, all 21 tests pass, the cards were looked at as drawings (short and tall, English and French), and the test copy starts 0.23.1 with 0 errors.
+Nobody has opened the menu in the real game yet: that is the step where Sam joins the test copy (127.0.0.1:5599).
 
 ## Not checked
 - On a very large screen the frames can look a little softer than before: they are drawn at normal size now.

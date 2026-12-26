@@ -40,4 +40,5 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 - An Island Licence handed out loose is taken back within 5 seconds: use `IslandLicences.forTester`.
 
 ## Sam's own game on the test copy (Pull #32)
-- A server with `--auth-mode offline` refuses real players ("offline mode is only valid in singleplayer"). With `--singleplayer --owner-uuid <uuid> --owner-name <name>` it lets only that player in. **[jar]**
+- A server with `--auth-mode offline` refuses real players ("offline mode is only valid in singleplayer"). `offline` with `--singleplayer` crashes at the start without a token that only Hytale's launcher gives. **[server]**
+- So `C:\SkyIslandsTestRun\run-sam.sh` uses `--auth-mode insecure` (no login check): starts with 0 errors. Only ever with `--bind 127.0.0.1`, never on the real server. **[server]**
