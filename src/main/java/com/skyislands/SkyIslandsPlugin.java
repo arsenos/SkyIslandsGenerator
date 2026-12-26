@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.27.0 (Pull #36)";
+    public static final String VERSION = "0.28.0 (Pull #37)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -112,6 +112,8 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.whales.SkyWhales.install(this, service);
         com.skyislands.balloons.BalloonService.install(this, service);
         com.skyislands.hub.HubService.install(this, service);
+        // Pull #37: every island's shape is calculated in the background when the server is up, not while somebody plays
+        getEventRegistry().register(com.hypixel.hytale.server.core.event.events.BootEvent.class, event -> com.skyislands.worldgen.ShaperCache.warm(service.registry().allPlots()));
         com.skyislands.lobby.LobbyBoards.install(this, service);        // batch 12: landing circle + lobby boards
         com.skyislands.market.MarketService.install(this, service);     // player market stalls
         com.skyislands.market.MarketService.registerSystems(getEntityStoreRegistry());

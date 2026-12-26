@@ -1,7 +1,7 @@
 {
   "Group": "com.skyislands",
   "Name": "SkyIslandsGenerator",
-  "Version": "0.27.0",
+  "Version": "0.28.0",
   "Description": "Shared sky world: a Starter Lobby Island plus floating islands players claim and build live.",
   "ServerVersion": ">=0.8.0",
   "Main": "com.skyislands.SkyIslandsPlugin",

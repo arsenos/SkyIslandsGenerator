@@ -311,9 +311,10 @@ public final class BuildSpectator {
         double top = SkyGrid.MAX_ISLAND_TOP_Y + 8;
         double ground = top;   // the island's own plaza height (its real top where the player lands)
         try {
-            double[] sp = ShaperCache.get(plot).spawnPoint();
-            ground = sp[1];
-            top = Math.max(top, sp[1]);
+            // Pull #37: never wait here for the shape of a wide island; its top is close enough for a place to watch from
+            var shape = ShaperCache.ready(plot);
+            ground = shape != null ? shape.spawnPoint()[1] : plot.topElevationY() + 2;
+            top = Math.max(top, ground);
         } catch (RuntimeException | LinkageError e) {
             LOG.at(Level.FINE).withCause(e).log("[SkyIslands] No spawn point for " + plot.id() + " yet");
         }

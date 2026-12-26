@@ -1,17 +1,13 @@
 {
-  "version": "0.27.0",
+  "version": "0.28.0",
   "en": [
-    "The lobby boards have a new look: night blue panels with a gold frame and turning gears.",
-    "Write your own motto on your Island Card.",
-    "Island Cards can have things to do, a rumor, house rules and who lives here. All optional.",
-    "Each island shows only its own cards.",
-    "My stall shows every stall you rent, what it sells and the money that waits for you."
+    "Higher ranks can make wider islands: 1000, 1200 and 1400 blocks. Starters keep 800.",
+    "The server makes and deletes islands more gently when many players are on.",
+    "Islands you already have don't change."
   ],
   "fr": [
-    "Les panneaux du lobby ont une nouvelle allure : bleu nuit, un cadre doré et des engrenages qui tournent.",
-    "Écris ta propre devise sur ta carte d'île.",
-    "Les cartes d'île peuvent avoir des choses à faire, une rumeur, des règles et les habitants. Rien n'est obligatoire.",
-    "Chaque île montre seulement ses propres cartes.",
-    "Mon kiosque montre chaque kiosque que tu loues, ce qu'il vend et l'argent qui t'attend."
+    "Les meilleurs rangs peuvent faire des îles plus larges : 1000, 1200 et 1400 blocs. Les débutants gardent 800.",
+    "Le serveur crée et supprime les îles plus doucement quand il y a beaucoup de joueurs.",
+    "Les îles que tu as déjà ne changent pas."
   ]
 }

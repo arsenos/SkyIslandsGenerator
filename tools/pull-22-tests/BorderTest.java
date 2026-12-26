@@ -39,14 +39,14 @@ public class BorderTest {
         Random rnd = new Random(30);
         int gaps = 0, doubles = 0, noLine = 0, most = 0, looked = 0, wrongMatrix = 0;
         double thinnest = 1;
-        for (int size : new int[]{17, 32, 33, 100, 201, 257, 401, 801, 1601}) {
+        for (int size : new int[]{17, 32, 33, 100, 201, 257, 401, 801, 1601, 3001}) {
             int[] b = {-4000 - size / 2, 700 - size / 2, -4000 - size / 2 + size - 1, 700 - size / 2 + size - 1};
             double x0 = b[0], z0 = b[1], x1 = b[2] + 1, z1 = b[3] + 1;
             for (double[] me : new double[][]{{-4000, 130, 700}, {x0 + 1.5, 95.2, 700}, {x1, 200, z1}, {x0 - 40, 60, z0 - 90}}) {
                 List<BorderWalls.Box> all = BorderWalls.around(b, me[0], me[1], me[2]);
                 most = Math.max(most, all.size());
                 for (int i = 0; i < 300; i++) {
-                    double t = rnd.nextDouble(), y = me[1] - BorderWalls.BELOW + rnd.nextDouble() * (BorderWalls.ABOVE + BorderWalls.BELOW);
+                    double t = rnd.nextDouble(), y = me[1] - BorderWalls.BELOW + rnd.nextDouble() * (BorderWalls.above(b, me[0], me[2]) + BorderWalls.BELOW);
                     double x = i % 4 < 2 ? x0 + t * size : i % 4 == 2 ? x0 : x1, z = i % 4 >= 2 ? z0 + t * size : i % 4 == 0 ? z0 : z1;
                     int walls = at(all, BorderWalls.Kind.WALL, x, y, z).size();
                     if (walls < 1) gaps++;

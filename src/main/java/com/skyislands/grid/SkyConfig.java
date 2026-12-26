@@ -59,7 +59,7 @@ public final class SkyConfig {
     public static volatile boolean AUTO_ISLAND_ON_FIRST_JOIN = false;
 
     /** Bumped when a release must change a setting in existing config files once (6: public launch, 7: half buffer). */
-    private static final int CONFIG_VERSION = 8;
+    private static final int CONFIG_VERSION = 9;
 
     private SkyConfig() {}
 
@@ -83,7 +83,6 @@ public final class SkyConfig {
                 IslandSettings.ELEVATION_HARD_MIN, IslandSettings.ELEVATION_HARD_MAX);
         int elevMax = clamp(get(o, "elevationMax", IslandSettings.ELEVATION_MAX), elevMin, IslandSettings.ELEVATION_HARD_MAX);
         int adminMax = clamp(get(o, "adminMaxWidth", SkyGrid.ADMIN_MAX_ISLAND_WIDTH), SkyGrid.MAX_NEW_ISLAND_WIDTH, SkyGrid.MAX_ISLAND_WIDTH);
-        SkyGrid.ADMIN_MAX_ISLAND_WIDTH = adminMax;
         // V7 terrain (shore slopes) for islands created from the first start of this version on.
         boolean autoIsland = o.has("autoIslandOnFirstJoin") && o.get("autoIslandOnFirstJoin").getAsBoolean();
         AUTO_ISLAND_ON_FIRST_JOIN = autoIsland;
@@ -126,6 +125,16 @@ public final class SkyConfig {
             String name = "default".equalsIgnoreCase(base.name()) ? "starter" : base.name();
             tierList.set(0, new Tiers.Tier(name, 800, base.maxIslands(), base.maxStalls()));
         }
+        // Pull #37 (config version 9; Sam, Dec 26): the widest island per rank is 800, 1000, 1200 and 1400, and 3000 for admins.
+        // Applied once; after that the values in config.json are respected.
+        if (version < 9) {
+            for (int i = 0; i < tierList.size() && i < 4; i++) {
+                Tiers.Tier t = tierList.get(i);
+                tierList.set(i, new Tiers.Tier(t.name(), 800 + 200 * i, t.maxIslands(), t.maxStalls()));
+            }
+            adminMax = SkyGrid.MAX_ISLAND_WIDTH;
+        }
+        SkyGrid.ADMIN_MAX_ISLAND_WIDTH = adminMax;
         maxWidth = tierList.get(0).maxWidth();
         perPlayer = tierList.get(0).maxIslands();
         rMin = clamp(rMin, SkyGrid.MIN_ISLAND_WIDTH, maxWidth);

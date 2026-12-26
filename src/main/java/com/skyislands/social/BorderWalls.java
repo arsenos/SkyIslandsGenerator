@@ -31,6 +31,12 @@ final class BorderWalls {
     static final int SECONDS = 10;
     /** From this far below the player's feet to this far above them: the edge is out in the open sky, past the island's rim. */
     static final double BELOW = 16, ABOVE = 48;
+    /** Pull #37: how far above the feet the walls reach: higher when even the closest one is far, or hills hide them on a wide island. */
+    static double above(@Nonnull int[] b, double px, double pz) {
+        double closest = Math.min(Math.min(Math.abs(px - b[0]), Math.abs(b[2] + 1 - px)), Math.min(Math.abs(pz - b[1]), Math.abs(b[3] + 1 - pz)));
+        return Math.max(ABOVE, Math.min(160, closest * 0.2));
+    }
+
     /** A piece of wall near the player is one chunk wide at most, like the boxes Hytale draws. */
     private static final double PIECE = 32;
     /** The bright line around the player runs this high above their feet. */
@@ -76,14 +82,15 @@ final class BorderWalls {
     static List<Box> around(@Nonnull int[] b, double px, double py, double pz) {
         double x0 = b[0], z0 = b[1], x1 = b[2] + 1, z1 = b[3] + 1;
         List<Box> out = new ArrayList<>();
-        side(out, true, x0, x1 - x0, z0, true, px, py, pz);
-        side(out, true, x0, x1 - x0, z1, true, px, py, pz);
-        side(out, false, z0, z1 - z0, x0, true, px, py, pz);
-        side(out, false, z0, z1 - z0, x1, true, px, py, pz);
+        double above = above(b, px, pz);
+        side(out, true, x0, x1 - x0, z0, true, px, py, pz, above);
+        side(out, true, x0, x1 - x0, z1, true, px, py, pz, above);
+        side(out, false, z0, z1 - z0, x0, true, px, py, pz, above);
+        side(out, false, z0, z1 - z0, x1, true, px, py, pz, above);
         for (double x : new double[]{x0, x1}) {
             for (double z : new double[]{z0, z1}) {
                 double t = 2.5 * thick(Math.hypot(x - px, z - pz));
-                double top = py + ABOVE + t;
+                double top = py + above + t;
                 out.add(new Box(Kind.POST, x, (py - BELOW + top) / 2, z, t, top - (py - BELOW), t, false, COPPER, 1f));
                 out.add(new Box(Kind.CRYSTAL, x, top + 2 * t, z, 2.4 * t, 2.4 * t, 2.4 * t, true, PURPLE, 1f));
             }
@@ -95,24 +102,24 @@ final class BorderWalls {
      * A stretch of one side, along x at a fixed z or along z at a fixed x. It's cut in two until each piece is small for how far
      * away it is, so the lattice looks the same around a small island and a very big one.
      */
-    private static void side(List<Box> out, boolean alongX, double from, double w, double at, boolean corner, double px, double py, double pz) {
+    private static void side(List<Box> out, boolean alongX, double from, double w, double at, boolean corner, double px, double py, double pz, double above) {
         double along = alongX ? px : pz, away = (alongX ? pz : px) - at;
         double far = Math.hypot(Math.max(0, Math.max(from - along, along - from - w)), away);
         if (w > Math.max(PIECE, far / 4)) {
-            side(out, alongX, from, w / 2, at, corner, px, py, pz);
-            side(out, alongX, from + w / 2, w / 2, at, false, px, py, pz);
+            side(out, alongX, from, w / 2, at, corner, px, py, pz, above);
+            side(out, alongX, from + w / 2, w / 2, at, false, px, py, pz, above);
             return;
         }
         double mid = from + w / 2, t = thick(far);
         int fine = far < CLOSE ? 2 : far < MIDDLE ? 1 : 0;
-        add(out, Kind.WALL, alongX, mid, at, py + (ABOVE - BELOW) / 2, w, ABOVE + BELOW, 0.1, GLASS, 0.3f);
+        add(out, Kind.WALL, alongX, mid, at, py + (above - BELOW) / 2, w, above + BELOW, 0.1, GLASS, 0.3f);
         for (double up : LINES[fine]) {
             boolean main = up == LINE || up == ABOVE || up == -BELOW;
-            add(out, Kind.LINE, alongX, mid, at, py + up, w, main ? t : 0.6 * t, main ? t : 0.6 * t, up == LINE ? LIGHT : GOLD, 1f);
+            add(out, Kind.LINE, alongX, mid, at, py + (up == ABOVE ? above : up), w, main ? t : 0.6 * t, main ? t : 0.6 * t, up == LINE ? LIGHT : GOLD, 1f);
         }
         for (int k = corner ? 1 : 0; k < BARS[fine]; k++) {   // on the corner itself stands the post
             double bar = from + k * w / BARS[fine];
-            add(out, Kind.BAR, alongX, bar, at, py + (ABOVE - BELOW) / 2, 0.6 * t, ABOVE + BELOW, 0.6 * t, GOLD, 1f);
+            add(out, Kind.BAR, alongX, bar, at, py + (above - BELOW) / 2, 0.6 * t, above + BELOW, 0.6 * t, GOLD, 1f);
             out.add(new Box(Kind.CRYSTAL, alongX ? bar : at, py + LINE, alongX ? at : bar, 2.6 * t, 2.6 * t, 2.6 * t, true, TEAL, 1f));
         }
     }
@@ -123,7 +130,7 @@ final class BorderWalls {
 
     /** A line far away is thicker, or it would be thinner than a dot on the screen. */
     private static double thick(double far) {
-        return Math.max(0.3, Math.min(8, far / 100));
+        return Math.max(0.3, Math.min(15, far / 100));
     }
 
     /** How far the everyday sparkles reach from the closest point of the border: along it, below and above the feet. */
