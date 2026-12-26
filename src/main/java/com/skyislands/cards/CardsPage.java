@@ -171,6 +171,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
         bindTyped(events, "#Load", "load");
         bindTyped(events, "#UpdatePicture", "avatar");
         bind(events, "#Back", "back");
+        bind(events, "#MenuToo", "menu");
         bind(events, "#Leave", "leave");   // Back on the list; #Back is the one of the form
         OpenPages.closeKey(events);
         bind(events, "#New", "new");
@@ -191,7 +192,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
             }));
             return;
         }
-        PictureSender.show(player, Cards.avatar(player.getUuid()), AvatarSource.SIZE, name -> world.execute(() -> {
+        PictureSender.show(player, Cards.avatar(player.getUuid()), AvatarSource.SIZE, true, name -> world.execute(() -> {
             avatar = name;
             if (!OpenPages.isOpen(player, this)) return;
             UICommandBuilder cmd = new UICommandBuilder();
@@ -274,7 +275,7 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
             CardArt.fill(up, player, SPOT, c, island, island ? cardPicture : avatar);
         }));
         if (island && Cards.pictures()) {
-            PictureSender.show(player, CardPictures.fileFor(owner, c), CardScreen.PICTURE_WIDTH, name -> later(run, up -> {
+            PictureSender.show(player, CardPictures.fileFor(owner, c), CardScreen.PICTURE_WIDTH, true, name -> later(run, up -> {
                 cardPicture = name;
                 if (grown) CardArt.fill(up, player, SPOT, c, true, name);
             }));
@@ -350,6 +351,10 @@ public final class CardsPage extends InteractiveCustomUIPage<CardsPage.Data> {
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
+        if (a.equals("menu")) {
+            OpenPages.menu(player, this);
+            return;
+        }
         if (a.equals("leave")) {
             OpenPages.back(player, this);
             return;

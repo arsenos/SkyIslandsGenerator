@@ -1372,7 +1372,7 @@ public final class PortalService {
     private static void sendToLobbyGate(PlayerRef pr, PortalState.Portal p) {
         World w = lobbyWorldFor(pr);
         if (w == null) {
-            pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + "The way back is closed for now. Try /island lobby."));
+            pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + "The way back is closed for now. Try /i lobby."));
             return;
         }
         com.skyislands.util.Bursts.on(pr, com.skyislands.util.Bursts.PURPLE);

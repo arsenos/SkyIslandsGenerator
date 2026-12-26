@@ -42,7 +42,7 @@ public final class IslandProtectCommands {
     /** Adds all the subcommands to /island. Call from IslandCommand's constructor: addTo(this, service). */
     public static void addTo(@Nonnull AbstractCommand island, @Nonnull IslandService service) {
         island.addSubCommand(new Trust(service));
-        island.addSubCommand(new Trust(service, "invite", "Invite a friend to build on your island (same as /island trust)"));
+        island.addSubCommand(new Trust(service, "invite", "Invite a friend to build on your island (same as /i trust)"));
         island.addSubCommand(new Untrust(service));
         island.addSubCommand(new Trusted(service));
         island.addSubCommand(new Permissions(service));
@@ -68,7 +68,7 @@ public final class IslandProtectCommands {
         }
         List<IslandPlot> mine = service.registry().findAllByOwner(uuid);
         if (mine.isEmpty()) {
-            IslandCommand.say(ctx, "You don't own an island yet. Use /island create.");
+            IslandCommand.say(ctx, "You don't own an island yet. Use /i create.");
             return null;
         }
         return mine.get(0);
@@ -156,7 +156,7 @@ public final class IslandProtectCommands {
             super("untrust", "Stop a player from building on your island");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
-            this.name = withRequiredArg("player", "Player name (see /island trusted)", ArgTypes.STRING);
+            this.name = withRequiredArg("player", "Player name (see /i trusted)", ArgTypes.STRING);
         }
 
         @Override
@@ -179,7 +179,7 @@ public final class IslandProtectCommands {
                 }
             }
             if (tUuid == null || !fresh.trustedPlayers().contains(tUuid)) {
-                IslandCommand.say(ctx, arg + " isn't trusted on " + label(service, fresh) + ". See /island trusted.");
+                IslandCommand.say(ctx, arg + " isn't trusted on " + label(service, fresh) + ". See /i trusted.");
                 return;
             }
             String shown = displayName(fresh, tUuid);
@@ -208,7 +208,7 @@ public final class IslandProtectCommands {
             if (plot == null) return;
             IslandPlot fresh = service.registry().findById(plot.id()).orElse(plot);
             if (fresh.trustedPlayers().isEmpty()) {
-                IslandCommand.say(ctx, "Nobody is trusted on " + label(service, fresh) + ". Use /island trust <player>.");
+                IslandCommand.say(ctx, "Nobody is trusted on " + label(service, fresh) + ". Use /i trust <player>.");
                 return;
             }
             StringBuilder sb = new StringBuilder();
@@ -249,7 +249,7 @@ public final class IslandProtectCommands {
             boolean on = IslandFlags.get().get(plot.id(), f);
             IslandCommand.say(ctx, "  " + settingName(f) + ": " + (on ? "ON" : "OFF") + "  - " + f.description);
         }
-        IslandCommand.say(ctx, "Change one with /island permissions <" + settingList().replace(", ", "|")
+        IslandCommand.say(ctx, "Change one with /i permissions <" + settingList().replace(", ", "|")
                 + "> <on|off>. Trusted players can always open doors and chests.");
     }
 
@@ -300,7 +300,7 @@ public final class IslandProtectCommands {
                 default -> null;
             };
             if (on == null) {
-                IslandCommand.say(ctx, "Use on or off, like /island permissions " + settingName(f) + " on.");
+                IslandCommand.say(ctx, "Use on or off, like /i permissions " + settingName(f) + " on.");
                 return;
             }
             // Only owners (and admins) get here with an island: targetIsland never returns
@@ -334,7 +334,7 @@ public final class IslandProtectCommands {
                 // a word about it. Before, the button could seem to do nothing there.
                 List<IslandPlot> mine = service.registry().findAllByOwner(player.getUuid().toString());
                 if (mine.isEmpty()) {
-                    IslandCommand.say(ctx, "You don't have an island yet. Use /island create.");
+                    IslandCommand.say(ctx, "You don't have an island yet. Use /i create.");
                     return;
                 }
                 plot = IslandService.isSkyWorld(world) ? nearest(mine, player.getTransform().getPosition()) : null;
@@ -350,7 +350,7 @@ public final class IslandProtectCommands {
             IslandCommand.say(ctx, err != null ? err : "Walls of golden light show the edge for 10 seconds.");
             com.skyislands.protect.ProtectionConfig cfg = com.skyislands.protect.ProtectionConfig.get();
             if (cfg.buildOnlyInClaims()) {
-                IslandCommand.say(ctx, "Outside protected areas nobody but admins builds, except in a strip shared with an ally (/island ally).");
+                IslandCommand.say(ctx, "Outside protected areas nobody but admins builds, except in a strip shared with an ally (/i ally).");
             }
         }
 

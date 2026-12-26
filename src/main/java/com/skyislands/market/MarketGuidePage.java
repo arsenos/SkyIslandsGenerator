@@ -25,7 +25,6 @@ import java.util.List;
 final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data> implements com.skyislands.ui.OpenPages.Steps {
 
     static final String PAGE_UI = "Pages/SkyIslands/MarketGuidePage.ui";
-    static final String ROW_UI = "Pages/SkyIslands/WelcomeRow.ui";
 
     public static final class Data {
         static final String KEY_ACTION = "Action";
@@ -133,8 +132,7 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
         cmd.clear("#Rows");
         List<String> lines = all.get(topic).lines();
         for (int i = 0; i < lines.size(); i++) {
-            cmd.append("#Rows", ROW_UI);
-            cmd.set("#Rows[" + i + "] #Text.Text", Fr.isFrench(player) ? com.skyislands.command.FrenchCommands.in(lines.get(i)) : lines.get(i));
+            com.skyislands.ui.Paragraph.add(cmd, "#Rows", i, Fr.isFrench(player) ? com.skyislands.command.FrenchCommands.in(lines.get(i)) : lines.get(i), 840);
         }
         cmd.set("#Next.Visible", topic < all.size() - 1);
         com.skyislands.ui.OpenPages.keys(cmd, events, player);

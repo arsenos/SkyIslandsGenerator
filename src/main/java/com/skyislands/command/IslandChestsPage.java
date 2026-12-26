@@ -170,7 +170,7 @@ final class IslandChestsPage extends InteractiveCustomUIPage<IslandChestsPage.Da
         int pages = Math.max(1, (n + PER_PAGE - 1) / PER_PAGE);
         page = Math.clamp(page, 0, pages - 1);
         cmd.set("#PageLabel.Text", "Page " + (page + 1) + " / " + pages);
-        cmd.set("#Hint.Text", t(friend == null ? "Nobody has the chest level yet. Use /island trust <player> chest first."
+        cmd.set("#Hint.Text", t(friend == null ? "Nobody has the chest level yet. Use /i trust <player> chest first."
                 : chests == null ? "Looking for the chests on your island..."
                 : n == 0 ? "No chests found on this island."
                 : partial ? "Part of the island isn't loaded, so some chests may be missing. Walk there and open this menu again."

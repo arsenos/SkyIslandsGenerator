@@ -105,7 +105,7 @@ public class NextMenuTest {
                 Matcher m = Pattern.compile("(?:@\\w*Key|TextButton|Button) #(\\w+)").matcher(t);
                 while (m.find()) {
                     String id = m.group(1);
-                    if (id.equals("X") || id.equals("Back")) continue;   // checked below
+                    if (id.equals("X") || id.equals("Back") || id.equals("Menu")) continue;   // checked below
                     keys++;
                     String base = id.replaceAll("(On|Red)$", ""), stem = base.replaceAll("\\d+$", "");
                     boolean named = src.contains("#" + id + "\"") || src.contains("#" + base + "\"") || !stem.equals(base) && src.contains("#" + stem + "\"")
@@ -115,11 +115,11 @@ public class NextMenuTest {
                 if (!t.contains("$S.@Frame {}") || name.equals("AskWindow")) continue;   // Pull #33: a window over a page, with its own No
                 files++;
                 boolean keysBound = src.contains("OpenPages.keys(") || src.contains("OpenPages.closeKey(") || src.contains("\"#X\"");
-                if (!t.contains("@CloseKey #X") || !t.contains("#Back ") || !keysBound || !src.contains("OpenPages.nav(") && !src.contains("\"close\"")) noWayOut.add(name);
+                if (!t.contains("@CloseKey #X") || !t.contains("#Back ") || !t.contains("#Menu ") || !keysBound || !src.contains("OpenPages.nav(") && !src.contains("\"close\"")) noWayOut.add(name);
             }
         }
         check(keys > 80 && dead.isEmpty(), keys + " keys in the menu files, each named in its page's code " + dead);
-        check(files > 12 && noWayOut.isEmpty(), files + " pages with a frame, each with Back and X " + noWayOut);
+        check(files > 12 && noWayOut.isEmpty(), files + " pages with a frame, each with Back, Menu and X " + noWayOut);
         check(boxes.isEmpty(), "no text has the outline that shows as dark boxes " + boxes);
         
         String menuUi = Files.readString(ui.resolve("IslandMenuPage.ui"));
@@ -196,7 +196,33 @@ public class NextMenuTest {
         String set = Files.readString(ui.resolve("IslandSettingsPage.ui")), menuJava = Files.readString(Path.of("src/main/java/com/skyislands/command/IslandMenuPage.java"));
         check(!set.contains("#TabVisitors") && !set.contains("#TabName"), "Visitors and Change name aren't tabs of the permissions menu");
         check(menuUi.contains("@SmallBlueKey #Info") && menuUi.contains("@SmallPinkKey #Log") && menuUi.contains("#TabGear5") && !menuUi.contains("#Spots"), "blue and pink keys, the sixth gear, no lobby spots in Explore");
-        check(menuJava.contains("sender, EXPLORE);   // Pull #34"), "/i opens on Explore");
+        check(menuJava.contains("LAST.getOrDefault(player.getPacketHandler(), EXPLORE)"), "/i opens on Explore, then on the last gear");
+        // Pull #35: the game only fills in what is typed for a key that starts with an @; without it four boxes sent their own name
+        List<String> plain = new ArrayList<>();
+        try (var s = Files.walk(Path.of("src/main/java"))) {
+            for (Path p : s.filter(x -> x.toString().endsWith(".java")).toList()) {
+                String t = Files.readString(p);
+                Matcher m = Pattern.compile("append\\((?:\\w+\\.)?(KEY_\\w+), \"[^\"]*\\.Value\"\\)").matcher(t);
+                while (m.find()) if (Pattern.compile(m.group(1) + " = \"[^@]").matcher(t).find()) plain.add(p.getFileName() + " " + m.group(1));
+            }
+        }
+        // Pull #35: Fr.ui writes for French readers only, so a label it names needs its English in the .ui file
+        List<String> empty = new ArrayList<>();
+        for (var e : pages.entrySet()) {
+            Path f = ui.resolve(e.getKey() + ".ui");
+            if (!Files.exists(f)) continue;
+            String t = Files.readString(f);
+            Matcher call = Pattern.compile("Fr\\.ui\\(cmd, player,([^;]*);").matcher(e.getValue());
+            while (call.find()) {
+                Matcher sel = Pattern.compile("\"#(\\w+)\\.Text\"").matcher(call.group(1));
+                while (sel.find()) {
+                    Matcher label = Pattern.compile("Label #" + sel.group(1) + " \\{([^}]*)").matcher(t);
+                    if (label.find() && !label.group(1).contains("Text:")) empty.add(e.getKey() + " #" + sel.group(1));
+                }
+            }
+        }
+        check(empty.isEmpty(), "every fixed line has its English in the menu file " + empty);
+        check(plain.isEmpty(), "every text box sends what is typed in it " + plain);
         for (String key : List.of("KeyTeal", "KeySmallGold", "KeyStepTeal", "KeySmallBlue", "KeySmallPink", "KeyLocked")) {   // gold on all four sides
             var img = javax.imageio.ImageIO.read(ui.resolve(key + "@2x.png").toFile());
             int w = img.getWidth(), h = img.getHeight(), x = w / 2, low = -1;
@@ -231,8 +257,8 @@ public class NextMenuTest {
         for (Object[] t : typed) ok &= price.invoke(null, t[0]).equals(t[1]);
         check(ok, "the price box reads whole numbers only");
 // what a click sends back, read by Hytale's own classes
-String[][] clicks = {{"social.LanguagePage", "{\"Lang\":\"fr\"}", "lang", "fr"}, {"market.StallPage", "{\"Action\":\"price:Food_Bread\",\"Price\":\"25\"}", "price", "25"},
-        {"moderation.ReportPage", "{\"Action\":\"send\",\"Who\":\"Tomo\",\"Reason\":\"Broke my farm\"}", "reason", "Broke my farm"},
+String[][] clicks = {{"social.LanguagePage", "{\"Lang\":\"fr\"}", "lang", "fr"}, {"market.StallPage", "{\"Action\":\"price:Food_Bread\",\"@Price\":\"25\"}", "price", "25"},
+        {"moderation.ReportPage", "{\"Action\":\"send\",\"@Who\":\"Tomo\",\"@Reason\":\"Broke my farm\"}", "reason", "Broke my farm"},
         {"social.TitlesPage", "{\"Action\":\"flip:explorer\"}", "action", "flip:explorer"}, {"arrival.RideSkipPage", "{\"Action\":\"skip\"}", "action", "skip"},
         {"command.IslandSettingsPage", "{\"Action\":\"sure\"}", "action", "sure"}};
 for (String[] c : clicks) {

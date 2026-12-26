@@ -109,6 +109,7 @@ public final class Cards {
                 Map<String, String> where = where();
                 AvatarPictures a = avatars;
                 if (a != null && pictures()) a.online(where.keySet().stream().map(java.util.UUID::fromString).collect(java.util.stream.Collectors.toSet()));
+                ahead(where);   // first, so the picture of a card that opens now goes along
                 watch.tick(System.currentTimeMillis(), where);
                 if (dirty) write();
             } catch (Throwable t) {
@@ -164,7 +165,8 @@ public final class Cards {
         return a == null || !pictures() ? null : a.file(player);
     }
 
-    /** Pull #31: a player's picture for any page. {@code ready} gets its name from a background thread once this viewer's game has it. */
+    /** Pull #31: a player's picture for any page. {@code ready} gets its name from a background thread once this viewer's game has it.
+     *  One that isn't there yet goes when no page is open (Pull #35), so the page shows it the next time. */
     public static void showFace(@Nonnull com.hypixel.hytale.server.core.universe.PlayerRef viewer, @Nonnull String who, @Nonnull java.util.function.Consumer<String> ready) {
         try {
             Path f = avatar(java.util.UUID.fromString(who));
@@ -174,29 +176,74 @@ public final class Cards {
         }
     }
 
-    /** Pull #31: the picture of an island: the one on its card in use, else its front, drawn when it isn't there yet. */
-    public static void showIsland(@Nonnull com.hypixel.hytale.server.core.universe.PlayerRef viewer, @Nonnull String plotId,
-                                  @Nullable com.hypixel.hytale.server.core.universe.world.World world, @Nonnull java.util.function.Consumer<String> ready) {
-        showIsland(viewer, plotId, world, () -> -1, ready);
-    }
-
-    /** Pull #34: the same from another side. {@code side}: 0 from the top, 1 to 4 from the north, east, south and west, -1 as on its card; asked when it's drawn. */
-    public static void showIsland(@Nonnull com.hypixel.hytale.server.core.universe.PlayerRef viewer, @Nonnull String plotId,
-                                  @Nullable com.hypixel.hytale.server.core.universe.world.World world, @Nonnull java.util.function.IntSupplier side,
-                                  @Nonnull java.util.function.Consumer<String> ready) {
+    /**
+     * Pull #35: all sides of an island at once, so turning it needs nothing more: 0 from the top, 1 to 4 from the north, east, south
+     * and west, 5 the owner's own picture. {@code ready} gets each one's name from a background thread. Drawn first when not there yet.
+     */
+    public static void showSides(@Nonnull com.hypixel.hytale.server.core.universe.PlayerRef viewer, @Nonnull String plotId,
+                                 @Nullable com.hypixel.hytale.server.core.universe.world.World world,
+                                 @Nonnull java.util.function.BiConsumer<Integer, String> ready) {
         if (!pictures()) return;
-        CardStore.Card card = store == null ? null : store.active(true, plotId);
-        java.util.function.Supplier<Path> file = () -> {
-            int from = side.getAsInt();
-            if (from >= 0) return CardPictures.view(plotId, CardStore.Picture.values()[from]);
-            Path own = card == null ? null : CardPictures.fileFor(plotId, card);
-            return own != null ? own : CardPictures.view(plotId, CardStore.Picture.SIDE_1);
+        Runnable all = () -> {
+            for (int i = 0; i < SIDES; i++) {
+                int side = i;
+                PictureSender.show(viewer, CardPictures.view(plotId, CardStore.Picture.values()[i]), CardScreen.PICTURE_WIDTH, true, name -> ready.accept(side, name));
+            }
+            CardStore.Card card = store == null ? null : store.active(true, plotId);
+            if (card != null && card.picture == CardStore.Picture.OWN) {
+                PictureSender.show(viewer, CardPictures.fileFor(plotId, card), CardScreen.PICTURE_WIDTH, true, name -> ready.accept(SIDES, name));
+            }
         };
-        if (file.get() != null) PictureSender.show(viewer, file.get(), 320, ready);
-        else drawViews(plotId, world, () -> PictureSender.show(viewer, file.get(), 320, ready));
+        if (CardPictures.view(plotId, CardStore.Picture.SIDE_1) != null) all.run();
+        else drawViews(plotId, world, all);
     }
 
-    /** Pull #34: the side its card shows, as in {@link #showIsland}; -1 for a picture of the owner's own. */
+    private static final int SIDES = 5, FACES_AHEAD = 20, OWN_AHEAD = 2, AHEAD_EVERY = 5;
+    /** Islands whose views were asked for ahead since the server started, so a failing one isn't drawn again and again. */
+    private static final java.util.Set<String> DRAWN_AHEAD = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static Map<String, String> lastWhere = Map.of();
+    private static int ticks;
+
+    /**
+     * Pull #35: the pictures a player may look at soon go to their game while no page is open: the own face, the own islands, the
+     * island they stand on and the faces of who is online. So a page finds them there, and doesn't flash while they arrive.
+     */
+    private static void ahead(Map<String, String> where) {
+        boolean moved = !where.equals(lastWhere);
+        lastWhere = where;
+        if (!pictures() || !moved && ++ticks % AHEAD_EVERY != 0) return;
+        for (PlayerRef p : Universe.get().getPlayers()) {
+            Map<Path, Integer> files = new java.util.LinkedHashMap<>();
+            face(files, p.getUuid());
+            java.util.Set<String> islands = new java.util.LinkedHashSet<>();
+            IslandProtection prot = protection;
+            if (prot != null) prot.registry().findAllByOwner(p.getUuid().toString()).stream().limit(OWN_AHEAD).forEach(plot -> islands.add(plot.id()));
+            String here = where.get(p.getUuid().toString());
+            if (here != null) islands.add(here);
+            for (String id : islands) {
+                if (CardPictures.view(id, CardStore.Picture.SIDE_1) == null) {
+                    if (DRAWN_AHEAD.add(id)) drawViews(id, p.getWorldUuid() == null ? null : Universe.get().getWorld(p.getWorldUuid()), () -> { });
+                    continue;
+                }
+                for (int i = 0; i < SIDES; i++) {
+                    Path f = CardPictures.view(id, CardStore.Picture.values()[i]);
+                    if (f != null) files.put(f, CardScreen.PICTURE_WIDTH);
+                }
+                CardStore.Card card = store == null ? null : store.active(true, id);
+                Path own = card == null ? null : CardPictures.fileFor(id, card);
+                if (own != null) files.put(own, CardScreen.PICTURE_WIDTH);
+            }
+            where.keySet().stream().limit(FACES_AHEAD).forEach(id -> face(files, java.util.UUID.fromString(id)));
+            PictureSender.ahead(p, files);
+        }
+    }
+
+    private static void face(Map<Path, Integer> files, java.util.UUID id) {
+        Path f = avatar(id);
+        if (f != null) files.put(f, AvatarSource.SIZE);
+    }
+
+    /** Pull #34: the side its card shows, as in {@link #showSides}; -1 for a picture of the owner's own. */
     public static int sideOf(@Nonnull String plotId) {
         CardStore.Card card = store == null ? null : store.active(true, plotId);
         if (card == null || card.picture == null) return CardStore.Picture.SIDE_1.ordinal();

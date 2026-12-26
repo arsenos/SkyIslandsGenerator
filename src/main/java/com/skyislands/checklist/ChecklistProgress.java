@@ -26,6 +26,8 @@ public final class ChecklistProgress {
     public static final class Entry {
         public String state;
         public List<String> reasons = new ArrayList<>();
+        /** Pull #35: what the tester wrote about it. */
+        public String note;
         public String updated;
     }
 
@@ -60,7 +62,10 @@ public final class ChecklistProgress {
     public synchronized Entry mark(String testId, String state, String now) throws IOException {
         Entry e = entries.computeIfAbsent(testId, k -> new Entry());
         e.state = state;
-        if (!BAD.equals(state)) e.reasons = new ArrayList<>();
+        if (!BAD.equals(state)) {
+            e.reasons = new ArrayList<>();
+            e.note = null;
+        }
         e.updated = now;
         save();
         return e;
@@ -71,6 +76,19 @@ public final class ChecklistProgress {
         entries.remove(testId);
         save();
     }
+
+    /** Pull #35: the tester's own words about an X (at most {@link #NOTE_MAX} letters). Returns false if the test has no X. */
+    public synchronized boolean note(String testId, String text, String now) throws IOException {
+        Entry e = entries.get(testId);
+        if (e == null || !BAD.equals(e.state)) return false;
+        String t = text == null ? "" : text.replaceAll("\\s+", " ").strip();
+        e.note = t.isEmpty() ? null : t.substring(0, Math.min(NOTE_MAX, t.length()));
+        e.updated = now;
+        save();
+        return true;
+    }
+
+    public static final int NOTE_MAX = 300;
 
     /** Sets the reasons of an X. Returns false if the test has no X. */
     public synchronized boolean reasons(String testId, List<String> keys, String now) throws IOException {

@@ -207,7 +207,7 @@ public final class VoteService {
         if (winner != null) {
             broadcast("[Sky Islands] The weekly vote for " + closed + " is closed. The most beautiful island is "
                     + com.skyislands.social.Visits.labelOr(winner.plot(), winner.plot().ownerName() + "'s island #" + Math.max(1, winner.number())) + ", with "
-                    + winner.votes() + " vote" + (winner.votes() == 1 ? "" : "s") + ". Voting for the new week is open: /island vote.");
+                    + winner.votes() + " vote" + (winner.votes() == 1 ? "" : "s") + ". Voting for the new week is open: /i vote.");
             try {
                 Trophy.place(winner.plot());
                 com.skyislands.social.Achievements.grant(winner.plot().ownerUuid(),

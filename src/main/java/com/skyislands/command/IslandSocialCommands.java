@@ -46,7 +46,7 @@ public final class IslandSocialCommands {
         private final IslandService service;
 
         Name(IslandService service) {
-            super("name", "Name your island: /island name <name> (spaces are fine), or /island name clear");
+            super("name", "Name your island: /i name <name> (spaces are fine), or /i name clear");
             setPermissionGroup(GameMode.Adventure);
             this.service = service;
             // batch 13 (item 26): "/i name First Island Test" works, no --name= needed
@@ -96,7 +96,7 @@ public final class IslandSocialCommands {
             this.service = service;
             this.clear = withOptionalArg("clear", "clear: back to the island spawn", ArgTypes.STRING);
             // batch 13: "/i setvisit clear" works without --clear
-            MultiWord.addTo(this, "Visitors arrive at the island spawn again: /island setvisit clear", "clear", 1,
+            MultiWord.addTo(this, "Visitors arrive at the island spawn again: /i setvisit clear", "clear", 1,
                     (ctx, store, ref, player, world, text) -> {
                         IslandPlot plot = IslandProtectCommands.targetIsland(service, ctx, player, false);
                         if (plot == null) return;

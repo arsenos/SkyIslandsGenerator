@@ -42,7 +42,7 @@ public final class IslandFlags {
         PVP("pvp", false, "Players can hurt each other on this island"),
         VISITORS_CAN_USE_FURNITURE("visitorsCanUseFurniture", false, "Visitors can use lamps, switches and other furniture (seats always work)"),
         VISITORS_CAN_PICK_UP("visitorsCanPickUp", false, "Visitors can pick up items dropped on this island"),
-        VISITS_OPEN("visitsOpen", true, "Anyone can /island visit (off: only players you trusted, at any level)");
+        VISITS_OPEN("visitsOpen", true, "Anyone can /i visit (off: only players you trusted, at any level)");
 
         public final String key;
         public final boolean defaultValue;

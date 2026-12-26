@@ -85,7 +85,12 @@ public class ChecklistTest {
         s.position = "12.5 70.0 -4.2";
         s.reasons = List.of("Doesn't work");
         s.recentErrors = List.of("18:00:01 WARNING [SkyIslands] test line");
+        s.note = "It opens, but too low";
         Path report = ChecklistReport.write(dir, t, s);
+        check("the tester's own words are in the report", java.nio.file.Files.readString(report).contains("In their words: It opens, but too low"));
+        p.note(second, "  two   blocks\n too low ", "t6");
+        check("the words are kept with the X", "two blocks too low".equals(p.get(second).note));
+        check("no words without an X", !p.note(first, "hm", "t6"));
         String text = Files.readString(report, StandardCharsets.UTF_8);
         check("the report file is in test-reports", report.getParent().getFileName().toString().equals("test-reports"));
         check("the report names the test and its version", text.contains(t.id) && text.contains("version " + t.version));

@@ -35,7 +35,7 @@ public final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
     private static final int MOST = 100;
 
     public static final class Data {
-        static final String KEY_ACTION = "Action", KEY_PRICE = "Price";
+        static final String KEY_ACTION = "Action", KEY_PRICE = "@Price";
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .append(new KeyedCodec<>(KEY_PRICE, Codec.STRING), (d, v) -> d.price = v, d -> d.price).add()
@@ -91,7 +91,7 @@ public final class StallPage extends InteractiveCustomUIPage<StallPage.Data> {
         MarketService.Stall s = MarketService.mine(player);
         boolean has = s != null;
         for (String id : new String[]{"#Tools", "#PriceBar", "#Unclaim"}) cmd.set(id + ".Visible", has);
-        cmd.set("#Claim.Visible", !has);
+        cmd.set("#Claim.Visible", !has && MarketService.stallFree());   // Pull #35: no key when there is nothing to rent
         cmd.set("#Unclaim.Text", t(sure ? "Press again to give up" : "Give up my stall"));
         cmd.set("#StatusText.Text", t(status));
         cmd.clear("#Rows");

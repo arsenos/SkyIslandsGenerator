@@ -184,25 +184,40 @@ public class PicturesTest {
     static void queue() {
         PictureQueue q = new PictureQueue();
         List<String> ready = new ArrayList<>();
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 10; i++) {
             String n = "p" + i;
             q.add(new PictureQueue.Picture(n, new byte[1], 27_648), () -> ready.add(n));
         }
         q.add(new PictureQueue.Picture("p0", new byte[1], 27_648), () -> ready.add("p0 again"));
         check("the first batch goes at once", q.delay(50_000) == 0);
         var one = q.next(50_000);
-        check("four at a time", one.size() == PictureQueue.BATCH && ready.isEmpty());
+        check("five sides and a face go together", PictureQueue.BATCH >= 6);
+        check("not all at once", one.size() == PictureQueue.BATCH && ready.isEmpty());
         check("then a pause", q.delay(50_000) == PictureQueue.PAUSE_MS && q.delay(50_000 + PictureQueue.PAUSE_MS) == 0);
         q.arrived(one);
-        check("told once it's there, everyone who asked", ready.equals(List.of("p0", "p0 again", "p1", "p2", "p3")));
+        check("told once it's there, everyone who asked", ready.equals(List.of("p0", "p0 again", "p1", "p2", "p3", "p4", "p5", "p6", "p7")));
         q.arrived(q.next(60_000));
-        check("nothing waits any more", q.delay(60_000) == -1 && q.has("p5"));
+        check("nothing waits any more", q.delay(60_000) == -1 && q.has("p9"));
+        check("nobody waits, so nothing is in a hurry", !q.urgent());
+        q.hurry();
+        check("a hurry needs something to send", !q.urgent());
+        q.add(new PictureQueue.Picture("now", new byte[1], 1), () -> { });
+        q.hurry();
+        check("a page about this very picture may go on", q.urgent());
+        q.arrived(q.next(70_000));
+        check("and the hurry is over then", !q.urgent());
+        PictureQueue soon = new PictureQueue();
+        for (int i = 0; i < 60; i++) soon.ahead(new PictureQueue.Picture("a" + i, new byte[1], 49_152));
+        int sent = 0;
+        while (soon.delay(100_000) >= 0) { var some = soon.next(100_000); sent += some.size(); soon.arrived(some); }
+        check("pictures sent ahead leave room (" + sent + ")", sent * 49_152 <= PictureQueue.AHEAD_PIXELS && sent >= 12);
+        check("room for what is asked for", soon.add(new PictureQueue.Picture("asked", new byte[1], 49_152), () -> { }));
         ready.clear();
         q.add(new PictureQueue.Picture("p5", new byte[1], 27_648), () -> ready.add("p5"));
         check("one that's there isn't sent again", ready.equals(List.of("p5")) && q.delay(60_000) == -1);
-        int n = 6;
+        int n = 11;
         while (q.add(new PictureQueue.Picture("x" + n, new byte[1], 27_648), () -> { })) n++;
-        check("never more than the limit per login (" + n + ")", n * 27_648 <= PictureQueue.MAX_PIXELS && n > 30);
+        check("never more than the limit per login (" + n + ")", (n - 1) * 27_648 + 1 <= PictureQueue.MAX_PIXELS && n > 30);
     }
 
     static void texts() {

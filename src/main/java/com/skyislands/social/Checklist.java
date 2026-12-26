@@ -24,9 +24,9 @@ public final class Checklist {
 
     private static final List<Step> STEPS = List.of(
             new Step(CREATE, "Summon your island (right click with your Island licence in hand)", "Fais apparaître ton île (clic droit avec ta licence d'île en main)"),
-            new Step(MAP, "Open the island map (/island map)", "Ouvre la carte des îles (/island map)"),
-            new Step(VISIT, "Visit another player's island (/island visit <player>)", "Visite l'île d'un autre joueur (/island visit <joueur>)"),
-            new Step(VOTE, "Vote for an island you like (/island vote)", "Vote pour une île que tu aimes (/island vote)"),
+            new Step(MAP, "Open the island map (/i map)", "Ouvre la carte des îles (/i map)"),
+            new Step(VISIT, "Visit another player's island (/i visit <player>)", "Visite l'île d'un autre joueur (/i visit <joueur>)"),
+            new Step(VOTE, "Vote for an island you like (/i vote)", "Vote pour une île que tu aimes (/i vote)"),
             new Step(PORTAL, "Go through the survival portal on the Starter Lobby", "Passe le portail de survie sur l'île de départ"));
 
     private Checklist() {

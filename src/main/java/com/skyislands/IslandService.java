@@ -335,8 +335,8 @@ public final class IslandService {
         if (owned >= max) {
             if (max <= 0) return "Your rank can't own islands.";
             return max == 1
-                    ? "You already have your island (1 per player). Use /island home to go there, or /island delete 1 to start over."
-                    : "You already have the maximum of " + max + " islands. Use /island home <number> to visit them.";
+                    ? "You already have your island (1 per player). Use /i home to go there, or /i delete 1 to start over."
+                    : "You already have the maximum of " + max + " islands. Use /i home <number> to visit them.";
         }
         long left = waitLeft(player);
         if (left > 0) {

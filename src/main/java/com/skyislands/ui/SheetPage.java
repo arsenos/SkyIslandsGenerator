@@ -70,7 +70,7 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(UI + "SheetPage.ui");
-        Fr.ui(cmd, player, "#Menu.Text", "Menu", "#Prev.Text", "Previous", "#Next.Text", "Next");
+        Fr.ui(cmd, player, "#Prev.Text", "Previous", "#Next.Text", "Next");
         cmd.set("#PageTitle.Text", t(sheet.title));
         if (sheet.sign != null) cmd.set("#Sign" + sheet.sign.name().charAt(0) + sheet.sign.name().substring(1).toLowerCase(java.util.Locale.ROOT) + ".Visible", true);
         if (!sheet.hint.isEmpty()) {
@@ -112,12 +112,11 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
         cmd.setObject("#Frame.Anchor", frame);
         faces(store.getExternalData().getWorld());
         OpenPages.keys(cmd, events, player);
-        cmd.set("#Menu.Visible", OpenPages.hasPageBefore(this) && !OpenPages.backLeadsTo(this, com.skyislands.command.IslandMenuPage.class));
-        bind(events, "#Menu", "menu");
         if (sheet.goCommand != null) {
-            cmd.set("#Go.Text", t(sheet.goLabel));
-            cmd.set("#Go.Visible", true);
-            bind(events, "#Go", "go");
+            String go = sheet.goActs ? "#Go" : "#GoPage";   // Pull #35: teal opens a page, gold does something
+            cmd.set(go + ".Text", t(sheet.goLabel));
+            cmd.set(go + ".Visible", true);
+            bind(events, go, "go");
         }
         if (sheet.pages > 1) {
             cmd.set("#Pager.Visible", true);
@@ -258,7 +257,6 @@ final class SheetPage extends InteractiveCustomUIPage<SheetPage.Data> {
             return;
         }
         String command = switch (data.action) {
-            case "menu" -> "island";
             case "go" -> sheet.goCommand;
             case "pick" -> picked(data.pick);
             case "prev" -> sheet.page > 1 ? sheet.pageCommand + (sheet.page - 1) : null;

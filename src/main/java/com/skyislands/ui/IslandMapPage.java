@@ -584,14 +584,10 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         cmd.set("#WatchYes.Text", t("Yes, watch it build"));
         cmd.set("#WatchNo.Text", t("No, just build it"));
         cmd.set("#InfoTitle.Text", L("Watch it being built?", "La regarder se construire ?"));
-        cmd.set("#Info.Text", L("Yes: you float high above this spot while it's built. You can't move, but you can "
-                + "look around and watch your island appear. You're set down on it when it's done (/island lobby "
-                + "stops watching). No: it's built as usual and you're teleported there when it's ready. "
-                + "Click another square or press Back to change the spot.",
-                "Oui : tu flottes haut au-dessus de cet endroit pendant la construction. Tu ne peux pas bouger, mais tu "
-                + "peux regarder autour de toi et voir ton île apparaître. Tu es déposé dessus quand elle est prête "
-                + "(/island lobby arrête de regarder). Non : elle est construite comme d'habitude et tu es téléporté "
-                + "quand elle est prête. Clique une autre case ou appuie sur Retour pour changer d'endroit."));
+        cmd.set("#Info.Text", L("Yes: you float above it and see it appear, then you're set down on it (/i lobby stops "
+                + "watching). No: you're taken there when it's ready. Another spot? Click a square, or press Back.",
+                "Oui : tu flottes au-dessus, tu la vois apparaître, puis tu es déposé dessus (/i lobby pour "
+                + "arrêter). Non : tu y es amené quand elle est prête. Un autre endroit ? Clique une case ou Retour."));
         cmd.set("#BuildButtons.Visible", false);
         cmd.set("#WatchButtons.Visible", true);
         cmd.set("#Back.Text", L("Back to the map", "Retour à la carte"));
@@ -695,7 +691,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         // Pull #21: a line of its own, because the two glued together had no French
         if (!watching) playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + "You'll be teleported when it's built."));
         playerRef.sendMessage(com.skyislands.social.Fr.raw(playerRef, PREFIX + "Island code: " + IslandCodes.of(plot)
-                + " (others can copy it with /island copy " + IslandCodes.of(plot) + ")"));
+                + " (others can copy it with /i copy " + IslandCodes.of(plot) + ")"));
     }
 
     private void showStatus(String text) {

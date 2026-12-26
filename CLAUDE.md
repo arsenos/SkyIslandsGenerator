@@ -7,6 +7,7 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
+- Pull #35, version 0.26.0 (Dec 26, 2026, branch pull-35): repairs from Sam's videos: Menu beside Back everywhere, no black Island info, `/i` opens on the last gear, old lava in the sky gone, own words with an X, four dead text boxes. See `PULL-35-REPORT.md`. Next: #36 (boards, stalls, cards), #37 (ranks, big islands).
 - Pull #34, version 0.25.0 (Dec 26, 2026, branch pull-34): 10 rows about the menus: Back that remembers every step, the gold frame all around a key, blue and pink keys, a sixth gear, /i opens on Explore, Permissions And Allies, the turning picture in Island info, CMBBSR became Showtime. See `PULL-34-REPORT.md`. Next: #35 (boards, stalls, cards), #36 (ranks, big islands).
 - Pull #33, version 0.24.0 (Dec 26, 2026, branch pull-33, merged, on Sam's server): Sam's 11 rows about the menu: side gears, My character panel, one Visitors page, the red window before a build, Your islands, My settings, Daily reward, our own friends list. See `PULL-33-REPORT.md`.
 - Pull #32, version 0.23.1 (Dec 25, 2026, branch pull-32): the red crosses of 0.23.0. One frame per card look, a test on the size of all menu pictures, MBBSR became CMBBSR. See `PULL-32-REPORT.md`.
@@ -137,7 +138,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
   Java, so test them outside the game (`tools/pull-22-tests`). Pictures are on since Pull #27 (`cardPictures` in `social.json` switches them off); until a player's own picture is there, the
   card shows `AvatarNobody.png`. A saved avatar is
   never deleted (Sam's wish). A picture made while the server runs goes through `PictureSender` only.
-- **A list for a player:** fill a `ui/Sheet` and `open(ctx)`: a page for players, text for the console. `person`, `fact`, `empty` and `key` give it faces, icons, a friendly empty page and buttons. Never a long list in the chat. **A short message:** `social/Notice`
+- **A list for a player:** fill a `ui/Sheet` and `open(ctx)`: a page for players, text for the console. `person`, `fact`, `empty` and `key` give it faces, icons, a friendly empty page and buttons; `go` is the teal key that opens a page, `act` the gold one that does something. Never a long list in the chat. **A short message:** `social/Notice`
   (corner of the screen, with a picture). **A chat color:** `social/Tone`, never a color code. **A name or floating text:** `util/Names`. **A big title:** `social/BigTitle`.
   **Sparks at a place or on a player:** `util/Bursts`. **A marker on the map:** `hub/SkyMarkers`.
 - **Something we build in the world:** its plan is a list of `util/Clockwork` parts (plain Java, `BuildPreview.java` draws it), `util/Builds` places it. Building it twice must never stack it:
@@ -158,10 +159,12 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - **Friends:** `social/Friends` (our own list; Hytale's can't be read by a server, Party Pro has none).
 - **From one menu to the next:** never `close()` and then open a page: the new page's buttons can be dead. Open it over the old one, or `ui/OpenPages.run(player, sender, page, command)`
   for a button that stands for a command (Pull #28; `NextMenuTest` checks it).
-- **A new page:** open it with `ui/OpenPages.show`, call `OpenPages.keys` in its build and `OpenPages.nav` first in its click handler, and put `#Back` in the footer and
+- **A new page:** open it with `ui/OpenPages.show`, call `OpenPages.keys` in its build and `OpenPages.nav` first in its click handler, and put `#Back` and `#Menu` (Pull #35) in the footer and
   `$S.@CloseKey #X {}` before `$S.@TopGears {}`. Back reopens the same page object, so its `build` must reset flags like `done`.
 - **A page with places inside it (tabs, page 2, a filter):** implement `OpenPages.Steps` (`step`, `goTo`) and call `OpenPages.stepped(this, before)` after a change of place, so Back walks through every one (Pull #34). Never for something a key does (vote, build, delete): Back repeats nothing.
 - **Menu texts are plain Strings**, never a `Message`: a joined one disconnects the player (it did in /testlist).
+- **A new picture for a player** goes through `PictureSender` while no page is open (Pull #35: else the open page flashes or goes black). `show(..., now = true, ...)` only for a page about that very picture; what a player may look at soon goes in `Cards.ahead`.
+- **Text typed in a box:** the event's key starts with `@` (`"@Name"`), else the box sends its own name. **`Fr.ui` writes for French readers only:** the English of a fixed line stands in the `.ui` file. `NextMenuTest` checks both.
 - New island options: add a boxed field at the end of the `IslandSettings` record (null = saved before it existed), a default in
   `normalized()`, a `Field`, a row, help and values in `IslandCreatorPage`, and the French in `lang/fr-ui.txt`.
 - The Hytale jar can't be downloaded in Claude's cloud, so a guessed API name breaks Sam's build (it did in #19). Use only calls

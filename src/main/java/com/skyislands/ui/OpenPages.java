@@ -165,22 +165,24 @@ public final class OpenPages {
         return FROM.get(page) != null;
     }
 
-    /** The two keys every page has: {@code #Back} at the bottom and {@code #X} in the corner. {@link #nav} answers them. */
+    /** The keys every page has: {@code #Back} and {@code #Menu} at the bottom (Pull #35) and {@code #X} in the corner. {@link #nav} answers them. */
     public static void keys(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull PlayerRef player) {
         cmd.set("#Back.Text", com.skyislands.social.Fr.text(player, "Back"));
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Back", new EventData().append("Action", "back"), false);
         closeKey(events);
     }
     
-    /** Only the X, for a page with a Back of its own. */
+    /** The X and Menu, for a page with a Back of its own. Its {@code #Menu} says Menu in both languages, so it's written in the .ui file. */
     public static void closeKey(@Nonnull UIEventBuilder events) {
         events.addEventBinding(CustomUIEventBindingType.Activating, "#X", new EventData().append("Action", "close"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#Menu", new EventData().append("Action", "menu"), false);
     }
     
-    /** World thread: true when the click was Back or X, and is done. Neither ever confirms or saves anything. */
+    /** World thread: true when the click was Back, Menu or X, and is done. Neither ever confirms or saves anything. */
     public static boolean nav(@Nonnull PlayerRef player, @Nonnull CustomUIPage page, @Nullable String action) {
         if ("close".equals(action)) close(player, page);
         else if ("back".equals(action)) back(player, page);
+        else if ("menu".equals(action)) menu(player, page);
         else return false;
         return true;
     }
@@ -204,12 +206,30 @@ public final class OpenPages {
         if (p != null) p.getPageManager().openCustomPage(ref, store, before);   // it keeps its own way back
     }
     
+    /** World thread: Pull #35: straight to the island menu, from any page. A fresh start: Back has nothing to go through from there. */
+    public static void menu(@Nonnull PlayerRef player, @Nonnull CustomUIPage page) {
+        if (isOpen(player, page) && LEFT.add(page)) run(player, player, page, "island");   // a double click asks once
+    }
+
     /** World thread: closes this page, but only while it's the one on the screen. */
     public static void close(@Nonnull PlayerRef player, @Nonnull CustomUIPage page) {
         if (!isOpen(player, page)) return;
         Ref<EntityStore> ref = player.getReference();
         Player p = ref.getStore().getComponent(ref, Player.getComponentType());
         p.getPageManager().setPage(ref, ref.getStore(), Page.None);
+    }
+
+    /** World thread: true while the player looks at a page (the small Skip key of the boat ride doesn't count). */
+    public static boolean anyOpen(@Nonnull PlayerRef player) {
+        try {
+            Ref<EntityStore> ref = player.getReference();
+            if (!player.isValid() || ref == null || !ref.isValid()) return true;   // on their way: ask again later
+            Player p = ref.getStore().getComponent(ref, Player.getComponentType());
+            CustomUIPage page = p == null ? null : p.getPageManager().getCustomPage();
+            return p == null || page != null && !(page instanceof com.skyislands.arrival.RideSkipPage);
+        } catch (RuntimeException e) {
+            return true;
+        }
     }
 
     /**

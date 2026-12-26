@@ -74,22 +74,25 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
     /** What the client sends back. The form fields come along on the form's own buttons. */
     public static final class Data {
         static final String KEY_ACTION = "Action";
-        static final String KEY_NAME = "Name";
-        static final String KEY_EXPECT = "Expect";
-        static final String KEY_GROUP = "Group";
-        static final String KEY_NEW_GROUP = "NewGroup";
+        static final String KEY_NAME = "@Name";
+        static final String KEY_EXPECT = "@Expect";
+        static final String KEY_GROUP = "@Group";
+        static final String KEY_NEW_GROUP = "@NewGroup";
+        static final String KEY_NOTE = "@Note";
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .append(new KeyedCodec<>(KEY_NAME, Codec.STRING), (d, v) -> d.name = v, d -> d.name).add()
                 .append(new KeyedCodec<>(KEY_EXPECT, Codec.STRING), (d, v) -> d.expect = v, d -> d.expect).add()
                 .append(new KeyedCodec<>(KEY_GROUP, Codec.STRING), (d, v) -> d.group = v, d -> d.group).add()
                 .append(new KeyedCodec<>(KEY_NEW_GROUP, Codec.STRING), (d, v) -> d.newGroup = v, d -> d.newGroup).add()
+                .append(new KeyedCodec<>(KEY_NOTE, Codec.STRING), (d, v) -> d.note = v, d -> d.note).add()
                 .build();
         String action;
         String name;
         String expect;
         String group;
         String newGroup;
+        String note;
 
         public Data() {
         }
@@ -105,6 +108,8 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
     private boolean onlyLeft;
     /** The test whose X is open, so its reasons can be picked. */
     private String xTest;
+    /** What is in the box under the reasons but isn't saved yet; null when it shows what is saved. */
+    private String typed;
     private String status = "";
     /** The "Test ... Delete again" step: the id of the test whose Delete was pressed once. */
     private String sureDelete;
@@ -242,9 +247,12 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
             for (Map.Entry<String, String> r : REASONS.entrySet()) {
                 boolean picked = x.reasons.contains(r.getKey());
                 Clock.tab(cmd, "#R" + i, r.getValue(), picked);
-                bind(events, "#R" + i + (picked ? "On" : ""), "reason:" + r.getKey());
+                bindNote(events, "#R" + i + (picked ? "On" : ""), "reason:" + r.getKey());
                 i++;
             }
+            // Pull #35: their own words (Sam)
+            cmd.set("#Note.Value", typed != null ? typed : x.note == null ? "" : x.note);
+            bindNote(events, "#NoteSave", "note");
         }
     }
 
@@ -263,6 +271,9 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
             cmd.set(row + " #From.Text", t.own() ? "added in game" : "pull #" + t.pull + ", " + t.version);
             cmd.set(row + " #Name.Text", t.name);
             cmd.set(row + " #Expect.Text", t.expect + (t.guess ? "  Claude couldn't check this in Hytale's files, so it's more likely to fail." : ""));
+            String said = state != null && state.equals(ChecklistProgress.BAD) ? said(e) : "";
+            cmd.set(row + " #Said.Text", said);
+            cmd.set(row + " #Said.Visible", !said.isEmpty());
             bind(events, row + " #Tick", "ok:" + t.id);
             bind(events, row + " #Bad", "bad:" + t.id);
             List<ChecklistData.Give> gives = t.gives();
@@ -286,6 +297,12 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
             n++;
         }
         if (n == 0) cmd.set("#CatPlate #Title.Text", (current == null ? "" : current.title) + (onlyLeft ? "  (all done here)" : ""));
+    }
+
+    /** Under a test with an X: what was picked and written. */
+    private static String said(ChecklistProgress.Entry e) {
+        String picked = String.join(", ", e.reasons.stream().map(k -> REASONS.getOrDefault(k, k)).toList());
+        return picked + (!picked.isEmpty() && e.note != null ? ": " : "") + (e.note == null ? "" : e.note);
     }
 
     private void fillForm(Ref<EntityStore> ref, Store<EntityStore> store, UICommandBuilder cmd, UIEventBuilder events) {
@@ -312,6 +329,12 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         bindForm(events, "#SavePlace" + (formSavePlace ? "On" : ""), "tog:place");
         bindForm(events, "#FormSave", "save");
         bind(events, "#FormCancel", "formcancel");
+    }
+
+    /** A button under an X: the words in the box come along. */
+    private static void bindNote(UIEventBuilder events, String selector, String action) {
+        events.addEventBinding(CustomUIEventBindingType.Activating, selector, new EventData()
+                .append(Data.KEY_NOTE, "#Reasons #Note.Value").append(Data.KEY_ACTION, action), false);
     }
 
     /** A button of the form: what is typed comes along. */
@@ -353,6 +376,7 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         refresh();
         status = "";
         String was = step();
+        typed = a.startsWith("reason:") ? d.note : null;
         if (!a.startsWith("del:")) sureDelete = null;
         try {
             if (com.skyislands.ui.OpenPages.nav(player, this, a)) return; else if (a.equals("only")) {
@@ -414,6 +438,11 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
                     xTest = id;
                     writeReport(ref, store, id, List.of());
                     status = "X saved, with a report file. Pick what's wrong below, if you like.";
+                }
+            } else if (a.equals("note")) {
+                if (xTest != null && progress.note(xTest, d.note, now())) {
+                    writeReport(ref, store, xTest, progress.get(xTest).reasons);
+                    status = progress.get(xTest).note == null ? "Your words are taken off the report." : "Your words are saved in the report.";
                 }
             } else if (a.startsWith("reason:")) {
                 String key = a.substring(7);
@@ -536,6 +565,8 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         s.version = com.skyislands.SkyIslandsPlugin.VERSION;
         s.player = player.getUsername();
         s.reasons = new ArrayList<>(reasons.stream().map(k -> REASONS.getOrDefault(k, k)).toList());
+        ChecklistProgress.Entry entry = progress.get(testId);
+        s.note = entry == null ? null : entry.note;
         s.heldItem = heldItem(ref, store);
         s.position = position();
         s.lookedAt = lookedAt(ref, store);

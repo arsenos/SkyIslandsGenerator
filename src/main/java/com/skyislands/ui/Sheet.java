@@ -61,6 +61,7 @@ public final class Sheet {
     String hint = "";
     int done, all;
     String goLabel, goCommand;
+    boolean goActs;
     int page = 1, pages = 1;
     String pageCommand;
     String pickAll, picked, pickCommand;
@@ -158,11 +159,20 @@ public final class Sheet {
         return this;
     }
 
-    /** The gold key: runs this command as the player. */
+    /** The teal key: opens another page, with this command as the player. */
     @Nonnull
     public Sheet go(@Nonnull String label, @Nonnull String command) {
         goLabel = label;
         goCommand = command;
+        goActs = false;
+        return this;
+    }
+
+    /** Pull #35: the gold key: does something right away, with this command as the player. */
+    @Nonnull
+    public Sheet act(@Nonnull String label, @Nonnull String command) {
+        go(label, command);
+        goActs = true;
         return this;
     }
 

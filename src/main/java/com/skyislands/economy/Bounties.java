@@ -438,7 +438,7 @@ public final class Bounties {
                 names = new HashMap<>(state.names);
             }
             if (copy.isEmpty()) {
-                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "Nobody has finished a bounty yet. See /island bounties."));
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "Nobody has finished a bounty yet. See /i bounties."));
                 return;
             }
             List<Map.Entry<String, Integer>> sorted = new ArrayList<>(copy.entrySet());

@@ -1,19 +1,17 @@
 {
-  "version": "0.25.0",
+  "version": "0.26.0",
   "en": [
-    "Back remembers every step now: each page and each gear you opened, one press at a time.",
-    "The menu opens on Explore, and has a sixth gear: Commands.",
-    "Every button has a new gold frame, all the way around.",
-    "Your island and My character have their buttons in colors, sorted by what they are for.",
-    "Island info: turn the picture to see the island from the north, east, south, west or the top.",
-    "Permissions And Allies is one page with three tabs. Change name and Visitors have pages of their own."
+    "Every page has a Menu button beside Back. It goes straight to the island menu.",
+    "The menu opens on the gear you were on last.",
+    "Island info doesn't go black any more when you turn the picture.",
+    "Naming your island, setting a price on your stall and reporting a player: what you type is used now.",
+    "Lava and water left in the sky by old islands is gone."
   ],
   "fr": [
-    "Retour se souvient de chaque pas : chaque page et chaque engrenage ouverts, une pression à la fois.",
-    "Le menu s'ouvre sur Explorer, et a un sixième engrenage : Commandes.",
-    "Chaque bouton a un nouveau cadre doré, sur tout le tour.",
-    "Ton île et Mon personnage ont leurs boutons en couleurs, rangés selon leur usage.",
-    "Fiche de l'île : tourne l'image pour voir l'île du nord, de l'est, du sud, de l'ouest ou du haut.",
-    "Permissions et alliés est une page avec trois onglets. Changer le nom et Visiteurs ont leur propre page."
+    "Chaque page a un bouton Menu à côté de Retour. Il va droit au menu de l'île.",
+    "Le menu s'ouvre sur le dernier engrenage où tu étais.",
+    "Les infos de l'île ne deviennent plus noires quand tu tournes l'image.",
+    "Nommer ton île, mettre un prix dans ton kiosque et signaler un joueur : ce que tu écris est bien pris.",
+    "La lave et l'eau laissées dans le ciel par d'anciennes îles ont disparu."
   ]
 }

@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.25.0 (Pull #34)";
+    public static final String VERSION = "0.26.0 (Pull #35)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -108,6 +108,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.moderation.Moderation.install(this, service);    // grief log, trust levels, bans, reports
         com.skyislands.cards.Cards.install(this, service);              // Pull #22: Character Cards and Island Cards
         com.skyislands.social.VoiceChat.turnOn();                       // Pull #22: Hytale's nearby voice chat stays on
+        com.skyislands.build.OldWater.install(getDataDirectory(), service);   // Pull #35: lava left in the sky by islands deleted long ago
         com.skyislands.whales.SkyWhales.install(this, service);
         com.skyislands.balloons.BalloonService.install(this, service);
         com.skyislands.hub.HubService.install(this, service);
@@ -191,6 +192,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.market.StallSetup.stop();
         com.skyislands.events.WorldEventGuard.stop();
         com.skyislands.cards.Cards.stop();
+        com.skyislands.build.OldWater.stop();
         com.skyislands.social.SocialService.stop();
         com.skyislands.moderation.Moderation.stop();
         com.skyislands.arrival.ArrivalService.stop();

@@ -62,6 +62,9 @@ final class TitlesPage extends InteractiveCustomUIPage<TitlesPage.Data> {
         fill(cmd, events);
     }
 
+    /** Pull #35: the height of the page without its list, and of one line of it. */
+    private static final int BARE = 314, ROW = 46;
+
     private void fill(UICommandBuilder cmd, UIEventBuilder events) {
         SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
         String lang = Lang.of(player);
@@ -73,6 +76,12 @@ final class TitlesPage extends InteractiveCustomUIPage<TitlesPage.Data> {
                 : "Titles show in front of your name in the chat. You can show two at once."));
         cmd.set("#Clear.Visible", !d.shownTitles.isEmpty());
         cmd.set("#StatusText.Text", status);
+        // Pull #35: as tall as the list, up to the old size; a longer list scrolls
+        long rows = Achievements.ALL.values().stream().filter(x -> d.achievements.contains(x.id())).count();
+        com.hypixel.hytale.server.core.ui.Anchor frame = new com.hypixel.hytale.server.core.ui.Anchor();
+        frame.setWidth(com.hypixel.hytale.server.core.ui.Value.of(940));
+        frame.setHeight(com.hypixel.hytale.server.core.ui.Value.of((int) Math.clamp(BARE + rows * ROW, BARE + 2 * ROW, 760)));
+        cmd.setObject("#Frame.Anchor", frame);
         cmd.clear("#Rows");
         int i = 0;
         for (Achievements.Achievement a : Achievements.ALL.values()) {
