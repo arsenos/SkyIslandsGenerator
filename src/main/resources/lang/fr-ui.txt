@@ -526,10 +526,10 @@ Players see the card that is in use when they look at you and press the Use key 
 Update my picture => Mettre à jour mon image
 Getting your new picture... => Ta nouvelle image arrive...
 No picture of your avatar yet. It comes by itself; the button tries again now. => Pas encore d'image de ton avatar. Elle arrive toute seule; le bouton réessaie tout de suite.
-Your avatar is on your cards. After you change your look, it can take up to a day. => Ton avatar est sur tes cartes. Quand tu changes de look, ça peut prendre jusqu'à une journée.
+Your avatar is on your cards. After you change your look, join again and it follows. => Ton avatar est sur tes cartes. Quand tu changes de look, reviens sur le serveur et il suit.
 You can update your picture again in {} min. => Tu pourras remettre ton image à jour dans {} min.
 Your new picture is saved. => Ta nouvelle image est enregistrée.
-The picture is still the same. If you just changed your look, it can take up to a day. => L'image est toujours la même. Si tu viens de changer de look, ça peut prendre jusqu'à une journée.
+The picture is still the same. Change your look first, then join again. => L'image est toujours la même. Change d'abord de look, puis reviens sur le serveur.
 The picture service didn't answer. Your card keeps the picture it has. => Le service d'images n'a pas répondu. Ta carte garde l'image qu'elle a.
 The picture service didn't answer. Try again later. => Le service d'images n'a pas répondu. Réessaie plus tard.
 Pictures are off on this server right now. => Les images sont désactivées sur ce serveur en ce moment.

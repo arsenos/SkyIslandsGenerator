@@ -73,6 +73,12 @@ public final class Cards {
         PictureSender.install();
         java.util.Set<java.util.UUID> unknown = java.util.concurrent.ConcurrentHashMap.newKeySet();
         avatars = new AvatarPictures(dir.resolve("card-pictures").resolve("avatars"), id -> {
+            // Pull #31: drawn here from the game's own files; the public service, which knows few players, is only the backup
+            java.awt.image.BufferedImage own = AvatarLook.paint(id, AvatarSource.SIZE);
+            if (own != null) {
+                unknown.remove(id);
+                return own;
+            }
             AvatarSource.Answer got = AvatarSource.ask(AvatarSource.address(AvatarSource.SERVICE, id));
             if (got.unknown()) unknown.add(id);
             else unknown.remove(id);
@@ -80,6 +86,8 @@ public final class Cards {
             return got.picture();
         }, AVATAR_RETRY_MS);
         avatars.unknown = unknown::contains;
+        avatars.fresh = id -> AvatarLook.paint(id, AvatarSource.SIZE);
+        LOG.at(Level.INFO).log("[SkyIslands] Player pictures are drawn " + (AvatarLook.works() ? "here, from the game's own files." : "by crafthead.net: the game's files weren't found."));
         CharacterCard.install();
         protection = new IslandProtection(service.registry());
         store = s;
