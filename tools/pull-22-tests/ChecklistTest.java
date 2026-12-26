@@ -37,6 +37,17 @@ public class ChecklistTest {
                 .results().map(m -> m.group(1)).findFirst().orElse("");
         List<String> old = List.of(removed.substring(removed.lastIndexOf(':') + 1).trim().split(", "));
         check("none of the " + old.size() + " removed ids is used again", old.size() >= 24 && data.tests().stream().noneMatch(t -> old.contains(t.id)));
+        // Pull #48: a test never names a command that does not exist (French names and other mods' commands are the exceptions)
+        String known = new String(ChecklistTest.class.getResourceAsStream("/commands.json").readAllBytes(), StandardCharsets.UTF_8);
+        for (var t : data.tests()) {
+            if (t.id.equals("chat-31-commands")) continue;
+            var m = java.util.regex.Pattern.compile("(?<!\\w)/(?:(iadmin|islandadmin|i|mod|market) [a-z]+|[a-z]+)").matcher(t.expect);
+            while (m.find()) {
+                String c = m.group().replace("/islandadmin", "/iadmin");
+                if (List.of("/tpa", "/tpaccept", "/i partner", "/i march", "/march").contains(c)) continue;
+                check("a command that exists in " + t.id + ": " + c, known.contains(c));
+            }
+        }
         check("every test has a version", data.tests().stream().allMatch(t -> t.version != null && !t.version.isBlank()));
 
         boolean broke = false;

@@ -7,7 +7,8 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Pull #47, version 0.34.2 (Dec 26, 2026, branch pull-47): the same repair for the visitor switches, the chest ticks and the Island music page. See `PULL-47-REPORT.md`. No planned pull left: the next one comes from Sam's list.
+- Pull #48, version 0.34.3 (Dec 26, 2026, branch pull-48, merged, on Sam's server): three more lines of `/testlist` corrected; `ChecklistTest` fails on a command that does not exist. See `PULL-48-REPORT.md`. No planned pull left: the next one comes from Sam's list.
+- Pull #47, version 0.34.2 (Dec 26, 2026, branch pull-47, merged, on Sam's server): the same repair for the visitor switches, the chest ticks and the Island music page. See `PULL-47-REPORT.md`.
 - Pull #46, version 0.34.1 (Dec 26, 2026, branch pull-46, merged, on Sam's server): "bug" in place of "bogue" in every French text (Sam's word), saved board and rules lines too, and the two chat keys in My settings no longer jump back. See `PULL-46-REPORT.md`.
 - Pull #45, version 0.34.0 (Dec 26, 2026, branch pull-45, merged, on Sam's server): key hints at the bottom right that change with what a player is doing, with a switch in My settings. See `PULL-45-REPORT.md`.
 - Pull #44, version 0.33.1 (Dec 26, 2026, branch pull-44, merged, on Sam's server): two repairs: players thrown out by the plate on an island card, and a new island no longer waits behind a delete. See `PULL-44-REPORT.md`.
@@ -63,7 +64,7 @@ Builds and tests happen on Sam's PC.
 - **"Lock in cement" (Sam, Dec 26, 2026):** when Sam says this, or "cement", the rule he just gave is written here (made new, or the old one corrected) at once, marked SET IN CEMENT, and holds from then on in every chat.
 - **SET IN CEMENT (Sam, Dec 26, 2026): OUR NAMES.** These words mean the same in every chat, in capitals or not, also with a typing mistake. An old name counts too.
   - **Showtime** (once CMBBSR, MBBSR, PMBBSR): the go for the whole job, 9 steps, for every planned pull. See "Showtime" and "THE WHOLE LOOP" in this file.
-  - **ChecklistShowtime:** 1. look for everything not built or not repaired yet: Notion rows and comments, X reports, the admins' own tests, "not done" in the pull reports and plans, features that are `soon` or `off`, unfinished spots in the code; 2. compare every line of `/testlist` with what the mod does now: correct, add, take out (ids into `_removed`); 3. then the whole Showtime, with what was found and the list in it. New things that can be seen still need Sam's yes on a drawing first. It ends with a short list: what is left for Sam, what is left to code.
+  - **ChecklistShowtime:** 1. look for everything not built or not repaired yet: Notion rows and comments, X reports, the admins' own tests, "not done" in the pull reports and plans, features that are `soon` or `off`, unfinished spots in the code; 2. compare every line of `/testlist` with what the mod does now (look in the code for each command, button name, number and color, not from memory): correct, add, take out (ids into `_removed`); 3. then the whole Showtime, with what was found and the list in it. New things that can be seen still need Sam's yes on a drawing first. It ends with a short list: what is left for Sam, what is left to code.
   - **Lock in cement / cement:** write that rule here at once, for good.
   - **Read my list:** open every "Next pull" row in Notion, with its comments, and show drawings. No code.
   - **Server Portrait:** the rundown of The Floating Isles, in the chat. It changes nothing.
