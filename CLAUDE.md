@@ -74,6 +74,8 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - Keep build and command output short: build with `gradlew -q build`, and pipe long output
   through `tail` so only the end and the errors show.
 - Name the exact files to change instead of searching the whole project.
+- Before any search for a file, skill, note or link, search `PROJECT_INDEX.md` (repo root) first: it lists them with their headings. Open only the match.
+- Before a mod change goes to Sam's game, name the last gate it passed (the 8 gates, and the habits, are in `WORKFLOW-GATES.md`). After two failed fixes for one problem, stop and change approach.
 - Before Hytale work, read the skill `hytale-handy-finds-skillset` (`.claude/skills/`): its index, then only the category you need. Add new
   confirmed finds to it at the end of each session.
 
