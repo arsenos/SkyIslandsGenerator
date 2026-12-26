@@ -1,6 +1,6 @@
 // Pull #22: the Island Card, top left, while a player visits: the whole card (#Big) for a while, then the small one
-// (#Small). The Java shows one of the two, one of the 13 borders in it, and fills the texts. Every border picture is twice
-// the size it's shown at, and is never stretched. #BigEdge and #SmallEdge are only shown when a border can't be.
+// (#Small). The Java shows one of the two, one of the 13 borders in it, and fills the texts. The small border pictures are twice
+// the size they are shown at, and are never stretched. #BigEdge and #SmallEdge are only shown when a border can't be.
 @Title = LabelStyle(FontSize: 21, RenderBold: true, TextColor: #FFE39A, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11);
 @Badge = LabelStyle(FontSize: 15, RenderBold: true, TextColor: #FFFFFF, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10);
 @Story = LabelStyle(FontSize: 14, TextColor: #FFF3D0, Wrap: true);
@@ -22,7 +22,25 @@ Group #CardRoot {
       Group { Anchor: (Full: 0); Background: (Color: #12133C); }
     }
     // Pull #31: one of four heights (CardArt picks it), so a long story makes a taller card and nothing is cut
-    Group #BigFrame { Anchor: (Left: 0, Top: 0, Width: 520, Height: 300); }
+    Group #BigFrame { Anchor: (Left: 0, Top: 0, Width: 520, Height: 300); Visible: false; }
+    // Pull #32: one frame per look. The corners, the gear and the pattern keep their shape, only the plain middle stretches.
+    // While a card grows, the frame above shows instead (CardArt.size).
+    Group #BigFull {
+      Anchor: (Full: 0);
+      Group #FullNONE { Anchor: (Full: 0); Background: (TexturePath: "CardBig_NONE.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+      Group #FullCOZY { Anchor: (Full: 0); Background: (TexturePath: "CardBig_COZY.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+      Group #FullSPOOKY { Anchor: (Full: 0); Background: (TexturePath: "CardBig_SPOOKY.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+      Group #FullWILD { Anchor: (Full: 0); Background: (TexturePath: "CardBig_WILD.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+      Group #FullMYSTERIOUS { Anchor: (Full: 0); Background: (TexturePath: "CardBig_MYSTERIOUS.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+      Group #FullCHEERFUL { Anchor: (Full: 0); Background: (TexturePath: "CardBig_CHEERFUL.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+      Group #FullDREAMY { Anchor: (Full: 0); Background: (TexturePath: "CardBig_DREAMY.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+      Group #FullGRIM { Anchor: (Full: 0); Background: (TexturePath: "CardBig_GRIM.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+      Group #FullPEACEFUL { Anchor: (Full: 0); Background: (TexturePath: "CardBig_PEACEFUL.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+      Group #FullLONELY { Anchor: (Full: 0); Background: (TexturePath: "CardBig_LONELY.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+      Group #FullFROSTY { Anchor: (Full: 0); Background: (TexturePath: "CardBig_FROSTY.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+      Group #FullREGAL { Anchor: (Full: 0); Background: (TexturePath: "CardBig_REGAL.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+      Group #FullROWDY { Anchor: (Full: 0); Background: (TexturePath: "CardBig_ROWDY.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+    }
 
     Group #Pictured {
       Anchor: (Left: 24, Top: 86, Width: 194, Height: 146);

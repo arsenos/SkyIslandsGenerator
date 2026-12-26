@@ -179,7 +179,7 @@ if errorlevel 1 (
 )
 echo This folder is on main now, with pull %PULL% in it.
 
-rem MBBSR.bat makes a backup first, then installs.
+rem CMBBSR.bat makes a backup first, then installs.
 if defined NO_INSTALL goto done
 
 set "TOOL="

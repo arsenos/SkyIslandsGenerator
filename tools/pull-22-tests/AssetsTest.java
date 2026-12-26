@@ -113,6 +113,22 @@ public class AssetsTest {
                 }
             }
         });
+        // Pull #32: a player's game puts every menu picture of every mod on one sheet. 67 million points of ours filled it (0.23.0):
+        // the game refused 616 pictures and showed red crosses, also in Hytale's own menus. 0.22.0 had 13.4 million and was fine.
+        group("all menu pictures together fit in the game", () -> {
+            long points = 0;
+            for (Path p : files) {
+                if (!p.toString().endsWith(".png") || !p.toString().replace('\\', '/').contains("Common/UI/")) continue;
+                try {
+                    var img = javax.imageio.ImageIO.read(p.toFile());
+                    points += (long) img.getWidth() * img.getHeight();
+                } catch (java.io.IOException e) {
+                    check(p + ": " + e, false);
+                }
+            }
+            System.out.println("     menu pictures: " + points + " of at most 13400000 points");
+            check("the menu pictures have " + points + " points, more than the 13400000 that are known to fit", points > 0 && points <= 13_400_000);
+        });
         group(".ui files", () -> {
             for (Path p : files) if (p.toString().endsWith(".ui")) ui(p);
         });

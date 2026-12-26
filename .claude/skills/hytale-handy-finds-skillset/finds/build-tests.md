@@ -38,3 +38,9 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 - Hytale's logger never reaches `java.util.logging` handlers. `HytaleLoggerBackend.subscribe(CopyOnWriteArrayList<LogRecord>)` adds every line of the
   whole server to that list, so give it a subclass whose `add` filters and keeps nothing (`checklist/ErrorTail`). `unsubscribe` at the stop. **[ran]** (ChecklistTest)
 - An Island Licence handed out loose is taken back within 5 seconds: use `IslandLicences.forTester`.
+
+## Sam's own game on the test copy (Pull #32)
+- A server with `--auth-mode offline` refuses real players ("offline mode is only valid in singleplayer"). `offline` with `--singleplayer` crashes at the start without a token that only Hytale's launcher gives. **[server]**
+- `--auth-mode insecure` starts fine, but the normal game refuses it: "Server requires development mode which is not supported in this build". **[game]**
+- So a real game only joins with `--auth-mode authenticated`, as `C:\SkyIslandsTestRun\run-sam.sh` does, on `--bind 127.0.0.1`. That server needs its own login: `/auth status` shows it, `/auth login device` starts it, and Sam approves it himself. **[jar]**
+- Pretend players still need `--auth-mode offline` (`run.sh`). **[server]**

@@ -1,6 +1,6 @@
 // Pull #22: the Character Card, top right, after a player used another one. The Java shows one of the 6 frames, the
-// layout with or without the avatar's picture, and fills the texts. The frame pictures are twice the size they're shown
-// at, and are never stretched. #CharEdge is only shown when a frame can't be.
+// layout with or without the avatar's picture, and fills the texts. The frame pictures have the size they are shown
+// at; a taller card stretches their middle. #CharEdge is only shown when a frame can't be.
 @Name = LabelStyle(FontSize: 21, RenderBold: true, TextColor: #FFE39A, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11);
 @Fact = LabelStyle(FontSize: 14, RenderBold: true, TextColor: #FFF3D0, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9);
 @Story = LabelStyle(FontSize: 14, TextColor: #FFF3D0, Wrap: true);
@@ -17,7 +17,18 @@ Group #CharRoot {
     Group { Anchor: (Full: 0); Background: (Color: #12133C); }
   }
   // Pull #31: one of four heights (CardArt picks it), the avatar twice as big, role and homeland at the bottom
-  Group #CharFrame { Anchor: (Left: 0, Top: 0, Width: 440, Height: 300); }
+  Group #CharFrame { Anchor: (Left: 0, Top: 0, Width: 440, Height: 300); Visible: false; }
+  // Pull #32: one frame per look. The corners, the gear and the pattern keep their shape, only the plain middle stretches.
+  // While a card grows, the frame above shows instead (CardArt.size).
+  Group #CharFull {
+    Anchor: (Full: 0);
+    Group #FullGOLDEN { Anchor: (Full: 0); Background: (TexturePath: "CharFrame_GOLDEN.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+    Group #FullWOODEN { Anchor: (Full: 0); Background: (TexturePath: "CharFrame_WOODEN.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+    Group #FullSTONE { Anchor: (Full: 0); Background: (TexturePath: "CharFrame_STONE.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+    Group #FullLEAFY { Anchor: (Full: 0); Background: (TexturePath: "CharFrame_LEAFY.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+    Group #FullCRYSTAL { Anchor: (Full: 0); Background: (TexturePath: "CharFrame_CRYSTAL.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+    Group #FullCLOUDY { Anchor: (Full: 0); Background: (TexturePath: "CharFrame_CLOUDY.png", HorizontalBorder: 30, VerticalBorder: 148); Visible: false; }
+  }
 
   // the avatar's picture, or the plain figure (Pull #27)
   Group #Pictured {
