@@ -24,8 +24,10 @@ public final class ArrivalConfig {
     public boolean enabled = true;
     /** Pull #28: a Skip key on the screen during the ride (false = only /skip and the dismount key). */
     public boolean skipButton = true;
+    /** Pull #49: the ride is one long film shot with black bars (film/BoatShot). false = the camera stays behind the player, as before. */
+    public boolean film = true;
     /** Length of the boat ride, in seconds (clamped 6-60). */
-    public double durationSeconds = 18;
+    public double durationSeconds = 24;
     /** How high above the Starter Lobby plaza the boat stops before the player jumps, in blocks (5-60). */
     public double height = 20;
 
@@ -36,7 +38,7 @@ public final class ArrivalConfig {
     /** Batch of the last default change applied to this file (13 = the 4x boat, 14 = back to normal size). */
     public int version;
     /** How far out the ride starts, in blocks from the plaza (40-400). */
-    public double startDistance = 170;
+    public double startDistance = 380;
     /** How much higher than the stop point the ride starts, in blocks. */
     public double startExtraHeight = 30;
     /** How wide the ride swings sideways (0 = straight line, 0.35 = a gentle curve). */
@@ -90,7 +92,7 @@ public final class ArrivalConfig {
         }
         if (c == null) {
             c = new ArrivalConfig();
-            c.version = 14;
+            c.version = 49;
         }
         if (c.version < 13) {
             // batch 13 (item 16): the arrival boat is four times bigger (Sam); a scale set by hand is kept
@@ -101,6 +103,12 @@ public final class ArrivalConfig {
             // Pull #14 (item 5): back to the normal-size boat (Sam: the 4x model broke apart and the ride ended early)
             if (c.boatScale == 24) c.boatScale = 6;
             c.version = 14;
+        }
+        if (c.version < 49) {
+            // Pull #49 (Sam's storyboard): 24 seconds, from 380 blocks out; numbers set by hand are kept
+            if (c.durationSeconds == 18) c.durationSeconds = 24;
+            if (c.startDistance == 170) c.startDistance = 380;
+            c.version = 49;
         }
         if (c.boatRole == null) c.boatRole = "Sky_Boat";
         if (c.landingParticle == null) c.landingParticle = "";

@@ -1,6 +1,40 @@
 $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
+// Pull #49: the black bars of the arrival film: solid at the edge of the screen, clear toward the middle (the game has no gradient, so it's steps of 8), and the
+// black while the land loads. arrival/RideSkipPage switches both.
+Group #Bars {
+  Anchor: (Full: 0);
+  Visible: false;
+  Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 72); Background: #000000; }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 72); Background: #000000; }
+  Group { Anchor: (Left: 0, Right: 0, Top: 72, Height: 8); Background: #000000(1.00); }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 72, Height: 8); Background: #000000(1.00); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 80, Height: 8); Background: #000000(0.96); }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 80, Height: 8); Background: #000000(0.96); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 88, Height: 8); Background: #000000(0.90); }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 88, Height: 8); Background: #000000(0.90); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 96, Height: 8); Background: #000000(0.80); }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 96, Height: 8); Background: #000000(0.80); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 104, Height: 8); Background: #000000(0.69); }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 104, Height: 8); Background: #000000(0.69); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 112, Height: 8); Background: #000000(0.57); }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 112, Height: 8); Background: #000000(0.57); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 120, Height: 8); Background: #000000(0.43); }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 120, Height: 8); Background: #000000(0.43); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 128, Height: 8); Background: #000000(0.31); }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 128, Height: 8); Background: #000000(0.31); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 136, Height: 8); Background: #000000(0.20); }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 136, Height: 8); Background: #000000(0.20); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 144, Height: 8); Background: #000000(0.10); }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 144, Height: 8); Background: #000000(0.10); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 152, Height: 8); Background: #000000(0.04); }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 152, Height: 8); Background: #000000(0.04); }
+  Group { Anchor: (Left: 0, Right: 0, Top: 160, Height: 8); Background: #000000(0.00); }
+  Group { Anchor: (Left: 0, Right: 0, Bottom: 160, Height: 8); Background: #000000(0.00); }
+}
+Group #Dark { Anchor: (Full: 0); Background: #000000; Visible: false; }
+
 // Pull #28: one key at the bottom of the screen during the arrival ride. No dark layer over the game: the view is the point of the ride.
 Group #Frame {
   Anchor: (Bottom: 150, Width: 460, Height: 96);

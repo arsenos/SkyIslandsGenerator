@@ -3,7 +3,7 @@ package com.skyislands.music;
 import java.nio.file.*;
 import java.util.*;
 
-/** Pull #43: our own songs take turns, never one twice in a row when there are more, all off at the start, and their files are as long as we think. */
+/** Pull #43: our own songs take turns. Pull #49: at random, never one of the last 4, a quiet that grows, on at the start; what a player switches off; and their files are as long as we think. */
 public class TurnsTest {
 
     static int failures;
@@ -14,15 +14,19 @@ public class TurnsTest {
     }
 
     /** Plays this many seconds and returns every start as "second name". */
-    static List<String> run(Turns t, OurSongs.Place where, List<OurSongs.Tune> list, long pause, int from, int to) {
+    static List<String> run(Turns t, List<Turns.Track> list, boolean atOnce, int from, int to) {
         List<String> out = new ArrayList<>();
-        OurSongs.Tune before = null;
+        Turns.Track before = null;
         for (int s = from; s < to; s++) {
-            OurSongs.Tune now = t.now(where, list, pause, s * 1000L);
-            if (now != before && now != null) out.add(s + " " + now.name());
+            Turns.Track now = t.now(list, atOnce, s * 1000L);
+            if (now != before && now != null) out.add(s + " " + now.id());
             before = now;
         }
         return out;
+    }
+
+    static List<Turns.Track> tracks(List<OurSongs.Tune> list) {
+        return list.stream().map(x -> new Turns.Track(x.id(), x.seconds())).toList();
     }
 
     static String song(String start) {
@@ -39,36 +43,64 @@ public class TurnsTest {
         Path songs = dir.resolve("Songs");
         OurSongs.scan(songs);
         check("the four songs are in the new folder: " + OurSongs.all().stream().map(s -> s.name() + " " + s.length()).toList(), OurSongs.all().stream().map(s -> s.name() + " " + s.length()).toList().equals(List.of("Carousel 2:00", "Clockwork Waltz 2:10", "Floating Isles Theme 2:17", "Gears Turning 2:02")));
-        check("all off at the start: players hear nothing of ours", Arrays.stream(OurSongs.Place.values()).allMatch(p -> OurSongs.on(p).isEmpty()));
-        check("nothing on: silence for an hour", run(new Turns(), OurSongs.Place.EVERYWHERE, List.of(), 240_000, 0, 3600).isEmpty());
+        check("Pull #49: ours are on at the start, each at its own place", !OurSongs.on(OurSongs.Place.EVERYWHERE).isEmpty() && OurSongs.on(OurSongs.Place.MARKET).stream().anyMatch(x -> x.name().equals("Carousel")));
+        check("nothing on: silence for an hour", run(new Turns(), List.of(), false, 0, 3600).isEmpty());
 
-        List<String> six = run(new Turns(), OurSongs.Place.EVERYWHERE, OurSongs.all(), 240_000, 0, 6 * 3600);
-        boolean twice = false, close = false;
-        for (int i = 1; i < six.size(); i++) {
-            twice |= song(six.get(i)).equals(song(six.get(i - 1)));
-            close |= at(six.get(i)) - at(six.get(i - 1)) < 120 + 240;
+        List<Turns.Track> many = new ArrayList<>();
+        for (int i = 0; i < 9; i++) many.add(new Turns.Track("song" + i, 100 + i * 10));
+        for (int seed = 0; seed < 20; seed++) {
+            List<String> day = run(new Turns(new Random(seed)), many, false, 0, 6 * 3600);
+            boolean again = false, order = true;
+            for (int i = 0; i < day.size(); i++) for (int k = 1; k <= 4 && i - k >= 0; k++) again |= song(day.get(i)).equals(song(day.get(i - k)));
+            Map<String, Integer> length = new HashMap<>();
+            many.forEach(x -> length.put(x.id(), x.seconds()));
+            int most = 0;
+            for (int i = 1; i < day.size(); i++) {
+                int quiet = at(day.get(i)) - at(day.get(i - 1)) - (length.get(song(day.get(i - 1))) - 4);
+                order &= Math.abs(quiet - Math.min(300, 15 * i)) <= 1;
+                most = Math.max(most, quiet);
+            }
+            if (seed == 0 || again || !order) check("six hours, " + day.size() + " songs: never one of the last 4 again, the quiet grows by 15 seconds up to " + most, !again && order && most <= 301);
         }
-        check("six hours, " + six.size() + " songs: never the same one twice in a row", six.size() > 50 && !twice);
-        check("always the whole song and the pause in between", !close);
-        check("all four come by in four turns", new HashSet<>(six.subList(0, 4).stream().map(TurnsTest::song).toList()).size() == 4);
-        check("the first one waits a few seconds", at(six.get(0)) == 4);
+        check("two players hear another order", !run(new Turns(new Random(1)), many, false, 0, 3600).equals(run(new Turns(new Random(2)), many, false, 0, 3600)));
+        check("the first one waits a few seconds", at(run(new Turns(), many, false, 0, 60).get(0)) == 4);
+        List<String> two = run(new Turns(), many.subList(0, 2), false, 0, 7200);
+        boolean twice = false;
+        for (int i = 1; i < two.size(); i++) twice |= song(two.get(i)).equals(song(two.get(i - 1)));
+        check("only two songs: they take turns", two.size() > 10 && !twice);
 
-        Turns t = new Turns();
         OurSongs.Tune carousel = OurSongs.byId("SkyIslands_Own_Song_Carousel_1");
-        run(t, OurSongs.Place.EVERYWHERE, OurSongs.all(), 240_000, 0, 60);
-        List<String> market = run(t, OurSongs.Place.MARKET, List.of(carousel), 45_000, 60, 400);
-        check("the market's own song starts there, with a pause before it comes again: " + market, market.size() == 3 && at(market.get(0)) == 64 && at(market.get(1)) - at(market.get(0)) >= 165);
-        check("switched off while it plays: it stops", t.now(OurSongs.Place.MARKET, List.of(), 45_000, 400_000) == null);
+        Turns t = new Turns();
+        run(t, many, false, 0, 60);
+        List<String> market = run(t, tracks(List.of(carousel)), false, 60, 500);
+        check("the market's own song starts there after the fade, and comes again after some quiet: " + market, market.size() >= 2 && at(market.get(0)) == 68);
+        check("switched off while it plays: it stops", t.now(List.of(), false, 500_000) == null);
         Turns on = new Turns();
-        run(on, OurSongs.Place.EVERYWHERE, List.of(), 240_000, 0, 600);
-        check("switched on: it starts within seconds", at(run(on, OurSongs.Place.EVERYWHERE, OurSongs.all(), 240_000, 600, 700).get(0)) <= 604);
+        run(on, List.of(), false, 0, 600);
+        check("switched on: it starts within seconds", at(run(on, many, false, 600, 700).get(0)) <= 604);
+        Turns isle = new Turns();
+        run(isle, many, false, 0, 30);
+        check("a song picked for the island starts right away", at(run(isle, List.of(new Turns.Track("picked", 90)), true, 30, 60).get(0)) == 30);
+        Turns gap = new Turns();
+        run(gap, List.of(new Turns.Track("one", 20)), false, 0, 25);
+        check("a song picked in the quiet doesn't wait for its end", at(run(gap, List.of(new Turns.Track("picked", 90)), true, 25, 60).get(0)) == 25);
+
+        MusicChoice c = new MusicChoice();
+        List<String> hy = List.of("a", "b", "c");
+        check("a new player: ours on, Hytale's off", c.on(MusicChoice.Side.ISLES, "x") && !c.on(MusicChoice.Side.HYTALE, "a"));
+        c.set(MusicChoice.Side.HYTALE, "b", true, hy);
+        check("one of Hytale's on: that one alone", c.on(MusicChoice.Side.HYTALE) && c.on(MusicChoice.Side.HYTALE, "b") && !c.on(MusicChoice.Side.HYTALE, "a"));
+        c.set(MusicChoice.Side.HYTALE, "b", false, hy);
+        check("the last one off: the side is off", !c.on(MusicChoice.Side.HYTALE));
+        c.set(MusicChoice.Side.HYTALE, true, hy);
+        check("the side on again: all of them, not none", hy.stream().allMatch(x -> c.on(MusicChoice.Side.HYTALE, x)));
 
         check("saved, and read back", OurSongs.set(carousel, true, OurSongs.Place.LOBBY) && Files.exists(dir.resolve("our-songs.json")));
         OurSongs.load(dir);
-        check("still on, at its new place", OurSongs.on(OurSongs.Place.LOBBY).equals(List.of(carousel)) && OurSongs.on(OurSongs.Place.EVERYWHERE).isEmpty());
-        Files.writeString(dir.resolve("our-songs.json"), "{\"pauseEverywhere\": -5, \"songs\": {\"SkyIslands_Own_Song_Gears_Turning_1\": null, \"SkyIslands_Own_Song_Carousel_1\": {\"on\": true, \"place\": \"moon\"}}}");
+        check("still on, at its new place", OurSongs.on(OurSongs.Place.LOBBY).equals(List.of(carousel)) && !OurSongs.on(OurSongs.Place.EVERYWHERE).contains(carousel));
+        Files.writeString(dir.resolve("our-songs.json"), "{\"songs\": {\"SkyIslands_Own_Song_Gears_Turning_1\": null, \"SkyIslands_Own_Song_Carousel_1\": {\"on\": true, \"place\": \"moon\"}}}");
         OurSongs.load(dir);
-        check("a strange file: its first place, and a pause that is long enough", OurSongs.on(OurSongs.Place.MARKET).size() == 1 && OurSongs.pauseMillis(OurSongs.Place.EVERYWHERE) == 5000);
+        check("a strange file: its first place", OurSongs.on(OurSongs.Place.MARKET).contains(carousel));
         Files.writeString(dir.resolve("our-songs.json"), "{broken");
         boolean said = false;
         try {
@@ -76,11 +108,11 @@ public class TurnsTest {
         } catch (java.io.IOException e) {
             said = true;
         }
-        check("a broken file: it says so, and nothing plays", said && OurSongs.on(OurSongs.Place.MARKET).isEmpty());
+        check("a broken file: it says so", said);
 
         for (OurSongs.Tune s : OurSongs.all()) {
-            com.google.gson.JsonObject c = com.google.gson.JsonParser.parseString(OurSongs.container(s)).getAsJsonObject();
-            check(s.name() + ": follows the music buttons, plays its own file, once", c.get("AudioCategory").getAsString().equals(IslandMusic.CATEGORY) && c.get("Track").getAsString().equals(s.sound()) && c.get("LoopCount").getAsInt() == 1);
+            com.google.gson.JsonObject o = com.google.gson.JsonParser.parseString(OurSongs.container(s)).getAsJsonObject();
+            check(s.name() + ": follows the music buttons, plays its own file, once", o.get("AudioCategory").getAsString().equals(IslandMusic.CATEGORY) && o.get("Track").getAsString().equals(s.sound()) && o.get("LoopCount").getAsInt() == 1);
         }
 
         Files.delete(songs.resolve("Song_Carousel_1.ogg"));
