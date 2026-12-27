@@ -53,3 +53,5 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 - Pretend players still need `--auth-mode offline` (`run.sh`). **[server]**
 - **The daily restart at 5:00 is on in the test copy too** (`social.json`, `dailyRestartEnabled`): a long run over the night stops there. **[server]**
 - **Building away from Sam's PC works** with Java 25 and `HytaleServer.jar` in `libs/` (never commit it): `gradlew build`, or plain `javac`. Set `LC_ALL=C.UTF-8` for the tests on Linux. `AssetsTest` needs `Assets.zip`. **[ran]** (Pull #49)
+
+- A list that stays at its newest line: `AutoScrollDown: true` on a scrolling Group (Hytale's own Chat.ui uses it with `BottomScrolling`; checked Dec 27, 2026). Not every property is in Assets.zip's .ui files: the game's own screens are in `%APPDATA%\Hytale\install\release\package\game\latest\Client\Data\Game\Interface`.
