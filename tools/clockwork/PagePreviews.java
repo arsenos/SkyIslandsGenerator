@@ -645,6 +645,7 @@ public class PagePreviews {
                 for (int k = 0; k < 2; k++) ui.set((k == 0 ? "#OnText" : "#OffText") + id + ".Anchor", Map.of("Left", w > 0 ? 18.0 : 3.0, "Right", 3.0, "Top", 0.0, "Height", k == 0 ? 29.0 : 32.0));
             }
             String talk = fr ? "Fr" : "En";
+            frenchTabs();
             ui.set("#TabAdmin.Visible", staff).set("#OnTextPsst.Text", "PSST! 9+").set("#Gem" + talk + ".Visible", true).set("#TalkText.Text", w == 4 ? "FR+EN" : talk.toUpperCase());
             if (c[4] == 0) {
                 ui.set("#Line.Value", t("Message {}...").replace("{}", talk.toUpperCase()));
@@ -671,6 +672,7 @@ public class PagePreviews {
                 ui.set("#Rows[" + (i - from) + "].Anchor", Map.of("Height", (double) tall[i], "Bottom", 3.0));
                 if (c[3] > 0) ui.set(r + "#Back" + (c[3] <= 30 ? 1 : c[3] <= 60 ? 2 : 3) + ".Visible", true);
                 if (!l[i][0].isEmpty()) ui.set(r + "#Tag" + l[i][0] + ".Visible", true);
+                if (fr && !l[i][0].isEmpty()) ui.set(r + "#Tag" + l[i][0] + ".Text", "[" + com.skyislands.social.ChatTab.named(l[i][0]).french + "]");
                 if (who[i] > 0) ui.set(r + "#Who.Text", l[i][1] + ":").set(r + "#Who.Anchor", Map.of("Left", (double) words[i] - 6 - who[i], "Top", 3.0, "Width", (double) who[i], "Height", line));
                 ui.set(r + "#Words.Text", l[i][2]).set(r + "#Words.Anchor", Map.of("Left", (double) words[i], "Right", 4.0, "Top", 3.0, "Bottom", 0.0));
             }
@@ -682,12 +684,18 @@ public class PagePreviews {
             ui.set("#On" + id + "Tab.Visible", on).set("#Off" + id + "Tab.Visible", !on);
         }
         ui.set("#TabAdmin.Visible", false);
+        frenchTabs();
         tab(fr ? "#TalkFr" : "#TalkEn", true);
         tab("#TextNormal", true);
         ui.set("#AutoHideOn.Visible", true).set("#AutoHideOff.Visible", false).set("#SoundOn.Visible", true).set("#SoundOff.Visible", false);
         if (fr) ui.set("#AutoHideOn.Text", "Oui").set("#SoundOn.Text", "Oui").set("#DarkValue.Text", "70 %");
         ui.set("#StatusText.Text", t("The chat goes see-through when nobody writes. A new message or Enter brings it back."));
         save("51 chat settings");
+    }
+
+    /** The .ui files have the English tab names; in the game Java writes the French ones. */
+    static void frenchTabs() {
+        if (fr) for (String id : new String[]{"Party", "Island", "World"}) for (String k : new String[]{"#OnText", "#OffText"}) ui.set(k + id + ".Text", com.skyislands.social.ChatTab.named(id).french);
     }
 
     static void newPages() throws IOException {
