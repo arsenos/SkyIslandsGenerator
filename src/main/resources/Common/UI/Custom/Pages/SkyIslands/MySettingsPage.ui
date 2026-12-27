@@ -1,7 +1,7 @@
 $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
-// Pull #33: the player's own switches: the language, the two chats and (Pull #42) the music (a slider, and Hytale's own songs, since Pull #49), (Pull #45) the key hints (social/MySettingsPage).
+// Pull #33: the player's own switches: the language, (Pull #51) the way to the chat's own settings, (Pull #42) the music (a slider, and Hytale's own songs, since Pull #49), (Pull #45) the key hints (social/MySettingsPage).
 $C.@PageOverlay {}
 
 Group #Frame {
@@ -31,26 +31,11 @@ Group #Frame {
       }
     }
     Group {
-      Anchor: (Height: 64, Bottom: 6);
-      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
-      Group {
-        LayoutMode: Left;
-        Anchor: (Left: 18, Right: 12, Top: 9, Height: 46);
-        Label #ChatEnLabel { FlexWeight: 1; Text: "English chat"; Style: (...$S.@RowLabel, FontSize: 19); }
-        $S.@SmallGreenKey #ChatEn { @Text = "On"; @Anchor = (Width: 170, Left: 8); }
-        $S.@SmallOffKey #ChatEnOff { @Text = "Off"; @Anchor = (Width: 170, Left: 8); Visible: false; }
-      }
-    }
-    Group {
-      Anchor: (Height: 64, Bottom: 6);
-      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
-      Group {
-        LayoutMode: Left;
-        Anchor: (Left: 18, Right: 12, Top: 9, Height: 46);
-        Label #ChatFrLabel { FlexWeight: 1; Text: "French chat"; Style: (...$S.@RowLabel, FontSize: 19); }
-        $S.@SmallGreenKey #ChatFr { @Text = "On"; @Anchor = (Width: 170, Left: 8); }
-        $S.@SmallOffKey #ChatFrOff { @Text = "Off"; @Anchor = (Width: 170, Left: 8); Visible: false; }
-      }
+      Anchor: (Height: 78, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 78); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Label #ChatLabel { Anchor: (Left: 18, Right: 200, Top: 13, Height: 26); Text: "Chat"; Style: (...$S.@RowLabel, FontSize: 19); }
+      Label #ChatInfo { Anchor: (Left: 18, Right: 200, Top: 41, Height: 22); Text: "Which chats you read, text size, background and more."; Style: (...$S.@HintLabel, FontSize: 15, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+      $S.@SmallTealKey #ChatOpen { @Text = "Open"; @Anchor = (Right: 12, Top: 16, Width: 170); }
     }
     Group {
       Anchor: (Height: 64, Bottom: 6);
@@ -84,17 +69,6 @@ Group #Frame {
         Label #PromptsLabel { FlexWeight: 1; Text: "Key hints"; Style: (...$S.@RowLabel, FontSize: 19); }
         $S.@SmallGreenKey #PromptsOn { @Text = "On"; @Anchor = (Width: 170, Left: 8); }
         $S.@SmallOffKey #PromptsOff { @Text = "Off"; @Anchor = (Width: 170, Left: 8); Visible: false; }
-      }
-    }
-    Group {
-      Anchor: (Height: 64, Bottom: 6);
-      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
-      Group {
-        LayoutMode: Left;
-        Anchor: (Left: 18, Right: 12, Top: 9, Height: 46);
-        Label #QuietLabel { FlexWeight: 1; Text: "Hide the quiet chat"; Style: (...$S.@RowLabel, FontSize: 19); }
-        $S.@SmallGreenKey #QuietOn { @Text = "On"; @Anchor = (Width: 170, Left: 8); Visible: false; }
-        $S.@SmallOffKey #QuietOff { @Text = "Off"; @Anchor = (Width: 170, Left: 8); }
       }
     }
     Group { FlexWeight: 1; }

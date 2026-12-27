@@ -564,3 +564,5 @@ Write a name first, then your message. Or type /dm <name> <message>. => Écris d
 There's no tab with that name. => Il n'y a pas d'onglet avec ce nom.
 Could not show the pterodactyl: {} => Impossible de montrer le ptérodactyle : {}
 The arrival isn't installed. => L'arrivée n'est pas installée.
+The old boat is back, from the next ride on. => L'ancien bateau est de retour, dès le prochain voyage.
+The new boat flies, from the next ride on. => Le nouveau bateau vole, dès le prochain voyage.

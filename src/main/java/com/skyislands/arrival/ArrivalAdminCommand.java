@@ -14,7 +14,7 @@ import javax.annotation.Nonnull;
 import java.util.Locale;
 
 /**
- * /iadmin arrival &lt;test|page|status|reload&gt;: test = ride the arrival boat yourself now (works
+ * /iadmin arrival &lt;test|page|newboat|oldboat|status|reload&gt;: test = ride the arrival boat yourself now (works
  * even if you have an island), page = just the Welcome page, status = who's riding, reload = re-read
  * arrival.json. Added to /iadmin with {@code addSubCommand(new ArrivalAdminCommand())}.
  */
@@ -23,8 +23,8 @@ public final class ArrivalAdminCommand extends CommandBase {
     private final RequiredArg<String> what;
 
     public ArrivalAdminCommand() {
-        super("arrival", "First-join arrival: test (ride it now), page (Welcome page), status or reload");
-        this.what = withRequiredArg("action", "test|page|status|reload", ArgTypes.STRING);
+        super("arrival", "First-join arrival: test (ride it now), page (Welcome page), newboat, oldboat, status or reload");
+        this.what = withRequiredArg("action", "test|page|newboat|oldboat|status|reload", ArgTypes.STRING);
     }
 
     @Override
@@ -33,6 +33,7 @@ public final class ArrivalAdminCommand extends CommandBase {
         switch (a) {
             case "status" -> say(ctx, ArrivalService.status());
             case "reload" -> say(ctx, ArrivalService.reload());
+            case "newboat", "oldboat" -> say(ctx, ArrivalService.boat(a.equals("oldboat")));
             case "test", "page" -> {
                 if (!ctx.isPlayer()) {
                     say(ctx, "Run this in game, as a player.");
@@ -55,7 +56,7 @@ public final class ArrivalAdminCommand extends CommandBase {
                     say(ctx, ArrivalService.start(player, world, true));
                 }
             }
-            default -> say(ctx, "Use: /iadmin arrival test|page|status|reload");
+            default -> say(ctx, "Use: /iadmin arrival test|page|newboat|oldboat|status|reload");
         }
     }
 

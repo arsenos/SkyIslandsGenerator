@@ -298,7 +298,7 @@ public class PicturesTest {
         names(java.resolve("cards/CardScreen.java"), ui.resolve("CardHud.ui"));
         names(java.resolve("cards/CharacterCard.java"), ui.resolve("CharacterHud.ui"));
         names(java.resolve("cards/CardsPage.java"), ui.resolve("CardsPage.ui"), ui.resolve("CardRow.ui"));
-        names(java.resolve("social/ChatLine.java"), ui.resolve("ChatLineHud.ui"));
+        names(java.resolve("social/ChatLine.java"), ui.resolve("ChatHud.ui"), ui.resolve("ChatHudFaint.ui"));
     }
 
     private static void names(Path code, Path... uis) throws Exception {

@@ -32,6 +32,7 @@ public class PagePreviews {
         Matcher m = Pattern.compile("(?<!TextColor: )(#\\w+)[^\"{]*\\{[^{}\"]*?(?:@Text = |Text: )\"([^\"]{3,})\"").matcher(Files.readString(UI.resolve(file + ".ui")).replaceAll("//[^\n]*", ""));
         while (m.find()) {
             if (m.group(1).matches("#[0-9A-F]{6}")) continue;   // a color, not a part
+            if (m.group(2).matches("\\[?(FR|EN|PARTY|ISLAND|PSST!|WORLD|ADMIN)]?") || m.group().contains("TooltipText")) continue;   // Pull #51: the same in both languages
             String f = FR.get(m.group(2));
             if (f == null) System.out.println("  " + file + " " + m.group(1) + " has no French: " + m.group(2));
             else ui.set(row + m.group(1) + (m.group(1).endsWith("Plate") ? " #Title" : "") + ".Text", f);
@@ -627,21 +628,74 @@ public class PagePreviews {
         save("49 arrival bars");
     }
 
-    /** Pull #49: the chat window, and what stays on the screen when it's closed. */
+    /** Pull #51: the chat: open, on the screen, see-through, the smallest and the biggest, and its settings. */
     static void chat() throws IOException {
-        open("ChatWindow");
-        ui.set("#OffFr.Visible", !fr).set("#OnFr.Visible", fr).set("#OffEn.Visible", fr).set("#OnEn.Visible", !fr).set("#OffPsst.Text", "PSST! 2").set("#Line.PlaceholderText", fr ? "Écrire dans FR..." : "Message EN...");
-        String[][] l = {{"World", "Admin Arseno:", fr ? "Le grand pont ouvre ce soir à 20 h." : "The big bridge opens tonight at 8 PM."}, {"Fr", "Léa:", "la baleine du ciel passe près de mon île"}, {"Island", "Kael:", fr ? "j'ai signé ton livre d'or" : "I signed your guest book"}, {"", "", "Speed Multiplier: 0.7"}, {"Psst", "Tomo:", fr ? "tu viens voir ma tour ?" : "want to come and see my tower?"}};
-        for (int i = 0; i < l.length; i++) {
-            String r = row("#Rows", i, "ChatWindowRow");
-            if (!l[i][0].isEmpty()) ui.set(r + "#Tag" + l[i][0] + ".Visible", true);
-            ui.set(r + "#Who.Visible", !l[i][1].isEmpty()).set(r + "#Who.Text", l[i][1]).set(r + "#Words.Text", l[i][2]);
+        for (int[] c : new int[][]{{2, 1, 1, 70, 0}, {0, 0, 0, 100, 0}, {4, 4, 2, 30, 0}, {2, 1, 1, 70, 1}, {2, 1, 1, 70, 2}, {3, 2, 1, 0, 0}}) {
+            String file = c[4] == 0 ? "ChatWindow" : c[4] == 1 ? "ChatHud" : "ChatHudFaint";
+            open(file);
+            int w = c[0], h = c[1], font = new int[]{13, 15, 18}[c[2]], wide = com.skyislands.social.ChatSize.rowsWide(w), high = com.skyislands.social.ChatSize.rowsHigh(h);
+            int[] up = com.skyislands.social.ChatSize.up(w), side = com.skyislands.social.ChatSize.side(w, h);
+            ui.set("#Chat.Anchor", Map.of("Left", 16.0, "Bottom", 76.0, "Width", (double) com.skyislands.social.ChatSize.width(w), "Height", (double) com.skyislands.social.ChatSize.height(h)));
+            ui.set("#High.Anchor", Map.of("Left", (double) up[0], "Top", (double) up[1], "Width", 25.0, "Height", 25.0)).set("#Wide.Anchor", Map.of("Left", (double) side[0], "Top", (double) side[1], "Width", 25.0, "Height", 25.0));
+            for (int k = 1; k <= 10; k++) ui.set("#Dark" + k + ".Visible", k * 10 == c[3]);
+            boolean staff = w == 4 || w == 0;
+            for (String id : new String[]{"Fr", "En", "Party", "Island", "Psst", "World", "Admin"}) {
+                boolean on = !id.equals("Party") && !id.equals("World");
+                ui.set("#On" + id + "Tab.Visible", on).set("#Off" + id + "Tab.Visible", !on).set("#OnGem" + id + ".Visible", w > 0).set("#OffGem" + id + ".Visible", w > 0);
+                for (int k = 0; k < 2; k++) ui.set((k == 0 ? "#OnText" : "#OffText") + id + ".Anchor", Map.of("Left", w > 0 ? 18.0 : 3.0, "Right", 3.0, "Top", 0.0, "Height", k == 0 ? 29.0 : 32.0));
+            }
+            String talk = fr ? "Fr" : "En";
+            frenchTabs();
+            ui.set("#TabAdmin.Visible", staff).set("#OnTextPsst.Text", "PSST! 9+").set("#Gem" + talk + ".Visible", true).set("#TalkText.Text", w == 4 ? "FR+EN" : talk.toUpperCase());
+            if (c[4] == 0) {
+                ui.set("#Line.Value", t("Message {}...").replace("{}", talk.toUpperCase()));
+                if (w == 2) ui.set("#GearHint.Visible", true);
+                if (w == 0) ui.set("#Said.Text", t("You're not in a party."));
+                if (w == 3 || w == 4) ui.set("#SayList.Visible", true).set("#Say" + talk + ".Visible", false).set("#SayNow" + talk + ".Visible", true);
+                if (w == 3) ui.set("#SayBoxWorld.Visible", false).set("#SayBoxAdmin.Visible", false).set("#Turn.Visible", true);
+            } else ui.set("#Write.Text", t("Press Enter to write"));
+            String[][] l = {{"World", "Admin Arseno", fr ? "Le grand pont ouvre ce soir à 20 h, juste derrière le marché. Venez tous avec vos plus belles bottes et un peu de pain !" : "The big bridge opens tonight at 8 PM, right behind the market. Come in your best boots, and bring some bread!"},
+                    {"Fr", "Poluxa", "Salut tout le monde !"}, {"En", "Sam", "Hi! Anyone want to trade?"}, {"Island", "Poluxa", "Come see the new bridge"}, {"Psst", "Poluxa", "I hid a chest for you"}, {"", "", "Speed Multiplier: 0.7"}, {"En", "Sam", "On my way"}};
+            int need = 0, from = l.length;
+            int[] tall = new int[l.length], who = new int[l.length], words = new int[l.length];
+            for (int i = l.length - 1; i >= 0; i--) {
+                int tag = l[i][0].isEmpty() ? 0 : font * 61 / 15 + 4;
+                who[i] = l[i][1].isEmpty() ? 0 : Math.min(wide / 3, (int) Math.ceil(com.skyislands.cards.TextFit.wide(l[i][1] + ":", font)) + 4);
+                words[i] = 8 + tag + (who[i] == 0 ? 0 : who[i] + 6);
+                tall[i] = 6 + font * 7 / 5 * Math.max(1, com.skyislands.cards.TextFit.lines(l[i][2], font, wide - words[i] - 10));
+                if ((need += tall[i] + 3) > high) break;
+                from = i;
+            }
+            for (int i = from; i < l.length; i++) {
+                String r = row("#Rows", i - from, "ChatRow" + font + (c[4] == 2 ? "Faint" : ""));
+                double line = font * 7 / 5;
+                ui.set("#Rows[" + (i - from) + "].Anchor", Map.of("Height", (double) tall[i], "Bottom", 3.0));
+                if (c[3] > 0) ui.set(r + "#Back" + (c[3] <= 30 ? 1 : c[3] <= 60 ? 2 : 3) + ".Visible", true);
+                if (!l[i][0].isEmpty()) ui.set(r + "#Tag" + l[i][0] + ".Visible", true);
+                if (fr && !l[i][0].isEmpty()) ui.set(r + "#Tag" + l[i][0] + ".Text", "[" + com.skyislands.social.ChatTab.named(l[i][0]).french + "]");
+                if (who[i] > 0) ui.set(r + "#Who.Text", l[i][1] + ":").set(r + "#Who.Anchor", Map.of("Left", (double) words[i] - 6 - who[i], "Top", 3.0, "Width", (double) who[i], "Height", line));
+                ui.set(r + "#Words.Text", l[i][2]).set(r + "#Words.Anchor", Map.of("Left", (double) words[i], "Right", 4.0, "Top", 3.0, "Bottom", 0.0));
+            }
+            save("51 chat " + file.replace("Chat", "").toLowerCase() + " " + (w + 1) + "x" + (h + 1));
         }
-        save("49 chat window");
-        open("ChatLineHud");
-        String id = fr ? "Fr" : "En";
-        ui.set("#On" + id + ".Visible", true).set("#Off" + id + ".Visible", false).set("#Bright.Visible", true).set("#Bright" + id + ".Visible", true).set("#Bright" + id + ".Text", t("You're in the " + (fr ? "French" : "English") + " chat. You see the " + (fr ? "English" : "French") + " one too."));
-        save("49 chat tabs");
+        open("ChatSettingsPage");
+        for (String id : new String[]{"Fr", "En", "Party", "Island", "Psst", "World"}) {
+            boolean on = !id.equals("Party") && !id.equals("World");
+            ui.set("#On" + id + "Tab.Visible", on).set("#Off" + id + "Tab.Visible", !on);
+        }
+        ui.set("#TabAdmin.Visible", false);
+        frenchTabs();
+        tab(fr ? "#TalkFr" : "#TalkEn", true);
+        tab("#TextNormal", true);
+        ui.set("#AutoHideOn.Visible", true).set("#AutoHideOff.Visible", false).set("#SoundOn.Visible", true).set("#SoundOff.Visible", false);
+        if (fr) ui.set("#AutoHideOn.Text", "Oui").set("#SoundOn.Text", "Oui").set("#DarkValue.Text", "70 %");
+        ui.set("#StatusText.Text", t("The chat goes see-through when nobody writes. A new message or Enter brings it back."));
+        save("51 chat settings");
+    }
+
+    /** The .ui files have the English tab names; in the game Java writes the French ones. */
+    static void frenchTabs() {
+        if (fr) for (String id : new String[]{"Party", "Island", "World"}) for (String k : new String[]{"#OnText", "#OffText"}) ui.set(k + id + ".Text", com.skyislands.social.ChatTab.named(id).french);
     }
 
     static void newPages() throws IOException {
@@ -649,10 +703,10 @@ public class PagePreviews {
         islands();
         save("new 1 my islands");
         open("MySettingsPage");
-        ui.set("#Hint.Text", t("Changes count right away.")).set("#LangEn.Visible", fr).set("#LangEnOn.Visible", !fr).set("#LangFr.Visible", !fr).set("#LangFrOn.Visible", fr).set("#LangFr.Text", "Français").set("#LangFrOn.Text", "Français").set("#ChatFr.Visible", false).set("#ChatFrOff.Visible", true);
+        ui.set("#Hint.Text", t("Changes count right away.")).set("#LangEn.Visible", fr).set("#LangEnOn.Visible", !fr).set("#LangFr.Visible", !fr).set("#LangFrOn.Visible", fr).set("#LangFr.Text", "Français").set("#LangFrOn.Text", "Français");
         save("new 2 my settings");
         open("MySettingsPage");   // Pull #42: as loud as it goes, and muted
-        ui.set("#Hint.Text", t("Changes count right away.")).set("#LangFr.Text", "Français").set("#MusicLevel.Text", "50%").set("#MusicMute.Visible", false).set("#MusicMuted.Visible", true).set("#HytaleOn.Visible", true).set("#HytaleOff.Visible", false).set("#QuietOn.Visible", true).set("#QuietOff.Visible", false).set("#StatusText.Text", t("All music is muted for you. Other players still hear it."));
+        ui.set("#Hint.Text", t("Changes count right away.")).set("#LangFr.Text", "Français").set("#MusicLevel.Text", "50%").set("#MusicMute.Visible", false).set("#MusicMuted.Visible", true).set("#HytaleOn.Visible", true).set("#HytaleOff.Visible", false).set("#StatusText.Text", t("All music is muted for you. Other players still hear it."));
         save("new 2b my settings muted");
         open("FriendsPage");
         ui.set("#Hint.Text", t("A green gear means online. Visit takes you to a friend's island."));

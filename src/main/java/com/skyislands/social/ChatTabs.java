@@ -1,15 +1,18 @@
 package com.skyislands.social;
 
 import com.hypixel.hytale.protocol.FormattedMessage;
+import com.hypixel.hytale.protocol.SoundCategory;
 import com.hypixel.hytale.protocol.StringParamValue;
 import com.hypixel.hytale.protocol.packets.interface_.ServerMessage;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.io.adapter.PacketAdapters;
 import com.hypixel.hytale.server.core.io.adapter.PacketFilter;
-import com.hypixel.hytale.server.core.io.adapter.PlayerPacketWatcher;
+import com.hypixel.hytale.server.core.io.adapter.PlayerPacketFilter;
 import com.hypixel.hytale.server.core.modules.i18n.I18nModule;
+import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.skyislands.moderation.ChatFilter;
 import com.skyislands.moderation.Reports;
 
@@ -43,8 +46,10 @@ public final class ChatTabs {
     static synchronized void install() {
         stop();
         try {
-            PlayerPacketWatcher w = (p, packet) -> {
-                if (packet instanceof ServerMessage m && p != null) came(p, m);
+            PlayerPacketFilter w = (p, packet) -> {
+                if (!(packet instanceof ServerMessage m) || p == null) return false;
+                came(p, m);
+                return ChatMode.now() == ChatMode.HYTALE;   // Pull #51: ours shows it; Hytale's box is only there to write in
             };
             watcher = PacketAdapters.registerOutbound(w);
         } catch (RuntimeException | LinkageError e) {
@@ -66,12 +71,30 @@ public final class ChatTabs {
     // ------------------------------------------------------------------ what comes in
 
     private static void came(PlayerRef p, ServerMessage m) {
-        LAST.put(p.getUuid(), System.currentTimeMillis());
         if (OURS.get()) return;
         String text = plain(p, m.message, 0).strip();
         if (text.isEmpty()) return;
-        ChatLog.add(p.getUuid(), new ChatLog.Line(null, "", text));
+        ChatLog.add(p.getUuid(), new ChatLog.Line(null, "", text, color(m.message, 0)));
+        moved(p);
+    }
+
+    /** The first color in a message, as #rrggbb, or null. */
+    @Nullable
+    static String color(@Nullable FormattedMessage m, int deep) {
+        if (m == null || deep > 8) return null;
+        if (m.color != null && m.color.matches("#[0-9a-fA-F]{6}")) return m.color;
+        if (m.children != null) for (FormattedMessage c : m.children) {
+            String s = color(c, deep + 1);
+            if (s != null) return s;
+        }
+        return null;
+    }
+
+    /** This player's chat got a line: show it, open or closed. */
+    private static void moved(PlayerRef p) {
+        LAST.put(p.getUuid(), System.currentTimeMillis());
         ChatWindow.changed(p);
+        ChatLine.changed(p);
     }
 
     /** A message of the game as plain words, without its colors. */
@@ -98,6 +121,10 @@ public final class ChatTabs {
 
     /** Sends one line to one reader and writes it down for their chat window. */
     static void say(@Nonnull PlayerRef reader, @Nonnull ChatTab tab, @Nonnull String who, @Nonnull String text, @Nonnull Message line) {
+        if (!ChatRead.reads(reader.getUuid(), tab)) {   // Pull #51: they turned this tab off; the line is there when they turn it on
+            ChatLog.add(reader.getUuid(), new ChatLog.Line(tab, who, text));
+            return;
+        }
         OURS.set(true);
         try {
             reader.sendMessage(line);
@@ -105,12 +132,24 @@ public final class ChatTabs {
             OURS.set(false);
         }
         ChatLog.add(reader.getUuid(), new ChatLog.Line(tab, who, text));
-        ChatWindow.changed(reader);
+        moved(reader);
     }
 
     /** How long ago this player's chat got a line, in ms. */
     static long quiet(@Nonnull UUID id) {
-        return System.currentTimeMillis() - LAST.getOrDefault(id, 0L);
+        long now = System.currentTimeMillis();
+        Long last = LAST.putIfAbsent(id, now);   // just joined: the chat starts full
+        return last == null ? 0 : now - last;
+    }
+
+    /** Pull #51: the chat was opened or closed: full again, and the 10 seconds start again. */
+    static void touched(@Nonnull UUID id) {
+        LAST.put(id, System.currentTimeMillis());
+    }
+
+    /** Who left is forgotten. */
+    static void keep(@Nonnull Set<UUID> here) {
+        LAST.keySet().retainAll(here);
     }
 
     // ------------------------------------------------------------------ which tab
@@ -140,7 +179,7 @@ public final class ChatTabs {
     }
 
     /**
-     * A tab was pressed, or its key. Null when this player talks there from now on; else why not, in English, and nothing changed. They can still read that tab.
+     * A chat to talk in was picked, with the gold key or with a tab's own key; its tab goes on too. Null when this player talks there from now on; else why not, in English, and nothing changed.
      */
     @Nullable
     public static String pick(@Nonnull PlayerRef p, @Nonnull ChatTab tab) {
@@ -153,6 +192,7 @@ public final class ChatTabs {
             case ISLAND -> {
                 PICKED.remove(id);
                 Chat.enterIslandChat(id);
+                ChatRead.turn(id, tab, true);
             }
             case PARTY -> {
                 String no = noParty(p);
@@ -179,6 +219,7 @@ public final class ChatTabs {
     private static void set(UUID id, ChatTab tab) {
         Chat.forget(id);
         PICKED.put(id, tab);
+        ChatRead.turn(id, tab, true);
     }
 
     @Nullable
@@ -252,7 +293,7 @@ public final class ChatTabs {
             try {
                 if (!r.getUuid().equals(p.getUuid()) && !who.test(r)) continue;
                 String name = Lang.FR.equals(Lang.of(r)) ? fr : en;
-                say(r, tab, name, text, Message.raw("[" + tab.label + "] " + name + ": " + text).color(tab.ink));
+                say(r, tab, name, text, Message.raw("[" + tab.word(Lang.FR.equals(Lang.of(r))) + "] " + name + ": " + text).color(tab.ink));
             } catch (RuntimeException e) {
                 // left mid-send
             }
@@ -315,12 +356,25 @@ public final class ChatTabs {
     private static void whisper(PlayerRef from, PlayerRef to, String text) {
         PARTNER.put(from.getUuid(), to.getUuid());
         PARTNER.put(to.getUuid(), from.getUuid());
-        String tag = "[" + ChatTab.PSST.label + "] ";
         String mine = Fr.text(from, "You to " + to.getUsername());
-        say(from, ChatTab.PSST, mine, text, Message.raw(tag + mine + ": " + text).color(ChatTab.PSST.ink));
+        say(from, ChatTab.PSST, mine, text, Message.raw("[" + ChatTab.PSST.word(Fr.isFrench(from)) + "] " + mine + ": " + text).color(ChatTab.PSST.ink));
         ChatLog.unread(to.getUuid());
-        say(to, ChatTab.PSST, from.getUsername(), text, Message.raw(tag + from.getUsername() + ": " + text).color(ChatTab.PSST.ink));
+        psst(to);
+        say(to, ChatTab.PSST, from.getUsername(), text, Message.raw("[" + ChatTab.PSST.word(Fr.isFrench(to)) + "] " + from.getUsername() + ": " + text).color(ChatTab.PSST.ink));
         if (Afk.isAfk(to.getUuid())) from.sendMessage(Tone.HELP.raw(from, to.getUsername() + " is away right now."));
+    }
+
+    /** Pull #51: the small sound of a new private message. */
+    private static void psst(PlayerRef to) {
+        SocialConfig c = SocialConfig.get();
+        if (c.psstSound.isBlank() || SocialStore.player(to.getUuid().toString()).psstQuiet) return;
+        try {
+            var map = SoundEvent.getAssetMap();
+            int sound = map == null ? -1 : map.getIndexOrDefault(c.psstSound, -1);
+            if (sound >= 0) SoundUtil.playSoundEvent2dToPlayer(to, sound, SoundCategory.UI, (float) Math.clamp(c.psstSoundVolume, 0.0, 2.0), 1.0f);
+        } catch (RuntimeException | LinkageError e) {
+            SocialStore.LOG.at(Level.FINE).withCause(e).log("[SkyIslands] The sound of a private message failed");
+        }
     }
 
     /** A line written in the chat window, from the tab that is open there. Null when it went (or they were told why not); else why not, in English. */
@@ -336,7 +390,13 @@ public final class ChatTabs {
             if (w.length < 2) return null;
             line = w[1];
         }
+        if (ChatChannels.enabled() && ChatChannels.answered(p, line)) return null;   // Pull #51: Y or N to "turn that chat on?"
         String text = ChatFilter.checkedLine(p, line);
-        return text == null ? "That line wasn't sent." : send(p, tab, text);
+        if (text == null) return "That line wasn't sent.";
+        if ((tab == ChatTab.FR || tab == ChatTab.EN) && both(p)) {   // /all: one line in both
+            ChatChannels.send(p, text);
+            return null;
+        }
+        return send(p, tab, text);
     }
 }

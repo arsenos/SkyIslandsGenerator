@@ -38,7 +38,7 @@ public class MenuFrenchTest {
                 String ui = Files.readString(p).replaceAll("(?m)//.*$", "");
                 Matcher m = text.matcher(ui);
                 while (m.find()) {
-                    if (name.startsWith("Chat") && Arrays.stream(com.skyislands.social.ChatTab.values()).anyMatch(c -> c.label.equals(m.group(1)))) continue;   // Pull #49: the tabs have one name in both languages
+                    if (name.startsWith("Chat") && Arrays.stream(com.skyislands.social.ChatTab.values()).anyMatch(c -> c.label.equals(m.group(1)) || ("[" + c.label + "]").equals(m.group(1)))) continue;   // the chat's tabs and tags: Java writes ChatTab.french (ChatTabsTest)
                     seen++;
                     // the nearest element that is still open where this text stands
                     int depth = 0, open = -1;

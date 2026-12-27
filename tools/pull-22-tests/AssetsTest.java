@@ -64,7 +64,8 @@ public class AssetsTest {
             }
         }
         PROPS.add("AutoSelectAll");   // Pull #31: in Hytale's own documentation of the text field, though none of its files uses it
-        // blocks and items of the other mods next to it (picture frames, floors...)
+PROPS.add("AutoScrollDown");  // Pull #51: Hytale's own Chat.ui uses it; it is in the game's program folder, not in Assets.zip
+// blocks and items of the other mods next to it (picture frames, floors...)
         Path mods = zip.resolveSibling("mods");
         if (Files.isDirectory(mods)) try (var s = Files.list(mods)) {
             for (Path m : s.filter(x -> x.toString().matches(".*\\.(jar|zip)") && !x.toString().contains("SkyIslandsGenerator")).toList()) {
@@ -263,7 +264,7 @@ public class AssetsTest {
     static void page(Path p) {
         List<String> all = literals(p);
         StringBuilder ui = new StringBuilder();
-        for (String s : all) if (s.endsWith(".ui")) {
+        for (String s : all) if (s.endsWith(".ui") && !s.equals(".ui")) {   // ".ui" alone is the end of a built name (ChatRow13.ui)
             Path f = UI.resolve(s.contains("/") ? s : "Pages/SkyIslands/" + s);
             String t = gameOrOurs(f);
             check(p.getFileName() + ": " + s + " doesn't exist", t != null);

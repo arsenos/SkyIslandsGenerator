@@ -246,10 +246,19 @@ public final class ArrivalService {
                 + (int) config.durationSeconds + " s, stops " + (int) config.height + " blocks above the plaza.";
     }
 
+    /** Pull #50 (admin): the new boat, or the one from before it. Saved in arrival.json; the next ride has it. */
+    static String boat(boolean old) {
+        Path d = dataDir;
+        if (d == null) return "The arrival isn't installed.";
+        config.boatRole = old ? ArrivalConfig.OLD_BOAT : ArrivalConfig.NEW_BOAT;
+        config.save(d.resolve(CONFIG_FILE));
+        return old ? "The old boat is back, from the next ride on." : "The new boat flies, from the next ride on.";
+    }
+
     static String status() {
         return "Arrival: boat ride " + (config.enabled ? "on" : "off") + ", " + FLIGHTS.size() + " riding now, "
                 + IN_FLIGHT.size() + " to set down on rejoin, " + DONE.size() + " arrived so far. Boat role "
-                + config.boatRole + (hasBoatRole() ? "" : " (MISSING)") + ".";
+                + role() + (hasBoatRole() ? "" : " (MISSING)") + ".";
     }
 
     // ------------------------------------------------------------------ public API
@@ -824,9 +833,20 @@ public final class ArrivalService {
         return new Vector3f((float) (-8.0 / 64.0 * config.scaleClamped()), (float) (16.0 / 64.0 * config.scaleClamped()), 0f);
     }
 
+    /** The boat of arrival.json, or the old one when the server doesn't know it. */
+    private static String role() {
+        String want = config.boatRole;
+        try {
+            NPCPlugin npc = NPCPlugin.get();
+            return npc.hasRoleName(want) || !npc.hasRoleName(ArrivalConfig.OLD_BOAT) ? want : ArrivalConfig.OLD_BOAT;
+        } catch (RuntimeException | LinkageError e) {
+            return want;
+        }
+    }
+
     private static boolean hasBoatRole() {
         try {
-            return NPCPlugin.get().hasRoleName(config.boatRole);
+            return NPCPlugin.get().hasRoleName(role());
         } catch (RuntimeException | LinkageError e) {
             return false;
         }
@@ -837,7 +857,7 @@ public final class ArrivalService {
     private static Ref<EntityStore> spawnBoat(Store<EntityStore> store, Vector3d at, double fx, double fz) {
         try {
             NPCPlugin npc = NPCPlugin.get();
-            String role = config.boatRole;
+            String role = role();
             if (!npc.hasRoleName(role)) {
                 if (!roleWarned) {
                     LOG.at(Level.WARNING).log("[SkyIslands] Arrival: boat role " + role + " missing; new players go "

@@ -22,7 +22,7 @@ import com.skyislands.ui.OpenPages;
 
 import javax.annotation.Nonnull;
 
-/** Pull #33: My settings (from My character): the player's language, the two chats (Pull #42) the music of islands and (Pull #45) the key hints. World thread only. */
+/** Pull #33: My settings (from My character): the player's language, (Pull #51) the way to {@link ChatSettingsPage}, (Pull #42) the music of islands and (Pull #45) the key hints. World thread only. */
 public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage.Data> {
     static final String PAGE_UI = "Pages/SkyIslands/MySettingsPage.ui";
 
@@ -63,15 +63,14 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
                       @Nonnull Store<EntityStore> store) {
         gone = false;
         cmd.append(PAGE_UI);
-        Fr.ui(cmd, player, "#PageTitle.Text", "My settings", "#LangLabel.Text", "Language", "#ChatEnLabel.Text", "English chat", "#ChatFrLabel.Text", "French chat",
+        Fr.ui(cmd, player, "#PageTitle.Text", "My settings", "#LangLabel.Text", "Language", "#ChatLabel.Text", "Chat", "#ChatInfo.Text", "Which chats you read, text size, background and more.", "#ChatOpen.Text", "Open",
                 "#MusicLabel.Text", "Island music", "#MusicMute.Text", "Mute", "#MusicMuted.Text", "Muted", "#HytaleLabel.Text", "Hytale's music",
-                "#HytaleInfo.Text", "Enables or disables Hytale's own music. When it's disabled, you only hear the songs of The Floating Isles.", "#HytaleOn.Text", "Enabled", "#HytaleOff.Text", "Disabled", "#QuietLabel.Text", "Hide the quiet chat", "#QuietOn.Text", "On", "#QuietOff.Text", "Off", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
-                "#Hint.Text", "Changes count right away.",
-                "#ChatEn.Text", "On", "#ChatEnOff.Text", "Off", "#ChatFr.Text", "On", "#ChatFrOff.Text", "Off");
+                "#HytaleInfo.Text", "Enables or disables Hytale's own music. When it's disabled, you only hear the songs of The Floating Isles.", "#HytaleOn.Text", "Enabled", "#HytaleOff.Text", "Disabled", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
+                "#Hint.Text", "Changes count right away.");
         OpenPages.keys(cmd, events, player);
         // Pull #46: every key once, when the page opens. Bound again at each change, one press could count more than once
-        String[] keys = {"#LangEn", "lang-" + Lang.EN, "#LangFr", "lang-" + Lang.FR, "#ChatEn", "chat-en-off", "#ChatEnOff", "chat-en-on", "#ChatFr", "chat-fr-off", "#ChatFrOff", "chat-fr-on",
-                "#MusicMute", "music-mute", "#MusicMuted", "music-on", "#HytaleOn", "hytale-off", "#HytaleOff", "hytale-on", "#PromptsOn", "hints-off", "#PromptsOff", "hints-on", "#QuietOn", "quiet-off", "#QuietOff", "quiet-on"};
+        String[] keys = {"#LangEn", "lang-" + Lang.EN, "#LangFr", "lang-" + Lang.FR, "#ChatOpen", "chat",
+                "#MusicMute", "music-mute", "#MusicMuted", "music-on", "#HytaleOn", "hytale-off", "#HytaleOff", "hytale-on", "#PromptsOn", "hints-off", "#PromptsOff", "hints-on"};
         for (int i = 0; i < keys.length; i += 2) bind(events, keys[i], keys[i + 1]);
         com.skyislands.music.MusicPage.slider(events, "#MusicVolume", Data.KEY_ACTION, Data.KEY_NUM);   // Pull #49: in place of Quieter and Louder
         cmd.set("#MusicVolume.Value", Loudness.slider(IslandMusic.level(player)));
@@ -83,8 +82,6 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         boolean fr = Fr.isFrench(player);
         Clock.tab(cmd, "#LangEn", "English", !fr);
         Clock.tab(cmd, "#LangFr", "Français", fr);
-        chat(cmd, "#ChatEn", "#ChatEnOff", Lang.EN);
-        chat(cmd, "#ChatFr", "#ChatFrOff", Lang.FR);
         boolean muted = IslandMusic.muted(player), hytale = IslandMusic.hytale(player);
         cmd.set("#MusicLevel.Text", IslandMusic.level(player) + "%");
         cmd.set("#MusicMute.Visible", !muted);
@@ -93,20 +90,10 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         cmd.set("#HytaleOff.Visible", !hytale);
         cmd.set("#HytaleGearOn.Visible", hytale);
         cmd.set("#HytaleGearOff.Visible", !hytale);
-        boolean quiet = SocialStore.player(player.getUuid().toString()).chatFades;
-        cmd.set("#QuietOn.Visible", quiet);
-        cmd.set("#QuietOff.Visible", !quiet);
         cmd.set("#PromptsRow.Visible", ActionPrompts.enabled());
         boolean hints = ActionPrompts.wants(player);
         cmd.set("#PromptsOn.Visible", hints);
         cmd.set("#PromptsOff.Visible", !hints);
-    }
-
-    /** Green when that chat is on, gray when it's off. */
-    private void chat(UICommandBuilder cmd, String id, String off, String lang) {
-        boolean chats = ChatChannels.enabled(), on = chats && ChatChannels.hears(player.getUuid(), lang);
-        cmd.set(id + ".Visible", on);
-        cmd.set(off + ".Visible", chats && !on);
     }
 
     @Override
@@ -132,16 +119,8 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
             hints(a.equals("hints-on"));
             return;
         }
-        if (a.equals("quiet-on") || a.equals("quiet-off")) {   // Pull #49
-            SocialStore.player(player.getUuid().toString()).chatFades = a.equals("quiet-on");
-            SocialStore.savePlayers();
-            changed(a.equals("quiet-on") ? "The chat box goes away when nobody talks, and comes back with a message." : "The chat box stays on the screen.");
-            return;
-        }
-        if (a.startsWith("chat-")) {
-            String back = ChatChannels.enabled() ? ChatChannels.press(player.getUuid(), a) : null;
-            // Pull #30: one of the two always stays on, so say why both changed, or where they talk now
-            if (back != null) changed(back.isEmpty() ? ChatChannels.where(player) : back);
+        if (a.equals("chat")) {
+            ChatSettingsPage.open(player, ref, store);
             return;
         }
         String lang = a.endsWith("-" + Lang.FR) ? Lang.FR : a.endsWith("-" + Lang.EN) ? Lang.EN : null;
