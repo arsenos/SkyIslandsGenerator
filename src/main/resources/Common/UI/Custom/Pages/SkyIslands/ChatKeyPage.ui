@@ -18,7 +18,7 @@ Group #Frame {
 
     Label #PageTitle { Anchor: (Height: 34); Text: "Open the chat with Enter"; Style: $S.@TitleLabel; }
     $S.@GearRule { @Anchor = (Bottom: 6); }
-    Label #Hint { Text: "Enter opens Hytale's old chat. T opens ours. Want Enter for ours? Change two keys, once."; Anchor: (Height: 48, Bottom: 4); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
+    Label #Hint { Text: "Enter opens Hytale's old chat. T opens ours. Want Enter for ours? Take it off the old chat, once."; Anchor: (Height: 48, Bottom: 4); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
     $S.@ThinRule { @Anchor = (Bottom: 8); }
     Group {
       Anchor: (Height: 78, Bottom: 6);
@@ -31,15 +31,15 @@ Group #Frame {
       Anchor: (Height: 78, Bottom: 6);
       Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 78); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
       Label { Anchor: (Left: 12, Width: 56, Top: 14, Height: 50); Text: "2"; Style: @Number; }
-      Label #DoOld { Anchor: (Left: 80, Right: 18, Top: 13, Height: 28); Text: "Find Toggle Chat and take Enter off it"; Style: @Do; }
-      Label #MoreOld { Anchor: (Left: 80, Right: 18, Top: 42, Height: 24); Text: "Give it any key you never use"; Style: @More; }
+      Label #DoOld { Anchor: (Left: 80, Right: 18, Top: 13, Height: 28); Text: "Find Toggle Chat and unbind its key"; Style: @Do; }
+      Label #MoreOld { Anchor: (Left: 80, Right: 18, Top: 42, Height: 24); Text: "Or give it another key you never use"; Style: @More; }
     }
     Group {
       Anchor: (Height: 78, Bottom: 6);
       Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 78); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
       Label { Anchor: (Left: 12, Width: 56, Top: 14, Height: 50); Text: "3"; Style: @Number; }
-      Label #DoOurs { Anchor: (Left: 80, Right: 18, Top: 13, Height: 28); Text: "Find Sky Islands: write in the chat and press Enter"; Style: @Do; }
-      Label #MoreOurs { Anchor: (Left: 80, Right: 18, Top: 42, Height: 24); Text: "Done! Enter opens our chat from now on"; Style: @More; }
+      Label #DoOurs { Anchor: (Left: 80, Right: 18, Top: 13, Height: 28); Text: "Back in the game, press Enter"; Style: @Do; }
+      Label #MoreOurs { Anchor: (Left: 80, Right: 18, Top: 42, Height: 24); Text: "That's all: Enter opens our chat from now on, and T still does"; Style: @More; }
     }
     Group { FlexWeight: 1; }
     Group #Footer {

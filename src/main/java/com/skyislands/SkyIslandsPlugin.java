@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.37.1 (Pull #52)";
+    public static final String VERSION = "0.37.2 (Pull #53)";
 
     private IslandService service;
     private IslandBuilder builder;
