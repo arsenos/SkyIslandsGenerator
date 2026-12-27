@@ -132,7 +132,7 @@
      "fr": ["Vois la fiche d'une île", "Son propriétaire, sa taille, son âge, son terrain, ses votes et si les visiteurs peuvent venir. C'est l'île où tu es, ou la tienne si tu n'es sur aucune île."]},
     {"in": "island", "name": "/i music",
      "en": ["Choose the music you hear", "Our songs on the left, Hytale's on the right. On and Off count only for you, like the volume and Mute. Play picks the song of your island for everybody on it: only the owner can."],
-     "fr": ["Choisis la musique que tu entends", "Nos chansons à gauche, celles de Hytale à droite. Activé et Coupé comptent juste pour toi, comme le volume. Jouer choisit la chanson de ton île pour tout le monde sur place : seul le propriétaire le peut."]},
+     "fr": ["Choisis la musique que tu entends", "Nos chansons à gauche, celles de Hytale à droite. Activé et Désactivé comptent juste pour toi, comme le volume. Jouer choisit la chanson de ton île pour tout le monde sur place : seul le propriétaire le peut."]},
     {"in": "island", "name": "/i guestbook",
      "en": ["Read and sign a guest book", "The guest book of the island you stand on. Each visitor can leave one note and change it later. The owner can delete notes."],
      "fr": ["Lis et signe un livre d'or", "Le livre d'or de l'île où tu es. Chaque visiteur peut laisser un mot et le changer plus tard. Le propriétaire peut supprimer des mots."]},

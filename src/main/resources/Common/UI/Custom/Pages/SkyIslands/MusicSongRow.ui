@@ -14,7 +14,7 @@ Group {
     $S.@SmallOffKey #PlayOff { @Text = "Play"; @Anchor = (Width: 100); }
     Group { Anchor: (Width: 36, Height: 36, Top: 5, Left: 8, Right: 6); Group #Gear { Anchor: (Full: 0); Background: "GearOnline.png"; Visible: false; } }
     Label #Name { FlexWeight: 1; Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
-    $S.@SmallGreenKey #On { @Text = "On"; @Anchor = (Width: 92, Left: 6); Visible: false; }
-    $S.@SmallOffKey #Off { @Text = "Off"; @Anchor = (Width: 92, Left: 6); }
+    $S.@SmallGreenKey #On { @Text = "On"; @Anchor = (Width: 118, Left: 6); Visible: false; }
+    $S.@SmallOffKey #Off { @Text = "Off"; @Anchor = (Width: 118, Left: 6); }
   }
 }

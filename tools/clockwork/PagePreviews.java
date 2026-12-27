@@ -31,6 +31,7 @@ public class PagePreviews {
     static void french(String file, String row) throws IOException {
         Matcher m = Pattern.compile("(?<!TextColor: )(#\\w+)[^\"{]*\\{[^{}\"]*?(?:@Text = |Text: )\"([^\"]{3,})\"").matcher(Files.readString(UI.resolve(file + ".ui")).replaceAll("//[^\n]*", ""));
         while (m.find()) {
+            if (m.group(1).matches("#[0-9A-F]{6}")) continue;   // a color, not a part
             String f = FR.get(m.group(2));
             if (f == null) System.out.println("  " + file + " " + m.group(1) + " has no French: " + m.group(2));
             else ui.set(row + m.group(1) + (m.group(1).endsWith("Plate") ? " #Title" : "") + ".Text", f);
@@ -619,6 +620,13 @@ public class PagePreviews {
         }
     }
 
+    /** Pull #49: the bars of the arrival film. In the game the key stands lower, in the black. */
+    static void arrival() throws IOException {
+        open("RideSkipPage");
+        ui.set("#Bars.Visible", true);
+        save("49 arrival bars");
+    }
+
     /** Pull #49: the chat window, and what stays on the screen when it's closed. */
     static void chat() throws IOException {
         open("ChatWindow");
@@ -906,6 +914,7 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         pages.put("ride", PagePreviews::ride);
         pages.put("prompts", PagePreviews::prompts);
         pages.put("chat", PagePreviews::chat);
+        pages.put("arrival", PagePreviews::arrival);
         for (int k = 0; k < 2; k++) {
             fr = k == 1;
             for (var e : pages.entrySet()) if (only.equals("all") || only.contains(e.getKey())) e.getValue().draw();
