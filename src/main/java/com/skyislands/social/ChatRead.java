@@ -9,7 +9,7 @@ import java.util.UUID;
 
 /**
  * Pull #51 (Sam: "we should be able to enable them all"): which tabs a player reads, as many as they like. FR and EN are the two chats of {@link ChatChannels}, where
- * one of the two always stays on; the others are kept with the player. Messages of the server itself always show.
+ * one of the two always stays on; World is always on (Pull #56); the others are kept with the player. Messages of the server itself always show.
  */
 final class ChatRead {
 
@@ -17,6 +17,7 @@ final class ChatRead {
     }
 
     static boolean reads(@Nonnull UUID id, @Nonnull ChatTab tab) {
+        if (tab == ChatTab.WORLD) return true;   // Pull #56 (Sam): always on, for everybody
         if (tab == ChatTab.FR || tab == ChatTab.EN) return ChatChannels.hears(id, tab == ChatTab.FR ? Lang.FR : Lang.EN);
         SocialStore.PlayerData d = SocialStore.playerIfKnown(id.toString());
         return d == null || !d.chatsOff.contains(tab.name());
@@ -50,6 +51,7 @@ final class ChatRead {
             String said = ChatChannels.press(id, "chat-" + (t == ChatTab.FR ? Lang.FR : Lang.EN) + (on ? "-on" : "-off"));
             return said == null ? "" : said;
         }
+        if (t == ChatTab.WORLD) return "The World chat is always on.";
         turn(id, t, on);
         if (on || ChatTabs.talks(p) != t) return "";
         ChatChannels.home(id);   // nobody writes in a chat they don't see

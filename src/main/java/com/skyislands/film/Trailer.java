@@ -115,7 +115,7 @@ final class Trailer {
             rolled = opened = 0;
             sign = null;
             Films.show(f, p, FilmPage.BLACK, words(t));
-            if (far) Films.sit(f, p, store, ref, seat(places[i]), now);
+            if (far) Films.sit(f, p, store, ref, seat(i), now);
             Films.sky(f, p, store, c.hour());
             Films.weather(f, p, ref, store, c.weather());
         }
@@ -148,7 +148,7 @@ final class Trailer {
                 usual = tracker.getMaxSectionsPerSecond();
                 tracker.setMaxSectionsPerSecond(Math.max(usual, SECTIONS));
             }
-            Films.sit(f, p, store, ref, seat(places[0]), now);
+            Films.sit(f, p, store, ref, seat(0), now);
         }
         Films.hold(f, p, ref, store, now);
         prepare(0);
@@ -236,9 +236,15 @@ final class Trailer {
         return sent >= needs[i].length * 0.9;
     }
 
-    /** The invisible seat, over the landing spot. */
-    private static Vector3d seat(Place p) {
-        return FilmMaker.above(p.at());
+    /** The invisible seat, over the landing spot, where no camera of this place sees the player (Pull #56). */
+    private Vector3d seat(int from) {
+        double[] at = places[from].at();
+        List<FilmShots.Shot> here = new ArrayList<>();
+        for (int i = from; i < places.length && places[i].id().equals(places[from].id()); i++) {
+            if (shots[i] == null) return FilmMaker.above(at);   // not planned yet: high enough for nearly all of them
+            here.add(shots[i]);
+        }
+        return new Vector3d(at[0], at[1] + FilmShots.unseen(here, at[0], at[1], at[2]), at[2]);
     }
 
     // ------------------------------------------------------------------ the end

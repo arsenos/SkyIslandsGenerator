@@ -271,6 +271,6 @@ public final class FilmMaker {
 
     /** The invisible seat: over the landing spot, out of the way of trees, low enough that the land below loads. */
     static Vector3d above(double[] at) {
-        return new Vector3d(at[0], Math.min(FilmShots.HIGHEST_CAMERA, at[1] + 45), at[2]);
+        return new Vector3d(at[0], Math.min(FilmShots.HIGHEST_CAMERA, at[1] + 130), at[2]);
     }
 }
