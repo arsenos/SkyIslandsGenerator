@@ -7,6 +7,7 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
+- Pull #52, version 0.37.1 (Dec 27, 2026, branch pull-52, not merged): 17 missing commands are back (/i, /iadmin, /market...), and Hytale's chat box gets no messages while ours is on. Enter still opens that box: a server can't stop it. See `PULL-52-REPORT.md`.
 - Pull #51, version 0.37.0 (Dec 27, 2026, branch pull-51): our own chat is the only chat (Enter writes, tabs on and off, five sizes, auto-hide, Chat settings, `/iadmin chat`). Not tried in the game yet. See `PULL-51-REPORT.md`.
 - Pull #50, version 0.36.0 (Dec 27, 2026, branch pull-50, not merged): the new arrival boat (`Sky_Ship`), and the film fitted to it; `/iadmin arrival oldboat` brings the old one back. Built and tested without the game. See `PULL-50-REPORT.md`.
 - Pull #49, version 0.35.0 (Dec 27, 2026, branch pull-49, merged): seven chat tabs, a chat window, private messages, the arrival film, only our own music, the I key for everybody. Built and tested without the game. See `PULL-49-REPORT.md`.

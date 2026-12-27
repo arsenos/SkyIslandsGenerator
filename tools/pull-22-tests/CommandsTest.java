@@ -117,9 +117,24 @@ public class CommandsTest {
         root(new com.skyislands.checklist.ChecklistCommand(null, null, null, null));
     }
 
+    @SuppressWarnings("unchecked")
     public static void main(String[] args) throws Exception {
         roots();
         for (AbstractCommand c : new ArrayList<>(ROOTS.values())) FrenchCommands.name(c);   // Pull #31: /i carte works too
+        // Pull #52: what the mod does to each command before it registers it. It threw on every command with words after it, so /i and 16 others were missing
+        for (AbstractCommand c : ROOTS.values()) {
+            String p = null;
+            try {
+                OwnCommands.openForPlayers(c, false);
+            } catch (RuntimeException e) {
+                p = e.toString();
+            }
+            check("/" + c.getName() + " can be registered" + (p == null ? "" : ": " + p), p == null);
+        }
+        var everyone = AbstractCommand.class.getDeclaredField("openToEveryone");
+        everyone.setAccessible(true);
+        check("/i welcome is for everybody", everyone.getBoolean(sub(ROOTS.get("i"), "welcome")) && everyone.getBoolean(sub(ROOTS.get("island"), "welcome")));
+        for (AbstractCommand s : ((Map<String, AbstractCommand>) ROOTS.get("iadmin").getSubCommands()).values()) if (everyone.getBoolean(s)) check("/iadmin " + s.getName() + " stays for the staff", false);
         // the ones that were refused before Dec 25
         for (String ok : new String[]{"title clear", "title Sky Lord", "title", "stats Sam", "stats", "market shop 3", "market shop",
                 "iadmin market release 3", "iadmin tier Sam vip", "iadmin tier Sam", "iadmin mute Sam 10",

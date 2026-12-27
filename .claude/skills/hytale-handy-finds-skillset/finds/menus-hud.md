@@ -101,3 +101,5 @@ Packages: `...server.core.entity.entities.player.pages` (menus), `...player.hud`
 - **Pictures in a layer that's always on** showed pieces of other pictures after new ones were loaded: use plain colors there. **[game]** (what Sam saw), cause **[not tested]** (Pull #49)
 - **Keys:** `Server/InputActions` takes `Scancode` or `Keycode`, and `Ctrl`, `Alt`, `Shift`. `RAlt` and `LAlt` are keys too; Left Alt is Hytale's walk. **[jar]** (Pull #49)
 - **A camera path for one player:** `CameraSequenceBuilder`: flag 1 no steering, 2 hides the player, 4 the film is over. Turn the look by angle between two views, not from point to point, or it spins when the camera passes near the point (`film/BoatShot`). **[jar]** (Pull #49)
+
+- **Enter always opens Hytale's own chat box**, also while `HudComponent.Chat` is hidden (seen by Sam, Dec 27, 2026). It is the game's own key ("Toggle Chat" in Controls) and a server can't take it: a server key with the name of a built-in one is ignored (the game program says so). Our own key on Enter did not open our window in Sam's game. What a server can do: send that box no messages (`ChatTabs`). (Pull #52)

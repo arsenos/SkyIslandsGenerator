@@ -49,7 +49,7 @@ public final class ChatTabs {
             PlayerPacketFilter w = (p, packet) -> {
                 if (!(packet instanceof ServerMessage m) || p == null) return false;
                 came(p, m);
-                return ChatMode.now() == ChatMode.HYTALE;   // Pull #51: ours shows it; Hytale's box is only there to write in
+                return ChatMode.now() != ChatMode.NORMAL;   // ours shows it. Pull #52: Enter always opens Hytale's box (no server can stop that), so it holds no messages while ours is on
             };
             watcher = PacketAdapters.registerOutbound(w);
         } catch (RuntimeException | LinkageError e) {

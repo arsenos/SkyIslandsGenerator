@@ -1,12 +1,14 @@
 {
-  "version": "0.37.0",
+  "version": "0.37.1",
   "en": [
+    "Repaired: /i, /market, /title and more commands work again, and so do the menu buttons that use them, like Replay the arrival.",
     "Our own chat is now the only chat. It stays at the bottom left: press Enter to write.",
     "Click a tab to turn a chat on or off. The gold button picks where you talk. Scroll back with the mouse wheel, and use the two small arrows to make the chat taller or wider.",
     "A new Chat settings menu: click the gear on the chat, or open it from My settings.",
     "The chat turns see-through 10 seconds after the last message. You can switch that off."
   ],
   "fr": [
+    "Réparé : /i, /market, /title et d'autres commandes marchent de nouveau, et aussi les boutons du menu qui les utilisent, comme Revoir l'arrivée.",
     "Notre chat est maintenant le seul chat. Il reste en bas à gauche : appuie sur Entrée pour écrire.",
     "Clique un onglet pour activer ou couper un chat. Le bouton doré choisit où tu parles. Remonte avec la molette, et agrandis le chat avec les deux petites flèches.",
     "Un nouveau menu Réglages du chat : clique l'engrenage du chat, ou ouvre-le depuis Mes réglages.",

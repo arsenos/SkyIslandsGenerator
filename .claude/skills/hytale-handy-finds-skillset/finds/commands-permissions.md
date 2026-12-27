@@ -28,3 +28,5 @@
 - **`BootEvent`** (`server.core.event.events`) is sent once, after every mod has started: `getEventRegistry().register(BootEvent.class, …)`. Look up other mods' commands there, not in `start()`. **[server]**
 - A command for everyone: `setPermissionGroup(GameMode.Adventure)`. More names: `addAliases`; the names of a subcommand need the parent's own map too (`FrenchCommands.name`). **[server]**
 - The console garbles é è à, so test accents outside it (`FrenchCommandsTest`). **[server]**
+
+- **A command is locked the moment it is added to another one** (`addSubCommand`, `addUsageVariant` set `hasBeenRegistered` on it): `requireNoPermission`, `requirePermission` and `addSubCommand` throw on it after that. Pull #49 lost 17 whole commands that way (/i, /island, /iadmin, /market...). Set permissions before adding, or see `command/OwnCommands.open`. After a start, `Could not register` in the server log must be 0. **[ran]** on the test copy (Pull #52)
