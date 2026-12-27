@@ -117,6 +117,14 @@ public final class OpenPages {
         p.getPageManager().openCustomPage(ref, store, page);
     }
     
+    /** World thread: opens {@code page}, and its Back leads to {@code before}, which was never on the screen (Pull #52). */
+    public static void showOver(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull CustomUIPage page, @Nonnull CustomUIPage before) {
+        Player p = store.getComponent(ref, Player.getComponentType());
+        if (p == null) return;
+        FROM.put(page, before);
+        p.getPageManager().openCustomPage(ref, store, page);
+    }
+
     static void cameFrom(@Nonnull CustomUIPage page, @Nullable CustomUIPage old) {
         if (old == null || old == page || FROM.containsKey(page) || old instanceof com.skyislands.arrival.RideSkipPage || com.skyislands.film.Films.isFilm(old)) return;
         if (LEFT.remove(old)) return;

@@ -1,5 +1,5 @@
 // Written by tools/clockwork/ChatArt.java (Pull #51): change it there, not here.
-// The chat as it stands on the screen (social/ChatLine). A layer takes no clicks: Enter opens ChatWindow.ui, which looks the same. Plain colors only: pictures here showed pieces of other pictures (Sam, Dec 26).
+// The chat as it stands on the screen (social/ChatLine). A layer takes no clicks: T opens ChatWindow.ui, which looks the same. Plain colors only: pictures here showed pieces of other pictures (Sam, Dec 26).
 $S = "SkyStyle.ui";
 @TabText = LabelStyle(FontName: "Secondary", FontSize: 13, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 7);
 

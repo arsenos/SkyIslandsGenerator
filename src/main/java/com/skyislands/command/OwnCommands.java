@@ -30,9 +30,9 @@ public final class OwnCommands {
         String name = "?";
         try {
             AbstractCommand c = command.get();
+            name = c.getName();
             FrenchCommands.name(c);   // Pull #31
             openForPlayers(c, false);
-            name = c.getName();
             OURS.put(name, command);
             plugin.getCommandRegistry().registerCommand(c);
         } catch (RuntimeException e) {
@@ -75,9 +75,30 @@ public final class OwnCommands {
     static void openForPlayers(@Nonnull AbstractCommand c, boolean parentOpen) {
         java.util.List<String> groups = c.getPermissionGroups();
         boolean open = groups == null ? parentOpen : groups.contains(PLAYERS);
-        if (open) c.requireNoPermission();
+        if (open) open(c);
         for (AbstractCommand sub : c.getSubCommands().values()) openForPlayers(sub, open);
         for (AbstractCommand variant : c.getVariantCommands()) openForPlayers(variant, open);
+    }
+
+    /**
+     * Pull #52: the game locks a command the moment it is added to another one, and requireNoPermission throws on a locked one. That threw away 17 whole
+     * commands (/i, /island, /iadmin, /market...) from Pull #49 on. A locked one gets the same two values straight in its fields; when a new version of the game
+     * has other names for them, it keeps the permission it had, and still works for everybody in the group.
+     */
+    private static void open(AbstractCommand c) {
+        if (!c.hasBeenRegistered()) {
+            c.requireNoPermission();
+            return;
+        }
+        try {
+            java.lang.reflect.Field permission = AbstractCommand.class.getDeclaredField("permission"), everyone = AbstractCommand.class.getDeclaredField("openToEveryone");
+            permission.setAccessible(true);
+            everyone.setAccessible(true);
+            permission.set(c, null);
+            everyone.setBoolean(c, true);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] A word after a command keeps its permission");
+        }
     }
 
     /** The group setPermissionGroup(GameMode.Adventure) stands for. */

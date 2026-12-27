@@ -653,7 +653,7 @@ public class PagePreviews {
                 if (w == 0) ui.set("#Said.Text", t("You're not in a party."));
                 if (w == 3 || w == 4) ui.set("#SayList.Visible", true).set("#Say" + talk + ".Visible", false).set("#SayNow" + talk + ".Visible", true);
                 if (w == 3) ui.set("#SayBoxWorld.Visible", false).set("#SayBoxAdmin.Visible", false).set("#Turn.Visible", true);
-            } else ui.set("#Write.Text", t("Press Enter to write"));
+            } else ui.set("#Write.Text", t("Press T to write"));
             String[][] l = {{"World", "Admin Arseno", fr ? "Le grand pont ouvre ce soir à 20 h, juste derrière le marché. Venez tous avec vos plus belles bottes et un peu de pain !" : "The big bridge opens tonight at 8 PM, right behind the market. Come in your best boots, and bring some bread!"},
                     {"Fr", "Poluxa", "Salut tout le monde !"}, {"En", "Sam", "Hi! Anyone want to trade?"}, {"Island", "Poluxa", "Come see the new bridge"}, {"Psst", "Poluxa", "I hid a chest for you"}, {"", "", "Speed Multiplier: 0.7"}, {"En", "Sam", "On my way"}};
             int need = 0, from = l.length;

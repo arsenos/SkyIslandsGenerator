@@ -78,7 +78,13 @@ public class ChatKeysTest {
         check("the green keys turn off, the gray ones turn on", set.contains("\"#AutoHideOn\", \"hide-off\", \"#AutoHideOff\", \"hide-on\", \"#SoundOn\", \"sound-off\", \"#SoundOff\", \"sound-on\""));
         String keys = Files.readString(Path.of("src/main/java/com/skyislands/social/ChatKeys.java"));
         Path in = Path.of("src/main/resources/Server/InputActions");
-        check("Enter and the key beside it open the chat, right Alt is gone", keys.contains("\"SkyIslands_Chat_Enter\"") && Files.readString(in.resolve("SkyIslands_Chat_Enter.json")).contains("\"Return\"") && Files.readString(in.resolve("SkyIslands_Chat_Mouse.json")).contains("\"Backslash\"") && !Files.exists(in.resolve("SkyIslands_Chat.json")));
+        check("T and the key left of Enter open the chat, right Alt and Enter are gone", !Files.exists(in.resolve("SkyIslands_Chat_Enter.json")) && keys.contains("\"SkyIslands_Chat_Write\"") && Files.readString(in.resolve("SkyIslands_Chat_Write.json")).contains("\"T\"") && Files.readString(in.resolve("SkyIslands_Chat_Mouse.json")).contains("\"Backslash\"") && !Files.exists(in.resolve("SkyIslands_Chat.json")));
+        // Pull #52: a line from Hytale's box is stopped before anything else sends it, and the guide opens every time
+        String filter = Files.readString(Path.of("src/main/java/com/skyislands/moderation/ChatFilter.java")), win = Files.readString(Path.of("src/main/java/com/skyislands/social/ChatWindow.java"));
+        int at = filter.indexOf("ChatWindow.wrongBox(player, text)");
+        check("a line from the old box is stopped, after the mute and before the spam check", at > filter.indexOf("// 1. muted") && at < filter.indexOf("// 2. spam"));
+        check("the guide opens over our chat, with their words kept", win.contains("OpenPages.showOver(ref.getStore(), ref, new ChatKeyPage(player), w)") && win.contains("KEPT.put(player.getUuid(), line)"));
+        check("commands from our window never count as the old box", win.contains("OpenPages.run(player, player, this, line.substring(1))"));
         System.out.println(failures == 0 ? "ALL PASSED" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }

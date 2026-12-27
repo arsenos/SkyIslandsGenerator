@@ -1,5 +1,5 @@
 {
   "Name": "skyislands.keys.chat.name",
   "Description": "skyislands.keys.chat.description",
-  "Scancode": "Return"
+  "Keycode": "T"
 }

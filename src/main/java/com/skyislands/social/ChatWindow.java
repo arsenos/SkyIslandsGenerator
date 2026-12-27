@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /**
- * Pull #51 (Sam's drawing): the chat with the mouse free, opened by Enter ({@link ChatKeys}) and ready to type. It lies exactly over the chat on the screen
+ * Pull #51 (Sam's drawing): the chat with the mouse free, opened by T ({@link ChatKeys}) and ready to type. It lies exactly over the chat on the screen
  * ({@link ChatLine}) and looks the same. The tabs turn on and off, as many as you like; the gold key picks the chat you talk in; the wheel and the bar on the right go
  * back in what was said; the two small arrows change the width and the height; the gear opens {@link ChatSettingsPage}.
  *
@@ -83,6 +83,7 @@ public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
     public static void open(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nullable ChatTab tab) {
         ChatWindow w = new ChatWindow(player);
         if (tab != null) w.pick(tab);
+        w.keptWords();
         OPEN.put(player.getUuid(), w);
         OpenPages.show(store, ref, w);
         ChatLine.look(player);   // the one on the screen steps aside
@@ -96,6 +97,42 @@ public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
         OPEN.put(player.getUuid(), w);
         OpenPages.show(store, ref, w);
         return true;
+    }
+
+    /** What they wrote in Hytale's box and haven't sent yet: it waits here when they leave the guide with Esc. */
+    private static final Map<UUID, String> KEPT = new ConcurrentHashMap<>();
+
+    /**
+     * Any thread: Pull #52 (Sam): somebody wrote in Hytale's chat box. True: the line goes nowhere, the guide opens, and Back leads to our chat with their words in it.
+     * False: it may go on like any line (Hytale's chat is the one to write in, a film runs, or they are between two worlds).
+     */
+    public static boolean wrongBox(@Nonnull PlayerRef player, @Nonnull String line) {
+        if (ChatMode.now() != ChatMode.OURS || com.skyislands.film.Films.busy(player.getUuid())) return false;
+        World world = player.getWorldUuid() == null ? null : Universe.get().getWorld(player.getWorldUuid());
+        if (world == null) return false;
+        KEPT.put(player.getUuid(), line);
+        try {
+            world.execute(() -> {
+                player.sendMessage(Tone.NO.raw(player, "Wrong chat! Press T for ours. Your words are waiting there."));
+                Ref<EntityStore> ref = player.getReference();
+                if (OpenPages.anyOpen(player) || ref == null || !ref.isValid()) return;
+                ChatWindow w = new ChatWindow(player);
+                w.keptWords();
+                OpenPages.showOver(ref.getStore(), ref, new ChatKeyPage(player), w);
+            });
+            return true;
+        } catch (RuntimeException e) {   // the world is closing
+            KEPT.remove(player.getUuid());
+            return false;
+        }
+    }
+
+    /** The words from Hytale's box, when there are any. They stay in {@link #KEPT} until this window is on the screen. */
+    private void keptWords() {
+        String words = KEPT.get(player.getUuid());
+        if (words == null) return;
+        typed = words;
+        said = help("That was the old chat. Your words are here now: press Enter to send them. Next time, press T.");
     }
 
     /** True while this player has it open: the chat on the screen steps aside. */
@@ -120,6 +157,7 @@ public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
     static void keep(@Nonnull java.util.Set<UUID> here) {
         OPEN.keySet().retainAll(here);
         CLOSED.keySet().retainAll(here);
+        KEPT.keySet().retainAll(here);
     }
 
     /** Any thread: this player got a line. */
@@ -148,6 +186,7 @@ public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
     @Override
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         OPEN.put(player.getUuid(), this);   // also when Back brings it on again
+        KEPT.remove(player.getUuid());
         opened = System.currentTimeMillis();
         list = false;
         cmd.append(ChatRows.UI + "ChatWindow.ui");

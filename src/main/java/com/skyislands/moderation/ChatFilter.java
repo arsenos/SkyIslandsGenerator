@@ -227,6 +227,13 @@ public final class ChatFilter {
             unmute(id.toString());
         }
 
+        // Pull #52 (Sam): this event is only for Hytale's own box; ours sends its lines itself (ChatTabs.written)
+        if (com.skyislands.social.ChatWindow.wrongBox(player, text)) {
+            setCancelled.invoke(event, true);
+            noReaders(event);
+            return;
+        }
+
         // 2. spam
         if (!admin && isSpam(id, text)) {
             setCancelled.invoke(event, true);
