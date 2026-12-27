@@ -37,15 +37,31 @@ public class TurnsTest {
         return Integer.parseInt(start.substring(0, start.indexOf(' ')));
     }
 
+    private static void playNow() {
+        // Pull #59: Play now
+        Turns.Track ask = new Turns.Track("asked", 100), isle = new Turns.Track("isle", 100), other = new Turns.Track("other", 100);
+        Turns t9 = new Turns(new Random(1));
+        t9.now(List.of(other), null, "", 0);
+        t9.ask(ask, 1000);
+        check("Play now: at once, also a song that's off", ask.equals(t9.now(List.of(other), null, "", 1000)));
+        check("it goes on when they arrive on an island", ask.equals(t9.now(List.of(other), isle, "isle", 50_000)));
+        check("it plays to its end, then the island's first song comes", t9.now(List.of(other), isle, "isle", 98_000) == null && isle.equals(t9.now(List.of(other), isle, "isle", 99_000)));
+        t9.ask(isle, 99_500);
+        check("the song that plays already goes on", isle.equals(t9.now(List.of(), null, "isle", 100_000)));
+        t9.unask("isle");
+        check("switched off: it stops", t9.now(List.of(), null, "isle", 101_000) == null);
+    }
+
     public static void main(String[] args) throws Exception {
         Path dir = Files.createTempDirectory("songs");
         OurSongs.load(dir);
         Path songs = dir.resolve("Songs");
         OurSongs.scan(songs);
-        check("the four songs are in the new folder: " + OurSongs.all().stream().map(s -> s.name() + " " + s.length()).toList(), OurSongs.all().stream().map(s -> s.name() + " " + s.length()).toList().equals(List.of("Carousel 2:00", "Clockwork Waltz 2:10", "Floating Isles Theme 2:17", "Gears Turning 2:02")));
+        check("the four songs are in the new folder: " + OurSongs.all().stream().map(s -> s.name() + " " + s.length()).toList(), OurSongs.all().stream().map(s -> s.name() + " " + s.length()).toList().equals(List.of("Carousel 2:00", "Clockwork Waltz 2:10", "Floating Isles Theme 2:17", "Gears Turning 2:10")));
         check("Pull #49: ours are on at the start, each at its own place", !OurSongs.on(OurSongs.Place.EVERYWHERE).isEmpty() && OurSongs.on(OurSongs.Place.MARKET).stream().anyMatch(x -> x.name().equals("Carousel")));
         check("nothing on: silence for an hour", run(new Turns(), List.of(), false, 0, 3600).isEmpty());
 
+        playNow();
         List<Turns.Track> many = new ArrayList<>();
         for (int i = 0; i < 9; i++) many.add(new Turns.Track("song" + i, 100 + i * 10));
         for (int seed = 0; seed < 20; seed++) {
@@ -140,7 +156,7 @@ public class TurnsTest {
         Files.writeString(songs.resolve("broken.ogg"), "OggS and nothing else".repeat(20));
         Files.writeString(songs.resolve("Read me.txt"), "x");
         OurSongs.scan(songs);
-        check("one taken out stays out, a new one is in the list: " + OurSongs.all().stream().map(OurSongs.Tune::name).toList(), OurSongs.all().size() == 4 && OurSongs.all().stream().anyMatch(s -> s.name().equals("Chanson d'été n° 2") && s.id().matches("[A-Za-z0-9_]+") && s.seconds() == 122));
+        check("one taken out stays out, a new one is in the list: " + OurSongs.all().stream().map(OurSongs.Tune::name).toList(), OurSongs.all().size() == 4 && OurSongs.all().stream().anyMatch(s -> s.name().equals("Chanson d'été n° 2") && s.id().matches("[A-Za-z0-9_]+") && s.seconds() == 130));
         check("what can't be played is named: " + OurSongs.unusable(), OurSongs.unusable().equals(List.of("broken.ogg", "mine.mp3")));
         check("the folder is beside the mods folder", OurSongs.folderFor(Path.of("server", "mods", "data")).equals(Path.of("server", "Songs").toAbsolutePath()));
         System.out.println(failures == 0 ? "ALL PASSED" : failures + " FAILED");

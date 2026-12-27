@@ -50,9 +50,9 @@ Group #Frame {
         LayoutMode: Left;
         Anchor: (Width: 366);
         Visible: false;
-        $S.@SmallTealKey #Prev { @Text = "Previous"; @Anchor = (Width: 136, Top: 7); }
+        $S.@SmallIceKey #Prev { @Text = "Previous"; @Anchor = (Width: 136, Top: 7); }
         Label #PageLabel { Anchor: (Width: 94); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
-        $S.@SmallTealKey #Next { @Text = "Next"; @Anchor = (Width: 136, Top: 7); }
+        $S.@SmallIceKey #Next { @Text = "Next"; @Anchor = (Width: 136, Top: 7); }
       }
       // Pull #35: teal opens another page, gold does something
       $S.@TealKey #GoPage { @Anchor = (Width: 270); Visible: false; }

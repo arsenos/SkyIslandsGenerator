@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.music.IslandMusic;
 import com.skyislands.music.Loudness;
+import com.skyislands.music.MusicChoice;
 import com.skyislands.prompts.ActionPrompts;
 import com.skyislands.ui.Clock;
 import com.skyislands.ui.OpenPages;
@@ -64,13 +65,15 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         gone = false;
         cmd.append(PAGE_UI);
         Fr.ui(cmd, player, "#PageTitle.Text", "My settings", "#LangLabel.Text", "Language", "#ChatLabel.Text", "Chat", "#ChatInfo.Text", "Which chats you read, text size, background and more.", "#ChatOpen.Text", "Open",
-                "#MusicLabel.Text", "Island music", "#MusicMute.Text", "Mute", "#MusicMuted.Text", "Muted", "#HytaleLabel.Text", "Hytale's music",
-                "#HytaleInfo.Text", "Hytale's own songs while you play, on or off. On an island you hear the music its owner picked.", "#HytaleOn.Text", "Enabled", "#HytaleOff.Text", "Disabled", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
+                "#MusicLabel.Text", "Island music", "#MusicMute.Text", "Mute", "#MusicMuted.Text", "Muted", "#IslesTitle.Text", "The Isles Music", "#HytaleTitle.Text", "Hytale Music",
+                "#IslesOn.Text", "Enabled", "#IslesOff.Text", "Disabled", "#HytaleOn.Text", "Enabled", "#HytaleOff.Text", "Disabled",
+                "#IslesText.Text", "Play Now/Playlist", "#HytaleText.Text", "Play Now/Playlist", "#IslesSongs.Text", "Songs", "#HytaleSongs.Text", "Songs", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
                 "#Hint.Text", "Changes count right away.");
         OpenPages.keys(cmd, events, player);
         // Pull #46: every key once, when the page opens. Bound again at each change, one press could count more than once
         String[] keys = {"#LangEn", "lang-" + Lang.EN, "#LangFr", "lang-" + Lang.FR, "#ChatOpen", "chat",
-                "#MusicMute", "music-mute", "#MusicMuted", "music-on", "#HytaleOn", "hytale-off", "#HytaleOff", "hytale-on", "#PromptsOn", "hints-off", "#PromptsOff", "hints-on"};
+                "#MusicMute", "music-mute", "#MusicMuted", "music-on", "#IslesOn", "isles-off", "#IslesOff", "isles-on", "#HytaleOn", "hytale-off", "#HytaleOff", "hytale-on",
+                "#IslesSongs", "songs-isles", "#HytaleSongs", "songs-hytale", "#PromptsOn", "hints-off", "#PromptsOff", "hints-on"};
         for (int i = 0; i < keys.length; i += 2) bind(events, keys[i], keys[i + 1]);
         com.skyislands.music.MusicPage.slider(events, "#MusicVolume", Data.KEY_ACTION, Data.KEY_NUM);   // Pull #49: in place of Quieter and Louder
         cmd.set("#MusicVolume.Value", Loudness.slider(IslandMusic.level(player)));
@@ -82,14 +85,14 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         boolean fr = Fr.isFrench(player);
         Clock.tab(cmd, "#LangEn", "English", !fr);
         Clock.tab(cmd, "#LangFr", "Français", fr);
-        boolean muted = IslandMusic.muted(player), hytale = IslandMusic.hytale(player);
+        boolean muted = IslandMusic.muted(player), isles = IslandMusic.on(player, MusicChoice.Side.ISLES), hytale = IslandMusic.on(player, MusicChoice.Side.HYTALE);
         cmd.set("#MusicLevel.Text", IslandMusic.level(player) + "%");
         cmd.set("#MusicMute.Visible", !muted);
         cmd.set("#MusicMuted.Visible", muted);
         cmd.set("#HytaleOn.Visible", hytale);
         cmd.set("#HytaleOff.Visible", !hytale);
-        cmd.set("#HytaleGearOn.Visible", hytale);
-        cmd.set("#HytaleGearOff.Visible", !hytale);
+        cmd.set("#IslesOn.Visible", isles);
+        cmd.set("#IslesOff.Visible", !isles);
         cmd.set("#PromptsRow.Visible", ActionPrompts.enabled());
         boolean hints = ActionPrompts.wants(player);
         cmd.set("#PromptsOn.Visible", hints);
@@ -107,8 +110,18 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         }
         if (a.equals("hytale-on") || a.equals("hytale-off")) {
             boolean on = a.equals("hytale-on");
-            IslandMusic.hytale(player, store.getExternalData().getWorld(), on);
+            IslandMusic.side(player, store.getExternalData().getWorld(), MusicChoice.Side.HYTALE, on);
             changed(on ? "Hytale's songs now take turns with ours." : "Hytale's songs are off for you. On an island you still hear what its owner picked.");
+            return;
+        }
+        if (a.equals("isles-on") || a.equals("isles-off")) {
+            boolean on = a.equals("isles-on");
+            IslandMusic.side(player, store.getExternalData().getWorld(), MusicChoice.Side.ISLES, on);
+            changed(on ? "The songs of the Isles play for you again." : "The songs of the Isles are off for you. On an island you still hear what its owner picked.");
+            return;
+        }
+        if (a.equals("songs-isles") || a.equals("songs-hytale")) {
+            com.skyislands.music.MusicPage.songs(player, a.equals("songs-isles") ? MusicChoice.Side.ISLES : MusicChoice.Side.HYTALE, ref, store);
             return;
         }
         if (a.startsWith("music-")) {

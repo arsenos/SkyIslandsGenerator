@@ -208,20 +208,17 @@ public class PagePreviews {
         }
         save("39 guest book");
         String[][] both = {{"The Floating Isles", "Clockwork Waltz", "Gears Turning", "Carousel", "Golden Morning Full", "Lantern Night Full"}, {"By the Campfire", "Morning Breeze", "Journeyman's Quest", "Stars Above the Campfire"}};
-        for (boolean mine : new boolean[]{true, false}) {   // Pull #57: two menus
-            open(mine ? "IslandMusicPage" : "MusicPage");
-            ui.set("#PageTitle.Text", t(mine ? "My island's music" : "Songs I hear")).set("#Other.Text", t(mine ? "Songs I hear" : "My island's music")).set("#Now.Text", t("Now playing:") + " Clockwork Waltz");
-            ui.set("#Hint.Text", t(mine ? "First song: everyone who visits your island hears it once, when they arrive." : "What you hear while you play. Only for your ears."));
-            ui.set("#Hint2.Text", t(mine ? "Playlist: the songs that are On follow in random order, with a pause in between." : "On an island you hear the music its owner picked. These songs play everywhere else."));
-            for (String[] x : new String[][]{{"#IslesTitle", "The Isles Music"}, {"#HytaleTitle", "Hytale Music"}, {"#IslesOn", "Enabled"}, {"#IslesOff", "Disabled"}, {"#HytaleOn", "Enabled"}, {"#HytaleOff", "Disabled"}}) ui.set(x[0] + ".Text", t(x[1]));
-            if (!mine) ui.set("#VolumeLabel.Text", t("Volume")).set("#VolumeText.Text", "70%").set("#Mute.Text", t("Mute"));
-            for (int l = 0; l < 2; l++) for (int i = 0; i < both[l].length; i++) {
-                String r = row(l == 0 ? "#Isles" : "#Hytale", i, mine ? "IslandSongRow" : "MusicSongRow");
-                ui.set(r + "#Name.Text", both[l][i]).set(r + "#On.Text", t("On")).set(r + "#Off.Text", t("Off")).set(r + "#On.Visible", l == 0).set(r + "#Off.Visible", l == 1);
-                if (mine) ui.set(r + "#Make.Text", t("Play first")).set(r + "#First.Text", t("First song")).set(r + "#First.Visible", l == 0 && i == 0).set(r + "#Make.Visible", l != 0 || i != 0);
-                if (l == 0 && i == 1) ui.set(r + "#Now.Visible", true).set(r + "#Gear.Visible", true);
-            }
-            save(mine ? "57 my island" : "57 songs i hear");
+        open("IslandMusicPage");
+        ui.set("#PageTitle.Text", t("My island's music")).set("#Now.Text", t("Now playing:") + " Clockwork Waltz").set("#Hint.Text", t("First song: everyone who visits your island hears it once, when they arrive."))
+                .set("#Hint2.Text", t("Playlist: the songs that are On follow in random order, with a pause in between."));
+        for (int l = 0; l < 2; l++) for (int i = 0; i < both[l].length; i++) song(row(l == 0 ? "#Isles" : "#Hytale", i, "IslandSongRow"), both[l][i], l == 0, l == 0 && i == 1, l == 0 && i == 0);
+        save("57 my island");
+        for (int l = 0; l < 2; l++) {   // Pull #59: the player's own songs, one side at a time
+            open("MusicPage");
+            ui.set("#PageTitle.Text", t(l == 0 ? "The Isles Music" : "Hytale Music")).set("#Now.Text", t("Now playing:") + " Clockwork Waltz").set("#Hint.Text", t("What you hear while you play. Only for your ears."))
+                    .set("#Hint2.Text", t("On an island you hear the music its owner picked. These songs play everywhere else.")).set("#VolumeText.Text", "100%");
+            for (int i = 0; i < both[l].length; i++) song(row("#Songs", i, "MusicSongRow"), both[l][i], i != 3, l == 0 && i == 1, null);
+            save("59 songs " + (l + 1));
         }
         chat();
         open("OurSongsPage");   // Pull #43
@@ -629,8 +626,13 @@ public class PagePreviews {
 
     static void islands() throws IOException {
         ui.set("#Hint.Text", t("Deleting an island gives you its licence back. Everything built on it is gone for good."));
+        for (int i = 0; i < 2; i++) {   // Pull #59: admins only
+            String r = row("#Rows", i, "ServerIslandRow");
+            ui.set(r + "#Name.Text", t(i == 0 ? "Lobby" : "Market")).set(r + "#Info.Text", t("Server island"));
+            gear(r, true);
+        }
         for (int i = 0; i < 2; i++) {
-            String r = row("#Rows", i, "IslandSettingsRow");
+            String r = row("#Rows", i + 2, "IslandSettingsRow");
             ui.set(r + "#Name.Text", i == 0 ? "Puffrise Isle" : fr ? "Île 2" : "Island 2").set(r + "#Info.Text", fr ? "600 blocs de large, créée le 21 déc." : "600 blocks wide, made on Dec 21");
             gear(r, true);
             key(r, "#A", "Delete", true);
@@ -712,6 +714,14 @@ public class PagePreviews {
     /** The .ui files have the English tab names; in the game Java writes the French ones. */
     static void frenchTabs() {
         if (fr) for (String id : new String[]{"Party", "Island", "World"}) for (String k : new String[]{"#OnText", "#OffText"}) ui.set(k + id + ".Text", com.skyislands.social.ChatTab.named(id).french);
+    }
+
+    /** {@code first}: null in the player's own list, which has Play now. */
+    static void song(String r, String name, boolean on, boolean now, Boolean first) {
+        ui.set(r + "#Name.Text", name).set(r + "#On.Text", t("On")).set(r + "#Off.Text", t("Off")).set(r + "#On.Visible", on).set(r + "#Off.Visible", !on);
+        if (now) ui.set(r + "#Now.Visible", true).set(r + "#Gear.Visible", true);
+        if (first == null) ui.set(r + "#Play.Text", t("Play now"));
+        else ui.set(r + "#Make.Text", t("Play first")).set(r + "#First.Text", t("First song")).set(r + "#First.Visible", first).set(r + "#Make.Visible", !first);
     }
 
     static void newPages() throws IOException {

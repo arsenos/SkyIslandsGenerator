@@ -1,7 +1,11 @@
 {
-  "version": "0.39.0",
+  "version": "0.40.0",
   "en": [
-    "Two music menus: pick your island's first song and playlist for your visitors, and the songs you hear yourself everywhere else (/i music).",
+    "Your own music is in My settings now: our songs and Hytale's side by side. Press Songs to play one right away or to pick your playlist.",
+    "The music is much louder, and it can go louder still: the slider is in My settings.",
+    "Five of our songs have a brand new melody: Gears Turning, Golden Morning, Lantern Night, Midnight Gate and Open Sky.",
+    "The buttons in the menus have more colors, so they are easier to tell apart. Lime green is always music.",
+    "Pick your island's first song and playlist for your visitors (/i music).",
     "The boat ride of the arrival is smoother, and you land on the plaza right after your jump. The World chat is always on.",
     "The chat keeps its frame when you join, and shows the older message at the top too.",
     "The messages in the chat no longer jump when you open it.",
@@ -14,7 +18,11 @@
     "The chat fades away 6 seconds after the last message, until it's gone. A new message or T brings it back. You can switch that off."
   ],
   "fr": [
-    "Deux menus de musique : choisis la première chanson et la liste de ton île pour tes visiteurs, et les chansons que tu entends partout ailleurs (/i music).",
+    "Ta propre musique est maintenant dans Mes réglages : nos chansons et celles de Hytale côte à côte. Appuie sur Chansons pour en jouer une tout de suite ou choisir ta liste.",
+    "La musique est beaucoup plus forte, et elle peut encore monter : le curseur est dans Mes réglages.",
+    "Cinq de nos chansons ont une toute nouvelle mélodie : Gears Turning, Golden Morning, Lantern Night, Midnight Gate et Open Sky.",
+    "Les boutons des menus ont plus de couleurs, pour mieux les reconnaître. Le vert lime, c'est toujours la musique.",
+    "Choisis la première chanson et la liste de ton île pour tes visiteurs (/i music).",
     "Le voyage en bateau de l'arrivée est plus fluide, et tu atterris sur la place juste après ton saut. Le chat Monde est toujours activé.",
     "Le chat garde son cadre quand tu arrives, et montre aussi le message plus ancien en haut.",
     "Les messages du chat ne sautent plus quand tu l'ouvres.",

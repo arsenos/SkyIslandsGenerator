@@ -1,7 +1,7 @@
 $C = "../../Common.ui";
 $S = "SkyStyle.ui";
 
-// Pull #33: the player's own switches: the language, (Pull #51) the way to the chat's own settings, (Pull #42) the music (a slider, and Hytale's own songs, since Pull #49), (Pull #45) the key hints (social/MySettingsPage).
+// Pull #33: the player's own switches: the language, (Pull #51) the way to the chat's own settings, (Pull #42) the music (a slider; the two kinds of songs, since Pull #59), (Pull #45) the key hints (social/MySettingsPage).
 $C.@PageOverlay {}
 
 Group #Frame {
@@ -44,21 +44,11 @@ Group #Frame {
         LayoutMode: Left;
         Anchor: (Left: 18, Right: 12, Top: 9, Height: 46);
         Label #MusicLabel { FlexWeight: 1; Text: "Island music"; Style: (...$S.@RowLabel, FontSize: 19); }
-        FloatSlider #MusicVolume { Anchor: (Width: 288, Height: 12, Left: 14, Right: 18, Top: 17); Style: $S.@ClockSliderStyle; Value: 1.0; Min: 0.0; Max: 1.0; Step: 0.05; }
+        FloatSlider #MusicVolume { Anchor: (Width: 288, Height: 12, Left: 14, Right: 18, Top: 17); Style: $S.@ClockSliderStyle; Value: 0.5; Min: 0.0; Max: 1.0; Step: 0.025; }
         Label #MusicLevel { Anchor: (Width: 62); Text: "100%"; Style: (...$S.@RowLabel, FontSize: 19); }
         $S.@SmallCopperKey #MusicMute { @Text = "Mute"; @Anchor = (Width: 140, Left: 8); }
         $S.@SmallOffKey #MusicMuted { @Text = "Muted"; @Anchor = (Width: 140, Left: 8); Visible: false; }
       }
-    }
-    Group {
-      Anchor: (Height: 92, Bottom: 6);
-      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 92); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
-      Group #HytaleGearOff { Anchor: (Left: 10, Top: 10, Width: 72, Height: 72); Background: "MusicGearOff.png"; }
-      Group #HytaleGearOn { Anchor: (Left: 10, Top: 10, Width: 72, Height: 72); Background: "MusicGearOn.png"; Visible: false; }
-      Label #HytaleLabel { Anchor: (Left: 88, Right: 212, Top: 10, Height: 26); Text: "Hytale's music"; Style: (...$S.@RowLabel, FontSize: 19); }
-      Label #HytaleInfo { Anchor: (Left: 88, Right: 212, Top: 36, Height: 48); Text: "Hytale's own songs while you play, on or off. On an island you hear the music its owner picked."; Style: (...$S.@HintWrapLabel, FontSize: 15); }
-      $S.@SmallGreenKey #HytaleOn { @Text = "Enabled"; @Anchor = (Right: 12, Top: 23, Width: 190); Visible: false; }
-      $S.@SmallOffKey #HytaleOff { @Text = "Disabled"; @Anchor = (Right: 12, Top: 23, Width: 190); }
     }
     Group #PromptsRow {
       Anchor: (Height: 64, Bottom: 6);
@@ -69,6 +59,36 @@ Group #Frame {
         Label #PromptsLabel { FlexWeight: 1; Text: "Key hints"; Style: (...$S.@RowLabel, FontSize: 19); }
         $S.@SmallGreenKey #PromptsOn { @Text = "On"; @Anchor = (Width: 170, Left: 8); }
         $S.@SmallOffKey #PromptsOff { @Text = "Off"; @Anchor = (Width: 170, Left: 8); Visible: false; }
+      }
+    }
+    // Pull #59 (Sam): our songs and Hytale's, side by side; Songs opens the list of that side (music/MusicPage)
+    Group {
+      LayoutMode: Left;
+      Anchor: (Height: 180, Bottom: 6);
+      Group {
+        FlexWeight: 1;
+        Group { Anchor: (Full: 0); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+        Group {
+          LayoutMode: Top;
+          Anchor: (Left: 12, Right: 12, Top: 10, Bottom: 8);
+          Label #IslesTitle { Anchor: (Height: 32); Text: "The Isles Music"; Style: (...$S.@SectionLabel, FontSize: 20, HorizontalAlignment: Center); }
+          Group { LayoutMode: Center; Anchor: (Height: 48); $S.@SmallGreenKey #IslesOn { @Text = "Enabled"; @Anchor = (Width: 200); Visible: true; } $S.@SmallOffKey #IslesOff { @Text = "Disabled"; @Anchor = (Width: 200); Visible: false; } }
+          Label #IslesText { Anchor: (Height: 28, Top: 4); Text: "Play Now/Playlist"; Style: (...$S.@HintLabel, FontSize: 16, HorizontalAlignment: Center); }
+          Group { LayoutMode: Center; Anchor: (Height: 48); $S.@SmallLimeKey #IslesSongs { @Text = "Songs"; @Anchor = (Width: 200); } }
+        }
+      }
+      Group { Anchor: (Width: 10); }
+      Group {
+        FlexWeight: 1;
+        Group { Anchor: (Full: 0); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+        Group {
+          LayoutMode: Top;
+          Anchor: (Left: 12, Right: 12, Top: 10, Bottom: 8);
+          Label #HytaleTitle { Anchor: (Height: 32); Text: "Hytale Music"; Style: (...$S.@SectionLabel, FontSize: 20, HorizontalAlignment: Center); }
+          Group { LayoutMode: Center; Anchor: (Height: 48); $S.@SmallGreenKey #HytaleOn { @Text = "Enabled"; @Anchor = (Width: 200); Visible: false; } $S.@SmallOffKey #HytaleOff { @Text = "Disabled"; @Anchor = (Width: 200); Visible: true; } }
+          Label #HytaleText { Anchor: (Height: 28, Top: 4); Text: "Play Now/Playlist"; Style: (...$S.@HintLabel, FontSize: 16, HorizontalAlignment: Center); }
+          Group { LayoutMode: Center; Anchor: (Height: 48); $S.@SmallLimeKey #HytaleSongs { @Text = "Songs"; @Anchor = (Width: 200); } }
+        }
       }
     }
     Group { FlexWeight: 1; }

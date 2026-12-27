@@ -30,7 +30,7 @@ Group {
       Label #InUse { Anchor: (Full: 0); Style: (...$S.@RowLabel, TextColor: $S.@Teal, HorizontalAlignment: Center); }
       $S.@SmallCopperKey #Use { @Text = "Use"; @Anchor = (Left: 0, Width: 136, Top: 12); }
     }
-    $S.@SmallTealKey #Edit { @Text = "Change"; @Anchor = (Width: 136, Top: 12, Right: 4); }
+    $S.@SmallOrangeKey #Edit { @Text = "Change"; @Anchor = (Width: 136, Top: 12, Right: 4); }
     $S.@SmallRedKey #Delete { @Text = "Delete"; @Anchor = (Width: 152, Top: 12); }
   }
 }

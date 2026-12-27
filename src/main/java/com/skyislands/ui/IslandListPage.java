@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.IslandService;
 import com.skyislands.grid.IslandPlot;
+import com.skyislands.hub.Spots;
 import com.skyislands.vote.VoteService;
 
 import javax.annotation.Nonnull;
@@ -67,7 +68,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
     public static void open(@Nonnull IslandService service, @Nonnull PlayerRef player,
                             @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         IslandListPage page = new IslandListPage(service, player);
-        page.mineTab = !service.registry().findAllByOwner(String.valueOf(player.getUuid())).isEmpty();   // own islands first
+        page.mineTab = !service.registry().findAllByOwner(String.valueOf(player.getUuid())).isEmpty() || !Spots.forAdmins(player).isEmpty();   // own islands first
         IslandMapPage.show(store, ref, page);
     }
 
@@ -109,6 +110,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
                 : Comparator.comparingInt((IslandPlot p) -> -VoteService.votesFor(p.id()))
                         .thenComparing(byName)
                         .thenComparingLong(IslandPlot::createdAtMillis));
+        if (!allTab && mineTab) out.addAll(0, Spots.forAdmins(player));   // Pull #59: the lobby and the market, always on top
         return out;
     }
 
@@ -200,6 +202,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
             String row = "#Rows[" + i + "]";
             cmd.append("#Rows", ROW_UI);
             int votes = VoteService.votesFor(p.id());
+            boolean server = !allTab && mineTab && !p.ownerUuid().equals(me);
             boolean own = p.ownerUuid().equals(me);
             boolean votedHere = p.id().equals(mine);
             // Pull #14: on the All islands tab, the rank in front and your own islands marked
@@ -209,6 +212,19 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
             cmd.set(row + " #Info.Text", com.skyislands.social.Fr.text(player, nice(p.primaryBiome())) + ", " + p.islandWidth() + (fr ? " de large" : " wide"));
             com.skyislands.social.Fr.ui(cmd, player, row + " #Visit.Text", "Visit", row + " #Vote.Text", "Vote", row + " #Delete.Text", "Delete");
             cmd.set(row + " #Votes.Text", String.valueOf(votes));
+            if (server) {   // Pull #59: no votes and no Delete
+                cmd.set(row + " #Name.Text", com.skyislands.social.Fr.text(player, Spots.nameOf(p)));
+                cmd.set(row + " #Info.Text", com.skyislands.social.Fr.text(player, "Server island"));
+                com.skyislands.social.Fr.ui(cmd, player, row + " #Tune.Text", "Island music");
+                cmd.set(row + " #Votes.Text", "");
+                cmd.set(row + " #Vote.Visible", false);
+                cmd.set(row + " #Delete.Visible", false);
+                cmd.set(row + " #Tune.Visible", true);
+                Clock.gear(cmd, row, true);
+                events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Visit", new EventData().append(Data.KEY_ACTION, "go:" + p.id()), false);
+                events.addEventBinding(CustomUIEventBindingType.Activating, row + " #Tune", new EventData().append(Data.KEY_ACTION, "tune:" + p.id()), false);
+                continue;
+            }
             // Pull #23: a green gear while the owner is online, a dark one while away; your own islands stand out
             Clock.gear(cmd, row, Clock.online(p.ownerUuid()));
             cmd.set(row + " #Mine.Visible", own);
@@ -257,6 +273,13 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
         String a = data.action == null ? "" : data.action;
         if (com.skyislands.ui.OpenPages.nav(player, this, a)) return;
         String was = step();
+        if (a.startsWith("go:") || a.startsWith("tune:")) {
+            IslandPlot p = Spots.forAdmin(player, a.substring(a.indexOf(':') + 1));
+            if (p == null) redraw();
+            else if (a.startsWith("tune:")) com.skyislands.music.MusicPage.island(player, p, ref, store);
+            else OpenPages.run(player, player, this, Spots.isOn(Spots.Kind.LOBBY, p) ? "island lobby" : "island market");
+            return;
+        }
         if (a.startsWith("delete:")) {
             pendingDelete = a.substring(7);
             status = "";

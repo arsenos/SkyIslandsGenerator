@@ -211,7 +211,7 @@ public class NextMenuTest {
         // Pull #34: Sam's other wishes that can be read from the files
         String set = Files.readString(ui.resolve("IslandSettingsPage.ui")), menuJava = Files.readString(Path.of("src/main/java/com/skyislands/command/IslandMenuPage.java"));
         check(!set.contains("#TabVisitors") && !set.contains("#TabName"), "Visitors and Change name aren't tabs of the permissions menu");
-        check(menuUi.contains("@SmallBlueKey #Info") && menuUi.contains("@SmallPinkKey #Log") && menuUi.contains("#TabGear5") && !menuUi.contains("#Spots"), "blue and pink keys, the sixth gear, no lobby spots in Explore");
+        check(menuUi.contains("@SmallIceKey #Info") && menuUi.contains("@SmallPinkKey #Log") && menuUi.contains("#TabGear5") && !menuUi.contains("#Spots"), "ice and pink keys, the sixth gear, no lobby spots in Explore");
         check(menuJava.contains("LAST.getOrDefault(player.getPacketHandler(), EXPLORE)"), "/i opens on Explore, then on the last gear");
         // Pull #35: the game only fills in what is typed for a key that starts with an @; without it four boxes sent their own name
         List<String> plain = new ArrayList<>();

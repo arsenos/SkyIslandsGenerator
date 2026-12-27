@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.IslandService;
 import com.skyislands.grid.IslandPlot;
 import com.skyislands.grid.IslandRegistry;
+import com.skyislands.hub.Spots;
 import com.skyislands.social.Fr;
 import com.skyislands.social.Visits;
 
@@ -90,6 +91,16 @@ public final class MyIslandsPage extends InteractiveCustomUIPage<MyIslandsPage.D
         cmd.set("#StatusText.Text", status.isEmpty() ? "" : t(status));
         cmd.clear("#Rows");
         int i = 0;
+        for (IslandPlot p : Spots.forAdmins(player)) {   // Pull #59: no Delete here
+            String row = "#Rows[" + i++ + "]";
+            cmd.append("#Rows", "Pages/SkyIslands/ServerIslandRow.ui");
+            cmd.set(row + " #Name.Text", t(Spots.nameOf(p)));
+            cmd.set(row + " #Info.Text", t("Server island"));
+            Fr.ui(cmd, player, row + " #Go.Text", "Visit", row + " #Tune.Text", "Island music");
+            Clock.gear(cmd, row, true);
+            bind(events, row + " #Go", "go:" + p.id());
+            bind(events, row + " #Tune", "tune:" + p.id());
+        }
         for (IslandPlot p : all) {
             String row = "#Rows[" + i++ + "]";
             cmd.append("#Rows", ROW_UI);
@@ -124,6 +135,13 @@ public final class MyIslandsPage extends InteractiveCustomUIPage<MyIslandsPage.D
             return;
         }
         if (OpenPages.nav(player, this, a)) return;
+        if (a.startsWith("go:") || a.startsWith("tune:")) {
+            IslandPlot p = Spots.forAdmin(player, a.substring(a.indexOf(':') + 1));
+            if (p == null) redraw();
+            else if (a.startsWith("tune:")) com.skyislands.music.MusicPage.island(player, p, ref, store);
+            else OpenPages.run(player, player, this, Spots.isOn(Spots.Kind.LOBBY, p) ? "island lobby" : "island market");
+            return;
+        }
         if (!a.startsWith("delete:")) return;
         IslandPlot plot = byId(a.substring("delete:".length()));
         if (plot == null) {

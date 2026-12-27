@@ -51,7 +51,7 @@ public final class IslandMusic {
     private static final Map<UUID, Integer> FILM = new ConcurrentHashMap<>();
     /** Pull #42: the sound category of all our songs. Each player gets it with a volume of their own. */
     static final String CATEGORY = "AudioCat_SkyIslands_Songs";
-    /** The volume each player's game has now. Nobody here: 100. */
+    /** The volume each player's game has now. Nobody here: {@link Loudness#NORMAL}, as in the file. */
     private static final Map<UUID, Sent> LEVELS = new ConcurrentHashMap<>();
 
     /** Pull #43: our own songs take turns, for each player apart. */
@@ -243,8 +243,7 @@ public final class IslandMusic {
 
     private static Turns.Track turn(PlayerRef p, World w) {
         IslandPlot plot = IslandService.isSkyWorld(w) ? Chat.islandUnder(p) : null;
-        Mine mine = TURNS.compute(p.getUuid(), (id, old) -> old != null && old.player() == p ? old : new Mine(p, new Turns()));
-        return mine.turns().now(plot == null ? pool(choice(p), songs(MusicChoice.Side.ISLES)) : pool(playlist(plot), songs(plot, MusicChoice.Side.ISLES)), plot == null ? null : first(plot), plot == null ? "" : plot.id(), System.currentTimeMillis());
+        return turns(p).now(plot == null ? pool(choice(p), songs(MusicChoice.Side.ISLES)) : pool(playlist(plot), songs(plot, MusicChoice.Side.ISLES)), plot == null ? null : first(plot), plot == null ? "" : plot.id(), System.currentTimeMillis());
     }
 
     /** The first song of this island, or null. */
@@ -327,21 +326,35 @@ public final class IslandMusic {
         return d.music;
     }
 
-    /** Pull #49: the switch for Hytale's music, the same one in My settings and in the music menu. */
-    public static boolean hytale(@Nonnull PlayerRef p) {
-        return choice(p).on(MusicChoice.Side.HYTALE);
+    /** The switches in My settings: whether this player hears these songs away from islands. */
+    public static boolean on(@Nonnull PlayerRef p, @Nonnull MusicChoice.Side side) {
+        return choice(p).on(side);
     }
 
     /** World thread. */
-    public static void hytale(@Nonnull PlayerRef p, @Nonnull World w, boolean on) {
-        side(p, w, MusicChoice.Side.HYTALE, on);
-    }
-
-    /** World thread: the switch under one of the two headings. */
-    static void side(@Nonnull PlayerRef p, @Nonnull World w, @Nonnull MusicChoice.Side side, boolean on) {
+    public static void side(@Nonnull PlayerRef p, @Nonnull World w, @Nonnull MusicChoice.Side side, boolean on) {
         choice(p).set(side, on, songs(side));
+        if (!on) for (String song : songs(side)) unask(p, song);
         SocialStore.savePlayers();
         hear(p, w);
+    }
+
+    /** World thread. Pull #59: Play now, for this player only. False while their music is muted. */
+    static boolean playNow(@Nonnull PlayerRef p, @Nonnull World w, @Nonnull String song) {
+        if (side(song) == null || muted(p)) return false;
+        LISTEN.remove(p.getUuid());
+        turns(p).ask(track(song), System.currentTimeMillis());
+        hear(p, w);
+        return true;
+    }
+
+    private static void unask(PlayerRef p, String song) {
+        Mine m = TURNS.get(p.getUuid());
+        if (m != null) m.turns().unask(song);
+    }
+
+    private static Turns turns(PlayerRef p) {
+        return TURNS.compute(p.getUuid(), (id, old) -> old != null && old.player() == p ? old : new Mine(p, new Turns())).turns();
     }
 
     /** World thread: one song on or off for this player. */
@@ -349,6 +362,7 @@ public final class IslandMusic {
         MusicChoice.Side side = side(song);
         if (side == null) return;
         choice(p).set(side, song, on, songs(side));
+        if (!on) unask(p, song);
         SocialStore.savePlayers();
         hear(p, w);
     }
@@ -401,7 +415,7 @@ public final class IslandMusic {
     @Nonnull
     public static String rehearse() {
         StringBuilder s = new StringBuilder("Music volume, " + list().size() + " songs:");
-        for (int p : new int[]{0, 25, 50, 75, 100}) {
+        for (int p : new int[]{0, 50, 100, 150, 200}) {
             UpdateAudioCategories packet = volume(p);
             if (packet == null) return "Music volume: the category " + CATEGORY + " is missing";
             s.append(String.format(java.util.Locale.ROOT, " %d%% = %.2f", p, packet.categories.values().iterator().next().volume));

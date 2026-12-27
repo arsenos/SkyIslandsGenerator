@@ -648,8 +648,12 @@ public class ClockworkArt {
             save(key(19, keys[i], s, true), "KeySmall" + names[i] + states[s] + "@2x", 4);
             save(key(19, keys[i], s, true, false), "KeyStep" + names[i] + states[s] + "@2x", 4);
         }
-        int[][] small = {{0x1F55C4, 0x8FC0FF, 0x0E2A66}, {0xB83A8C, 0xFFA6DC, 0x5A1744}};   // Pull #34, only small: blue and pink
-        for (int i = 0; i < 2; i++) for (int s = 0; s < 3; s++) save(key(19, small[i], s, true), "KeySmall" + (i == 0 ? "Blue" : "Pink") + states[s] + "@2x", 4);
+        int[][] small = {{0x1F55C4, 0x8FC0FF, 0x0E2A66}, {0xB83A8C, 0xFFA6DC, 0x5A1744}, {0xFF7A33, 0xFFC79E, 0x8A3208}, {0xA9C6F2, 0xF2F8FF, 0x4A6496}, {0x9BD62E, 0xE2FF9E, 0x47700F}};   // Pull #34: blue and pink; Pull #59: orange, ice, lime (music). Blue and orange also big
+        String[] smallNames = {"Blue", "Pink", "Orange", "Ice", "Lime"};
+        for (int i = 0; i < small.length; i++) for (int s = 0; s < 3; s++) {
+            save(key(19, small[i], s, true), "KeySmall" + smallNames[i] + states[s] + "@2x", 4);
+            if (i == 0 || i == 2) save(key(26, small[i], s, false), "Key" + smallNames[i] + states[s] + "@2x", 4);
+        }
         save(key(26, KEY_GRAY, 3, false), "KeyLocked@2x", 4);
         save(key(19, KEY_GRAY, 3, true), "KeySmallLocked@2x", 4);
         save(key(19, KEY_GRAY, 3, true, false), "KeyStepLocked@2x", 4);
