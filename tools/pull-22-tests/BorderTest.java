@@ -186,7 +186,12 @@ public class BorderTest {
         try (var s = Files.list(Path.of("src/main/resources/Server/InputActions"))) {
             for (Path p : s.toList()) {
                 files++;
-                keys.add(JsonParser.parseString(Files.readString(p)).getAsJsonObject().get("Keycode").getAsString());
+                var o = JsonParser.parseString(Files.readString(p)).getAsJsonObject();
+                String k = (o.has("Keycode") ? o.get("Keycode") : o.get("Scancode")).getAsString();
+                com.hypixel.hytale.protocol.InputKey.valueOf(k);   // one Hytale knows, or this throws
+                keys.add((o.has("Ctrl") ? "Ctrl+" : "") + k);
+                for (String l : new String[]{"en-US", "fr-FR"}) for (String w : new String[]{"Name", "Description"})
+                    if (!Files.readString(Path.of("src/main/resources/Server/Languages/" + l + "/skyislands.lang")).contains("\n" + o.get(w).getAsString().replaceFirst("^skyislands\\.", "") + " = ")) keys.remove((o.has("Ctrl") ? "Ctrl+" : "") + k);
             }
         }
         check(keys.size() == files, files + " keys of ours, no two on the same one " + keys);

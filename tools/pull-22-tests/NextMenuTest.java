@@ -124,6 +124,8 @@ public class NextMenuTest {
                     String base = id.replaceAll("(On|Red)$", ""), stem = base.replaceAll("\\d+$", "");
                     boolean named = src.contains("#" + id + "\"") || src.contains("#" + base + "\"") || !stem.equals(base) && src.contains("#" + stem + "\"")
                             || src.contains("\"" + Character.toLowerCase(id.charAt(0)) + id.substring(1) + "\"");
+                    if (!named && name.equals("ChatWindow")) for (var tab : com.skyislands.social.ChatTab.values()) named |= id.endsWith(tab.id()) && src.contains("\"#" + id.substring(0, id.length() - tab.id().length()) + "\" + t.id()");   // Pull #49: one key for each tab
+                    named |= src.contains(" #" + id + ".Text\"");   // a gray key that only shows its word
                     if (!named) dead.add(name + " #" + id);
                 }
                 if (!t.contains("$S.@Frame {}") || name.equals("AskWindow")) continue;   // Pull #33: a window over a page, with its own No

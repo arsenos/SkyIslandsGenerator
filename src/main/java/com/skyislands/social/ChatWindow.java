@@ -221,7 +221,7 @@ public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
     /** What the empty box says. */
     private String write() {
         PlayerRef to = view == ChatTab.PSST ? ChatTabs.partner(player) : null;
-        return Fr.text(player, view == ChatTab.PSST ? to == null ? "Name, then your message..." : "Message " + to.getUsername() + "..." : "Message " + view.label + "...");
+        return Fr.text(player, view == ChatTab.PSST ? to == null ? "Name, then your message..." : "Write to " + to.getUsername() + "..." : "Message " + view.label + "...");
     }
 
     private String help(@Nullable String english) {

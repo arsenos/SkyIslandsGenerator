@@ -78,7 +78,7 @@ public final class ChatKeys {
             setPermissionGroup(GameMode.Adventure);
             MultiWord.addTo(this, "Open the chat window on a tab", "tab", 1, (ctx, store, ref, player, world, text) -> {
                 ChatTab t = ChatTab.named(text);
-                if (t == null || t == ChatTab.ADMIN && !ChatTabs.staff(player)) player.sendMessage(Tone.NO.raw(player, "The tabs are fr, en, party, island, psst and world."));
+                if (t == null || t == ChatTab.ADMIN && !ChatTabs.staff(player)) player.sendMessage(Tone.NO.raw(player, "There's no tab with that name."));
                 else ChatWindow.open(player, ref, store, t);
             });
         }
@@ -91,7 +91,7 @@ public final class ChatKeys {
 
     /** /dm name message: a private message (Sam's list of names for it). /dm alone opens the PSST! tab. */
     public static final class DmCmd extends AbstractPlayerCommand {
-        static final String[] NAMES = {"pst", "psst", "psst!", "whisper", "tell", "msg", "pv", "hey", "mp", "prive", "privé", "shh", "coucou", "allo", "allô", "chut", "murmure", "chuchoter", "hé", "he"};
+        static final String[] NAMES = {"pst", "psst", "psst!", "whisper", "tell", "pv", "hey", "mp", "prive", "privé", "shh", "coucou", "allo", "allô", "chut", "murmure", "chuchoter", "hé", "he"};
 
         public DmCmd() {
             super("dm", "Write to one player: /dm <name> <message> / Écrire à un seul joueur");
