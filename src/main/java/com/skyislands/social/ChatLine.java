@@ -31,7 +31,7 @@ import java.util.logging.Level;
 
 /**
  * Pull #51 (Sam: "Replace the normal chat with this chat BY DEFAULT for everyone"): the chat as it stands on the screen, in place of Hytale's. A layer takes no clicks,
- * so Enter opens {@link ChatWindow}, which looks the same and lies in the same place; meanwhile this one steps aside. It shows the newest messages that fit.
+ * so T opens {@link ChatWindow}, which looks the same and lies in the same place; meanwhile this one steps aside. It shows the newest messages that fit.
  *
  * <p>"Auto-hide chat" (on until a player turns it off): {@link #FULL_MS} after the last message everything goes 75% see-through, never away. The game can't make a whole
  * layer see-through, so there are two files, ChatHud.ui and ChatHudFaint.ui with every color at a quarter.
@@ -193,7 +193,7 @@ final class ChatLine {
             cmd.append(ChatRows.UI + (now.faint ? "ChatHudFaint.ui" : "ChatHud.ui"));
             now.look.draw(cmd);
             Fr.ui(cmd, getPlayerRef(), "#Send.Text", "Send");
-            cmd.set("#Write.Text", Fr.text(getPlayerRef(), now.mode == ChatMode.HYTALE ? "Enter: write. The key left of Enter: the tabs" : "Press Enter to write"));
+            cmd.set("#Write.Text", Fr.text(getPlayerRef(), now.mode == ChatMode.HYTALE ? "Enter: write. The key left of Enter: the tabs" : "Press T to write"));
             fill(cmd);
         }
 

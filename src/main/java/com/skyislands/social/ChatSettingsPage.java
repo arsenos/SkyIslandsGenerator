@@ -60,14 +60,14 @@ public final class ChatSettingsPage extends InteractiveCustomUIPage<ChatSettings
                 "#TalkLabel.Text", "I talk in", "#TalkInfo.Text", "Other chats: the gold button in the chat",
                 "#TextLabel.Text", "Text size", "#DarkLabel.Text", "Dark background", "#DarkInfo.Text", "How much you see through the chat",
                 "#AutoHideLabel.Text", "Auto-hide chat", "#AutoHideInfo.Text", "75% see-through, 10 seconds after a message", "#SoundLabel.Text", "Sound for a new Psst!",
-                "#Normal.Text", "Normal settings", "#AutoHideOn.Text", "Yes", "#AutoHideOff.Text", "No", "#SoundOn.Text", "Yes", "#SoundOff.Text", "No");
+                "#Normal.Text", "Normal settings", "#EnterKey.Text", "Enter key", "#AutoHideOn.Text", "Yes", "#AutoHideOff.Text", "No", "#SoundOn.Text", "Yes", "#SoundOff.Text", "No");
         OpenPages.keys(cmd, events, player);
         for (ChatTab t : ChatTab.values()) {   // each key says what the player wants: one press may come twice
             bind(events, "#Off" + t.id(), "on-" + t.name());
             bind(events, "#On" + t.id(), "off-" + t.name());
         }
         String[] keys = {"#TalkFr", "talk-fr", "#TalkEn", "talk-en", "#TextSmall", "text-0", "#TextNormal", "text-1", "#TextBig", "text-2", "#Lighter", "lighter", "#Darker", "darker",
-                "#AutoHideOn", "hide-off", "#AutoHideOff", "hide-on", "#SoundOn", "sound-off", "#SoundOff", "sound-on", "#Normal", "normal"};
+                "#AutoHideOn", "hide-off", "#AutoHideOff", "hide-on", "#SoundOn", "sound-off", "#SoundOff", "sound-on", "#Normal", "normal", "#EnterKey", "enter-key"};
         for (int i = 0; i < keys.length; i += 2) bind(events, keys[i], keys[i + 1]);
         fill(cmd);
     }
@@ -103,6 +103,10 @@ public final class ChatSettingsPage extends InteractiveCustomUIPage<ChatSettings
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
         if (OpenPages.nav(player, this, a)) return;
+        if (a.equals("enter-key")) {   // Pull #52: how to open the chat with Enter
+            OpenPages.show(store, ref, new ChatKeyPage(player));
+            return;
+        }
         long now = System.currentTimeMillis();
         if (a.equals(pressed) && now - pressedAt < TWICE_MS) return;
         pressed = a;
@@ -119,7 +123,7 @@ public final class ChatSettingsPage extends InteractiveCustomUIPage<ChatSettings
             case "lighter", "darker" -> d.chatDark = Math.clamp(ChatRows.Look.of(id).dark() + (a.equals("darker") ? 10 : -10), 0, 100);
             case "hide-on", "hide-off" -> {
                 d.chatFull = a.equals("hide-off");
-                said = d.chatFull ? "The chat always stays full." : "The chat goes see-through when nobody writes. A new message or Enter brings it back.";
+                said = d.chatFull ? "The chat always stays full." : "The chat goes see-through when nobody writes. A new message or T brings it back.";
             }
             case "sound-on", "sound-off" -> d.psstQuiet = a.equals("sound-off");
             case "normal" -> {

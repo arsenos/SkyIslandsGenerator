@@ -32,7 +32,7 @@ public final class ChatAdminCommand extends CommandBase {
             SocialConfig.save();
         }
         ctx.sendMessage(Fr.raw(ctx, switch (ChatMode.now()) {
-            case OURS -> "Everybody has our chat. Enter opens it, ready to type.";
+            case OURS -> "Everybody has our chat. T opens it, ready to type.";
             case HYTALE -> "Our chat shows the messages, and Enter opens Hytale's box to write. The key left of Enter (\\) frees the mouse for our tabs.";
             case NORMAL -> "Everybody has Hytale's own chat. Ours only opens with /chatbox or the key left of Enter (\\).";
         }));

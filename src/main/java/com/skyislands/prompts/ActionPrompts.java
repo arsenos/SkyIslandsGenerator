@@ -211,7 +211,7 @@ public final class ActionPrompts {
             cmd.append("Pages/SkyIslands/ActionPromptsHud.ui");
             Fr.ui(cmd, getPlayerRef(), "#TextGlider.Text", "Open the glider", "#TextOff.Text", "Step off", "#TextCard.Text", "See their card", "#TextSwim.Text", "Swim up",
                     "#TextTests.Text", "Testing Checklist", "#TextMake.Text", "Make your island", "#TextMenu.Text", "Menu", "#TextBag.Text", "Inventory", "#TextMap.Text", "Map", "#TextChat.Text", "Chat",
-                    "#KeyChat.Text", "Enter", "#KeySwim.Text", "Space", "#KeyBag.Text", "Tab", "#KeyTests.Text", "F10");
+                    "#KeyChat.Text", com.skyislands.social.ChatMode.now() == com.skyislands.social.ChatMode.OURS ? "T" : "Enter", "#KeySwim.Text", "Space", "#KeyBag.Text", "Tab", "#KeyTests.Text", "F10");
             lines(cmd);
         }
 

@@ -1616,11 +1616,11 @@
      "icon": "🗂️",
      "en": {
       "name": "Chat window",
-      "text": "Our own chat, always at the bottom left. Press Enter to write. Turn each tab on or off, scroll back, make it taller or wider. It turns see-through when nobody writes."
+      "text": "Our own chat, always at the bottom left. Press T to write. Turn each tab on or off, scroll back, make it taller or wider. It turns see-through when nobody writes."
      },
      "fr": {
       "name": "Fenêtre du chat",
-      "text": "Notre propre chat, toujours en bas à gauche. Appuie sur Entrée pour écrire. Active chaque onglet ou non, remonte dans les messages, agrandis-le. Il devient transparent quand personne n'écrit."
+      "text": "Notre propre chat, toujours en bas à gauche. Appuie sur T pour écrire. Active chaque onglet ou non, remonte dans les messages, agrandis-le. Il devient transparent quand personne n'écrit."
      },
      "since": "0.37.0",
      "state": "ok"
