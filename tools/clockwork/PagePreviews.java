@@ -631,7 +631,7 @@ public class PagePreviews {
     /** Pull #51: the chat: open, on the screen, see-through, the smallest and the biggest, and its settings. */
     static void chat() throws IOException {
         for (int[] c : new int[][]{{2, 1, 1, 70, 0}, {0, 0, 0, 100, 0}, {4, 4, 2, 30, 0}, {2, 1, 1, 70, 1}, {2, 1, 1, 70, 2}, {3, 2, 1, 0, 0}}) {
-            String file = c[4] == 0 ? "ChatWindow" : c[4] == 1 ? "ChatHud" : "ChatHudFade10";
+            String file = c[4] == 0 ? "ChatWindow" : c[4] == 1 ? "ChatHud" : "ChatHudFade25";
             open(file);
             int w = c[0], h = c[1], font = new int[]{13, 15, 18}[c[2]], wide = com.skyislands.social.ChatSize.rowsWide(w), high = com.skyislands.social.ChatSize.rowsHigh(h);
             int[] up = com.skyislands.social.ChatSize.up(w), side = com.skyislands.social.ChatSize.side(w, h);
@@ -667,7 +667,7 @@ public class PagePreviews {
                 from = i;
             }
             for (int i = from; i < l.length; i++) {
-                String r = row("#Rows", i - from, "ChatRow" + font + (c[4] == 2 ? "Fade10" : ""));
+                String r = row("#Rows", i - from, "ChatRow" + font + (c[4] == 2 ? "Fade25" : ""));
                 double line = font * 7 / 5;
                 ui.set("#Rows[" + (i - from) + "].Anchor", Map.of("Height", (double) tall[i], "Bottom", 3.0));
                 if (c[3] > 0) ui.set(r + "#Back" + (c[3] <= 30 ? 1 : c[3] <= 60 ? 2 : 3) + ".Visible", true);

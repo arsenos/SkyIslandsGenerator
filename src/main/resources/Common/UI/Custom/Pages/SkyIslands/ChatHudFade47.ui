@@ -1,0 +1,496 @@
+// Written by tools/clockwork/ChatArt.java (Pull #51): change it there, not here.
+// The chat as it stands on the screen (social/ChatLine). A layer takes no clicks: T opens ChatWindow.ui, which looks the same. Plain colors only: pictures here showed pieces of other pictures (Sam, Dec 26).
+$S = "SkyStyle.ui";
+@TabText = LabelStyle(FontName: "Secondary", FontSize: 13, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 7);
+
+Group #Chat {
+  Anchor: (Left: 16, Bottom: 76, Width: 697, Height: 317);
+  Group #ChatFrame {
+    Anchor: (Left: 24, Right: 12, Top: 12, Bottom: 14);
+    Group #Dark1 { Anchor: (Full: 3); Background: #0A0B28(0.006); Visible: false; }
+    Group #Dark2 { Anchor: (Full: 3); Background: #0A0B28(0.012); Visible: false; }
+    Group #Dark3 { Anchor: (Full: 3); Background: #0A0B28(0.018); Visible: false; }
+    Group #Dark4 { Anchor: (Full: 3); Background: #0A0B28(0.024); Visible: false; }
+    Group #Dark5 { Anchor: (Full: 3); Background: #0A0B28(0.030); Visible: false; }
+    Group #Dark6 { Anchor: (Full: 3); Background: #0A0B28(0.036); Visible: false; }
+    Group #Dark7 { Anchor: (Full: 3); Background: #0A0B28(0.042); }
+    Group #Dark8 { Anchor: (Full: 3); Background: #0A0B28(0.048); Visible: false; }
+    Group #Dark9 { Anchor: (Full: 3); Background: #0A0B28(0.054); Visible: false; }
+    Group #Dark10 { Anchor: (Full: 3); Background: #0A0B28(0.060); Visible: false; }
+    Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 1); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 1); Background: #D9A441(0.060); }
+    Group { Anchor: (Top: 1, Bottom: 1, Left: 0, Width: 1); Background: #D9A441(0.060); }
+    Group { Anchor: (Top: 1, Bottom: 1, Right: 0, Width: 1); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 1, Right: 1, Top: 1, Height: 1); Background: #FFD773(0.060); }
+    Group { Anchor: (Left: 1, Right: 1, Bottom: 1, Height: 1); Background: #FFD773(0.060); }
+    Group { Anchor: (Top: 2, Bottom: 2, Left: 1, Width: 1); Background: #FFD773(0.060); }
+    Group { Anchor: (Top: 2, Bottom: 2, Right: 1, Width: 1); Background: #FFD773(0.060); }
+    Group { Anchor: (Left: 2, Right: 2, Top: 2, Height: 1); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 1); Background: #D9A441(0.060); }
+    Group { Anchor: (Top: 3, Bottom: 3, Left: 2, Width: 1); Background: #D9A441(0.060); }
+    Group { Anchor: (Top: 3, Bottom: 3, Right: 2, Width: 1); Background: #D9A441(0.060); }
+    Group {
+      LayoutMode: Top;
+      Anchor: (Left: 11, Right: 9, Top: 12, Bottom: 48);
+      Group #Tabs {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 6);
+        Group #TabFr {
+          FlexWeight: 1;
+          Group #OffFrTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); }
+            Group { Anchor: (Full: 2); Background: #191642(0.060); }
+            Group #OffGemFr { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C(0.060); } }
+            Label #OffTextFr { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "FR"; Style: (...@TabText, TextColor: #8782B8(0.060)); }
+          }
+          Group #OnFrTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Visible: false;
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Top: 2, Bottom: 7); Background: #33258A(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #3F7BFF(0.060); }
+            Group #OnGemFr { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #8FC7FF(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #8FC7FF(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #8FC7FF(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #8FC7FF(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #8FC7FF(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #23489E(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #23489E(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #23489E(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #23489E(0.060); } }
+            Label #OnTextFr { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "FR"; Style: (...@TabText, TextColor: #FFFFFF(0.060)); }
+          }
+        }
+        Group #TabEn {
+          FlexWeight: 1;
+          Group #OffEnTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); }
+            Group { Anchor: (Full: 2); Background: #191642(0.060); }
+            Group #OffGemEn { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C(0.060); } }
+            Label #OffTextEn { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "EN"; Style: (...@TabText, TextColor: #8782B8(0.060)); }
+          }
+          Group #OnEnTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Visible: false;
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Top: 2, Bottom: 7); Background: #33258A(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #E8A92F(0.060); }
+            Group #OnGemEn { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #FFE39A(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #FFE39A(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #E8A92F(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #FFE39A(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #E8A92F(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #E8A92F(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #FFE39A(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #E8A92F(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #E8A92F(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #FFE39A(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #E8A92F(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #E8A92F(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #E8A92F(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #8A5312(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #8A5312(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #8A5312(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #8A5312(0.060); } }
+            Label #OnTextEn { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "EN"; Style: (...@TabText, TextColor: #FFFFFF(0.060)); }
+          }
+        }
+        Group #TabParty {
+          FlexWeight: 1;
+          Group #OffPartyTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); }
+            Group { Anchor: (Full: 2); Background: #191642(0.060); }
+            Group #OffGemParty { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C(0.060); } }
+            Label #OffTextParty { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "PARTY"; Style: (...@TabText, TextColor: #8782B8(0.060)); }
+          }
+          Group #OnPartyTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Visible: false;
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Top: 2, Bottom: 7); Background: #33258A(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #2FB6C4(0.060); }
+            Group #OnGemParty { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #9CF1F3(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #9CF1F3(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #9CF1F3(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #9CF1F3(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #9CF1F3(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #146B78(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #146B78(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #146B78(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #146B78(0.060); } }
+            Label #OnTextParty { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "PARTY"; Style: (...@TabText, TextColor: #FFFFFF(0.060)); }
+          }
+        }
+        Group #TabIsland {
+          FlexWeight: 1;
+          Group #OffIslandTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); }
+            Group { Anchor: (Full: 2); Background: #191642(0.060); }
+            Group #OffGemIsland { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C(0.060); } }
+            Label #OffTextIsland { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "ISLAND"; Style: (...@TabText, TextColor: #8782B8(0.060)); }
+          }
+          Group #OnIslandTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Visible: false;
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Top: 2, Bottom: 7); Background: #33258A(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #3DAA5A(0.060); }
+            Group #OnGemIsland { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #A8F59A(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #A8F59A(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #A8F59A(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #A8F59A(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #A8F59A(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #1C6A35(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #1C6A35(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #1C6A35(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #1C6A35(0.060); } }
+            Label #OnTextIsland { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "ISLAND"; Style: (...@TabText, TextColor: #FFFFFF(0.060)); }
+          }
+        }
+        Group #TabPsst {
+          FlexWeight: 1;
+          Group #OffPsstTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); }
+            Group { Anchor: (Full: 2); Background: #191642(0.060); }
+            Group #OffGemPsst { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C(0.060); } }
+            Label #OffTextPsst { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "PSST!"; Style: (...@TabText, TextColor: #8782B8(0.060)); }
+          }
+          Group #OnPsstTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Visible: false;
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Top: 2, Bottom: 7); Background: #33258A(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #9B6BFF(0.060); }
+            Group #OnGemPsst { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #D3B4FF(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #D3B4FF(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #D3B4FF(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #D3B4FF(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #D3B4FF(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #4B2A9E(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #4B2A9E(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #4B2A9E(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #4B2A9E(0.060); } }
+            Label #OnTextPsst { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "PSST!"; Style: (...@TabText, TextColor: #FFFFFF(0.060)); }
+          }
+        }
+        Group #TabWorld {
+          FlexWeight: 1;
+          Group #OffWorldTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); }
+            Group { Anchor: (Full: 2); Background: #191642(0.060); }
+            Group #OffGemWorld { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C(0.060); } }
+            Label #OffTextWorld { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "WORLD"; Style: (...@TabText, TextColor: #8782B8(0.060)); }
+          }
+          Group #OnWorldTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Visible: false;
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Top: 2, Bottom: 7); Background: #33258A(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #E07B3A(0.060); }
+            Group #OnGemWorld { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #FFC79A(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #FFC79A(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #E07B3A(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #FFC79A(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #E07B3A(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #E07B3A(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #FFC79A(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #E07B3A(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #E07B3A(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #FFC79A(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #E07B3A(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #E07B3A(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #E07B3A(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #8A3F12(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #8A3F12(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #8A3F12(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #8A3F12(0.060); } }
+            Label #OnTextWorld { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "WORLD"; Style: (...@TabText, TextColor: #FFFFFF(0.060)); }
+          }
+        }
+        Group #TabAdmin {
+          FlexWeight: 1;
+          Group #OffAdminTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #3F3A6E(0.060); }
+            Group { Anchor: (Full: 2); Background: #191642(0.060); }
+            Group #OffGemAdmin { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C(0.060); } }
+            Label #OffTextAdmin { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "ADMIN"; Style: (...@TabText, TextColor: #8782B8(0.060)); }
+          }
+          Group #OnAdminTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Visible: false;
+            Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Top: 2, Bottom: 7); Background: #33258A(0.060); }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #C4703A(0.060); }
+            Group #OnGemAdmin { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #F0A878(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #F0A878(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #C4703A(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #F0A878(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #C4703A(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #C4703A(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #F0A878(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #C4703A(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #C4703A(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #F0A878(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #C4703A(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #C4703A(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #C4703A(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #6E3A1E(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #6E3A1E(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #6E3A1E(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #6E3A1E(0.060); } }
+            Label #OnTextAdmin { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "ADMIN"; Style: (...@TabText, TextColor: #FFFFFF(0.060)); }
+          }
+        }
+      }
+      Group #Rows { LayoutMode: Top; FlexWeight: 1; Anchor: (Right: 21); }
+      Label #Said { Anchor: (Height: 20); Style: (...$S.@HintLabel, FontSize: 13, TextColor: #FFE39A(0.060), ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+    }
+    Group {
+      LayoutMode: Left;
+      Anchor: (Left: 46, Right: 13, Bottom: 4, Height: 46);
+      Group #TalkKey {
+        Anchor: (Width: 92, Height: 32, Top: 7);
+        Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #F6E3A8(0.060); }
+        Group { Anchor: (Full: 2); Background: #E8A92F(0.060); }
+        Group #GemFr { Anchor: (Left: 8, Top: 12, Width: 9, Height: 9); Visible: false; Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #8FC7FF(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #8FC7FF(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #8FC7FF(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #8FC7FF(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #8FC7FF(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F7BFF(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #23489E(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #23489E(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #23489E(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #23489E(0.060); } }
+        Group #GemEn { Anchor: (Left: 8, Top: 12, Width: 9, Height: 9); Visible: false; Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #FFE39A(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #FFE39A(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #E8A92F(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #FFE39A(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #E8A92F(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #E8A92F(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #FFE39A(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #E8A92F(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #E8A92F(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #FFE39A(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #E8A92F(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #E8A92F(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #E8A92F(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #8A5312(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #8A5312(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #8A5312(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #8A5312(0.060); } }
+        Group #GemParty { Anchor: (Left: 8, Top: 12, Width: 9, Height: 9); Visible: false; Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #9CF1F3(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #9CF1F3(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #9CF1F3(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #9CF1F3(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #9CF1F3(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #2FB6C4(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #146B78(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #146B78(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #146B78(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #146B78(0.060); } }
+        Group #GemIsland { Anchor: (Left: 8, Top: 12, Width: 9, Height: 9); Visible: false; Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #A8F59A(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #A8F59A(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #A8F59A(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #A8F59A(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #A8F59A(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3DAA5A(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #1C6A35(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #1C6A35(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #1C6A35(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #1C6A35(0.060); } }
+        Group #GemPsst { Anchor: (Left: 8, Top: 12, Width: 9, Height: 9); Visible: false; Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #D3B4FF(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #D3B4FF(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #D3B4FF(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #D3B4FF(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #D3B4FF(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #9B6BFF(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #4B2A9E(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #4B2A9E(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #4B2A9E(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #4B2A9E(0.060); } }
+        Group #GemWorld { Anchor: (Left: 8, Top: 12, Width: 9, Height: 9); Visible: false; Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #FFC79A(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #FFC79A(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #E07B3A(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #FFC79A(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #E07B3A(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #E07B3A(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #FFC79A(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #E07B3A(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #E07B3A(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #FFC79A(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #E07B3A(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #E07B3A(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #E07B3A(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #8A3F12(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #8A3F12(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #8A3F12(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #8A3F12(0.060); } }
+        Group #GemAdmin { Anchor: (Left: 8, Top: 12, Width: 9, Height: 9); Visible: false; Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #F0A878(0.060); } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #F0A878(0.060); } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #C4703A(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #F0A878(0.060); } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #C4703A(0.060); } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #C4703A(0.060); } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #F0A878(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #C4703A(0.060); } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #C4703A(0.060); } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #F0A878(0.060); } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #C4703A(0.060); } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #C4703A(0.060); } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #C4703A(0.060); } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #6E3A1E(0.060); } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #6E3A1E(0.060); } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #6E3A1E(0.060); } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #6E3A1E(0.060); } }
+        Label #TalkText { Anchor: (Left: 19, Right: 20, Top: 0, Height: 32); Style: (...@TabText, TextColor: #3A240A(0.060)); }
+        Group { Anchor: (Right: 7, Top: 14, Width: 11, Height: 6); Group { Anchor: (Left: 0, Top: 0, Width: 11, Height: 1); Background: #3A240A(0.060); } Group { Anchor: (Left: 1, Top: 1, Width: 9, Height: 1); Background: #3A240A(0.060); } Group { Anchor: (Left: 2, Top: 2, Width: 7, Height: 1); Background: #3A240A(0.060); } Group { Anchor: (Left: 3, Top: 3, Width: 5, Height: 1); Background: #3A240A(0.060); } Group { Anchor: (Left: 4, Top: 4, Width: 3, Height: 1); Background: #3A240A(0.060); } Group { Anchor: (Left: 5, Top: 5, Width: 1, Height: 1); Background: #3A240A(0.060); } }
+      }
+      Group { FlexWeight: 1; Anchor: (Top: 7, Height: 32); Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #7A5520(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #7A5520(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #7A5520(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #7A5520(0.060); } Group { Anchor: (Full: 2); Background: #0E0F33(0.060); } Label #Write { Anchor: (Left: 14, Right: 8, Top: 0, Height: 32); Style: LabelStyle(FontSize: 14, TextColor: #B5B1DC(0.060), VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); } }
+      Group { Anchor: (Width: 114, Height: 32, Left: 13, Right: 5, Top: 7); Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: #D9A441(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: #D9A441(0.060); } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: #D9A441(0.060); } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: #D9A441(0.060); } Group { Anchor: (Left: 2, Right: 2, Top: 4, Bottom: 2); Background: #0A626D(0.060); } Group { Anchor: (Left: 2, Right: 2, Top: 2, Height: 2); Background: #5FD6D8(0.060); } Label #Send { Anchor: (Left: 6, Right: 6, Top: 0, Height: 32); Text: "Send"; Style: (...@TabText, TextColor: #FFF8E4(0.060), RenderUppercase: true); } }
+    }
+  }
+  Group { Anchor: (Left: 20, Top: 8, Width: 12, Height: 12); Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 1); Background: #7A3514(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 1); Background: #7A3514(0.060); } Group { Anchor: (Left: 0, Width: 1, Top: 1, Bottom: 1); Background: #7A3514(0.060); } Group { Anchor: (Right: 0, Width: 1, Top: 1, Bottom: 1); Background: #7A3514(0.060); } Group { Anchor: (Full: 1); Background: #C8642B(0.060); } }
+  Group { Anchor: (Right: 8, Top: 8, Width: 12, Height: 12); Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 1); Background: #7A3514(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 1); Background: #7A3514(0.060); } Group { Anchor: (Left: 0, Width: 1, Top: 1, Bottom: 1); Background: #7A3514(0.060); } Group { Anchor: (Right: 0, Width: 1, Top: 1, Bottom: 1); Background: #7A3514(0.060); } Group { Anchor: (Full: 1); Background: #C8642B(0.060); } }
+  Group { Anchor: (Right: 8, Bottom: 10, Width: 12, Height: 12); Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 1); Background: #7A3514(0.060); } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 1); Background: #7A3514(0.060); } Group { Anchor: (Left: 0, Width: 1, Top: 1, Bottom: 1); Background: #7A3514(0.060); } Group { Anchor: (Right: 0, Width: 1, Top: 1, Bottom: 1); Background: #7A3514(0.060); } Group { Anchor: (Full: 1); Background: #C8642B(0.060); } }
+  Group {
+    Anchor: (Left: 1, Bottom: 1, Width: 72, Height: 72);
+    Group { Anchor: (Left: 30, Top: 10, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 32, Top: 10, Width: 6, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 38, Top: 10, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 32, Top: 12, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 34, Top: 12, Width: 2, Height: 10); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 36, Top: 12, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 18, Top: 14, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 28, Top: 14, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 30, Top: 14, Width: 2, Height: 4); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 32, Top: 14, Width: 2, Height: 8); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 36, Top: 14, Width: 2, Height: 8); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 38, Top: 14, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 40, Top: 14, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 48, Top: 14, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 16, Top: 16, Width: 2, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 18, Top: 16, Width: 4, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 22, Top: 16, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 38, Top: 16, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 44, Top: 16, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 48, Top: 16, Width: 4, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 52, Top: 16, Width: 2, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 14, Top: 18, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 16, Top: 18, Width: 2, Height: 4); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 18, Top: 18, Width: 4, Height: 4); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 22, Top: 18, Width: 4, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 26, Top: 18, Width: 2, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 28, Top: 18, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 30, Top: 18, Width: 2, Height: 4); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 38, Top: 18, Width: 2, Height: 4); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 40, Top: 18, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 42, Top: 18, Width: 2, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 44, Top: 18, Width: 4, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 48, Top: 18, Width: 4, Height: 4); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 52, Top: 18, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 54, Top: 18, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 22, Top: 20, Width: 4, Height: 8); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 26, Top: 20, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 28, Top: 20, Width: 2, Height: 4); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 40, Top: 20, Width: 2, Height: 4); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 42, Top: 20, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 44, Top: 20, Width: 4, Height: 8); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 52, Top: 20, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 16, Top: 22, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 18, Top: 22, Width: 2, Height: 4); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 20, Top: 22, Width: 2, Height: 4); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 26, Top: 22, Width: 2, Height: 4); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 30, Top: 22, Width: 10, Height: 4); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 42, Top: 22, Width: 2, Height: 4); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 48, Top: 22, Width: 2, Height: 4); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 50, Top: 22, Width: 2, Height: 4); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 52, Top: 22, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 28, Top: 24, Width: 2, Height: 4); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 40, Top: 24, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 18, Top: 26, Width: 2, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 20, Top: 26, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 26, Top: 26, Width: 2, Height: 4); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 30, Top: 26, Width: 10, Height: 4); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 40, Top: 26, Width: 4, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 48, Top: 26, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 50, Top: 26, Width: 2, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 14, Top: 28, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 18, Top: 28, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 20, Top: 28, Width: 4, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 24, Top: 28, Width: 2, Height: 12); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 28, Top: 28, Width: 2, Height: 2); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 40, Top: 28, Width: 2, Height: 2); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 42, Top: 28, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 44, Top: 28, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 46, Top: 28, Width: 4, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 50, Top: 28, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 52, Top: 28, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 10, Top: 30, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 14, Top: 30, Width: 4, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 18, Top: 30, Width: 4, Height: 6); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 22, Top: 30, Width: 2, Height: 10); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 26, Top: 30, Width: 2, Height: 10); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 28, Top: 30, Width: 4, Height: 2); Background: #4FD1D9(0.060); }
+    Group { Anchor: (Left: 32, Top: 30, Width: 4, Height: 2); Background: #FFE39A(0.060); }
+    Group { Anchor: (Left: 36, Top: 30, Width: 6, Height: 2); Background: #4FD1D9(0.060); }
+    Group { Anchor: (Left: 42, Top: 30, Width: 2, Height: 10); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 44, Top: 30, Width: 2, Height: 10); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 46, Top: 30, Width: 2, Height: 10); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 48, Top: 30, Width: 4, Height: 6); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 52, Top: 30, Width: 4, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 56, Top: 30, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 10, Top: 32, Width: 4, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 14, Top: 32, Width: 4, Height: 4); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 28, Top: 32, Width: 14, Height: 2); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 52, Top: 32, Width: 4, Height: 4); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 56, Top: 32, Width: 4, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 10, Top: 34, Width: 2, Height: 4); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 12, Top: 34, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 28, Top: 34, Width: 8, Height: 2); Background: #4FD1D9(0.060); }
+    Group { Anchor: (Left: 36, Top: 34, Width: 4, Height: 2); Background: #FFE39A(0.060); }
+    Group { Anchor: (Left: 40, Top: 34, Width: 2, Height: 2); Background: #4FD1D9(0.060); }
+    Group { Anchor: (Left: 56, Top: 34, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 58, Top: 34, Width: 2, Height: 4); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 12, Top: 36, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 14, Top: 36, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 16, Top: 36, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 18, Top: 36, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 20, Top: 36, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 28, Top: 36, Width: 14, Height: 2); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 48, Top: 36, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 50, Top: 36, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 52, Top: 36, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 54, Top: 36, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 56, Top: 36, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 10, Top: 38, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 14, Top: 38, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 16, Top: 38, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 18, Top: 38, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 20, Top: 38, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 28, Top: 38, Width: 4, Height: 2); Background: #4FD1D9(0.060); }
+    Group { Anchor: (Left: 32, Top: 38, Width: 4, Height: 2); Background: #FFE39A(0.060); }
+    Group { Anchor: (Left: 36, Top: 38, Width: 6, Height: 2); Background: #4FD1D9(0.060); }
+    Group { Anchor: (Left: 48, Top: 38, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 50, Top: 38, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 52, Top: 38, Width: 4, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 56, Top: 38, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 14, Top: 40, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 18, Top: 40, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 20, Top: 40, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 22, Top: 40, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 24, Top: 40, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 26, Top: 40, Width: 2, Height: 4); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 28, Top: 40, Width: 14, Height: 2); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 42, Top: 40, Width: 2, Height: 4); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 44, Top: 40, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 46, Top: 40, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 48, Top: 40, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 50, Top: 40, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 52, Top: 40, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 18, Top: 42, Width: 2, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 20, Top: 42, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 22, Top: 42, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 24, Top: 42, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 28, Top: 42, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 30, Top: 42, Width: 10, Height: 2); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 40, Top: 42, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 44, Top: 42, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 46, Top: 42, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 48, Top: 42, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 50, Top: 42, Width: 2, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 16, Top: 44, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 18, Top: 44, Width: 2, Height: 4); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 20, Top: 44, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 22, Top: 44, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 24, Top: 44, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 26, Top: 44, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 28, Top: 44, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 30, Top: 44, Width: 10, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 40, Top: 44, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 42, Top: 44, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 44, Top: 44, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 46, Top: 44, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 48, Top: 44, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 50, Top: 44, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 52, Top: 44, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 20, Top: 46, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 22, Top: 46, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 24, Top: 46, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 26, Top: 46, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 28, Top: 46, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 30, Top: 46, Width: 10, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 40, Top: 46, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 42, Top: 46, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 44, Top: 46, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 46, Top: 46, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 48, Top: 46, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 50, Top: 46, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 14, Top: 48, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 16, Top: 48, Width: 2, Height: 4); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 18, Top: 48, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 20, Top: 48, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 22, Top: 48, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 24, Top: 48, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 26, Top: 48, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 28, Top: 48, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 30, Top: 48, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 32, Top: 48, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 34, Top: 48, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 36, Top: 48, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 38, Top: 48, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 40, Top: 48, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 42, Top: 48, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 44, Top: 48, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 46, Top: 48, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 48, Top: 48, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 50, Top: 48, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 52, Top: 48, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 54, Top: 48, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 18, Top: 50, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 20, Top: 50, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 22, Top: 50, Width: 4, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 26, Top: 50, Width: 2, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 28, Top: 50, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 30, Top: 50, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 32, Top: 50, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 34, Top: 50, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 36, Top: 50, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 38, Top: 50, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 40, Top: 50, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 42, Top: 50, Width: 2, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 44, Top: 50, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 46, Top: 50, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 48, Top: 50, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 50, Top: 50, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 52, Top: 50, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 16, Top: 52, Width: 2, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 18, Top: 52, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 20, Top: 52, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 22, Top: 52, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 28, Top: 52, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 30, Top: 52, Width: 2, Height: 4); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 32, Top: 52, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 34, Top: 52, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 36, Top: 52, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 38, Top: 52, Width: 2, Height: 4); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 40, Top: 52, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 44, Top: 52, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 48, Top: 52, Width: 2, Height: 2); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 50, Top: 52, Width: 2, Height: 2); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 52, Top: 52, Width: 2, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 18, Top: 54, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 32, Top: 54, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 34, Top: 54, Width: 2, Height: 2); Background: #C4933A(0.060); }
+    Group { Anchor: (Left: 36, Top: 54, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 48, Top: 54, Width: 4, Height: 2); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 30, Top: 56, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 32, Top: 56, Width: 2, Height: 4); Background: #F6E3A8(0.060); }
+    Group { Anchor: (Left: 34, Top: 56, Width: 2, Height: 2); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 36, Top: 56, Width: 2, Height: 4); Background: #7A5520(0.060); }
+    Group { Anchor: (Left: 38, Top: 56, Width: 2, Height: 4); Background: #04051A(0.060); }
+    Group { Anchor: (Left: 34, Top: 58, Width: 2, Height: 2); Background: #7A5520(0.060); }
+  }
+  Group #High {
+    Anchor: (Left: 342, Top: 1, Width: 25, Height: 25);
+    Group { Anchor: (Left: 7, Top: 7, Width: 11, Height: 1); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 7, Top: 8, Width: 1, Height: 10); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 8, Top: 8, Width: 9, Height: 1); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 17, Top: 8, Width: 1, Height: 10); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 8, Top: 9, Width: 4, Height: 1); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 12, Top: 9, Width: 1, Height: 7); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 13, Top: 9, Width: 4, Height: 1); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 8, Top: 10, Width: 3, Height: 1); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 11, Top: 10, Width: 1, Height: 2); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 13, Top: 10, Width: 1, Height: 2); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 14, Top: 10, Width: 3, Height: 1); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 8, Top: 11, Width: 2, Height: 6); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 10, Top: 11, Width: 1, Height: 1); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 14, Top: 11, Width: 1, Height: 1); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 15, Top: 11, Width: 2, Height: 6); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 10, Top: 12, Width: 2, Height: 1); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 13, Top: 12, Width: 2, Height: 1); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 10, Top: 13, Width: 2, Height: 1); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 13, Top: 13, Width: 2, Height: 1); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 10, Top: 14, Width: 1, Height: 3); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 11, Top: 14, Width: 1, Height: 1); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 13, Top: 14, Width: 1, Height: 1); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 14, Top: 14, Width: 1, Height: 3); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 11, Top: 15, Width: 1, Height: 2); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 13, Top: 15, Width: 1, Height: 2); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 12, Top: 16, Width: 1, Height: 1); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 8, Top: 17, Width: 9, Height: 1); Background: #D9A441(0.060); }
+  }
+  Group #Wide {
+    Anchor: (Left: 671, Top: 145, Width: 25, Height: 25);
+    Group { Anchor: (Left: 7, Top: 7, Width: 11, Height: 1); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 7, Top: 8, Width: 1, Height: 10); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 8, Top: 8, Width: 9, Height: 2); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 17, Top: 8, Width: 1, Height: 10); Background: #D9A441(0.060); }
+    Group { Anchor: (Left: 8, Top: 10, Width: 3, Height: 1); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 11, Top: 10, Width: 1, Height: 5); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 12, Top: 10, Width: 1, Height: 2); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 13, Top: 10, Width: 1, Height: 5); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 14, Top: 10, Width: 3, Height: 1); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 8, Top: 11, Width: 2, Height: 1); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 10, Top: 11, Width: 1, Height: 3); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 14, Top: 11, Width: 1, Height: 3); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 15, Top: 11, Width: 2, Height: 1); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 8, Top: 12, Width: 1, Height: 5); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 9, Top: 12, Width: 1, Height: 1); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 12, Top: 12, Width: 1, Height: 1); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 15, Top: 12, Width: 1, Height: 1); Background: #FFFFFF(0.060); }
+    Group { Anchor: (Left: 16, Top: 12, Width: 1, Height: 5); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 9, Top: 13, Width: 1, Height: 4); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 12, Top: 13, Width: 1, Height: 4); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 15, Top: 13, Width: 1, Height: 4); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 10, Top: 14, Width: 1, Height: 3); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 14, Top: 14, Width: 1, Height: 3); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 11, Top: 15, Width: 1, Height: 2); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 13, Top: 15, Width: 1, Height: 2); Background: #0A4F5C(0.060); }
+    Group { Anchor: (Left: 8, Top: 17, Width: 9, Height: 1); Background: #D9A441(0.060); }
+  }
+}

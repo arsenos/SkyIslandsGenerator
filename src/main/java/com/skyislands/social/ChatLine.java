@@ -34,7 +34,7 @@ import java.util.logging.Level;
  * so T opens {@link ChatWindow}, which looks the same and lies in the same place; meanwhile this one steps aside. It shows the newest messages that fit.
  *
  * <p>"Auto-hide chat" (on until a player turns it off): {@link #FULL_MS} after the last message everything fades away in {@link #FADE_MS}, until nothing is left (Pull #53, Sam).
- * The game can't make a whole layer see-through, so there is one file per step, ChatHudFade1.ui (95%) to 19 (5%), and then the layer is taken off.
+ * The game can't make a whole layer see-through, so there is one file per step, ChatHudFade1.ui (98%) to 49 (2%), and then the layer is taken off.
  *
  * <p>Hytale's own chat box ({@link #withoutChat}): the server tells the game which parts of the screen to show, on joining, after a change of world, of game mode, after a
  * film... "Chat" is taken out of every one of those messages on its way out, so it never shows, not even for a moment. What Hytale and other mods write there still
@@ -48,7 +48,7 @@ final class ChatLine {
     /** Sam, Dec 27: "5 seconds fade after 10 seconds of full show after each message". */
     static final long FADE_MS = 5_000L;
     /** The step where nothing is left to see. */
-    static final int GONE = 20;
+    static final int GONE = 50;
     private static final long LOOK_MS = 500L, SOON_MS = 60L;
     /** Which chat box each player's game was last told to show. */
     private static final Map<UUID, ChatMode> TOLD = new ConcurrentHashMap<>();
@@ -117,7 +117,7 @@ final class ChatLine {
         if (Arrays.asList(u.visibleComponents).contains(HudComponent.Chat)) u.visibleComponents = Arrays.stream(u.visibleComponents).filter(c -> c != HudComponent.Chat).toArray(HudComponent[]::new);
     }
 
-    /** How far the chat has faded: 0 full, 1 to 19 a step of 5%, {@link #GONE}. */
+    /** How far the chat has faded: 0 full, 1 to 49 a step of 2%, {@link #GONE}. */
     static int fade(boolean alwaysFull, long quietMs) {
         if (alwaysFull || quietMs < FULL_MS) return 0;
         return (int) Math.min(GONE, 1 + (quietMs - FULL_MS) * (GONE - 1) / FADE_MS);
@@ -130,7 +130,7 @@ final class ChatLine {
         return FULL_MS + Math.ceilDiv(now * FADE_MS, GONE - 1) - quietMs;
     }
 
-    /** The regular look comes twice a second, the fade takes four steps in that time: the next one gets a look of its own, one at a time. */
+    /** The regular look comes twice a second, the fade takes five steps in that time: the next one gets a look of its own, one at a time. */
     private static void stepSoon(PlayerRef p, boolean alwaysFull) {
         long wait = nextStep(alwaysFull, ChatTabs.quiet(p.getUuid()));
         ScheduledExecutorService w = worker;
