@@ -537,6 +537,7 @@ public final class BuildSpectator {
     private static void setDown(Watch w, PlayerRef p, @Nullable IslandPlot target) {
         IslandService s = service;
         if (s == null) return;
+        if (target == null && com.skyislands.hub.Spots.send(com.skyislands.hub.Spots.Kind.LOBBY, p)) return;   // Pull #58
         IslandPlot plot = target != null ? target : s.registry().starter();
         if (plot == null) return;
         try {

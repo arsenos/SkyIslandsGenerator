@@ -1059,6 +1059,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
         if (isPortal(p)) return p.ownerName() + L(" (portal island)", " (île du portail)");
         if (isLobby(p)) return L("the starter lobby", "l'île de départ");
         if (isTrading(p)) return L("the market island", "l'île du marché");
+        if (p.isStarter() && !p.id().startsWith("hub-") && !p.id().equals(IslandRegistry.STARTER_ID)) return L("an island of the server", "une île du serveur");   // Pull #58
         if (p.isStarter()) return p.id().startsWith("hub-") ? L("the first market", "le premier marché") : L("the first lobby", "le premier lobby");
         String me = playerRef.getUuid().toString();
         if (p.ownerUuid().equals(me)) {

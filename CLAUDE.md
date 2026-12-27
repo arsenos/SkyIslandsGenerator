@@ -7,7 +7,8 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Pull #57, version 0.38.0 (Dec 27, 2026, branch pull-57, not merged): two music menus (`music/MusicPage`: with an island = its first song and playlist, without = the player's own songs), an island's first song plays once per visit (`Turns.now`), then its playlist (`IslandData.playlist`). See `PULL-57-REPORT.md`.
+- Pull #58, version 0.39.0 (Dec 27, 2026, branch pull-58, not merged): `/iadmin set lobby` and `set market` give the island to the server (`hub/Spots.move`, `undo`; who had it is in `spots.json`). The lobby now: `Spots.lobby()`. See `PULL-58-REPORT.md`.
+- Pull #57, version 0.38.0 (Dec 27, 2026, branch pull-57, merged, on Sam's server): two music menus (`music/MusicPage`: with an island = its first song and playlist, without = the player's own songs), an island's first song plays once per visit (`Turns.now`), then its playlist (`IslandData.playlist`). See `PULL-57-REPORT.md`.
 - Pull #56, version 0.37.5 (Dec 27, 2026, branch pull-56, merged): the arrival boat moves in every tick and its camera keeps gliding, the player's own view comes back at the jump, the player's body waits out of the picture in the trailer (`FilmShots.unseen`), World is always on (`ChatRead`). See `PULL-56-REPORT.md`.
 - Pull #55, version 0.37.4 (Dec 27, 2026, branch pull-55, merged, on Sam's server): the chat keeps its frame after joining (`ChatLine.again` after every batch of `PictureSender`), and the older message at the top shows in part. See `PULL-55-REPORT.md`.
 - Pull #54, version 0.37.3 (Dec 27, 2026, branch pull-54, merged, on Sam's server): the messages stay in place when the chat opens. See `PULL-54-REPORT.md`.
@@ -198,7 +199,7 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - **Menu pictures have a limit:** a player's game puts those of all mods on one sheet. Ours stay under 13.4 million points together (`AssetsTest`). A frame in several sizes = one picture with a plain middle and `VerticalBorder`, never one per size.
 - **After Showtime, once Sam has joined the live server:** count `Texture atlas rejected` in the newest `%APPDATA%\Hytale\UserData\Logs\*_client.log` (lines since that join): it must be 0. The server never sees a refused picture. `AssetsTest` guards the size before. Only when Sam wants to look first: `run-sam.sh` in `C:\SkyIslandsTestRun`.
 - **A player's picture** is drawn by `cards/AvatarPainter` (plain Java) from what `cards/AvatarLook` reads: the player's look and Hytale's own files. crafthead.net is only the backup.
-- **Where the lobby, market and landing are:** always ask `hub/Spots`, never `registry().starter()`: an admin can move them (`/iadmin set`).
+- **Where the lobby, market and landing are:** always ask `hub/Spots`, never `registry().starter()`: an admin can move them (`/iadmin set`). `starter()` is only the first lobby, where the boards, shrines and gate still stand. `plot.isStarter()` = any island of the server (Pull #58).
 - **A new command** also gets its entry in `src/main/resources/commands.json` (English and French, forms, example): `GuideTest` fails without it. The All commands page reads it.
   And a French name in `lang/fr-commands.txt` (`FrenchCommandsTest`). Register it with `command/OwnCommands`, else another mod can take its name.
 - **A platform players ride:** `RideService.registerPlatform`; where they look is `ride/Hop` (plain Java, `HopTest`), the F key and the line on screen `ride/HopOn`.

@@ -35,7 +35,7 @@ public final class VisitGuard {
      */
     @Nullable
     public static String refuseVisit(@Nonnull PlayerRef visitor, @Nonnull IslandPlot target) {
-        if (IslandProtection.isAdmin(visitor)) return null;
+        if (IslandProtection.isAdmin(visitor) || target.isStarter()) return null;
         UUID id = visitor.getUuid();
         String uuid = id.toString();
         if (!target.ownerUuid().equals(uuid) && IslandBans.isBanned(target, uuid)) {
@@ -65,7 +65,7 @@ public final class VisitGuard {
     /** Pull #31: true when this island lets this player in. Only asks: no waiting time starts and nothing is counted. */
     public static boolean isOpenTo(@Nonnull PlayerRef visitor, @Nonnull IslandPlot target) {
         String uuid = visitor.getUuid().toString();
-        if (IslandProtection.isAdmin(visitor) || target.ownerUuid().equals(uuid)) return true;
+        if (IslandProtection.isAdmin(visitor) || target.isStarter() || target.ownerUuid().equals(uuid)) return true;
         return !IslandBans.isBanned(target, uuid) && (IslandTrust.canVisitClosed(target, uuid)
                 || com.skyislands.protect.IslandFlags.get().get(target.id(), com.skyislands.protect.IslandFlags.Flag.VISITS_OPEN));
     }

@@ -307,6 +307,10 @@ public final class StallSetup {
         }
     }
 
+    private static boolean holds(IslandPlot p, int minX, int minZ, int maxX, int maxZ) {
+        return IslandProtection.inClaim(p, minX, minZ) && IslandProtection.inClaim(p, maxX, maxZ);
+    }
+
     /** /iadmin stall create. World thread. Returns the message. */
     static String create(PlayerRef player, World world) {
         Selection s = SELECTIONS.get(player.getUuid());
@@ -327,8 +331,8 @@ public final class StallSetup {
         }
         IslandPlot market = MarketService.plot();
         if (market == null) return "The market island isn't placed yet.";
-        if (!IslandProtection.inClaim(market, minX, minZ) || !IslandProtection.inClaim(market, maxX, maxZ)
-                || !IslandProtection.inClaim(market, minX, maxZ) || !IslandProtection.inClaim(market, maxX, minZ)) {
+        IslandPlot moved = MarketService.here();   // Pull #58: the market can be on another island now
+        if (!holds(market, minX, minZ, maxX, maxZ) && (moved == null || !holds(moved, minX, minZ, maxX, maxZ))) {
             return "Stalls go on the market island (/i market); part of this area is outside it.";
         }
         List<Custom> existing = all();

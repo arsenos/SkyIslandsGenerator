@@ -112,7 +112,7 @@ public final class FilmMaker {
 
     /** {@code player} null: for a rehearsal in the console. */
     private static Trailer trailer(@Nullable PlayerRef player, World world) {
-        IslandPlot starter = service.registry().starter();
+        IslandPlot starter = Spots.lobby();   // Pull #58: the island it is on now
         Trailer.Place lobby = new Trailer.Place(starter.id(), landing(Spots.Kind.LANDING, starter), starter.islandWidth(), 40);
         Spots.Spot moved = Spots.get(Spots.Kind.MARKET);
         double[] stalls = moved != null && !moved.world().equals(world.getName()) ? null : Spots.at(Spots.Kind.MARKET);
@@ -200,7 +200,7 @@ public final class FilmMaker {
         if (under == null) return "Stand on an island first, then you can watch its film.";
         String no = Films.refusal(player, world);
         if (no != null) return no;
-        double[] at = landing(under.isStarter() ? Spots.Kind.LANDING : null, under);
+        double[] at = landing(Spots.isOn(Spots.Kind.LOBBY, under) ? Spots.Kind.LOBBY : Spots.isOn(Spots.Kind.MARKET, under) ? Spots.Kind.MARKET : null, under);
         return Films.play(player, world, List.of(tour(player, under, at, above(at))), () -> {
         }) ? null : "The film can't start right now. Try again in a moment.";
     }
@@ -233,7 +233,7 @@ public final class FilmMaker {
     /** World thread, for staff and tests: plans the film of the lobby on the real land and says what came out and how long it took. Shows nothing. */
     @Nonnull
     public static String measure(@Nonnull World world) {
-        IslandPlot lobby = service.registry().starter();
+        IslandPlot lobby = Spots.lobby();
         double[] at = landing(Spots.Kind.LANDING, lobby);
         long t = System.nanoTime();
         WorldGround g = new WorldGround(world.getChunkStore());

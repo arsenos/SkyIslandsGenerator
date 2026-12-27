@@ -465,8 +465,17 @@ public class PagePreviews {
             ui.set("#PageTitle.Text", t("Lobby, market and landing")).set("#Hint.Text", k == 0 ? t("Stand where you want it, look the way players should look, then press Set it here.") : "");
             for (int i = 0; i < 3; i++) ui.set("#Name" + i + ".Text", t(names[i])).set("#Where" + i + ".Text", i == 0 ? (fr ? "Île d'Arseno, à 412 blocs, ouest" : "Arseno's island, 412 blocks, west") : t("The usual spot")).set("#Undo" + i + ".Visible", i == 0).set("#Undo" + i + ".Text", t("Undo")).set("#Go" + i + ".Text", t("Go there")).set("#Set" + i + ".Text", t("Set it here"));
             ui.set("#Rows.Visible", k == 0).set("#Ask.Visible", k == 1).set("#AskKeys.Visible", k == 1).set("#Yes.Text", t("Yes, do it")).set("#No.Text", t("No"));
-            if (k == 1) ui.set("#Ask.Text", t("Return to lobby will bring every player right here, where you stand. The lobby you have now stays and stays protected. Are you sure?"));
+            if (k == 1) ui.set("#Ask.Text", t("Return to lobby brings players to the first lobby again. Are you sure?") + "\n" + t("{} gets this island back.").replace("{}", "Miri"));
             save("spots " + (k + 1));
+        }
+        String lose = t("{} loses this island. It becomes the server's, and only admins can build on it. Its animals are removed.").replace("{}", "Miri"), back = t("Undo gives the island back, but not the animals.");
+        for (int k = 0; k < 2; k++) {   // Pull #58: the red window
+            open("SpotsPage");
+            ui.set("#PageTitle.Text", t("Lobby, market and landing"));
+            ask(true, k == 0 ? "Make this island the lobby?" : "Make this island the market?", "", "Yes, do it", null, "No");
+            ui.set("#AskText.Text", lose + "\n\n" + (k == 0 ? t("Every player comes right here from now on, new players too. The lobby you have now stays and stays protected.")
+                    : t("Market island will bring every player right here, where you stand. Are you sure?") + "\n" + t("{} stalls are rented. They stay on the market you have now, and so do their goods.").replace("{}", "3")) + "\n\n" + back);
+            save("spots red " + (k + 1));
         }
     }
 

@@ -639,6 +639,10 @@ public final class ProtectionSystems {
                 for (String id : new String[]{com.skyislands.grid.IslandRegistry.STARTER_ID, TRADING_ID}) {
                     protection.registry().findById(id).ifPresent(p -> z.add(IslandProtection.chunkClaimBounds(p)));
                 }
+                for (var kind : new com.skyislands.hub.Spots.Kind[]{com.skyislands.hub.Spots.Kind.LOBBY, com.skyislands.hub.Spots.Kind.MARKET}) {   // Pull #58
+                    com.skyislands.hub.Spots.Spot s = com.skyislands.hub.Spots.get(kind);
+                    if (s != null) protection.registry().findById(s.island()).filter(com.skyislands.grid.IslandPlot::isStarter).ifPresent(p -> z.add(IslandProtection.chunkClaimBounds(p)));
+                }
                 zones = z.toArray(new int[0][]);
             }
             return zones;

@@ -1386,8 +1386,10 @@ public final class PortalService {
     private static void sendToLobby(PlayerRef pr, World host, String message) {
         try {
             COOLDOWN.put(pr.getUuid(), System.currentTimeMillis() + ENTRY_COOLDOWN_MS);
-            double[] sp = ShaperCache.get(service.registry().starter()).spawnPoint();
-            IslandService.teleport(pr, host, new Transform(sp[0], sp[1], sp[2]));
+            if (!com.skyislands.hub.Spots.send(com.skyislands.hub.Spots.Kind.LOBBY, pr)) {   // Pull #58: where the lobby is now
+                double[] sp = ShaperCache.get(service.registry().starter()).spawnPoint();
+                IslandService.teleport(pr, host, new Transform(sp[0], sp[1], sp[2]));
+            }
             pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + message));
         } catch (RuntimeException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not send " + pr.getUsername() + " to the lobby");
