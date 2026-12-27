@@ -1,12 +1,14 @@
 package com.skyislands.social;
 
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.protocol.Packet;
 import com.hypixel.hytale.protocol.packets.interface_.HudComponent;
+import com.hypixel.hytale.protocol.packets.interface_.UpdateVisibleHudComponents;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud;
 import com.hypixel.hytale.server.core.entity.entities.player.hud.HudManager;
-import com.hypixel.hytale.server.core.ui.Anchor;
-import com.hypixel.hytale.server.core.ui.Value;
+import com.hypixel.hytale.server.core.io.adapter.PacketAdapters;
+import com.hypixel.hytale.server.core.io.adapter.PacketFilter;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
@@ -16,6 +18,8 @@ import com.skyislands.arrival.ArrivalService;
 import com.skyislands.film.Films;
 
 import javax.annotation.Nonnull;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -26,29 +30,44 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /**
- * Pull #22: which chat you talk in, on the screen under the chat box. Pull #49 (Sam): the seven tabs stand there all the time, the one you talk in lit; the line
- * under them is bright for a moment after a switch, faint after a message, and gone when the chat is quiet. {@code chatLineOnScreen} in social.json switches it all
- * off. A look twice a second keeps it right after a switch of chat or language and after a change of world (which takes every layer off the screen).
+ * Pull #51 (Sam: "Replace the normal chat with this chat BY DEFAULT for everyone"): the chat as it stands on the screen, in place of Hytale's. A layer takes no clicks,
+ * so Enter opens {@link ChatWindow}, which looks the same and lies in the same place; meanwhile this one steps aside. It shows the newest messages that fit.
  *
- * <p>The game doesn't tell a server when a player opens the chat to type, and has no message to fade its own chat box. "Hide the quiet chat" in My settings takes the
- * whole box off the screen instead and puts it back at the next message ({@link #box}); off until a player turns it on.
+ * <p>"Auto-hide chat" (on until a player turns it off): {@link #FULL_MS} after the last message everything goes 75% see-through, never away. The game can't make a whole
+ * layer see-through, so there are two files, ChatHud.ui and ChatHudFaint.ui with every color at a quarter.
+ *
+ * <p>Hytale's own chat box ({@link #withoutChat}): the server tells the game which parts of the screen to show, on joining, after a change of world, of game mode, after a
+ * film... "Chat" is taken out of every one of those messages on its way out, so it never shows, not even for a moment. What Hytale and other mods write there still
+ * comes to us ({@link ChatTabs}).
  */
 final class ChatLine {
 
     static final String KEY = "SkyIslandsChatLine";
-    private static final int WIDTH = 508, HEIGHT = 58;
-    /** How long the line stays bright after a switch, and faint after a message; and when a quiet chat box goes away. */
-    static final long BRIGHT_MS = 5_000L, FAINT_MS = 10_000L, BOX_MS = 20_000L;
-    private static final Map<UUID, Long> SWITCHED = new ConcurrentHashMap<>();
-    /** Whose chat box we took off the screen: only theirs is put back. */
-    private static final Set<UUID> HID = ConcurrentHashMap.newKeySet();
+    /** Sam, Dec 27: "10 second time after each new message". */
+    static final long FULL_MS = 10_000L;
+    private static final long LOOK_MS = 500L, SOON_MS = 60L;
+    /** Which chat box each player's game was last told to show. */
+    private static final Map<UUID, ChatMode> TOLD = new ConcurrentHashMap<>();
+    /** A look is on its way already: many messages at once are one update. */
+    private static final Set<UUID> SOON = ConcurrentHashMap.newKeySet();
     private static ScheduledExecutorService worker;
+    private static PacketFilter screen;
 
     private ChatLine() {
     }
 
     static synchronized void install() {
         stop();
+        try {
+            screen = (handler, packet) -> {
+                withoutChat(packet, ChatMode.now());
+                return false;   // it always goes on
+            };
+            PacketAdapters.registerOutbound(screen);
+        } catch (RuntimeException | LinkageError e) {
+            screen = null;
+            SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Hytale's own chat box can't be hidden, so it stays next to ours");
+        }
         worker = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "SkyIslands-ChatLine");
             t.setDaemon(true);
@@ -61,113 +80,127 @@ final class ChatLine {
                     here.add(p.getUuid());
                     look(p);
                 }
-                SWITCHED.keySet().retainAll(here);
-                HID.retainAll(here);
+                TOLD.keySet().retainAll(here);
+                SOON.retainAll(here);
                 ChatWindow.keep(here);
                 ChatLog.keep(here);
+                ChatTabs.keep(here);
             } catch (RuntimeException | LinkageError e) {
-                SocialStore.LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Chat line failed");
+                SocialStore.LOG.at(Level.FINE).withCause(e).log("[SkyIslands] The chat on the screen failed");
             }
-        }, 5_000, 500, TimeUnit.MILLISECONDS);
+        }, 1_000, LOOK_MS, TimeUnit.MILLISECONDS);
     }
 
     static synchronized void stop() {
         if (worker != null) worker.shutdownNow();
         worker = null;
+        if (screen != null) {
+            try {
+                PacketAdapters.deregisterOutbound(screen);
+            } catch (RuntimeException e) {
+                // gone already
+            }
+        }
+        screen = null;
     }
 
-    /** 2 bright, 1 faint, 0 gone. */
-    static int light(long sinceSwitch, long sinceMessage) {
-        return sinceSwitch < BRIGHT_MS ? 2 : sinceMessage < FAINT_MS ? 1 : 0;
+    /** Takes Hytale's chat box out of the list of what the game shows, while ours stands in its place. */
+    static void withoutChat(@Nonnull Packet packet, @Nonnull ChatMode mode) {
+        if (mode != ChatMode.OURS || !(packet instanceof UpdateVisibleHudComponents u) || u.visibleComponents == null) return;
+        if (Arrays.asList(u.visibleComponents).contains(HudComponent.Chat)) u.visibleComponents = Arrays.stream(u.visibleComponents).filter(c -> c != HudComponent.Chat).toArray(HudComponent[]::new);
+    }
+
+    /** True when the chat goes see-through now. */
+    static boolean faint(boolean alwaysFull, long quietMs) {
+        return !alwaysFull && quietMs >= FULL_MS;
+    }
+
+    /** Any thread: this player got a message. */
+    static void changed(@Nonnull PlayerRef p) {
+        ScheduledExecutorService w = worker;
+        if (w == null || !SOON.add(p.getUuid())) return;
+        try {
+            w.schedule(() -> {
+                SOON.remove(p.getUuid());
+                look(p);
+            }, SOON_MS, TimeUnit.MILLISECONDS);
+        } catch (RuntimeException e) {   // the server is stopping
+            SOON.remove(p.getUuid());
+        }
     }
 
     /** Any thread: how this player's screen should be now. */
     static void look(@Nonnull PlayerRef p) {
-        World world = p.getWorldUuid() == null ? null : Universe.get().getWorld(p.getWorldUuid());
-        if (world == null) return;
-        world.execute(() -> {
-            try {
-                Ref<EntityStore> ref = p.getReference();
-                if (!p.isValid() || ref == null || !ref.isValid()) return;
-                Player player = ref.getStore().getComponent(ref, Player.getComponentType());
-                if (player != null) show(p, player.getHudManager());
-            } catch (RuntimeException | LinkageError e) {
-                SocialStore.LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Could not show the chat line");
-            }
-        });
+        try {
+            World world = p.getWorldUuid() == null ? null : Universe.get().getWorld(p.getWorldUuid());
+            if (world == null) return;
+            world.execute(() -> {
+                try {
+                    Ref<EntityStore> ref = p.getReference();
+                    if (!p.isValid() || ref == null || !ref.isValid()) return;
+                    Player player = ref.getStore().getComponent(ref, Player.getComponentType());
+                    if (player != null) show(p, player.getHudManager());
+                } catch (RuntimeException | LinkageError e) {
+                    SocialStore.LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Could not show the chat");
+                }
+            });
+        } catch (RuntimeException e) {
+            // on their way to another world, or that world is closing
+        }
     }
 
     /** World thread. */
     private static void show(PlayerRef p, HudManager hud) {
         UUID id = p.getUuid();
+        ChatMode mode = ChatMode.now(), told = TOLD.put(id, mode);
+        if (told != null && told != mode) hud.setVisibleHudComponents(p, Set.copyOf(hud.getVisibleHudComponents()));   // /iadmin chat: say it again, withoutChat does the rest
         if (Films.isWatching(id)) return;   // the film took everything off, and puts it back
-        box(p, hud);
-        if (!SocialConfig.get().chatLineOnScreen || Films.busy(id) || ArrivalService.isArriving(id) || ChatWindow.isOpen(id)) {
+        if (!mode.shows() || Films.busy(id) || ArrivalService.isArriving(id) || ChatWindow.isOpen(id)) {
             if (hud.getCustomHud(KEY) != null) hud.removeCustomHud(p, KEY);
             return;
         }
-        String text = Fr.text(p, ChatTabs.where(p));
-        Look was = hud.getCustomHud(KEY) instanceof Line on ? on.look : null;
-        long now = System.currentTimeMillis();
-        if (was == null || !was.text.equals(text)) SWITCHED.put(id, now);
-        Look next = new Look(ChatTabs.talks(p), ChatTabs.both(p), ChatTabs.staff(p), ChatLog.label(id, ChatTab.PSST), text, light(now - SWITCHED.getOrDefault(id, 0L), ChatTabs.quiet(id)));
+        ChatRows.Look look = ChatRows.Look.of(id);
+        boolean faint = faint(SocialStore.player(id.toString()).chatFull, ChatTabs.quiet(id));
+        List<ChatRows.Row> rows = ChatRows.fitting(ChatRead.of(id), ChatSize.rowsWide(look.wide()), ChatSize.rowsHigh(look.high()), look.font());
+        Now next = new Now(look, ChatRows.Tabs.of(p, null, look.wide()), rows, faint, Fr.isFrench(p), mode);
+        if (!(hud.getCustomHud(KEY) instanceof Line on)) {
+            hud.addCustomHud(p, new Line(p, next));
+            return;
+        }
+        Now was = on.now;
         if (next.equals(was)) return;
-        if (hud.getCustomHud(KEY) instanceof Line on) {   // the same layer, no blink
-            on.look = next;
-            UICommandBuilder cmd = new UICommandBuilder();
-            on.fill(cmd);
-            on.update(false, cmd);
-        } else hud.addCustomHud(p, new Line(p, next));
+        on.now = next;
+        UICommandBuilder cmd = new UICommandBuilder();
+        boolean anew = was.faint != faint || was.french != next.french || was.mode != mode || !was.look.equals(look);
+        if (anew) on.build(cmd);   // the other file: all of it in one go, so nothing blinks
+        else on.fill(cmd);
+        on.update(anew, cmd);
     }
 
-    /** World thread. Hytale's own chat box, for who wants it hidden while it's quiet. Not tried in the game: whether Enter still opens the chat while it's off. */
-    private static void box(PlayerRef p, HudManager hud) {
-        boolean away = SocialStore.player(p.getUuid().toString()).chatFades && ChatTabs.quiet(p.getUuid()) > BOX_MS;
-        boolean seen = hud.getVisibleHudComponents().contains(HudComponent.Chat);
-        if (away && seen) {
-            HID.add(p.getUuid());
-            hud.hideHudComponents(p, HudComponent.Chat);
-        } else if (!away && !seen && HID.remove(p.getUuid())) hud.showHudComponents(p, HudComponent.Chat);
-    }
-
-    private record Look(ChatTab tab, boolean both, boolean staff, String psst, String text, int light) {
+    private record Now(ChatRows.Look look, ChatRows.Tabs tabs, List<ChatRows.Row> rows, boolean faint, boolean french, ChatMode mode) {
     }
 
     private static final class Line extends CustomUIHud {
-        private Look look;
+        private Now now;
 
-        Line(@Nonnull PlayerRef player, @Nonnull Look look) {
+        Line(@Nonnull PlayerRef player, @Nonnull Now now) {
             super(player, KEY, 9);
-            this.look = look;
+            this.now = now;
         }
 
         @Override
         protected void build(@Nonnull UICommandBuilder cmd) {
-            cmd.append("Pages/SkyIslands/ChatLineHud.ui");
-            Anchor a = new Anchor();
-            a.setLeft(Value.of(Math.max(0, SocialConfig.get().chatLineLeft)));
-            a.setBottom(Value.of(Math.max(0, SocialConfig.get().chatLineBottom)));
-            a.setWidth(Value.of(WIDTH));
-            a.setHeight(Value.of(HEIGHT));
-            cmd.setObject("#ChatLineBox.Anchor", a);
+            cmd.append(ChatRows.UI + (now.faint ? "ChatHudFaint.ui" : "ChatHud.ui"));
+            now.look.draw(cmd);
+            Fr.ui(cmd, getPlayerRef(), "#Send.Text", "Send");
+            cmd.set("#Write.Text", Fr.text(getPlayerRef(), now.mode == ChatMode.HYTALE ? "Enter: write. The key left of Enter: the tabs" : "Press Enter to write"));
             fill(cmd);
         }
 
         void fill(UICommandBuilder cmd) {
-            for (ChatTab t : ChatTab.values()) {
-                boolean on = t == look.tab || look.both && (t == ChatTab.FR || t == ChatTab.EN);
-                cmd.set("#On" + t.id() + ".Visible", on);
-                cmd.set("#Off" + t.id() + ".Visible", !on);
-                cmd.set("#Bright" + t.id() + ".Visible", t == look.tab);
-                cmd.set("#Faint" + t.id() + ".Visible", t == look.tab);
-            }
-            cmd.set("#TabAdmin.Visible", look.staff);
-            cmd.set("#OnTextPsst.Text", look.psst);
-            cmd.set("#OffTextPsst.Text", look.psst);
-            cmd.set("#Bright" + look.tab.id() + ".Text", look.text);
-            cmd.set("#Faint" + look.tab.id() + ".Text", look.text);
-            cmd.set("#Bright.Visible", look.light == 2);
-            cmd.set("#Faint.Visible", look.light == 1);
+            now.tabs.draw(cmd);
+            cmd.clear("#Rows");
+            for (int i = 0; i < now.rows.size(); i++) ChatRows.add(cmd, i, now.rows.get(i), now.look.font(), now.look.dark(), now.faint);
         }
     }
 }

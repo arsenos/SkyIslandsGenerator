@@ -71,7 +71,6 @@ public final class ChatTabs {
     // ------------------------------------------------------------------ what comes in
 
     private static void came(PlayerRef p, ServerMessage m) {
-        LAST.put(p.getUuid(), System.currentTimeMillis());
         if (OURS.get()) return;
         String text = plain(p, m.message, 0).strip();
         if (text.isEmpty()) return;
@@ -93,6 +92,7 @@ public final class ChatTabs {
 
     /** This player's chat got a line: show it, open or closed. */
     private static void moved(PlayerRef p) {
+        LAST.put(p.getUuid(), System.currentTimeMillis());
         ChatWindow.changed(p);
         ChatLine.changed(p);
     }
@@ -137,7 +137,19 @@ public final class ChatTabs {
 
     /** How long ago this player's chat got a line, in ms. */
     static long quiet(@Nonnull UUID id) {
-        return System.currentTimeMillis() - LAST.getOrDefault(id, 0L);
+        long now = System.currentTimeMillis();
+        Long last = LAST.putIfAbsent(id, now);   // just joined: the chat starts full
+        return last == null ? 0 : now - last;
+    }
+
+    /** Pull #51: the chat was opened or closed: full again, and the 10 seconds start again. */
+    static void touched(@Nonnull UUID id) {
+        LAST.put(id, System.currentTimeMillis());
+    }
+
+    /** Who left is forgotten. */
+    static void keep(@Nonnull Set<UUID> here) {
+        LAST.keySet().retainAll(here);
     }
 
     // ------------------------------------------------------------------ which tab

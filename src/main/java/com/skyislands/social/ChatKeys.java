@@ -13,43 +13,30 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.command.MultiWord;
 import com.skyislands.moderation.CommandText;
-import com.skyislands.ui.OpenPages;
 
 import javax.annotation.Nonnull;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 /**
- * Pull #49: the keys and the commands of the chat window. Right Alt frees the mouse and opens it: tap to keep it open, or hold it and let go to close it again. Ctrl+F1 to
- * Ctrl+F7 pick a tab. The files are in Server/InputActions; each player can change the keys in the game's Controls. Left Alt is Hytale's own (walking), so it isn't used.
+ * The keys and the commands of the chat. Pull #51 (Sam): Enter opens it, ready to type, while {@link ChatMode#OURS}; the key left of Enter (\\) opens it whatever the
+ * mode, to click the tabs while people write in Hytale's box. Ctrl+F1 to Ctrl+F7 pick the chat you talk in. The files are in Server/InputActions; each player can change
+ * the keys in the game's Controls. Right Alt (Pull #49) is gone.
  */
 public final class ChatKeys {
 
-    private static final String WINDOW = "SkyIslands_Chat", TAB = "SkyIslands_Chat_Tab_";
-    /** Held at least this long, letting go closes the window. */
-    private static final long HELD_MS = 600L;
-    private static final Map<UUID, Long> DOWN = new ConcurrentHashMap<>();
+    private static final String ENTER = "SkyIslands_Chat_Enter", MOUSE = "SkyIslands_Chat_Mouse", TAB = "SkyIslands_Chat_Tab_";
 
     private ChatKeys() {
     }
 
     public static void install(@Nonnull JavaPlugin plugin) {
         try {
-            plugin.getEventRegistry().register(PlayerInputActionEvent.Started.class, WINDOW, e -> {
+            for (String key : new String[]{ENTER, MOUSE}) plugin.getEventRegistry().register(PlayerInputActionEvent.Started.class, key, e -> {
+                if (key.equals(ENTER) && ChatMode.now() != ChatMode.OURS) return;   // Hytale's own box opens
                 PlayerRef p = e.getPlayerRefComponent();
                 Player player = free(e);
-                if (player == null || player.getPageManager().getCustomPage() != null) return;   // a page is open: it may be Alt for a sign in a text box
-                DOWN.put(p.getUuid(), System.currentTimeMillis());
+                if (player == null || player.getPageManager().getCustomPage() != null || ChatWindow.justClosed(p.getUuid())) return;   // a page is open: it may be Enter in a text box
                 ChatWindow.open(p, e.getPlayerRef(), e.getPlayerRef().getStore(), null);
-            });
-            plugin.getEventRegistry().register(PlayerInputActionEvent.Completed.class, WINDOW, e -> {
-                PlayerRef p = e.getPlayerRefComponent();
-                Long since = p == null ? null : DOWN.remove(p.getUuid());
-                Player player = free(e);
-                if (since == null || player == null || System.currentTimeMillis() - since < HELD_MS) return;
-                if (player.getPageManager().getCustomPage() instanceof ChatWindow w) OpenPages.close(p, w);
             });
             for (ChatTab t : ChatTab.values()) {
                 plugin.getEventRegistry().register(PlayerInputActionEvent.Started.class, TAB + (t.ordinal() + 1), e -> {
@@ -71,12 +58,12 @@ public final class ChatKeys {
         return ref == null || !ref.isValid() || e.getPlayerRefComponent() == null ? null : ref.getStore().getComponent(ref, Player.getComponentType());
     }
 
-    /** /chatbox: the window. /chatbox psst: on that tab. */
+    /** /chatbox: the chat with the mouse free. /chatbox psst: and you talk there. */
     public static final class WindowCmd extends AbstractPlayerCommand {
         public WindowCmd() {
-            super("chatbox", "Open the chat window / Ouvrir la fenêtre du chat");
+            super("chatbox", "Open the chat / Ouvrir le chat");
             setPermissionGroup(GameMode.Adventure);
-            MultiWord.addTo(this, "Open the chat window on a tab", "tab", 1, (ctx, store, ref, player, world, text) -> {
+            MultiWord.addTo(this, "Open the chat and talk in this one", "tab", 1, (ctx, store, ref, player, world, text) -> {
                 ChatTab t = ChatTab.named(text);
                 if (t == null || t == ChatTab.ADMIN && !ChatTabs.staff(player)) player.sendMessage(Tone.NO.raw(player, "There's no tab with that name."));
                 else ChatWindow.open(player, ref, store, t);

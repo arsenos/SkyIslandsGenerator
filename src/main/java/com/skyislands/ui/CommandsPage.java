@@ -231,6 +231,8 @@ public final class CommandsPage extends InteractiveCustomUIPage<CommandsPage.Dat
         CommandGuide.Form f = e.forms().get(n);
         if (!f.ready()) {
             gone = true;
+            Ref<EntityStore> ref = player.getReference();   // Pull #51: in our chat, which takes the place of this page
+            if (ref != null && ref.isValid() && com.skyislands.social.ChatWindow.write(player, ref, ref.getStore(), e.start(f, Fr.isFrench(player)))) return;
             OpenPages.close(player, this);
             player.getPacketHandler().write(new OpenChatWithCommand(e.start(f, Fr.isFrench(player))));
         } else if (e.ask() && sure != n) {

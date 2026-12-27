@@ -7,10 +7,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
-import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
-import com.hypixel.hytale.server.core.ui.Anchor;
-import com.hypixel.hytale.server.core.ui.Value;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
@@ -18,12 +15,10 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.skyislands.cards.TextFit;
 import com.skyislands.ui.OpenPages;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -33,68 +28,98 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /**
- * Pull #49 (Sam's drawing): the chat window at the bottom left. The mouse is free while it's open: click a tab, write, press Enter or Send. FR and EN show everything
- * with a tag in front, the other tabs only their own lines. Drag the gear under it to make it bigger; the size is remembered. Opened by Right Alt, the tab keys or
- * /chatbox ({@link ChatKeys}).
+ * Pull #51 (Sam's drawing): the chat with the mouse free, opened by Enter ({@link ChatKeys}) and ready to type. It lies exactly over the chat on the screen
+ * ({@link ChatLine}) and looks the same. The tabs turn on and off, as many as you like; the gold key picks the chat you talk in; the wheel and the bar on the right go
+ * back in what was said; the two small arrows change the width and the height; the gear opens {@link ChatSettingsPage}.
+ *
+ * <p>Enter sends and closes, like Hytale's own chat; an empty Enter or Esc only closes; the Send key keeps it open.
  */
 public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
 
-    private static final String UI = "Pages/SkyIslands/";
-    /** The window, compact and at its biggest. */
-    static final int WIDTH = 660, HEIGHT = 300, WIDER = 440, HIGHER = 420;
-    /** What stands around the messages: borders, tabs, the line of help and the box to write in. */
-    private static final int AROUND = 12 + 24 + 40 + 22 + 48, TAG = 66 + 4, TEXT = 15;
-
     public static final class Data {
-        static final String KEY_ACTION = "Action", KEY_LINE = "@Line", KEY_NUM = "@Num";
+        static final String KEY_ACTION = "Action", KEY_LINE = "@Line";
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .append(new KeyedCodec<>(KEY_LINE, Codec.STRING), (d, v) -> d.line = v, d -> d.line).add()
-                .append(new KeyedCodec<>(KEY_NUM, Codec.FLOAT), (d, v) -> d.num = v, d -> d.num).add()
                 .build();
         String action, line;
-        Float num;
 
         public Data() {
         }
     }
 
+    /** At most this many messages are in the list, and how many more may come under them before it's made anew. */
+    private static final int MANY = 60, MORE = 60;
+    /** The Enter that opened or closed the chat must not count a second time. */
+    static final long ENTER_MS = 400L;
+    /** The game may send one press twice. */
+    private static final long TWICE_MS = 120L;
+
     private static final Map<UUID, ChatWindow> OPEN = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> CLOSED = new ConcurrentHashMap<>();
 
     private final PlayerRef player;
-    private ChatTab view;
-    private String said = "";
-    private float size;
+    /** Only while they picked PSST! without anybody to write to: the first word is the name. */
+    @Nullable
+    private ChatTab talk;
+    private String said = "", typed = "";
+    private boolean list;
+    private long opened;
+    private String pressed = "";
+    private long pressedAt;
+    /** What stands in #Rows: how many, and the last of them. */
+    private int rows;
+    private ChatLog.Line last;
+    private ChatRows.Look look;
     /** An update is on its way already: many lines at once are one update. */
     private volatile boolean waiting;
 
-    private ChatWindow(@Nonnull PlayerRef player, @Nonnull ChatTab view) {
+    private ChatWindow(@Nonnull PlayerRef player) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
         this.player = player;
-        this.view = view;
     }
 
-    /** World thread. Opens it over whatever is open; {@code tab} null: the one they talk in. */
+    /** World thread. Opens it over whatever is open; {@code tab} null: they keep talking where they do. */
     public static void open(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nullable ChatTab tab) {
-        ChatWindow w = new ChatWindow(player, tab == null ? ChatTabs.talks(player) : tab);
-        if (tab != null) w.said = w.help(ChatTabs.pick(player, tab));
+        ChatWindow w = new ChatWindow(player);
+        if (tab != null) w.pick(tab);
         OPEN.put(player.getUuid(), w);
         OpenPages.show(store, ref, w);
+        ChatLine.look(player);   // the one on the screen steps aside
     }
 
-    /** True while this player has it open, for the tabs on screen: they step aside. */
+    /** World thread: with the start of a command in the box, from All commands. False when Hytale's own box is the one to write in. */
+    public static boolean write(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull String start) {
+        if (ChatMode.now() != ChatMode.OURS) return false;
+        ChatWindow w = new ChatWindow(player);
+        w.typed = start;
+        OPEN.put(player.getUuid(), w);
+        OpenPages.show(store, ref, w);
+        return true;
+    }
+
+    /** True while this player has it open: the chat on the screen steps aside. */
     static boolean isOpen(@Nonnull UUID id) {
         return OPEN.containsKey(id);
     }
 
+    /** True right after it was closed: the Enter that did it must not open it again. */
+    static boolean justClosed(@Nonnull UUID id) {
+        return System.currentTimeMillis() - CLOSED.getOrDefault(id, 0L) < ENTER_MS;
+    }
+
     @Override
     public void onDismiss(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        OPEN.remove(player.getUuid(), this);
+        if (!OPEN.remove(player.getUuid(), this)) return;
+        CLOSED.put(player.getUuid(), System.currentTimeMillis());
+        ChatTabs.touched(player.getUuid());
+        ChatLine.look(player);
     }
 
     /** Who left is forgotten. */
     static void keep(@Nonnull java.util.Set<UUID> here) {
         OPEN.keySet().retainAll(here);
+        CLOSED.keySet().retainAll(here);
     }
 
     /** Any thread: this player got a line. */
@@ -102,7 +127,7 @@ public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
         ChatWindow w = OPEN.get(p.getUuid());
         if (w == null || w.waiting) return;
         w.waiting = true;
-        CompletableFuture.delayedExecutor(300, TimeUnit.MILLISECONDS).execute(() -> {
+        CompletableFuture.delayedExecutor(100, TimeUnit.MILLISECONDS).execute(() -> {
             w.waiting = false;
             try {
                 World world = p.getWorldUuid() == null ? null : Universe.get().getWorld(p.getWorldUuid());
@@ -110,7 +135,7 @@ public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
                     if (!OpenPages.isOpen(p, w)) OPEN.remove(p.getUuid(), w);
                     else {
                         UICommandBuilder cmd = new UICommandBuilder();
-                        w.fill(cmd);
+                        w.fill(cmd, false);
                         w.sendUpdate(cmd, false);
                     }
                 });
@@ -123,140 +148,160 @@ public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
     @Override
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         OPEN.put(player.getUuid(), this);   // also when Back brings it on again
-        cmd.append(UI + "ChatWindow.ui");
-        Fr.ui(cmd, player, "#Send.Text", "Send", "#SizeText.Text", "Drag to resize", "#Esc.Text", "Esc closes the chat");
-        for (ChatTab t : ChatTab.values()) {
-            key(events, CustomUIEventBindingType.Activating, "#Off" + t.id(), "tab-" + t.name());
-            key(events, CustomUIEventBindingType.Activating, "#Key" + t.id(), "tab-" + t.name());
+        opened = System.currentTimeMillis();
+        list = false;
+        cmd.append(ChatRows.UI + "ChatWindow.ui");
+        Fr.ui(cmd, player, "#Send.Text", "Send", "#Settings.TooltipText", "Chat settings", "#GearHintText.Text", "Your chat settings");
+        for (ChatTab t : ChatTab.values()) {   // each key says what the player wants, never just "the other way": one press may come twice
+            key(events, CustomUIEventBindingType.Activating, "#Off" + t.id(), "on-" + t.name());
+            key(events, CustomUIEventBindingType.Activating, "#On" + t.id(), "off-" + t.name());
+            key(events, CustomUIEventBindingType.Activating, "#Say" + t.id(), "say-" + t.name());
         }
-        key(events, CustomUIEventBindingType.Activating, "#Settings", "settings");
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#Send", new EventData().append(Data.KEY_ACTION, "send").append(Data.KEY_LINE, "#Line.Value"), false);
-        events.addEventBinding(CustomUIEventBindingType.Validating, "#Line", new EventData().append(Data.KEY_ACTION, "send").append(Data.KEY_LINE, "#Line.Value"), false);
-        com.skyislands.music.MusicPage.slider(events, "#Size", Data.KEY_ACTION, Data.KEY_NUM);
-        cmd.set("#TabAdmin.Visible", ChatTabs.staff(player));
-        size = Math.clamp(SocialStore.player(player.getUuid().toString()).chatSize, 0, 100) / 100f;
-        cmd.set("#Size.Value", size);
-        grow(cmd);
-        fill(cmd);
+        key(events, CustomUIEventBindingType.Activating, "#Talk", "talk");
+        key(events, CustomUIEventBindingType.Activating, "#High", "high");
+        key(events, CustomUIEventBindingType.Activating, "#Wide", "wide");
+        key(events, CustomUIEventBindingType.MouseEntered, "#Settings", "gear-in");
+        key(events, CustomUIEventBindingType.MouseExited, "#Settings", "gear-out");
+        line(events, CustomUIEventBindingType.Activating, "#Settings", "settings");   // with what they were writing, so it's there again after Back
+        line(events, CustomUIEventBindingType.Activating, "#Send", "send");
+        line(events, CustomUIEventBindingType.Validating, "#Line", "enter");
+        cmd.set("#Line.Value", typed);
+        cmd.set("#GearHint.Visible", !SocialStore.player(player.getUuid().toString()).chatGearKnown);
+        fill(cmd, true);
     }
 
     private static void key(UIEventBuilder events, CustomUIEventBindingType type, String id, String action) {
         events.addEventBinding(type, id, new EventData().append(Data.KEY_ACTION, action), false);
     }
 
-    static int width(float size) {
-        return WIDTH + Math.round(WIDER * size);
+    private static void line(UIEventBuilder events, CustomUIEventBindingType type, String id, String action) {
+        events.addEventBinding(type, id, new EventData().append(Data.KEY_ACTION, action).append(Data.KEY_LINE, "#Line.Value"), false);
     }
 
-    static int height(float size) {
-        return HEIGHT + Math.round(HIGHER * size);
-    }
-
-    private void grow(UICommandBuilder cmd) {
-        Anchor a = new Anchor();
-        a.setLeft(Value.of(24));
-        a.setBottom(Value.of(90));
-        a.setWidth(Value.of(width(size)));
-        a.setHeight(Value.of(height(size)));
-        cmd.setObject("#ChatWindow.Anchor", a);
-    }
-
-    /** The tabs, the messages and the line of help. No keys are bound here, and what they are typing stays. */
-    private void fill(UICommandBuilder cmd) {
+    /** The tabs, the messages and the line of help. No keys are bound here, and what they are typing stays. {@code anew}: all messages again, else only the new ones. */
+    private void fill(UICommandBuilder cmd, boolean anew) {
         UUID id = player.getUuid();
-        if (view == ChatTab.PSST) ChatLog.seen(id);
+        if (ChatRead.reads(id, ChatTab.PSST)) ChatLog.seen(id);
+        ChatRows.Look now = ChatRows.Look.of(id);
+        if (!now.equals(look) || anew) now.draw(cmd);
+        anew |= !now.equals(look);
+        look = now;
+        ChatRows.Tabs.of(player, talk, look.wide()).draw(cmd);
+        ChatTab at = talk == null ? ChatTabs.talks(player) : talk;
+        boolean staff = ChatTabs.staff(player);
         for (ChatTab t : ChatTab.values()) {
-            cmd.set("#On" + t.id() + ".Visible", t == view);
-            cmd.set("#Off" + t.id() + ".Visible", t != view);
+            cmd.set("#Say" + t.id() + ".Visible", t != at);
+            cmd.set("#SayNow" + t.id() + ".Visible", t == at);
+            cmd.set("#SayBox" + t.id() + ".Visible", staff || t != ChatTab.WORLD && t != ChatTab.ADMIN);   // only the staff writes there
         }
-        cmd.set("#OffPsst.Text", ChatLog.label(id, ChatTab.PSST));
-        cmd.set("#Line.PlaceholderText", write());
+        cmd.set("#SayList.Visible", list);
+        cmd.set("#Line.PlaceholderText", write(at));
         cmd.set("#Said.Text", said);
-        cmd.clear("#Rows");
-        List<Row> rows = rows(ChatLog.of(id, view), width(size) - 38, height(size) - AROUND);
-        for (int i = 0; i < rows.size(); i++) {
-            Row r = rows.get(i);
-            String at = "#Rows[" + i + "]";
-            cmd.append("#Rows", UI + "ChatWindowRow.ui");
-            Anchor a = new Anchor();
-            a.setHeight(Value.of(r.height));
-            a.setBottom(Value.of(3));
-            cmd.setObject(at + ".Anchor", a);
-            if (r.line.tab() != null) cmd.set(at + " #Tag" + r.line.tab().id() + ".Visible", true);
-            cmd.set(at + " #Who.Visible", !r.line.who().isEmpty());
-            if (!r.line.who().isEmpty()) {
-                cmd.set(at + " #Who.Text", r.line.who() + ":");
-                Anchor w = new Anchor();
-                w.setLeft(Value.of(8));
-                w.setWidth(Value.of(r.who));
-                w.setHeight(Value.of(26));
-                cmd.setObject(at + " #Who.Anchor", w);
-            }
-            cmd.set(at + " #Words.Text", r.line.text());
+
+        List<ChatLog.Line> lines = ChatRead.of(id);
+        int from = anew || last == null ? -1 : same(lines, last);
+        if (from < 0 || rows + lines.size() - from - 1 > MANY + MORE) {
+            cmd.clear("#Rows");
+            rows = 0;
+            from = Math.max(0, lines.size() - MANY) - 1;
         }
+        int wide = ChatSize.rowsWide(look.wide());
+        for (int i = from + 1; i < lines.size(); i++) ChatRows.add(cmd, rows++, ChatRows.row(lines.get(i), wide, look.font()), look.font(), look.dark(), false);
+        last = lines.isEmpty() ? null : lines.getLast();
     }
 
-    record Row(ChatLog.Line line, int who, int height) {
-    }
-
-    /** The newest messages that fit, the oldest of them first. {@code who}: the room for the name. */
-    @Nonnull
-    static List<Row> rows(@Nonnull List<ChatLog.Line> lines, int wide, int high) {
-        List<Row> out = new ArrayList<>();
-        for (int i = lines.size() - 1; i >= 0; i--) {
-            ChatLog.Line l = lines.get(i);
-            int who = l.who().isEmpty() ? 0 : Math.min(wide / 3, (int) Math.ceil(TextFit.wide(l.who() + ":", TEXT)) + 8);
-            int room = wide - (l.tab() == null ? 0 : TAG) - (who == 0 ? 0 : who + 8) - 14;
-            int h = 6 + 21 * Math.max(1, TextFit.lines(l.text(), TEXT, room));
-            if (high < h + 3) {
-                if (out.isEmpty()) out.add(new Row(l, who, high - 3));   // one very long message: its start
-                break;
-            }
-            high -= h + 3;
-            out.addFirst(new Row(l, who, h));
-        }
-        return out;
+    /** Where this very line is, or -1. */
+    private static int same(List<ChatLog.Line> lines, ChatLog.Line l) {
+        for (int i = lines.size() - 1; i >= 0; i--) if (lines.get(i) == l) return i;
+        return -1;
     }
 
     /** What the empty box says. */
-    private String write() {
-        PlayerRef to = view == ChatTab.PSST ? ChatTabs.partner(player) : null;
-        return Fr.text(player, view == ChatTab.PSST ? to == null ? "Name, then your message..." : "Write to " + to.getUsername() + "..." : "Message " + view.label + "...");
+    private String write(ChatTab at) {
+        PlayerRef to = at == ChatTab.PSST ? ChatTabs.partner(player) : null;
+        return Fr.text(player, at == ChatTab.PSST ? to == null ? "Name, then your message..." : "Write to " + to.getUsername() + "..." : "Message " + (talk == null && ChatTabs.both(player) ? "FR+EN" : at.label) + "...");
     }
 
     private String help(@Nullable String english) {
-        return english == null ? "" : Fr.text(player, english);
+        return english == null || english.isEmpty() ? "" : Fr.text(player, english);
+    }
+
+    /** Talk there from now on. PSST! with nobody to write to yet: the first word they write is the name. */
+    private void pick(ChatTab t) {
+        talk = null;
+        String no = ChatTabs.pick(player, t);
+        if (no != null && t == ChatTab.PSST) talk = t;
+        said = help(no);
     }
 
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
+        long now = System.currentTimeMillis();
+        if (a.equals(pressed) && now - pressedAt < TWICE_MS) return;
+        pressed = a;
+        pressedAt = now;
         UICommandBuilder cmd = new UICommandBuilder();
-        if (a.equals("slide") || a.equals("slid")) {
-            if (data.num != null) size = Math.clamp(data.num, 0f, 1f);
-            if (a.equals("slide")) return;   // no answer while it moves, or the last step would be lost
-            SocialStore.player(player.getUuid().toString()).chatSize = Math.round(size * 100);
-            SocialStore.savePlayers();
-            grow(cmd);
-        } else if (a.startsWith("tab-")) {
-            ChatTab t = ChatTab.named(a.substring(4));
-            if (t == null || t == ChatTab.ADMIN && !ChatTabs.staff(player)) return;
-            view = t;
-            said = help(ChatTabs.pick(player, t));
-        } else if (a.equals("settings")) {
-            MySettingsPage.open(player, ref, store);
+        if (a.startsWith("gear-")) {
+            cmd.set("#Turn.Visible", a.equals("gear-in"));
+            sendUpdate(cmd, false);
             return;
-        } else if (a.equals("send")) {
-            String line = data.line == null ? "" : data.line.strip();
-            if (line.isEmpty()) return;
-            if (line.startsWith("/")) {   // a command works here too
-                OpenPages.run(player, player, this, line.substring(1));
+        }
+        SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
+        boolean anew = false;
+        switch (a) {
+            case "talk" -> list = !list;
+            case "high" -> d.chatHigh = ChatSize.next(ChatSize.step(d.chatHigh, ChatSize.NORMAL_HIGH));
+            case "wide" -> d.chatWide = ChatSize.next(ChatSize.step(d.chatWide, ChatSize.NORMAL_WIDE));
+            case "settings" -> {
+                typed = data.line == null ? "" : data.line;
+                if (!d.chatGearKnown) {
+                    d.chatGearKnown = true;
+                    SocialStore.savePlayers();
+                }
+                ChatSettingsPage.open(player, ref, store);
                 return;
             }
-            said = help(ChatTabs.written(player, view, line));
-            if (said.isEmpty()) cmd.set("#Line.Value", "");
-        } else return;
-        fill(cmd);
+            case "send", "enter" -> {
+                if (!send(cmd, data.line == null ? "" : data.line.strip(), a.equals("enter"), now)) return;
+            }
+            default -> {
+                ChatTab t = a.startsWith("say-") ? ChatTab.named(a.substring(4)) : null;
+                if (t != null) {
+                    if (t == ChatTab.ADMIN && !ChatTabs.staff(player)) return;
+                    pick(t);
+                    list = false;
+                } else {
+                    String read = ChatRead.press(player, a);
+                    if (read == null) return;
+                    said = help(read);
+                }
+                anew = true;   // other messages may show now
+            }
+        }
+        if (a.equals("high") || a.equals("wide")) SocialStore.savePlayers();
+        fill(cmd, anew);
         sendUpdate(cmd, false);
+    }
+
+    /** False when there's nothing left to show: it's closed, or a command does the rest. */
+    private boolean send(UICommandBuilder cmd, String line, boolean enter, long now) {
+        if (line.isEmpty()) {
+            if (enter && now - opened >= ENTER_MS) OpenPages.close(player, this);
+            return false;
+        }
+        if (line.startsWith("/")) {   // a command works here too
+            OpenPages.run(player, player, this, line.substring(1));
+            return false;
+        }
+        said = help(ChatTabs.written(player, talk == null ? ChatTabs.talks(player) : talk, line));
+        if (!said.isEmpty()) return true;   // not sent: it stays open and says why
+        talk = null;
+        if (enter) {
+            OpenPages.close(player, this);
+            return false;
+        }
+        cmd.set("#Line.Value", "");
+        return true;
     }
 }

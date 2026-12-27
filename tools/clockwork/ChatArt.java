@@ -3,7 +3,7 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Pull #51: writes everything of the chat that repeats: ChatHud.ui (always on the screen, no clicks), ChatWindow.ui (the same with keys, a box to write in and a
+ * Pull #51: writes everything of the chat that repeats: ChatHud.ui (always on the screen, no clicks) and its see-through copy ChatHudFaint.ui, ChatWindow.ui (the same with keys, a box to write in and a
  * scroll bar), ChatRow13/15/18.ui (one message, in the three text sizes), the tabs inside ChatSettingsPage.ui, and the pictures of the gear and the two arrows.
  * Both files come from the same lines here, so the chat looks the same open and closed. Run it again after a change, never edit those .ui files by hand.
  *
@@ -13,8 +13,8 @@ public class ChatArt {
 
     static final Path OUT = Path.of("src/main/resources/Common/UI/Custom/Pages/SkyIslands");
     /** Name, word on the tab, its color, a lighter one, a darker one. */
-    static final String[][] TABS = {{"Fr", "FR", "#3F7BFF", "#A9C6FF", "#23489E"}, {"En", "EN", "#E8A92F", "#FFE39A", "#8A5312"}, {"Party", "PARTY", "#2FB6C4", "#9CF1F3", "#146B78"},
-            {"Island", "ISLAND", "#3DAA5A", "#A8F59A", "#1C6A35"}, {"Psst", "PSST!", "#9B6BFF", "#DCC8FF", "#4B2A9E"}, {"World", "WORLD", "#E07B3A", "#FFC79A", "#8A3F12"},
+    static final String[][] TABS = {{"Fr", "FR", "#3F7BFF", "#8FC7FF", "#23489E"}, {"En", "EN", "#E8A92F", "#FFE39A", "#8A5312"}, {"Party", "PARTY", "#2FB6C4", "#9CF1F3", "#146B78"},
+            {"Island", "ISLAND", "#3DAA5A", "#A8F59A", "#1C6A35"}, {"Psst", "PSST!", "#9B6BFF", "#D3B4FF", "#4B2A9E"}, {"World", "WORLD", "#E07B3A", "#FFC79A", "#8A3F12"},
             {"Admin", "ADMIN", "#C4703A", "#F0A878", "#6E3A1E"}};
     /** A crystal, 9 x 9: light, its color, dark. */
     static final String[] GEM = {"....a....", "...aab...", "..aabbb..", ".aabbbbb.", "aabbbbbbb", ".bbbbbcc.", "..bbbcc..", "...bcc...", "....c...."};
@@ -58,6 +58,12 @@ public class ChatArt {
                 + String.join(" ", rects(9, 9, (x, y) -> GEM[y].charAt(x) == '.' ? -1 : GEM[y].charAt(x) - 'a', i -> c[i], 0, 0, 1)) + " }";
     }
 
+    /** The four lines around a box, not a full box under it: in the faint copy one color would show through the other. */
+    static String edge(String color, int t) {
+        return "Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: " + t + "); Background: " + color + "; } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: " + t + "); Background: " + color
+                + "; } Group { Anchor: (Left: 0, Width: " + t + ", Top: " + t + ", Bottom: " + t + "); Background: " + color + "; } Group { Anchor: (Right: 0, Width: " + t + ", Top: " + t + ", Bottom: " + t + "); Background: " + color + "; }";
+    }
+
     /** The small arrow that points down, 11 x 6. */
     static String down(String anchor, String color) {
         StringBuilder s = new StringBuilder("Group { Anchor: (" + anchor + ", Width: 11, Height: 6);");
@@ -72,7 +78,7 @@ public class ChatArt {
         l(in + 1, "FlexWeight: 1;");
         l(in + 1, "Group #Off" + id + "Tab {");
         l(in + 2, "Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);");
-        l(in + 2, "Background: #3F3A6E;");
+        l(in + 2, edge("#3F3A6E", 2));
         l(in + 2, "Group { Anchor: (Full: 2); Background: #191642; }");
         l(in + 2, gem("OffGem" + id, "Left: 9, Top: 12", null));
         l(in + 2, "Label #OffText" + id + " { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: \"" + t[1] + "\"; Style: (...@TabText, TextColor: #8782B8); }");
@@ -80,9 +86,9 @@ public class ChatArt {
         l(in + 1, "}");
         l(in + 1, "Group #On" + id + "Tab {");
         l(in + 2, "Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);");
-        l(in + 2, "Background: $S.@GoldLight;");
         l(in + 2, "Visible: false;");
-        l(in + 2, "Group { Anchor: (Full: 2); Background: #33258A; }");
+        l(in + 2, edge("$S.@GoldLight", 2));
+        l(in + 2, "Group { Anchor: (Left: 2, Right: 2, Top: 2, Bottom: 7); Background: #33258A; }");
         l(in + 2, "Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: " + t[2] + "; }");
         l(in + 2, gem("OnGem" + id, "Left: 9, Top: 11", t));
         l(in + 2, "Label #OnText" + id + " { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: \"" + t[1] + "\"; Style: (...@TabText, TextColor: #FFFFFF); }");
@@ -185,11 +191,12 @@ public class ChatArt {
         l(1, "Anchor: (Left: 16, Bottom: 76, Width: 697, Height: 317);");
         l(1, "Group #ChatFrame {");
         l(2, "Anchor: (Left: 24, Right: 12, Top: 12, Bottom: 14);");
-        for (int i = 1; i <= 10; i++) l(2, "Group #Dark" + i + " { Anchor: (Full: 1); Background: #0A0B28(" + (i == 10 ? "1.0" : "0." + i) + ");" + (i == 7 ? "" : " Visible: false;") + " }");
-        String[][] lines = {{"Left: 0, Right: 0, Top: 0, Height: 3", "Left: 0, Right: 0, Top: 1, Height: 1"}, {"Left: 0, Right: 0, Bottom: 0, Height: 3", "Left: 0, Right: 0, Bottom: 1, Height: 1"},
-                {"Left: 0, Top: 0, Bottom: 0, Width: 3", "Left: 1, Top: 0, Bottom: 0, Width: 1"}, {"Right: 0, Top: 0, Bottom: 0, Width: 3", "Right: 1, Top: 0, Bottom: 0, Width: 1"}};
-        for (int k = 0; k < 2; k++) for (String[] x : lines) l(2, "Group { Anchor: (" + x[k] + "); Background: " + (k == 0 ? "$S.@Gold" : "#FFD773") + "; }");
-        for (String a : new String[]{"Left: -4, Top: -4", "Right: -4, Top: -4", "Right: -4, Bottom: -4"}) l(2, "Group { Anchor: (" + a + ", Width: 12, Height: 12); Background: #7A3514; Group { Anchor: (Full: 1); Background: #C8642B; } }");
+        for (int i = 1; i <= 10; i++) l(2, "Group #Dark" + i + " { Anchor: (Full: 3); Background: #0A0B28(" + (i == 10 ? "1.0" : "0." + i) + ");" + (i == 7 ? "" : " Visible: false;") + " }");
+        for (int k = 0; k < 3; k++) {   // three lines of one pixel, the middle one lighter; each side stops where the other begins
+            String c = k == 1 ? "#FFD773" : "$S.@Gold";
+            for (String side : new String[]{"Top", "Bottom"}) l(2, "Group { Anchor: (Left: " + k + ", Right: " + k + ", " + side + ": " + k + ", Height: 1); Background: " + c + "; }");
+            for (String side : new String[]{"Left", "Right"}) l(2, "Group { Anchor: (Top: " + (k + 1) + ", Bottom: " + (k + 1) + ", " + side + ": " + k + ", Width: 1); Background: " + c + "; }");
+        }
         l(2, "Group {");
         l(3, "LayoutMode: Top;");
         l(3, "Anchor: (Left: 11, Right: 9, Top: 12, Bottom: 48);");
@@ -207,7 +214,7 @@ public class ChatArt {
         l(3, "Anchor: (Left: 46, Right: 13, Bottom: 9, Height: 36);");
         l(3, "Group #TalkKey {");
         l(4, "Anchor: (Width: 92, Height: 32, Top: 2);");
-        l(4, "Background: $S.@GoldLight;");
+        l(4, edge("$S.@GoldLight", 2));
         l(4, "Group { Anchor: (Full: 2); Background: #E8A92F; }");
         for (String[] t : TABS) l(4, gem("Gem" + t[0], "Left: 8, Top: 12", t).replace("Height: 9); ", "Height: 9); Visible: false; "));
         l(4, "Label #TalkText { Anchor: (Left: 19, Right: 20, Top: 0, Height: 32); Style: (...@TabText, TextColor: #3A240A); }");
@@ -218,11 +225,12 @@ public class ChatArt {
             l(3, "$S.@ClockTextField #Line { @Anchor = (Top: 1, Height: 34); FlexWeight: 1; MaxLength: 300; AutoFocus: true; }");
             l(3, "TextButton #Send { Anchor: (Width: 104, Height: 36, Left: 8); Style: @SendKey; Text: \"Send\"; }");
         } else {
-            l(3, "Group { FlexWeight: 1; Anchor: (Top: 2, Height: 32); Background: $S.@GoldDark; Group { Anchor: (Full: 2); Background: #0E0F33; } Label #Write { Anchor: (Left: 14, Right: 8, Top: 0, Height: 32); Style: LabelStyle(FontSize: 14, TextColor: #B5B1DC, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); } }");
-            l(3, "Group { Anchor: (Width: 104, Height: 32, Left: 8, Top: 2); Background: $S.@Gold; Group { Anchor: (Full: 2); Background: #0A626D; } Group { Anchor: (Left: 2, Right: 2, Top: 2, Height: 2); Background: #5FD6D8; } Label #Send { Anchor: (Left: 6, Right: 6, Top: 0, Height: 32); Text: \"Send\"; Style: (...@TabText, TextColor: #FFF8E4, RenderUppercase: true); } }");
+            l(3, "Group { FlexWeight: 1; Anchor: (Top: 2, Height: 32); " + edge("$S.@GoldDark", 2) + " Group { Anchor: (Full: 2); Background: #0E0F33; } Label #Write { Anchor: (Left: 14, Right: 8, Top: 0, Height: 32); Style: LabelStyle(FontSize: 14, TextColor: #B5B1DC, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); } }");
+            l(3, "Group { Anchor: (Width: 104, Height: 32, Left: 8, Top: 2); " + edge("$S.@Gold", 2) + " Group { Anchor: (Left: 2, Right: 2, Top: 4, Bottom: 2); Background: #0A626D; } Group { Anchor: (Left: 2, Right: 2, Top: 2, Height: 2); Background: #5FD6D8; } Label #Send { Anchor: (Left: 6, Right: 6, Top: 0, Height: 32); Text: \"Send\"; Style: (...@TabText, TextColor: #FFF8E4, RenderUppercase: true); } }");
         }
         l(2, "}");
         l(1, "}");
+        for (String a : new String[]{"Left: 20, Top: 8", "Right: 8, Top: 8", "Right: 8, Bottom: 10"}) l(1, "Group { Anchor: (" + a + ", Width: 12, Height: 12); " + edge("#7A3514", 1) + " Group { Anchor: (Full: 1); Background: #C8642B; } }");
         if (page) {
             l(1, "Group #SayList {");
             l(2, "Anchor: (Left: 68, Right: 25, Bottom: 63, Height: 36);");
@@ -266,7 +274,17 @@ public class ChatArt {
         if (page) s = s.replace("\nGroup #Chat {", "@SendKey = TextButtonStyle(...$S.@SmallTealKeyStyle);\n\nGroup #Chat {");
         o.setLength(0);
         o.append(s);
+        if (!page) Files.writeString(OUT.resolve("ChatHudFaint.ui"), faint(s));
         file(page ? "ChatWindow.ui" : "ChatHud.ui");
+    }
+
+    /** Pull #51 (Sam: "he goes transparent 75%"): the same file with every color at a quarter of its strength. The game has no such switch for a whole layer. */
+    static String faint(String ui) {
+        for (String[] c : new String[][]{{"GoldLight", "#F6E3A8"}, {"GoldDark", "#7A5520"}, {"Gold", "#D9A441"}, {"Title", "#FFE39A"}, {"Name", "#FFF3D0"}, {"Panel", "#12133C"}}) ui = ui.replaceAll("\\$S\\.@" + c[0] + "\\b", c[1]);
+        StringBuilder out = new StringBuilder();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("#([0-9A-F]{6})\\b(\\(([0-9.]+)\\))?").matcher(ui);
+        while (m.find()) m.appendReplacement(out, "#" + m.group(1) + "(" + String.format(Locale.ROOT, "%.3f", (m.group(3) == null ? 1 : Double.parseDouble(m.group(3))) * 0.25) + ")");
+        return m.appendTail(out).toString();
     }
 
     /** One message. Its height, the place of the words, the color of the tag and of the words come from social/ChatRows. */
@@ -276,10 +294,12 @@ public class ChatArt {
         l(0, "Group {");
         l(1, "Anchor: (Height: " + (font * 7 / 5 + 6) + ", Bottom: 3);");
         for (int i = 1; i <= 3; i++) l(1, "Group #Back" + i + " { Anchor: (Full: 0); Background: #1E1E5C(" + new String[]{"0.25", "0.5", "0.8"}[i - 1] + "); Visible: false; }");
-        l(1, "Label #Tag { Anchor: (Left: 8, Width: 70, Top: 3, Height: " + font * 7 / 5 + "); Style: LabelStyle(FontSize: " + font + ", RenderBold: true, VerticalAlignment: Center, TextColor: #FFFFFF, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }");
+        for (String[] t : TABS) l(1, "Label #Tag" + t[0] + " { Anchor: (Left: 8, Width: " + font * 61 / 15 + ", Top: 3, Height: " + font * 7 / 5 + "); Text: \"[" + t[1] + "]\"; Visible: false; Style: LabelStyle(FontSize: " + font + ", RenderBold: true, VerticalAlignment: Center, TextColor: "
+                + t[3] + ", ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }");
         l(1, "Label #Who { Anchor: (Left: 70, Width: 100, Top: 3, Height: " + font * 7 / 5 + "); Style: LabelStyle(FontSize: " + font + ", TextColor: $S.@Title, RenderBold: true, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }");
         l(1, "Label #Words { Anchor: (Left: 8, Right: 6, Top: 3, Bottom: 0); Style: LabelStyle(FontSize: " + font + ", TextColor: $S.@Name, Wrap: true); }");
         l(0, "}");
+        Files.writeString(OUT.resolve("ChatRow" + font + "Faint.ui"), faint(o.toString()));
         file("ChatRow" + font + ".ui");
     }
 
