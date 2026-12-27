@@ -20,8 +20,8 @@ public final class BoatShot {
 
     /** Lengths of the views, for a flight of 24 seconds; another length stretches all of them. */
     static final double FLIGHT = 24;
-    /** The view starts, and it's fully there, in seconds. Between two views the camera swings. */
-    static final double[][] VIEWS = {{0, 3}, {5, 6.4}, {10.4, 13.6}, {15.6, 17.2}, {19.6, 22.8}, {24, 99}};
+    /** From when to when a view is fully there, in seconds. Between two views the camera swings. Pull #56: short stops and long swings, else it goes and stops all the time. */
+    static final double[][] VIEWS = {{0, 1.5}, {5, 5.5}, {10.4, 12.6}, {15.6, 15.9}, {19.8, 21.6}, {24, 99}};
     static final double HANG = 1.0;
     /** Pull #50: over the shoulder, degrees from the bow: far enough aside to see past the sail and the lanterns at the back of the new boat. */
     private static final double SHOULDER = 148;
@@ -92,7 +92,7 @@ public final class BoatShot {
         while (i + 1 < VIEWS.length && s >= VIEWS[i + 1][0]) i++;
         if (s <= VIEWS[i][1]) return one(t, i, s, at);
         double p = (s - VIEWS[i][1]) / (VIEWS[i + 1][0] - VIEWS[i][1]);
-        p = p * p * p * (p * (p * 6 - 15) + 10);
+        p = p * p * (3 - 2 * p);   // Pull #56: an even swing, slower in the middle than before
         if (i == 1) return round(t, at, p, s);   // around the bow, not through the mast
         return swing(one(t, i, s, at), one(t, i + 1, s, at), p);
     }
@@ -108,9 +108,11 @@ public final class BoatShot {
                     new double[]{from[0] + (t.land[0] - from[0]) * 0.35, from[1] + (t.land[1] - from[1]) * 0.35, from[2] + (t.land[2] - from[2]) * 0.35});
             case 1 -> beside(b, h, side(t, b, h) * 100, 22, 5, 4.5);
             case 2 -> shoulder(b, h, side(t, b, h) * SHOULDER, 1);
-            case 3 -> new View(   // the lobby from above
-                    new double[]{t.land[0] + bx * 175, Math.max(t.stopY + 60, t.land[1] + 125), t.land[2] + bz * 175},
-                    new double[]{t.land[0] + bx * 25, t.land[1], t.land[2] + bz * 25});
+            case 3 -> {   // the lobby from above, coming slowly closer (Pull #56: it stood still)
+                double d = s - VIEWS[3][0], far = 175 - 5 * d, aside = 6 * d;
+                yield new View(new double[]{t.land[0] + bx * far - bz * aside, Math.max(t.stopY + 60, t.land[1] + 125), t.land[2] + bz * far + bx * aside},
+                        new double[]{t.land[0] + bx * 25, t.land[1], t.land[2] + bz * 25});
+            }
             case 4 -> {   // low around the plaza, the boat comes in behind it
                 double a = Math.atan2(bz, bx) + Math.PI + Math.toRadians(70 - 26 * (s - VIEWS[4][0]));
                 yield new View(new double[]{t.land[0] + Math.cos(a) * 32, t.land[1] + 14, t.land[2] + Math.sin(a) * 32},

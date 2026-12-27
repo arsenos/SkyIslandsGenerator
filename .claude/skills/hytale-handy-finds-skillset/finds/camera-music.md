@@ -8,6 +8,9 @@ All [jar] in 0.8.3 unless it says otherwise. Our code: `film`, `music`.
 - `PageManager` calls `onDismiss` also when we close or replace a page ourselves: keep a flag. Client Esc comes there too.
 - The bars and the rest of the screen: `HudManager.setVisibleHudComponents(player, set)`; keep the old set to put it back.
 - No way found to play a video file in the game.
+- **A player doesn't fall while a camera sequence is on** (Sam's video, Dec 27, 2026, 0.37.4): they hung in the air for 12 seconds and only fell once the camera was given back. Give it back at the jump.
+- **`HideLocalPlayer` (flag 2) isn't enough** (same video): in the trailer Sam saw himself hang above an island although the flag was set. Keep the body out of the picture as well (`FilmShots.unseen`).
+- **Something the server moves in front of a film camera has to move in every tick** (30 a second). Moved every 50 ms it missed one tick in three and shook about 25 pixels at 22 blocks; the land and the stars stood still [measured in the video; the repair isn't seen in the game yet].
 
 ## Time and weather for one player
 - Time: send `UpdateTime`; the server sends the real one every second, so hold that back with `PacketAdapters.registerOutbound(PlayerPacketFilter)` (true = dropped). `deregisterOutbound` at the stop.

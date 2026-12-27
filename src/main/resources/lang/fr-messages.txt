@@ -321,6 +321,7 @@ The English chat is off for you, so you won't see the answers. Turn it on? Type 
 It's on now. => Il est activé.
 It stays off. => Il reste désactivé.
 The English and French chats are off on this server. => Les chats anglais et français sont désactivés sur ce serveur.
+The World chat is always on. => Le chat Monde est toujours activé.
 {} can't build any more. => {} ne peut plus construire.
 An egg only hatches on an island where you may build. => Un œuf éclot seulement sur une île où tu peux construire.
 This animal doesn't exist on this server. You keep the egg. => Cet animal n'existe pas sur ce serveur. Tu gardes l'œuf.

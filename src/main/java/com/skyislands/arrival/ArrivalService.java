@@ -91,7 +91,8 @@ public final class ArrivalService {
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     static final String PREFIX = "[Sky Islands] ";
 
-    private static final long TICK_MS = 50;
+    /** Pull #56: far shorter than a tick of the world, so a step runs in every one of them. At 50 ms the boat missed one tick in three, and shook in the film. */
+    private static final long TICK_MS = 10;
     /** Wait after joining before the ride starts (lets the client finish loading in). */
     private static final long START_DELAY_MS = 1_500L;
     /** Within this many blocks of the start point the teleport there has happened. */
@@ -113,7 +114,7 @@ public final class ArrivalService {
     /** The boat flies on after the jump for this long, then it's removed. */
     private static final long BOAT_LEAVE_MS = 4_000L;
     /** Pull #49: at most this long in the black before the boat leaves, for the land to load; and how long the film goes on after the landing. */
-    private static final long LOAD_MS = 6_000L, LINGER_MS = 1_200L;
+    private static final long LOAD_MS = 6_000L, FALL_MAX_MS = 6_000L;
     /** Players closer than this to the landing spot make it "occupied". */
     private static final double OCCUPIED = 1.6;
     private static final String STATE_FILE = "arrival-state.json";
@@ -146,7 +147,7 @@ public final class ArrivalService {
         boolean rolling, film;
         /** What was on their screen before the film, or null. */
         java.util.Set<com.hypixel.hytale.protocol.packets.interface_.HudComponent> bars;
-        long jumpedAt, landedAt;
+        long jumpedAt, sailedAt;
         /** Pull #28: the Skip key on the screen, or null. */
         RideSkipPage skipPage;
 
@@ -685,11 +686,11 @@ public final class ArrivalService {
     }
 
     private static void jump(Flight f, PlayerRef p, Ref<EntityStore> pref, Store<EntityStore> store, long now) {
-        if (!f.film) hideSkip(f, p);   // the film goes on until they land
+        hideSkip(f, p);   // Pull #56: their own view from here. The game doesn't let a player fall while a film has the camera: they hung in the air
         RideService.dismount(p);   // on this thread: the mount is gone before the push below
         f.phase = Phase.FALL;
         f.phaseStart = now;
-        f.jumpedAt = now;
+        f.jumpedAt = f.sailedAt = now;
         NO_FALL.put(f.player, now + config.noFallMs());
         try {
             ArrivalCamera.restore(p);
@@ -718,7 +719,8 @@ public final class ArrivalService {
             if (now - f.jumpedAt > BOAT_LEAVE_MS || !f.boat.isValid()) {
                 removeBoat(f);
             } else {
-                double sec = TICK_MS / 1000.0;
+                double sec = (now - f.sailedAt) / 1000.0;
+                f.sailedAt = now;
                 f.boatPos = new Vector3d(f.boatPos.x + f.exitDx * 9 * sec, f.boatPos.y + 2 * sec, f.boatPos.z + f.exitDz * 9 * sec);
                 moveBoat(store, f.boat, f.boatPos, f.exitDx, f.exitDz, f.world);
             }
@@ -742,32 +744,25 @@ public final class ArrivalService {
             }
             if (!onGround && pos != null && pos.y <= f.plazaY + 0.3 && now - f.jumpedAt > 1_500L) onGround = true;
         }
-        if (onGround || f.landedAt != 0) {
+        if (onGround) {
             landed(f, p, store, now, pos != null ? pos : f.land);
-        } else if (now - f.jumpedAt > config.noFallMs()) {
-            // still not down (caught on something?): carry on with the page anyway
-            landed(f, p, store, now, pos != null ? pos : f.land);
+        } else if (now - f.jumpedAt > FALL_MAX_MS) {
+            // still not down (caught on something?): put them there, never leave them in the air
+            teleport(store, pref, f.land, null, f.world);
+            landed(f, p, store, now, f.land);
         }
     }
 
     /** World thread. The "bam": particle burst + sound, then the Welcome page. */
     private static void landed(Flight f, PlayerRef p, Store<EntityStore> store, long now, Vector3d at) {
-        if (f.film && f.landedAt == 0) {   // the camera pulls back a little, then it's theirs
-            f.landedAt = now;
-            NO_FALL.put(f.player, now + LINGER_MS + AFTER_LANDING_MS);
-            impact(p, store, at);
-            return;
-        }
-        if (f.film && now - f.landedAt < LINGER_MS) return;
-        boolean film = f.film;
         FLIGHTS.remove(f.player, f);
         hideSkip(f, p);
         removeBoat(f);
         NO_FALL.put(f.player, now + AFTER_LANDING_MS);
         finish(f);
-        if (!film) impact(p, store, at);
+        impact(p, store, at);
         LOG.at(Level.INFO).log("[SkyIslands] " + p.getUsername() + " arrived on the Starter Lobby");
-        showPageLater(p, config.pageDelayMs + (film ? 600L : 0L));   // the bars went away only now: the page may not come in the same moment
+        showPageLater(p, config.pageDelayMs);
     }
 
     /**

@@ -287,4 +287,35 @@ public final class FilmShots {
         }
         return Math.min(y, Math.max(c[1], l[1] + 90));
     }
+
+    /**
+     * Pull #56: how high above a landing spot the player's body waits so that none of these shots has it in the picture (Sam saw himself hang in the sky).
+     * The lowest height that is out of sight; else the one that is furthest out.
+     */
+    static double unseen(@Nonnull List<Shot> shots, double x, double y, double z) {
+        double most = HIGHEST_CAMERA - y, best = most, far = -1;
+        for (double up = Math.min(45, most); ; up = Math.min(most, up + 15)) {
+            double out = Double.MAX_VALUE;
+            for (Shot s : shots) for (Key k : s.keys()) out = Math.min(out, outside(k, x, y + up, z));
+            if (out >= 1) return up;
+            if (out > far) {
+                far = out;
+                best = up;
+            }
+            if (up >= most) return best;
+        }
+    }
+
+    /** How far a point is from the middle of the picture: 1 or more = outside it, with room to spare. */
+    private static double outside(Key k, double x, double y, double z) {
+        double fx = k.lookX - k.x, fy = k.lookY - k.y, fz = k.lookZ - k.z, l = Math.max(1e-6, Math.sqrt(fx * fx + fy * fy + fz * fz));
+        fx /= l;
+        fy /= l;
+        fz /= l;
+        double flat = Math.max(1e-6, Math.hypot(fx, fz)), rx = -fz / flat, rz = fx / flat;   // to the right, level
+        double ux = -fy * fx / flat, uy = flat, uz = -fy * fz / flat;   // up in the picture
+        double dx = x - k.x, dy = y - k.y, dz = z - k.z, ahead = dx * fx + dy * fy + dz * fz;
+        if (ahead <= 0) return Double.MAX_VALUE;
+        return Math.max(Math.abs(dx * rx + dz * rz) / ahead / 1.7, Math.abs(dx * ux + dy * uy + dz * uz) / ahead / 0.95);
+    }
 }

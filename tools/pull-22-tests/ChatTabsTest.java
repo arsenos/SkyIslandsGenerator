@@ -37,9 +37,9 @@ public class ChatTabsTest {
         ChatRead.turn(p, ChatTab.PSST, false);
         ChatRead.turn(p, ChatTab.WORLD, false);
         ChatRead.turn(p, ChatTab.WORLD, false);   // the game may send one press twice
-        check("PSST! and WORLD off: gone, the others and the server's own message stay", texts(p).equals(List.of("salut", "hi", "Speed Multiplier: 0.7")) && !ChatRead.reads(p, ChatTab.WORLD) && ChatRead.reads(p, ChatTab.PARTY));
+        check("PSST! off: gone. WORLD can't be turned off, the others and the server's own message stay", texts(p).equals(List.of("salut", "hi", "event", "Speed Multiplier: 0.7")) && ChatRead.reads(p, ChatTab.WORLD) && ChatRead.reads(p, ChatTab.PARTY));
         ChatChannels.set(p, Lang.FR, false);
-        check("FR off too", texts(p).equals(List.of("hi", "Speed Multiplier: 0.7")));
+        check("FR off too", texts(p).equals(List.of("hi", "event", "Speed Multiplier: 0.7")));
         for (ChatTab t : ChatTab.values()) if (t != ChatTab.FR && t != ChatTab.EN) ChatRead.turn(p, t, true);
         ChatChannels.set(p, Lang.FR, true);
         check("on again: nothing was lost", texts(p).equals(everything));
