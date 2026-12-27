@@ -211,9 +211,9 @@ public class ChatArt {
         // the line at the bottom: where you talk, the box, Send
         l(2, "Group {");
         l(3, "LayoutMode: Left;");
-        l(3, "Anchor: (Left: 46, Right: 13, Bottom: 9, Height: 36);");
+        l(3, "Anchor: (Left: 46, Right: 13, Bottom: 4, Height: 46);");
         l(3, "Group #TalkKey {");
-        l(4, "Anchor: (Width: 92, Height: 32, Top: 2);");
+        l(4, "Anchor: (Width: 92, Height: 32, Top: 7);");
         l(4, edge("$S.@GoldLight", 2));
         l(4, "Group { Anchor: (Full: 2); Background: #E8A92F; }");
         for (String[] t : TABS) l(4, gem("Gem" + t[0], "Left: 8, Top: 12", t).replace("Height: 9); ", "Height: 9); Visible: false; "));
@@ -222,11 +222,11 @@ public class ChatArt {
         if (page) l(4, "Button #Talk { Anchor: (Full: 0); Style: ButtonStyle(Hovered: (Background: #FFF3D0(0.35)), Pressed: (Background: #7A5520(0.35)), Sounds: $C.@ButtonSounds); }");
         l(3, "}");
         if (page) {
-            l(3, "$S.@ClockTextField #Line { @Anchor = (Top: 1, Height: 34); FlexWeight: 1; MaxLength: 300; AutoFocus: true; }");
-            l(3, "TextButton #Send { Anchor: (Width: 104, Height: 36, Left: 8); Style: @SendKey; Text: \"Send\"; }");
+            l(3, "$S.@ClockTextField #Line { @Anchor = (Top: 4); FlexWeight: 1; MaxLength: 300; AutoFocus: true; }");
+            l(3, "$S.@SmallTealKey #Send { @Text = \"Send\"; @Anchor = (Width: 124, Left: 8); }");
         } else {
-            l(3, "Group { FlexWeight: 1; Anchor: (Top: 2, Height: 32); " + edge("$S.@GoldDark", 2) + " Group { Anchor: (Full: 2); Background: #0E0F33; } Label #Write { Anchor: (Left: 14, Right: 8, Top: 0, Height: 32); Style: LabelStyle(FontSize: 14, TextColor: #B5B1DC, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); } }");
-            l(3, "Group { Anchor: (Width: 104, Height: 32, Left: 8, Top: 2); " + edge("$S.@Gold", 2) + " Group { Anchor: (Left: 2, Right: 2, Top: 4, Bottom: 2); Background: #0A626D; } Group { Anchor: (Left: 2, Right: 2, Top: 2, Height: 2); Background: #5FD6D8; } Label #Send { Anchor: (Left: 6, Right: 6, Top: 0, Height: 32); Text: \"Send\"; Style: (...@TabText, TextColor: #FFF8E4, RenderUppercase: true); } }");
+            l(3, "Group { FlexWeight: 1; Anchor: (Top: 7, Height: 32); " + edge("$S.@GoldDark", 2) + " Group { Anchor: (Full: 2); Background: #0E0F33; } Label #Write { Anchor: (Left: 14, Right: 8, Top: 0, Height: 32); Style: LabelStyle(FontSize: 14, TextColor: #B5B1DC, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); } }");
+            l(3, "Group { Anchor: (Width: 114, Height: 32, Left: 13, Right: 5, Top: 7); " + edge("$S.@Gold", 2) + " Group { Anchor: (Left: 2, Right: 2, Top: 4, Bottom: 2); Background: #0A626D; } Group { Anchor: (Left: 2, Right: 2, Top: 2, Height: 2); Background: #5FD6D8; } Label #Send { Anchor: (Left: 6, Right: 6, Top: 0, Height: 32); Text: \"Send\"; Style: (...@TabText, TextColor: #FFF8E4, RenderUppercase: true); } }");
         }
         l(2, "}");
         l(1, "}");
@@ -271,7 +271,6 @@ public class ChatArt {
         }
         l(0, "}");
         String s = o.toString();
-        if (page) s = s.replace("\nGroup #Chat {", "@SendKey = TextButtonStyle(...$S.@SmallTealKeyStyle);\n\nGroup #Chat {");
         o.setLength(0);
         o.append(s);
         if (!page) Files.writeString(OUT.resolve("ChatHudFaint.ui"), faint(s));

@@ -7,7 +7,6 @@ $S = "SkyStyle.ui";
 @OnKey = ButtonStyle(Hovered: (Background: #F6E3A8(0.18)), Pressed: (Background: #04051A(0.35)), Sounds: $C.@ButtonSounds);
 @SayText = LabelStyle(FontName: "Secondary", FontSize: 13, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center, TextColor: #FFF3D0, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 7);
 @SayKey = TextButtonStyle(Default: (Background: #33258A, LabelStyle: @SayText), Hovered: (Background: #5A2FC8, LabelStyle: @SayText), Pressed: (Background: #04051A, LabelStyle: @SayText), Sounds: $C.@ButtonSounds);
-@SendKey = TextButtonStyle(...$S.@SmallTealKeyStyle);
 
 Group #Chat {
   Anchor: (Left: 16, Bottom: 76, Width: 697, Height: 317);
@@ -194,9 +193,9 @@ Group #Chat {
     }
     Group {
       LayoutMode: Left;
-      Anchor: (Left: 46, Right: 13, Bottom: 9, Height: 36);
+      Anchor: (Left: 46, Right: 13, Bottom: 4, Height: 46);
       Group #TalkKey {
-        Anchor: (Width: 92, Height: 32, Top: 2);
+        Anchor: (Width: 92, Height: 32, Top: 7);
         Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: $S.@GoldLight; } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 2); Background: $S.@GoldLight; } Group { Anchor: (Left: 0, Width: 2, Top: 2, Bottom: 2); Background: $S.@GoldLight; } Group { Anchor: (Right: 0, Width: 2, Top: 2, Bottom: 2); Background: $S.@GoldLight; }
         Group { Anchor: (Full: 2); Background: #E8A92F; }
         Group #GemFr { Anchor: (Left: 8, Top: 12, Width: 9, Height: 9); Visible: false; Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #8FC7FF; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #8FC7FF; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F7BFF; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #8FC7FF; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F7BFF; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F7BFF; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #8FC7FF; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F7BFF; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F7BFF; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #8FC7FF; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F7BFF; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F7BFF; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F7BFF; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #23489E; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #23489E; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #23489E; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #23489E; } }
@@ -210,8 +209,8 @@ Group #Chat {
         Group { Anchor: (Right: 7, Top: 14, Width: 11, Height: 6); Group { Anchor: (Left: 0, Top: 0, Width: 11, Height: 1); Background: #3A240A; } Group { Anchor: (Left: 1, Top: 1, Width: 9, Height: 1); Background: #3A240A; } Group { Anchor: (Left: 2, Top: 2, Width: 7, Height: 1); Background: #3A240A; } Group { Anchor: (Left: 3, Top: 3, Width: 5, Height: 1); Background: #3A240A; } Group { Anchor: (Left: 4, Top: 4, Width: 3, Height: 1); Background: #3A240A; } Group { Anchor: (Left: 5, Top: 5, Width: 1, Height: 1); Background: #3A240A; } }
         Button #Talk { Anchor: (Full: 0); Style: ButtonStyle(Hovered: (Background: #FFF3D0(0.35)), Pressed: (Background: #7A5520(0.35)), Sounds: $C.@ButtonSounds); }
       }
-      $S.@ClockTextField #Line { @Anchor = (Top: 1, Height: 34); FlexWeight: 1; MaxLength: 300; AutoFocus: true; }
-      TextButton #Send { Anchor: (Width: 104, Height: 36, Left: 8); Style: @SendKey; Text: "Send"; }
+      $S.@ClockTextField #Line { @Anchor = (Top: 4); FlexWeight: 1; MaxLength: 300; AutoFocus: true; }
+      $S.@SmallTealKey #Send { @Text = "Send"; @Anchor = (Width: 124, Left: 8); }
     }
   }
   Group { Anchor: (Left: 20, Top: 8, Width: 12, Height: 12); Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 1); Background: #7A3514; } Group { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 1); Background: #7A3514; } Group { Anchor: (Left: 0, Width: 1, Top: 1, Bottom: 1); Background: #7A3514; } Group { Anchor: (Right: 0, Width: 1, Top: 1, Bottom: 1); Background: #7A3514; } Group { Anchor: (Full: 1); Background: #C8642B; } }
