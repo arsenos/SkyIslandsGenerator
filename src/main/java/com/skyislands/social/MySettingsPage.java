@@ -65,7 +65,7 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         cmd.append(PAGE_UI);
         Fr.ui(cmd, player, "#PageTitle.Text", "My settings", "#LangLabel.Text", "Language", "#ChatLabel.Text", "Chat", "#ChatInfo.Text", "Which chats you read, text size, background and more.", "#ChatOpen.Text", "Open",
                 "#MusicLabel.Text", "Island music", "#MusicMute.Text", "Mute", "#MusicMuted.Text", "Muted", "#HytaleLabel.Text", "Hytale's music",
-                "#HytaleInfo.Text", "Enables or disables Hytale's own music. When it's disabled, you only hear the songs of The Floating Isles.", "#HytaleOn.Text", "Enabled", "#HytaleOff.Text", "Disabled", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
+                "#HytaleInfo.Text", "Hytale's own songs while you play, on or off. On an island you hear the music its owner picked.", "#HytaleOn.Text", "Enabled", "#HytaleOff.Text", "Disabled", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
                 "#Hint.Text", "Changes count right away.");
         OpenPages.keys(cmd, events, player);
         // Pull #46: every key once, when the page opens. Bound again at each change, one press could count more than once
@@ -108,7 +108,7 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         if (a.equals("hytale-on") || a.equals("hytale-off")) {
             boolean on = a.equals("hytale-on");
             IslandMusic.hytale(player, store.getExternalData().getWorld(), on);
-            changed(on ? "Hytale's songs now take turns with ours." : "You only hear the songs of The Floating Isles now.");
+            changed(on ? "Hytale's songs now take turns with ours." : "Hytale's songs are off for you. On an island you still hear what its owner picked.");
             return;
         }
         if (a.startsWith("music-")) {

@@ -243,33 +243,53 @@ public final class IslandMusic {
 
     private static Turns.Track turn(PlayerRef p, World w) {
         IslandPlot plot = IslandService.isSkyWorld(w) ? Chat.islandUnder(p) : null;
-        Turns.Track picked = plot == null ? null : pickedFor(p, plot);
         Mine mine = TURNS.compute(p.getUuid(), (id, old) -> old != null && old.player() == p ? old : new Mine(p, new Turns()));
-        return mine.turns().now(picked != null ? List.of(picked) : pool(p, plot), picked != null, System.currentTimeMillis());
+        return mine.turns().now(plot == null ? pool(choice(p), songs(MusicChoice.Side.ISLES)) : pool(playlist(plot), songs(plot, MusicChoice.Side.ISLES)), plot == null ? null : first(plot), plot == null ? "" : plot.id(), System.currentTimeMillis());
     }
 
-    /** The song picked for this island, when this player wants to hear it. */
-    private static Turns.Track pickedFor(PlayerRef p, IslandPlot plot) {
+    /** The first song of this island, or null. */
+    private static Turns.Track first(IslandPlot plot) {
         String song = songOf(plot);
-        if (song.isEmpty() || !known(song)) return null;
-        MusicChoice.Side side = side(song);
-        return side != null && choice(p).on(side, song) ? track(song) : null;
+        return !song.isEmpty() && known(song) && side(song) != null ? track(song) : null;
     }
 
-    /** Pull #49: every song that may come by for this player: the place's own ones, or else the ones for everywhere, with Hytale's when they want them. */
-    private static List<Turns.Track> pool(PlayerRef p, IslandPlot plot) {
-        MusicChoice c = choice(p);
-        OurSongs.Place where = plot == null ? OurSongs.Place.EVERYWHERE : Spots.isOn(Spots.Kind.MARKET, plot) ? OurSongs.Place.MARKET : Spots.isOn(Spots.Kind.LOBBY, plot) ? OurSongs.Place.LOBBY : OurSongs.Place.EVERYWHERE;
+    /** Pull #57 (Sam): on an island the owner's playlist counts, everywhere else what the player picked. {@code isles}: which of our songs may come there. */
+    private static List<Turns.Track> pool(MusicChoice c, List<String> isles) {
         List<Turns.Track> out = new ArrayList<>();
-        if (where != OurSongs.Place.EVERYWHERE) ours(c, where, out);
-        if (!out.isEmpty()) return out;
-        ours(c, OurSongs.Place.EVERYWHERE, out);
+        for (String song : isles) if (c.on(MusicChoice.Side.ISLES, song)) out.add(track(song));
         if (c.on(MusicChoice.Side.HYTALE)) for (Songs.Song s : list()) if (c.on(MusicChoice.Side.HYTALE, s.id())) out.add(track(s.id()));
         return out;
     }
 
-    private static void ours(MusicChoice c, OurSongs.Place where, List<Turns.Track> out) {
-        for (OurSongs.Tune t : OurSongs.on(where)) if (c.on(MusicChoice.Side.ISLES, t.id()) && known(t.id())) out.add(track(t.id()));
+    /** The playlist of an island. Never touched: all our songs; in the lobby and on the market the ones an admin put there, when there are any. */
+    @Nonnull
+    static MusicChoice playlist(@Nonnull IslandPlot plot) {
+        SocialStore.IslandData d = SocialStore.islandIfKnown(plot.id());
+        if (d != null && d.playlist != null) return d.playlist;
+        MusicChoice c = new MusicChoice();
+        OurSongs.Place where = Spots.isOn(Spots.Kind.MARKET, plot) ? OurSongs.Place.MARKET : Spots.isOn(Spots.Kind.LOBBY, plot) ? OurSongs.Place.LOBBY : OurSongs.Place.EVERYWHERE;
+        List<OurSongs.Tune> its = OurSongs.on(where).isEmpty() ? OurSongs.on(OurSongs.Place.EVERYWHERE) : OurSongs.on(where);
+        for (OurSongs.Tune t : OurSongs.all()) if (!its.contains(t)) c.off.add(t.id());
+        return c;
+    }
+
+    /** The songs an owner can pick from: ours that are only for the lobby or the market stay there. */
+    @Nonnull
+    static List<String> songs(@Nonnull IslandPlot plot, @Nonnull MusicChoice.Side side) {
+        if (side == MusicChoice.Side.HYTALE || Spots.isOn(Spots.Kind.MARKET, plot) || Spots.isOn(Spots.Kind.LOBBY, plot)) return songs(side);
+        return OurSongs.on(OurSongs.Place.EVERYWHERE).stream().map(OurSongs.Tune::id).filter(IslandMusic::known).toList();
+    }
+
+    /** World thread: one song of an island's playlist, or a whole side of it when {@code song} is null. A first song that goes off isn't the first any more. */
+    static void playlist(@Nonnull IslandPlot plot, @Nonnull MusicChoice.Side side, @javax.annotation.Nullable String song, boolean on) {
+        SocialStore.IslandData d = SocialStore.island(plot.id());
+        MusicChoice c = playlist(plot);
+        if (song == null) c.set(side, on, songs(plot, side));
+        else c.set(side, song, on, songs(plot, side));
+        d.playlist = c;
+        MusicChoice.Side first = d.song == null || d.song.isEmpty() ? null : side(d.song);
+        if (first != null && !c.on(first, d.song)) d.song = "";
+        SocialStore.saveIslands();
     }
 
     private static Turns.Track track(String song) {
@@ -421,7 +441,10 @@ public final class IslandMusic {
         return d == null || d.song == null ? "" : d.song;
     }
 
+    /** World thread: this song comes first on the island from now on, and is in its playlist; "" = none does. */
     static void play(@Nonnull IslandPlot plot, @Nonnull String song) {
+        MusicChoice.Side side = side(song);
+        if (side != null) playlist(plot, side, song, true);
         SocialStore.island(plot.id()).song = song;
         SocialStore.saveIslands();
         // the song starts now for everybody who stands there, also when it was the last one they heard

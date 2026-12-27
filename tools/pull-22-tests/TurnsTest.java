@@ -18,7 +18,7 @@ public class TurnsTest {
         List<String> out = new ArrayList<>();
         Turns.Track before = null;
         for (int s = from; s < to; s++) {
-            Turns.Track now = t.now(list, atOnce, s * 1000L);
+            Turns.Track now = atOnce ? t.now(List.of(), list.get(0), "isle", s * 1000L) : t.now(list, null, "", s * 1000L);
             if (now != before && now != null) out.add(s + " " + now.id());
             before = now;
         }
@@ -74,7 +74,7 @@ public class TurnsTest {
         run(t, many, false, 0, 60);
         List<String> market = run(t, tracks(List.of(carousel)), false, 60, 500);
         check("the market's own song starts there after the fade, and comes again after some quiet: " + market, market.size() >= 2 && at(market.get(0)) == 68);
-        check("switched off while it plays: it stops", t.now(List.of(), false, 500_000) == null);
+        check("switched off while it plays: it stops", t.now(List.of(), null, "", 500_000) == null);
         Turns on = new Turns();
         run(on, List.of(), false, 0, 600);
         check("switched on: it starts within seconds", at(run(on, many, false, 600, 700).get(0)) <= 604);
@@ -84,6 +84,25 @@ public class TurnsTest {
         Turns gap = new Turns();
         run(gap, List.of(new Turns.Track("one", 20)), false, 0, 25);
         check("a song picked in the quiet doesn't wait for its end", at(run(gap, List.of(new Turns.Track("picked", 90)), true, 25, 60).get(0)) == 25);
+
+        Turns visit = new Turns(new Random(3));
+        Turns.Track hello = new Turns.Track("hello", 100);
+        List<String> heard = new ArrayList<>();
+        Turns.Track was = null;
+        for (int s = 0; s < 3600; s++) {
+            Turns.Track now = visit.now(many, hello, "isle", s * 1000L);
+            if (now != null && now != was) heard.add(now.id());
+            was = now;
+        }
+        check("Pull #57: an island's first song once, then its playlist: " + heard, heard.size() > 5 && heard.get(0).equals("hello") && !heard.subList(1, heard.size()).contains("hello"));
+        visit.now(many, null, "", 3_600_000);
+        visit.now(many, hello, "isle", 3_630_000);
+        check("back within a minute: the same visit", !hello.equals(visit.now(many, hello, "isle", 3_631_000)));
+        visit.now(many, null, "", 3_640_000);
+        check("back later: the first song again, at once", hello.equals(visit.now(many, hello, "isle", 3_760_000)));
+        Turns.Track other = new Turns.Track("other", 100);
+        visit.again();
+        check("another first song: it starts now", other.equals(visit.now(many, other, "isle", 3_770_000)));
 
         MusicChoice c = new MusicChoice();
         List<String> hy = List.of("a", "b", "c");

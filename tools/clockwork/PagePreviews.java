@@ -207,15 +207,22 @@ public class PagePreviews {
             ui.set(r + "#Name.Text", notes[i][0]).set(r + "#Text.Text", notes[i][1]).set(r + "#Delete.Visible", i == 0).set(r + "#Delete.Text", t("Delete"));
         }
         save("39 guest book");
-        open("MusicPage");   // Pull #49: two lists
-        ui.set("#Now.Text", t("Now playing:") + " Clockwork Waltz").set("#Hint.Text", t("On and Off are for your ears only. Play picks the song of your island for everyone on it.")).set("#Stop.Visible", true).set("#StopOff.Visible", false).set("#VolumeText.Text", "70%");
-        String[][] both = {{"The Floating Isles", "Clockwork Waltz", "Gears Turning", "Carousel", "Golden Morning Full", "Lantern Night Full"}, {"By the Campfire", "Morning Breeze", "Journeyman's Quest", "Stars Above the Campfire", "Kweebec Village, Night"}};
-        for (int l = 0; l < 2; l++) for (int i = 0; i < both[l].length; i++) {
-            String r = row(l == 0 ? "#Isles" : "#Hytale", i, "MusicSongRow");
-            ui.set(r + "#Name.Text", both[l][i]).set(r + "#Play.Visible", true).set(r + "#PlayOff.Visible", false).set(r + "#On.Visible", l == 0).set(r + "#Off.Visible", l == 1);
-            if (l == 0 && i == 1) ui.set(r + "#Now.Visible", true).set(r + "#Gear.Visible", true);
+        String[][] both = {{"The Floating Isles", "Clockwork Waltz", "Gears Turning", "Carousel", "Golden Morning Full", "Lantern Night Full"}, {"By the Campfire", "Morning Breeze", "Journeyman's Quest", "Stars Above the Campfire"}};
+        for (boolean mine : new boolean[]{true, false}) {   // Pull #57: two menus
+            open(mine ? "IslandMusicPage" : "MusicPage");
+            ui.set("#PageTitle.Text", t(mine ? "My island's music" : "Songs I hear")).set("#Other.Text", t(mine ? "Songs I hear" : "My island's music")).set("#Now.Text", t("Now playing:") + " Clockwork Waltz");
+            ui.set("#Hint.Text", t(mine ? "First song: everyone who visits your island hears it once, when they arrive." : "What you hear while you play. Only for your ears."));
+            ui.set("#Hint2.Text", t(mine ? "Playlist: the songs that are On follow in random order, with a pause in between." : "On an island you hear the music its owner picked. These songs play everywhere else."));
+            for (String[] x : new String[][]{{"#IslesTitle", "The Isles Music"}, {"#HytaleTitle", "Hytale Music"}, {"#IslesOn", "Enabled"}, {"#IslesOff", "Disabled"}, {"#HytaleOn", "Enabled"}, {"#HytaleOff", "Disabled"}}) ui.set(x[0] + ".Text", t(x[1]));
+            if (!mine) ui.set("#VolumeLabel.Text", t("Volume")).set("#VolumeText.Text", "70%").set("#Mute.Text", t("Mute"));
+            for (int l = 0; l < 2; l++) for (int i = 0; i < both[l].length; i++) {
+                String r = row(l == 0 ? "#Isles" : "#Hytale", i, mine ? "IslandSongRow" : "MusicSongRow");
+                ui.set(r + "#Name.Text", both[l][i]).set(r + "#On.Text", t("On")).set(r + "#Off.Text", t("Off")).set(r + "#On.Visible", l == 0).set(r + "#Off.Visible", l == 1);
+                if (mine) ui.set(r + "#Make.Text", t("Play first")).set(r + "#First.Text", t("First song")).set(r + "#First.Visible", l == 0 && i == 0).set(r + "#Make.Visible", l != 0 || i != 0);
+                if (l == 0 && i == 1) ui.set(r + "#Now.Visible", true).set(r + "#Gear.Visible", true);
+            }
+            save(mine ? "57 my island" : "57 songs i hear");
         }
-        save("39 music");
         chat();
         open("OurSongsPage");   // Pull #43
         ui.set("#PageTitle.Text", t("Our own songs")).set("#Hint.Text", t("Players hear only the songs that are on. They take turns, with a pause in between.")).set("#Status.Text", t("Only you hear it now. You can close this menu.")).set("#Folder.Text", t("New song: put the .ogg file in this folder, then restart the server.") + "\n" + "C:\\HytaleServerTest\\Songs" + "\n" + t("Can't be played:") + " My_Song.mp3");

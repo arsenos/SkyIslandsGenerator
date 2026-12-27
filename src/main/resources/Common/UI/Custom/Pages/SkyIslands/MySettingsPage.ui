@@ -56,7 +56,7 @@ Group #Frame {
       Group #HytaleGearOff { Anchor: (Left: 10, Top: 10, Width: 72, Height: 72); Background: "MusicGearOff.png"; }
       Group #HytaleGearOn { Anchor: (Left: 10, Top: 10, Width: 72, Height: 72); Background: "MusicGearOn.png"; Visible: false; }
       Label #HytaleLabel { Anchor: (Left: 88, Right: 212, Top: 10, Height: 26); Text: "Hytale's music"; Style: (...$S.@RowLabel, FontSize: 19); }
-      Label #HytaleInfo { Anchor: (Left: 88, Right: 212, Top: 36, Height: 48); Text: "Enables or disables Hytale's own music. When it's disabled, you only hear the songs of The Floating Isles."; Style: (...$S.@HintWrapLabel, FontSize: 15); }
+      Label #HytaleInfo { Anchor: (Left: 88, Right: 212, Top: 36, Height: 48); Text: "Hytale's own songs while you play, on or off. On an island you hear the music its owner picked."; Style: (...$S.@HintWrapLabel, FontSize: 15); }
       $S.@SmallGreenKey #HytaleOn { @Text = "Enabled"; @Anchor = (Right: 12, Top: 23, Width: 190); Visible: false; }
       $S.@SmallOffKey #HytaleOff { @Text = "Disabled"; @Anchor = (Right: 12, Top: 23, Width: 190); }
     }
