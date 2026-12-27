@@ -53,6 +53,6 @@ final class ChatRead {
         turn(id, t, on);
         if (on || ChatTabs.talks(p) != t) return "";
         ChatChannels.home(id);   // nobody writes in a chat they don't see
-        return "You talk in " + ChatTabs.talks(p).label + " now.";
+        return "You talk in " + ChatTabs.talks(p).word(Fr.isFrench(p)) + " now.";
     }
 }

@@ -112,7 +112,7 @@ public class ChatArt {
             l(in, "Group #SayBox" + t[0] + " {");
             l(in + 1, "FlexWeight: 1;");
             l(in + 1, "TextButton #Say" + t[0] + " { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Text: \"" + t[1] + "\"; Style: @SayKey; }");
-            l(in + 1, "Group #SayNow" + t[0] + " { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label { Anchor: (Full: 0); Text: \"" + t[1] + "\"; Style: (...@SayText, TextColor: #12133C); } }");
+            l(in + 1, "Group #SayNow" + t[0] + " { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label #SayNowText" + t[0] + " { Anchor: (Full: 0); Text: \"" + t[1] + "\"; Style: (...@SayText, TextColor: #12133C); } }");
             l(in, "}");
         }
     }

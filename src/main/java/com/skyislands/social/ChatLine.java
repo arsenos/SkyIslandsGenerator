@@ -200,7 +200,7 @@ final class ChatLine {
         void fill(UICommandBuilder cmd) {
             now.tabs.draw(cmd);
             cmd.clear("#Rows");
-            for (int i = 0; i < now.rows.size(); i++) ChatRows.add(cmd, i, now.rows.get(i), now.look.font(), now.look.dark(), now.faint);
+            for (int i = 0; i < now.rows.size(); i++) ChatRows.add(cmd, i, now.rows.get(i), now.look.font(), now.look.dark(), now.faint, now.french);
         }
     }
 }

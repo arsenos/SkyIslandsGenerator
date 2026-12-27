@@ -83,6 +83,7 @@ iadmin bountyreset => resetprimes
 iadmin set => placer
 iadmin music => musique
 iadmin chatfilter => filtrechat
+iadmin chat => discussion
 iadmin chestdebug => infocoffre
 iadmin chestframe => repèrecoffre
 iadmin chestoffset => décalagecoffre

@@ -63,7 +63,7 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
                       @Nonnull Store<EntityStore> store) {
         gone = false;
         cmd.append(PAGE_UI);
-        Fr.ui(cmd, player, "#PageTitle.Text", "My settings", "#LangLabel.Text", "Language", "#ChatInfo.Text", "Which chats you read, text size, background and more.", "#ChatOpen.Text", "Open",
+        Fr.ui(cmd, player, "#PageTitle.Text", "My settings", "#LangLabel.Text", "Language", "#ChatLabel.Text", "Chat", "#ChatInfo.Text", "Which chats you read, text size, background and more.", "#ChatOpen.Text", "Open",
                 "#MusicLabel.Text", "Island music", "#MusicMute.Text", "Mute", "#MusicMuted.Text", "Muted", "#HytaleLabel.Text", "Hytale's music",
                 "#HytaleInfo.Text", "Enables or disables Hytale's own music. When it's disabled, you only hear the songs of The Floating Isles.", "#HytaleOn.Text", "Enabled", "#HytaleOff.Text", "Disabled", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
                 "#Hint.Text", "Changes count right away.");

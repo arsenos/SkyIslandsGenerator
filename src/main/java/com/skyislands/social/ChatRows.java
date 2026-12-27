@@ -49,7 +49,7 @@ final class ChatRows {
     }
 
     /** Puts a message under the others in {@code #Rows}, as number {@code i}. */
-    static void add(@Nonnull UICommandBuilder cmd, int i, @Nonnull Row r, int font, int dark, boolean faint) {
+    static void add(@Nonnull UICommandBuilder cmd, int i, @Nonnull Row r, int font, int dark, boolean faint, boolean french) {
         String at = "#Rows[" + i + "]";
         cmd.append("#Rows", UI + "ChatRow" + font + (faint ? "Faint" : "") + ".ui");
         Anchor a = new Anchor();
@@ -60,7 +60,10 @@ final class ChatRows {
         if (back > 0) cmd.set(at + " #Back" + back + ".Visible", true);
         int line = font * 7 / 5;
         ChatTab tab = r.line.tab();
-        if (tab != null) cmd.set(at + " #Tag" + tab.id() + ".Visible", true);
+        if (tab != null) {
+            cmd.set(at + " #Tag" + tab.id() + ".Visible", true);
+            if (french && !tab.french.equals(tab.label)) cmd.set(at + " #Tag" + tab.id() + ".Text", "[" + tab.french + "]");   // the .ui file has the English
+        }
         if (r.who > 0) {
             cmd.set(at + " #Who.Text", r.line.who() + ":");
             cmd.setObject(at + " #Who.Anchor", place(r.words - 6 - r.who, 3, r.who, line));
@@ -112,13 +115,14 @@ final class ChatRows {
     }
 
     /** What the tabs and the gold key show. */
-    record Tabs(int on, boolean staff, @Nonnull String psst, @Nonnull ChatTab talk, @Nonnull String talkText, boolean narrow) {
+    record Tabs(int on, boolean staff, @Nonnull String psst, @Nonnull ChatTab talk, @Nonnull String talkText, boolean narrow, boolean french) {
         static Tabs of(@Nonnull com.hypixel.hytale.server.core.universe.PlayerRef p, @Nullable ChatTab talk, int wide) {
             boolean staff = ChatTabs.staff(p);
             int on = 0;
             for (ChatTab t : ChatTab.values()) if (ChatRead.reads(p.getUuid(), t)) on |= 1 << t.ordinal();
             ChatTab at = talk == null ? ChatTabs.talks(p) : talk;
-            return new Tabs(on, staff, ChatLog.label(p.getUuid(), ChatTab.PSST), at, talk == null && ChatTabs.both(p) ? "FR+EN" : at.label, wide == 0);
+            boolean french = Fr.isFrench(p);
+            return new Tabs(on, staff, ChatLog.label(p.getUuid(), ChatTab.PSST), at, talk == null && ChatTabs.both(p) ? "FR+EN" : at.word(french), wide == 0, french);
         }
 
         void draw(@Nonnull UICommandBuilder cmd) {
@@ -137,6 +141,11 @@ final class ChatRows {
                     a.setHeight(Value.of(k == 0 ? 29 : 32));
                     cmd.setObject((k == 0 ? "#OnText" : "#OffText") + t.id() + ".Anchor", a);
                 }
+            }
+            if (french) for (ChatTab t : ChatTab.values()) {   // the .ui files have the English names
+                if (t.french.equals(t.label)) continue;
+                cmd.set("#OnText" + t.id() + ".Text", t.french);
+                cmd.set("#OffText" + t.id() + ".Text", t.french);
             }
             cmd.set("#TabAdmin.Visible", staff);
             cmd.set("#OnTextPsst.Text", psst);

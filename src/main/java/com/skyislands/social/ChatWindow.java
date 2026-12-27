@@ -188,8 +188,12 @@ public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
         look = now;
         ChatRows.Tabs.of(player, talk, look.wide()).draw(cmd);
         ChatTab at = talk == null ? ChatTabs.talks(player) : talk;
-        boolean staff = ChatTabs.staff(player);
+        boolean staff = ChatTabs.staff(player), french = Fr.isFrench(player);
         for (ChatTab t : ChatTab.values()) {
+            if (french && !t.french.equals(t.label)) {
+                cmd.set("#Say" + t.id() + ".Text", t.french);
+                cmd.set("#SayNowText" + t.id() + ".Text", t.french);
+            }
             cmd.set("#Say" + t.id() + ".Visible", t != at);
             cmd.set("#SayNow" + t.id() + ".Visible", t == at);
             cmd.set("#SayBox" + t.id() + ".Visible", staff || t != ChatTab.WORLD && t != ChatTab.ADMIN);   // only the staff writes there
@@ -206,7 +210,7 @@ public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
             from = Math.max(0, lines.size() - MANY) - 1;
         }
         int wide = ChatSize.rowsWide(look.wide());
-        for (int i = from + 1; i < lines.size(); i++) ChatRows.add(cmd, rows++, ChatRows.row(lines.get(i), wide, look.font()), look.font(), look.dark(), false);
+        for (int i = from + 1; i < lines.size(); i++) ChatRows.add(cmd, rows++, ChatRows.row(lines.get(i), wide, look.font()), look.font(), look.dark(), false, Fr.isFrench(player));
         last = lines.isEmpty() ? null : lines.getLast();
     }
 
@@ -219,7 +223,7 @@ public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
     /** What the empty box says. */
     private String write(ChatTab at) {
         PlayerRef to = at == ChatTab.PSST ? ChatTabs.partner(player) : null;
-        return Fr.text(player, at == ChatTab.PSST ? to == null ? "Name, then your message..." : "Write to " + to.getUsername() + "..." : "Message " + (talk == null && ChatTabs.both(player) ? "FR+EN" : at.label) + "...");
+        return Fr.text(player, at == ChatTab.PSST ? to == null ? "Name, then your message..." : "Write to " + to.getUsername() + "..." : "Message " + (talk == null && ChatTabs.both(player) ? "FR+EN" : at.word(Fr.isFrench(player))) + "...");
     }
 
     private String help(@Nullable String english) {

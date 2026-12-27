@@ -31,7 +31,8 @@ public final class ChatSettingsPage extends InteractiveCustomUIPage<ChatSettings
         String action;
     }
 
-    private static final String[] TEXTS = {"#TextSmall", "Small", "#TextNormal", "Normal", "#TextBig", "Big"};
+    private static final String[] SIZE_KEYS = {"#TextSmall", "#TextNormal", "#TextBig"};
+    private static final String[] SIZES = {"Small", "Normal", "Big"};
     private static final long TWICE_MS = 120L;
 
     private final PlayerRef player;
@@ -79,6 +80,10 @@ public final class ChatSettingsPage extends InteractiveCustomUIPage<ChatSettings
             boolean on = ChatRead.reads(id, t);
             cmd.set("#On" + t.id() + "Tab.Visible", on);
             cmd.set("#Off" + t.id() + "Tab.Visible", !on);
+            if (Fr.isFrench(player) && !t.french.equals(t.label)) {   // the .ui file has the English names
+                cmd.set("#OnText" + t.id() + ".Text", t.french);
+                cmd.set("#OffText" + t.id() + ".Text", t.french);
+            }
         }
         cmd.set("#TabAdmin.Visible", ChatTabs.staff(player));
         ChatTab talk = ChatTabs.talks(player);
@@ -86,7 +91,7 @@ public final class ChatSettingsPage extends InteractiveCustomUIPage<ChatSettings
         Clock.tab(cmd, "#TalkFr", Fr.text(player, "French"), both || talk == ChatTab.FR);
         Clock.tab(cmd, "#TalkEn", Fr.text(player, "English"), both || talk == ChatTab.EN);
         int text = d.chatText == null ? 1 : d.chatText;
-        for (int i = 0; i < 3; i++) Clock.tab(cmd, TEXTS[2 * i], Fr.text(player, TEXTS[2 * i + 1]), i == text);
+        for (int i = 0; i < 3; i++) Clock.tab(cmd, SIZE_KEYS[i], Fr.text(player, SIZES[i]), i == text);
         cmd.set("#DarkValue.Text", ChatRows.Look.of(id).dark() + (Fr.isFrench(player) ? " %" : "%"));
         cmd.set("#AutoHideOn.Visible", !d.chatFull);
         cmd.set("#AutoHideOff.Visible", d.chatFull);

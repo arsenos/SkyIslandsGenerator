@@ -227,37 +227,37 @@ Group #Chat {
       Group #SayBoxFr {
         FlexWeight: 1;
         TextButton #SayFr { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Text: "FR"; Style: @SayKey; }
-        Group #SayNowFr { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label { Anchor: (Full: 0); Text: "FR"; Style: (...@SayText, TextColor: #12133C); } }
+        Group #SayNowFr { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label #SayNowTextFr { Anchor: (Full: 0); Text: "FR"; Style: (...@SayText, TextColor: #12133C); } }
       }
       Group #SayBoxEn {
         FlexWeight: 1;
         TextButton #SayEn { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Text: "EN"; Style: @SayKey; }
-        Group #SayNowEn { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label { Anchor: (Full: 0); Text: "EN"; Style: (...@SayText, TextColor: #12133C); } }
+        Group #SayNowEn { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label #SayNowTextEn { Anchor: (Full: 0); Text: "EN"; Style: (...@SayText, TextColor: #12133C); } }
       }
       Group #SayBoxParty {
         FlexWeight: 1;
         TextButton #SayParty { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Text: "PARTY"; Style: @SayKey; }
-        Group #SayNowParty { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label { Anchor: (Full: 0); Text: "PARTY"; Style: (...@SayText, TextColor: #12133C); } }
+        Group #SayNowParty { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label #SayNowTextParty { Anchor: (Full: 0); Text: "PARTY"; Style: (...@SayText, TextColor: #12133C); } }
       }
       Group #SayBoxIsland {
         FlexWeight: 1;
         TextButton #SayIsland { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Text: "ISLAND"; Style: @SayKey; }
-        Group #SayNowIsland { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label { Anchor: (Full: 0); Text: "ISLAND"; Style: (...@SayText, TextColor: #12133C); } }
+        Group #SayNowIsland { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label #SayNowTextIsland { Anchor: (Full: 0); Text: "ISLAND"; Style: (...@SayText, TextColor: #12133C); } }
       }
       Group #SayBoxPsst {
         FlexWeight: 1;
         TextButton #SayPsst { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Text: "PSST!"; Style: @SayKey; }
-        Group #SayNowPsst { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label { Anchor: (Full: 0); Text: "PSST!"; Style: (...@SayText, TextColor: #12133C); } }
+        Group #SayNowPsst { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label #SayNowTextPsst { Anchor: (Full: 0); Text: "PSST!"; Style: (...@SayText, TextColor: #12133C); } }
       }
       Group #SayBoxWorld {
         FlexWeight: 1;
         TextButton #SayWorld { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Text: "WORLD"; Style: @SayKey; }
-        Group #SayNowWorld { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label { Anchor: (Full: 0); Text: "WORLD"; Style: (...@SayText, TextColor: #12133C); } }
+        Group #SayNowWorld { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label #SayNowTextWorld { Anchor: (Full: 0); Text: "WORLD"; Style: (...@SayText, TextColor: #12133C); } }
       }
       Group #SayBoxAdmin {
         FlexWeight: 1;
         TextButton #SayAdmin { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Text: "ADMIN"; Style: @SayKey; }
-        Group #SayNowAdmin { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label { Anchor: (Full: 0); Text: "ADMIN"; Style: (...@SayText, TextColor: #12133C); } }
+        Group #SayNowAdmin { Anchor: (Left: 2, Right: 2, Top: 0, Height: 26); Background: #E8A92F; Visible: false; Label #SayNowTextAdmin { Anchor: (Full: 0); Text: "ADMIN"; Style: (...@SayText, TextColor: #12133C); } }
       }
     }
   }

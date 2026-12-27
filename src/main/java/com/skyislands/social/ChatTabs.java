@@ -293,7 +293,7 @@ public final class ChatTabs {
             try {
                 if (!r.getUuid().equals(p.getUuid()) && !who.test(r)) continue;
                 String name = Lang.FR.equals(Lang.of(r)) ? fr : en;
-                say(r, tab, name, text, Message.raw("[" + tab.label + "] " + name + ": " + text).color(tab.ink));
+                say(r, tab, name, text, Message.raw("[" + tab.word(Lang.FR.equals(Lang.of(r))) + "] " + name + ": " + text).color(tab.ink));
             } catch (RuntimeException e) {
                 // left mid-send
             }
@@ -356,12 +356,11 @@ public final class ChatTabs {
     private static void whisper(PlayerRef from, PlayerRef to, String text) {
         PARTNER.put(from.getUuid(), to.getUuid());
         PARTNER.put(to.getUuid(), from.getUuid());
-        String tag = "[" + ChatTab.PSST.label + "] ";
         String mine = Fr.text(from, "You to " + to.getUsername());
-        say(from, ChatTab.PSST, mine, text, Message.raw(tag + mine + ": " + text).color(ChatTab.PSST.ink));
+        say(from, ChatTab.PSST, mine, text, Message.raw("[" + ChatTab.PSST.word(Fr.isFrench(from)) + "] " + mine + ": " + text).color(ChatTab.PSST.ink));
         ChatLog.unread(to.getUuid());
         psst(to);
-        say(to, ChatTab.PSST, from.getUsername(), text, Message.raw(tag + from.getUsername() + ": " + text).color(ChatTab.PSST.ink));
+        say(to, ChatTab.PSST, from.getUsername(), text, Message.raw("[" + ChatTab.PSST.word(Fr.isFrench(to)) + "] " + from.getUsername() + ": " + text).color(ChatTab.PSST.ink));
         if (Afk.isAfk(to.getUuid())) from.sendMessage(Tone.HELP.raw(from, to.getUsername() + " is away right now."));
     }
 
