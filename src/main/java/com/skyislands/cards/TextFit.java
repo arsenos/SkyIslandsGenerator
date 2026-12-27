@@ -27,6 +27,11 @@ public final class TextFit {
         return text.codePoints().mapToDouble(TextFit::width).sum() * size;
     }
 
+    /** Pull #49: about how wide this text gets on one line. */
+    public static double wide(String text, int size) {
+        return width(text, size);
+    }
+
     public static int lines(String text, int size, int boxWidth) {
         if (text.isBlank()) return 0;
         if (text.indexOf('\n') >= 0) return text.lines().mapToInt(l -> Math.max(1, lines(l, size, boxWidth))).sum();   // Pull #29

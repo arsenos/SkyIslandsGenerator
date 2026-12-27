@@ -52,3 +52,4 @@ All scripts run in Git Bash from the repo's folder on Sam's PC. They need a JDK 
 - So a real game only joins with `--auth-mode authenticated`, as `C:\SkyIslandsTestRun\run-sam.sh` does, on `--bind 127.0.0.1`. That server needs its own login: `/auth status` shows it, `/auth login device` starts it, and Sam approves it himself. **[jar]**
 - Pretend players still need `--auth-mode offline` (`run.sh`). **[server]**
 - **The daily restart at 5:00 is on in the test copy too** (`social.json`, `dailyRestartEnabled`): a long run over the night stops there. **[server]**
+- **Building away from Sam's PC works** with Java 25 and `HytaleServer.jar` in `libs/` (never commit it): `gradlew build`, or plain `javac`. Set `LC_ALL=C.UTF-8` for the tests on Linux. `AssetsTest` needs `Assets.zip`. **[ran]** (Pull #49)

@@ -31,6 +31,7 @@ public class PagePreviews {
     static void french(String file, String row) throws IOException {
         Matcher m = Pattern.compile("(?<!TextColor: )(#\\w+)[^\"{]*\\{[^{}\"]*?(?:@Text = |Text: )\"([^\"]{3,})\"").matcher(Files.readString(UI.resolve(file + ".ui")).replaceAll("//[^\n]*", ""));
         while (m.find()) {
+            if (m.group(1).matches("#[0-9A-F]{6}")) continue;   // a color, not a part
             String f = FR.get(m.group(2));
             if (f == null) System.out.println("  " + file + " " + m.group(1) + " has no French: " + m.group(2));
             else ui.set(row + m.group(1) + (m.group(1).endsWith("Plate") ? " #Title" : "") + ".Text", f);
@@ -205,16 +206,16 @@ public class PagePreviews {
             ui.set(r + "#Name.Text", notes[i][0]).set(r + "#Text.Text", notes[i][1]).set(r + "#Delete.Visible", i == 0).set(r + "#Delete.Text", t("Delete"));
         }
         save("39 guest book");
-        open("MusicPage");
-        ui.set("#Ours.Visible", true).set("#Ours.Text", t("Our own songs")).set("#Now.Text", t("Now playing:") + " By the Campfire").set("#Hint.Text", t("Everybody on this island hears the song you pick, again and again.")).set("#Quiet.Text", t("Off for me")).set("#Stop.Visible", true).set("#Stop.Text", t("Stop"));
-        String[][] songs = {{"By the Campfire", "Night"}, {"Morning Breeze", "Sunny"}, {"Journeyman's Quest", "Adventure"}, {"Stars Above the Campfire", "Night"}, {"Sungleam Lagoon", "Sea"}, {"Kweebec Village, Night", "Village"}, {"Snowfall", "Winter"}};
-        for (int i = 0; i < songs.length; i++) {
-            String r = row("#Rows", i, "IslandSettingsRow");
-            ui.set(r + "#Name.Text", songs[i][0]).set(r + "#Info.Text", t(songs[i][1]));
-            gear(r, i == 0);
-            if (i > 0) key(r, "#A", "Play", false);
+        open("MusicPage");   // Pull #49: two lists
+        ui.set("#Now.Text", t("Now playing:") + " Clockwork Waltz").set("#Hint.Text", t("On and Off are for your ears only. Play picks the song of your island for everyone on it.")).set("#Stop.Visible", true).set("#StopOff.Visible", false).set("#VolumeText.Text", "70%");
+        String[][] both = {{"The Floating Isles", "Clockwork Waltz", "Gears Turning", "Carousel", "Golden Morning Full", "Lantern Night Full"}, {"By the Campfire", "Morning Breeze", "Journeyman's Quest", "Stars Above the Campfire", "Kweebec Village, Night"}};
+        for (int l = 0; l < 2; l++) for (int i = 0; i < both[l].length; i++) {
+            String r = row(l == 0 ? "#Isles" : "#Hytale", i, "MusicSongRow");
+            ui.set(r + "#Name.Text", both[l][i]).set(r + "#Play.Visible", true).set(r + "#PlayOff.Visible", false).set(r + "#On.Visible", l == 0).set(r + "#Off.Visible", l == 1);
+            if (l == 0 && i == 1) ui.set(r + "#Now.Visible", true).set(r + "#Gear.Visible", true);
         }
         save("39 music");
+        chat();
         open("OurSongsPage");   // Pull #43
         ui.set("#PageTitle.Text", t("Our own songs")).set("#Hint.Text", t("Players hear only the songs that are on. They take turns, with a pause in between.")).set("#Status.Text", t("Only you hear it now. You can close this menu.")).set("#Folder.Text", t("New song: put the .ogg file in this folder, then restart the server.") + "\n" + "C:\\HytaleServerTest\\Songs" + "\n" + t("Can't be played:") + " My_Song.mp3");
         String[][] ours = {{"The Floating Isles", "2:17", "Everywhere"}, {"Clockwork Waltz", "2:10", "Everywhere"}, {"Gears Turning", "2:02", "Lobby"}, {"Carousel", "2:00", "Market"}, {"Golden Morning Full", "1:55", "Everywhere"}, {"Lantern Night Full", "2:24", "Everywhere"}, {"Midnight Gate Full", "2:05", "Everywhere"}, {"Open Sky Full", "2:26", "Everywhere"}};
@@ -619,6 +620,30 @@ public class PagePreviews {
         }
     }
 
+    /** Pull #49: the bars of the arrival film. In the game the key stands lower, in the black. */
+    static void arrival() throws IOException {
+        open("RideSkipPage");
+        ui.set("#Bars.Visible", true);
+        save("49 arrival bars");
+    }
+
+    /** Pull #49: the chat window, and what stays on the screen when it's closed. */
+    static void chat() throws IOException {
+        open("ChatWindow");
+        ui.set("#OffFr.Visible", !fr).set("#OnFr.Visible", fr).set("#OffEn.Visible", fr).set("#OnEn.Visible", !fr).set("#OffPsst.Text", "PSST! 2").set("#Line.PlaceholderText", fr ? "Écrire dans FR..." : "Message EN...");
+        String[][] l = {{"World", "Admin Arseno:", fr ? "Le grand pont ouvre ce soir à 20 h." : "The big bridge opens tonight at 8 PM."}, {"Fr", "Léa:", "la baleine du ciel passe près de mon île"}, {"Island", "Kael:", fr ? "j'ai signé ton livre d'or" : "I signed your guest book"}, {"", "", "Speed Multiplier: 0.7"}, {"Psst", "Tomo:", fr ? "tu viens voir ma tour ?" : "want to come and see my tower?"}};
+        for (int i = 0; i < l.length; i++) {
+            String r = row("#Rows", i, "ChatWindowRow");
+            if (!l[i][0].isEmpty()) ui.set(r + "#Tag" + l[i][0] + ".Visible", true);
+            ui.set(r + "#Who.Visible", !l[i][1].isEmpty()).set(r + "#Who.Text", l[i][1]).set(r + "#Words.Text", l[i][2]);
+        }
+        save("49 chat window");
+        open("ChatLineHud");
+        String id = fr ? "Fr" : "En";
+        ui.set("#On" + id + ".Visible", true).set("#Off" + id + ".Visible", false).set("#Bright.Visible", true).set("#Bright" + id + ".Visible", true).set("#Bright" + id + ".Text", t("You're in the " + (fr ? "French" : "English") + " chat. You see the " + (fr ? "English" : "French") + " one too."));
+        save("49 chat tabs");
+    }
+
     static void newPages() throws IOException {
         open("MyIslandsPage");
         islands();
@@ -627,7 +652,7 @@ public class PagePreviews {
         ui.set("#Hint.Text", t("Changes count right away.")).set("#LangEn.Visible", fr).set("#LangEnOn.Visible", !fr).set("#LangFr.Visible", !fr).set("#LangFrOn.Visible", fr).set("#LangFr.Text", "Français").set("#LangFrOn.Text", "Français").set("#ChatFr.Visible", false).set("#ChatFrOff.Visible", true);
         save("new 2 my settings");
         open("MySettingsPage");   // Pull #42: as loud as it goes, and muted
-        ui.set("#Hint.Text", t("Changes count right away.")).set("#LangFr.Text", "Français").set("#MusicDown.Visible", false).set("#MusicDownOff.Visible", true).set("#MusicUp.Visible", false).set("#MusicUpOff.Visible", true).set("#MusicLevel.Text", "50%").set("#MusicOn.Visible", false).set("#MusicMuted.Visible", true).set("#StatusText.Text", t("Island music is off for you. Other players still hear it."));
+        ui.set("#Hint.Text", t("Changes count right away.")).set("#LangFr.Text", "Français").set("#MusicLevel.Text", "50%").set("#MusicMute.Visible", false).set("#MusicMuted.Visible", true).set("#HytaleOn.Visible", true).set("#HytaleOff.Visible", false).set("#QuietOn.Visible", true).set("#QuietOff.Visible", false).set("#StatusText.Text", t("All music is muted for you. Other players still hear it."));
         save("new 2b my settings muted");
         open("FriendsPage");
         ui.set("#Hint.Text", t("A green gear means online. Visit takes you to a friend's island."));
@@ -888,6 +913,8 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         pages.put("commands", PagePreviews::commands);
         pages.put("ride", PagePreviews::ride);
         pages.put("prompts", PagePreviews::prompts);
+        pages.put("chat", PagePreviews::chat);
+        pages.put("arrival", PagePreviews::arrival);
         for (int k = 0; k < 2; k++) {
             fr = k == 1;
             for (var e : pages.entrySet()) if (only.equals("all") || only.contains(e.getKey())) e.getValue().draw();

@@ -1,8 +1,72 @@
-// The line that says which chat you talk in, just under the chat box (Pull #22; the metal plate is Pull #25). Off by
-// default; the Java sets the text and the place (social.json). The plate is twice the size it's shown at, never stretched.
-Group #ChatLineBox {
-  Anchor: (Left: 48, Bottom: 220, Width: 500, Height: 40);
+// Pull #49 (Sam's drawing): the seven chat tabs, always on the screen under Hytale's chat box, and one line that says which chat you talk in. The line is bright
+// after a switch, faint after a message, and goes away with the chat (social/ChatLine). Plain colors only, no pictures: a picture here showed pieces of other
+// pictures after new ones were loaded (Sam's screenshot, Dec 26). A layer takes no clicks; the tabs you can click are in ChatWindow.ui, opened with Right Alt.
+$S = "SkyStyle.ui";
+@Tab = LabelStyle(FontSize: 12, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8);
+@Line = LabelStyle(FontSize: 15, RenderBold: true, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8);
 
-  Group { Anchor: (Left: 0, Top: 0, Width: 500, Height: 40); Background: "ChatLine.png"; }
-  Label #ChatLineText { Anchor: (Left: 42, Top: 0, Width: 436, Height: 39); Style: (FontSize: 15, TextColor: #8FC7FF, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+Group #ChatLineBox {
+  Anchor: (Left: 48, Bottom: 176, Width: 508, Height: 58);
+  Group {
+    LayoutMode: Left;
+    Anchor: (Left: 0, Top: 0, Width: 508, Height: 24);
+    Group #TabFr {
+      Anchor: (Width: 68, Height: 24, Right: 4);
+      Group #OffFr { Anchor: (Full: 0); Background: #2F62D9(0.30); Label #OffTextFr { Anchor: (Full: 0); Text: "FR"; Style: (...@Tab, TextColor: #FFFFFF(0.55)); } }
+      Group #OnFr { Anchor: (Full: 0); Background: $S.@Gold; Visible: false; Group { Anchor: (Full: 2); Background: #2F62D9; Label #OnTextFr { Anchor: (Full: 0); Text: "FR"; Style: (...@Tab, TextColor: #FFFFFF); } } }
+    }
+    Group #TabEn {
+      Anchor: (Width: 68, Height: 24, Right: 4);
+      Group #OffEn { Anchor: (Full: 0); Background: #D9A441(0.30); Label #OffTextEn { Anchor: (Full: 0); Text: "EN"; Style: (...@Tab, TextColor: #FFFFFF(0.55)); } }
+      Group #OnEn { Anchor: (Full: 0); Background: $S.@Gold; Visible: false; Group { Anchor: (Full: 2); Background: #D9A441; Label #OnTextEn { Anchor: (Full: 0); Text: "EN"; Style: (...@Tab, TextColor: #12133C); } } }
+    }
+    Group #TabParty {
+      Anchor: (Width: 68, Height: 24, Right: 4);
+      Group #OffParty { Anchor: (Full: 0); Background: #1C8F9B(0.30); Label #OffTextParty { Anchor: (Full: 0); Text: "PARTY"; Style: (...@Tab, TextColor: #FFFFFF(0.55)); } }
+      Group #OnParty { Anchor: (Full: 0); Background: $S.@Gold; Visible: false; Group { Anchor: (Full: 2); Background: #1C8F9B; Label #OnTextParty { Anchor: (Full: 0); Text: "PARTY"; Style: (...@Tab, TextColor: #FFFFFF); } } }
+    }
+    Group #TabIsland {
+      Anchor: (Width: 68, Height: 24, Right: 4);
+      Group #OffIsland { Anchor: (Full: 0); Background: #2E8B46(0.30); Label #OffTextIsland { Anchor: (Full: 0); Text: "ISLAND"; Style: (...@Tab, TextColor: #FFFFFF(0.55)); } }
+      Group #OnIsland { Anchor: (Full: 0); Background: $S.@Gold; Visible: false; Group { Anchor: (Full: 2); Background: #2E8B46; Label #OnTextIsland { Anchor: (Full: 0); Text: "ISLAND"; Style: (...@Tab, TextColor: #FFFFFF); } } }
+    }
+    Group #TabPsst {
+      Anchor: (Width: 68, Height: 24, Right: 4);
+      Group #OffPsst { Anchor: (Full: 0); Background: #7A45DB(0.30); Label #OffTextPsst { Anchor: (Full: 0); Text: "PSST!"; Style: (...@Tab, TextColor: #FFFFFF(0.55)); } }
+      Group #OnPsst { Anchor: (Full: 0); Background: $S.@Gold; Visible: false; Group { Anchor: (Full: 2); Background: #7A45DB; Label #OnTextPsst { Anchor: (Full: 0); Text: "PSST!"; Style: (...@Tab, TextColor: #FFFFFF); } } }
+    }
+    Group #TabWorld {
+      Anchor: (Width: 68, Height: 24, Right: 4);
+      Group #OffWorld { Anchor: (Full: 0); Background: #C0662B(0.30); Label #OffTextWorld { Anchor: (Full: 0); Text: "WORLD"; Style: (...@Tab, TextColor: #FFFFFF(0.55)); } }
+      Group #OnWorld { Anchor: (Full: 0); Background: $S.@Gold; Visible: false; Group { Anchor: (Full: 2); Background: #C0662B; Label #OnTextWorld { Anchor: (Full: 0); Text: "WORLD"; Style: (...@Tab, TextColor: #FFFFFF); } } }
+    }
+    Group #TabAdmin {
+      Anchor: (Width: 68, Height: 24, Right: 4);
+      Group #OffAdmin { Anchor: (Full: 0); Background: #7D3F22(0.30); Label #OffTextAdmin { Anchor: (Full: 0); Text: "ADMIN"; Style: (...@Tab, TextColor: #FFFFFF(0.55)); } }
+      Group #OnAdmin { Anchor: (Full: 0); Background: $S.@Gold; Visible: false; Group { Anchor: (Full: 2); Background: #7D3F22; Label #OnTextAdmin { Anchor: (Full: 0); Text: "ADMIN"; Style: (...@Tab, TextColor: #FFF3D0); } } }
+    }
+  }
+  Group #Bright {
+    Anchor: (Left: 0, Top: 30, Width: 484, Height: 26);
+    Visible: false;
+    Background: #04051A(0.55);
+    Label #BrightFr { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #8FC7FF); }
+    Label #BrightEn { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #FFD773); }
+    Label #BrightParty { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #7DF0EE); }
+    Label #BrightIsland { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #B8F0C8); }
+    Label #BrightPsst { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #D3B4FF); }
+    Label #BrightWorld { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #FFB98A); }
+    Label #BrightAdmin { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #E9A27C); }
+  }
+  Group #Faint {
+    Anchor: (Left: 0, Top: 30, Width: 484, Height: 26);
+    Visible: false;
+    Label #FaintFr { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #8FC7FF(0.25)); }
+    Label #FaintEn { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #FFD773(0.25)); }
+    Label #FaintParty { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #7DF0EE(0.25)); }
+    Label #FaintIsland { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #B8F0C8(0.25)); }
+    Label #FaintPsst { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #D3B4FF(0.25)); }
+    Label #FaintWorld { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #FFB98A(0.25)); }
+    Label #FaintAdmin { Anchor: (Left: 10, Right: 10, Top: 0, Height: 26); Visible: false; Style: (...@Line, TextColor: #E9A27C(0.25)); }
+  }
 }

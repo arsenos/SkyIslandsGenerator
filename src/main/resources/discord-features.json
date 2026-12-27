@@ -19,11 +19,11 @@
      "icon": "🚢",
      "en": {
       "name": "Flying boat",
-      "text": "You arrive over the lobby on a flying boat. Jump off, the landing never hurts. The Skip button or `/skip` skips the ride."
+      "text": "You arrive on a flying boat, in one long film shot over the islands. Jump off, the landing never hurts. The Skip button or `/skip` skips the ride."
      },
      "fr": {
       "name": "Bateau volant",
-      "text": "Tu arrives au-dessus de l'île de départ sur un bateau volant. Saute, l'atterrissage ne fait jamais mal. Le bouton Passer ou `/skip` passe le voyage."
+      "text": "Tu arrives sur un bateau volant, dans un seul long plan de film au-dessus des îles. Saute, l'atterrissage ne fait jamais mal. Le bouton Passer ou `/skip` passe le voyage."
      },
      "state": "ok"
     },
@@ -936,11 +936,11 @@
      "icon": "🎵",
      "en": {
       "name": "Island music",
-      "text": "Pick a song for your island with `/i music`. Everybody there hears it. You can also switch island music off just for you."
+      "text": "`/i music`: pick the song of your island for everybody there, and switch each song on or off just for you. Ours are on the left, Hytale's on the right."
      },
      "fr": {
       "name": "Musique de l'île",
-      "text": "Choisis une chanson pour ton île avec `/i music`. Tout le monde l'entend sur place. Tu peux aussi couper la musique des îles juste pour toi."
+      "text": "`/i music` : choisis la chanson de ton île pour tout le monde, et active ou coupe chaque chanson juste pour toi. Les nôtres à gauche, celles de Hytale à droite."
      },
      "since": "0.30.0",
      "state": "ok"
@@ -961,12 +961,12 @@
     {
      "icon": "🔉",
      "en": {
-      "name": "Music buttons",
-      "text": "In My settings: make island music quieter, louder, or mute it. It counts just for you."
+      "name": "Music slider",
+      "text": "In My settings: how loud the music is, Mute, and Hytale's own songs on or off. It counts just for you."
      },
      "fr": {
-      "name": "Boutons de musique",
-      "text": "Dans Mes réglages : baisse la musique des îles, monte-la ou coupe-la. Ça compte juste pour toi."
+      "name": "Glissière de musique",
+      "text": "Dans Mes réglages : la force de la musique, le son coupé, et les chansons de Hytale ou non. Ça compte juste pour toi."
      },
      "since": "0.32.0",
      "state": "ok"
@@ -1610,6 +1610,32 @@
       "name": "Chat d'île",
       "text": "`/ic` parle seulement aux gens sur la même île."
      },
+     "state": "ok"
+    },
+    {
+     "icon": "🗂️",
+     "en": {
+      "name": "Chat window",
+      "text": "The right Alt key or `/chatbox` opens it: tabs to click for FR, EN, your party, the island, private messages and WORLD. Drag its gear to make it bigger."
+     },
+     "fr": {
+      "name": "Fenêtre du chat",
+      "text": "La touche Alt de droite ou `/chatbox` l'ouvre : des onglets à cliquer pour FR, EN, ton groupe, l'île, les messages privés et WORLD. Glisse son engrenage pour l'agrandir."
+     },
+     "since": "0.35.0",
+     "state": "ok"
+    },
+    {
+     "icon": "🤫",
+     "en": {
+      "name": "Private messages",
+      "text": "`/dm`, a name and your message. `/psst`, `/whisper` and `/chut` work too. Only the two of you read it."
+     },
+     "fr": {
+      "name": "Messages privés",
+      "text": "`/dm`, un nom et ton message. `/psst`, `/mp` et `/chut` marchent aussi. Seulement vous deux le lisez."
+     },
+     "since": "0.35.0",
      "state": "ok"
     },
     {

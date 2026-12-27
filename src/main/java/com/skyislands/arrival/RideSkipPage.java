@@ -39,15 +39,32 @@ public final class RideSkipPage extends InteractiveCustomUIPage<RideSkipPage.Dat
 
     private final PlayerRef player;
 
-    private RideSkipPage(@Nonnull PlayerRef player) {
+    /** Pull #49: the bars of the film around it, black until the boat leaves; and whether there is a key at all. */
+    private final boolean film, key;
+    private boolean dark;
+
+    private RideSkipPage(@Nonnull PlayerRef player, boolean film, boolean key) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
         this.player = player;
+        this.film = film;
+        this.key = key;
+        this.dark = film;
+    }
+
+    /** World thread. The land is there: the black goes. {@code bars}: the film runs, so its bars stay. */
+    void light(boolean bars) {
+        dark = false;
+        if (!com.skyislands.ui.OpenPages.isOpen(player, this)) return;
+        UICommandBuilder cmd = new UICommandBuilder();
+        cmd.set("#Dark.Visible", false);
+        cmd.set("#Bars.Visible", bars);
+        sendUpdate(cmd, false);
     }
 
     /** World thread. The page, so the ride can take it away at its end. */
     @Nonnull
-    static RideSkipPage open(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        RideSkipPage page = new RideSkipPage(player);
+    static RideSkipPage open(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, boolean film, boolean key) {
+        RideSkipPage page = new RideSkipPage(player, film, key);
         IslandMapPage.show(store, ref, page);
         return page;
     }
@@ -56,6 +73,17 @@ public final class RideSkipPage extends InteractiveCustomUIPage<RideSkipPage.Dat
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                       @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_UI);
+        cmd.set("#Dark.Visible", dark);
+        cmd.set("#Bars.Visible", film);
+        cmd.set("#Skip.Visible", key);
+        cmd.set("#Hint.Visible", key);
+        if (film) {   // down in the black bar, out of the picture
+            com.hypixel.hytale.server.core.ui.Anchor a = new com.hypixel.hytale.server.core.ui.Anchor();
+            a.setBottom(com.hypixel.hytale.server.core.ui.Value.of(0));
+            a.setWidth(com.hypixel.hytale.server.core.ui.Value.of(460));
+            a.setHeight(com.hypixel.hytale.server.core.ui.Value.of(96));
+            cmd.setObject("#Frame.Anchor", a);
+        }
         Fr.ui(cmd, player, "#Skip.Text", "Skip the ride", "#Hint.Text", "Esc hides this button");
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Skip", new EventData().append(Data.KEY_ACTION, "skip"), false);
     }

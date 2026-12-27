@@ -48,6 +48,56 @@ public final class FilmTest {
                 worst >= 4 && sight > (s.what() == FilmShots.What.WHOLE ? -20 : -4) && jump < 6);
     }
 
+    /** Pull #49: the one shot of the arrival, from four sides, with the market on either side, over a lobby with trees and a village. */
+    private static void arrival() {
+        FilmShots.Ground g = island(130, 40, true);
+        for (int side = 0; side < 8; side++) {
+            double dx = Math.cos(side * Math.PI / 4), dz = Math.sin(side * Math.PI / 4), dist = 380, sw = 0.35 * dist, stop = 171;
+            double[] s = {dx * dist, stop + 30, dz * dist}, e = {0, stop, 0}, c = {(s[0] + e[0]) / 2 - dz * sw, (s[1] + e[1]) / 2 + 6, (s[2] + e[2]) / 2 + dx * sw};
+            BoatShot.Boat boat = new BoatShot.Boat() {
+                double u(double t) {
+                    double x = Math.clamp(t / 24, 0.0, 1.0);
+                    return x * x * (3 - 2 * x);
+                }
+
+                public double[] at(double t) {
+                    double u = u(t), v = 1 - u;
+                    return new double[]{v * v * s[0] + 2 * v * u * c[0] + u * u * e[0], v * v * s[1] + 2 * v * u * c[1] + u * u * e[1], v * v * s[2] + 2 * v * u * c[2] + u * u * e[2]};
+                }
+
+                public double[] heading(double t) {
+                    double u = u(t), x = 2 * (1 - u) * (c[0] - s[0]) + 2 * u * (e[0] - c[0]), z = 2 * (1 - u) * (c[2] - s[2]) + 2 * u * (e[2] - c[2]), l = Math.hypot(x, z);
+                    return new double[]{x / l, z / l};
+                }
+            };
+            var keys = BoatShot.keys(boat, 24, new double[]{0, 151, 0}, stop, new double[]{side % 2 == 0 ? 400 : -400, 200}, g);
+            double at = 0, over = 99, fast = 0, turn = 0, mast = 99, sees = 1;
+            double[] was = null;
+            for (int i = 0; i < keys.size(); i++) {
+                FilmShots.Key k = keys.get(i);
+                at = i * FilmShots.STEP;
+                int top = g.top((int) Math.floor(k.x()), (int) Math.floor(k.z()));
+                if (top != FilmShots.Ground.NONE) over = Math.min(over, k.y() - top);
+                double lx = k.lookX() - k.x(), ly = k.lookY() - k.y(), lz = k.lookZ() - k.z(), l = Math.sqrt(lx * lx + ly * ly + lz * lz);
+                double[] now = {k.x(), k.y(), k.z(), lx / l, ly / l, lz / l};
+                double[] b = boat.at(Math.min(at, 24));
+                if (at <= 24) mast = Math.min(mast, Math.hypot(k.x() - b[0], k.z() - b[2]));
+                double bl = Math.sqrt(Math.pow(b[0] - now[0], 2) + Math.pow(b[1] + 3 - now[1], 2) + Math.pow(b[2] - now[2], 2));
+                double cos = (now[3] * (b[0] - now[0]) + now[4] * (b[1] + 3 - now[1]) + now[5] * (b[2] - now[2])) / bl;
+                if (at < 3.1 || at > 5 && at < 13.5) sees = Math.min(sees, cos);
+                if (was != null) {
+                    fast = Math.max(fast, Math.sqrt(Math.pow(now[0] - was[0], 2) + Math.pow(now[1] - was[1], 2) + Math.pow(now[2] - was[2], 2)) / FilmShots.STEP);
+                    turn = Math.max(turn, Math.toDegrees(Math.acos(Math.clamp(now[3] * was[3] + now[4] * was[4] + now[5] * was[5], -1.0, 1.0))) / FilmShots.STEP);
+                }
+                if (side == 0 && was != null && System.getProperty("path") != null) System.out.printf("%.1f eye %.0f %.0f %.0f boat %.0f %.0f %.0f off %.0f turn %.0f%n", at, now[0], now[1], now[2], b[0], b[1], b[2], Math.hypot(k.x() - b[0], k.z() - b[2]),
+                        Math.toDegrees(Math.acos(Math.clamp(now[3] * was[3] + now[4] * was[4] + now[5] * was[5], -1.0, 1.0))) / FilmShots.STEP);
+                was = now;
+            }
+            check("arrival " + side + ": over the ground (" + Math.round(over) + "), never in the mast (" + Math.round(mast) + "), the boat is in the picture (" + Math.round(Math.toDegrees(Math.acos(sees))) + " degrees), at most " + Math.round(fast) + " blocks and " + Math.round(turn) + " degrees a second",
+                    over >= 4 && mast > 6 && sees > 0.75 && fast < 260 && turn < 200);
+        }
+    }
+
     /** Pull #40: the cuts, the islands in them, the subtitles and the cameras. */
     private static void trailer() throws Exception {
         List<TrailerPlan.Cut> cuts = TrailerPlan.CUTS;
@@ -102,6 +152,7 @@ public final class FilmTest {
     }
 
     public static void main(String[] a) throws Exception {
+        arrival();
         for (int radius : new int[]{40, 100, 200, 700}) {
             for (int hill : new int[]{0, 60}) {
                 for (boolean village : new boolean[]{false, true}) {

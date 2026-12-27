@@ -7,7 +7,11 @@ import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.protocol.UpdateType;
 import com.hypixel.hytale.protocol.packets.assets.UpdateAudioCategories;
 import com.hypixel.hytale.server.core.asset.type.audiocategory.config.AudioCategory;
+import com.hypixel.hytale.server.core.asset.common.CommonAsset;
+import com.hypixel.hytale.server.core.asset.common.CommonAssetRegistry;
 import com.hypixel.hytale.server.core.asset.type.musiccontainer.config.MusicContainer;
+import com.hypixel.hytale.server.core.asset.type.musiccontainer.config.RandomMusicContainer;
+import com.hypixel.hytale.server.core.asset.type.musiccontainer.config.SingleTrackMusicContainer;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
@@ -32,14 +36,17 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /**
- * Pull #39: an island's own song. Everybody on that island hears it, and the game's usual music comes back when they leave. The owner
- * picks it in {@link MusicPage}, an admin does it for the lobby. Who doesn't want to hear any switches it off for themselves.
+ * All music players hear. Pull #39: an island's own song, for everybody on it; the owner picks it in {@link MusicPage}, an admin does it for the
+ * lobby. Pull #49 (Sam): players hear only our music, everywhere: Hytale's own is never let through. Each player picks which songs they
+ * hear ({@link MusicChoice}); Hytale's songs are in there too, off from the start. {@link Turns} plays them one after the other.
  */
 public final class IslandMusic {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
-    /** What we made each player hear. Nobody here: hands off, so a song staff forces with the game's own command stays. */
+    /** What we made each player hear. */
     private static final Map<UUID, Integer> HEARS = new ConcurrentHashMap<>();
+    /** The song whose turn it is, for the music menu. */
+    private static final Map<UUID, String> PLAYS = new ConcurrentHashMap<>();
     /** Pull #40: the sound of the trailer goes before everything, also for who switched the islands' songs off. */
     private static final Map<UUID, Integer> FILM = new ConcurrentHashMap<>();
     /** Pull #42: the sound category of all our songs. Each player gets it with a volume of their own. */
@@ -48,7 +55,17 @@ public final class IslandMusic {
     private static final Map<UUID, Sent> LEVELS = new ConcurrentHashMap<>();
 
     /** Pull #43: our own songs take turns, for each player apart. */
-    private static final Map<UUID, Turns> TURNS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Mine> TURNS = new ConcurrentHashMap<>();
+    /** Pull #49: silence that fades in over 4 seconds. It plays between two songs, so the game's own music never comes in. */
+    static final String QUIET = "SkyIslands_Quiet";
+    /** Pull #49: how long each of Hytale's songs is, in seconds, read from its sound file once. */
+    private static final Map<String, Integer> SECONDS = new ConcurrentHashMap<>();
+    /** When a song's file can't be read: about as long as most of them are. */
+    private static final int GUESS = 180;
+
+    /** The turns belong to one stay on the server: who joins again starts with a short pause again. */
+    private record Mine(PlayerRef player, Turns turns) {
+    }
     /** Pull #43: the song an admin is listening to, for them alone. */
     private static final Map<UUID, Listen> LISTEN = new ConcurrentHashMap<>();
 
@@ -104,12 +121,45 @@ public final class IslandMusic {
         } catch (java.io.IOException | RuntimeException | LinkageError e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The Songs folder can't be read; none of our own songs plays");
         }
+        Thread t = new Thread(IslandMusic::measure, "SkyIslands-SongLengths");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Pull #49: reads how long Hytale's songs are, so the pause after each one starts when it's over. */
+    private static void measure() {
+        List<String> unknown = new ArrayList<>();
+        for (Songs.Song s : list()) {
+            int seconds = 0;
+            try {
+                String track = track(s.id(), 0);
+                CommonAsset sound = track == null ? null : CommonAssetRegistry.getByName(track);
+                if (sound != null) seconds = OggLength.seconds(sound.getBlob().get(30, TimeUnit.SECONDS));
+            } catch (Exception | LinkageError e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] The length of " + s.id() + " can't be read");
+            }
+            if (seconds > 0) SECONDS.put(s.id(), seconds);
+            else unknown.add(s.name());
+        }
+        LOG.at(Level.INFO).log("[SkyIslands] Length of Hytale's songs: " + SECONDS.size() + " read" + (unknown.isEmpty() ? "" : ", " + GUESS + " seconds taken for " + unknown));
+    }
+
+    /** The sound file a container plays, or null. */
+    private static String track(String container, int deep) {
+        MusicContainer c = MusicContainer.getAssetMap().getAsset(container);
+        if (c instanceof SingleTrackMusicContainer one) return one.getTrack();
+        if (c instanceof RandomMusicContainer many && deep < 4 && many.getChildIds() != null) for (String child : many.getChildIds()) {
+            String t = track(child, deep + 1);
+            if (t != null) return t;
+        }
+        return null;
     }
 
     public static synchronized void stop() {
         if (ticker != null) ticker.shutdownNow();
         ticker = null;
         HEARS.clear();
+        PLAYS.clear();
         FILM.clear();
         LEVELS.clear();
         TURNS.clear();
@@ -129,6 +179,7 @@ public final class IslandMusic {
     private static void tick() {
         try {
             HEARS.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
+            PLAYS.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
             FILM.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
             LEVELS.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
             TURNS.keySet().removeIf(id -> Universe.get().getPlayer(id) == null);
@@ -160,26 +211,20 @@ public final class IslandMusic {
     static void hear(@Nonnull PlayerRef p, @Nonnull World w) {
         loudness(p);
         Integer now = HEARS.get(p.getUuid());
-        int want = 0;
         Integer film = FILM.get(p.getUuid());
-        OurSongs.Tune own = null, listen = listening(p);
-        if (film != null) {
-            want = film;
-        } else if (listen != null) {
-            want = container(listen);
-        } else if (IslandService.isSkyWorld(w) && !SocialStore.player(p.getUuid().toString()).musicOff) {
-            IslandPlot plot = Chat.islandUnder(p);
-            Songs.Song s = plot == null ? null : Songs.byId(songOf(plot));
-            if (s != null) want = Math.max(0, MusicContainer.getAssetMap().getIndex(s.id()));   // a song that isn't there any more: silence of ours, the game's music
-            else {
-                own = ourTurn(p, plot);
-                if (own != null) want = container(own);
-            }
-            if (s != null) interrupted(p);
+        OurSongs.Tune listen = film != null ? null : listening(p);
+        int want;
+        if (film != null || listen != null || muted(p)) {
+            Mine t = TURNS.get(p.getUuid());
+            if (t != null) t.turns().interrupted();
+            PLAYS.remove(p.getUuid());
+            want = film != null ? film : listen != null ? index(listen.id()) : index(QUIET);
         } else {
-            interrupted(p);
+            Turns.Track t = turn(p, w);
+            want = index(t == null ? QUIET : t.id());
+            if (t == null) PLAYS.remove(p.getUuid());
+            else PLAYS.put(p.getUuid(), t.id());
         }
-        if (film != null || listen != null) interrupted(p);
         if (now == null && want == 0 || now != null && now == want) return;
         Ref<EntityStore> ref = p.getReference();
         if (ref == null || !ref.isValid()) return;
@@ -191,21 +236,108 @@ public final class IslandMusic {
         else HEARS.put(p.getUuid(), want);
     }
 
-    private static int container(OurSongs.Tune t) {
-        return Math.max(0, MusicContainer.getAssetMap().getIndex(t.id()));
+    /** 0 (the game's own music) when it isn't there. */
+    private static int index(String container) {
+        return Math.max(0, MusicContainer.getAssetMap().getIndex(container));
     }
 
-    private static void interrupted(PlayerRef p) {
-        Turns t = TURNS.get(p.getUuid());
-        if (t != null) t.interrupted();
+    private static Turns.Track turn(PlayerRef p, World w) {
+        IslandPlot plot = IslandService.isSkyWorld(w) ? Chat.islandUnder(p) : null;
+        Turns.Track picked = plot == null ? null : pickedFor(p, plot);
+        Mine mine = TURNS.compute(p.getUuid(), (id, old) -> old != null && old.player() == p ? old : new Mine(p, new Turns()));
+        return mine.turns().now(picked != null ? List.of(picked) : pool(p, plot), picked != null, System.currentTimeMillis());
     }
 
-    /** Pull #43: our own song this player hears now where no island song plays: the place's songs, or else the ones that play everywhere. */
-    private static OurSongs.Tune ourTurn(PlayerRef p, IslandPlot plot) {
+    /** The song picked for this island, when this player wants to hear it. */
+    private static Turns.Track pickedFor(PlayerRef p, IslandPlot plot) {
+        String song = songOf(plot);
+        if (song.isEmpty() || !known(song)) return null;
+        MusicChoice.Side side = side(song);
+        return side != null && choice(p).on(side, song) ? track(song) : null;
+    }
+
+    /** Pull #49: every song that may come by for this player: the place's own ones, or else the ones for everywhere, with Hytale's when they want them. */
+    private static List<Turns.Track> pool(PlayerRef p, IslandPlot plot) {
+        MusicChoice c = choice(p);
         OurSongs.Place where = plot == null ? OurSongs.Place.EVERYWHERE : Spots.isOn(Spots.Kind.MARKET, plot) ? OurSongs.Place.MARKET : Spots.isOn(Spots.Kind.LOBBY, plot) ? OurSongs.Place.LOBBY : OurSongs.Place.EVERYWHERE;
-        List<OurSongs.Tune> songs = OurSongs.on(where);
-        if (songs.isEmpty() && where != OurSongs.Place.EVERYWHERE) songs = OurSongs.on(where = OurSongs.Place.EVERYWHERE);
-        return TURNS.computeIfAbsent(p.getUuid(), id -> new Turns()).now(where, songs, OurSongs.pauseMillis(where), System.currentTimeMillis());
+        List<Turns.Track> out = new ArrayList<>();
+        if (where != OurSongs.Place.EVERYWHERE) ours(c, where, out);
+        if (!out.isEmpty()) return out;
+        ours(c, OurSongs.Place.EVERYWHERE, out);
+        if (c.on(MusicChoice.Side.HYTALE)) for (Songs.Song s : list()) if (c.on(MusicChoice.Side.HYTALE, s.id())) out.add(track(s.id()));
+        return out;
+    }
+
+    private static void ours(MusicChoice c, OurSongs.Place where, List<Turns.Track> out) {
+        for (OurSongs.Tune t : OurSongs.on(where)) if (c.on(MusicChoice.Side.ISLES, t.id()) && known(t.id())) out.add(track(t.id()));
+    }
+
+    private static Turns.Track track(String song) {
+        OurSongs.Tune own = OurSongs.byId(song);
+        return new Turns.Track(song, own != null ? own.seconds() : SECONDS.getOrDefault(song, GUESS));
+    }
+
+    /** Which list a song is in, or null when it's in none (taken out by an admin, or gone). */
+    @javax.annotation.Nullable
+    static MusicChoice.Side side(@Nonnull String song) {
+        OurSongs.Tune own = OurSongs.byId(song);
+        if (own != null) return OurSongs.isOn(own) ? MusicChoice.Side.ISLES : null;
+        return Songs.byId(song) != null ? MusicChoice.Side.HYTALE : null;
+    }
+
+    /** The songs of one list, by their containers' names. */
+    @Nonnull
+    static List<String> songs(@Nonnull MusicChoice.Side side) {
+        return side == MusicChoice.Side.HYTALE ? list().stream().map(Songs.Song::id).toList() : OurSongs.all().stream().filter(t -> OurSongs.isOn(t) && known(t.id())).map(OurSongs.Tune::id).toList();
+    }
+
+    /** The name of a song of either list, or null. */
+    @javax.annotation.Nullable
+    static String nameOf(@Nonnull String song) {
+        OurSongs.Tune own = OurSongs.byId(song);
+        Songs.Song s = own == null ? Songs.byId(song) : null;
+        return own != null ? own.name() : s != null ? s.name() : null;
+    }
+
+    /** What this player wants to hear. */
+    @Nonnull
+    static MusicChoice choice(@Nonnull PlayerRef p) {
+        SocialStore.PlayerData d = SocialStore.player(p.getUuid().toString());
+        if (d.music == null) d.music = new MusicChoice();
+        return d.music;
+    }
+
+    /** Pull #49: the switch for Hytale's music, the same one in My settings and in the music menu. */
+    public static boolean hytale(@Nonnull PlayerRef p) {
+        return choice(p).on(MusicChoice.Side.HYTALE);
+    }
+
+    /** World thread. */
+    public static void hytale(@Nonnull PlayerRef p, @Nonnull World w, boolean on) {
+        side(p, w, MusicChoice.Side.HYTALE, on);
+    }
+
+    /** World thread: the switch under one of the two headings. */
+    static void side(@Nonnull PlayerRef p, @Nonnull World w, @Nonnull MusicChoice.Side side, boolean on) {
+        choice(p).set(side, on, songs(side));
+        SocialStore.savePlayers();
+        hear(p, w);
+    }
+
+    /** World thread: one song on or off for this player. */
+    static void song(@Nonnull PlayerRef p, @Nonnull World w, @Nonnull String song, boolean on) {
+        MusicChoice.Side side = side(song);
+        if (side == null) return;
+        choice(p).set(side, song, on, songs(side));
+        SocialStore.savePlayers();
+        hear(p, w);
+    }
+
+    /** The song this player hears right now, or null in the pause. */
+    @javax.annotation.Nullable
+    static String heard(@Nonnull PlayerRef p) {
+        String song = PLAYS.get(p.getUuid());
+        return song == null || nameOf(song) == null ? null : song;
     }
 
     /** The song this admin is trying out, or null. */
@@ -221,7 +353,7 @@ public final class IslandMusic {
     /** World thread: plays one of our songs once, for this player only; null = stop. */
     static void listen(@Nonnull PlayerRef p, @Nonnull World w, @javax.annotation.Nullable OurSongs.Tune t) {
         if (t == null) LISTEN.remove(p.getUuid());
-        else LISTEN.put(p.getUuid(), new Listen(t, System.currentTimeMillis() + t.seconds() * 1000L + Turns.TAIL));
+        else LISTEN.put(p.getUuid(), new Listen(t, System.currentTimeMillis() + t.seconds() * 1000L));
         hear(p, w);
     }
 
@@ -249,12 +381,10 @@ public final class IslandMusic {
     @Nonnull
     public static String rehearse() {
         StringBuilder s = new StringBuilder("Music volume, " + list().size() + " songs:");
-        for (int p = Loudness.LOWEST; p <= Loudness.HIGHEST; p += Loudness.STEP) {
+        for (int p : new int[]{0, 25, 50, 75, 100}) {
             UpdateAudioCategories packet = volume(p);
             if (packet == null) return "Music volume: the category " + CATEGORY + " is missing";
-            com.hypixel.hytale.protocol.AudioCategory c = packet.categories.values().iterator().next();
-            s.append(String.format(java.util.Locale.ROOT, " %d%% = %.2f", p, c.volume));
-            if (p == Loudness.HIGHEST) s.append(", number ").append(packet.categories.keySet().iterator().next()).append(" below ").append(c.parentAudioCategoryIndex).append(", ").append(packet.computeSize()).append(" bytes");
+            s.append(String.format(java.util.Locale.ROOT, " %d%% = %.2f", p, packet.categories.values().iterator().next().volume));
         }
         s.append(". Our own songs:");
         for (OurSongs.Tune t : OurSongs.all()) s.append(' ').append(t.name()).append(known(t.id()) ? OurSongs.isOn(t) ? " (on)" : " (off)" : " (MISSING)").append(',');
@@ -270,14 +400,14 @@ public final class IslandMusic {
         return SocialStore.player(p.getUuid().toString()).musicOff;
     }
 
-    /** World thread: one step louder or quieter, for this player only. */
-    public static void step(@Nonnull PlayerRef p, @Nonnull World w, boolean louder) {
-        SocialStore.player(p.getUuid().toString()).musicLevel = Loudness.next(level(p), louder);
-        SocialStore.savePlayers();
-        hear(p, w);
+    /** World thread, while the slider moves: this loud, for this player only. {@code save}: the mouse was let go. */
+    public static void loud(@Nonnull PlayerRef p, int percent, boolean save) {
+        SocialStore.player(p.getUuid().toString()).musicLevel = Loudness.of(percent);
+        if (save) SocialStore.savePlayers();
+        loudness(p);
     }
 
-    /** World thread: mutes the songs for this player, or brings them back. */
+    /** World thread: mutes all music for this player, or brings them back. */
     public static void mute(@Nonnull PlayerRef p, @Nonnull World w, boolean off) {
         SocialStore.player(p.getUuid().toString()).musicOff = off;
         SocialStore.savePlayers();
@@ -294,6 +424,11 @@ public final class IslandMusic {
     static void play(@Nonnull IslandPlot plot, @Nonnull String song) {
         SocialStore.island(plot.id()).song = song;
         SocialStore.saveIslands();
+        // the song starts now for everybody who stands there, also when it was the last one they heard
+        if (!song.isEmpty()) for (Mine m : TURNS.values()) {
+            IslandPlot there = Chat.islandUnder(m.player());
+            if (there != null && there.id().equals(plot.id()) && !song.equals(heard(m.player()))) m.turns().again();
+        }
     }
 
     /** Whether the game has this container. */

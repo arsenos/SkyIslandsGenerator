@@ -46,8 +46,7 @@ public class SwitchTest {
         String src = "src/main/java/com/skyislands/";
         String music = Files.readString(Path.of(src + "music/MusicPage.java"));
         check("no page says 'the other way' any more", !music.contains("= !me.musicOff") && !Files.readString(Path.of(src + "command/IslandSettingsPage.java")).contains("= !IslandFlags") && !Files.readString(Path.of(src + "command/IslandChestsPage.java")).contains("toggleChest"));
-        check("Island music: Off for me mutes, On for me brings it back", music.contains("\"#Quiet\", new EventData().append(Data.KEY_ACTION, \"quiet:me:on\")") && music.contains("\"#QuietOff\", new EventData().append(Data.KEY_ACTION, \"quiet:me:off\")")
-                && Files.readString(Path.of("src/main/resources/Common/UI/Custom/Pages/SkyIslands/MusicPage.ui")).contains("#QuietOff { @Text = \"On for me\""));
+        check("Island music: Mute mutes, Muted brings it back", music.contains("bind(events, \"#Mute\", Wanted.key(\"mute\", \"me\", false))") && music.contains("bind(events, \"#Muted\", Wanted.key(\"mute\", \"me\", true))"));
         System.out.println(failures == 0 ? "ALL PASSED" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }

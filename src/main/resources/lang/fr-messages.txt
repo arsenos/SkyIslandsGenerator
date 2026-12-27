@@ -542,3 +542,25 @@ Chicken Egg => Œuf de poule
 Goat Egg => Œuf de chèvre
 Horse Egg => Œuf de cheval
 Rabbit Egg => Œuf de lapin
+
+# Pull #49: the chat tabs and private messages
+You talk to this island. => Tu parles à cette île.
+You talk to your party. => Tu parles à ton groupe.
+You talk to everybody, in WORLD. => Tu parles à tout le monde, dans WORLD.
+You talk to the staff. => Tu parles à l'équipe.
+PSST! Nobody to write to right now. => PSST ! Personne à qui écrire pour le moment.
+PSST! You write to {}. => PSST ! Tu écris à {}.
+You to {} => Toi à {}
+You write to {} from now on. Back to normal with /en or /fr. => Tu écris à {} à partir de maintenant. Reviens au chat normal avec /en ou /fr.
+Nobody here is called {}. => Personne ici ne s'appelle {}.
+{} is away right now. => {} est loin de son clavier en ce moment.
+That line wasn't sent. => Cette ligne n'a pas été envoyée.
+They're not here anymore. => Cette personne n'est plus ici.
+There are no parties on this server yet. => Il n'y a pas encore de groupes sur ce serveur.
+You're not in a party. => Tu n'es pas dans un groupe.
+Everybody reads WORLD, only the staff writes there. => Tout le monde lit WORLD, seule l'équipe y écrit.
+This tab is for the staff. => Cet onglet est pour l'équipe.
+Write a name first, then your message. Or type /dm <name> <message>. => Écris d'abord un nom, puis ton message. Ou tape /dm <nom> <message>.
+There's no tab with that name. => Il n'y a pas d'onglet avec ce nom.
+Could not show the pterodactyl: {} => Impossible de montrer le ptérodactyle : {}
+The arrival isn't installed. => L'arrivée n'est pas installée.

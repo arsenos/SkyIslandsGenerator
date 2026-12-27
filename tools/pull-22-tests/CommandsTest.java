@@ -70,6 +70,7 @@ public class CommandsTest {
         Matcher m = Pattern.compile("<[^>]+>|\\[[^\\]]+\\]|\\S+").matcher(line);
         while (m.find()) if (!m.group().startsWith("--") && !m.group().startsWith("[")) w.add(m.group());
         AbstractCommand c = ROOTS.get(w.get(0));
+        if (c == null) c = ROOTS.values().stream().filter(r -> r.getAliases().contains(w.get(0))).findFirst().orElse(null);   // Pull #49: /psst is /dm
         if (c == null) return "no command /" + w.get(0);
         int i = 1;
         while (i < w.size()) {
@@ -104,6 +105,8 @@ public class CommandsTest {
         root(new com.skyislands.social.PlayerCommands.IslandChatCmd());
         root(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));
         for (String c : new String[]{"en", "fr", "all"}) root(new com.skyislands.social.PlayerCommands.TalkCmd(c));
+        root(new com.skyislands.social.ChatKeys.DmCmd());
+        root(new com.skyislands.social.ChatKeys.WindowCmd());
         root(new com.skyislands.moderation.ReportCommands.Report());
         root(new com.skyislands.moderation.ReportCommands.Bug());
         root(new com.skyislands.moderation.ReportCommands.ReportsCmd());

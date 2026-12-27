@@ -1,0 +1,136 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Pull #49 (Sam's drawing): the chat window, bottom left. Tabs to click, the last messages, a box to write in, the gear to My settings, and a gear to drag that
+// makes the window bigger (social/ChatWindow). No dark layer: the game stays in view.
+@TabText = LabelStyle(FontName: "Secondary", FontSize: 14, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8);
+@OffFrText1 = LabelStyle(...@TabText, TextColor: #FFFFFF(0.65));
+@OffFrText2 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OffFrText3 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OffFr = TextButtonStyle(Default: (Background: #2F62D9(0.35), LabelStyle: @OffFrText1), Hovered: (Background: #2F62D9(0.70), LabelStyle: @OffFrText2), Pressed: (Background: #2F62D9, LabelStyle: @OffFrText3), Sounds: $C.@ButtonSounds);
+@OnFrText1 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnFrText2 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnFrText3 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnFr = TextButtonStyle(Default: (Background: #2F62D9, LabelStyle: @OnFrText1), Hovered: (Background: #2F62D9, LabelStyle: @OnFrText2), Pressed: (Background: #2F62D9, LabelStyle: @OnFrText3), Sounds: $C.@ButtonSounds);
+@OffEnText1 = LabelStyle(...@TabText, TextColor: #FFFFFF(0.65));
+@OffEnText2 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OffEnText3 = LabelStyle(...@TabText, TextColor: #12133C);
+@OffEn = TextButtonStyle(Default: (Background: #D9A441(0.35), LabelStyle: @OffEnText1), Hovered: (Background: #D9A441(0.70), LabelStyle: @OffEnText2), Pressed: (Background: #D9A441, LabelStyle: @OffEnText3), Sounds: $C.@ButtonSounds);
+@OnEnText1 = LabelStyle(...@TabText, TextColor: #12133C);
+@OnEnText2 = LabelStyle(...@TabText, TextColor: #12133C);
+@OnEnText3 = LabelStyle(...@TabText, TextColor: #12133C);
+@OnEn = TextButtonStyle(Default: (Background: #D9A441, LabelStyle: @OnEnText1), Hovered: (Background: #D9A441, LabelStyle: @OnEnText2), Pressed: (Background: #D9A441, LabelStyle: @OnEnText3), Sounds: $C.@ButtonSounds);
+@OffPartyText1 = LabelStyle(...@TabText, TextColor: #FFFFFF(0.65));
+@OffPartyText2 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OffPartyText3 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OffParty = TextButtonStyle(Default: (Background: #1C8F9B(0.35), LabelStyle: @OffPartyText1), Hovered: (Background: #1C8F9B(0.70), LabelStyle: @OffPartyText2), Pressed: (Background: #1C8F9B, LabelStyle: @OffPartyText3), Sounds: $C.@ButtonSounds);
+@OnPartyText1 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnPartyText2 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnPartyText3 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnParty = TextButtonStyle(Default: (Background: #1C8F9B, LabelStyle: @OnPartyText1), Hovered: (Background: #1C8F9B, LabelStyle: @OnPartyText2), Pressed: (Background: #1C8F9B, LabelStyle: @OnPartyText3), Sounds: $C.@ButtonSounds);
+@OffIslandText1 = LabelStyle(...@TabText, TextColor: #FFFFFF(0.65));
+@OffIslandText2 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OffIslandText3 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OffIsland = TextButtonStyle(Default: (Background: #2E8B46(0.35), LabelStyle: @OffIslandText1), Hovered: (Background: #2E8B46(0.70), LabelStyle: @OffIslandText2), Pressed: (Background: #2E8B46, LabelStyle: @OffIslandText3), Sounds: $C.@ButtonSounds);
+@OnIslandText1 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnIslandText2 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnIslandText3 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnIsland = TextButtonStyle(Default: (Background: #2E8B46, LabelStyle: @OnIslandText1), Hovered: (Background: #2E8B46, LabelStyle: @OnIslandText2), Pressed: (Background: #2E8B46, LabelStyle: @OnIslandText3), Sounds: $C.@ButtonSounds);
+@OffPsstText1 = LabelStyle(...@TabText, TextColor: #FFFFFF(0.65));
+@OffPsstText2 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OffPsstText3 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OffPsst = TextButtonStyle(Default: (Background: #7A45DB(0.35), LabelStyle: @OffPsstText1), Hovered: (Background: #7A45DB(0.70), LabelStyle: @OffPsstText2), Pressed: (Background: #7A45DB, LabelStyle: @OffPsstText3), Sounds: $C.@ButtonSounds);
+@OnPsstText1 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnPsstText2 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnPsstText3 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnPsst = TextButtonStyle(Default: (Background: #7A45DB, LabelStyle: @OnPsstText1), Hovered: (Background: #7A45DB, LabelStyle: @OnPsstText2), Pressed: (Background: #7A45DB, LabelStyle: @OnPsstText3), Sounds: $C.@ButtonSounds);
+@OffWorldText1 = LabelStyle(...@TabText, TextColor: #FFFFFF(0.65));
+@OffWorldText2 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OffWorldText3 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OffWorld = TextButtonStyle(Default: (Background: #C0662B(0.35), LabelStyle: @OffWorldText1), Hovered: (Background: #C0662B(0.70), LabelStyle: @OffWorldText2), Pressed: (Background: #C0662B, LabelStyle: @OffWorldText3), Sounds: $C.@ButtonSounds);
+@OnWorldText1 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnWorldText2 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnWorldText3 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OnWorld = TextButtonStyle(Default: (Background: #C0662B, LabelStyle: @OnWorldText1), Hovered: (Background: #C0662B, LabelStyle: @OnWorldText2), Pressed: (Background: #C0662B, LabelStyle: @OnWorldText3), Sounds: $C.@ButtonSounds);
+@OffAdminText1 = LabelStyle(...@TabText, TextColor: #FFFFFF(0.65));
+@OffAdminText2 = LabelStyle(...@TabText, TextColor: #FFFFFF);
+@OffAdminText3 = LabelStyle(...@TabText, TextColor: #FFF3D0);
+@OffAdmin = TextButtonStyle(Default: (Background: #7D3F22(0.35), LabelStyle: @OffAdminText1), Hovered: (Background: #7D3F22(0.70), LabelStyle: @OffAdminText2), Pressed: (Background: #7D3F22, LabelStyle: @OffAdminText3), Sounds: $C.@ButtonSounds);
+@OnAdminText1 = LabelStyle(...@TabText, TextColor: #FFF3D0);
+@OnAdminText2 = LabelStyle(...@TabText, TextColor: #FFF3D0);
+@OnAdminText3 = LabelStyle(...@TabText, TextColor: #FFF3D0);
+@OnAdmin = TextButtonStyle(Default: (Background: #7D3F22, LabelStyle: @OnAdminText1), Hovered: (Background: #7D3F22, LabelStyle: @OnAdminText2), Pressed: (Background: #7D3F22, LabelStyle: @OnAdminText3), Sounds: $C.@ButtonSounds);
+
+Group #ChatWindow {
+  Anchor: (Left: 24, Bottom: 90, Width: 660, Height: 300);
+  Group { Anchor: (Left: 14, Right: 0, Top: 0, Bottom: 14); Background: $S.@GoldDark; Group { Anchor: (Full: 1); Background: $S.@Gold; Group { Anchor: (Full: 2); Background: #0E0F33; } } }
+  Group { Anchor: (Left: 10, Top: 0, Width: 12, Height: 12); Background: #C8642B; }
+  Group { Anchor: (Right: 0, Top: 0, Width: 12, Height: 12); Background: #C8642B; }
+  Group { Anchor: (Right: 0, Bottom: 14, Width: 12, Height: 12); Background: #C8642B; }
+
+  Group {
+    LayoutMode: Top;
+    Anchor: (Left: 26, Right: 12, Top: 12, Bottom: 24);
+    Group {
+      LayoutMode: Left;
+      Anchor: (Height: 34, Bottom: 6);
+      Group #TabFr {
+        FlexWeight: 1;
+        TextButton #OffFr { Anchor: (Left: 0, Right: 5, Top: 2, Height: 30); Text: "FR"; Style: @OffFr; }
+        Group #OnFr { Anchor: (Left: 0, Right: 5, Top: 0, Height: 34); Background: $S.@GoldLight; Visible: false; TextButton #KeyFr { Anchor: (Full: 2); Text: "FR"; Style: @OnFr; } }
+      }
+      Group #TabEn {
+        FlexWeight: 1;
+        TextButton #OffEn { Anchor: (Left: 0, Right: 5, Top: 2, Height: 30); Text: "EN"; Style: @OffEn; }
+        Group #OnEn { Anchor: (Left: 0, Right: 5, Top: 0, Height: 34); Background: $S.@GoldLight; Visible: false; TextButton #KeyEn { Anchor: (Full: 2); Text: "EN"; Style: @OnEn; } }
+      }
+      Group #TabParty {
+        FlexWeight: 1;
+        TextButton #OffParty { Anchor: (Left: 0, Right: 5, Top: 2, Height: 30); Text: "PARTY"; Style: @OffParty; }
+        Group #OnParty { Anchor: (Left: 0, Right: 5, Top: 0, Height: 34); Background: $S.@GoldLight; Visible: false; TextButton #KeyParty { Anchor: (Full: 2); Text: "PARTY"; Style: @OnParty; } }
+      }
+      Group #TabIsland {
+        FlexWeight: 1;
+        TextButton #OffIsland { Anchor: (Left: 0, Right: 5, Top: 2, Height: 30); Text: "ISLAND"; Style: @OffIsland; }
+        Group #OnIsland { Anchor: (Left: 0, Right: 5, Top: 0, Height: 34); Background: $S.@GoldLight; Visible: false; TextButton #KeyIsland { Anchor: (Full: 2); Text: "ISLAND"; Style: @OnIsland; } }
+      }
+      Group #TabPsst {
+        FlexWeight: 1;
+        TextButton #OffPsst { Anchor: (Left: 0, Right: 5, Top: 2, Height: 30); Text: "PSST!"; Style: @OffPsst; }
+        Group #OnPsst { Anchor: (Left: 0, Right: 5, Top: 0, Height: 34); Background: $S.@GoldLight; Visible: false; TextButton #KeyPsst { Anchor: (Full: 2); Text: "PSST!"; Style: @OnPsst; } }
+      }
+      Group #TabWorld {
+        FlexWeight: 1;
+        TextButton #OffWorld { Anchor: (Left: 0, Right: 5, Top: 2, Height: 30); Text: "WORLD"; Style: @OffWorld; }
+        Group #OnWorld { Anchor: (Left: 0, Right: 5, Top: 0, Height: 34); Background: $S.@GoldLight; Visible: false; TextButton #KeyWorld { Anchor: (Full: 2); Text: "WORLD"; Style: @OnWorld; } }
+      }
+      Group #TabAdmin {
+        FlexWeight: 1;
+        TextButton #OffAdmin { Anchor: (Left: 0, Right: 5, Top: 2, Height: 30); Text: "ADMIN"; Style: @OffAdmin; }
+        Group #OnAdmin { Anchor: (Left: 0, Right: 5, Top: 0, Height: 34); Background: $S.@GoldLight; Visible: false; TextButton #KeyAdmin { Anchor: (Full: 2); Text: "ADMIN"; Style: @OnAdmin; } }
+      }
+    }
+    Group #Rows { LayoutMode: Top; FlexWeight: 1; }
+    Label #Said { Anchor: (Height: 22); Style: (...$S.@HintLabel, FontSize: 14, TextColor: $S.@Title, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9); }
+    Group {
+      LayoutMode: Left;
+      Anchor: (Height: 46, Top: 2);
+      $S.@ClockTextField #Line { @Anchor = (Left: 34, Top: 4); FlexWeight: 1; MaxLength: 300; }
+      $S.@SmallTealKey #Send { @Text = "Send"; @Anchor = (Width: 130, Left: 8); }
+    }
+  }
+
+  // My settings
+  Group { Anchor: (Left: 0, Bottom: 0, Width: 62, Height: 62); Background: "GearOnline.png"; }
+  Button #Settings { Anchor: (Left: 0, Bottom: 0, Width: 62, Height: 62); Style: (Hovered: (Background: #F6E3A8(0.18)), Pressed: (Background: #F6E3A8(0.30)), Sounds: $C.@ButtonSounds); }
+}
+
+// The gear to drag. It stands on its own, so it doesn't move away under the mouse when the window grows.
+Group {
+  LayoutMode: Left;
+  Anchor: (Left: 38, Bottom: 58, Width: 646, Height: 36);
+  Background: #04051A(0.6);
+  Label #SizeText { Anchor: (Width: 170); Text: "Drag to resize"; Style: (...$S.@HintLabel, FontSize: 14, TextColor: $S.@Name, HorizontalAlignment: End); }
+  FloatSlider #Size { Anchor: (Width: 260, Height: 12, Left: 24, Right: 24, Top: 12); Style: $S.@ClockSliderStyle; Value: 0.0; Min: 0.0; Max: 1.0; Step: 0.02; }
+  Label #Esc { FlexWeight: 1; Text: "Esc closes the chat"; Style: (...$S.@HintLabel, FontSize: 14, TextColor: $S.@Name); }
+}

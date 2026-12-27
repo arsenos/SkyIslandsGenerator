@@ -31,6 +31,7 @@ public final class OwnCommands {
         try {
             AbstractCommand c = command.get();
             FrenchCommands.name(c);   // Pull #31
+            openForPlayers(c, false);
             name = c.getName();
             OURS.put(name, command);
             plugin.getCommandRegistry().registerCommand(c);
@@ -62,8 +63,25 @@ public final class OwnCommands {
 
     private static AbstractCommand french(AbstractCommand c) {
         FrenchCommands.name(c);
+        openForPlayers(c, false);
         return c;
     }
+
+    /**
+     * Pull #49: what is for every player asks for no permission at all. Before, each of these commands had a permission that came with the group
+     * "Adventurer", and a permission plugin (or becoming an operator) can take that group away: then /i, and the I key with it, said "You do not
+     * have permission to use this command". Staff commands (no Adventurer group, theirs or their parent's) keep their permission.
+     */
+    static void openForPlayers(@Nonnull AbstractCommand c, boolean parentOpen) {
+        java.util.List<String> groups = c.getPermissionGroups();
+        boolean open = groups == null ? parentOpen : groups.contains(PLAYERS);
+        if (open) c.requireNoPermission();
+        for (AbstractCommand sub : c.getSubCommands().values()) openForPlayers(sub, open);
+        for (AbstractCommand variant : c.getVariantCommands()) openForPlayers(variant, open);
+    }
+
+    /** The group setPermissionGroup(GameMode.Adventure) stands for. */
+    private static final String PLAYERS = "hytale:Adventurer";
 
     static boolean ours(Object command) {
         return command != null && command.getClass().getName().startsWith("com.skyislands.");

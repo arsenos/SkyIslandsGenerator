@@ -112,6 +112,8 @@ public final class ArrivalService {
     private static final double MISSED_BY = 25;
     /** The boat flies on after the jump for this long, then it's removed. */
     private static final long BOAT_LEAVE_MS = 4_000L;
+    /** Pull #49: at most this long in the black before the boat leaves, for the land to load; and how long the film goes on after the landing. */
+    private static final long LOAD_MS = 6_000L, LINGER_MS = 1_200L;
     /** Players closer than this to the landing spot make it "occupied". */
     private static final double OCCUPIED = 1.6;
     private static final String STATE_FILE = "arrival-state.json";
@@ -139,8 +141,12 @@ public final class ArrivalService {
         double exitDz;
         Ref<EntityStore> boat;
         Vector3d boatPos;
-        boolean approachTitle;
-        long jumpedAt;
+        boolean approachTitle, jumpTitle;
+        /** Pull #49: the boat moves (before that it waits in the black for the land to load), and the film runs. */
+        boolean rolling, film;
+        /** What was on their screen before the film, or null. */
+        java.util.Set<com.hypixel.hytale.protocol.packets.interface_.HudComponent> bars;
+        long jumpedAt, landedAt;
         /** Pull #28: the Skip key on the screen, or null. */
         RideSkipPage skipPage;
 
@@ -536,7 +542,52 @@ public final class ArrivalService {
         f.boardedAt = now;
         f.phase = Phase.FLY;
         f.phaseStart = now;
+        if (config.film) {
+            openSkip(f, p, pref, store, true);
+            hud(f, p, pref, store, false);
+            p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Type /skip to go straight to the lobby.").color(com.skyislands.social.Tone.HELP.hex));
+            return;   // tickFly starts it once the land is there
+        }
+        depart(f, p, now);
+        withoutFilm(f, p);
+        if (config.skipButton) openSkip(f, p, pref, store, false);
+    }
+
+    /** The boat leaves. */
+    private static void depart(Flight f, PlayerRef p, long now) {
+        f.rolling = true;
+        f.phaseStart = now;
         title(p, "Welcome to The Floating Isles", "Your journey begins");
+    }
+
+    private static void openSkip(Flight f, PlayerRef p, Ref<EntityStore> pref, Store<EntityStore> store, boolean film) {
+        try {
+            f.skipPage = RideSkipPage.open(p, pref, store, film, config.skipButton);
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Arrival: the Skip button couldn't open; /skip still works");
+        }
+    }
+
+    /** Pull #49: their bars at the bottom, map and compass go off the screen for the film, and come back exactly as they were. */
+    private static void hud(Flight f, PlayerRef p, @Nullable Ref<EntityStore> pref, @Nullable Store<EntityStore> store, boolean back) {
+        try {
+            if (pref == null || !pref.isValid() || store == null || back && f.bars == null) return;
+            var who = store.getComponent(pref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
+            if (who == null) return;
+            if (back) who.getHudManager().setVisibleHudComponents(p, f.bars);
+            else {
+                f.bars = new HashSet<>(who.getHudManager().getVisibleHudComponents());
+                who.getHudManager().setVisibleHudComponents(p, Set.of());
+                return;
+            }
+            f.bars = null;
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Arrival: the bars on the screen");
+        }
+    }
+
+    /** Without the film: the camera behind them, and how to skip. */
+    private static void withoutFilm(Flight f, PlayerRef p) {
         boolean third = false;
         try {
             third = ArrivalCamera.tryThirdPerson(p);
@@ -549,17 +600,14 @@ public final class ArrivalService {
         } else {
             p.sendMessage(com.skyislands.social.Fr.raw(p, PREFIX + "Type /skip to go straight to the lobby.").color(com.skyislands.social.Tone.HELP.hex));
         }
-        if (config.skipButton) {
-            try {
-                f.skipPage = RideSkipPage.open(p, pref, store);
-            } catch (RuntimeException | LinkageError e) {
-                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Arrival: the Skip button couldn't open; /skip still works");
-            }
-        }
     }
 
-    /** World thread. Takes the Skip key off the screen, if it's still there. */
+    /** World thread. Takes the Skip key off the screen, if it's still there. Pull #49: the black bars too, and the camera and the screen are theirs again. */
     private static void hideSkip(Flight f, PlayerRef p) {
+        if (f.film) com.skyislands.film.BoatCamera.stop(p);
+        f.film = false;
+        Ref<EntityStore> r = p.getReference();
+        hud(f, p, r, r == null || !r.isValid() ? null : r.getStore(), true);
         RideSkipPage page = f.skipPage;
         f.skipPage = null;
         if (page != null) com.skyislands.ui.OpenPages.close(p, page);
@@ -575,8 +623,29 @@ public final class ArrivalService {
             fallBack(f, p, null);
             return;
         }
+        if (!f.rolling) {
+            moveBoat(store, f.boat, f.s, f.c.x - f.s.x, f.c.z - f.s.z, f.world);
+            long waited = now - f.boardedAt;
+            if (waited < 900 || waited < LOAD_MS && com.skyislands.film.BoatCamera.loading(store, pref)) return;
+            double flight = config.durationMs() / 1000.0;
+            f.film = com.skyislands.film.BoatCamera.start(p, f.world, new com.skyislands.film.BoatShot.Boat() {
+                @Override
+                public double[] at(double seconds) {
+                    Vector3d v = bezier(f, eased(seconds / flight));
+                    return new double[]{v.x, v.y, v.z};
+                }
+
+                @Override
+                public double[] heading(double seconds) {
+                    return tangent(f, eased(seconds / flight));
+                }
+            }, flight, f.land, f.e.y);
+            if (!f.film) withoutFilm(f, p);
+            if (f.skipPage != null) f.skipPage.light(f.film);
+            depart(f, p, now);
+        }
         double t = Math.min(1.0, (now - f.phaseStart) / (double) config.durationMs());
-        double u = t * t * (3 - 2 * t);   // eased in and out
+        double u = eased(t);
         Vector3d pos = bezier(f, u);
         double[] dir = tangent(f, u);
         f.boatPos = pos;
@@ -586,9 +655,13 @@ public final class ArrivalService {
             abort(f, p);   // teleported elsewhere (a command, an admin): let them be
             return;
         }
-        if (!f.approachTitle && t >= 0.68) {
+        if (!f.approachTitle && t >= (f.film ? 0.65 : 0.68)) {
             f.approachTitle = true;
-            title(p, "The Starter Lobby", "Get ready to jump!");
+            title(p, "The Starter Lobby", f.film ? "Your new home in the sky" : "Get ready to jump!");
+        }
+        if (f.film && !f.jumpTitle && t >= 0.93) {
+            f.jumpTitle = true;
+            title(p, "Get ready to jump!", "The plaza is right below you");
         }
         if (t >= 1.0) {
             f.phase = Phase.HOVER;
@@ -596,8 +669,14 @@ public final class ArrivalService {
         }
     }
 
+    /** Slow at the start and at the end. */
+    private static double eased(double t) {
+        double x = Math.clamp(t, 0.0, 1.0);
+        return x * x * (3 - 2 * x);
+    }
+
     private static void jump(Flight f, PlayerRef p, Ref<EntityStore> pref, Store<EntityStore> store, long now) {
-        hideSkip(f, p);
+        if (!f.film) hideSkip(f, p);   // the film goes on until they land
         RideService.dismount(p);   // on this thread: the mount is gone before the push below
         f.phase = Phase.FALL;
         f.phaseStart = now;
@@ -654,7 +733,7 @@ public final class ArrivalService {
             }
             if (!onGround && pos != null && pos.y <= f.plazaY + 0.3 && now - f.jumpedAt > 1_500L) onGround = true;
         }
-        if (onGround) {
+        if (onGround || f.landedAt != 0) {
             landed(f, p, store, now, pos != null ? pos : f.land);
         } else if (now - f.jumpedAt > config.noFallMs()) {
             // still not down (caught on something?): carry on with the page anyway
@@ -664,13 +743,22 @@ public final class ArrivalService {
 
     /** World thread. The "bam": particle burst + sound, then the Welcome page. */
     private static void landed(Flight f, PlayerRef p, Store<EntityStore> store, long now, Vector3d at) {
+        if (f.film && f.landedAt == 0) {   // the camera pulls back a little, then it's theirs
+            f.landedAt = now;
+            NO_FALL.put(f.player, now + LINGER_MS + AFTER_LANDING_MS);
+            impact(p, store, at);
+            return;
+        }
+        if (f.film && now - f.landedAt < LINGER_MS) return;
+        boolean film = f.film;
         FLIGHTS.remove(f.player, f);
+        hideSkip(f, p);
         removeBoat(f);
         NO_FALL.put(f.player, now + AFTER_LANDING_MS);
         finish(f);
-        impact(p, store, at);
+        if (!film) impact(p, store, at);
         LOG.at(Level.INFO).log("[SkyIslands] " + p.getUsername() + " arrived on the Starter Lobby");
-        showPageLater(p, config.pageDelayMs);
+        showPageLater(p, config.pageDelayMs + (film ? 600L : 0L));   // the bars went away only now: the page may not come in the same moment
     }
 
     /**

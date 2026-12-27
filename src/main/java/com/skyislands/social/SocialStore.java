@@ -69,10 +69,16 @@ public final class SocialStore {
         /** Pull #33: friends, and who asked to become one (uuids). social/Friends keeps both sides in step. */
         public Set<String> friends = new LinkedHashSet<>();
         public Set<String> friendAsks = new LinkedHashSet<>();
-        /** Pull #39: this player doesn't want to hear the songs of islands. */
+        /** Pull #39: Mute. No music at all for this player. */
         public boolean musicOff;
         /** Pull #42: how loud these songs are for them, in percent (music/Loudness). null = never changed. */
         public Integer musicLevel;
+        /** Pull #49: which songs they hear. null = never changed: ours on, Hytale's off. */
+        public com.skyislands.music.MusicChoice music;
+        /** Pull #49: the chat box goes off the screen when nothing was said for a while. Off until they turn it on. */
+        public boolean chatFades;
+        /** Pull #49: how big they dragged the chat window, 0 (compact) to 100. */
+        public int chatSize;
         /** Pull #45: this player turned the key hints at the bottom right off. */
         public boolean promptsOff;
     }

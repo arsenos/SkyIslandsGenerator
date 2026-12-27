@@ -2,8 +2,13 @@
   "Type": "Random",
   "AudioCategory": "AudioCat_SkyIslands_Songs",
   "Mode": "Random",
-  "LoopCount": 0,
+  "LoopCount": 1,
+  "FadeInDuration": 4,
+  "FadeOutDuration": 4,
+  "TransitionType": "FadeOutFadeIn",
+  "TransitionDuration": 4,
+  "ResumeMemoryDuration": 0,
   "Children": [
-    { "Parent": "Track_Z1AD_Emerald_Wilds", "SilenceAfter": { "Min": 3, "Max": 6 } }
+    { "Parent": "Track_Z1AD_Emerald_Wilds" }
   ]
 }

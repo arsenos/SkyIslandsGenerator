@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.34.3 (Pull #48)";
+    public static final String VERSION = "0.35.0 (Pull #49)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -146,7 +146,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         // Pull #22: through OwnCommands, so a name that another command takes later can be taken back in start()
         own(() -> new IslandCommand(service));
         own(() -> new IslandCommand(service, "i", "Short for /island"));   // a second copy of the same command tree
-        com.skyislands.command.MenuKey.install(this);              // Pull #30: the I key, the same as /i
+        com.skyislands.command.MenuKey.install(this, service);              // Pull #30: the I key, the same as /i
         own(() -> new CreateIslandCommand(service));
         own(() -> new IslandAdminCommand(service));
         own(com.skyislands.market.MarketCommand::new);
@@ -160,6 +160,9 @@ public class SkyIslandsPlugin extends JavaPlugin {
         own(com.skyislands.social.PlayerCommands.IslandChatCmd::new);
         own(() -> new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // Pull #14
         for (String chat : new String[]{"en", "fr", "all"}) own(() -> new com.skyislands.social.PlayerCommands.TalkCmd(chat));   // Pull #21
+        own(com.skyislands.social.ChatKeys.DmCmd::new);       // Pull #49: private messages
+        own(com.skyislands.social.ChatKeys.WindowCmd::new);   // Pull #49: the chat window
+        com.skyislands.social.ChatKeys.install(this);
         own(com.skyislands.moderation.ReportCommands.Report::new);
         own(com.skyislands.moderation.ReportCommands.Bug::new);   // Pull #38
         own(com.skyislands.moderation.ReportCommands.ReportsCmd::new);

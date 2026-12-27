@@ -217,7 +217,7 @@ public final class ActionPrompts {
 
         void lines(UICommandBuilder cmd) {
             Anchor a = new Anchor();
-            a.setRight(Value.of(44));
+            a.setRight(Value.of(18));   // Pull #49 (Sam): closer to the edge of the screen; it was 44
             a.setBottom(Value.of(bottom));
             a.setWidth(Value.of(420));
             a.setHeight(Value.of(260));
