@@ -40,7 +40,7 @@ import java.util.logging.Level;
  * film... "Chat" is taken out of every one of those messages on its way out, so it never shows, not even for a moment. What Hytale and other mods write there still
  * comes to us ({@link ChatTabs}).
  */
-final class ChatLine {
+public final class ChatLine {
 
     static final String KEY = "SkyIslandsChatLine";
     /** Sam, Dec 27: 6 seconds after each new message (it was 10). */
@@ -56,6 +56,10 @@ final class ChatLine {
     private static final Set<UUID> SOON = ConcurrentHashMap.newKeySet();
     /** The next step of the fade is on its way already. */
     private static final Set<UUID> STEP = ConcurrentHashMap.newKeySet();
+    /** Whose game shows our chat now, and who needs it drawn once more. */
+    private static final Set<UUID> ON = ConcurrentHashMap.newKeySet(), AGAIN = ConcurrentHashMap.newKeySet();
+    /** When the chat is drawn again after new pictures: a slow computer needs the later ones. */
+    private static final long[] AGAIN_MS = {120, 500, 1_500};
     private static volatile ScheduledExecutorService worker;
     private static PacketFilter screen;
 
@@ -89,6 +93,8 @@ final class ChatLine {
                 TOLD.keySet().retainAll(here);
                 SOON.retainAll(here);
                 STEP.retainAll(here);
+                ON.retainAll(here);
+                AGAIN.retainAll(here);
                 ChatWindow.keep(here);
                 ChatLog.keep(here);
                 ChatTabs.keep(here);
@@ -159,6 +165,28 @@ final class ChatLine {
         }
     }
 
+    /** Any thread: is our chat on this player's screen? */
+    public static boolean isOn(@Nonnull UUID player) {
+        return ON.contains(player);
+    }
+
+    /**
+     * Any thread, Pull #55 (Sam's video of a join): this player's game was just sent new pictures and puts all of them together again. What stands on the screen then loses
+     * its frame and every background, only the words stay, until it is drawn again. It took 3.4 seconds, now as good as nothing.
+     */
+    public static void again(@Nonnull PlayerRef p) {
+        ScheduledExecutorService w = worker;
+        if (w == null) return;
+        try {
+            for (long ms : AGAIN_MS) w.schedule(() -> {
+                AGAIN.add(p.getUuid());
+                look(p);
+            }, ms, TimeUnit.MILLISECONDS);
+        } catch (RuntimeException e) {
+            // the server is stopping
+        }
+    }
+
     /** Any thread: how this player's screen should be now. */
     static void look(@Nonnull PlayerRef p) {
         try {
@@ -188,8 +216,11 @@ final class ChatLine {
         int fade = fade(SocialStore.player(id.toString()).chatFull, ChatTabs.quiet(id));
         if (fade == GONE || !mode.shows() || Films.busy(id) || ArrivalService.isArriving(id) || ChatWindow.isOpen(id)) {
             if (hud.getCustomHud(KEY) != null) hud.removeCustomHud(p, KEY);
+            ON.remove(id);
             return;
         }
+        ON.add(id);
+        boolean again = AGAIN.remove(id);
         stepSoon(p, SocialStore.player(id.toString()).chatFull);
         ChatRows.Look look = ChatRows.Look.of(id);
         List<ChatRows.Row> rows = ChatRows.fitting(ChatRead.of(id), ChatSize.rowsWide(look.wide()), ChatSize.rowsHigh(look.high()), look.font());
@@ -199,10 +230,10 @@ final class ChatLine {
             return;
         }
         Now was = on.now;
-        if (next.equals(was)) return;
+        if (next.equals(was) && !again) return;
         on.now = next;
         UICommandBuilder cmd = new UICommandBuilder();
-        boolean anew = was.fade != fade || was.french != next.french || was.mode != mode || !was.look.equals(look);
+        boolean anew = again || was.fade != fade || was.french != next.french || was.mode != mode || !was.look.equals(look);
         if (anew) on.build(cmd);   // the other file: all of it in one go, so nothing blinks
         else on.fill(cmd);
         on.update(anew, cmd);

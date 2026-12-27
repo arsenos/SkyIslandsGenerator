@@ -31,7 +31,7 @@ final class PictureQueue {
     private final Map<String, Picture> waiting = new LinkedHashMap<>();
     private final Map<String, List<Runnable>> ready = new LinkedHashMap<>();
     private int pixels;
-    private boolean urgent;
+    private boolean urgent, asked;
     private long lastBatch = Long.MIN_VALUE / 2;
 
     boolean has(String hash) {
@@ -43,13 +43,22 @@ final class PictureQueue {
         if (!waiting.isEmpty()) urgent = true;
     }
 
+    /** Pull #55: somebody waits for one of them, they aren't all sent just in case. */
+    boolean asked() {
+        return asked;
+    }
+
     boolean urgent() {
         return urgent;
     }
 
     /** Pull #35: a picture nobody asked for yet, so it's there when somebody does. */
     void ahead(Picture p) {
-        if (!there.contains(p.hash()) && !ready.containsKey(p.hash()) && pixels + p.pixels() <= AHEAD_PIXELS) add(p, () -> { });
+        if (!there.contains(p.hash()) && !ready.containsKey(p.hash()) && pixels + p.pixels() <= AHEAD_PIXELS) {
+            boolean was = asked;
+            add(p, () -> { });
+            asked = was;
+        }
     }
 
     /** False when this player's game has had enough pictures; then {@code whenThere} is never called. */
@@ -64,6 +73,7 @@ final class PictureQueue {
             waiting.put(p.hash(), p);
             ready.put(p.hash(), new ArrayList<>());
         }
+        if (waiting.containsKey(p.hash())) asked = true;
         ready.get(p.hash()).add(whenThere);
         return true;
     }
@@ -82,7 +92,7 @@ final class PictureQueue {
         }
         for (Picture p : out) waiting.remove(p.hash());
         lastBatch = now;
-        if (waiting.isEmpty()) urgent = false;
+        if (waiting.isEmpty()) urgent = asked = false;
         return out;
     }
 

@@ -50,6 +50,18 @@ public final class TextFit {
         return lines;
     }
 
+    /** Pull #55: the end of this text, from a whole word on: at most this many lines. */
+    public static String end(String text, int size, int boxWidth, int lines) {
+        String s = text.strip();
+        while (lines(s, size, boxWidth) > lines) {
+            int cut = 0;
+            while (cut < s.length() && !Character.isWhitespace(s.charAt(cut))) cut++;
+            if (cut == s.length()) break;   // one very long word
+            s = s.substring(cut).strip();
+        }
+        return s;
+    }
+
     /** Pull #31: how high this text gets. */
     static int height(String text, int size, int boxWidth) {
         return (int) Math.ceil(lines(text, size, boxWidth) * size * LINE);
