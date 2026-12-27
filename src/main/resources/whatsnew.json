@@ -1,6 +1,7 @@
 {
-  "version": "0.37.2",
+  "version": "0.37.3",
   "en": [
+    "The messages in the chat no longer jump when you open it.",
     "Want Enter for our chat? Just unbind Toggle Chat in the game's Controls: Enter then opens ours by itself. T still works.",
     "Wrote in Hytale's old chat by mistake? Your words now move to ours, and a page shows how to open ours with Enter.",
     "Repaired: /i, /market, /title and more commands work again, and so do the menu buttons that use them, like Replay the arrival.",
@@ -10,6 +11,7 @@
     "The chat fades away 10 seconds after the last message, until it's gone. A new message or T brings it back. You can switch that off."
   ],
   "fr": [
+    "Les messages du chat ne sautent plus quand tu l'ouvres.",
     "Tu veux Entrée pour notre chat ? Enlève la touche d'Activer/désactiver le chat dans les Contrôles du jeu : Entrée ouvre alors le nôtre. T marche toujours.",
     "Tu as écrit dans l'ancien chat de Hytale par erreur ? Tes mots passent maintenant dans le nôtre, et une page montre comment ouvrir le nôtre avec Entrée.",
     "Réparé : /i, /market, /title et d'autres commandes marchent de nouveau, et aussi les boutons du menu qui les utilisent, comme Revoir l'arrivée.",

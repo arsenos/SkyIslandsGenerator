@@ -157,6 +157,17 @@ public class ChatTabsTest {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("#[0-9A-F]{6}(\\(([0-9.]+)\\))?").matcher(faint);
         while (m.find()) tenth &= m.group(2) != null && Double.parseDouble(m.group(2)) <= 0.021;
         check("the fade means all of it: every color at a fiftieth or less at the end, the same parts", tenth && !faint.contains("$S.@Gold") && !faint.contains("$S.@Name"));
+        // Pull #54: closed and open, the last message stands on the same spot
+        List<ChatLog.Line> forty = new ArrayList<>();
+        for (int i = 0; i < 40; i++) forty.add(new ChatLog.Line(ChatTab.EN, "Sam", "Message " + i));
+        boolean bottom = true;
+        for (int high = 0; high < 5; high++) for (int font : ChatRows.FONTS) {
+            int used = 0;
+            for (ChatRows.Row one : ChatRows.fitting(forty, ChatSize.rowsWide(2), ChatSize.rowsHigh(high), font)) used += one.top() + one.height() + 3;
+            bottom &= used == ChatSize.rowsHigh(high);
+        }
+        check("the last message is at the very bottom, in every size", bottom);
+        check("a few messages start at the top", ChatRows.fitting(forty.subList(0, 2), ChatSize.rowsWide(2), ChatSize.rowsHigh(1), 15).getFirst().top() == 0);
         System.out.println(failures == 0 ? "ALL PASSED" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }
