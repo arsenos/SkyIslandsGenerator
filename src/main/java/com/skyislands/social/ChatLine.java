@@ -33,8 +33,8 @@ import java.util.logging.Level;
  * Pull #51 (Sam: "Replace the normal chat with this chat BY DEFAULT for everyone"): the chat as it stands on the screen, in place of Hytale's. A layer takes no clicks,
  * so T opens {@link ChatWindow}, which looks the same and lies in the same place; meanwhile this one steps aside. It shows the newest messages that fit.
  *
- * <p>"Auto-hide chat" (on until a player turns it off): {@link #FULL_MS} after the last message everything goes 75% see-through, never away. The game can't make a whole
- * layer see-through, so there are two files, ChatHud.ui and ChatHudFaint.ui with every color at a quarter.
+ * <p>"Auto-hide chat" (on until a player turns it off): {@link #FULL_MS} after the last message everything fades away in {@link #FADE_MS}, until nothing is left (Pull #53, Sam).
+ * The game can't make a whole layer see-through, so there is one file per step, ChatHudFade1.ui (98%) to 49 (2%), and then the layer is taken off.
  *
  * <p>Hytale's own chat box ({@link #withoutChat}): the server tells the game which parts of the screen to show, on joining, after a change of world, of game mode, after a
  * film... "Chat" is taken out of every one of those messages on its way out, so it never shows, not even for a moment. What Hytale and other mods write there still
@@ -45,12 +45,18 @@ final class ChatLine {
     static final String KEY = "SkyIslandsChatLine";
     /** Sam, Dec 27: "10 second time after each new message". */
     static final long FULL_MS = 10_000L;
+    /** Sam, Dec 27: "5 seconds fade after 10 seconds of full show after each message". */
+    static final long FADE_MS = 5_000L;
+    /** The step where nothing is left to see. */
+    static final int GONE = 50;
     private static final long LOOK_MS = 500L, SOON_MS = 60L;
     /** Which chat box each player's game was last told to show. */
     private static final Map<UUID, ChatMode> TOLD = new ConcurrentHashMap<>();
     /** A look is on its way already: many messages at once are one update. */
     private static final Set<UUID> SOON = ConcurrentHashMap.newKeySet();
-    private static ScheduledExecutorService worker;
+    /** The next step of the fade is on its way already. */
+    private static final Set<UUID> STEP = ConcurrentHashMap.newKeySet();
+    private static volatile ScheduledExecutorService worker;
     private static PacketFilter screen;
 
     private ChatLine() {
@@ -82,6 +88,7 @@ final class ChatLine {
                 }
                 TOLD.keySet().retainAll(here);
                 SOON.retainAll(here);
+                STEP.retainAll(here);
                 ChatWindow.keep(here);
                 ChatLog.keep(here);
                 ChatTabs.keep(here);
@@ -110,9 +117,32 @@ final class ChatLine {
         if (Arrays.asList(u.visibleComponents).contains(HudComponent.Chat)) u.visibleComponents = Arrays.stream(u.visibleComponents).filter(c -> c != HudComponent.Chat).toArray(HudComponent[]::new);
     }
 
-    /** True when the chat goes see-through now. */
-    static boolean faint(boolean alwaysFull, long quietMs) {
-        return !alwaysFull && quietMs >= FULL_MS;
+    /** How far the chat has faded: 0 full, 1 to 49 a step of 2%, {@link #GONE}. */
+    static int fade(boolean alwaysFull, long quietMs) {
+        if (alwaysFull || quietMs < FULL_MS) return 0;
+        return (int) Math.min(GONE, 1 + (quietMs - FULL_MS) * (GONE - 1) / FADE_MS);
+    }
+
+    /** How long until the next step, in ms, or -1 when there is none. */
+    static long nextStep(boolean alwaysFull, long quietMs) {
+        int now = fade(alwaysFull, quietMs);
+        if (alwaysFull || now == GONE) return -1;
+        return FULL_MS + Math.ceilDiv(now * FADE_MS, GONE - 1) - quietMs;
+    }
+
+    /** The regular look comes twice a second, the fade takes five steps in that time: the next one gets a look of its own, one at a time. */
+    private static void stepSoon(PlayerRef p, boolean alwaysFull) {
+        long wait = nextStep(alwaysFull, ChatTabs.quiet(p.getUuid()));
+        ScheduledExecutorService w = worker;
+        if (w == null || wait < 0 || wait > LOOK_MS || !STEP.add(p.getUuid())) return;
+        try {
+            w.schedule(() -> {
+                STEP.remove(p.getUuid());
+                look(p);
+            }, wait + 1, TimeUnit.MILLISECONDS);
+        } catch (RuntimeException e) {   // the server is stopping
+            STEP.remove(p.getUuid());
+        }
     }
 
     /** Any thread: this player got a message. */
@@ -155,14 +185,15 @@ final class ChatLine {
         ChatMode mode = ChatMode.now(), told = TOLD.put(id, mode);
         if (told != null && told != mode) hud.setVisibleHudComponents(p, Set.copyOf(hud.getVisibleHudComponents()));   // /iadmin chat: say it again, withoutChat does the rest
         if (Films.isWatching(id)) return;   // the film took everything off, and puts it back
-        if (!mode.shows() || Films.busy(id) || ArrivalService.isArriving(id) || ChatWindow.isOpen(id)) {
+        int fade = fade(SocialStore.player(id.toString()).chatFull, ChatTabs.quiet(id));
+        if (fade == GONE || !mode.shows() || Films.busy(id) || ArrivalService.isArriving(id) || ChatWindow.isOpen(id)) {
             if (hud.getCustomHud(KEY) != null) hud.removeCustomHud(p, KEY);
             return;
         }
+        stepSoon(p, SocialStore.player(id.toString()).chatFull);
         ChatRows.Look look = ChatRows.Look.of(id);
-        boolean faint = faint(SocialStore.player(id.toString()).chatFull, ChatTabs.quiet(id));
         List<ChatRows.Row> rows = ChatRows.fitting(ChatRead.of(id), ChatSize.rowsWide(look.wide()), ChatSize.rowsHigh(look.high()), look.font());
-        Now next = new Now(look, ChatRows.Tabs.of(p, null, look.wide()), rows, faint, Fr.isFrench(p), mode);
+        Now next = new Now(look, ChatRows.Tabs.of(p, null, look.wide()), rows, fade, Fr.isFrench(p), mode);
         if (!(hud.getCustomHud(KEY) instanceof Line on)) {
             hud.addCustomHud(p, new Line(p, next));
             return;
@@ -171,13 +202,13 @@ final class ChatLine {
         if (next.equals(was)) return;
         on.now = next;
         UICommandBuilder cmd = new UICommandBuilder();
-        boolean anew = was.faint != faint || was.french != next.french || was.mode != mode || !was.look.equals(look);
+        boolean anew = was.fade != fade || was.french != next.french || was.mode != mode || !was.look.equals(look);
         if (anew) on.build(cmd);   // the other file: all of it in one go, so nothing blinks
         else on.fill(cmd);
         on.update(anew, cmd);
     }
 
-    private record Now(ChatRows.Look look, ChatRows.Tabs tabs, List<ChatRows.Row> rows, boolean faint, boolean french, ChatMode mode) {
+    private record Now(ChatRows.Look look, ChatRows.Tabs tabs, List<ChatRows.Row> rows, int fade, boolean french, ChatMode mode) {
     }
 
     private static final class Line extends CustomUIHud {
@@ -190,7 +221,7 @@ final class ChatLine {
 
         @Override
         protected void build(@Nonnull UICommandBuilder cmd) {
-            cmd.append(ChatRows.UI + (now.faint ? "ChatHudFaint.ui" : "ChatHud.ui"));
+            cmd.append(ChatRows.UI + "ChatHud" + ChatRows.step(now.fade) + ".ui");
             now.look.draw(cmd);
             Fr.ui(cmd, getPlayerRef(), "#Send.Text", "Send");
             cmd.set("#Write.Text", Fr.text(getPlayerRef(), now.mode == ChatMode.HYTALE ? "Enter: write. The key left of Enter: the tabs" : "Press T to write"));
@@ -200,7 +231,7 @@ final class ChatLine {
         void fill(UICommandBuilder cmd) {
             now.tabs.draw(cmd);
             cmd.clear("#Rows");
-            for (int i = 0; i < now.rows.size(); i++) ChatRows.add(cmd, i, now.rows.get(i), now.look.font(), now.look.dark(), now.faint, now.french);
+            for (int i = 0; i < now.rows.size(); i++) ChatRows.add(cmd, i, now.rows.get(i), now.look.font(), now.look.dark(), now.fade, now.french);
         }
     }
 }

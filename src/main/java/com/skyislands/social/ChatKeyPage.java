@@ -42,10 +42,10 @@ public final class ChatKeyPage extends InteractiveCustomUIPage<ChatKeyPage.Data>
     @Override
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         cmd.append("Pages/SkyIslands/ChatKeyPage.ui");
-        Fr.ui(cmd, player, "#PageTitle.Text", "Open the chat with Enter", "#Hint.Text", "Enter opens Hytale's old chat. T opens ours. Want Enter for ours? Change two keys, once.",
+        Fr.ui(cmd, player, "#PageTitle.Text", "Open the chat with Enter", "#Hint.Text", "Enter opens Hytale's old chat. T opens ours. Want Enter for ours? Take it off the old chat, once.",
                 "#DoOpen.Text", "Press Esc, then Settings, then Controls", "#MoreOpen.Text", "Close this page first: T brings the chat back, its gear brings this page back",
-                "#DoOld.Text", "Find Toggle Chat and take Enter off it", "#MoreOld.Text", "Give it any key you never use",
-                "#DoOurs.Text", "Find Sky Islands: write in the chat and press Enter", "#MoreOurs.Text", "Done! Enter opens our chat from now on", "#Keep.Text", "I'll keep T");
+                "#DoOld.Text", "Find Toggle Chat and unbind its key", "#MoreOld.Text", "Or give it another key you never use",
+                "#DoOurs.Text", "Back in the game, press Enter", "#MoreOurs.Text", "That's all: Enter opens our chat from now on, and T still does", "#Keep.Text", "I'll keep T");
         OpenPages.keys(cmd, events, player);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Keep", new EventData().append(Data.KEY_ACTION, "keep"), false);
     }

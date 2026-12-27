@@ -18,21 +18,21 @@ import javax.annotation.Nonnull;
 import java.util.logging.Level;
 
 /**
- * The keys and the commands of the chat. Pull #52 (Sam): T opens it, ready to type, while {@link ChatMode#OURS} (Enter always opens Hytale's box, no server can stop that); the key left of Enter (\\) opens it whatever the
+ * The keys and the commands of the chat. Pull #52 (Sam): T opens it, ready to type, while {@link ChatMode#OURS} (and Enter too, once the player took it off Toggle Chat: until then it opens Hytale's box, no server can stop that; Pull #53); the key left of Enter (\\) opens it whatever the
  * mode, to click the tabs while people write in Hytale's box. Ctrl+F1 to Ctrl+F7 pick the chat you talk in. The files are in Server/InputActions; each player can change
  * the keys in the game's Controls. Right Alt (Pull #49) is gone.
  */
 public final class ChatKeys {
 
-    private static final String WRITE = "SkyIslands_Chat_Write", MOUSE = "SkyIslands_Chat_Mouse", TAB = "SkyIslands_Chat_Tab_";
+    private static final String WRITE = "SkyIslands_Chat_Write", ENTER = "SkyIslands_Chat_Enter", MOUSE = "SkyIslands_Chat_Mouse", TAB = "SkyIslands_Chat_Tab_";
 
     private ChatKeys() {
     }
 
     public static void install(@Nonnull JavaPlugin plugin) {
         try {
-            for (String key : new String[]{WRITE, MOUSE}) plugin.getEventRegistry().register(PlayerInputActionEvent.Started.class, key, e -> {
-                if (key.equals(WRITE) && ChatMode.now() != ChatMode.OURS) return;   // Hytale's own box opens
+            for (String key : new String[]{WRITE, ENTER, MOUSE}) plugin.getEventRegistry().register(PlayerInputActionEvent.Started.class, key, e -> {
+                if (!key.equals(MOUSE) && ChatMode.now() != ChatMode.OURS) return;   // Hytale's own box opens
                 PlayerRef p = e.getPlayerRefComponent();
                 Player player = free(e);
                 if (player == null || player.getPageManager().getCustomPage() != null || ChatWindow.justClosed(p.getUuid())) return;   // a page is open: it may be a t in a text box

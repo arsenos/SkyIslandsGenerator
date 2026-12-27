@@ -3,7 +3,7 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Pull #51: writes everything of the chat that repeats: ChatHud.ui (always on the screen, no clicks) and its see-through copy ChatHudFaint.ui, ChatWindow.ui (the same with keys, a box to write in and a
+ * Pull #51: writes everything of the chat that repeats: ChatHud.ui (always on the screen, no clicks) and its see-through copies ChatHudFade1.ui to 49 (98% to 2%), ChatWindow.ui (the same with keys, a box to write in and a
  * scroll bar), ChatRow13/15/18.ui (one message, in the three text sizes), the tabs inside ChatSettingsPage.ui, and the pictures of the gear and the two arrows.
  * Both files come from the same lines here, so the chat looks the same open and closed. Run it again after a change, never edit those .ui files by hand.
  *
@@ -182,7 +182,7 @@ public class ChatArt {
     static void chat(boolean page) throws IOException {
         o.append(HEAD);
         l(0, page ? "// The chat with the mouse free (social/ChatWindow): tabs that turn on and off, every message with a scroll bar, a box to write in, the gear, and the two arrows that change its size."
-                : "// The chat as it stands on the screen (social/ChatLine). A layer takes no clicks: Enter opens ChatWindow.ui, which looks the same. Plain colors only: pictures here showed pieces of other pictures (Sam, Dec 26).");
+                : "// The chat as it stands on the screen (social/ChatLine). A layer takes no clicks: T opens ChatWindow.ui, which looks the same. Plain colors only: pictures here showed pieces of other pictures (Sam, Dec 26).");
         if (page) l(0, "$C = \"../../Common.ui\";");
         l(0, "$S = \"SkyStyle.ui\";");
         styles(page);
@@ -273,16 +273,16 @@ public class ChatArt {
         String s = o.toString();
         o.setLength(0);
         o.append(s);
-        if (!page) Files.writeString(OUT.resolve("ChatHudFaint.ui"), faint(s));
+        if (!page) for (int i = 1; i <= 49; i++) Files.writeString(OUT.resolve("ChatHudFade" + i + ".ui"), faint(s, 1 - i / 50.0));
         file(page ? "ChatWindow.ui" : "ChatHud.ui");
     }
 
-    /** Pull #51 (Sam: "he goes transparent 75%"): the same file with every color at a quarter of its strength. The game has no such switch for a whole layer. */
-    static String faint(String ui) {
+    /** Pull #53 (Sam: a fade to completely invisible): the same file with every color at {@code left} of its strength. The game has no such switch for a whole layer. */
+    static String faint(String ui, double left) {
         for (String[] c : new String[][]{{"GoldLight", "#F6E3A8"}, {"GoldDark", "#7A5520"}, {"Gold", "#D9A441"}, {"Title", "#FFE39A"}, {"Name", "#FFF3D0"}, {"Panel", "#12133C"}}) ui = ui.replaceAll("\\$S\\.@" + c[0] + "\\b", c[1]);
         StringBuilder out = new StringBuilder();
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("#([0-9A-F]{6})\\b(\\(([0-9.]+)\\))?").matcher(ui);
-        while (m.find()) m.appendReplacement(out, "#" + m.group(1) + "(" + String.format(Locale.ROOT, "%.3f", (m.group(3) == null ? 1 : Double.parseDouble(m.group(3))) * 0.25) + ")");
+        while (m.find()) m.appendReplacement(out, "#" + m.group(1) + "(" + String.format(Locale.ROOT, "%.3f", (m.group(3) == null ? 1 : Double.parseDouble(m.group(3))) * left) + ")");
         return m.appendTail(out).toString();
     }
 
@@ -298,7 +298,7 @@ public class ChatArt {
         l(1, "Label #Who { Anchor: (Left: 70, Width: 100, Top: 3, Height: " + font * 7 / 5 + "); Style: LabelStyle(FontSize: " + font + ", TextColor: $S.@Title, RenderBold: true, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }");
         l(1, "Label #Words { Anchor: (Left: 8, Right: 6, Top: 3, Bottom: 0); Style: LabelStyle(FontSize: " + font + ", TextColor: $S.@Name, Wrap: true); }");
         l(0, "}");
-        Files.writeString(OUT.resolve("ChatRow" + font + "Faint.ui"), faint(o.toString()));
+        for (int i = 1; i <= 49; i++) Files.writeString(OUT.resolve("ChatRow" + font + "Fade" + i + ".ui"), faint(o.toString(), 1 - i / 50.0));
         file("ChatRow" + font + ".ui");
     }
 

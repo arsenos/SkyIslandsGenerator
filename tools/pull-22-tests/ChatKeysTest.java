@@ -78,7 +78,7 @@ public class ChatKeysTest {
         check("the green keys turn off, the gray ones turn on", set.contains("\"#AutoHideOn\", \"hide-off\", \"#AutoHideOff\", \"hide-on\", \"#SoundOn\", \"sound-off\", \"#SoundOff\", \"sound-on\""));
         String keys = Files.readString(Path.of("src/main/java/com/skyislands/social/ChatKeys.java"));
         Path in = Path.of("src/main/resources/Server/InputActions");
-        check("T and the key left of Enter open the chat, right Alt and Enter are gone", !Files.exists(in.resolve("SkyIslands_Chat_Enter.json")) && keys.contains("\"SkyIslands_Chat_Write\"") && Files.readString(in.resolve("SkyIslands_Chat_Write.json")).contains("\"T\"") && Files.readString(in.resolve("SkyIslands_Chat_Mouse.json")).contains("\"Backslash\"") && !Files.exists(in.resolve("SkyIslands_Chat.json")));
+        check("T and the key left of Enter open the chat, and Enter once it is free; right Alt is gone", Files.readString(in.resolve("SkyIslands_Chat_Enter.json")).contains("\"Return\"") && keys.contains("{WRITE, ENTER, MOUSE}") && keys.contains("\"SkyIslands_Chat_Write\"") && Files.readString(in.resolve("SkyIslands_Chat_Write.json")).contains("\"T\"") && Files.readString(in.resolve("SkyIslands_Chat_Mouse.json")).contains("\"Backslash\"") && !Files.exists(in.resolve("SkyIslands_Chat.json")));
         // Pull #52: a line from Hytale's box is stopped before anything else sends it, and the guide opens every time
         String filter = Files.readString(Path.of("src/main/java/com/skyislands/moderation/ChatFilter.java")), win = Files.readString(Path.of("src/main/java/com/skyislands/social/ChatWindow.java"));
         int at = filter.indexOf("ChatWindow.wrongBox(player, text)");

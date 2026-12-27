@@ -64,8 +64,16 @@ public class ChatTabsTest {
         for (ChatTab t : ChatTab.values()) check("the tab is known by its name: " + t.label, ChatTab.named(t.label) == t && ChatTab.named(t.name()) == t);
         check("in French too, and nonsense isn't one", ChatTab.named("monde") == ChatTab.WORLD && ChatTab.named("île") == ChatTab.ISLAND && ChatTab.named("moon") == null && ChatTab.named(null) == null);
 
-        check("auto-hide: full for 10 seconds after a message, then see-through", !ChatLine.faint(false, 0) && !ChatLine.faint(false, 9_999) && ChatLine.faint(false, 10_000) && ChatLine.faint(false, 9_999_999));
-        check("auto-hide off: always full; on for a player who never touched it, also from before", !ChatLine.faint(true, 9_999_999) && !new SocialStore.PlayerData().chatFull && !SocialStore.GSON.fromJson("{\"chatFades\":false,\"chatSize\":40}", SocialStore.PlayerData.class).chatFull);
+        check("auto-hide: full for 10 seconds after a message, a fade of 5, then gone", ChatLine.fade(false, 0) == 0 && ChatLine.fade(false, 9_999) == 0 && ChatLine.fade(false, 10_000) == 1 && ChatLine.fade(false, 14_999) == 49 && ChatLine.fade(false, 15_000) == ChatLine.GONE && ChatLine.fade(false, 9_999_999) == ChatLine.GONE);
+        boolean smooth = true;
+        for (long ms = 0, step = 0; ms <= 15_000; ms++) {   // a look at each next step misses none
+            int at = ChatLine.fade(false, ms);
+            smooth &= at == step || at == step + 1;
+            step = at;
+            if (at < ChatLine.GONE) smooth &= ChatLine.fade(false, ms + ChatLine.nextStep(false, ms)) == at + 1;
+        }
+        check("the fade goes by 2% and misses no step", smooth && ChatLine.nextStep(false, 15_000) == -1 && ChatLine.nextStep(true, 12_000) == -1);
+        check("auto-hide off: always full; on for a player who never touched it, also from before", ChatLine.fade(true, 9_999_999) == 0 && !new SocialStore.PlayerData().chatFull && !SocialStore.GSON.fromJson("{\"chatFades\":false,\"chatSize\":40}", SocialStore.PlayerData.class).chatFull);
         UUID q = UUID.randomUUID();
         check("just joined: full", ChatTabs.quiet(q) < 1000);
 
@@ -134,21 +142,21 @@ public class ChatTabsTest {
         check("... only colors the menus know", ChatTabs.color(a, 0) == null);
 
         // every part that Java switches is in the .ui files, for all seven tabs, and nothing on the screen is a picture
-        String hud = read(UI + "ChatHud.ui"), faint = read(UI + "ChatHudFaint.ui"), win = read(UI + "ChatWindow.ui"), page = read(UI + "ChatSettingsPage.ui");
+        String hud = read(UI + "ChatHud.ui"), faint = read(UI + "ChatHudFade49.ui"), win = read(UI + "ChatWindow.ui"), page = read(UI + "ChatSettingsPage.ui");
         List<String> missing = new ArrayList<>();
         for (ChatTab t : ChatTab.values()) {
             for (String id : new String[]{"On%sTab", "Off%sTab", "OnGem%s", "OffGem%s", "OnText%s", "OffText%s", "Tab%s"}) for (String f : new String[]{hud, faint, win, page}) if (!f.contains("#" + id.formatted(t.id()) + " {")) missing.add(id.formatted(t.id()));
             for (String f : new String[]{hud, faint, win}) if (!f.contains("#Gem" + t.id() + " {")) missing.add("Gem" + t.id());
             for (String id : new String[]{"On", "Off", "Say", "SayNow", "SayBox"}) if (!win.contains("#" + id + t.id() + " {")) missing.add(id + t.id());
-            for (int font : ChatRows.FONTS) for (String f : new String[]{"", "Faint"}) if (!read(UI + "ChatRow" + font + f + ".ui").contains("#Tag" + t.id() + " {")) missing.add("Tag" + t.id() + font + f);
+            for (int font : ChatRows.FONTS) for (String f : new String[]{"", "Fade1", "Fade25", "Fade49"}) if (!read(UI + "ChatRow" + font + f + ".ui").contains("#Tag" + t.id() + " {")) missing.add("Tag" + t.id() + font + f);
         }
         for (String id : new String[]{"Chat", "High", "Wide", "Rows", "TalkText", "Dark1", "Dark10"}) for (String f : new String[]{hud, faint, win}) if (!f.contains("#" + id + " {")) missing.add(id);
         check("all the parts are in the .ui files " + missing, missing.isEmpty());
         check("no picture and no key in the chat on the screen", !hud.contains(".png") && !faint.contains(".png") && !hud.contains("Button"));
-        boolean quarter = faint.lines().count() == hud.lines().count();
+        boolean tenth = faint.lines().count() == hud.lines().count();
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("#[0-9A-F]{6}(\\(([0-9.]+)\\))?").matcher(faint);
-        while (m.find()) quarter &= m.group(2) != null && Double.parseDouble(m.group(2)) <= 0.25;
-        check("see-through means all of it: every color at a quarter or less, the same parts", quarter && !faint.contains("$S.@Gold") && !faint.contains("$S.@Name"));
+        while (m.find()) tenth &= m.group(2) != null && Double.parseDouble(m.group(2)) <= 0.021;
+        check("the fade means all of it: every color at a fiftieth or less at the end, the same parts", tenth && !faint.contains("$S.@Gold") && !faint.contains("$S.@Name"));
         System.out.println(failures == 0 ? "ALL PASSED" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }
