@@ -1,0 +1,17 @@
+// Written by tools/clockwork/ChatArt.java (Pull #51): change it there, not here.
+$S = "SkyStyle.ui";
+Group {
+  Anchor: (Height: 27, Bottom: 3);
+  Group #Back1 { Anchor: (Full: 0); Background: #1E1E5C(0.038); Visible: false; }
+  Group #Back2 { Anchor: (Full: 0); Background: #1E1E5C(0.075); Visible: false; }
+  Group #Back3 { Anchor: (Full: 0); Background: #1E1E5C(0.120); Visible: false; }
+  Label #TagFr { Anchor: (Left: 8, Width: 61, Top: 3, Height: 21); Text: "[FR]"; Visible: false; Style: LabelStyle(FontSize: 15, RenderBold: true, VerticalAlignment: Center, TextColor: #8FC7FF(0.150), ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+  Label #TagEn { Anchor: (Left: 8, Width: 61, Top: 3, Height: 21); Text: "[EN]"; Visible: false; Style: LabelStyle(FontSize: 15, RenderBold: true, VerticalAlignment: Center, TextColor: #FFE39A(0.150), ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+  Label #TagParty { Anchor: (Left: 8, Width: 61, Top: 3, Height: 21); Text: "[PARTY]"; Visible: false; Style: LabelStyle(FontSize: 15, RenderBold: true, VerticalAlignment: Center, TextColor: #9CF1F3(0.150), ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+  Label #TagIsland { Anchor: (Left: 8, Width: 61, Top: 3, Height: 21); Text: "[ISLAND]"; Visible: false; Style: LabelStyle(FontSize: 15, RenderBold: true, VerticalAlignment: Center, TextColor: #A8F59A(0.150), ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+  Label #TagPsst { Anchor: (Left: 8, Width: 61, Top: 3, Height: 21); Text: "[PSST!]"; Visible: false; Style: LabelStyle(FontSize: 15, RenderBold: true, VerticalAlignment: Center, TextColor: #D3B4FF(0.150), ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+  Label #TagWorld { Anchor: (Left: 8, Width: 61, Top: 3, Height: 21); Text: "[WORLD]"; Visible: false; Style: LabelStyle(FontSize: 15, RenderBold: true, VerticalAlignment: Center, TextColor: #FFC79A(0.150), ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+  Label #TagAdmin { Anchor: (Left: 8, Width: 61, Top: 3, Height: 21); Text: "[ADMIN]"; Visible: false; Style: LabelStyle(FontSize: 15, RenderBold: true, VerticalAlignment: Center, TextColor: #F0A878(0.150), ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+  Label #Who { Anchor: (Left: 70, Width: 100, Top: 3, Height: 21); Style: LabelStyle(FontSize: 15, TextColor: #FFE39A(0.150), RenderBold: true, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+  Label #Words { Anchor: (Left: 8, Right: 6, Top: 3, Bottom: 0); Style: LabelStyle(FontSize: 15, TextColor: #FFF3D0(0.150), Wrap: true); }
+}

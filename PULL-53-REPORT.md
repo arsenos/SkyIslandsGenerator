@@ -13,4 +13,4 @@ Sam, Dec 27: tell the player to unbind Hytale's chat key instead, and let Enter 
 ## The chat fades to nothing (Sam, Dec 27)
 - 10 seconds after the last message the chat fades for 5 seconds and is then completely gone. Before, it stayed at 75% see-through.
 - A new message, or T, brings it back in full. Chat settings, Auto-hide Off, keeps it on the screen always.
-- The fade goes in 9 steps of about half a second (90% to 10%): the game can't fade a whole layer by itself.
+- The fade goes by 5%, about four steps a second. 1% (Sam asked for it if possible) would redraw the whole chat 20 times a second for each player: the game can't fade a whole layer by itself.
