@@ -1,0 +1,9 @@
+{
+  "Type": "SingleTrack",
+  "AudioCategory": "AudioCat_Music",
+  "Track": "Music/Unique/Silence.ogg",
+  "LoopCount": 0,
+  "TransitionType": "FadeOutFadeIn",
+  "TransitionDuration": 4,
+  "ResumeMemoryDuration": 0
+}

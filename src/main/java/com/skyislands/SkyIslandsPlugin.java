@@ -146,7 +146,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         // Pull #22: through OwnCommands, so a name that another command takes later can be taken back in start()
         own(() -> new IslandCommand(service));
         own(() -> new IslandCommand(service, "i", "Short for /island"));   // a second copy of the same command tree
-        com.skyislands.command.MenuKey.install(this);              // Pull #30: the I key, the same as /i
+        com.skyislands.command.MenuKey.install(this, service);              // Pull #30: the I key, the same as /i
         own(() -> new CreateIslandCommand(service));
         own(() -> new IslandAdminCommand(service));
         own(com.skyislands.market.MarketCommand::new);

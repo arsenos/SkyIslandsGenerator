@@ -6,7 +6,7 @@
 @Letters = LabelStyle(...@Letter, FontSize: 12, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8);
 
 Group #ActionPrompts {
-  Anchor: (Right: 44, Bottom: 44, Width: 420, Height: 260);
+  Anchor: (Right: 18, Bottom: 44, Width: 420, Height: 260);
   LayoutMode: Bottom;
 
   Group #RowGlider {

@@ -28,11 +28,14 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
 
     /** What the client sends back. */
     public static final class Data {
-        static final String KEY_ACTION = "Action";
+        static final String KEY_ACTION = "Action", KEY_NUM = "@Num";
         public static final BuilderCodec<Data> CODEC = BuilderCodec.builder(Data.class, Data::new)
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
+                .append(new KeyedCodec<>(KEY_NUM, Codec.FLOAT), (d, v) -> d.num = v, d -> d.num).add()
                 .build();
         String action;
+        /** Where the volume slider stands, 0 to 1. */
+        Float num;
     }
 
     private final PlayerRef player;
@@ -61,15 +64,17 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         gone = false;
         cmd.append(PAGE_UI);
         Fr.ui(cmd, player, "#PageTitle.Text", "My settings", "#LangLabel.Text", "Language", "#ChatEnLabel.Text", "English chat", "#ChatFrLabel.Text", "French chat",
-                "#MusicLabel.Text", "Island music", "#MusicDown.Text", "Quieter", "#MusicDownOff.Text", "Quieter", "#MusicUp.Text", "Louder", "#MusicUpOff.Text", "Louder",
-                "#MusicOn.Text", "On", "#MusicMuted.Text", "Muted", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
+                "#MusicLabel.Text", "Island music", "#MusicMute.Text", "Mute", "#MusicMuted.Text", "Muted", "#HytaleLabel.Text", "Hytale's music",
+                "#HytaleInfo.Text", "Enables or disables Hytale's own music. When it's disabled, you only hear the songs of The Floating Isles.", "#HytaleOn.Text", "Enabled", "#HytaleOff.Text", "Disabled", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
                 "#Hint.Text", "Changes count right away.",
                 "#ChatEn.Text", "On", "#ChatEnOff.Text", "Off", "#ChatFr.Text", "On", "#ChatFrOff.Text", "Off");
         OpenPages.keys(cmd, events, player);
         // Pull #46: every key once, when the page opens. Bound again at each change, one press could count more than once
         String[] keys = {"#LangEn", "lang-" + Lang.EN, "#LangFr", "lang-" + Lang.FR, "#ChatEn", "chat-en-off", "#ChatEnOff", "chat-en-on", "#ChatFr", "chat-fr-off", "#ChatFrOff", "chat-fr-on",
-                "#MusicOn", "music-mute", "#MusicMuted", "music-on", "#MusicDown", "music-down", "#MusicUp", "music-up", "#PromptsOn", "hints-off", "#PromptsOff", "hints-on"};
+                "#MusicMute", "music-mute", "#MusicMuted", "music-on", "#HytaleOn", "hytale-off", "#HytaleOff", "hytale-on", "#PromptsOn", "hints-off", "#PromptsOff", "hints-on"};
         for (int i = 0; i < keys.length; i += 2) bind(events, keys[i], keys[i + 1]);
+        com.skyislands.music.MusicPage.slider(events, "#MusicVolume", Data.KEY_ACTION, Data.KEY_NUM);   // Pull #49: in place of Quieter and Louder
+        cmd.set("#MusicVolume.Value", Loudness.slider(IslandMusic.level(player)));
         fill(cmd);
     }
 
@@ -80,23 +85,18 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         Clock.tab(cmd, "#LangFr", "Français", fr);
         chat(cmd, "#ChatEn", "#ChatEnOff", Lang.EN);
         chat(cmd, "#ChatFr", "#ChatFrOff", Lang.FR);
-        boolean muted = IslandMusic.muted(player);
-        int level = IslandMusic.level(player);
-        cmd.set("#MusicLevel.Text", level + "%");
-        cmd.set("#MusicOn.Visible", !muted);
+        boolean muted = IslandMusic.muted(player), hytale = IslandMusic.hytale(player);
+        cmd.set("#MusicLevel.Text", IslandMusic.level(player) + "%");
+        cmd.set("#MusicMute.Visible", !muted);
         cmd.set("#MusicMuted.Visible", muted);
+        cmd.set("#HytaleOn.Visible", hytale);
+        cmd.set("#HytaleOff.Visible", !hytale);
+        cmd.set("#HytaleGearOn.Visible", hytale);
+        cmd.set("#HytaleGearOff.Visible", !hytale);
         cmd.set("#PromptsRow.Visible", ActionPrompts.enabled());
         boolean hints = ActionPrompts.wants(player);
         cmd.set("#PromptsOn.Visible", hints);
         cmd.set("#PromptsOff.Visible", !hints);
-        step(cmd, "#MusicDown", "#MusicDownOff", !muted && level > Loudness.LOWEST);
-        step(cmd, "#MusicUp", "#MusicUpOff", !muted && level < Loudness.HIGHEST);
-    }
-
-    /** Copper when there is a step left, gray when there isn't or the music is muted. */
-    private static void step(UICommandBuilder cmd, String id, String off, boolean can) {
-        cmd.set(id + ".Visible", can);
-        cmd.set(off + ".Visible", !can);
     }
 
     /** Green when that chat is on, gray when it's off. */
@@ -110,6 +110,17 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
         if (gone || OpenPages.nav(player, this, a)) return;
+        if (a.equals("slide") || a.equals("slid")) {
+            if (data.num != null) IslandMusic.loud(player, Loudness.slid(data.num), a.equals("slid"));
+            if (a.equals("slid")) changed("Only you hear this change.");   // no answer while it moves (MusicPage.slider)
+            return;
+        }
+        if (a.equals("hytale-on") || a.equals("hytale-off")) {
+            boolean on = a.equals("hytale-on");
+            IslandMusic.hytale(player, store.getExternalData().getWorld(), on);
+            changed(on ? "Hytale's songs now take turns with ours." : "You only hear the songs of The Floating Isles now.");
+            return;
+        }
         if (a.startsWith("music-")) {
             music(a, store.getExternalData().getWorld());
             return;
@@ -151,14 +162,12 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
     /** Counts right away, and only for this player. */
     private void music(String action, World world) {
         switch (action) {
-            case "music-down" -> IslandMusic.step(player, world, false);
-            case "music-up" -> IslandMusic.step(player, world, true);
             case "music-mute" -> IslandMusic.mute(player, world, true);
             case "music-on" -> IslandMusic.mute(player, world, false);
             default -> {
                 return;
             }
         }
-        changed(IslandMusic.muted(player) ? "Island music is off for you. Other players still hear it." : "Only you hear this change.");
+        changed(IslandMusic.muted(player) ? "All music is muted for you. Other players still hear it." : "Only you hear this change.");
     }
 }

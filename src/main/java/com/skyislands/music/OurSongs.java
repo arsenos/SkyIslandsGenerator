@@ -19,8 +19,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Pull #43: the server's own songs, made for The Floating Isles. Players hear only the ones an admin switched on ({@link OurSongsPage}):
- * all of them start switched off. The files are in the Songs folder beside the server; what's on is kept in our-songs.json. Plain Java (no server classes).
+ * Pull #43: the server's own songs, made for The Floating Isles. Pull #49 (Sam): they all start switched on; an admin can take one out for
+ * everybody ({@link OurSongsPage}), and each player picks their own in the music menu. The files are in the Songs folder beside the server; what's on is kept in our-songs.json. Plain Java (no server classes).
  */
 public final class OurSongs {
 
@@ -67,9 +67,7 @@ public final class OurSongs {
 
     /** our-songs.json. */
     static final class File {
-        String about = "Our own songs. on = players hear it; place = EVERYWHERE, LOBBY or MARKET. Change them in the game: /iadmin music. The two pauses are in seconds.";
-        int pauseEverywhere = 240;
-        int pauseInAPlace = 45;
+        String about = "Our own songs. on = players hear it; place = EVERYWHERE, LOBBY or MARKET. Change them in the game: /iadmin music. A song that isn't here is on.";
         Map<String, Choice> songs = new LinkedHashMap<>();
     }
 
@@ -94,8 +92,6 @@ public final class OurSongs {
             if (f == null) return;
             if (f.songs == null) f.songs = new LinkedHashMap<>();
             f.songs.values().removeIf(c -> c == null);
-            f.pauseEverywhere = Math.clamp(f.pauseEverywhere, 5, 3600);
-            f.pauseInAPlace = Math.clamp(f.pauseInAPlace, 5, 3600);
             now = f;
         } catch (RuntimeException e) {
             throw new IOException("our-songs.json can't be read", e);
@@ -173,7 +169,7 @@ public final class OurSongs {
 
     static synchronized boolean isOn(@Nonnull Tune t) {
         Choice c = now.songs.get(t.id());
-        return c != null && c.on;
+        return c == null || c.on;
     }
 
     @Nonnull
@@ -206,17 +202,13 @@ public final class OurSongs {
     /** Its music container: once, in our own category, 14 dB down: our songs are mixed that much louder than the game's music. */
     @Nonnull
     static String container(@Nonnull Tune t) {
-        return "{\"Type\": \"SingleTrack\", \"AudioCategory\": \"" + IslandMusic.CATEGORY + "\", \"Track\": \"" + t.sound() + "\", \"Volume\": -14, \"LoopCount\": 1, \"FadeInDuration\": 0.5, \"FadeOutDuration\": 2, "
-                + "\"TransitionType\": \"FadeOutFadeIn\", \"TransitionDuration\": 2, \"ResumeMemoryDuration\": 0}";
+        return "{\"Type\": \"SingleTrack\", \"AudioCategory\": \"" + IslandMusic.CATEGORY + "\", \"Track\": \"" + t.sound() + "\", \"Volume\": -14, \"LoopCount\": 1, \"FadeInDuration\": 4, \"FadeOutDuration\": 4, "
+                + "\"TransitionType\": \"FadeOutFadeIn\", \"TransitionDuration\": 4, \"ResumeMemoryDuration\": 0}";
     }
 
     /** The songs players hear in this place. */
     @Nonnull
     static List<Tune> on(@Nonnull Place place) {
         return all.stream().filter(t -> isOn(t) && place(t) == place).toList();
-    }
-
-    static synchronized long pauseMillis(@Nonnull Place place) {
-        return 1000L * (place == Place.EVERYWHERE ? now.pauseEverywhere : now.pauseInAPlace);
     }
 }

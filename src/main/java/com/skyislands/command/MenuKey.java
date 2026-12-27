@@ -2,12 +2,12 @@ package com.skyislands.command;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.logger.HytaleLogger;
-import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage;
 import com.hypixel.hytale.server.core.event.events.player.PlayerInputActionEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.skyislands.IslandService;
 import com.skyislands.SkyIslandsPlugin;
 import com.skyislands.social.SocialConfig;
 import com.skyislands.ui.OpenPages;
@@ -29,7 +29,7 @@ public final class MenuKey {
     private MenuKey() {
     }
 
-    public static void install(@Nonnull SkyIslandsPlugin plugin) {
+    public static void install(@Nonnull SkyIslandsPlugin plugin, @Nonnull IslandService service) {
         try {
             plugin.getEventRegistry().register(PlayerInputActionEvent.Started.class, ACTION, event -> {
                 Ref<EntityStore> ref = event.getPlayerRef();
@@ -39,7 +39,7 @@ public final class MenuKey {
                 if (p == null) return;
                 CustomUIPage open = p.getPageManager().getCustomPage();
                 if (open instanceof IslandMenuPage) OpenPages.close(player, open);   // the same key again
-                else if (open == null) CommandManager.get().handleCommand(player, "island");
+                else if (open == null) IslandMenuPage.open(service, player, ref, ref.getStore(), player);   // Pull #49: straight to the menu, no command and no permission in between
                 // another page is open: maybe an i typed in one of its text boxes, so nothing happens
             });
         } catch (RuntimeException | LinkageError e) {
