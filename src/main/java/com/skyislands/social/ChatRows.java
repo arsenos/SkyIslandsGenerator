@@ -21,25 +21,29 @@ final class ChatRows {
     private ChatRows() {
     }
 
-    /** One message, ready to draw. {@code words}: where the words start; {@code height}: with every line of it. */
-    record Row(@Nonnull ChatLog.Line line, int who, int words, int height) {
+    /** One message, ready to draw. {@code words}: where the words start; {@code height}: with every line of it; {@code top}: the room above it (only the first of {@link #fitting}). */
+    record Row(@Nonnull ChatLog.Line line, int who, int words, int height, int top) {
+        Row under(int room) {
+            return new Row(line, who, words, height, room);
+        }
     }
 
     static Row row(ChatLog.Line l, int wide, int font) {
         int tag = l.tab() == null ? 0 : font * 61 / 15 + 4;
         int who = l.who().isEmpty() ? 0 : Math.min(wide / 3, (int) Math.ceil(TextFit.wide(l.who() + ":", font)) + 4);
         int words = 8 + tag + (who == 0 ? 0 : who + 6), line = font * 7 / 5;
-        return new Row(l, who, words, 6 + line * Math.max(1, TextFit.lines(l.text(), font, wide - words - 10)));
+        return new Row(l, who, words, 6 + line * Math.max(1, TextFit.lines(l.text(), font, wide - words - 10)), 0);
     }
 
-    /** The newest messages that fit, the oldest of them first. */
+    /** The newest messages that fit, the oldest of them first. When older ones don't fit, the last one stands at the very bottom, just like in the open chat, which is scrolled down (Pull #54). */
     @Nonnull
     static List<Row> fitting(@Nonnull List<ChatLog.Line> lines, int wide, int high, int font) {
         List<Row> out = new ArrayList<>();
         for (int i = lines.size() - 1; i >= 0; i--) {
             Row r = row(lines.get(i), wide, font);
             if (high < r.height + 3) {
-                if (out.isEmpty()) out.add(new Row(r.line, r.who, r.words, high - 3));   // one very long message: its start
+                if (out.isEmpty()) out.add(new Row(r.line, r.who, r.words, high - 3, 0));   // one very long message: its start
+                else out.addFirst(out.removeFirst().under(high));
                 break;
             }
             high -= r.height + 3;
@@ -60,6 +64,7 @@ final class ChatRows {
         Anchor a = new Anchor();
         a.setHeight(Value.of(r.height));
         a.setBottom(Value.of(3));
+        if (r.top > 0) a.setTop(Value.of(r.top));
         cmd.setObject(at + ".Anchor", a);
         int back = dark == 0 ? 0 : dark <= 30 ? 1 : dark <= 60 ? 2 : 3;
         if (back > 0) cmd.set(at + " #Back" + back + ".Visible", true);

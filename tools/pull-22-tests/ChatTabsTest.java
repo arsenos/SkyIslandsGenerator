@@ -64,15 +64,15 @@ public class ChatTabsTest {
         for (ChatTab t : ChatTab.values()) check("the tab is known by its name: " + t.label, ChatTab.named(t.label) == t && ChatTab.named(t.name()) == t);
         check("in French too, and nonsense isn't one", ChatTab.named("monde") == ChatTab.WORLD && ChatTab.named("île") == ChatTab.ISLAND && ChatTab.named("moon") == null && ChatTab.named(null) == null);
 
-        check("auto-hide: full for 10 seconds after a message, a fade of 5, then gone", ChatLine.fade(false, 0) == 0 && ChatLine.fade(false, 9_999) == 0 && ChatLine.fade(false, 10_000) == 1 && ChatLine.fade(false, 14_999) == 49 && ChatLine.fade(false, 15_000) == ChatLine.GONE && ChatLine.fade(false, 9_999_999) == ChatLine.GONE);
+        check("auto-hide: full for 6 seconds after a message, a fade of 6, then gone", ChatLine.fade(false, 0) == 0 && ChatLine.fade(false, 5_999) == 0 && ChatLine.fade(false, 6_000) == 1 && ChatLine.fade(false, 11_999) == 49 && ChatLine.fade(false, 12_000) == ChatLine.GONE && ChatLine.fade(false, 9_999_999) == ChatLine.GONE);
         boolean smooth = true;
-        for (long ms = 0, step = 0; ms <= 15_000; ms++) {   // a look at each next step misses none
+        for (long ms = 0, step = 0; ms <= 12_000; ms++) {   // a look at each next step misses none
             int at = ChatLine.fade(false, ms);
             smooth &= at == step || at == step + 1;
             step = at;
             if (at < ChatLine.GONE) smooth &= ChatLine.fade(false, ms + ChatLine.nextStep(false, ms)) == at + 1;
         }
-        check("the fade goes by 2% and misses no step", smooth && ChatLine.nextStep(false, 15_000) == -1 && ChatLine.nextStep(true, 12_000) == -1);
+        check("the fade goes by 2% and misses no step", smooth && ChatLine.nextStep(false, 12_000) == -1 && ChatLine.nextStep(true, 9_000) == -1);
         check("auto-hide off: always full; on for a player who never touched it, also from before", ChatLine.fade(true, 9_999_999) == 0 && !new SocialStore.PlayerData().chatFull && !SocialStore.GSON.fromJson("{\"chatFades\":false,\"chatSize\":40}", SocialStore.PlayerData.class).chatFull);
         UUID q = UUID.randomUUID();
         check("just joined: full", ChatTabs.quiet(q) < 1000);
@@ -157,6 +157,17 @@ public class ChatTabsTest {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("#[0-9A-F]{6}(\\(([0-9.]+)\\))?").matcher(faint);
         while (m.find()) tenth &= m.group(2) != null && Double.parseDouble(m.group(2)) <= 0.021;
         check("the fade means all of it: every color at a fiftieth or less at the end, the same parts", tenth && !faint.contains("$S.@Gold") && !faint.contains("$S.@Name"));
+        // Pull #54: closed and open, the last message stands on the same spot
+        List<ChatLog.Line> forty = new ArrayList<>();
+        for (int i = 0; i < 40; i++) forty.add(new ChatLog.Line(ChatTab.EN, "Sam", "Message " + i));
+        boolean bottom = true;
+        for (int high = 0; high < 5; high++) for (int font : ChatRows.FONTS) {
+            int used = 0;
+            for (ChatRows.Row one : ChatRows.fitting(forty, ChatSize.rowsWide(2), ChatSize.rowsHigh(high), font)) used += one.top() + one.height() + 3;
+            bottom &= used == ChatSize.rowsHigh(high);
+        }
+        check("the last message is at the very bottom, in every size", bottom);
+        check("a few messages start at the top", ChatRows.fitting(forty.subList(0, 2), ChatSize.rowsWide(2), ChatSize.rowsHigh(1), 15).getFirst().top() == 0);
         System.out.println(failures == 0 ? "ALL PASSED" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }
