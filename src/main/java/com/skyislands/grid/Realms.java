@@ -54,9 +54,9 @@ public final class Realms {
         return BY_ID.getOrDefault(plotId, CURRENT);
     }
 
-    /** True for islands that appear in every sky world (lobby, weekly portals, hub). */
+    /** True for islands that appear in every sky world (lobby, weekly portals, hub). By id: a player's island that became the lobby (Pull #58) stays in its own world. */
     public static boolean shared(@Nonnull IslandPlot p) {
-        return p.isStarter() || p.id().startsWith("portal-") || p.id().startsWith("hub-");
+        return p.id().equals(IslandRegistry.STARTER_ID) || p.id().startsWith("portal-") || p.id().startsWith("hub-");
     }
 
     /** True if this island is generated in / belongs to a world of this realm. */

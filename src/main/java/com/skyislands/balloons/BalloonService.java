@@ -1127,7 +1127,8 @@ public final class BalloonService {
         if (svc == null) return null;
         IslandPlot lobby;
         try {
-            lobby = svc.registry().starter();
+            lobby = com.skyislands.hub.Spots.lobby();   // Pull #58: where it is now
+            if (lobby == null) return null;
         } catch (RuntimeException e) {
             return null;
         }

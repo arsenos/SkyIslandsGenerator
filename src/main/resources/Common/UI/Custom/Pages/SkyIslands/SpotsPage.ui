@@ -71,4 +71,5 @@ Group #Frame {
   $S.@CloseKey #X {}
   $S.@TopGears {}
   Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignMap.png"; }
+  Group #AskHolder { Anchor: (Full: 0); Visible: false; }
 }

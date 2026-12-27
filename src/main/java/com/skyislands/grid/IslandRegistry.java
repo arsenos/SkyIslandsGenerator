@@ -31,6 +31,13 @@ public class IslandRegistry {
         this.fixedBuffer = Math.max(0, bufferBlocks);
     }
 
+    /** Pull #58: new islands go as close to this one as they can: the lobby, wherever it is now. */
+    private volatile String centreId = STARTER_ID;
+
+    public void centreOn(@Nonnull String plotId) {
+        centreId = plotId;
+    }
+
     private int buffer() {
         return fixedBuffer >= 0 ? fixedBuffer : SkyGrid.BUFFER_BLOCKS_PER_SIDE;
     }
@@ -256,7 +263,7 @@ public class IslandRegistry {
         int spanBlocks = SkyGrid.footprintTilesForWidth(width) * SkyGrid.TILE_SIZE;
         int cx = 0, cz = 0;
         for (IslandPlot p : plots) {
-            if (STARTER_ID.equals(p.id())) {
+            if (centreId.equals(p.id())) {
                 cx = p.centerWorldX();
                 cz = p.centerWorldZ();
                 break;

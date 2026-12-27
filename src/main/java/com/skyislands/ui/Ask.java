@@ -43,7 +43,7 @@ public final class Ask {
     }
 
     /** Another text, already in the reader's language (with a name in it that must stay as it is). */
-    static void text(@Nonnull UICommandBuilder cmd, @Nonnull String ready) {
+    public static void text(@Nonnull UICommandBuilder cmd, @Nonnull String ready) {
         cmd.set("#AskText.Text", ready);
     }
 

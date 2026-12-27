@@ -327,6 +327,14 @@ public final class MarketService {
         return s == null ? null : s.registry().findById(cfg.islandId).orElse(null);
     }
 
+    /** Pull #58: the island an admin made the market with /iadmin set market, or null when it never moved. */
+    @Nullable
+    static IslandPlot here() {
+        IslandService s = service;
+        com.skyislands.hub.Spots.Spot m = com.skyislands.hub.Spots.get(com.skyislands.hub.Spots.Kind.MARKET);
+        return s == null || m == null ? null : s.registry().findById(m.island()).orElse(null);
+    }
+
     /** The stall grid, laid out once the market island is built; null before that. */
     @Nullable
     static StallGrid ensureGrid() {
@@ -1039,6 +1047,8 @@ public final class MarketService {
     static boolean atMarket(@Nonnull PlayerRef player, @Nonnull World world) {
         IslandPlot p = plot();
         double[] at = position(player);
+        IslandPlot now = here();   // Pull #58: the island the market moved to counts too
+        if (now != null && at != null && IslandService.isSkyWorld(world) && IslandProtection.inClaim(now, (int) Math.floor(at[0]), (int) Math.floor(at[2]))) return true;
         return p != null && at != null && IslandService.isSkyWorld(world)
                 && Math.hypot(at[0] - p.centerWorldX(), at[2] - p.centerWorldZ()) <= p.islandWidth() / 2.0 + 30;
     }

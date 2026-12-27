@@ -93,6 +93,7 @@ public final class IslandBans {
     // ------------------------------------------------------------------ data
 
     public static boolean isBanned(@Nonnull IslandPlot plot, @Nonnull String uuid) {
+        if (plot.isStarter()) return false;   // Pull #58: the lobby and the market are for everybody, also when a player's bans came with the island
         Map<String, String> m = BANS.get(plot.id());
         return m != null && m.containsKey(uuid);
     }
@@ -140,8 +141,8 @@ public final class IslandBans {
         player.sendMessage(com.skyislands.social.Fr.raw(player, ModIO.PREFIX + message).color(com.skyislands.social.Tone.NO.hex));
         // Pull #31: the lobby can be on an island they are banned from; then the first lobby
         com.skyislands.hub.Spots.Spot lobby = com.skyislands.hub.Spots.get(com.skyislands.hub.Spots.Kind.LOBBY);
-        Map<String, String> there = lobby == null ? null : BANS.get(lobby.island());
-        if (there != null && there.containsKey(player.getUuid().toString())) s.teleportToIsland(player, s.registry().starter());
+        IslandPlot there = lobby == null ? null : s.registry().findById(lobby.island()).orElse(null);
+        if (there != null && isBanned(there, player.getUuid().toString())) s.teleportToIsland(player, s.registry().starter());
         else com.skyislands.hub.Spots.toLobby(s, player);
     }
 

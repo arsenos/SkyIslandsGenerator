@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.skyislands.social.Fr;
+import com.skyislands.ui.Ask;
 import com.skyislands.ui.IslandMapPage;
 import com.skyislands.ui.OpenPages;
 import javax.annotation.Nonnull;
@@ -29,7 +30,7 @@ import com.skyislands.protect.IslandProtection;
 import com.skyislands.util.Where;
 import org.joml.Vector3d;
 
-/** Pull #31: /iadmin set: an admin stands somewhere and makes that place the lobby, the market or the first landing. World thread only. */
+/** Pull #31: /iadmin set: an admin stands somewhere and makes that place the lobby, the market or the first landing. Pull #58: the island goes to the server. World thread only. */
 final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
     private static final String[] NAMES = {"Lobby", "Market", "Landing of new players"};
     private static final String HINT = "Stand where you want it, look the way players should look, then press Set it here.";
@@ -123,11 +124,21 @@ final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
         bind(events, "#No", "no");
         OpenPages.keys(cmd, events, player);
         if (asked != null) ask(asked, false);
-        fill(cmd);
+        fill(cmd, events);
     }
 
-    private void fill(UICommandBuilder cmd) {
-        boolean ask = asked != null;
+    /** Pull #58: the red window: the island under the admin becomes the server's. The landing and Undo keep the plain question. */
+    private boolean red() {
+        return asked != null && !undo && asked != Spots.Kind.LANDING;
+    }
+
+    private void fill(UICommandBuilder cmd, UIEventBuilder events) {
+        boolean ask = asked != null && !red();
+        Ask.hide(cmd);
+        if (red()) {
+            Ask.show(cmd, events, player, true, asked == Spots.Kind.LOBBY ? "Make this island the lobby?" : "Make this island the market?", "", "Yes, do it", null, "No");
+            Ask.text(cmd, question());   // a player's name is in it
+        }
         cmd.set("#Rows.Visible", !ask);
         cmd.set("#Ask.Visible", ask);
         cmd.set("#AskKeys.Visible", ask);
@@ -151,7 +162,7 @@ final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
     private String question() {
         String what = switch (asked) {
             case LOBBY -> undo ? "Return to lobby brings players to the first lobby again. Are you sure?"
-                    : "Return to lobby will bring every player right here, where you stand. The lobby you have now stays and stays protected. Are you sure?";
+                    : "Every player comes right here from now on, new players too. The lobby you have now stays and stays protected.";
             case MARKET -> undo ? "Market island brings players to the first market again. Are you sure?"
                     : "Market island will bring every player right here, where you stand. Are you sure?";
             case LANDING -> undo ? "New players land in the first lobby again. Are you sure?"
@@ -160,7 +171,16 @@ final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
         int rented = com.skyislands.market.MarketService.rented();
         String stalls = asked != Spots.Kind.MARKET || undo || rented == 0 ? "" : "\n" + t(rented == 1 ? "1 stall is rented. It stays on the market you have now, and so do its goods."
                 : rented + " stalls are rented. They stay on the market you have now, and so do their goods.");
-        return t(what) + stalls;
+        String who = "";
+        if (undo) {
+            Spots.Was back = Spots.returnsTo(asked);
+            if (back != null) who = "\n" + t(back.name() + " gets this island back.");
+        } else if (asked != Spots.Kind.LANDING) {
+            IslandPlot plot = under();
+            if (plot != null && !plot.isStarter()) return t(plot.ownerName() + " loses this island. It becomes the server's, and only admins can build on it. Its animals are removed.")
+                    + "\n\n" + t(what) + stalls + "\n\n" + t("Undo gives the island back, but not the animals.");
+        }
+        return t(what) + who + stalls;
     }
 
     /** Asks "are you sure", or says why it can't be here. */
@@ -187,6 +207,7 @@ final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
         IslandPlot plot = IslandService.isSkyWorld(w) ? under() : null;
         if (plot == null) return "Stand on an island of the sky world first.";
         if (com.skyislands.portals.PortalService.isPortalIsland(plot)) return "Not on a gate's island: it changes place every week.";
+        if (com.skyislands.grid.IslandRegistry.DELETING.contains(plot.id())) return "This island is being deleted.";
         return plot.built() || plot.isStarter() ? null : "This island is still being built. Try again when it's ready.";
     }
 
@@ -194,7 +215,7 @@ final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
         Spots.Kind kind = asked;
         asked = null;
         if (undo) {
-            status = Spots.set(kind, null) ? "Done: it's at the usual spot again." : "It couldn't be saved. Nothing has changed.";
+            status = Spots.undo(service.registry(), kind) ? "Done: it's at the usual spot again." : "It couldn't be saved. Nothing has changed.";
             return;
         }
         String no = refused();   // they can't have moved with the page open, but the island can be gone
@@ -205,13 +226,23 @@ final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
         Vector3d at = here();
         Rotation3f look = player.getHeadRotation();
         World w = com.hypixel.hytale.server.core.universe.Universe.get().getWorld(player.getWorldUuid());
-        status = Spots.set(kind, new Spots.Spot(under().id(), w.getName(), at.x, at.y, at.z, look.pitch(), look.yaw()))
+        status = Spots.move(service.registry(), kind, new Spots.Spot(under().id(), w.getName(), at.x, at.y, at.z, look.pitch(), look.yaw()))
                 ? "Done: it's right here now." : "It couldn't be saved. Nothing has changed.";
     }
 
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         if (gone || data.action == null) return;
+        if (red()) {   // the window is up: only its keys and X count
+            boolean yes = data.action.equals(Ask.YES);
+            if (data.action.equals("close")) gone = OpenPages.nav(player, this, data.action);
+            if (!yes && !data.action.equals(Ask.NO)) return;
+            if (yes && IslandProtection.isAdmin(player)) answer();
+            asked = null;
+            if (!yes) status = HINT;
+            redraw();
+            return;
+        }
         if (OpenPages.nav(player, this, data.action)) {
             gone = true;
             return;
@@ -238,8 +269,13 @@ final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
         } else {
             return;
         }
+        redraw();
+    }
+
+    private void redraw() {
         UICommandBuilder cmd = new UICommandBuilder();
-        fill(cmd);
-        sendUpdate(cmd, new UIEventBuilder(), false);
+        UIEventBuilder events = new UIEventBuilder();
+        fill(cmd, events);
+        sendUpdate(cmd, events, false);
     }
 }

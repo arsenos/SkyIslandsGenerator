@@ -72,6 +72,13 @@ public record IslandPlot(
                 built, createdAtMillis, settings, offsetX, offsetZ);
     }
 
+    /** Pull #58: the same island, somebody else's. {@link #SYSTEM_OWNER} = the server's. */
+    public IslandPlot withOwner(@Nonnull String uuid, @Nonnull String name, @Nonnull Set<String> trusted) {
+        return new IslandPlot(id, uuid, name, originTileX, originTileZ, footprintTiles, islandWidth,
+                topElevationY, seed, shapePreset, primaryBiome, secondaryBiome, hydrologyMode, trusted,
+                built, createdAtMillis, settings, offsetX, offsetZ);
+    }
+
     /** Pull #17: the time that picks this island's terrain version (its own creation time unless it is a copy). */
     public long terrainMillis() {
         return settings != null && settings.terrainMillis() > 0 ? settings.terrainMillis() : createdAtMillis;
