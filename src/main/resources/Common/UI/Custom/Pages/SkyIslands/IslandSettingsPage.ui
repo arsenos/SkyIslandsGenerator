@@ -22,7 +22,7 @@ Group #Frame {
     Group #Tabs {
       LayoutMode: Center;
       Anchor: (Height: 46, Bottom: 4);
-      $S.@SmallTealKey #TabPerms { @Text = "Visitor permissions"; @Anchor = (Width: 316, Right: 4); }
+      $S.@SmallBlueKey #TabPerms { @Text = "Visitor permissions"; @Anchor = (Width: 316, Right: 4); }
       $S.@SmallGoldKey #TabPermsOn { @Text = "Visitor permissions"; @Anchor = (Width: 316, Right: 4); Visible: false; }
       $S.@SmallTealKey #TabTrust { @Text = "Trusted players"; @Anchor = (Width: 226, Right: 4); }
       $S.@SmallGoldKey #TabTrustOn { @Text = "Trusted players"; @Anchor = (Width: 226, Right: 4); Visible: false; }

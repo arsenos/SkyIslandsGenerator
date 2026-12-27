@@ -1085,8 +1085,6 @@ Volume => Volume
 Mute => Couper
 Quiet for a moment, then the next song => Un moment de calme, puis la prochaine chanson
 All music is muted for you. Other players still hear it. => Toute la musique est coupée pour toi. Les autres joueurs l'entendent encore.
-Hytale's music => La musique de Hytale
-Hytale's own songs while you play, on or off. On an island you hear the music its owner picked. => Les chansons de Hytale pendant que tu joues, ou non. Sur une île, tu entends la musique choisie par son propriétaire.
 Hytale's songs now take turns with ours. => Les chansons de Hytale jouent maintenant en alternance avec les nôtres.
 Hytale's songs are off for you. On an island you still hear what its owner picked. => Les chansons de Hytale sont coupées pour toi. Sur une île, tu entends encore ce que son propriétaire a choisi.
 Send => Envoyer
@@ -1140,7 +1138,13 @@ Our chat shows the messages, and Enter opens Hytale's box to write. The key left
 Everybody has Hytale's own chat. Ours only opens with /chatbox or the key left of Enter (\). => Tout le monde a le chat de Hytale. Le nôtre s'ouvre seulement avec /chatbox ou la touche à gauche d'Entrée (\).
 
 # Pull #57: the two music menus
-Songs I hear => Ce que j'entends
+Songs => Chansons
+Play Now/Playlist => Jouer/Liste
+Play now => Jouer
+Playlist => Liste
+Server island => Île du serveur
+The songs of the Isles play for you again. => Les chansons des îles jouent de nouveau pour toi.
+The songs of the Isles are off for you. On an island you still hear what its owner picked. => Les chansons des îles sont coupées pour toi. Sur une île, tu entends encore ce que son propriétaire a choisi.
 My island's music => Musique de mon île
 This island's music => Musique de cette île
 Play first => En premier

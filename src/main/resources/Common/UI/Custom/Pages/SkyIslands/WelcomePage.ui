@@ -47,7 +47,7 @@ Group #Frame {
       $S.@TealKey #Menu { @Text = "Menu"; @Anchor = (Width: 150); }
       Group { FlexWeight: 1; }
       // Pull #22, item 4: hidden while EssentialsPlus has no Discord invite (the Java sets its visibility)
-      $S.@SmallTealKey #Discord { @Text = "Our Discord"; @Anchor = (Width: 186, Top: 7, Right: 4); }
+      $S.@SmallBlueKey #Discord { @Text = "Our Discord"; @Anchor = (Width: 186, Top: 7, Right: 4); }
       $S.@SmallTealKey #Later { @Text = "Later"; @Anchor = (Width: 140, Top: 7, Right: 4); }
       $S.@TealKey #Next { @Text = "Next"; @Anchor = (Width: 190); }
       $S.@GoldKey #Create { @Text = "Create my island"; @Anchor = (Width: 310); }

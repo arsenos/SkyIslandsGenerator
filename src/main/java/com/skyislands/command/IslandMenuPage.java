@@ -210,6 +210,7 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
                 continue;
             }
             if (OWNERS.contains(e.id())) cmd.set(e.id() + ".Visible", owner);
+            if (e.id().equals("#Music")) cmd.set("#Music.Visible", com.skyislands.music.MusicPage.hasIsland(player));   // Pull #59: the island's music only
             bind(events, e.id(), e.id());
         }
         // Pull #29: a row without keys takes no room, so what's left stays in the middle

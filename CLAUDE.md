@@ -7,7 +7,8 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Pull #58, version 0.39.0 (Dec 27, 2026, branch pull-58, not merged): `/iadmin set lobby` and `set market` give the island to the server (`hub/Spots.move`, `undo`; who had it is in `spots.json`). The lobby now: `Spots.lobby()`. See `PULL-58-REPORT.md`.
+- Pull #59, version 0.40.0 (Dec 27, 2026, branch pull-59): button colors (orange, ice, lime = music only), our songs and Hytale's side by side in My settings with Play now, lobby and market in every admin's islands list, five new songs, louder music (100% = the trailer, up to 200%). See `PULL-59-REPORT.md`.
+- Pull #58, version 0.39.0 (Dec 27, 2026, branch pull-58, merged, on Sam's server): `/iadmin set lobby` and `set market` give the island to the server (`hub/Spots.move`, `undo`; who had it is in `spots.json`). The lobby now: `Spots.lobby()`. See `PULL-58-REPORT.md`.
 - Pull #57, version 0.38.0 (Dec 27, 2026, branch pull-57, merged, on Sam's server): two music menus (`music/MusicPage`: with an island = its first song and playlist, without = the player's own songs), an island's first song plays once per visit (`Turns.now`), then its playlist (`IslandData.playlist`). See `PULL-57-REPORT.md`.
 - Pull #56, version 0.37.5 (Dec 27, 2026, branch pull-56, merged): the arrival boat moves in every tick and its camera keeps gliding, the player's own view comes back at the jump, the player's body waits out of the picture in the trailer (`FilmShots.unseen`), World is always on (`ChatRead`). See `PULL-56-REPORT.md`.
 - Pull #55, version 0.37.4 (Dec 27, 2026, branch pull-55, merged, on Sam's server): the chat keeps its frame after joining (`ChatLine.again` after every batch of `PictureSender`), and the older message at the top shows in part. See `PULL-55-REPORT.md`.
@@ -65,6 +66,7 @@ Builds and tests happen on Sam's PC.
   boulders, cave entrances, plants, spawn areas). #19 water, biomes, structures. #20 build fix. #16 only added this file.
 
 ## Rules for any Claude working here (Sam's rules)
+- **SET IN CEMENT (Sam, Dec 27, 2026): SAM DOES THE BUILD AND SWAP, AND NO TEST SERVER WITHOUT NEED.** Sam is on pay per use. Claude codes, compiles once to check, runs the automatic tests, opens the PR, and then gives Sam the one command to run. Claude doesn't back up, build the jar, swap or restart the live server, unless Sam asks for it. The test copy (`C:\SkyIslandsTestRun`) is started only when a change can't be checked another way (a Hytale call never used before, something that could stop the server from starting), with the reason in one line. This goes before the steps 3 and 5 to 8 of Showtime.
 - Execute no mod code changes until Sam says go. Showtime is that go, for the pull that was planned with him.
 - **SET IN CEMENT (Sam, Dec 26, 2026): read ALL of a Notion row before coding it, and again before marking it Done.** All = the title, every line of the text, every picture, and the COMMENTS
   (`notion-get-comments` on each row, `include_resolved` true; `fetch` does not show them). Write every separate wish as its own line in a checklist, and compare that checklist with what was built.
@@ -131,11 +133,11 @@ Every new menu, button, card, icon and build follows this. Pixel art, blocky, ni
 - Buttons are raised metal keys: a gold frame all the way around, the lower edge too (Sam, Dec 26, Pull #34: no dark side below, "B is a real fix"), bright face, light strip on top, words and rivets in the middle, a rivet left and right, white text
   without an outline (Sam, Dec 25: `OutlineColor` shows as dark boxes behind the words). Pointed at: rises, brighter, gold glow. Pressed: sinks, darker.
 - Button colors say what a button does (Sam, Dec 25, Pull #31): teal = opens a page, Back too; purple = takes you somewhere; copper = does something right away; gold = makes or saves; red = deletes;
-  gray = locked or off; green = a chat that is on; blue (Pull #34) = facts about your island, your friends and settings; pink (Pull #34) = the block log. Buttons of one color stand together. The picked tab is gold.
+  gray = locked or off; green = a chat that is on; blue = visitors, friends, Discord; pink = the block log; since Pull #59: ice = island info, stats, settings; orange = name, cards, achievements, titles; lime = music, nothing else. At most 3 buttons of one color in a menu, Back and Close not counted (Explore still has 5 purple). Buttons of one color stand together. The picked tab is gold.
 - Gold frame #D9A441, light edge #F6E3A8, dark gold #7A5520. Copper #C4703A, dark copper #6E3A1E, brass #B8862F. Crystals: purple #7A4FE0, teal #4FD1D9.
 - Panel navy #12133C, row #1B1B52, selected row #33258A, shadow #04051A.
 - Keys (face, light, side): purple #5A2FC8 #A98BFF #2C1675; teal #0A626D #5FD6D8 #06363E; copper #9A4B1E #F0A878 #4F230C; gold #E8A92F #FFE39A #8A5312; red #A82239 #FF9BA9 #5A0F22;
-  green #1B6B33 #8FE6A0 #0C3819; gray #474475 #8E8ACB #232048; blue #1F55C4 #8FC0FF #0E2A66; pink #B83A8C #FFA6DC #5A1744 (blue and pink only as small keys).
+  green #1B6B33 #8FE6A0 #0C3819; gray #474475 #8E8ACB #232048; blue #1F55C4 #8FC0FF #0E2A66; orange #FF7A33 #FFC79E #8A3208, ice #A9C6F2 #F2F8FF #4A6496 and lime #9BD62E #E2FF9E #47700F (dark words, like gold); pink #B83A8C #FFA6DC #5A1744 (blue and pink only as small keys).
 - Text: titles #FFE39A, names #FFF3D0, small text #D6D1F7, on buttons #FFFFFF, on gold buttons #12133C.
 - How: `tools/clockwork/ClockworkArt.java` (menus) and `WorldArt.java` (items, map, effects, sky) draw every picture from these codes (change it there, never by hand). `UiPreview.java` draws a `.ui` file
   as a picture and names texts that don't fit; `Previews.java` makes Sam's pictures. Shared pieces: `SkyStyle.ui`. What's done and what isn't: `VISUAL-UPGRADES.md`.

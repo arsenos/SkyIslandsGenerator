@@ -226,6 +226,37 @@ public final class Spots {
         return p != null ? p : i.registry().starter();
     }
 
+    /** Pull #59: the market island now, or null when there is none yet. */
+    @Nullable
+    public static IslandPlot market() {
+        Spot s = get(Kind.MARKET);
+        IslandPlot p = s == null ? null : island(s);
+        if (p == null) p = HubService.tradingPlot();
+        return p != null && p.built() ? p : null;
+    }
+
+    /** Pull #59 (Sam): the lobby and the market, on top of every admin's own islands. Both on one island: that island once. */
+    @Nonnull
+    public static java.util.List<IslandPlot> forAdmins(@Nonnull PlayerRef player) {
+        java.util.List<IslandPlot> out = new java.util.ArrayList<>();
+        if (!com.skyislands.protect.IslandProtection.isAdmin(player)) return out;
+        for (IslandPlot p : new IslandPlot[]{lobby(), market()}) if (p != null && !out.contains(p)) out.add(p);
+        return out;
+    }
+
+    /** Whether this is one of those two now: an admin can move them while a list is open. */
+    @Nullable
+    public static IslandPlot forAdmin(@Nonnull PlayerRef player, @Nonnull String island) {
+        for (IslandPlot p : forAdmins(player)) if (p.id().equals(island)) return p;
+        return null;
+    }
+
+    /** "Lobby" or "Market", in English. */
+    @Nonnull
+    public static String nameOf(@Nonnull IslandPlot plot) {
+        return isOn(Kind.LOBBY, plot) ? "Lobby" : "Market";
+    }
+
     /** What was picked, whether or not its island is still there. */
     @Nullable
     static synchronized Spot picked(@Nonnull Kind kind) {

@@ -936,11 +936,11 @@
      "icon": "🎵",
      "en": {
       "name": "Island music",
-      "text": "`/i music` on your island: pick the first song visitors hear and the playlist that follows. Anywhere else: pick the songs you hear yourself while you play."
+      "text": "`/i music`: pick the first song visitors of your island hear, and the playlist that follows."
      },
      "fr": {
       "name": "Musique de l'île",
-      "text": "`/i music` sur ton île : choisis la première chanson que les visiteurs entendent et la liste qui suit. Ailleurs : choisis les chansons que tu entends toi-même en jouant."
+      "text": "`/i music` : choisis la première chanson que les visiteurs de ton île entendent, et la liste qui suit."
      },
      "since": "0.30.0",
      "state": "ok"
@@ -962,11 +962,11 @@
      "icon": "🔉",
      "en": {
       "name": "Music slider",
-      "text": "In My settings: how loud the music is, Mute, and Hytale's own songs on or off. It counts just for you."
+      "text": "In My settings: how loud the music is, Mute, and our songs and Hytale's on or off. Press Songs to play one now or pick your playlist. It counts just for you."
      },
      "fr": {
       "name": "Glissière de musique",
-      "text": "Dans Mes réglages : la force de la musique, le son coupé, et les chansons de Hytale ou non. Ça compte juste pour toi."
+      "text": "Dans Mes réglages : la force de la musique, le son coupé, nos chansons et celles de Hytale ou non. Appuie sur Chansons pour en jouer une ou choisir ta liste. Ça compte juste pour toi."
      },
      "since": "0.32.0",
      "state": "ok"

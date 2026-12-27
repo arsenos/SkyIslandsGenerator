@@ -18,6 +18,7 @@ Group {
     Group { FlexWeight: 1; }
     $S.@SmallPurpleKey #Visit { @Text = "Visit"; @Anchor = (Width: 128, Right: 2); }
     $S.@SmallCopperKey #Vote { @Text = "Vote"; @Anchor = (Width: 104, Right: 2); }
+    $S.@SmallLimeKey #Tune { @Text = "Island music"; @Anchor = (Width: 180, Right: 2); Visible: false; }   // Pull #59: the lobby and the market, for admins
     $S.@SmallRedKey #Delete { @Text = "Delete"; @Anchor = (Width: 122); }
   }
 }

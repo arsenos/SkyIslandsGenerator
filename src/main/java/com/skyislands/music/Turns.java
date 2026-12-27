@@ -36,6 +36,8 @@ final class Turns {
     private long leftAt;
     /** The first song of this island still has to come. */
     private boolean due;
+    /** Pull #59: the player pressed Play now: this song plays to its end, wherever they go. */
+    private boolean asked;
 
     Turns() {
         this(java.util.concurrent.ThreadLocalRandom.current());
@@ -57,13 +59,14 @@ final class Turns {
             leftAt = time;
             here = place;
         }
-        boolean atOnce = due && first != null;
+        boolean atOnce = due && first != null && !asked;
         if (until == Long.MIN_VALUE) until = time + (atOnce ? 0 : FIRST_WAIT);
-        if (playing != null && !playing.equals(first) && (atOnce || !pool.contains(playing))) {   // switched off, another place, or another first song: it fades away
+        if (playing != null && !asked && !playing.equals(first) && (atOnce || !pool.contains(playing))) {   // switched off, another place, or another first song: it fades away
             playing = null;
             until = time + (atOnce ? 0 : FADE + FIRST_WAIT);
         } else if (playing != null && time >= until) {
             playing = null;
+            asked = false;
             until = time + quiet;
             quiet = Math.min(MOST_QUIET, quiet + QUIET);
         }
@@ -80,11 +83,28 @@ final class Turns {
         if (time < until) return null;
         playing = atOnce ? first : pick(pool);
         due = false;
+        started(time);
+        return playing;
+    }
+
+    private void started(long time) {
         lately.remove(playing.id());
         lately.addLast(playing.id());
         while (lately.size() > NOT_AGAIN) lately.removeFirst();
         until = time + Math.max(FADE, playing.seconds() * 1000L - FADE);
-        return playing;
+    }
+
+    /** Pull #59 (Sam): Play now: this song at once, once, also when it's off or on an island. One that plays already just goes on. */
+    void ask(@Nonnull Track song, long time) {
+        asked = true;
+        if (song.equals(playing)) return;
+        playing = song;
+        started(time);
+    }
+
+    /** The song they asked for was switched off: the turns decide again. */
+    void unask(@Nonnull String song) {
+        if (playing != null && playing.id().equals(song)) asked = false;
     }
 
     /** Any song but the last 4; with fewer songs, any but the ones that played last. */
@@ -101,6 +121,7 @@ final class Turns {
     /** The owner picked another first song: it starts now, also for who is there already. */
     void again() {
         due = true;
+        asked = false;
         playing = null;
         lately.clear();
         until = Long.MIN_VALUE;
@@ -108,6 +129,7 @@ final class Turns {
 
     /** Something else played (a film, a song an admin tries out, mute): a new song after the short wait. The quiet keeps its length. */
     void interrupted() {
+        asked = false;
         playing = null;
         until = Long.MIN_VALUE;
     }
