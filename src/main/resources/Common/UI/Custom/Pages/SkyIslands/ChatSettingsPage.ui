@@ -222,7 +222,7 @@ Group #Frame {
       Anchor: (Height: 64, Bottom: 6);
       Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
       Label #AutoHideLabel { Anchor: (Left: 18, Right: 330, Top: 8, Height: 26); Text: "Auto-hide chat"; Style: (...$S.@RowLabel, FontSize: 19); }
-      Label #AutoHideInfo { Anchor: (Left: 18, Right: 330, Top: 34, Height: 22); Text: "It fades away 10 seconds after a message"; Style: (...$S.@HintLabel, FontSize: 15, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+      Label #AutoHideInfo { Anchor: (Left: 18, Right: 330, Top: 34, Height: 22); Text: "It fades away 6 seconds after a message"; Style: (...$S.@HintLabel, FontSize: 15, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
       $S.@SmallGreenKey #AutoHideOn { @Text = "On"; @Anchor = (Right: 12, Top: 9, Width: 170); Visible: false; }
       $S.@SmallOffKey #AutoHideOff { @Text = "Off"; @Anchor = (Right: 12, Top: 9, Width: 170); }
     }

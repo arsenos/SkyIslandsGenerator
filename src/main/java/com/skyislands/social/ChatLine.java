@@ -43,10 +43,10 @@ import java.util.logging.Level;
 final class ChatLine {
 
     static final String KEY = "SkyIslandsChatLine";
-    /** Sam, Dec 27: "10 second time after each new message". */
-    static final long FULL_MS = 10_000L;
-    /** Sam, Dec 27: "5 seconds fade after 10 seconds of full show after each message". */
-    static final long FADE_MS = 5_000L;
+    /** Sam, Dec 27: 6 seconds after each new message (it was 10). */
+    static final long FULL_MS = 6_000L;
+    /** Sam, Dec 27: "start to fade for 6 seconds after 6 seconds wait". */
+    static final long FADE_MS = 6_000L;
     /** The step where nothing is left to see. */
     static final int GONE = 50;
     private static final long LOOK_MS = 500L, SOON_MS = 60L;

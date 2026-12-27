@@ -8,3 +8,6 @@ Sam, Dec 27: "the chat log moves a bit make it stay the same".
 
 ## Checked
 - It compiles. No tests, no test copy (Sam). Enter opens our chat once Toggle Chat is unbound: seen by Sam in the game with Pull #53.
+
+## The fade (Sam, Dec 27)
+- The chat now waits 6 seconds after a message (it was 10), then fades for 6 seconds (it was 5), still 2% at a time.

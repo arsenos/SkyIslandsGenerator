@@ -8,7 +8,7 @@
     "Our own chat is now the only chat. It stays at the bottom left: press T to write, and click the tabs.",
     "Click a tab to turn a chat on or off. The gold button picks where you talk. Scroll back with the mouse wheel, and use the two small arrows to make the chat taller or wider.",
     "A new Chat settings menu: click the gear on the chat, or open it from My settings.",
-    "The chat fades away 10 seconds after the last message, until it's gone. A new message or T brings it back. You can switch that off."
+    "The chat fades away 6 seconds after the last message, until it's gone. A new message or T brings it back. You can switch that off."
   ],
   "fr": [
     "Les messages du chat ne sautent plus quand tu l'ouvres.",
@@ -18,6 +18,6 @@
     "Notre chat est maintenant le seul chat. Il reste en bas à gauche : appuie sur T pour écrire, et clique les onglets.",
     "Clique un onglet pour activer ou couper un chat. Le bouton doré choisit où tu parles. Remonte avec la molette, et agrandis le chat avec les deux petites flèches.",
     "Un nouveau menu Réglages du chat : clique l'engrenage du chat, ou ouvre-le depuis Mes réglages.",
-    "Le chat s'efface 10 secondes après le dernier message, jusqu'à disparaître. Un nouveau message ou T le ramène. Tu peux couper ça."
+    "Le chat s'efface 6 secondes après le dernier message, jusqu'à disparaître. Un nouveau message ou T le ramène. Tu peux couper ça."
   ]
 }
