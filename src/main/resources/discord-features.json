@@ -1616,13 +1616,26 @@
      "icon": "🗂️",
      "en": {
       "name": "Chat window",
-      "text": "The right Alt key or `/chatbox` opens it: tabs to click for FR, EN, your party, the island, private messages and WORLD. Drag its gear to make it bigger."
+      "text": "Our own chat, always at the bottom left. Press Enter to write. Turn each tab on or off, scroll back, make it taller or wider. It turns see-through when nobody writes."
      },
      "fr": {
       "name": "Fenêtre du chat",
-      "text": "La touche Alt de droite ou `/chatbox` l'ouvre : des onglets à cliquer pour FR, EN, ton groupe, l'île, les messages privés et WORLD. Glisse son engrenage pour l'agrandir."
+      "text": "Notre propre chat, toujours en bas à gauche. Appuie sur Entrée pour écrire. Active chaque onglet ou non, remonte dans les messages, agrandis-le. Il devient transparent quand personne n'écrit."
      },
-     "since": "0.35.0",
+     "since": "0.37.0",
+     "state": "ok"
+    },
+    {
+     "icon": "⚙️",
+     "en": {
+      "name": "Chat settings",
+      "text": "The gear on the chat: which chats you read, the one you talk in, text size, background, auto-hide and the sound of a private message."
+     },
+     "fr": {
+      "name": "Réglages du chat",
+      "text": "L'engrenage du chat : les chats que tu lis, celui où tu parles, la taille du texte, le fond, le masquage auto et le son d'un message privé."
+     },
+     "since": "0.37.0",
      "state": "ok"
     },
     {

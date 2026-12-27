@@ -320,8 +320,8 @@
        ["/dm <player> <message>", "Sends only this message.", "Envoie seulement ce message."]],
      "example": "/dm Miri want to see my tower?"},
     {"in": "chat", "name": "/chatbox",
-     "en": ["Open the chat window", "The mouse is free: click a tab, write, and press Enter or Send. Drag the gear under it to make it bigger. The right Alt key does the same."],
-     "fr": ["Ouvre la fenêtre du chat", "La souris est libre : clique un onglet, écris, et appuie sur Entrée ou Envoyer. Glisse l'engrenage dessous pour l'agrandir. La touche Alt de droite fait pareil."],
+     "en": ["Open the chat", "The mouse is free: click the tabs, write, and press Enter or Send. Enter does the same."],
+     "fr": ["Ouvre le chat", "La souris est libre : clique les onglets, écris, et appuie sur Entrée ou Envoyer. La touche Entrée fait pareil."],
      "forms": [
        ["/chatbox", "On the tab you talk in.", "Sur l'onglet où tu parles."],
        ["/chatbox <tab>", "On this tab: fr, en, party, island, psst or world.", "Sur cet onglet : fr, en, party, island, psst ou world."]],
