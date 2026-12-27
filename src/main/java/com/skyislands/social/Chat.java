@@ -35,9 +35,15 @@ public final class Chat {
 
     public static boolean toggleIslandChat(@Nonnull PlayerRef player) {
         UUID id = player.getUuid();
+        ChatTabs.clear(id);   // Pull #49
         if (ISLAND_CHAT.remove(id)) return false;
         ISLAND_CHAT.add(id);
         return true;
+    }
+
+    /** Pull #49: the ISLAND tab. */
+    static void enterIslandChat(@Nonnull UUID id) {
+        ISLAND_CHAT.add(id);
     }
 
     /** Pull #22: this player's normal lines go to the island they're on. */
@@ -47,6 +53,7 @@ public final class Chat {
 
     public static void forget(@Nonnull UUID id) {
         ISLAND_CHAT.remove(id);
+        ChatTabs.clear(id);   // Pull #49
         NOWHERE_WARN.remove(id);
     }
 
@@ -104,13 +111,17 @@ public final class Chat {
                 if (!other.getWorldUuid().equals(player.getWorldUuid())) continue;
                 IslandPlot there = islandUnder(other);
                 if (there == null || !there.id().equals(plot.id())) continue;
-                other.sendMessage(islandLine(other, label, player, text));
+                island(other, label, player, text);
                 heard++;
             }
         } catch (RuntimeException ignored) {
             // universe not ready
         }
-        if (heard == 0) player.sendMessage(islandLine(player, label, player, text));
+        if (heard == 0) island(player, label, player, text);
+    }
+
+    private static void island(PlayerRef reader, String label, PlayerRef sender, String text) {
+        ChatTabs.say(reader, ChatTab.ISLAND, prefix(sender, Lang.of(reader)) + com.skyislands.cards.Cards.chatName(sender), text, islandLine(reader, label, sender, text));
     }
 
     /** Batch 13: the island chat line in the reader's language (label and titles). Pull #22: with the sender's character. */

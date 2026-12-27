@@ -5,7 +5,7 @@ $S = "SkyStyle.ui";
 $C.@PageOverlay {}
 
 Group #Frame {
-  Anchor: (Width: 820, Height: 800);
+  Anchor: (Width: 820, Height: 870);
   $S.@Frame {}
 
   Group #Panel {
@@ -84,6 +84,17 @@ Group #Frame {
         Label #PromptsLabel { FlexWeight: 1; Text: "Key hints"; Style: (...$S.@RowLabel, FontSize: 19); }
         $S.@SmallGreenKey #PromptsOn { @Text = "On"; @Anchor = (Width: 170, Left: 8); }
         $S.@SmallOffKey #PromptsOff { @Text = "Off"; @Anchor = (Width: 170, Left: 8); Visible: false; }
+      }
+    }
+    Group {
+      Anchor: (Height: 64, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Left: 18, Right: 12, Top: 9, Height: 46);
+        Label #QuietLabel { FlexWeight: 1; Text: "Hide the quiet chat"; Style: (...$S.@RowLabel, FontSize: 19); }
+        $S.@SmallGreenKey #QuietOn { @Text = "On"; @Anchor = (Width: 170, Left: 8); Visible: false; }
+        $S.@SmallOffKey #QuietOff { @Text = "Off"; @Anchor = (Width: 170, Left: 8); }
       }
     }
     Group { FlexWeight: 1; }

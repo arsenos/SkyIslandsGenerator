@@ -160,6 +160,9 @@ public class SkyIslandsPlugin extends JavaPlugin {
         own(com.skyislands.social.PlayerCommands.IslandChatCmd::new);
         own(() -> new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // Pull #14
         for (String chat : new String[]{"en", "fr", "all"}) own(() -> new com.skyislands.social.PlayerCommands.TalkCmd(chat));   // Pull #21
+        own(com.skyislands.social.ChatKeys.DmCmd::new);       // Pull #49: private messages
+        own(com.skyislands.social.ChatKeys.WindowCmd::new);   // Pull #49: the chat window
+        com.skyislands.social.ChatKeys.install(this);
         own(com.skyislands.moderation.ReportCommands.Report::new);
         own(com.skyislands.moderation.ReportCommands.Bug::new);   // Pull #38
         own(com.skyislands.moderation.ReportCommands.ReportsCmd::new);

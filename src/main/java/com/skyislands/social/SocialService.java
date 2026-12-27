@@ -123,11 +123,13 @@ public final class SocialService {
         postStatus(true);
         postNews();
         syncFeatures(dir);
+        ChatTabs.install();   // Pull #49
         ChatLine.install();   // Pull #22
     }
 
     public static synchronized void stop() {
         ChatLine.stop();
+        ChatTabs.stop();
         ScheduledExecutorService s = scheduler;
         scheduler = null;
         if (s != null) {

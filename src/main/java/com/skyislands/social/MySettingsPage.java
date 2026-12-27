@@ -65,13 +65,13 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         cmd.append(PAGE_UI);
         Fr.ui(cmd, player, "#PageTitle.Text", "My settings", "#LangLabel.Text", "Language", "#ChatEnLabel.Text", "English chat", "#ChatFrLabel.Text", "French chat",
                 "#MusicLabel.Text", "Island music", "#MusicMute.Text", "Mute", "#MusicMuted.Text", "Muted", "#HytaleLabel.Text", "Hytale's music",
-                "#HytaleInfo.Text", "Enables or disables Hytale's own music. When it's disabled, you only hear the songs of The Floating Isles.", "#HytaleOn.Text", "Enabled", "#HytaleOff.Text", "Disabled", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
+                "#HytaleInfo.Text", "Enables or disables Hytale's own music. When it's disabled, you only hear the songs of The Floating Isles.", "#HytaleOn.Text", "Enabled", "#HytaleOff.Text", "Disabled", "#QuietLabel.Text", "Hide the quiet chat", "#QuietOn.Text", "On", "#QuietOff.Text", "Off", "#PromptsLabel.Text", "Key hints", "#PromptsOn.Text", "On", "#PromptsOff.Text", "Off",
                 "#Hint.Text", "Changes count right away.",
                 "#ChatEn.Text", "On", "#ChatEnOff.Text", "Off", "#ChatFr.Text", "On", "#ChatFrOff.Text", "Off");
         OpenPages.keys(cmd, events, player);
         // Pull #46: every key once, when the page opens. Bound again at each change, one press could count more than once
         String[] keys = {"#LangEn", "lang-" + Lang.EN, "#LangFr", "lang-" + Lang.FR, "#ChatEn", "chat-en-off", "#ChatEnOff", "chat-en-on", "#ChatFr", "chat-fr-off", "#ChatFrOff", "chat-fr-on",
-                "#MusicMute", "music-mute", "#MusicMuted", "music-on", "#HytaleOn", "hytale-off", "#HytaleOff", "hytale-on", "#PromptsOn", "hints-off", "#PromptsOff", "hints-on"};
+                "#MusicMute", "music-mute", "#MusicMuted", "music-on", "#HytaleOn", "hytale-off", "#HytaleOff", "hytale-on", "#PromptsOn", "hints-off", "#PromptsOff", "hints-on", "#QuietOn", "quiet-off", "#QuietOff", "quiet-on"};
         for (int i = 0; i < keys.length; i += 2) bind(events, keys[i], keys[i + 1]);
         com.skyislands.music.MusicPage.slider(events, "#MusicVolume", Data.KEY_ACTION, Data.KEY_NUM);   // Pull #49: in place of Quieter and Louder
         cmd.set("#MusicVolume.Value", Loudness.slider(IslandMusic.level(player)));
@@ -93,6 +93,9 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         cmd.set("#HytaleOff.Visible", !hytale);
         cmd.set("#HytaleGearOn.Visible", hytale);
         cmd.set("#HytaleGearOff.Visible", !hytale);
+        boolean quiet = SocialStore.player(player.getUuid().toString()).chatFades;
+        cmd.set("#QuietOn.Visible", quiet);
+        cmd.set("#QuietOff.Visible", !quiet);
         cmd.set("#PromptsRow.Visible", ActionPrompts.enabled());
         boolean hints = ActionPrompts.wants(player);
         cmd.set("#PromptsOn.Visible", hints);
@@ -127,6 +130,12 @@ public final class MySettingsPage extends InteractiveCustomUIPage<MySettingsPage
         }
         if (a.equals("hints-on") || a.equals("hints-off")) {
             hints(a.equals("hints-on"));
+            return;
+        }
+        if (a.equals("quiet-on") || a.equals("quiet-off")) {   // Pull #49
+            SocialStore.player(player.getUuid().toString()).chatFades = a.equals("quiet-on");
+            SocialStore.savePlayers();
+            changed(a.equals("quiet-on") ? "The chat box goes away when nobody talks, and comes back with a message." : "The chat box stays on the screen.");
             return;
         }
         if (a.startsWith("chat-")) {

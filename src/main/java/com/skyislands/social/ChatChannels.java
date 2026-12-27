@@ -173,7 +173,7 @@ public final class ChatChannels {
         return Lang.FR.equals(picked) ? Lang.EN : Lang.FR;
     }
 
-    private static void send(PlayerRef sender, String text, String channel) {
+    static void send(@Nonnull PlayerRef sender, @Nonnull String text, @Nonnull String channel) {
         boolean all = ALL.equals(channel);
         String tag = all ? "[EN+FR] " : channel.equals(Lang.FR) ? "[FR] " : "[EN] ";
         String color = channel.equals(Lang.FR) ? "#bfe3ff" : "#ffffff";
@@ -184,7 +184,8 @@ public final class ChatChannels {
                 boolean hears = all ? hears(reader.getUuid(), Lang.EN) || hears(reader.getUuid(), Lang.FR) : hears(reader.getUuid(), channel);
                 if (!self && !hears) continue;
                 String prefix = Lang.FR.equals(Lang.of(reader)) ? fr : en;
-                reader.sendMessage(Message.raw(tag + prefix + sender.getUsername() + ": " + text).color(color));
+                ChatTab tab = Lang.FR.equals(all ? Lang.of(reader) : channel) ? ChatTab.FR : ChatTab.EN;
+                ChatTabs.say(reader, tab, prefix + sender.getUsername(), text, Message.raw(tag + prefix + sender.getUsername() + ": " + text).color(color));
             } catch (RuntimeException ignored) {
                 // left mid-send
             }
@@ -201,6 +202,14 @@ public final class ChatChannels {
         set(id, Lang.EN, !channel.equals(Lang.FR));
         set(id, Lang.FR, !channel.equals(Lang.EN));
         showWhere(p);
+    }
+
+    /** Pull #49: the FR or EN tab: talk there from now on, and read it. Unlike /fr and /en, the other chat stays as it is. */
+    static void talk(@Nonnull UUID id, @Nonnull String channel) {
+        ASKED.remove(id);
+        TALKS.put(id, channel);
+        Chat.forget(id);
+        set(id, channel, true);
     }
 
     /** Pull #21: /en hello: only this line goes there, nothing switches. */
