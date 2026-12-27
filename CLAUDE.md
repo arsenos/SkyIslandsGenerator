@@ -7,7 +7,8 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Pull #54, version 0.37.3 (Dec 27, 2026, branch pull-54, not merged): the messages stay in place when the chat opens. See `PULL-54-REPORT.md`.
+- Pull #55, version 0.37.4 (Dec 27, 2026, branch pull-55, not merged): the chat keeps its frame after joining (`ChatLine.again` after every batch of `PictureSender`), and the older message at the top shows in part. See `PULL-55-REPORT.md`.
+- Pull #54, version 0.37.3 (Dec 27, 2026, branch pull-54, merged, on Sam's server): the messages stay in place when the chat opens. See `PULL-54-REPORT.md`.
 - Pull #53, version 0.37.2 (Dec 27, 2026, branch pull-53, merged, on Sam's server): Enter is our chat's second key, for players who unbind Toggle Chat; the guide asks only that. Seen working by Sam. The chat fades to nothing, 2% a step (`ChatHudFade1.ui` to 49, written by `ChatArt`). See `PULL-53-REPORT.md`.
 - Pull #52, version 0.37.1 (Dec 27, 2026, branch pull-52, merged, on Sam's server): 17 missing commands are back (/i, /iadmin, /market...). T opens our own chat, with clickable tabs; Enter still opens Hytale's box, and a server can't stop that or change its background, but it holds no messages now. A line sent there is stopped and moves to ours, and `social/ChatKeyPage` shows how to give Enter to ours. See `PULL-52-REPORT.md`.
 - Pull #51, version 0.37.0 (Dec 27, 2026, branch pull-51): our own chat is the only chat (Enter writes, tabs on and off, five sizes, auto-hide, Chat settings, `/iadmin chat`). Not tried in the game yet. See `PULL-51-REPORT.md`.

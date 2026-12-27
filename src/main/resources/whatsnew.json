@@ -1,6 +1,7 @@
 {
-  "version": "0.37.3",
+  "version": "0.37.4",
   "en": [
+    "The chat keeps its frame when you join, and shows the older message at the top too.",
     "The messages in the chat no longer jump when you open it.",
     "Want Enter for our chat? Just unbind Toggle Chat in the game's Controls: Enter then opens ours by itself. T still works.",
     "Wrote in Hytale's old chat by mistake? Your words now move to ours, and a page shows how to open ours with Enter.",
@@ -11,6 +12,7 @@
     "The chat fades away 6 seconds after the last message, until it's gone. A new message or T brings it back. You can switch that off."
   ],
   "fr": [
+    "Le chat garde son cadre quand tu arrives, et montre aussi le message plus ancien en haut.",
     "Les messages du chat ne sautent plus quand tu l'ouvres.",
     "Tu veux Entrée pour notre chat ? Enlève la touche d'Activer/désactiver le chat dans les Contrôles du jeu : Entrée ouvre alors le nôtre. T marche toujours.",
     "Tu as écrit dans l'ancien chat de Hytale par erreur ? Tes mots passent maintenant dans le nôtre, et une page montre comment ouvrir le nôtre avec Entrée.",

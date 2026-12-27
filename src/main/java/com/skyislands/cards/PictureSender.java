@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.io.PacketHandler;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.skyislands.social.ChatLine;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -47,6 +48,8 @@ final class PictureSender {
     private static final long SETTLE_MS = 1_000L;
     /** How often a player with an open page is looked at again. */
     private static final long LOOK_AGAIN_MS = 500L;
+    /** Pull #55: pictures nobody asked for yet wait this long for the chat to be off the screen. */
+    private static final long CHAT_MS = 15_000L;
     private static final int PART_BYTES = 2_621_440;
     private static final int KEEP = 128;
 
@@ -164,11 +167,11 @@ final class PictureSender {
         long wait = q.delay(System.currentTimeMillis());
         if (wait < 0) return;
         // a moment, so pictures asked for together go together
-        w.schedule(() -> whenFree(w, player, to, q), Math.max(100L, wait), TimeUnit.MILLISECONDS);
+        w.schedule(() -> whenFree(w, player, to, q, System.currentTimeMillis() + CHAT_MS), Math.max(100L, wait), TimeUnit.MILLISECONDS);
     }
 
     /** Sends the next batch once the player has no page open. */
-    private static void whenFree(ScheduledExecutorService w, PlayerRef player, PacketHandler to, PictureQueue q) {
+    private static void whenFree(ScheduledExecutorService w, PlayerRef player, PacketHandler to, PictureQueue q, long until) {
         if (!to.stillActive()) return;
         if (q.urgent()) {
             send(w, player, to, q);
@@ -183,7 +186,8 @@ final class PictureSender {
         }
         open.completeOnTimeout(true, 2, TimeUnit.SECONDS).whenComplete((busy, err) -> {
             try {
-                if (busy == null || busy) w.schedule(() -> whenFree(w, player, to, q), LOOK_AGAIN_MS, TimeUnit.MILLISECONDS);
+                boolean chat = !q.asked() && System.currentTimeMillis() < until && ChatLine.isOn(player.getUuid());
+                if (busy == null || busy || chat) w.schedule(() -> whenFree(w, player, to, q, until), LOOK_AGAIN_MS, TimeUnit.MILLISECONDS);
                 else w.execute(() -> send(w, player, to, q));
             } catch (RejectedExecutionException ignored) {
                 // the server is stopping
@@ -197,6 +201,7 @@ final class PictureSender {
             List<PictureQueue.Picture> batch = q.next(System.currentTimeMillis());
             for (PictureQueue.Picture p : batch) to.write(packets(p));
             to.writeNoCache(new RequestCommonAssetsRebuild());   // once for the whole batch: this is the part that costs
+            ChatLine.again(player);
             w.schedule(() -> q.arrived(batch), SETTLE_MS, TimeUnit.MILLISECONDS);
             plan(w, player, to, q);
         } catch (RuntimeException | LinkageError e) {

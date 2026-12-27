@@ -207,6 +207,10 @@ public class PicturesTest {
         q.arrived(q.next(70_000));
         check("and the hurry is over then", !q.urgent());
         PictureQueue soon = new PictureQueue();
+        soon.ahead(new PictureQueue.Picture("x", new byte[1], 1));
+        check("sent ahead: nobody asked for it", !soon.asked());
+        soon.add(new PictureQueue.Picture("x", new byte[1], 1), () -> { });
+        check("now somebody does", soon.asked());
         for (int i = 0; i < 60; i++) soon.ahead(new PictureQueue.Picture("a" + i, new byte[1], 49_152));
         int sent = 0;
         while (soon.delay(100_000) >= 0) { var some = soon.next(100_000); sent += some.size(); soon.arrived(some); }

@@ -167,6 +167,9 @@ public class ChatTabsTest {
             bottom &= used == ChatSize.rowsHigh(high);
         }
         check("the last message is at the very bottom, in every size", bottom);
+        // Pull #55: the older one that only fits in part shows too
+        List<ChatRows.Row> part = ChatRows.fitting(forty, ChatSize.rowsWide(2), ChatSize.rowsHigh(1), 15);
+        check("the sixth message shows its words above the five whole ones", part.size() == 6 && part.getFirst().said().equals("Message 34") && part.getFirst().start() && part.getFirst().shift() == -6);
         check("a few messages start at the top", ChatRows.fitting(forty.subList(0, 2), ChatSize.rowsWide(2), ChatSize.rowsHigh(1), 15).getFirst().top() == 0);
         System.out.println(failures == 0 ? "ALL PASSED" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);

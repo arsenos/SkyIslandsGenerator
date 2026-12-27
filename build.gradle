@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.skyislands'
-version = '0.37.3'
+version = '0.37.4'
 
 java {
     toolchain {
