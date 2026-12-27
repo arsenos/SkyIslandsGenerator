@@ -9,3 +9,8 @@ Sam, Dec 27: tell the player to unbind Hytale's chat key instead, and let Enter 
 ## Checked
 - It compiles. No tests and no test copy (Sam: "no testing").
 - Not known until somebody tries it: whether the game gives Enter to our chat once Toggle Chat is unbound.
+
+## The chat fades to nothing (Sam, Dec 27)
+- 10 seconds after the last message the chat fades for 5 seconds and is then completely gone. Before, it stayed at 75% see-through.
+- A new message, or T, brings it back in full. Chat settings, Auto-hide Off, keeps it on the screen always.
+- The fade goes in 9 steps of about half a second (90% to 10%): the game can't fade a whole layer by itself.

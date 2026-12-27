@@ -249,7 +249,7 @@ public final class ChatWindow extends InteractiveCustomUIPage<ChatWindow.Data> {
             from = Math.max(0, lines.size() - MANY) - 1;
         }
         int wide = ChatSize.rowsWide(look.wide());
-        for (int i = from + 1; i < lines.size(); i++) ChatRows.add(cmd, rows++, ChatRows.row(lines.get(i), wide, look.font()), look.font(), look.dark(), false, Fr.isFrench(player));
+        for (int i = from + 1; i < lines.size(); i++) ChatRows.add(cmd, rows++, ChatRows.row(lines.get(i), wide, look.font()), look.font(), look.dark(), 0, Fr.isFrench(player));
         last = lines.isEmpty() ? null : lines.getLast();
     }
 

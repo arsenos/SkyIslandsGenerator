@@ -59,7 +59,7 @@ public final class ChatSettingsPage extends InteractiveCustomUIPage<ChatSettings
                 "#ReadLabel.Text", "Chats I read", "#ReadInfo.Text", "Click to turn on or off, as many as you like",
                 "#TalkLabel.Text", "I talk in", "#TalkInfo.Text", "Other chats: the gold button in the chat",
                 "#TextLabel.Text", "Text size", "#DarkLabel.Text", "Dark background", "#DarkInfo.Text", "How much you see through the chat",
-                "#AutoHideLabel.Text", "Auto-hide chat", "#AutoHideInfo.Text", "75% see-through, 10 seconds after a message", "#SoundLabel.Text", "Sound for a new Psst!",
+                "#AutoHideLabel.Text", "Auto-hide chat", "#AutoHideInfo.Text", "It fades away 10 seconds after a message", "#SoundLabel.Text", "Sound for a new Psst!",
                 "#Normal.Text", "Normal settings", "#EnterKey.Text", "Enter key", "#AutoHideOn.Text", "Yes", "#AutoHideOff.Text", "No", "#SoundOn.Text", "Yes", "#SoundOff.Text", "No");
         OpenPages.keys(cmd, events, player);
         for (ChatTab t : ChatTab.values()) {   // each key says what the player wants: one press may come twice
@@ -123,7 +123,7 @@ public final class ChatSettingsPage extends InteractiveCustomUIPage<ChatSettings
             case "lighter", "darker" -> d.chatDark = Math.clamp(ChatRows.Look.of(id).dark() + (a.equals("darker") ? 10 : -10), 0, 100);
             case "hide-on", "hide-off" -> {
                 d.chatFull = a.equals("hide-off");
-                said = d.chatFull ? "The chat always stays full." : "The chat goes see-through when nobody writes. A new message or T brings it back.";
+                said = d.chatFull ? "The chat always stays full." : "The chat fades away when nobody writes. A new message or T brings it back.";
             }
             case "sound-on", "sound-off" -> d.psstQuiet = a.equals("sound-off");
             case "normal" -> {

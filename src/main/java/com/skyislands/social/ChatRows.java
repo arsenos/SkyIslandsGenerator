@@ -48,10 +48,15 @@ final class ChatRows {
         return out;
     }
 
+    /** The end of the name of a .ui file for this step of the fade (ChatLine.fade). */
+    static String step(int fade) {
+        return fade == 0 ? "" : "Fade" + fade;
+    }
+
     /** Puts a message under the others in {@code #Rows}, as number {@code i}. */
-    static void add(@Nonnull UICommandBuilder cmd, int i, @Nonnull Row r, int font, int dark, boolean faint, boolean french) {
+    static void add(@Nonnull UICommandBuilder cmd, int i, @Nonnull Row r, int font, int dark, int fade, boolean french) {
         String at = "#Rows[" + i + "]";
-        cmd.append("#Rows", UI + "ChatRow" + font + (faint ? "Faint" : "") + ".ui");
+        cmd.append("#Rows", UI + "ChatRow" + font + step(fade) + ".ui");
         Anchor a = new Anchor();
         a.setHeight(Value.of(r.height));
         a.setBottom(Value.of(3));
@@ -69,7 +74,7 @@ final class ChatRows {
             cmd.setObject(at + " #Who.Anchor", place(r.words - 6 - r.who, 3, r.who, line));
         }
         cmd.set(at + " #Words.Text", r.line.text());
-        if (r.line.color() != null && !faint) cmd.set(at + " #Words.Style.TextColor", r.line.color());
+        if (r.line.color() != null && fade == 0) cmd.set(at + " #Words.Style.TextColor", r.line.color());
         Anchor w = new Anchor();
         w.setLeft(Value.of(r.words));
         w.setRight(Value.of(4));
