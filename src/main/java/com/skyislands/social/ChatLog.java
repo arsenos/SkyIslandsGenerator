@@ -16,8 +16,11 @@ public final class ChatLog {
     /** At most this many lines for each player. */
     static final int KEEP = 120;
 
-    /** One line. {@code tab} null: a message of the server or of a command, with nobody's name. */
-    public record Line(@Nullable ChatTab tab, @Nonnull String who, @Nonnull String text) {
+    /** One line. {@code tab} null: a message of the server or of a command, with nobody's name, and {@code color} its own color, if it has one. */
+    public record Line(@Nullable ChatTab tab, @Nonnull String who, @Nonnull String text, @Nullable String color) {
+        public Line(@Nullable ChatTab tab, @Nonnull String who, @Nonnull String text) {
+            this(tab, who, text, null);
+        }
     }
 
     private static final Map<UUID, Deque<Line>> LINES = new ConcurrentHashMap<>();
@@ -34,16 +37,14 @@ public final class ChatLog {
         }
     }
 
-    /** FR and EN show everything this player got, each line with its tag; the other tabs only their own lines. WORLD has the server's messages too. */
+    /** Everything this player got, the oldest first. What they see of it: {@link ChatRead#of}. */
     @Nonnull
-    public static List<Line> of(@Nonnull UUID reader, @Nonnull ChatTab tab) {
+    static List<Line> all(@Nonnull UUID reader) {
         Deque<Line> d = LINES.get(reader);
         if (d == null) return List.of();
-        List<Line> out = new ArrayList<>();
         synchronized (d) {
-            for (Line l : d) if (tab == ChatTab.FR || tab == ChatTab.EN || l.tab() == tab || tab == ChatTab.WORLD && l.tab() == null) out.add(l);
+            return new ArrayList<>(d);
         }
-        return out;
     }
 
     static void unread(@Nonnull UUID reader) {

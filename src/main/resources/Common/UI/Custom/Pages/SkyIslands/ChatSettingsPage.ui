@@ -1,0 +1,251 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// Pull #51 (Sam's drawing): everything about the chat: which ones you read, where you talk, its look and its sound (social/ChatSettingsPage). The parts between
+// [ and ] are written by tools/clockwork/ChatArt.java.
+// [styles
+@TabText = LabelStyle(FontName: "Secondary", FontSize: 13, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 7);
+@OffKey = ButtonStyle(Hovered: (Background: #8E8ACB(0.25)), Pressed: (Background: #04051A(0.35)), Sounds: $C.@ButtonSounds);
+@OnKey = ButtonStyle(Hovered: (Background: #F6E3A8(0.18)), Pressed: (Background: #04051A(0.35)), Sounds: $C.@ButtonSounds);
+@SayText = LabelStyle(FontName: "Secondary", FontSize: 13, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center, TextColor: #FFF3D0, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 7);
+@SayKey = TextButtonStyle(Default: (Background: #33258A, LabelStyle: @SayText), Hovered: (Background: #5A2FC8, LabelStyle: @SayText), Pressed: (Background: #04051A, LabelStyle: @SayText), Sounds: $C.@ButtonSounds);
+// styles]
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 820, Height: 870);
+  $S.@Frame {}
+
+  Group #Panel {
+    LayoutMode: Top;
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
+
+    Label #PageTitle { Anchor: (Height: 34); Text: "Chat settings"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 6); }
+    Label #Hint { Text: "Changes count right away."; Anchor: (Height: 44, Bottom: 4); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center, VerticalAlignment: Center); }
+    $S.@ThinRule { @Anchor = (Bottom: 8); }
+    Group {
+      Anchor: (Height: 98, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 98); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Label #ReadLabel { Anchor: (Left: 18, Width: 190, Top: 10, Height: 28); Text: "Chats I read"; Style: (...$S.@RowLabel, FontSize: 19); }
+      Label #ReadInfo { Anchor: (Left: 210, Right: 18, Top: 12, Height: 26); Text: "Click to turn on or off, as many as you like"; Style: (...$S.@HintLabel, FontSize: 15, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Left: 18, Right: 13, Top: 48, Height: 34);
+        // [tabs
+        Group #TabFr {
+          FlexWeight: 1;
+          Group #OffFrTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: #3F3A6E;
+            Group { Anchor: (Full: 2); Background: #191642; }
+            Group #OffGemFr { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C; } }
+            Label #OffTextFr { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "FR"; Style: (...@TabText, TextColor: #8782B8); }
+            Button #OffFr { Anchor: (Full: 0); Style: @OffKey; }
+          }
+          Group #OnFrTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: $S.@GoldLight;
+            Visible: false;
+            Group { Anchor: (Full: 2); Background: #33258A; }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #3F7BFF; }
+            Group #OnGemFr { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #A9C6FF; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #A9C6FF; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F7BFF; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #A9C6FF; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F7BFF; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F7BFF; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #A9C6FF; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F7BFF; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F7BFF; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #A9C6FF; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F7BFF; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F7BFF; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F7BFF; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #23489E; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #23489E; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #23489E; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #23489E; } }
+            Label #OnTextFr { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "FR"; Style: (...@TabText, TextColor: #FFFFFF); }
+            Button #OnFr { Anchor: (Full: 0); Style: @OnKey; }
+          }
+        }
+        Group #TabEn {
+          FlexWeight: 1;
+          Group #OffEnTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: #3F3A6E;
+            Group { Anchor: (Full: 2); Background: #191642; }
+            Group #OffGemEn { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C; } }
+            Label #OffTextEn { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "EN"; Style: (...@TabText, TextColor: #8782B8); }
+            Button #OffEn { Anchor: (Full: 0); Style: @OffKey; }
+          }
+          Group #OnEnTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: $S.@GoldLight;
+            Visible: false;
+            Group { Anchor: (Full: 2); Background: #33258A; }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #E8A92F; }
+            Group #OnGemEn { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #FFE39A; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #FFE39A; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #E8A92F; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #FFE39A; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #E8A92F; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #E8A92F; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #FFE39A; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #E8A92F; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #E8A92F; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #FFE39A; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #E8A92F; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #E8A92F; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #E8A92F; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #8A5312; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #8A5312; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #8A5312; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #8A5312; } }
+            Label #OnTextEn { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "EN"; Style: (...@TabText, TextColor: #FFFFFF); }
+            Button #OnEn { Anchor: (Full: 0); Style: @OnKey; }
+          }
+        }
+        Group #TabParty {
+          FlexWeight: 1;
+          Group #OffPartyTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: #3F3A6E;
+            Group { Anchor: (Full: 2); Background: #191642; }
+            Group #OffGemParty { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C; } }
+            Label #OffTextParty { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "PARTY"; Style: (...@TabText, TextColor: #8782B8); }
+            Button #OffParty { Anchor: (Full: 0); Style: @OffKey; }
+          }
+          Group #OnPartyTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: $S.@GoldLight;
+            Visible: false;
+            Group { Anchor: (Full: 2); Background: #33258A; }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #2FB6C4; }
+            Group #OnGemParty { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #9CF1F3; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #9CF1F3; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #2FB6C4; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #9CF1F3; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #2FB6C4; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #2FB6C4; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #9CF1F3; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #2FB6C4; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #2FB6C4; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #9CF1F3; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #2FB6C4; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #2FB6C4; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #2FB6C4; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #146B78; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #146B78; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #146B78; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #146B78; } }
+            Label #OnTextParty { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "PARTY"; Style: (...@TabText, TextColor: #FFFFFF); }
+            Button #OnParty { Anchor: (Full: 0); Style: @OnKey; }
+          }
+        }
+        Group #TabIsland {
+          FlexWeight: 1;
+          Group #OffIslandTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: #3F3A6E;
+            Group { Anchor: (Full: 2); Background: #191642; }
+            Group #OffGemIsland { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C; } }
+            Label #OffTextIsland { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "ISLAND"; Style: (...@TabText, TextColor: #8782B8); }
+            Button #OffIsland { Anchor: (Full: 0); Style: @OffKey; }
+          }
+          Group #OnIslandTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: $S.@GoldLight;
+            Visible: false;
+            Group { Anchor: (Full: 2); Background: #33258A; }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #3DAA5A; }
+            Group #OnGemIsland { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #A8F59A; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #A8F59A; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3DAA5A; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #A8F59A; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3DAA5A; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3DAA5A; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #A8F59A; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3DAA5A; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3DAA5A; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #A8F59A; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3DAA5A; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3DAA5A; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3DAA5A; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #1C6A35; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #1C6A35; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #1C6A35; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #1C6A35; } }
+            Label #OnTextIsland { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "ISLAND"; Style: (...@TabText, TextColor: #FFFFFF); }
+            Button #OnIsland { Anchor: (Full: 0); Style: @OnKey; }
+          }
+        }
+        Group #TabPsst {
+          FlexWeight: 1;
+          Group #OffPsstTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: #3F3A6E;
+            Group { Anchor: (Full: 2); Background: #191642; }
+            Group #OffGemPsst { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C; } }
+            Label #OffTextPsst { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "PSST!"; Style: (...@TabText, TextColor: #8782B8); }
+            Button #OffPsst { Anchor: (Full: 0); Style: @OffKey; }
+          }
+          Group #OnPsstTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: $S.@GoldLight;
+            Visible: false;
+            Group { Anchor: (Full: 2); Background: #33258A; }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #9B6BFF; }
+            Group #OnGemPsst { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #DCC8FF; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #DCC8FF; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #9B6BFF; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #DCC8FF; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #9B6BFF; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #9B6BFF; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #DCC8FF; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #9B6BFF; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #9B6BFF; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #DCC8FF; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #9B6BFF; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #9B6BFF; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #9B6BFF; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #4B2A9E; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #4B2A9E; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #4B2A9E; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #4B2A9E; } }
+            Label #OnTextPsst { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "PSST!"; Style: (...@TabText, TextColor: #FFFFFF); }
+            Button #OnPsst { Anchor: (Full: 0); Style: @OnKey; }
+          }
+        }
+        Group #TabWorld {
+          FlexWeight: 1;
+          Group #OffWorldTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: #3F3A6E;
+            Group { Anchor: (Full: 2); Background: #191642; }
+            Group #OffGemWorld { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C; } }
+            Label #OffTextWorld { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "WORLD"; Style: (...@TabText, TextColor: #8782B8); }
+            Button #OffWorld { Anchor: (Full: 0); Style: @OffKey; }
+          }
+          Group #OnWorldTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: $S.@GoldLight;
+            Visible: false;
+            Group { Anchor: (Full: 2); Background: #33258A; }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #E07B3A; }
+            Group #OnGemWorld { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #FFC79A; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #FFC79A; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #E07B3A; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #FFC79A; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #E07B3A; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #E07B3A; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #FFC79A; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #E07B3A; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #E07B3A; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #FFC79A; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #E07B3A; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #E07B3A; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #E07B3A; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #8A3F12; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #8A3F12; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #8A3F12; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #8A3F12; } }
+            Label #OnTextWorld { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "WORLD"; Style: (...@TabText, TextColor: #FFFFFF); }
+            Button #OnWorld { Anchor: (Full: 0); Style: @OnKey; }
+          }
+        }
+        Group #TabAdmin {
+          FlexWeight: 1;
+          Group #OffAdminTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: #3F3A6E;
+            Group { Anchor: (Full: 2); Background: #191642; }
+            Group #OffGemAdmin { Anchor: (Left: 9, Top: 12, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #5D5A94; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #3F3A6E; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #3F3A6E; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #5D5A94; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #3F3A6E; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #3F3A6E; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #26224C; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #26224C; } }
+            Label #OffTextAdmin { Anchor: (Left: 18, Right: 3, Top: 0, Height: 32); Text: "ADMIN"; Style: (...@TabText, TextColor: #8782B8); }
+            Button #OffAdmin { Anchor: (Full: 0); Style: @OffKey; }
+          }
+          Group #OnAdminTab {
+            Anchor: (Left: 0, Right: 5, Top: 0, Height: 34);
+            Background: $S.@GoldLight;
+            Visible: false;
+            Group { Anchor: (Full: 2); Background: #33258A; }
+            Group { Anchor: (Left: 2, Right: 2, Bottom: 2, Height: 5); Background: #C4703A; }
+            Group #OnGemAdmin { Anchor: (Left: 9, Top: 11, Width: 9, Height: 9); Group { Anchor: (Left: 4, Top: 0, Width: 1, Height: 2); Background: #F0A878; } Group { Anchor: (Left: 3, Top: 1, Width: 1, Height: 2); Background: #F0A878; } Group { Anchor: (Left: 5, Top: 1, Width: 1, Height: 5); Background: #C4703A; } Group { Anchor: (Left: 2, Top: 2, Width: 1, Height: 2); Background: #F0A878; } Group { Anchor: (Left: 4, Top: 2, Width: 1, Height: 5); Background: #C4703A; } Group { Anchor: (Left: 6, Top: 2, Width: 1, Height: 3); Background: #C4703A; } Group { Anchor: (Left: 1, Top: 3, Width: 1, Height: 2); Background: #F0A878; } Group { Anchor: (Left: 3, Top: 3, Width: 1, Height: 5); Background: #C4703A; } Group { Anchor: (Left: 7, Top: 3, Width: 1, Height: 2); Background: #C4703A; } Group { Anchor: (Left: 0, Top: 4, Width: 1, Height: 1); Background: #F0A878; } Group { Anchor: (Left: 2, Top: 4, Width: 1, Height: 3); Background: #C4703A; } Group { Anchor: (Left: 8, Top: 4, Width: 1, Height: 1); Background: #C4703A; } Group { Anchor: (Left: 1, Top: 5, Width: 1, Height: 1); Background: #C4703A; } Group { Anchor: (Left: 6, Top: 5, Width: 2, Height: 1); Background: #6E3A1E; } Group { Anchor: (Left: 5, Top: 6, Width: 2, Height: 1); Background: #6E3A1E; } Group { Anchor: (Left: 4, Top: 7, Width: 2, Height: 1); Background: #6E3A1E; } Group { Anchor: (Left: 4, Top: 8, Width: 1, Height: 1); Background: #6E3A1E; } }
+            Label #OnTextAdmin { Anchor: (Left: 18, Right: 3, Top: 0, Height: 29); Text: "ADMIN"; Style: (...@TabText, TextColor: #FFFFFF); }
+            Button #OnAdmin { Anchor: (Full: 0); Style: @OnKey; }
+          }
+        }
+        // tabs]
+      }
+    }
+    Group {
+      Anchor: (Height: 64, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Label #TalkLabel { Anchor: (Left: 18, Right: 380, Top: 8, Height: 26); Text: "I talk in"; Style: (...$S.@RowLabel, FontSize: 19); }
+      Label #TalkInfo { Anchor: (Left: 18, Right: 380, Top: 34, Height: 22); Text: "Other chats: the gold button in the chat"; Style: (...$S.@HintLabel, FontSize: 15, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+      $S.@SmallCopperKey #TalkFr { @Text = "French"; @Anchor = (Right: 190, Top: 9, Width: 170); }
+      $S.@SmallGoldKey #TalkFrOn { @Text = "French"; @Anchor = (Right: 190, Top: 9, Width: 170); Visible: false; }
+      $S.@SmallCopperKey #TalkEn { @Text = "English"; @Anchor = (Right: 12, Top: 9, Width: 170); }
+      $S.@SmallGoldKey #TalkEnOn { @Text = "English"; @Anchor = (Right: 12, Top: 9, Width: 170); Visible: false; }
+    }
+    Group {
+      Anchor: (Height: 64, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Label #TextLabel { Anchor: (Left: 18, Width: 240, Top: 9, Height: 46); Text: "Text size"; Style: (...$S.@RowLabel, FontSize: 19); }
+      Group {
+        LayoutMode: Right;
+        Anchor: (Left: 260, Right: 12, Top: 9, Height: 46);
+        $S.@SmallOffKey #TextSmall { @Text = "Small"; @Anchor = (Width: 150, Left: 8); }
+        $S.@SmallGoldKey #TextSmallOn { @Text = "Small"; @Anchor = (Width: 150, Left: 8); Visible: false; }
+        $S.@SmallOffKey #TextNormal { @Text = "Normal"; @Anchor = (Width: 150, Left: 8); }
+        $S.@SmallGoldKey #TextNormalOn { @Text = "Normal"; @Anchor = (Width: 150, Left: 8); Visible: false; }
+        $S.@SmallOffKey #TextBig { @Text = "Big"; @Anchor = (Width: 150, Left: 8); }
+        $S.@SmallGoldKey #TextBigOn { @Text = "Big"; @Anchor = (Width: 150, Left: 8); Visible: false; }
+      }
+    }
+    Group {
+      Anchor: (Height: 64, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Label #DarkLabel { Anchor: (Left: 18, Right: 330, Top: 8, Height: 26); Text: "Dark background"; Style: (...$S.@RowLabel, FontSize: 19); }
+      Label #DarkInfo { Anchor: (Left: 18, Right: 330, Top: 34, Height: 22); Text: "How much you see through the chat"; Style: (...$S.@HintLabel, FontSize: 15, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+      $S.@StepOffKey #Lighter { @Text = "-"; @Anchor = (Right: 168, Top: 9, Width: 48); }
+      Label #DarkValue { Anchor: (Right: 64, Width: 100, Top: 9, Height: 46); Text: "70%"; Style: (...$S.@RowLabel, FontSize: 19, HorizontalAlignment: Center); }
+      $S.@StepOffKey #Darker { @Text = "+"; @Anchor = (Right: 12, Top: 9, Width: 48); }
+    }
+    Group {
+      Anchor: (Height: 64, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Label #QuietLabel { Anchor: (Left: 18, Right: 330, Top: 8, Height: 26); Text: "Hide the quiet chat"; Style: (...$S.@RowLabel, FontSize: 19); }
+      Label #QuietInfo { Anchor: (Left: 18, Right: 330, Top: 34, Height: 22); Text: "It comes back when somebody writes"; Style: (...$S.@HintLabel, FontSize: 15, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+      $S.@SmallGreenKey #QuietOn { @Text = "On"; @Anchor = (Right: 12, Top: 9, Width: 170); Visible: false; }
+      $S.@SmallOffKey #QuietOff { @Text = "Off"; @Anchor = (Right: 12, Top: 9, Width: 170); }
+    }
+    Group {
+      Anchor: (Height: 64, Bottom: 6);
+      Group { Anchor: (Left: 0, Right: 0, Top: 0, Height: 64); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+      Label #SoundLabel { Anchor: (Left: 18, Width: 400, Top: 9, Height: 46); Text: "Sound for a new Psst!"; Style: (...$S.@RowLabel, FontSize: 19); }
+      $S.@SmallGreenKey #SoundOn { @Text = "On"; @Anchor = (Right: 12, Top: 9, Width: 170); Visible: false; }
+      $S.@SmallOffKey #SoundOff { @Text = "Off"; @Anchor = (Right: 12, Top: 9, Width: 170); }
+    }
+    Group { FlexWeight: 1; }
+    Label #StatusText { Anchor: (Height: 28, Top: 4); Style: (...$S.@HintLabel, TextColor: $S.@Title, HorizontalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 60, Top: 4);
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 150, Right: 8); }
+      $S.@TealKey #Menu { @Text = "Menu"; @Anchor = (Width: 150, Right: 8); }
+      $S.@CopperKey #Normal { @Text = "Normal settings"; @Anchor = (Width: 250, Right: 8); }
+      Group { FlexWeight: 1; }
+    }
+  }
+
+  $S.@CloseKey #X {}
+  $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignSettings.png"; }
+}

@@ -212,6 +212,20 @@ public final class ChatChannels {
         set(id, channel, true);
     }
 
+    /** Pull #51: out of the other chats, back to the French or English one this player talked in before. */
+    static void home(@Nonnull UUID id) {
+        Chat.forget(id);
+    }
+
+    /** Pull #51: "Normal settings": both chats on, and they talk in the one of their language. */
+    static void normal(@Nonnull UUID id) {
+        ASKED.remove(id);
+        TALKS.remove(id);
+        Chat.forget(id);
+        set(id, Lang.EN, true);
+        set(id, Lang.FR, true);
+    }
+
     /** Pull #21: /en hello: only this line goes there, nothing switches. */
     static void sendOnce(@Nonnull PlayerRef p, @Nonnull String channel, @Nonnull String raw) {
         String text = com.skyislands.moderation.ChatFilter.checkedLine(p, raw);

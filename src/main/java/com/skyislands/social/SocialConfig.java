@@ -95,8 +95,7 @@ public final class SocialConfig {
     public boolean cardPictures = true;
 
     /**
-     * Pull #22, on since Pull #38: under the chat box, which chat you talk in. Since Pull #49 a row of tabs that is always there, and a line that goes away
-     * with the chat. Left and Bottom are the place of both together (the chat box is 48 from the left; its lower edge is 256 from the bottom or higher).
+     * Pull #22, on since Pull #38: our chat on the screen. Since Pull #51 it's the whole chat, in place of Hytale's; false is the same as chatMode "normal".
      */
     public boolean chatLineOnScreen = true;
     /** Pull #25: small messages in the corner of the screen (vote, achievement, sale...); false = in the chat, as before. */
@@ -107,8 +106,13 @@ public final class SocialConfig {
     public boolean mapMarkers = true;
     /** Pull #45: small key hints at the bottom right that change with what a player is doing (each player can turn theirs off); false = Hytale's own list. */
     public boolean actionPrompts = true;
-    public int chatLineLeft = 48;
-    public int chatLineBottom = 176;
+    /** Pull #51: whose chat box everybody gets: "ours", "hytale" or "normal" (/iadmin chat, {@link ChatMode}). */
+    public String chatMode = "ours";
+    /** Pull #51: where the gold frame of our chat stands: from the left, from the bottom, and from the bottom when people write in Hytale's box under it. */
+    public int chatLeft = 40, chatBottom = 90, chatBottomAboveHytale = 300;
+    /** Pull #51: the sound of a new private message (a sound of Hytale's; "" = none), and how loud, 0 to 2. */
+    public String psstSound = "SFX_Player_Pickup_Item";
+    public double psstSoundVolume = 1.0;
 
     public boolean borderSparkles = true;
     /** Pull #30: walls of light around an island for "Show my border", and small gold cubes near its edge; false = sparks only. */
@@ -214,10 +218,8 @@ public final class SocialConfig {
                 c.chatLineOnScreen = true;   // Pull #38: Sam wants to see it; once, so false stays false after this
                 c.version = 38;
             }
-            if (c.version < 49) {
-                if (c.chatLineBottom == 228) c.chatLineBottom = 176;   // Pull #49: lower (Sam); a place set by hand is kept
-                c.version = 49;
-            }
+            if (c.chatMode == null) c.chatMode = "ours";
+            if (c.psstSound == null) c.psstSound = "";
             c.afkTagMinutes = Math.max(1, c.afkTagMinutes);
             c.tipMinutes = Math.max(1, c.tipMinutes);
             c.dailyRestartHour = Math.floorMod(c.dailyRestartHour, 24);

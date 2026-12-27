@@ -77,8 +77,14 @@ public final class SocialStore {
         public com.skyislands.music.MusicChoice music;
         /** Pull #49: the chat box goes off the screen when nothing was said for a while. Off until they turn it on. */
         public boolean chatFades;
-        /** Pull #49: how big they dragged the chat window, 0 (compact) to 100. */
-        public int chatSize;
+        /** Pull #51: the chat as they set it up: which of the five widths and heights (0 to 4), the size of its letters (0 to 2) and how dark it is behind them, in percent. null = as it comes. */
+        public Integer chatWide, chatHigh, chatText, chatDark;
+        /** Pull #51: the tabs they turned off (names of ChatTab; FR and EN are in chat-channels.json). */
+        public Set<String> chatsOff = new LinkedHashSet<>();
+        /** Pull #51: no sound for a new private message. */
+        public boolean psstQuiet;
+        /** Pull #51: they opened Chat settings before, so the gear needs no hint anymore. */
+        public boolean chatGearKnown;
         /** Pull #45: this player turned the key hints at the bottom right off. */
         public boolean promptsOff;
     }

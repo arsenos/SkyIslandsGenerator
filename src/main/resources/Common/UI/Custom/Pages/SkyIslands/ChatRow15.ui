@@ -1,0 +1,11 @@
+// Written by tools/clockwork/ChatArt.java (Pull #51): change it there, not here.
+$S = "SkyStyle.ui";
+Group {
+  Anchor: (Height: 27, Bottom: 3);
+  Group #Back1 { Anchor: (Full: 0); Background: #1E1E5C(0.25); Visible: false; }
+  Group #Back2 { Anchor: (Full: 0); Background: #1E1E5C(0.5); Visible: false; }
+  Group #Back3 { Anchor: (Full: 0); Background: #1E1E5C(0.8); Visible: false; }
+  Label #Tag { Anchor: (Left: 8, Width: 70, Top: 3, Height: 21); Style: LabelStyle(FontSize: 15, RenderBold: true, VerticalAlignment: Center, TextColor: #FFFFFF, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+  Label #Who { Anchor: (Left: 70, Width: 100, Top: 3, Height: 21); Style: LabelStyle(FontSize: 15, TextColor: $S.@Title, RenderBold: true, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 8); }
+  Label #Words { Anchor: (Left: 8, Right: 6, Top: 3, Bottom: 0); Style: LabelStyle(FontSize: 15, TextColor: $S.@Name, Wrap: true); }
+}
