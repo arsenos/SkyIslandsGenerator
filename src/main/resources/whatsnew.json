@@ -1,6 +1,7 @@
 {
-  "version": "0.37.5",
+  "version": "0.38.0",
   "en": [
+    "Two music menus: pick your island's first song and playlist for your visitors, and the songs you hear yourself everywhere else (/i music).",
     "The boat ride of the arrival is smoother, and you land on the plaza right after your jump. The World chat is always on.",
     "The chat keeps its frame when you join, and shows the older message at the top too.",
     "The messages in the chat no longer jump when you open it.",
@@ -13,6 +14,7 @@
     "The chat fades away 6 seconds after the last message, until it's gone. A new message or T brings it back. You can switch that off."
   ],
   "fr": [
+    "Deux menus de musique : choisis la première chanson et la liste de ton île pour tes visiteurs, et les chansons que tu entends partout ailleurs (/i music).",
     "Le voyage en bateau de l'arrivée est plus fluide, et tu atterris sur la place juste après ton saut. Le chat Monde est toujours activé.",
     "Le chat garde son cadre quand tu arrives, et montre aussi le message plus ancien en haut.",
     "Les messages du chat ne sautent plus quand tu l'ouvres.",

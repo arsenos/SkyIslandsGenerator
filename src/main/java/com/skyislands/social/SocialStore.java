@@ -96,8 +96,10 @@ public final class SocialStore {
         public double[] landing;
         /** Newest first: "epochMillis|uuid|name". At most {@link Visits#LOG_SIZE}. */
         public List<String> visitors = new ArrayList<>();
-        /** Pull #39: the song everybody on this island hears (music/Songs), or "". */
+        /** Pull #39: the song of this island (music/Songs), or "". Pull #57: visitors hear it first, once. */
         public String song = "";
+        /** Pull #57: the songs that follow it, picked by the owner. Null = never touched. */
+        public com.skyislands.music.MusicChoice playlist;
     }
 
     private static Path playersFile;

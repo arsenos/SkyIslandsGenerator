@@ -936,11 +936,11 @@
      "icon": "🎵",
      "en": {
       "name": "Island music",
-      "text": "`/i music`: pick the song of your island for everybody there, and switch each song on or off just for you. Ours are on the left, Hytale's on the right."
+      "text": "`/i music` on your island: pick the first song visitors hear and the playlist that follows. Anywhere else: pick the songs you hear yourself while you play."
      },
      "fr": {
       "name": "Musique de l'île",
-      "text": "`/i music` : choisis la chanson de ton île pour tout le monde, et active ou coupe chaque chanson juste pour toi. Les nôtres à gauche, celles de Hytale à droite."
+      "text": "`/i music` sur ton île : choisis la première chanson que les visiteurs entendent et la liste qui suit. Ailleurs : choisis les chansons que tu entends toi-même en jouant."
      },
      "since": "0.30.0",
      "state": "ok"

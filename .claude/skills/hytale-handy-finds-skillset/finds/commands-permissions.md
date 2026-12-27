@@ -30,3 +30,4 @@
 - The console garbles é è à, so test accents outside it (`FrenchCommandsTest`). **[server]**
 
 - **A command is locked the moment it is added to another one** (`addSubCommand`, `addUsageVariant` set `hasBeenRegistered` on it): `requireNoPermission`, `requirePermission` and `addSubCommand` throw on it after that. Pull #49 lost 17 whole commands that way (/i, /island, /iadmin, /market...). Set permissions before adding, or see `command/OwnCommands.open`. After a start, `Could not register` in the server log must be 0. **[ran]** on the test copy (Pull #52)
+- **LuckPerms and op** [jar, LuckPerms 5.5.96]: LuckPerms answers in place of Hytale's own permissions. `op add` then only puts the player in `hytale:Admin` in memory (`permissions.json` doesn't change), and that group no longer holds `*`: our `skyislands.admin` stays off. Give it by hand: `lp user <name> permission set skyislands.admin true`.

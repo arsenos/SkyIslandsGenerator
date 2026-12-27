@@ -30,6 +30,12 @@ final class Turns {
     private Track playing;
     private long until = Long.MIN_VALUE;
     private long quiet = QUIET;
+    /** Pull #57: back on the same island this soon is the same visit: its first song doesn't come again. */
+    static final long SAME_VISIT = 60_000;
+    private String here = "", before = "";
+    private long leftAt;
+    /** The first song of this island still has to come. */
+    private boolean due;
 
     Turns() {
         this(java.util.concurrent.ThreadLocalRandom.current());
@@ -40,13 +46,20 @@ final class Turns {
     }
 
     /**
-     * What to hear now, or null for quiet. {@code pool}: every song that may come. {@code atOnce}: the pool is the song somebody picked for this
-     * island, so it doesn't wait when it's new here.
+     * What to hear now, or null for quiet. {@code pool}: every song that may come. Pull #57 (Sam): {@code first} is the song an island starts with: it
+     * plays at once and once per visit, then the pool goes on at random. {@code place}: the island's id, or "" away from islands.
      */
     @Nullable
-    Track now(@Nonnull List<Track> pool, boolean atOnce, long time) {
+    Track now(@Nonnull List<Track> pool, @Nullable Track first, @Nonnull String place, long time) {
+        if (!place.equals(here)) {
+            due = !place.isEmpty() && !(place.equals(before) && time - leftAt < SAME_VISIT);
+            before = here;
+            leftAt = time;
+            here = place;
+        }
+        boolean atOnce = due && first != null;
         if (until == Long.MIN_VALUE) until = time + (atOnce ? 0 : FIRST_WAIT);
-        if (playing != null && !pool.contains(playing)) {   // switched off, another place, or another song picked: it fades away
+        if (playing != null && !playing.equals(first) && (atOnce || !pool.contains(playing))) {   // switched off, another place, or another first song: it fades away
             playing = null;
             until = time + (atOnce ? 0 : FADE + FIRST_WAIT);
         } else if (playing != null && time >= until) {
@@ -54,14 +67,19 @@ final class Turns {
             until = time + quiet;
             quiet = Math.min(MOST_QUIET, quiet + QUIET);
         }
-        if (playing != null) return playing;
-        if (atOnce && pool.size() == 1 && !pool.get(0).id().equals(lately.peekLast())) until = Math.min(until, time);   // Play was pressed during the quiet
-        if (pool.isEmpty()) {
+        if (playing != null) {
+            if (atOnce) due = false;   // it was playing already
+            return playing;
+        }
+        if (atOnce) {
+            until = time;   // also during the quiet
+        } else if (pool.isEmpty()) {
             until = Math.min(until, time + FIRST_WAIT);   // one that's switched on starts soon
             return null;
         }
         if (time < until) return null;
-        playing = pick(pool);
+        playing = atOnce ? first : pick(pool);
+        due = false;
         lately.remove(playing.id());
         lately.addLast(playing.id());
         while (lately.size() > NOT_AGAIN) lately.removeFirst();
@@ -80,8 +98,9 @@ final class Turns {
         return left.get(dice.nextInt(left.size()));
     }
 
-    /** Pressed Play on this very song again, or on another: it starts from its beginning. */
+    /** The owner picked another first song: it starts now, also for who is there already. */
     void again() {
+        due = true;
         playing = null;
         lately.clear();
         until = Long.MIN_VALUE;
