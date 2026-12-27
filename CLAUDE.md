@@ -7,7 +7,8 @@ Sky Islands is a Hytale server mod (Java, built in IntelliJ with Gradle) for Sam
 Builds and tests happen on Sam's PC.
 
 ## Where it stands
-- Pull #49, version 0.35.0 (Dec 27, 2026, branch pull-49, not merged): seven chat tabs, a chat window, private messages, the arrival film, only our own music, the I key for everybody. Built and tested without the game. The new boat model isn't in it yet. See `PULL-49-REPORT.md`.
+- Pull #50, version 0.36.0 (Dec 27, 2026, branch pull-50, not merged): the new arrival boat (`Sky_Ship`), and the film fitted to it; `/iadmin arrival oldboat` brings the old one back. Built and tested without the game. See `PULL-50-REPORT.md`.
+- Pull #49, version 0.35.0 (Dec 27, 2026, branch pull-49, merged): seven chat tabs, a chat window, private messages, the arrival film, only our own music, the I key for everybody. Built and tested without the game. See `PULL-49-REPORT.md`.
 - Pull #48, version 0.34.3 (Dec 26, 2026, branch pull-48, merged, on Sam's server): three more lines of `/testlist` corrected; `ChecklistTest` fails on a command that does not exist. See `PULL-48-REPORT.md`. No planned pull left: the next one comes from Sam's list.
 - Pull #47, version 0.34.2 (Dec 26, 2026, branch pull-47, merged, on Sam's server): the same repair for the visitor switches, the chest ticks and the Island music page. See `PULL-47-REPORT.md`.
 - Pull #46, version 0.34.1 (Dec 26, 2026, branch pull-46, merged, on Sam's server): "bug" in place of "bogue" in every French text (Sam's word), saved board and rules lines too, and the two chat keys in My settings no longer jump back. See `PULL-46-REPORT.md`.

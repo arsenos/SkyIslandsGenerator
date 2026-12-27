@@ -731,6 +731,8 @@
        ["/iadmin arrival status", "Shows whether it's on.", "Montre si elle est active."],
        ["/iadmin arrival test", "Starts the ride for you.", "Lance le voyage pour toi."],
        ["/iadmin arrival page", "Opens only the welcome page.", "Ouvre seulement la page d'accueil."],
+       ["/iadmin arrival oldboat", "Brings the old boat back.", "Remet l'ancien bateau."],
+       ["/iadmin arrival newboat", "Flies the new boat again.", "Remet le nouveau bateau."],
        ["/iadmin arrival reload", "Reads its settings again.", "Relit ses réglages."]]},
     {"in": "atests", "name": "/iadmin testisland", "who": "admin",
      "en": ["Build a random island to look at", "One biome, near the place you type."],

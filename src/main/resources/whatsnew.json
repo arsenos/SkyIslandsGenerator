@@ -1,9 +1,10 @@
 {
-  "version": "0.35.0",
+  "version": "0.36.0",
   "en": [
     "The chat has tabs: FR, EN, PARTY, ISLAND, PSST!, WORLD. Press the right Alt key, or type /chatbox, to open the chat window: click a tab, write, and drag the gear to make it bigger.",
     "Private messages: /dm, a name and your message. /psst, /whisper, /mp, /chut and more do the same. They have their own tab, PSST!",
     "Your arrival is now a film: one long shot over the islands, beside your boat, and down to the plaza. Type /welcome to see it again.",
+    "A new arrival boat: two big sails, wings, lanterns, turning gears, and a purple crystal that holds it in the sky.",
     "The songs made for The Floating Isles now play all over the sky, in a random order with some quiet in between. Hytale's own songs only play if you switch them on.",
     "A new music menu: /i music shows our songs on the left and Hytale's on the right. Switch each one on or off, just for you.",
     "My settings has a music slider, Mute, a switch for Hytale's music, and Hide the quiet chat.",
@@ -13,6 +14,7 @@
     "Le chat a des onglets : FR, EN, PARTY, ISLAND, PSST!, WORLD. Appuie sur la touche Alt de droite, ou tape /chatbox, pour ouvrir la fenêtre du chat : clique un onglet, écris, et glisse l'engrenage pour l'agrandir.",
     "Messages privés : /dm, un nom et ton message. /psst, /whisper, /mp, /chut et d'autres font pareil. Ils ont leur onglet : PSST!",
     "Ton arrivée est maintenant un film : un seul long plan au-dessus des îles, à côté de ton bateau, puis jusqu'à la place. Tape /welcome pour le revoir.",
+    "Un nouveau bateau d'arrivée : deux grandes voiles, des ailes, des lanternes, des engrenages qui tournent, et un cristal violet qui le tient dans le ciel.",
     "Les chansons faites pour The Floating Isles jouent maintenant partout dans le ciel, au hasard, avec un peu de calme entre elles. Celles de Hytale jouent seulement si tu les actives.",
     "Un nouveau menu de musique : /i music montre nos chansons à gauche et celles de Hytale à droite. Active ou coupe chacune, juste pour toi.",
     "Mes réglages a une glissière pour la musique, un bouton pour couper le son, un choix pour la musique de Hytale, et Cacher le chat calme.",

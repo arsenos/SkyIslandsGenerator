@@ -31,8 +31,10 @@ public final class ArrivalConfig {
     /** How high above the Starter Lobby plaza the boat stops before the player jumps, in blocks (5-60). */
     public double height = 20;
 
-    /** NPC role of the boat. If it's missing on the server the arrival falls back to plaza + Welcome page. */
-    public String boatRole = "Sky_Boat";
+    /** Pull #50: the boat with wings and lanterns, and the one from before it (/iadmin arrival oldboat). */
+    static final String NEW_BOAT = "Sky_Ship", OLD_BOAT = "Sky_Boat";
+    /** NPC role of the boat. If it's missing on the server the old boat comes; without that one too, plaza + Welcome page. */
+    public String boatRole = NEW_BOAT;
     /** Absolute entity scale of the boat (Pull #14: back to 6; at 24 the model came apart in the sky). */
     public double boatScale = 6;
     /** Batch of the last default change applied to this file (13 = the 4x boat, 14 = back to normal size). */
@@ -92,7 +94,7 @@ public final class ArrivalConfig {
         }
         if (c == null) {
             c = new ArrivalConfig();
-            c.version = 49;
+            c.version = 50;
         }
         if (c.version < 13) {
             // batch 13 (item 16): the arrival boat is four times bigger (Sam); a scale set by hand is kept
@@ -110,17 +112,27 @@ public final class ArrivalConfig {
             if (c.startDistance == 170) c.startDistance = 380;
             c.version = 49;
         }
-        if (c.boatRole == null) c.boatRole = "Sky_Boat";
+        if (c.version < 50) {
+            // Pull #50 (Sam's new boat); another boat set by hand is kept
+            if (OLD_BOAT.equals(c.boatRole)) c.boatRole = NEW_BOAT;
+            c.version = 50;
+        }
+        if (c.boatRole == null) c.boatRole = NEW_BOAT;
         if (c.landingParticle == null) c.landingParticle = "";
         if (c.landingSound == null) c.landingSound = "";
+        c.save(file);
+        return c;
+    }
+
+    /** Writes every key. */
+    void save(@Nonnull Path file) {
         try {
             Files.createDirectories(file.getParent());
             Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-            Files.writeString(tmp, new GsonBuilder().setPrettyPrinting().create().toJson(c), StandardCharsets.UTF_8);
+            Files.writeString(tmp, new GsonBuilder().setPrettyPrinting().create().toJson(this), StandardCharsets.UTF_8);
             Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not write " + file.getFileName());
         }
-        return c;
     }
 }

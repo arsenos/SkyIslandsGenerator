@@ -23,6 +23,8 @@ public final class BoatShot {
     /** The view starts, and it's fully there, in seconds. Between two views the camera swings. */
     static final double[][] VIEWS = {{0, 3}, {5, 6.4}, {10.4, 13.6}, {15.6, 17.2}, {19.6, 22.8}, {24, 99}};
     static final double HANG = 1.0;
+    /** Pull #50: over the shoulder, degrees from the bow: far enough aside to see past the sail and the lanterns at the back of the new boat. */
+    private static final double SHOULDER = 148;
     /** After the jump: about how fast they fall (blocks per second, per second), and how long the camera goes on. */
     private static final double FALL = 25, AFTER = 4;
 
@@ -104,8 +106,8 @@ public final class BoatShot {
             case 0 -> new View(   // the whole world: high behind the boat, slowly down
                     new double[]{from[0] + bx * (62 - 3 * s) - bz * 24, from[1] + 46 - 4 * s, from[2] + bz * (62 - 3 * s) + bx * 24},
                     new double[]{from[0] + (t.land[0] - from[0]) * 0.35, from[1] + (t.land[1] - from[1]) * 0.35, from[2] + (t.land[2] - from[2]) * 0.35});
-            case 1 -> beside(b, h, side(t, b, h) * 100, 19, 5, 4);
-            case 2 -> shoulder(b, h, side(t, b, h) * 160, 1);
+            case 1 -> beside(b, h, side(t, b, h) * 100, 22, 5, 4.5);
+            case 2 -> shoulder(b, h, side(t, b, h) * SHOULDER, 1);
             case 3 -> new View(   // the lobby from above
                     new double[]{t.land[0] + bx * 175, Math.max(t.stopY + 60, t.land[1] + 125), t.land[2] + bz * 175},
                     new double[]{t.land[0] + bx * 25, t.land[1], t.land[2] + bz * 25});
@@ -134,9 +136,9 @@ public final class BoatShot {
     private static View round(Trip t, double at, double p, double s) {
         double[] b = t.boat.at(at), h = t.boat.heading(at);
         double side = side(t, b, h);
-        View a = beside(b, h, side * (100 - 300 * p), 19 - 4 * Math.sin(Math.PI * p) - 9.5 * p, 5 + 1.5 * p, 4);
+        View a = beside(b, h, side * (100 - (460 - SHOULDER) * p), 22 - 4 * Math.sin(Math.PI * p) - 10.5 * p, 5 + 1.5 * p, 4.5);
         double q = Math.max(0, p * 2 - 1);
-        return swing(a, new View(a.eye, shoulder(b, h, side * 160, 1).look), q * q * (3 - 2 * q));
+        return swing(a, new View(a.eye, shoulder(b, h, side * SHOULDER, 1).look), q * q * (3 - 2 * q));
     }
 
     /** {@code angle}: degrees from where the bow points. */
@@ -146,7 +148,7 @@ public final class BoatShot {
     }
 
     private static View shoulder(double[] b, double[] h, double angle, double p) {
-        View v = beside(b, h, angle, 9.5, 6.5, 3);
+        View v = beside(b, h, angle, 11.5, 6.5, 3);
         return new View(v.eye, new double[]{b[0] + h[0] * 45 * p, b[1] - 8 * p, b[2] + h[1] * 45 * p});
     }
 

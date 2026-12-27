@@ -10,3 +10,5 @@
 - **A model or picture made at the start:** `CommonAssetModule.addCommonAsset(pack, asset, false)` before anyone joins; it then comes with the login. **[jar]**
 - An entity that only shows a model needs Transform, HeadRotation, UUID, ModelComponent, BoundingBox and NetworkId. **[jar]**
 - A big crystal block needs a whole block under it, else it breaks. **[jar]**
+- **A box face longer than its field in the picture is see-through there.** Blender drawings show it black or not at all. `ShipTest` counts such faces and faces in the same plane (those flicker): run it on every new model. **[ran]**
+- A part that turns needs a node of its own around it (type `none`), and one more around that when it doesn't face front. The animation names the inner one. **[ran]** on the balloon
