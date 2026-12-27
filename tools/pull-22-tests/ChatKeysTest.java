@@ -3,7 +3,7 @@ package com.skyislands.social;
 import java.nio.file.*;
 import java.util.*;
 
-/** Pull #46: the English and French chat keys of My settings: a press counts once, however often the game sends it. */
+/** Pull #46: the English and French chats: a press counts once, however often the game sends it. Pull #51: the keys of the chat and of Chat settings. */
 public class ChatKeysTest {
 
     static int failures;
@@ -67,13 +67,18 @@ public class ChatKeysTest {
         ChatChannels.load(f);
         check("still so after a restart", state(p).equals("EN "));
 
-        String page = Files.readString(Path.of("src/main/java/com/skyislands/social/MySettingsPage.java"));
-        String build = page.substring(page.indexOf("public void build("), page.indexOf("/** Which keys show."));
-        check("the page binds its keys in build, and nowhere else", build.contains("bind(events, keys[i]") && !page.replace(build, "").contains("bind(events,") && !page.contains("sendUpdate(cmd, events"));
-        String ui = Files.readString(Path.of("src/main/resources/Common/UI/Custom/Pages/SkyIslands/MySettingsPage.ui"));
-        boolean all = true;
-        for (String id : new String[]{"#ChatEn", "#ChatEnOff", "#ChatFr", "#ChatFrOff"}) all &= ui.contains(id + " {") && build.contains("\"" + id + "\", \"chat-" + (id.contains("En") ? "en" : "fr") + (id.endsWith("Off") ? "-on\"" : "-off\""));
-        check("the green keys turn off, the gray ones turn on", all);
+        // Pull #51: the tabs of the chat and of Chat settings, and the two switches there
+        for (String file : new String[]{"ChatWindow", "ChatSettingsPage"}) {
+            String page = Files.readString(Path.of("src/main/java/com/skyislands/social/" + file + ".java"));
+            String build = page.substring(page.indexOf("public void build("), page.indexOf("private void fill("));
+            check(file + " binds its keys in build, and nowhere else", build.contains("bind(events, ") == file.equals("ChatSettingsPage") && !page.contains("sendUpdate(cmd, events") && page.indexOf("events, ", page.indexOf("private void fill(")) < 0);
+            check(file + ": the tabs that are on turn off, the others turn on", build.contains("\"#Off\" + t.id(), \"on-\" + t.name()") && build.contains("\"#On\" + t.id(), \"off-\" + t.name()"));
+        }
+        String set = Files.readString(Path.of("src/main/java/com/skyislands/social/ChatSettingsPage.java"));
+        check("the green keys turn off, the gray ones turn on", set.contains("\"#AutoHideOn\", \"hide-off\", \"#AutoHideOff\", \"hide-on\", \"#SoundOn\", \"sound-off\", \"#SoundOff\", \"sound-on\""));
+        String keys = Files.readString(Path.of("src/main/java/com/skyislands/social/ChatKeys.java"));
+        Path in = Path.of("src/main/resources/Server/InputActions");
+        check("Enter and the key beside it open the chat, right Alt is gone", keys.contains("\"SkyIslands_Chat_Enter\"") && Files.readString(in.resolve("SkyIslands_Chat_Enter.json")).contains("\"Return\"") && Files.readString(in.resolve("SkyIslands_Chat_Mouse.json")).contains("\"Backslash\"") && !Files.exists(in.resolve("SkyIslands_Chat.json")));
         System.out.println(failures == 0 ? "ALL PASSED" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }
