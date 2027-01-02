@@ -343,11 +343,11 @@
      "icon": "⏳",
      "en": {
       "name": "Size and wait",
-      "text": "One island each, up to 800 blocks wide. Higher ranks can go up to 1400. After making one, you wait 5 to 10 minutes before the next."
+      "text": "One island each, up to 800 blocks wide. Higher ranks can go up to 1400, and a Founder gets 400 more. After making one, you wait 5 to 10 minutes before the next."
      },
      "fr": {
       "name": "Taille et attente",
-      "text": "Une île chacun, jusqu'à 800 blocs de large. Les meilleurs rangs vont jusqu'à 1400. Après en avoir créé une, tu attends 5 à 10 minutes avant la prochaine."
+      "text": "Une île chacun, jusqu'à 800 blocs de large. Les meilleurs rangs vont jusqu'à 1400, et un Fondateur reçoit 400 de plus. Après en avoir créé une, tu attends 5 à 10 minutes avant la prochaine."
      },
      "state": "ok"
     },
@@ -1081,7 +1081,7 @@
       "name": "Courants de vent",
       "text": "Le vent entre les îles voisines pousse ton planeur."
      },
-     "state": "ok"
+     "state": "off"
     },
     {
      "icon": "📍",
@@ -1108,6 +1108,19 @@
      },
      "state": "ok",
      "since": "0.19.0"
+    },
+    {
+     "icon": "🦇",
+     "en": {
+      "name": "Flying mounts",
+      "text": "Six mounts that fly: a ghost, a bat, a kite, a balloon, a pirate boat and a whale. Open them with `/mount`. Your first one is a gift, and a friend can ride along."
+     },
+     "fr": {
+      "name": "Montures volantes",
+      "text": "Six montures qui volent : un fantôme, une chauve-souris, un cerf-volant, un ballon, un bateau pirate et une baleine. Ouvre-les avec `/mount`. La première est un cadeau, et un ami peut monter avec toi."
+     },
+     "state": "ok",
+     "since": "0.41.0"
     }
    ]
   },
@@ -1490,6 +1503,19 @@
      },
      "state": "ok",
      "since": "0.19.0"
+    },
+    {
+     "icon": "🏬",
+     "en": {
+      "name": "Ten little shops",
+      "text": "Shops with fixed prices that buy and sell, each with its own theme. Open them with `/market shops`."
+     },
+     "fr": {
+      "name": "Dix petites boutiques",
+      "text": "Des boutiques à prix fixes qui achètent et vendent, chacune avec son thème. Ouvre-les avec `/market shops`."
+     },
+     "state": "ok",
+     "since": "0.41.0"
     }
    ]
   },
@@ -1837,6 +1863,19 @@
      },
      "state": "ok",
      "since": "0.19.0"
+    },
+    {
+     "icon": "📌",
+     "en": {
+      "name": "Notice board",
+      "text": "`/i news` tells you what is going on: the contest, the bounties and what is new."
+     },
+     "fr": {
+      "name": "Tableau d'annonces",
+      "text": "`/i news` te dit ce qui se passe : le concours, les primes et les nouveautés."
+     },
+     "state": "ok",
+     "since": "0.41.0"
     }
    ]
   }

@@ -70,9 +70,9 @@ final class MarketConfig {
     int coinsPerDay = 25;
     /** Pull #38: coins for each point of Sky Renown a bounty gives: a bounty of 10 points pays 50 (0 = none). */
     int coinsPerBountyPoint = 5;
-    /** Draft 21: what the first vote of the week gives the one who votes. Sky Renown: as much as the smallest bounty. Coins: 0 until Sam has done the coin earn test. */
+    /** Draft 21: what the first vote of the week gives the one who votes. Sky Renown: as much as the smallest bounty. Coins: 10 since CoinsTest (Jan 2, 2027). */
     int renownPerVote = 5;
-    int coinsPerVote = 0;
+    int coinsPerVote = 10;
     /** Pull #38: the egg shop, /market eggs: animal and price in coins. An animal that isn't in it, or costs 0, isn't sold. */
     Map<String, Integer> eggPrices = new LinkedHashMap<>(EGG_PRICES);
     /** TODO Thursday: Orbis Horizon's balance class and methods (see OrbisHorizonCurrency). */

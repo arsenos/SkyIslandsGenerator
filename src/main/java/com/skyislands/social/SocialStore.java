@@ -55,6 +55,8 @@ public final class SocialStore {
         public int votesReceived;
         public int visitsReceived;
         public int marketSales;
+        /** Pull #61: which of the three wild ghosts they met (ghosts/WildGhosts). */
+        public Set<String> ghostsMet = new LinkedHashSet<>();
         public Set<String> visitedIslands = new LinkedHashSet<>();
         public Set<String> achievements = new LinkedHashSet<>();
         /** Up to 2 achievement ids whose titles are shown. */

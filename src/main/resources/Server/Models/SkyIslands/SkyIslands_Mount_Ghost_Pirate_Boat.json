@@ -24,10 +24,6 @@
  "MaxScale": 4,
  "Particles": [
   {
-   "SystemId": "SkyIslands_Mount_Ghost_Pirate_Boat_Trail",
-   "TargetNodeName": "Trail"
-  },
-  {
    "SystemId": "SkyIslands_Mount_Ghost_Pirate_Boat_Haze",
    "TargetNodeName": "Haze"
   }

@@ -24,10 +24,6 @@
  "MaxScale": 4,
  "Particles": [
   {
-   "SystemId": "SkyIslands_Mount_Pendulum_Bat_Trail",
-   "TargetNodeName": "Trail"
-  },
-  {
    "SystemId": "SkyIslands_Mount_Pendulum_Bat_Haze",
    "TargetNodeName": "Haze"
   }

@@ -75,6 +75,9 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         addSubCommand(new com.skyislands.wind.WindCommand());   // Pull #60
         addSubCommand(new com.skyislands.lobby.LobbyPieces.Command());   // Pull #60
         addSubCommand(new com.skyislands.progress.Founders.Admin());   // draft 18
+        addSubCommand(new com.skyislands.progress.Donators.Admin());
+        addSubCommand(new com.skyislands.ghosts.WildGhosts.Admin());
+        addSubCommand(new com.skyislands.lobby.LobbyClock.Admin());
         addSubCommand(new com.skyislands.music.OurSongsPage.Command());   // Pull #43
         com.skyislands.lobby.BoardCommands.addToAdmin(this);          // batch 12: board, landing
         com.skyislands.market.StallSetup.addToAdmin(this);            // batch 12: stall

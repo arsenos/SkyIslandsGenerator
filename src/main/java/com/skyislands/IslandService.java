@@ -286,7 +286,7 @@ public final class IslandService {
         if (player.hasPermission(SkyGrid.UNLIMITED_PERMISSION)) {
             return SkyGrid.ADMIN_MAX_ISLAND_WIDTH;
         }
-        return Math.min(SkyGrid.MAX_NEW_ISLAND_WIDTH, com.skyislands.grid.Tiers.tierFor(player).maxWidth() + com.skyislands.progress.Founders.moreWidth(player));   // draft 18
+        return Math.min(SkyGrid.MAX_NEW_ISLAND_WIDTH, com.skyislands.grid.Tiers.tierFor(player).maxWidth()) + com.skyislands.progress.Founders.moreWidth(player);   // a Founder's 400 come on top: 1800 at most
     }
 
     /** Name of the rank tier the player belongs to ("default", "tier2", ...). */

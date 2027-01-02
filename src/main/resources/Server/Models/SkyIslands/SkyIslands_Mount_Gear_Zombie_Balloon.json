@@ -24,10 +24,6 @@
  "MaxScale": 4,
  "Particles": [
   {
-   "SystemId": "SkyIslands_Mount_Gear_Zombie_Balloon_Trail",
-   "TargetNodeName": "Trail"
-  },
-  {
    "SystemId": "SkyIslands_Mount_Gear_Zombie_Balloon_Haze",
    "TargetNodeName": "Haze"
   }

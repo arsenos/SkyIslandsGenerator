@@ -1,0 +1,17 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "SkyIslands_Mount_Crystal_Coffin_Kite_Shard_Puff"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Crystal_Coffin_Kite_Star_Puff"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Crystal_Coffin_Kite_Dot_Puff"
+    }
+  ],
+  "CullDistance": 96,
+  "BoundingRadius": 8,
+  "IsImportant": false,
+  "LifeSpan": 2.6
+}

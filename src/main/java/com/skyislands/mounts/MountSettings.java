@@ -64,7 +64,7 @@ public final class MountSettings {
 
     /**
      * The start values. Cruise, boost, glide, stamina, turning and weight come from the specs sheet. The sheet rates altitude from 1 to 10:
-     * here 10 is the top of the world less 2 blocks, and it also sets how fast the mount climbs. The rest is Duet's proposal, to be felt in the game.
+     * that sets how fast the mount climbs, no longer how high: all of them reach the top of the world less 2 blocks. The rest is Duet's proposal, to be felt in the game.
      */
     public static double normal(MountKind m, Key k) {
         return switch (k) {
@@ -77,7 +77,7 @@ public final class MountSettings {
             case GLIDE -> m.glide;
             case STAMINA -> m.stamina;
             case REST -> round(m.stamina / 30);                                 // 30 seconds of rest fills it
-            case ALTITUDE -> Math.min(318, 198 + m.altitude * 12);              // 5: 258, 9: 306
+            case ALTITUDE -> 318;                                                 // every mount flies as high as it wants (Sam, Jan 2, 2027)
             case TURN -> m.turnDegrees;
             case WEIGHT -> m.weight;
             case DRIFT_TURN -> 1.6;
@@ -87,7 +87,7 @@ public final class MountSettings {
             case PITCH -> round(24 - m.weight * 1.2);
             case BOB -> 0.25;
             case BOB_SPEED -> round(0.7 - m.weight * 0.05);
-            case SCALE -> 6;                                                    // like our boat; the finished models may want another number
+            case SCALE -> 4;                                                    // what the finished models were drawn for
         };
     }
 

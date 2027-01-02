@@ -94,10 +94,11 @@ Group #Frame {
     $S.@TealKey #List { @Text = "Islands to visit"; @Anchor = (Left: 74, Width: 420); }
     $S.@TealKey #Map { @Text = "World map"; @Anchor = (Left: 74, Width: 420); }
     $S.@TealKey #Mounts { @Text = "Mounts"; @Anchor = (Left: 74, Width: 420); }
+    $S.@TealKey #Shops { @Text = "The ten shops"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #Market { @Text = "Sky Market"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #Survival { @Text = "Survival world"; @Anchor = (Left: 74, Width: 420); }
-    $S.@PurpleKey #GoHome { @Text = "Go home"; @Anchor = (Left: 74, Width: 420); }
-    $S.@PurpleKey #Surprise { @Text = "Surprise visit"; @Anchor = (Left: 74, Width: 420); }
+    // Pull #61: two small keys side by side make room for the ten shops
+    Group { Anchor: (Height: 46); LayoutMode: Center; $S.@SmallPurpleKey #GoHome { @Text = "Go home"; @Anchor = (Width: 210); } $S.@SmallPurpleKey #Surprise { @Text = "Surprise visit"; @Anchor = (Width: 210); } }
     // admins only
   }
 
@@ -132,6 +133,7 @@ Group #Frame {
     Anchor: (Left: 436, Top: 346, Width: 568, Height: 434);
     LayoutMode: Middle;
     Visible: false;
+    $S.@TealKey #News { @Text = "Notice board"; @Anchor = (Left: 74, Width: 420); }
     $S.@TealKey #Checklist { @Text = "First steps"; @Anchor = (Left: 74, Width: 420); }
     $S.@RedKey #Stuck { @Text = "I'm stuck"; @Anchor = (Left: 74, Width: 420); }
     Group { Anchor: (Height: 8); }

@@ -66,7 +66,7 @@ public final class BoardCommands {
     /** The board name, or null after telling the admin the names. */
     static String board(CommandContext ctx, String typed) {
         String b = LobbyBoards.boardName(typed);
-        if (b == null) say(ctx, "Unknown board \"" + typed + "\". Boards: " + String.join(", ", LobbyBoards.NAMES) + ".");
+        if (b == null) say(ctx, "Unknown board \"" + typed + "\". Boards: " + String.join(", ", LobbyBoards.names()) + ".");
         return b;
     }
 

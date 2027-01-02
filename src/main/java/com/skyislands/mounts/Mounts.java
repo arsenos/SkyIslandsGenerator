@@ -71,9 +71,11 @@ public final class Mounts {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private static final long TICK_MS = 50L;
+    private static final long TICK_MS = 50L, PUFF_MS = 450L;
     /** After this long without a rider it goes home. */
     static final long WAIT_MS = 30_000L;
+    /** As long as the goodbye in the model (Home, 60 pictures at 60 a second). */
+    static final long HOME_MS = 1_000L;
     /** Between two calls of a mount, so nobody fills the sky with puffs. */
     static final long AGAIN_MS = 5_000L;
     /** The seat in the model. Without that part the seat is at {@link #SEAT}. */
@@ -87,6 +89,10 @@ public final class Mounts {
     public static final class Owned {
         Set<String> mounts = new LinkedHashSet<>();
         String favorite = "";
+        /** The free first mount, once and for good. Empty: still to pick. */
+        String gift = "";
+        /** How far the camera was the last time, per mount; "guest:" before it on a friend's mount. */
+        Map<String, Integer> zoom = new LinkedHashMap<>();
     }
 
     private static final class Flying {
@@ -99,6 +105,9 @@ public final class Mounts {
         long emptySince;
         boolean boosted, tired;
         String playing = "";
+        final Set<UUID> guests = ConcurrentHashMap.newKeySet();
+        long puff, lead, wind, turnSound, born = System.currentTimeMillis();
+        boolean leaving;
 
         Flying(UUID owner, MountKind kind, Ref<EntityStore> ref, World world, MountFlight flight) {
             this.owner = owner;
@@ -133,6 +142,13 @@ public final class Mounts {
         key(plugin, "Down", (k, on) -> k.down = on);
         key(plugin, "Boost", (k, on) -> k.boost = on);
         key(plugin, "Drift", (k, on) -> k.drift = on);
+        zoomKey(plugin, "Closer", -1);
+        zoomKey(plugin, "Further", 1);
+        try {
+            plugin.getEntityStoreRegistry().registerSystem(new MountCamera.Wheel());
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The mouse wheel doesn't zoom on a mount; Page Up and Page Down do");
+        }
         ticker = one("SkyIslands-Mounts");
         ticker.scheduleWithFixedDelay(Mounts::tick, 3_000L, TICK_MS, TimeUnit.MILLISECONDS);
     }
@@ -176,6 +192,39 @@ public final class Mounts {
         }
     }
 
+    private static void zoomKey(JavaPlugin plugin, String name, int by) {
+        try {
+            plugin.getEventRegistry().register(PlayerInputActionEvent.Started.class, "SkyIslands_Mount_" + name, e -> {
+                if (e.getPlayerRefComponent() != null) zoom(e.getPlayerRefComponent(), by);
+            });
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The mount key " + name + " is off");
+        }
+    }
+
+    /** One step of the camera, kept for this player and this mount. */
+    static void zoom(@Nonnull PlayerRef p, int by) {
+        int level = MountCamera.step(p, by);
+        if (level < 0) return;
+        for (Flying f : OUT.values()) {
+            boolean own = f.owner.equals(p.getUuid());
+            if (!own && !f.guests.contains(p.getUuid())) continue;
+            Integer before = zooms(p.getUuid()).put(own ? f.kind.id : "guest:" + f.kind.id, level);
+            if (before == null || before != level) zoomChanged = true;
+            return;
+        }
+    }
+
+    private static volatile boolean zoomChanged;
+
+    private static Map<String, Integer> zooms(UUID player) {
+        Owned o = of(player);
+        synchronized (o) {
+            if (o.zoom == null || !(o.zoom instanceof ConcurrentHashMap)) o.zoom = new ConcurrentHashMap<>(o.zoom == null ? Map.of() : o.zoom);
+            return o.zoom;
+        }
+    }
+
     private static void pressed(@Nullable PlayerRef p, Press press, boolean on) {
         Flying f = p == null ? null : OUT.get(p.getUuid());
         if (f != null) press.set(f.keys, on);
@@ -211,6 +260,29 @@ public final class Mounts {
         Owned o = of(player);
         o.favorite = kind.id.equals(o.favorite) ? "" : kind.id;
         saveOwned();
+    }
+
+    /** They can still pick their free first mount. */
+    public static boolean giftOpen(@Nonnull UUID player) {
+        Owned o = OWNED.get(player.toString());
+        return o == null || o.gift == null || o.gift.isEmpty();
+    }
+
+    /** The free first mount: one of the small ones, once, for good. The answer in English. */
+    @Nonnull
+    static String gift(@Nonnull PlayerRef player, @Nonnull MountKind kind) {
+        if (kind.size() != MountKind.Size.SMALL) return "You don't have this mount yet.";
+        Owned o = of(player.getUuid());
+        synchronized (o) {
+            if (!giftOpen(player.getUuid())) return "You already have your gift.";
+            if (o.mounts.contains(kind.id)) return "You have this one already. Pick another.";
+            o.gift = kind.id;
+            o.mounts.add(kind.id);
+            if (o.favorite == null || o.favorite.isEmpty()) o.favorite = kind.id;
+        }
+        saveOwned();
+        log(player.getUsername(), "first mount " + kind.id);
+        return "It is yours! Press Call it and fly.";
     }
 
     /** An admin gives a mount. False: they had it already. */
@@ -259,10 +331,12 @@ public final class Mounts {
         Vector3d dir = TargetUtil.getLook(me, store).getDirection();
         double yaw = Math.atan2(dir.z, dir.x);
         if (!free(world, kind, at.x, at.y + 0.3, at.z)) return "There is no room for your mount here. Go to an open place.";
+        double up = 0.3 + Math.random() * 2;              // each time it comes at its own little height
+        if (!free(world, kind, at.x, at.y + up, at.z)) up = 0.3;
         CALLED.put(id, now);
         Ref<EntityStore> ref = spawn(store, kind, at, yaw);
         if (ref == null) return "Your mount could not come. Please tell an admin.";
-        Flying f = new Flying(id, kind, ref, world, new MountFlight(kind, SETTINGS, at.x, at.y + 0.3, at.z, yaw));
+        Flying f = new Flying(id, kind, ref, world, new MountFlight(kind, SETTINGS, at.x, at.y + up, at.z, yaw));
         OUT.put(id, f);
         if (!RideService.board(player, ref, store, SEAT, SEAT_NODE)) {
             remove(f);
@@ -270,7 +344,7 @@ public final class Mounts {
         }
         Bursts.at(world, Bursts.PURPLE, at.x, at.y + 1, at.z, 1.5f);
         sound(f, "Call");
-        return "W flies, your mouse steers, Space goes up, Ctrl goes down. Shift is boost, Alt is drift. Press F to step off.";
+        return "W flies, your mouse steers, A and D go sideways, Space goes up, Ctrl goes down. Shift is boost, Alt is drift, the wheel zooms. Press F to step off.";
     }
 
     /** A friend sits down behind the owner, where the mount has a place for one. World thread. */
@@ -282,7 +356,10 @@ public final class Mounts {
         TransformComponent t = store.getComponent(me, TransformComponent.getComponentType());
         if (t == null || new Vector3d(t.getPosition()).distance(f.flight.x, f.flight.y, f.flight.z) > 8) return "Go closer to the mount first.";
         if (Math.abs(f.flight.speed) > 1) return "Wait until the mount stands still.";
-        return RideService.board(guest, f.ref, store, SEAT, "GuestSeat") ? "You're riding along. Press F to step off." : "This mount is full.";
+        if (!RideService.board(guest, f.ref, store, SEAT, "GuestSeat")) return "This mount is full.";
+        f.guests.add(guest.getUuid());
+        sound(f, "SkyIslands_Mount_Friend", 1);
+        return "You're riding along. Press F to step off.";
     }
 
     /** Sends the mount home. In mid-air too: RideService sets its riders down on the nearest island, so nobody falls. */
@@ -312,18 +389,44 @@ public final class Mounts {
         }
     }
 
-    /** World thread. */
+    /** World thread. Its riders step off, it bows, flies up a little and is gone. */
     private static void remove(Flying f) {
         OUT.remove(f.owner, f);
-        if (!f.ref.isValid()) return;
+        MountCamera.restore(f.owner, Universe.get().getPlayer(f.owner));
+        for (UUID g : f.guests) MountCamera.restore(g, Universe.get().getPlayer(g));
+        if (zoomChanged) {
+            zoomChanged = false;
+            saveOwned();
+        }
+        if (f.leaving || !f.ref.isValid()) return;
+        f.leaving = true;
         Store<EntityStore> store = f.ref.getStore();
         try {
             RideService.dismountAll(f.ref, store);
             sound(f, "Home");
-            Bursts.at(f.world, Bursts.GOLD, f.flight.x, f.flight.y + 1, f.flight.z, 1.5f);
-        } finally {
-            store.removeEntity(f.ref, com.hypixel.hytale.component.RemoveReason.REMOVE);
+            MountPictures.play(f.ref, "Home", store);
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] A mount left without its bow");
         }
+        ScheduledExecutorService t = ticker;
+        try {
+            if (t == null) gone(f);
+            else t.schedule(() -> {
+                try {
+                    f.world.execute(() -> gone(f));
+                } catch (RuntimeException e) {
+                    // the world is closing: the mount is never saved
+                }
+            }, HOME_MS, TimeUnit.MILLISECONDS);
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            gone(f);
+        }
+    }
+
+    private static void gone(Flying f) {
+        if (!f.ref.isValid()) return;
+        Bursts.at(f.world, Bursts.GOLD, f.flight.x, f.flight.y + 1, f.flight.z, 1.5f);
+        f.ref.getStore().removeEntity(f.ref, com.hypixel.hytale.component.RemoveReason.REMOVE);
     }
 
     // ------------------------------------------------------------------ flying
@@ -362,6 +465,14 @@ public final class Mounts {
         long now = System.currentTimeMillis();
         boolean riding = RideService.isSeatedOn(p, f.ref);
         double look = f.flight.yaw;
+        camera(f, p, riding, f.kind.id);
+        for (UUID g : f.guests) {
+            PlayerRef guest = Universe.get().getPlayer(g);
+            boolean sits = guest != null && RideService.isSeatedOn(guest, f.ref);
+            boolean sat = MountCamera.on(g);
+            camera(f, guest, sits, "guest:" + f.kind.id);
+            if (guest == null || !sits && sat) f.guests.remove(g);      // stepped off, not "is still sitting down"
+        }
         if (!riding) {
             MountFlight.Keys k = f.keys;   // nobody at the wheel: every key is up
             k.forward = k.back = k.left = k.right = k.up = k.down = k.boost = k.drift = false;
@@ -381,6 +492,13 @@ public final class Mounts {
         if (!free(f.world, f.kind, m.x, m.y, m.z)) m.hit(ox, oy, oz);
         place(store, f);
         juice(f, p);
+    }
+
+    /** Behind the mount while they sit on it, their own view when they don't. */
+    private static void camera(Flying f, @Nullable PlayerRef p, boolean sits, String key) {
+        if (p == null) return;
+        if (!sits) MountCamera.restore(p.getUuid(), p);
+        else if (!MountCamera.on(p.getUuid())) MountCamera.show(p, zooms(p.getUuid()).getOrDefault(key, MountZoom.first(f.kind)));
     }
 
     private static void place(Store<EntityStore> store, Flying f) {
@@ -428,16 +546,55 @@ public final class Mounts {
             f.playing = want;
             MountPictures.play(f.ref, want, f.ref.getStore());
         }
+        long now = System.currentTimeMillis();
+        MountFlight m = f.flight;
         if (j.boosting() && !f.boosted) sound(f, "Boost");
         f.boosted = j.boosting();
+        // ---- the dust: small, behind it, only when it flies forward; richer in a boost
+        if (m.speed > 1.5 && now >= f.puff) {
+            f.puff = now + PUFF_MS;
+            double back = 0.45 * SETTINGS.get(f.kind, MountSettings.Key.SCALE), size = SETTINGS.get(f.kind, MountSettings.Key.SCALE) / 4;
+            Bursts.at(f.world, f.kind.role() + (j.boosting() ? "_Boost" : "_Puff"), m.x - Math.cos(m.way) * back, m.y + 0.4 * size, m.z - Math.sin(m.way) * back, (float) size);
+        }
+        // ---- the sounds: its own beat, quicker with speed; its turn; the wind up high, for the riders alone
+        if (now >= f.lead) {
+            f.lead = now + MountSounds.beat(f.kind, j.speed());
+            if (now - f.born > 1_200) sound(f, f.kind.role() + "_Lead", MountSounds.leadVolume(j.speed()));
+        }
+        if (Math.abs(j.lean()) > 0.75 && j.speed() > 0.3 && now >= f.turnSound) {
+            f.turnSound = now + 1_800;
+            sound(f, j.drifting() ? "SkyIslands_Mount_Drift" : f.kind.role() + "_Turn", 1);
+        }
+        double wind = MountSounds.wind(m.y);
+        if (wind > 0 && now >= f.wind) {
+            f.wind = now + MountSounds.WIND_MS;
+            whisper(p, wind);
+            for (UUID g : f.guests) whisper(Universe.get().getPlayer(g), wind);
+        }
+        if (j.tired() && !f.tired) sound(f, "SkyIslands_Mount_Tired", 1);
         if (j.tired() && !f.tired) p.sendMessage(Fr.raw(p, Fr.PREFIX + "Your mount is tired and sinks softly. Land and let it rest."));
         f.tired = j.tired();
     }
 
-    private static void sound(Flying f, String what) {
+    /** Only for this rider: the wind. */
+    private static void whisper(@Nullable PlayerRef p, double loud) {
+        if (p == null) return;
         try {
-            int i = SoundEvent.getAssetMap().getIndexOrDefault(f.kind.role() + "_" + what, -1);
-            if (i >= 0) SoundUtil.playSoundEvent3d(i, SoundCategory.Ambient, f.flight.x, f.flight.y, f.flight.z, f.ref.getStore());
+            int i = SoundEvent.getAssetMap().getIndexOrDefault("SkyIslands_Mount_Wind", -1);
+            if (i >= 0) SoundUtil.playSoundEvent2dToPlayer(p, i, SoundCategory.Ambient, (float) loud, 1f);
+        } catch (RuntimeException | LinkageError e) {
+            // no sound
+        }
+    }
+
+    private static void sound(Flying f, String what) {
+        sound(f, f.kind.role() + "_" + what, 1);
+    }
+
+    private static void sound(Flying f, String id, double loud) {
+        try {
+            int i = SoundEvent.getAssetMap().getIndexOrDefault(id, -1);
+            if (i >= 0) SoundUtil.playSoundEvent3d(i, SoundCategory.Ambient, f.flight.x, f.flight.y, f.flight.z, (float) loud, 1f, f.ref.getStore());
         } catch (RuntimeException | LinkageError e) {
             // no sound
         }

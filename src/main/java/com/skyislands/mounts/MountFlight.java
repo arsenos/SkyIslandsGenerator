@@ -25,7 +25,9 @@ public final class MountFlight {
     static final double WALL_LOSS = 0.25;          // of the speed, when a drift ends in a wall
     static final double LOOK_DEAD = Math.toRadians(3);
 
-    public double x, y, z, yaw, way, speed, rise, pitch, bank, energy;
+    static final double STRAFE = 0.6;              // of the cruise speed, to the left and right
+
+    public double x, y, z, yaw, way, speed, side, rise, pitch, bank, energy;
     private double turning;        // radians a second
     private double realign;
     private double clock;
@@ -60,12 +62,14 @@ public final class MountFlight {
     }
 
     /**
-     * One step. The mount turns to where the player looks; A and D turn it too, and win over the look.
+     * One step. The mount turns to where the player looks, A and D move it sideways. With Alt they steer a drift instead.
+     * Standing still it does not follow the look, so the player can look at it from all around.
      * Call {@link #hit} instead of using the new place when there is a block in it.
      */
     public void step(Keys k, double look, double dt) {
         clock += dt;
-        boolean moving = k.forward || k.back || k.up || k.down;
+        boolean sideways = k.left != k.right && !k.drift;
+        boolean moving = k.forward || k.back || k.up || k.down || sideways;
         // ---- energy
         double full = s(STAMINA);
         if (!moving && speed < 0.5) energy = Math.min(full, energy + s(REST) * dt);
@@ -76,8 +80,9 @@ public final class MountFlight {
         } else if (energy >= full * 0.2) tired = false;     // no flutter between tired and not tired
         // ---- turning: a heavy wheel needs longer to answer
         double max = Math.toRadians(s(TURN)), w = s(WEIGHT), aim = between(yaw, look);
-        double want = k.left != k.right ? (k.right ? max : -max) : Math.abs(aim) < LOOK_DEAD ? 0 : Math.max(-max, Math.min(max, aim * 4));
-        boolean slide = k.drift && !tired && speed > s(CRUISE) * DRIFT_MIN_SPEED && Math.abs(want) > max * 0.3;
+        boolean parked = !k.forward && !k.back && !sideways && Math.abs(speed) < 0.5;
+        double want = k.drift && k.left != k.right ? (k.right ? max : -max) : parked || Math.abs(aim) < LOOK_DEAD ? 0 : Math.max(-max, Math.min(max, aim * 4));
+        boolean slide = k.drift && !tired && speed > s(CRUISE) * DRIFT_MIN_SPEED && Math.abs(want) > max * (drifting ? 0.08 : 0.3);   // once it slides it keeps sliding: no flutter
         if (drifting && !slide) realign = REALIGN;
         drifting = slide;
         if (drifting) want *= s(DRIFT_TURN);
@@ -90,23 +95,24 @@ public final class MountFlight {
         } else if (realign > 0) {
             way += between(way, yaw) * Math.min(1, dt / realign);
             realign -= dt;
-        } else way = yaw;
+        } else way += between(way, yaw) * Math.min(1, dt * (22 - w * 1.5));        // a quick swerve: the heavy ones swing out a little
         // ---- speed
         double goal = k.forward == k.back ? 0 : k.back ? -s(CRUISE) * 0.3 : k.boost && !tired ? s(BOOST) : s(CRUISE);
         if (tired) goal = Math.min(goal, s(CRUISE) * 0.6);
         speed = to(speed, goal, (Math.abs(goal) > Math.abs(speed) ? s(ACCELERATION) : s(DECELERATION)) * dt);
+        side = to(side, sideways ? (k.right ? 1 : -1) * s(CRUISE) * (tired ? STRAFE / 2 : STRAFE) : 0, s(ACCELERATION) * dt);
         // ---- height
         double climb = k.up == k.down ? 0 : k.up ? s(UP) : -s(DOWN);
         if (tired) climb = k.down ? climb : -Math.max(0.6, 11 - s(GLIDE)) * 0.5;       // sinks softly, a good glider slower: never a fall
         if (y >= s(ALTITUDE) && climb > 0) climb = 0;
         rise = to(rise, climb, s(ACCELERATION) * 1.2 * dt);
         if (y >= s(ALTITUDE) && rise > 0) rise = 0;
-        x += Math.cos(way) * speed * dt;
-        z += Math.sin(way) * speed * dt;
+        x += (Math.cos(way) * speed - Math.sin(yaw) * side) * dt;
+        z += (Math.sin(way) * speed + Math.cos(yaw) * side) * dt;
         y += rise * dt;
         // ---- leaning and nose, only for the eye
         double soft = Math.min(1, dt * 6);
-        bank += (Math.toRadians(s(BANK)) * Math.max(-1, Math.min(1, turning / max)) - bank) * soft;
+        bank += (Math.toRadians(s(BANK)) * Math.max(-1, Math.min(1, turning / max + 0.5 * side / s(CRUISE) / STRAFE)) - bank) * soft;
         pitch += (Math.toRadians(s(PITCH)) * Math.max(-1, Math.min(1, rise / s(UP))) - pitch) * soft;
     }
 
@@ -116,6 +122,7 @@ public final class MountFlight {
         y = oldY;
         z = oldZ;
         speed *= drifting ? 1 - WALL_LOSS : 0.5;
+        side = 0;
         if (drifting) realign = REALIGN;
         drifting = false;
         rise = 0;

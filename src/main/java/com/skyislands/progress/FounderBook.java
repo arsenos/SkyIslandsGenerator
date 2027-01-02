@@ -17,8 +17,9 @@ import java.util.List;
 public final class FounderBook {
 
     public static final int FREE = 50, MINUTES = 20 * 60;
-    /** What a Founder gets on top of the rank they have. More width waits for Sam (job 117): 0 = none, and then the page does not name it. */
-    public static final int MORE_WIDTH = 0, MORE_ISLANDS = 1, MORE_STALLS = 1;
+    /** What a Founder gets on top of the rank they have. Sam, Jan 2, 2027 (job 117): 400 blocks wider, so 1800 on the highest rank. A later pack can
+     * add to it in {@code Founders.moreWidth}. */
+    public static final int MORE_WIDTH = 400, MORE_ISLANDS = 1, MORE_STALLS = 1;
 
     public record Founder(String id, String name, boolean free, long since) {
     }

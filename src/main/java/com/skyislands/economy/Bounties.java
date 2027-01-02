@@ -163,6 +163,7 @@ public final class Bounties {
     /** /island bounties | turnin | bountytop. Call from IslandCommand's constructor. */
     public static void addTo(@Nonnull AbstractCommand island) {
         island.addSubCommand(new ListCmd());
+        island.addSubCommand(new com.skyislands.social.NoticeBoard.Cmd());   // job 100
         island.addSubCommand(new TurnIn());
         island.addSubCommand(new Top());
     }

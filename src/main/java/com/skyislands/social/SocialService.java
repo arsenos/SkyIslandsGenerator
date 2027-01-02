@@ -93,6 +93,7 @@ public final class SocialService {
         Path dir = plugin.getDataDirectory();
         SocialStore.load(dir);
         com.skyislands.progress.Founders.install(dir);   // draft 18
+        com.skyislands.progress.Donators.install(dir);
         try {
             GuestBook.load(dir);   // Pull #39
         } catch (java.io.IOException e) {
@@ -183,6 +184,7 @@ public final class SocialService {
             Achievements.check(player);
             Afk.activity(player);
             com.skyislands.progress.Founders.gold(player);
+            com.skyislands.progress.Donators.color(player);
         } catch (RuntimeException e) {
             SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Join extras failed for " + player.getUsername());
         }
