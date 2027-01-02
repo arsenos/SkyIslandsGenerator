@@ -1,0 +1,23 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// One of the ten shops (ShopsPage): a thing it sells, its name, what kind of place it is, and a key to look inside.
+Group {
+  Anchor: (Height: 98);
+  Group { Anchor: (Left: 0, Right: 0, Top: 3, Height: 92); Background: (TexturePath: "ClockRowTall.png", HorizontalBorder: 14, VerticalBorder: 8); }
+
+  Group {
+    LayoutMode: Left;
+    Anchor: (Full: 0);
+    Padding: (Left: 14, Right: 10);
+    Group { Anchor: (Width: 64, Height: 64, Top: 17, Right: 12); Background: (TexturePath: "ClockInset.png", Border: 10); ItemIcon #Icon { Anchor: (Full: 8); } }
+    Group {
+      LayoutMode: Top;
+      FlexWeight: 1;
+      Padding: (Top: 14);
+      Label #Name { Anchor: (Height: 28); Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+      Label #Line { Anchor: (Height: 44); Style: $S.@HintWrapLabel; }
+    }
+    $S.@SmallTealKey #Look { @Text = "Look inside"; @Anchor = (Width: 140, Top: 27, Left: 8); }
+  }
+}

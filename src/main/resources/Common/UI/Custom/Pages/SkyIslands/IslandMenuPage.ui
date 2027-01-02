@@ -92,8 +92,9 @@ Group #Frame {
     LayoutMode: Middle;
     Visible: false;
     $S.@TealKey #List { @Text = "Islands to visit"; @Anchor = (Left: 74, Width: 420); }
-    $S.@TealKey #Map { @Text = "Island map"; @Anchor = (Left: 74, Width: 420); }
-    $S.@PurpleKey #Market { @Text = "Market island"; @Anchor = (Left: 74, Width: 420); }
+    $S.@TealKey #Map { @Text = "World map"; @Anchor = (Left: 74, Width: 420); }
+    $S.@TealKey #Mounts { @Text = "Mounts"; @Anchor = (Left: 74, Width: 420); }
+    $S.@PurpleKey #Market { @Text = "Sky Market"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #Survival { @Text = "Survival world"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #GoHome { @Text = "Go home"; @Anchor = (Left: 74, Width: 420); }
     $S.@PurpleKey #Surprise { @Text = "Surprise visit"; @Anchor = (Left: 74, Width: 420); }

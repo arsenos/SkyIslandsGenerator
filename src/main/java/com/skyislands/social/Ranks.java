@@ -249,7 +249,7 @@ public final class Ranks {
                         + "through a permission group or operator status, which takes priority."));
             }
             target.sendMessage(com.skyislands.social.Fr.raw(target, SocialStore.PREFIX + (Lang.FR.equals(Lang.of(target)) ? "Ton rang est maintenant : " : "Your rank is now: ")
-                    + now + ".").color(Tone.NEWS.hex));
+                    + Fr.text(target, now) + ".").color(Tone.NEWS.hex));
         }
     }
 }

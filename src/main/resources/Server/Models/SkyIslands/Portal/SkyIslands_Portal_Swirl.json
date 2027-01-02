@@ -1,0 +1,61 @@
+{
+ "Model": "NPC/SkyIslands/Portal/Portal_Swirl.blockymodel",
+ "Texture": "NPC/SkyIslands/Portal/Portal_Swirl.png",
+ "EyeHeight": 0.1,
+ "HitBox": {
+  "Max": {
+   "X": 4.0,
+   "Y": 4.0,
+   "Z": 0.7692
+  },
+  "Min": {
+   "X": -4.0,
+   "Y": -4.0,
+   "Z": -0.7692
+  }
+ },
+ "MinScale": 1.95,
+ "MaxScale": 1.95,
+ "AnimationSets": {
+  "Idle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Spin_Swirl.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Walk": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Spin_Swirl.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fall": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Spin_Swirl.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "FlyIdle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Spin_Swirl.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fly": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Spin_Swirl.blockyanim",
+     "Looping": true
+    }
+   ]
+  }
+ }
+}

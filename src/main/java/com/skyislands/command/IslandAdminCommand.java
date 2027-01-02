@@ -46,6 +46,7 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         addAliases(OLD_NAME);
         addSubCommand(new Limit(service));
         addSubCommand(new MapInfo());
+        addSubCommand(new com.skyislands.cards.PicturesCommand(service));
         addSubCommand(new ChestOffset());
         addSubCommand(new TestDelivery(service));
         addSubCommand(new ChestFrame());
@@ -71,6 +72,9 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         addSubCommand(new com.skyislands.eggs.EggCommand());   // Pull #21
         addSubCommand(new UnstuckCommand.Admin(service));
         addSubCommand(new com.skyislands.social.Ranks.RankCmd());
+        addSubCommand(new com.skyislands.wind.WindCommand());   // Pull #60
+        addSubCommand(new com.skyislands.lobby.LobbyPieces.Command());   // Pull #60
+        addSubCommand(new com.skyislands.progress.Founders.Admin());   // draft 18
         addSubCommand(new com.skyislands.music.OurSongsPage.Command());   // Pull #43
         com.skyislands.lobby.BoardCommands.addToAdmin(this);          // batch 12: board, landing
         com.skyislands.market.StallSetup.addToAdmin(this);            // batch 12: stall

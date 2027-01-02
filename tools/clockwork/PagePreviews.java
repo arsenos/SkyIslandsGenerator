@@ -23,7 +23,7 @@ public class PagePreviews {
 
     /** Opens a page; in French every fixed text of the file that has an id is swapped, and named if it has no French. */
     static void open(String page) throws IOException {
-        ui = new UiPreview(List.of(Path.of("src/main/resources/Common")), page.equals("CardsPage") ? 1440 : page.equals("IslandMenuPage") || page.equals("IslandListPage") ? 1500 : 1240, 1080);
+        ui = new UiPreview(List.of(Path.of("src/main/resources/Common")), page.equals("CardsPage") || page.equals("MusicPage") ? 1440 : page.equals("IslandMenuPage") || page.equals("IslandListPage") ? 1500 : 1240, 1080);
         ui.append(P + page + ".ui");
         if (fr) french(page, "");
     }
@@ -213,13 +213,16 @@ public class PagePreviews {
                 .set("#Hint2.Text", t("Playlist: the songs that are On follow in random order, with a pause in between."));
         for (int l = 0; l < 2; l++) for (int i = 0; i < both[l].length; i++) song(row(l == 0 ? "#Isles" : "#Hytale", i, "IslandSongRow"), both[l][i], l == 0, l == 0 && i == 1, l == 0 && i == 0);
         save("57 my island");
-        for (int l = 0; l < 2; l++) {   // Pull #59: the player's own songs, one side at a time
-            open("MusicPage");
-            ui.set("#PageTitle.Text", t(l == 0 ? "The Isles Music" : "Hytale Music")).set("#Now.Text", t("Now playing:") + " Clockwork Waltz").set("#Hint.Text", t("What you hear while you play. Only for your ears."))
-                    .set("#Hint2.Text", t("On an island you hear the music its owner picked. These songs play everywhere else.")).set("#VolumeText.Text", "100%");
-            for (int i = 0; i < both[l].length; i++) song(row("#Songs", i, "MusicSongRow"), both[l][i], i != 3, l == 0 && i == 1, null);
-            save("59 songs " + (l + 1));
+        open("MusicPage");   // draft 16: one menu, both kinds of songs
+        ui.set("#Now.Text", t("Now playing:") + " Clockwork Waltz").set("#Hint.Text", t("What you hear while you play. Only for your ears."))
+                .set("#Hint2.Text", t("Elsewhere: the song takes turns away from islands. On an island you hear what its owner picked.")).set("#VolumeText.Text", "100%");
+        for (int l = 0; l < 2; l++) for (int i = 0; i < both[l].length; i++) {
+            String r = row(l == 0 ? "#Isles" : "#Hytale", i, "MusicSongRow");
+            ui.set(r + "#Name.Text", both[l][i]).set(r + "#On.Visible", i != 3).set(r + "#Off.Visible", i == 3).set(r + "#ElseOn.Visible", l == 0).set(r + "#ElseOff.Visible", l != 0);
+            if (l == 0 && i == 1) ui.set(r + "#Now.Visible", true).set(r + "#Gear.Visible", true);
         }
+        ui.set("#IslesElseOn.Visible", false).set("#IslesElseOff.Visible", true);
+        save("59 music menu");
         chat();
         open("OurSongsPage");   // Pull #43
         ui.set("#PageTitle.Text", t("Our own songs")).set("#Hint.Text", t("Players hear only the songs that are on. They take turns, with a pause in between.")).set("#Status.Text", t("Only you hear it now. You can close this menu.")).set("#Folder.Text", t("New song: put the .ogg file in this folder, then restart the server.") + "\n" + "C:\\HytaleServerTest\\Songs" + "\n" + t("Can't be played:") + " My_Song.mp3");
@@ -269,7 +272,7 @@ public class PagePreviews {
             open("EggShopPage");
             String[][] egg = {{"Chicken Egg", "40"}, {"Rabbit Egg", "40"}, {"Goat Egg", "80"}, {"Pig Egg", "80"}, {"Sheep Egg", "80"}, {"Cow Egg", "100"}, {"Horse Egg", "200"}};
             ui.set("#Hint.Text", t("Right click with an egg on your island, and the animal comes out.")).set("#Money.Text", fr ? "Ton solde : 135 pièces" : "Your balance: 135 coins");
-            ui.set("#StatusText.Text", here ? "" : t("Go to the market island to buy an egg.")).set("#Go.Visible", !here);
+            ui.set("#StatusText.Text", here ? "" : t("Go to the Sky Market to buy an egg.")).set("#Go.Visible", !here);
             for (int i = 0; i < egg.length; i++) {
                 String r = row("#Rows", i, "MarketOfferRow");
                 ui.set(r + "#Name.Text", t(egg[i][0])).set(r + "#Price.Text", egg[i][1] + (fr ? " pièces" : " coins")).set(r + "#Stock.Text", i == 1 ? "2" : "").set(r + "#Icon.ItemId", "Food_Egg").set(r + "#Buy.Text", t("Buy 1"));
@@ -306,9 +309,9 @@ public class PagePreviews {
     static void market() throws IOException {
         open("MarketGuidePage");
         tab("#Tab0", true);
-        String[] l = fr ? new String[]{"1. Va sur l'île du marché avec /i market.", "2. Clique sur l'affiche d'un kiosque libre. /market claim prend plutôt le plus proche pour toi.",
+        String[] l = fr ? new String[]{"1. Va au Marché du ciel avec /i market.", "2. Clique sur l'affiche d'un kiosque libre. /market claim prend plutôt le plus proche pour toi.",
                 "3. Le kiosque est à toi : toi seul peux y construire. /market where te dit où il est.", "4. Fini ? Vide son coffre, puis /market unclaim."}
-                : new String[]{"1. Go to the market island with /i market.", "2. Click the sign of a free stall. /market claim takes the nearest one for you instead.",
+                : new String[]{"1. Go to the Sky Market with /i market.", "2. Click the sign of a free stall. /market claim takes the nearest one for you instead.",
                 "3. The stall is yours: only you can build there. /market where tells you where it is.", "4. Done with it? Empty its chest, then /market unclaim."};
         for (int i = 0; i < l.length; i++) ui.set(row("#Rows", i, "WelcomeRow") + "#Text.Text", l[i]);
         save("market guide");
@@ -380,7 +383,7 @@ public class PagePreviews {
             ui.set(w + "#Label.Text", t("Island width")).set(w + "#ValueLabel.Text", fr ? "160 blocs" : "160 blocks").set(w + "#Input.Value", 0.4);
             String[][] l = {{"3f7f78", "Open sky"}, {"2f4170", "Protected area (owner builds only)"}, {"6b3940", "No-build zone around islands"}, {"e0b84a", "Your pick (dim gold: its size)"},
                     {"e0524a", "Red pick: too close, can't build"}, {"ff2f2f", "! where the pick runs into a no-build zone"}, {"3f7fd8", "Your islands, numbered"}, {"5d6573", "Other players' islands"},
-                    {"f2ede0", "Starter lobby (L)"}, {"d98a3a", "Market island (T)"}, {"0d1322", "@ marks where you stand"}};
+                    {"f2ede0", "Starter lobby (L)"}, {"d98a3a", "Sky Market (T)"}, {"0d1322", "@ marks where you stand"}};
             for (int i = 0; i < l.length; i++) {
                 String r = row("#Legend", i, "LegendItem");
                 ui.set(r + "#Swatch.Background", new UiPreview.Argb(0xFF000000 | Integer.parseInt(l[i][0], 16))).set(r + "#Text.Text", t(l[i][1]));
@@ -471,7 +474,7 @@ public class PagePreviews {
             ui.set("#PageTitle.Text", t("Lobby, market and landing"));
             ask(true, k == 0 ? "Make this island the lobby?" : "Make this island the market?", "", "Yes, do it", null, "No");
             ui.set("#AskText.Text", lose + "\n\n" + (k == 0 ? t("Every player comes right here from now on, new players too. The lobby you have now stays and stays protected.")
-                    : t("Market island will bring every player right here, where you stand. Are you sure?") + "\n" + t("{} stalls are rented. They stay on the market you have now, and so do their goods.").replace("{}", "3")) + "\n\n" + back);
+                    : t("The Sky Market button will bring every player right here, where you stand. Are you sure?") + "\n" + t("{} stalls are rented. They stay on the market you have now, and so do their goods.").replace("{}", "3")) + "\n\n" + back);
             save("spots red " + (k + 1));
         }
     }
@@ -839,7 +842,7 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
     /** Pull #25: the list page (ui/SheetPage), three kinds, and the big title. */
     static void sheets() throws IOException {
         open("SheetPage");
-        ui.set("#PageTitle.Text", t("Sky Bounties")).set("#Hint.Visible", true).set("#Hint.Text", t("New ones every Monday. Carry the items in your hotbar or bag, then press Hand in."));
+        ui.set("#PageTitle.Text", t("Sky Bounties")).set("#Hint.Visible", true).set("#Hint.Text", t("New ones every Sunday evening, Québec time. Carry the items in your hotbar or bag, then press Hand in."));
         ui.set("#Goal.Visible", true).set("#Goal #Progress #Bar.Value", 0.333).set("#GoalText.Text", "1 / 3").set("#Go.Visible", true).set("#Go.Text", t("Hand in items"));
         String[][] g = {{"Food_Bread", "Bread", "32", "32", "50", "Tool_Pickaxe_Iron", "1"}, {"Rock_Stone_Cobble_Stairs", "Cobblestone Stairs", "12", "64", "80", "", ""}, {"Container_Bucket", "Bucket", "0", "2", "25", "Food_Bread", "8"}};   // Pull #38: with coins
         for (int i = 0; i < 3; i++) {

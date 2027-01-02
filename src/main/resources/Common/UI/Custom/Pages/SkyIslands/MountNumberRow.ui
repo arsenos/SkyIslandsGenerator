@@ -1,0 +1,17 @@
+$S = "SkyStyle.ui";
+
+// One number with a step down and up. The start value stands behind it when it was changed.
+Group {
+  Anchor: (Height: 50);
+  Group { Anchor: (Left: 0, Right: 6, Top: 2, Height: 46); Background: (TexturePath: "ClockRow.png", HorizontalBorder: 14, VerticalBorder: 8); }
+  Group {
+    LayoutMode: Left;
+    Anchor: (Full: 0);
+    Padding: (Left: 18, Right: 18, Top: 2);
+    Label #Name { FlexWeight: 1; Anchor: (Height: 46); Style: (...$S.@RowLabel, FontSize: 16, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+    Label #Was { Anchor: (Width: 130, Height: 46); Style: (...$S.@HintLabel, FontSize: 14, HorizontalAlignment: End); }
+    $S.@StepCopperKey #Less { @Text = "-"; @Anchor = (Width: 46, Left: 12); }
+    Label #Value { Anchor: (Width: 84, Height: 46); Style: (...$S.@ValueLabel, HorizontalAlignment: Center); }
+    $S.@StepCopperKey #More { @Text = "+"; @Anchor = (Width: 46); }
+  }
+}

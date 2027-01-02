@@ -78,9 +78,17 @@ final class SkyMarkers implements WorldMapManager.MarkerProvider {
         List<MapMarker> out = new ArrayList<>();
         IslandPlot lobby = service.registry().starter(), market = HubService.tradingPlot();
         if (lobby != null) out.add(marker(p, "Lobby", "Lobby", "Starter Lobby", Spots.at(Spots.Kind.LOBBY)));
-        if (market != null && market.built() || Spots.get(Spots.Kind.MARKET) != null) out.add(marker(p, "Market", "Market", "Market Island", Spots.at(Spots.Kind.MARKET)));
+        if (market != null && market.built() || Spots.get(Spots.Kind.MARKET) != null) out.add(marker(p, "Market", "Market", "Sky Market", Spots.at(Spots.Kind.MARKET)));
         int[] gate = PortalService.lobbyGate(world);
         if (gate != null) out.add(marker(p, "Gate", "Gate", "Survival gate", new double[]{gate[0] + 0.5, gate[1], gate[2] + 0.5}));
+        // the island this player marked on the world map, until they are there
+        Compass.Marked marked = Compass.of(p.getUuid());
+        if (marked != null) {
+            IslandPlot to = service.registry().findById(marked.id()).orElse(null);
+            org.joml.Vector3d at = p.getTransform() == null ? null : new org.joml.Vector3d(p.getTransform().getPosition());
+            if (to == null || at != null && Math.hypot(at.x - marked.x(), at.z - marked.z()) < to.islandWidth() / 2.0 + 30) Compass.mark(p.getUuid(), null, "", 0, 0);
+            else out.add(marker(p, "Marked", "Home", marked.name(), spot(to)));
+        }
         String me = p.getUuid().toString();
         for (IslandPlot plot : service.registry().allPlots()) {
             if (!me.equals(plot.ownerUuid()) || !plot.built()) continue;

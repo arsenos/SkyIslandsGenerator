@@ -1,0 +1,15 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// A place at the edge of the map, or you (#Arrow is then the way you look). A click moves the map there.
+Group {
+  Anchor: (Left: 0, Top: 0, Width: 186, Height: 30);
+  Button #Go {
+    LayoutMode: Left;
+    Anchor: (Full: 0);
+    Padding: (Left: 2, Right: 2);
+    Style: (Hovered: (Background: #F6E3A8(0.14)), Pressed: (Background: #F6E3A8(0.22)), Sounds: $C.@ButtonSounds);
+    Group #Arrow { Anchor: (Width: 26, Height: 26, Top: 2, Right: 6); }
+    Label #Text { FlexWeight: 1; Style: (...$S.@ValueLabel, FontSize: 15, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9); }
+  }
+}

@@ -10,7 +10,7 @@ import java.util.random.RandomGenerator;
 /**
  * Whose turn it is, for one player: a song, some quiet, then the next song (Pull #43). Pull #49 (Sam): as Hytale's own player does it: in a random
  * order, never one of the last 4 again, and it fades in and out. The quiet is 15 seconds after the first song and 15 seconds longer after every
- * song, up to 5 minutes; it starts at 15 again each time the player joins. Plain Java.
+ * song, up to 5 minutes; it starts at 15 again each time the player joins or joins another island. Plain Java.
  */
 final class Turns {
 
@@ -54,6 +54,7 @@ final class Turns {
     @Nullable
     Track now(@Nonnull List<Track> pool, @Nullable Track first, @Nonnull String place, long time) {
         if (!place.equals(here)) {
+            if (!place.isEmpty()) quiet = QUIET;   // Pull #49 fix (Sam): joining another island starts the rising gaps at 15 seconds again
             due = !place.isEmpty() && !(place.equals(before) && time - leftAt < SAME_VISIT);
             before = here;
             leftAt = time;
@@ -79,6 +80,8 @@ final class Turns {
         } else if (pool.isEmpty()) {
             until = Math.min(until, time + FIRST_WAIT);   // one that's switched on starts soon
             return null;
+        } else if (due && !asked) {
+            until = Math.min(until, time + FIRST_WAIT);   // arriving on an island: its music starts soon, the quiet from the last place doesn't carry over
         }
         if (time < until) return null;
         playing = atOnce ? first : pick(pool);

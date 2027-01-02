@@ -23,6 +23,8 @@ Group {
   }
 
   Label #Expect { Anchor: (Top: 2, Bottom: 4); Style: (...$S.@HintWrapLabel, TextColor: $S.@Name); }
+  // BUG-004: what the game showed when a bug report or a test was added in the game
+  Label #Debug { Anchor: (Bottom: 4); Style: $S.@HintWrapLabel; Visible: false; }
   // Pull #35: after an X: what was picked and written about it
   Label #Said { Anchor: (Bottom: 4); Style: (...$S.@HintWrapLabel, TextColor: $S.@Title); Visible: false; }
 

@@ -30,7 +30,7 @@ import com.skyislands.protect.IslandProtection;
 import com.skyislands.util.Where;
 import org.joml.Vector3d;
 
-/** Pull #31: /iadmin set: an admin stands somewhere and makes that place the lobby, the market or the first landing. Pull #58: the island goes to the server. World thread only. */
+/** Pull #31: /iadmin set: an admin stands somewhere and makes that place the lobby, the market or the first landing. Pull #58: the island goes to the server. /iadmin landing is the landing alone, direct, no page: it saves the spot and builds nothing. /iadmin lobbyreturnpoint is the return-to-lobby point alone, direct, no page, on the lobby island only: the arrival point stays where it was. World thread only. */
 final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
     private static final String[] NAMES = {"Lobby", "Market", "Landing of new players"};
     private static final String HINT = "Stand where you want it, look the way players should look, then press Set it here.";
@@ -60,9 +60,11 @@ final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
         this.asked = asked;
     }
 
-    /** /iadmin set [lobby|market|landing] */
+    /** /iadmin set [lobby|market|landing], /iadmin landing, /iadmin lobbyreturnpoint */
     static void addToAdmin(@Nonnull AbstractCommandCollection admin, @Nonnull IslandService service) {
         admin.addSubCommand(new Set(service));
+        admin.addSubCommand(new Landing(service));
+        admin.addSubCommand(new LobbyReturnPoint(service));
     }
 
     static final class Set extends AbstractPlayerCommand {
@@ -86,6 +88,77 @@ final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
                                @Nonnull PlayerRef player, @Nonnull World world) {
             open(player, ref, store, service, null);
+        }
+    }
+
+    /** /iadmin landing: the landing point becomes where you stand. Saves coordinates only; no circle is built. */
+    static final class Landing extends AbstractPlayerCommand {
+        private final IslandService service;
+
+        Landing(IslandService service) {
+            super("landing", "Set the landing point where you stand");
+            this.service = service;
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+                               @Nonnull PlayerRef player, @Nonnull World world) {
+            if (!IslandProtection.isAdmin(player)) {
+                player.sendMessage(Fr.raw(player, "[Sky Islands] Only admins can do that."));
+                return;
+            }
+            String no = refused(service, player);
+            if (no != null) {
+                player.sendMessage(Fr.raw(player, "[Sky Islands] " + no));
+                return;
+            }
+            Vector3d at = player.getTransform().getPosition();
+            Rotation3f look = player.getHeadRotation();
+            World w = com.hypixel.hytale.server.core.universe.Universe.get().getWorld(player.getWorldUuid());
+            boolean saved = Spots.move(service.registry(), Spots.Kind.LANDING,
+                    new Spots.Spot(under(service, player).id(), w.getName(), at.x, at.y, at.z, look.pitch(), look.yaw()));
+            player.sendMessage(Fr.raw(player, saved
+                    ? "[Sky Islands] Landing point set here: " + (int) Math.floor(at.x) + ", " + (int) Math.floor(at.y) + ", "
+                            + (int) Math.floor(at.z) + ". Nothing was built."
+                    : "[Sky Islands] It couldn't be saved. Nothing has changed."));
+        }
+    }
+
+    /** /iadmin lobbyreturnpoint: the return-to-lobby point becomes where you stand, on the lobby island only. The arrival point does not move. */
+    static final class LobbyReturnPoint extends AbstractPlayerCommand {
+        private final IslandService service;
+
+        LobbyReturnPoint(IslandService service) {
+            super("lobbyreturnpoint", "Set the return-to-lobby point where you stand");
+            this.service = service;
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+                               @Nonnull PlayerRef player, @Nonnull World world) {
+            if (!IslandProtection.isAdmin(player)) {
+                player.sendMessage(Fr.raw(player, "[Sky Islands] Only admins can do that."));
+                return;
+            }
+            String no = refused(service, player);
+            if (no != null) {
+                player.sendMessage(Fr.raw(player, "[Sky Islands] " + no));
+                return;
+            }
+            IslandPlot plot = under(service, player);
+            if (!Spots.isOn(Spots.Kind.LOBBY, plot)) {
+                player.sendMessage(Fr.raw(player, "[Sky Islands] This island isn't the lobby. To make it the lobby, use /iadmin set lobby."));
+                return;
+            }
+            Vector3d at = player.getTransform().getPosition();
+            Rotation3f look = player.getHeadRotation();
+            World w = com.hypixel.hytale.server.core.universe.Universe.get().getWorld(player.getWorldUuid());
+            boolean saved = Spots.move(service.registry(), Spots.Kind.LOBBY,
+                    new Spots.Spot(plot.id(), w.getName(), at.x, at.y, at.z, look.pitch(), look.yaw()));
+            player.sendMessage(Fr.raw(player, saved
+                    ? "[Sky Islands] Return-to-lobby point set here: " + (int) Math.floor(at.x) + ", " + (int) Math.floor(at.y) + ", "
+                            + (int) Math.floor(at.z) + ". The arrival point did not move."
+                    : "[Sky Islands] It couldn't be saved. Nothing has changed."));
         }
     }
 
@@ -162,9 +235,9 @@ final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
     private String question() {
         String what = switch (asked) {
             case LOBBY -> undo ? "Return to lobby brings players to the first lobby again. Are you sure?"
-                    : "Every player comes right here from now on, new players too. The lobby you have now stays and stays protected.";
-            case MARKET -> undo ? "Market island brings players to the first market again. Are you sure?"
-                    : "Market island will bring every player right here, where you stand. Are you sure?";
+                    : "Return to lobby brings every player right here from now on. New players keep their arrival point on this island. The lobby you have now stays and stays protected.";
+            case MARKET -> undo ? "The Sky Market button brings players to the first market again. Are you sure?"
+                    : "The Sky Market button will bring every player right here, where you stand. Are you sure?";
             case LANDING -> undo ? "New players land in the first lobby again. Are you sure?"
                     : "New players will land right here, where you stand, on their first visit and after the arrival scene. Nobody else. Are you sure?";
         };
@@ -198,13 +271,21 @@ final class SpotsPage extends InteractiveCustomUIPage<SpotsPage.Data> {
     }
 
     private IslandPlot under() {
-        Vector3d at = here();
+        return under(service, player);
+    }
+
+    private static IslandPlot under(IslandService service, PlayerRef player) {
+        Vector3d at = player.getTransform().getPosition();
         return new IslandProtection(service.registry()).plotAt((int) Math.floor(at.x), (int) Math.floor(at.z));
     }
 
     private String refused() {
+        return refused(service, player);
+    }
+
+    private static String refused(IslandService service, PlayerRef player) {
         World w = com.hypixel.hytale.server.core.universe.Universe.get().getWorld(player.getWorldUuid());
-        IslandPlot plot = IslandService.isSkyWorld(w) ? under() : null;
+        IslandPlot plot = IslandService.isSkyWorld(w) ? under(service, player) : null;
         if (plot == null) return "Stand on an island of the sky world first.";
         if (com.skyislands.portals.PortalService.isPortalIsland(plot)) return "Not on a gate's island: it changes place every week.";
         if (com.skyislands.grid.IslandRegistry.DELETING.contains(plot.id())) return "This island is being deleted.";

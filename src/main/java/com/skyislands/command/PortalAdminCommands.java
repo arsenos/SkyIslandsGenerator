@@ -85,6 +85,7 @@ public final class PortalAdminCommands {
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
             IslandCommand.say(ctx, PortalService.placeNow());
+            com.skyislands.hub.Spots.warnOldLobby(ctx);
         }
     }
 

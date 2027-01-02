@@ -69,7 +69,7 @@ final class EggShopPage extends InteractiveCustomUIPage<EggShopPage.Data> {
                       @Nonnull Store<EntityStore> store) {
         cmd.append(UI + "EggShopPage.ui");
         Fr.ui(cmd, player, "#PageTitle.Text", "Animal eggs", "#ColItem.Text", "Egg", "#ColPrice.Text", "Price each", "#ColStock.Text", "You have",
-                "#Go.Text", "Go to the market");
+                "#Go.Text", "Go to the Sky Market");
         fill(cmd, events, ref, store);
     }
 
@@ -82,7 +82,7 @@ final class EggShopPage extends InteractiveCustomUIPage<EggShopPage.Data> {
         long bal = MarketService.cachedBalance(player.getUuid());
         cmd.set("#Hint.Text", t("Right click with an egg on your island, and the animal comes out."));
         cmd.set("#Money.Text", !open ? t("Buying opens soon.") : bal < 0 ? "" : t("Your balance: " + cur.format(bal)));
-        cmd.set("#StatusText.Text", t(!status.isEmpty() ? status : here ? "" : "Go to the market island to buy an egg."));
+        cmd.set("#StatusText.Text", t(!status.isEmpty() ? status : here ? "" : "Go to the Sky Market to buy an egg."));
         cmd.set("#Go.Visible", !here);
         cmd.set("#EmptyText.Visible", eggs.isEmpty());
         cmd.set("#EmptyText.Text", t("There are no eggs for sale right now."));

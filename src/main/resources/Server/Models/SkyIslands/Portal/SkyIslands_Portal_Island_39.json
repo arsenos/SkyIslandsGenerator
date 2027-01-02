@@ -1,0 +1,19 @@
+{
+ "Model": "NPC/SkyIslands/Portal/Portal_Island_39.blockymodel",
+ "Texture": "NPC/SkyIslands/Portal/Portal_Island_39.png",
+ "EyeHeight": 0.1,
+ "HitBox": {
+  "Max": {
+   "X": 1.5938,
+   "Y": 3.125,
+   "Z": 0.6719
+  },
+  "Min": {
+   "X": -1.5938,
+   "Y": 0.0,
+   "Z": -0.6719
+  }
+ },
+ "MinScale": 8.0,
+ "MaxScale": 8.0
+}

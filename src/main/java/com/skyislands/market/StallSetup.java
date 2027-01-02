@@ -330,10 +330,10 @@ public final class StallSetup {
             return "A stall must be " + MIN_SIZE + " to " + MAX_SIZE + " blocks on each side; this one is " + w + " x " + d + ".";
         }
         IslandPlot market = MarketService.plot();
-        if (market == null) return "The market island isn't placed yet.";
+        if (market == null) return "The Sky Market isn't placed yet.";
         IslandPlot moved = MarketService.here();   // Pull #58: the market can be on another island now
         if (!holds(market, minX, minZ, maxX, maxZ) && (moved == null || !holds(moved, minX, minZ, maxX, maxZ))) {
-            return "Stalls go on the market island (/i market); part of this area is outside it.";
+            return "Stalls go at the Sky Market (/i market); part of this area is outside it.";
         }
         List<Custom> existing = all();
         for (int i = 0; i < existing.size(); i++) {

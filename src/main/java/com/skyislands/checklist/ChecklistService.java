@@ -19,7 +19,9 @@ public final class ChecklistService {
     private ChecklistService() {
     }
 
-    public static void install(SkyIslandsPlugin plugin) {
+    public static void install(SkyIslandsPlugin plugin, com.skyislands.IslandService service) {
+        DebugInfo.install(service);
+        BugKey.install(plugin);   // also when the list below is broken: the page sends to the staff without it
         try {
             ErrorTail.install();
         } catch (RuntimeException | LinkageError e) {
@@ -51,5 +53,6 @@ public final class ChecklistService {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not register /testlist (another plugin may have it).");
         }
         ChecklistKey.install(plugin, dir, builtIn, custom, progress);
+        BugReports.install(dir, custom);   // BUG-004: the bug menu's reports go in the group Bug Report
     }
 }

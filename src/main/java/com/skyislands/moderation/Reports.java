@@ -65,6 +65,8 @@ public final class Reports {
         boolean french;
         long closedAt;
         boolean discordSent;
+        /** BUG-004: the same bug in the Testing Checklist, or "". */
+        String testId = "";
 
         public int id() { return id; }
         public String reporter() { return reporter; }
@@ -81,6 +83,7 @@ public final class Reports {
         public boolean open() { return open; }
         public String closedBy() { return closedBy; }
         public String note() { return note; }
+        public String testId() { return testId == null ? "" : testId; }
     }
 
     private static final DateTimeFormatter UTC = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'").withZone(ZoneOffset.UTC);
@@ -231,6 +234,12 @@ public final class Reports {
     /** Pull #38: a bug of the server. {@code expected} and {@code again} may be empty. Returns the one line to show the reporter. */
     @Nonnull
     public static String submitBug(@Nonnull PlayerRef reporter, @Nonnull String what, @Nonnull String expected, @Nonnull String again) {
+        return submitBug(reporter, what, expected, again, null);
+    }
+
+    /** World thread. BUG-004: {@code testId} is the report the bug menu started in the Testing Checklist, or null to make one now. Each keeps the other's number. */
+    @Nonnull
+    static String submitBug(@Nonnull PlayerRef reporter, @Nonnull String what, @Nonnull String expected, @Nonnull String again, @Nullable String testId) {
         Report r = new Report();
         r.kind = "bug";
         r.reported = "a bug";
@@ -243,6 +252,13 @@ public final class Reports {
         String wait = tooMany(reporter);
         if (wait != null) return wait;
         file(r, reporter, reporter);
+        String linked = com.skyislands.checklist.BugReports.sent(reporter, testId, r.id, r.reason, r.expected, r.again);
+        if (linked != null) {
+            synchronized (Reports.class) {
+                r.testId = linked;
+            }
+            save();
+        }
         ModIO.LOG.at(Level.INFO).log("[SkyIslands] Report #" + r.id + ": " + r.reporter + " reported a bug: " + r.reason);
         tellStaff("New report #" + r.id + ": " + r.reporter + " reported a bug: \"" + r.reason + "\". See /reports view " + r.id);
         postToDiscord(r, true);

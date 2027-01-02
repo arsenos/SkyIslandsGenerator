@@ -16,9 +16,9 @@ public class BoardPreview {
         LobbyBoards.Config d = LobbyBoards.defaults();
         for (boolean fr : new boolean[]{false, true}) {
             List<BufferedImage> all = new ArrayList<>();
-            List<BoardArt.Row> way = fr ? List.of(new BoardArt.Row("M", "Île du marché", FrenchCommands.in("Tape /i market"), "412 blocs NE"), new BoardArt.Row("P", "Portail de survie", "trouvé par Arseno", "655 blocs SO"),
+            List<BoardArt.Row> way = fr ? List.of(new BoardArt.Row("M", "Marché du ciel", FrenchCommands.in("Tape /i market"), "412 blocs NE"), new BoardArt.Row("P", "Portail de survie", "trouvé par Arseno", "655 blocs SO"),
                     new BoardArt.Row("1", "L'île d'Arseno", "12 votes", "230 blocs E"), new BoardArt.Row("2", "Cloudhaven", "7 votes", "318 blocs N"), new BoardArt.Row("3", "L'île de TheVeryLongPlayerName", "4 votes", "1540 blocs O"))
-                    : List.of(new BoardArt.Row("M", "Market Island", "Type /i market", "412 blocks NE"), new BoardArt.Row("P", "Survival Gate", "found by Arseno", "655 blocks SW"),
+                    : List.of(new BoardArt.Row("M", "Sky Market", "Type /i market", "412 blocks NE"), new BoardArt.Row("P", "Survival Gate", "found by Arseno", "655 blocks SW"),
                     new BoardArt.Row("1", "Arseno's island", "12 votes", "230 blocks E"), new BoardArt.Row("2", "Cloudhaven", "7 votes", "318 blocks N"), new BoardArt.Row("3", "TheVeryLongPlayerName's island", "4 votes", "1540 blocks W"));
             BoardFace.Content w = com.skyislands.hub.HubService.boardContent(fr);
             all.add(BoardArt.picture(BoardArt.panel(w.title(), w.lines(), w.rows(), true, w.foot(), false, BoardFace::sub), way, true, BoardFace::sub));

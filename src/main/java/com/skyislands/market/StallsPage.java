@@ -101,7 +101,7 @@ public class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
         cmd.set("#Status.Text", t(status));
         cmd.set("#Status.Visible", !status.isEmpty());
         cmd.set("#Empty.Visible", all.isEmpty());
-        cmd.set("#Go.Text", t("Go to the market"));
+        cmd.set("#Go.Text", t("Go to the Sky Market"));
         boolean mine = MarketService.mine(player) != null;
         cmd.set("#Mine.Text", t(own ? "All stalls" : "My stall"));
         cmd.set("#Rent.Text", t(mine ? "Rent another stall" : "Rent a stall"));
@@ -113,6 +113,8 @@ public class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
         bind(events, "#Rent", "rent");
         cmd.set("#Eggs.Text", t("Animal eggs"));   // Pull #38
         bind(events, "#Eggs", "eggs");
+        cmd.set("#Shops.Text", t("The ten shops"));   // job 98
+        bind(events, "#Shops", "shops");
         double[] here = MarketService.position(player);
         for (int i = 0; i < Math.min(MOST, all.size()); i++) {
             if (i % ACROSS == 0) cmd.append("#Rows", UI + "StallsLine.ui");
@@ -192,6 +194,9 @@ public class StallsPage extends InteractiveCustomUIPage<StallsPage.Data> {
         } else if (a.equals("eggs")) {
             gone = true;
             EggShopPage.open(player, ref, store);
+        } else if (a.equals("shops")) {
+            gone = true;
+            ShopsPage.open(player, ref, store);
         } else if (a.equals("rent")) {   // Pull #36: the answer stands on the page, with the new stall in it
             gone = true;
             IslandMapPage.show(store, ref, new Mine(player, MarketService.claim(player, store.getExternalData().getWorld())));

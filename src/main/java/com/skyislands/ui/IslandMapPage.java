@@ -99,7 +99,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
             {C_MINE, "Your islands, numbered"},
             {C_OTHER, "Other players' islands"},
             {C_LOBBY, "Starter lobby (L)"},
-            {C_TRADING, "Market island (T)"},
+            {C_TRADING, "Sky Market (T)"},
             {"#0d1322", "@ marks where you stand"},
     };
 
@@ -1058,7 +1058,7 @@ public final class IslandMapPage extends InteractiveCustomUIPage<IslandMapEventD
     private String describe(IslandPlot p) {
         if (isPortal(p)) return p.ownerName() + L(" (portal island)", " (île du portail)");
         if (isLobby(p)) return L("the starter lobby", "l'île de départ");
-        if (isTrading(p)) return L("the market island", "l'île du marché");
+        if (isTrading(p)) return L("the Sky Market", "le Marché du ciel");
         if (p.isStarter() && !p.id().startsWith("hub-") && !p.id().equals(IslandRegistry.STARTER_ID)) return L("an island of the server", "une île du serveur");   // Pull #58
         if (p.isStarter()) return p.id().startsWith("hub-") ? L("the first market", "le premier marché") : L("the first lobby", "le premier lobby");
         String me = playerRef.getUuid().toString();

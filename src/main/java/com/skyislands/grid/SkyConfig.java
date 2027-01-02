@@ -195,7 +195,7 @@ public final class SkyConfig {
                 list.add(new Tiers.Tier(name,
                         clamp(get(jt, "maxWidth", legacyWidth), SkyGrid.MIN_ISLAND_WIDTH, SkyGrid.MAX_NEW_ISLAND_WIDTH),
                         clamp(get(jt, "maxIslands", legacyIslands), 0, 1000),
-                        // Pull #36 (Sam: 1 stall for starters, more for donators): 1, 2, 3, 4 until the file says something else
+                        // Pull #36; levels are earned by playing, never bought: 1, 2, 3, 4 until the file says something else
                         clamp(get(jt, "maxStalls", Math.min(4, list.size() + 1)), 0, 50)));
             }
         }

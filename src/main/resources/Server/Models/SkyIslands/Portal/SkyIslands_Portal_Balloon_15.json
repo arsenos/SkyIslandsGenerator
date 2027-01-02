@@ -1,0 +1,19 @@
+{
+ "Model": "NPC/SkyIslands/Portal/Portal_Balloon_15.blockymodel",
+ "Texture": "NPC/SkyIslands/Portal/Portal_Balloon_15.png",
+ "EyeHeight": 0.1,
+ "HitBox": {
+  "Max": {
+   "X": 0.4453,
+   "Y": 0.5938,
+   "Z": 0.4766
+  },
+  "Min": {
+   "X": -0.4453,
+   "Y": 0.0,
+   "Z": -0.4766
+  }
+ },
+ "MinScale": 16.0,
+ "MaxScale": 16.0
+}

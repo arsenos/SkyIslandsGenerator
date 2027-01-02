@@ -1,0 +1,16 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "SkyIslands_Mount_Gear_Zombie_Balloon_Gear"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Gear_Zombie_Balloon_Star"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Gear_Zombie_Balloon_Dot"
+    }
+  ],
+  "CullDistance": 96,
+  "BoundingRadius": 8,
+  "IsImportant": false
+}

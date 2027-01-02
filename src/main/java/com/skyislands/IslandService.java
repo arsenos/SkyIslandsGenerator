@@ -286,7 +286,7 @@ public final class IslandService {
         if (player.hasPermission(SkyGrid.UNLIMITED_PERMISSION)) {
             return SkyGrid.ADMIN_MAX_ISLAND_WIDTH;
         }
-        return Math.min(SkyGrid.MAX_NEW_ISLAND_WIDTH, com.skyislands.grid.Tiers.tierFor(player).maxWidth());
+        return Math.min(SkyGrid.MAX_NEW_ISLAND_WIDTH, com.skyislands.grid.Tiers.tierFor(player).maxWidth() + com.skyislands.progress.Founders.moreWidth(player));   // draft 18
     }
 
     /** Name of the rank tier the player belongs to ("default", "tier2", ...). */
@@ -307,6 +307,7 @@ public final class IslandService {
                 break;
             }
         }
+        limit += com.skyislands.progress.Founders.moreIslands(player);   // draft 18
         return limit;
     }
 
@@ -383,6 +384,7 @@ public final class IslandService {
         if (builder.isQueued(plot.id())) return false;
         builder.enqueue(world, plot, done -> {
             LOG.at(Level.INFO).log("[SkyIslands] Rebuilt " + done.id());
+            com.skyislands.cards.Cards.blockChanged(done.id());   // Pull #60
             try {
                 world.execute(() -> com.skyislands.util.MapRefresh.afterBuild(world));
             } catch (RuntimeException e) {

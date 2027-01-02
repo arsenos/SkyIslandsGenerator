@@ -49,6 +49,10 @@ public final class VoteService {
     private static String week = currentWeek();
     /** voter uuid -> plot id */
     private static final Map<String, String> votes = new HashMap<>();
+    /** Draft 19: "voter|island" that already added to an owner's total this week. */
+    private static final java.util.Set<String> counted = new java.util.HashSet<>();
+    /** Draft 21: who already got the thanks for voting this week. */
+    private static final java.util.Set<String> thanked = new java.util.HashSet<>();
     private static String lastWeek;
     private static String lastPlotId;
     private static String lastOwner;
@@ -134,17 +138,42 @@ public final class VoteService {
         if (plot.isStarter()) {
             return "The Starter Lobby cannot be voted for.";
         }
-        if (plot.ownerUuid().equals(voterUuid)) {
-            return "You cannot vote for your own island.";
-        }
-        String before;
+        com.skyislands.social.SocialStore.PlayerData voter = com.skyislands.social.SocialStore.player(voterUuid);
+        String no = VoteRules.no(plot.ownerUuid().equals(voterUuid), com.skyislands.protect.IslandProtection.isMember(plot, voterUuid),
+                voter.visitedIslands.contains(plot.id()), voter.playedMillis);   // draft 19
+        if (no != null) return no;
+        boolean news;
         synchronized (LOCK) {
-            before = votes.put(voterUuid, plot.id());
+            votes.put(voterUuid, plot.id());
+            news = counted.add(voterUuid + "|" + plot.id());   // draft 19: moving a vote to and fro adds nothing to the owner's total
             save();
         }
-        if (!plot.id().equals(before)) com.skyislands.social.Visits.onVote(plot);   // batch 11: stats, "while you were away"
+        if (news) com.skyislands.social.Visits.onVote(plot);   // batch 11: stats, "while you were away"
         com.skyislands.social.Checklist.tick(voterUuid, com.skyislands.social.Checklist.VOTE);
         return null;
+    }
+
+    /**
+     * Draft 21: the thanks for the first vote of the week, for the one who votes: Sky Renown, and coins once they are set. Moving the vote gives nothing more. Call it
+     * after {@link #castVote} said yes. The owner gets no renown and no coins for it, so friends can't make each other rich: a vote counts for the owner's rank only.
+     */
+    public static void thank(@Nonnull PlayerRef voter) {
+        int renown = com.skyislands.market.MarketService.voteRenown();
+        long coins = com.skyislands.market.MarketService.voteCoins();
+        if (renown <= 0 && coins <= 0) return;
+        synchronized (LOCK) {
+            if (!VoteRules.thanks(voter.getUuid().toString(), votes, thanked)) return;
+            save();
+        }
+        com.skyislands.market.MarketService.earn(voter, coins, "a vote");
+        String money = com.skyislands.market.MarketService.coins(coins);
+        if (renown <= 0) {
+            com.skyislands.social.Notice.COIN.show(voter, "Thank you for your vote! +" + money + ".");
+            return;
+        }
+        int total = com.skyislands.economy.Bounties.give(voter, renown);
+        com.skyislands.social.Notice.BOUNTY.show(voter, coins > 0 ? "Thank you for your vote! +" + renown + " Sky Renown (total " + total + ") and " + money + "."
+                : "Thank you for your vote! +" + renown + " Sky Renown (total " + total + ").");
     }
 
     @Nullable
@@ -231,6 +260,8 @@ public final class VoteService {
             }
             theme = VoteTheme.next(themes, theme.en());
             votes.clear();
+            counted.clear();
+            thanked.clear();
             week = newWeek != null ? newWeek : currentWeek();
             save();
         }
@@ -279,6 +310,8 @@ public final class VoteService {
 
     private static void load() {
         votes.clear();
+        counted.clear();
+        thanked.clear();
         week = currentWeek();
         lastPlotId = null;
         lastTheme = null;
@@ -291,6 +324,9 @@ public final class VoteService {
             if (saved != null && saved.clean() != null) theme = saved.clean();
             JsonObject v = root.getAsJsonObject("votes");
             if (v != null) v.entrySet().forEach(e -> votes.put(e.getKey(), e.getValue().getAsString()));
+            votes.forEach((who, island) -> counted.add(who + "|" + island));   // a file of an older version
+            if (root.has("counted")) for (com.google.gson.JsonElement e : root.getAsJsonArray("counted")) counted.add(e.getAsString());
+            if (root.has("thanked")) for (com.google.gson.JsonElement e : root.getAsJsonArray("thanked")) thanked.add(e.getAsString());
             JsonObject lw = root.getAsJsonObject("lastWinner");
             if (lw != null && lw.has("plotId")) {
                 lastPlotId = lw.get("plotId").getAsString();
@@ -316,6 +352,8 @@ public final class VoteService {
             JsonObject v = new JsonObject();
             votes.forEach(v::addProperty);
             root.add("votes", v);
+            root.add("counted", GSON.toJsonTree(counted));
+            root.add("thanked", GSON.toJsonTree(thanked));
             if (lastPlotId != null) {
                 JsonObject lw = new JsonObject();
                 lw.addProperty("week", lastWeek);

@@ -327,6 +327,7 @@ public final class IslandListPage extends InteractiveCustomUIPage<IslandListPage
             } else {
                 String refusal = VoteService.castVote(String.valueOf(player.getUuid()), p);
                 status = refusal != null ? refusal : "Your vote this week goes to " + p.ownerName() + "'s island.";
+                if (refusal == null) VoteService.thank(player);   // draft 21
             }
         }
         redraw();   // it also keeps the page number inside the list

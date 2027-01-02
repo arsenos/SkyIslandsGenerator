@@ -149,6 +149,17 @@ public final class Bounties {
         LOG.at(Level.INFO).log("[SkyIslands] Sky Bounties: " + pool.size() + " possible bounties, " + PER_WEEK + " posted each week.");
     }
 
+    /** Draft 21: Sky Renown for something other than a bounty. Returns the player's new total. Any thread. */
+    public static int give(@Nonnull PlayerRef player, int points) {
+        String uuid = player.getUuid().toString();
+        synchronized (Bounties.class) {
+            int total = state.renown.merge(uuid, Math.max(0, points), Integer::sum);
+            state.names.put(uuid, player.getUsername());
+            save();
+            return total;
+        }
+    }
+
     /** /island bounties | turnin | bountytop. Call from IslandCommand's constructor. */
     public static void addTo(@Nonnull AbstractCommand island) {
         island.addSubCommand(new ListCmd());
@@ -238,7 +249,8 @@ public final class Bounties {
      * canRemoveItemStack / removeItemStack when the server has them (looked up at runtime, so a
      * renamed method can't stop the plugin from loading). Returns false if not possible.
      */
-    private static boolean take(Object container, String item, int amount) {
+    /** Takes exactly this many out of a bag; false when they aren't all there. World thread. */
+    public static boolean take(Object container, String item, int amount) {
         try {
             ItemStack stack = new ItemStack(item, amount);
             Method can = method(container, "canRemoveItemStack");
@@ -307,8 +319,8 @@ public final class Bounties {
                     com.skyislands.market.MarketService.coins(com.skyislands.market.MarketService.bountyCoins(e.points))));
         }
         if (list.isEmpty()) return sheet.hint("No bounties are posted right now.");
-        sheet.hint(!news.isEmpty() ? news : done == list.size() ? "You've done every bounty this week. New ones come on Monday."
-                : "New ones every Monday. Carry the items in your hotbar or bag, then press Hand in.").progress(done, list.size());
+        sheet.hint(!news.isEmpty() ? news : done == list.size() ? "You've done every bounty this week. New ones come on Sunday evening, Québec time."
+                : "New ones every Sunday evening, Québec time. Carry the items in your hotbar or bag, then press Hand in.").progress(done, list.size());
         return done == list.size() ? sheet.go("Bounty ranking", "island bountytop") : sheet.go("Hand in items", "island turnin");
     }
 
@@ -346,6 +358,14 @@ public final class Bounties {
             com.skyislands.moderation.CommandText.allowExtraWords(this);
         }
 
+        /** The prize fits in the bag, or there is none to give. */
+        private static boolean room(Player p, Entry e) {
+            if (e.reward == null || e.reward.isBlank() || e.rewardAmount <= 0) return true;
+            var items = Item.getAssetMap();
+            if (items != null && items.getAsset(e.reward) == null) return true;   // no such item here: nothing to give
+            return p.getInventory().getCombinedHotbarFirst().canAddItemStack(new ItemStack(e.reward, e.rewardAmount));
+        }
+
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
@@ -361,12 +381,17 @@ public final class Bounties {
             String uuid = player.getUuid().toString();
             int handed = 0, gained = 0;
             List<String> missing = new ArrayList<>();
+            boolean full = false;
             synchronized (Bounties.class) {
                 rollIfNeeded(false);
                 List<Integer> mine = new ArrayList<>(state.claims.getOrDefault(uuid, List.of()));
                 for (int i = 0; i < state.current.size(); i++) {
                     if (mine.contains(i) || only >= 0 && i != only) continue;
                     Entry e = state.current.get(i);
+                    if (!room(p, e)) {   // before the items are taken: a full bag used to cost the player the prize
+                        full = true;
+                        continue;
+                    }
                     if (!take(container, e.item, e.amount)) {
                         missing.add(e.amount + " " + pretty(e.item));
                         continue;
@@ -397,6 +422,10 @@ public final class Bounties {
                     state.names.put(uuid, player.getUsername());
                     save();
                 }
+            }
+            if (full) {
+                ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, PREFIX + "Make room in your bag first. Your bounty is still open."));
+                if (handed == 0) return;
             }
             if (handed > 0) {
                 int total;
@@ -429,7 +458,7 @@ public final class Bounties {
     /** /island bountytop */
     static final class Top extends CommandBase {
         Top() {
-            super("bountytop", "The Sky Renown ranking (points from Sky Bounties)");
+            super("bountytop", "The Sky Renown ranking (points from Sky Bounties and votes)");
             setPermissionGroup(GameMode.Adventure);
         }
 
@@ -448,7 +477,7 @@ public final class Bounties {
             List<Map.Entry<String, Integer>> sorted = new ArrayList<>(copy.entrySet());
             sorted.sort(Map.Entry.<String, Integer>comparingByValue().reversed());
             String me = ctx.isPlayer() ? ctx.sender().getUuid().toString() : "";
-            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Bounty ranking").sign(com.skyislands.ui.Sheet.Sign.BOUNTY).hint("Sky Renown: the points from Sky Bounties.").go("Sky Bounties", "island bounties");
+            com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Bounty ranking").sign(com.skyislands.ui.Sheet.Sign.BOUNTY).hint("Sky Renown: points from Sky Bounties and from your weekly vote.").go("Sky Bounties", "island bounties");
             for (int i = 0; i < sorted.size(); i++) {
                 var e = sorted.get(i);
                 if (i >= 20 && !e.getKey().equals(me)) continue;   // the first 20, and yourself

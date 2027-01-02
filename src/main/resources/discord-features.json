@@ -1011,6 +1011,19 @@
      "state": "ok"
     },
     {
+     "icon": "🌍",
+     "en": {
+      "name": "World map",
+      "text": "`/i world` opens our own map of the sky. Every island is its own picture, seen from the top or from the side, and the mod keeps the pictures fresh. Zoom out to the whole world, show only your friends or the best voted islands, and visit with one click."
+     },
+     "fr": {
+      "name": "Carte du monde",
+      "text": "`/i monde` ouvre notre propre carte du ciel. Chaque île est sa propre image, vue d'en haut ou de côté, et le mod garde les images à jour. Recule jusqu'au monde entier, montre seulement tes amis ou les îles les mieux votées, et visite en un clic."
+     },
+     "state": "ok",
+     "since": "0.41.0"
+    },
+    {
      "icon": "🗺️",
      "en": {
       "name": "Island map",
@@ -1335,10 +1348,10 @@
    "id": "market",
    "color": 16742973,
    "en": {
-    "title": "🛒 The market"
+    "title": "🛒 The Sky Market"
    },
    "fr": {
-    "title": "🛒 Le marché"
+    "title": "🛒 Le Marché du ciel"
    },
    "lines": [
     {
@@ -1430,11 +1443,11 @@
      "icon": "🥚",
      "en": {
       "name": "Animal eggs",
-      "text": "Each egg brings one animal to your island: cow, pig, sheep, chicken, goat, horse or rabbit. Buy them on the market island: Market stalls, Animal eggs, or `/market eggs`."
+      "text": "Each egg brings one animal to your island: cow, pig, sheep, chicken, goat, horse or rabbit. Buy them at the Sky Market: Market stalls, Animal eggs, or `/market eggs`."
      },
      "fr": {
       "name": "Œufs d'animaux",
-      "text": "Chaque œuf amène un animal sur ton île : vache, cochon, mouton, poule, chèvre, cheval ou lapin. Achète-les sur l'île du marché : Kiosques du marché, Œufs d'animaux, ou `/market eggs`."
+      "text": "Chaque œuf amène un animal sur ton île : vache, cochon, mouton, poule, chèvre, cheval ou lapin. Achète-les au Marché du ciel : Kiosques du marché, Œufs d'animaux, ou `/market eggs`."
      },
      "since": "0.13.0",
      "state": "ok"
@@ -1704,11 +1717,11 @@
      "icon": "🐛",
      "en": {
       "name": "Report a bug",
-      "text": "`/bug`, or the bug tab of Report a problem in the menu, tells the team what went wrong. Your place and the time go along by themselves."
+      "text": "Ctrl+F8, `/bug`, or the bug tab of Report a problem in the menu, tells the team what went wrong. Your place, the item you hold, the block you look at and the time go along by themselves."
      },
      "fr": {
       "name": "Signaler un bug",
-      "text": "`/bug`, ou l'onglet bug de Signaler un problème dans le menu, dit à l'équipe ce qui ne va pas. L'endroit et l'heure partent avec."
+      "text": "Ctrl+F8, `/bug`, ou l'onglet bug de Signaler un problème dans le menu, dit à l'équipe ce qui ne va pas. L'endroit, l'objet en main, le bloc regardé et l'heure partent avec."
      },
      "since": "0.29.0",
      "state": "ok"

@@ -1,0 +1,19 @@
+{
+ "Model": "NPC/SkyIslands/Portal/Portal_House_Teal_3.blockymodel",
+ "Texture": "NPC/SkyIslands/Portal/Portal_House_Teal_3.png",
+ "EyeHeight": 0.1,
+ "HitBox": {
+  "Max": {
+   "X": 0.2031,
+   "Y": 0.625,
+   "Z": 0.2031
+  },
+  "Min": {
+   "X": -0.2031,
+   "Y": 0.0,
+   "Z": -0.2031
+  }
+ },
+ "MinScale": 8.0,
+ "MaxScale": 8.0
+}

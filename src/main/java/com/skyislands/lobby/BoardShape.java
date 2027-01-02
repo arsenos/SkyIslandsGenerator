@@ -110,6 +110,71 @@ public final class BoardShape {
         return true;
     }
 
+    // ------------------------------------------------------------------ a board from a file (BoardPrefabs)
+
+    /** Every block of the design is on this server: one that is not would leave a hole. */
+    private static boolean known(java.util.List<BoardPrefabs.Block> design) {
+        for (BoardPrefabs.Block b : design) {
+            if (PortalFrames.blockIdByName(new String[]{b.name()}) <= 0) {
+                LobbyBoards.LOG.at(java.util.logging.Level.WARNING).log("[SkyIslands] A board design uses a block this server doesn't have: " + b.name());
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean buildDesign(ChunkStore cs, LobbyBoards.Placed p, java.util.List<BoardPrefabs.Block> design) {
+        int top = p.y + p.height;
+        for (BoardPrefabs.Block b : design) top = Math.max(top, p.y + b.y());
+        if (!BoardYards.clearFor(cs, p.x, p.y, p.z, p.fx, p.fz, top)) return false;
+        for (int a = -WIDE; a <= WIDE; a++) {
+            for (int b = -DEEP; b <= DEEP + 1; b++) {
+                int[] d = Builds.facing(a, b, p.fx, p.fz);
+                for (int h = p.y + 1; h <= top; h++) if (PortalFrames.blockAt(cs, p.x + d[0], h, p.z + d[1]) > 0) PortalFrames.setAt(cs, p.x + d[0], h, p.z + d[1], 0);
+            }
+        }
+        java.util.List<String> laid = new java.util.ArrayList<>();
+        // from the ground up, so nothing that hangs or stands on another block falls
+        java.util.List<BoardPrefabs.Block> up = new java.util.ArrayList<>(design);
+        up.sort(java.util.Comparator.comparingInt(BoardPrefabs.Block::y).thenComparingInt(b -> Math.abs(b.z())));
+        for (BoardPrefabs.Block b : up) {
+            int[] d = Builds.facing(b.x(), b.z(), p.fx, p.fz);
+            PortalFrames.setAtIndex(cs, p.x + d[0], p.y + b.y(), p.z + d[1], PortalFrames.blockIdByName(new String[]{b.name()}), Builds.turn(b.turn(), p.fx, p.fz));
+            laid.add((p.x + d[0]) + " " + (p.y + b.y()) + " " + (p.z + d[1]) + " " + b.name());
+        }
+        p.laid = laid;
+        return true;
+    }
+
+    /** Takes away only what was laid and still stands: a block somebody changed since stays. */
+    private static boolean clearDesign(ChunkStore cs, LobbyBoards.Placed p) {
+        if (!PortalFrames.ensureLoaded(cs, p.x - WIDE - 1, p.y - 1, p.z - WIDE - 1, p.x + WIDE + 1, p.y + BoardPrefabs.TALLEST + 1, p.z + WIDE + 1)) return false;
+        int grass = PortalFrames.blockIdByName(new String[]{"Soil_Grass", "Grass"});
+        for (int i = p.laid.size() - 1; i >= 0; i--) {
+            String[] t = p.laid.get(i).split(" ", 4);
+            int x = Integer.parseInt(t[0]), y = Integer.parseInt(t[1]), z = Integer.parseInt(t[2]), there = PortalFrames.blockAt(cs, x, y, z);
+            if (there > 0 && there == PortalFrames.blockIdByName(new String[]{t[3]})) PortalFrames.setAt(cs, x, y, z, y == p.y ? grass : 0);
+        }
+        return true;
+    }
+
+    /** What stands at a board now, as a design, so a board restyled by hand can be kept. Null if it isn't loaded. */
+    static java.util.List<BoardPrefabs.Block> read(ChunkStore cs, LobbyBoards.Placed p) {
+        int tall = Math.min(BoardPrefabs.TALLEST, p.height + 8);
+        if (!PortalFrames.ensureLoaded(cs, p.x - WIDE - 1, p.y - 1, p.z - WIDE - 1, p.x + WIDE + 1, p.y + tall + 1, p.z + WIDE + 1)) return null;
+        java.util.List<BoardPrefabs.Block> out = new java.util.ArrayList<>();
+        for (int y = 0; y <= tall; y++) for (int a = -WIDE; a <= WIDE; a++) for (int b = -DEEP; b <= DEEP; b++) {
+            int[] d = Builds.facing(a, b, p.fx, p.fz);
+            int x = p.x + d[0], z = p.z + d[1], id = PortalFrames.blockAt(cs, x, p.y + y, z);
+            if (id <= 0) continue;
+            var type = com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType.getAssetMap().getAsset(id);
+            if (type == null || type.getId() == null) continue;
+            int t = PortalFrames.rotationAt(cs, x, p.y + y, z);
+            out.add(new BoardPrefabs.Block(a, y, b, type.getId(), t - t % 4 + Math.floorMod(t % 4 - Builds.quarters(p.fx, p.fz), 4)));
+        }
+        return out;
+    }
+
     private static boolean ourBlock(int id) {
         for (Clockwork.Cell c : ONE) if (Builds.id(c.part()) == id) return true;
         return false;
@@ -137,7 +202,11 @@ public final class BoardShape {
 
     /** Builds the board (clearing its spot and the row in front first). */
     static boolean build(ChunkStore cs, LobbyBoards.Placed p) {
-        if (p.look >= LobbyBoards.LOOK) return buildRoof(cs, p.x, p.y, p.z, p.fx, p.fz, p.height, teal(p.board));
+        p.laid = null;
+        if (p.look >= LobbyBoards.LOOK) {
+            java.util.List<BoardPrefabs.Block> design = BoardPrefabs.plan(p.height);
+            return design != null && known(design) ? buildDesign(cs, p, design) : buildRoof(cs, p.x, p.y, p.z, p.fx, p.fz, p.height, teal(p.board));
+        }
         int ax = ax(p.fx, p.fz), az = az(p.fx, p.fz);
         int top = p.y + p.height, highest = p.y + Clockwork.boardTop(p.height);
         if (!PortalFrames.ensureLoaded(cs, p.x - HALF - 1, p.y - 6, p.z - HALF - 1, p.x + HALF + 1, highest + 1, p.z + HALF + 1)) {
@@ -162,6 +231,7 @@ public final class BoardShape {
 
     /** Clears the board's blocks (its whole 7-wide plane, whatever was built there; of a board with a roof only its own). */
     static boolean clear(ChunkStore cs, LobbyBoards.Placed p) {
+        if (p.laid != null) return clearDesign(cs, p);
         if (p.look >= LobbyBoards.LOOK) return clearRoof(cs, p);
         int ax = ax(p.fx, p.fz), az = az(p.fx, p.fz);
         int top = p.y + Clockwork.boardTop(p.height);

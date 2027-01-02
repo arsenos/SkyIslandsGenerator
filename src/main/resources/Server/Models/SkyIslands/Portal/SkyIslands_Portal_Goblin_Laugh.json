@@ -1,0 +1,69 @@
+{
+ "Model": "NPC/SkyIslands/Portal/Portal_Goblin_Laugh.blockymodel",
+ "Texture": "NPC/SkyIslands/Portal/Portal_Goblin_Laugh.png",
+ "EyeHeight": 0.1,
+ "HitBox": {
+  "Max": {
+   "X": 1.0,
+   "Y": 2.4444,
+   "Z": 1.0
+  },
+  "Min": {
+   "X": -1.0,
+   "Y": 0.0,
+   "Z": -1.0
+  }
+ },
+ "MinScale": 0.9,
+ "MaxScale": 0.9,
+ "AnimationSets": {
+  "Idle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Laugh.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Walk": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Laugh.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fall": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Laugh.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "FlyIdle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Laugh.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fly": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Laugh.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "React": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Wave.blockyanim",
+     "Looping": true
+    }
+   ]
+  }
+ }
+}

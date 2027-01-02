@@ -47,6 +47,8 @@ public final class AnimalEggs {
     private static final String PREFIX = "[Sky Islands] ";
     public static final int MAX_STACK = 16;
     private static final long CLICK_MS = 700;
+    /** Most animals from eggs (any animal of these kinds) on one island: too many of them slow the server down. animalsPerIsland in market-config.json. */
+    public static volatile int mostPerIsland = 40;
 
     /** An animal: the end of its item and page id, its name, and the role names to try. */
     private record Animal(Class<?> tag, String id, String name, String... roles) {
@@ -207,6 +209,7 @@ public final class AnimalEggs {
         }
         String role = role(a);
         if (role == null) return "This animal doesn't exist on this server. You keep the egg.";
+        if (living(ref.getStore(), protection.plotAt(x, z)) >= mostPerIsland) return "This island has all the animals it can hold. You keep the egg.";
         Vector3d spot = freeSpot(player, world, x, y, z);
         if (spot == null) return "There's no room for an animal here. Stand on open, flat ground.";
         Store<EntityStore> store = ref.getStore();
@@ -228,6 +231,31 @@ public final class AnimalEggs {
         }
         LOG.at(Level.INFO).log("[SkyIslands] " + player.getUsername() + " hatched a " + a.name() + " at " + (int) spot.x + ", " + (int) spot.y + ", " + (int) spot.z);
         return null;
+    }
+
+    /** How many of our kinds of animals are on this island now (the loaded part of it). World thread. */
+    private static int living(Store<EntityStore> store, com.skyislands.grid.IslandPlot plot) {
+        int[] n = {0};
+        java.util.Set<String> roles = new java.util.HashSet<>();
+        for (Animal a : ALL) {
+            String r = role(a);
+            if (r != null) roles.add(r);
+        }
+        java.util.function.BiConsumer<com.hypixel.hytale.component.ArchetypeChunk<EntityStore>, com.hypixel.hytale.component.CommandBuffer<EntityStore>> visit = (chunk, buffer) -> {
+            for (int i = 0; i < chunk.size(); i++) {
+                var npc = chunk.getComponent(i, com.hypixel.hytale.server.npc.components.NPCComponent.getComponentType());
+                var at = chunk.getComponent(i, com.hypixel.hytale.server.core.modules.entity.component.TransformComponent.getComponentType());
+                if (npc == null || at == null || !roles.contains(npc.getRoleName())) continue;
+                com.skyislands.grid.IslandPlot here = protection.plotAt((int) Math.floor(at.getPosition().x), (int) Math.floor(at.getPosition().z));
+                if (here != null && here.id().equals(plot.id())) n[0]++;
+            }
+        };
+        try {
+            store.forEachChunk(com.hypixel.hytale.server.npc.components.NPCComponent.getComponentType(), visit);
+        } catch (RuntimeException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not count an island's animals");
+        }
+        return n[0];
     }
 
     private static boolean takeOne(Inventory inv, String item) {

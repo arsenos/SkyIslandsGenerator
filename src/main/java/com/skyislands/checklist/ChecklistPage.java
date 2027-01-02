@@ -11,12 +11,10 @@ import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.Message;
-import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
-import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.teleport.Teleport;
 import com.hypixel.hytale.server.core.ui.DropdownEntryInfo;
@@ -27,23 +25,17 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.core.util.TargetUtil;
 import com.skyislands.licence.IslandLicences;
-import com.skyislands.portals.PortalFrames;
 import com.skyislands.protect.IslandProtection;
 import com.skyislands.ui.Clock;
 import org.joml.Vector3d;
-import org.joml.Vector3i;
 
 import javax.annotation.Nonnull;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.logging.Level;
 
@@ -268,9 +260,12 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
             cmd.append("#Rows", ROW_UI);
             if (ChecklistProgress.OK.equals(state)) cmd.set(row + " #GemOk.Visible", true);
             if (ChecklistProgress.BAD.equals(state)) cmd.set(row + " #GemBad.Visible", true);
-            cmd.set(row + " #From.Text", t.own() ? "added in game" : "pull #" + t.pull + ", " + t.version);
+            cmd.set(row + " #From.Text", t.bug() ? t.report == null ? "bug, not sent yet" : "report #" + t.report : t.own() ? "added in game" : "pull #" + t.pull + ", " + t.version);
             cmd.set(row + " #Name.Text", t.name);
             cmd.set(row + " #Expect.Text", t.expect + (t.guess ? "  Claude couldn't check this in Hytale's files, so it's more likely to fail." : ""));
+            String debug = ChecklistReport.shortDebug(t);
+            cmd.set(row + " #Debug.Text", debug);
+            cmd.set(row + " #Debug.Visible", !debug.isEmpty());
             String said = state != null && state.equals(ChecklistProgress.BAD) ? said(e) : "";
             cmd.set(row + " #Said.Text", said);
             cmd.set(row + " #Said.Visible", !said.isEmpty());
@@ -501,7 +496,10 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
         in.give = formSaveItem ? heldItemId(ref, store) : null;
         in.place = formSavePlace ? placeNow(store) : null;
         in.addedBy = player.getUsername();
-        ChecklistData.Test saved = formEditing == null ? custom.add(in, now()) : custom.edit(formEditing, in);
+        boolean added = formEditing == null;
+        if (added) in.debug = ChecklistReport.lines(DebugInfo.take(player, ref, store));
+        ChecklistData.Test saved = added ? custom.add(in, now()) : custom.edit(formEditing, in);
+        if (added) ChecklistReport.writeAdded(dataDir, saved);
         formOpen = false;
         formEditing = null;
         refresh();
@@ -560,17 +558,10 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
     private void writeReport(Ref<EntityStore> ref, Store<EntityStore> store, String testId, List<String> reasons) {
         ChecklistData.Test t = data.test(testId);
         if (t == null) return;
-        ChecklistReport.Snapshot s = new ChecklistReport.Snapshot();
-        s.time = now();
-        s.version = com.skyislands.SkyIslandsPlugin.VERSION;
-        s.player = player.getUsername();
+        ChecklistReport.Snapshot s = DebugInfo.take(player, ref, store);
         s.reasons = new ArrayList<>(reasons.stream().map(k -> REASONS.getOrDefault(k, k)).toList());
         ChecklistProgress.Entry entry = progress.get(testId);
         s.note = entry == null ? null : entry.note;
-        s.heldItem = heldItem(ref, store);
-        s.position = position();
-        s.lookedAt = lookedAt(ref, store);
-        s.recentErrors = ErrorTail.recent();
         try {
             ChecklistReport.write(dataDir, t, s);
         } catch (IOException e) {
@@ -581,64 +572,28 @@ public final class ChecklistPage extends InteractiveCustomUIPage<ChecklistPage.D
 
     /** The item in the hand as "id xN", or "nothing". */
     private String heldItem(Ref<EntityStore> ref, Store<EntityStore> store) {
-        try {
-            ItemStack s = InventoryComponent.getItemInHand(store, ref);
-            if (s == null || s.isEmpty()) return "nothing";
-            return s.getItemId() + " x" + s.getQuantity();
-        } catch (RuntimeException | LinkageError e) {
-            return "could not read";
-        }
+        return DebugInfo.heldItem(ref, store);
     }
 
     /** The item id in the hand, or null when there is none. */
     private String heldItemId(Ref<EntityStore> ref, Store<EntityStore> store) {
-        try {
-            ItemStack s = InventoryComponent.getItemInHand(store, ref);
-            return s == null || s.isEmpty() ? null : s.getItemId();
-        } catch (RuntimeException | LinkageError e) {
-            return null;
-        }
+        return DebugInfo.heldItemId(ref, store);
     }
 
     private String lookedAt(Ref<EntityStore> ref, Store<EntityStore> store) {
-        try {
-            Vector3i b = TargetUtil.getTargetBlock(ref, REACH, store);
-            if (b == null) return "nothing within " + (int) REACH + " blocks";
-            World world = store.getExternalData().getWorld();
-            int id = PortalFrames.blockAt(world.getChunkStore(), b.x, b.y, b.z);
-            BlockType type = id < 0 ? null : BlockType.getAssetMap().getAsset(id);
-            return (type == null ? "a block that could not be read" : type.getId()) + " (" + b.x + " " + b.y + " " + b.z + ")";
-        } catch (RuntimeException | LinkageError e) {
-            return "could not read";
-        }
+        return DebugInfo.lookedAt(ref, store, REACH);
     }
 
     private String position() {
-        try {
-            Vector3d p = player.getTransform().getPosition();
-            return String.format(Locale.ROOT, "%.1f %.1f %.1f", p.x, p.y, p.z);
-        } catch (RuntimeException | LinkageError e) {
-            return "could not read";
-        }
+        return DebugInfo.position(player);
     }
 
     /** The place where the tester stands, in this world. Null when it can't be read. */
     private ChecklistData.Place placeNow(Store<EntityStore> store) {
-        try {
-            World world = store.getExternalData().getWorld();
-            Vector3d p = player.getTransform().getPosition();
-            ChecklistData.Place place = new ChecklistData.Place();
-            place.world = world == null ? "" : world.getName();
-            place.x = p.x;
-            place.y = p.y;
-            place.z = p.z;
-            return place;
-        } catch (RuntimeException | LinkageError e) {
-            return null;
-        }
+        return DebugInfo.place(player, store);
     }
 
     private static String now() {
-        return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        return DebugInfo.now();
     }
 }

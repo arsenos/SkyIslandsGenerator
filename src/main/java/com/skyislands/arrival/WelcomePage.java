@@ -112,7 +112,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
                 case 1 -> {
                     out.add("Portail de survie hebdomadaire : un portail sur l'île de départ mène à un monde de survie "
                             + "avec des boss. Il se réinitialise chaque semaine.");
-                    out.add("Marché des joueurs : sur l'île du marché, les joueurs tiennent leurs propres kiosques.");
+                    out.add("Marché des joueurs : au Marché du ciel, les joueurs tiennent leurs propres kiosques.");
                     out.add("Monte des baleines célestes et des montgolfières, plane sur les vents et relève les "
                             + "primes de la semaine (/i bounties).");
                 }
@@ -136,7 +136,7 @@ public final class WelcomePage extends InteractiveCustomUIPage<WelcomePage.Data>
             case 1 -> {
                 out.add("Weekly survival portal: a portal on the Starter Lobby leads to a survival world with bosses. "
                         + "It resets every week.");
-                out.add("Player market: on the market island, players run their own stalls and trade with each other.");
+                out.add("Player market: at the Sky Market, players run their own stalls and trade with each other.");
                 out.add("Ride sky whales and hot-air balloons, glide on the winds and take on the weekly bounties "
                         + "(/i bounties).");
             }

@@ -1,0 +1,112 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// The world map (ui/WorldMapPage), as in the drawings Samuel approved on January 1, 2027. Every island stands at its real place, at its real size.
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 1540, Height: 944);
+  $S.@Frame {}
+
+  // ---- the top: which picture, and the title
+  Group #Views {
+    LayoutMode: Left;
+    Anchor: (Left: 32, Top: 74, Width: 420, Height: 46);
+    $S.@SmallGoldKey #TopOn { @Text = "Top view"; @Anchor = (Width: 190, Right: 8); }
+    $S.@SmallOffKey #Top { @Text = "Top view"; @Anchor = (Width: 190, Right: 8); Visible: false; }
+    $S.@SmallGoldKey #SideOn { @Text = "Side view"; @Anchor = (Width: 190); Visible: false; }
+    $S.@SmallOffKey #Side { @Text = "Side view"; @Anchor = (Width: 190); }
+  }
+  Label #PageTitle { Anchor: (Top: 92, Left: 520, Right: 520, Height: 34); Text: "World map"; Style: $S.@TitleLabel; }
+
+  // ---- the map
+  Group #Map {
+    Anchor: (Left: 34, Top: 136, Width: 1084, Height: 668);
+    Background: (Color: #0A0B33);
+    Group #Sky { Anchor: (Left: 2, Top: 2, Width: 1080, Height: 664); Background: "WorldMapSky.png"; }
+    // A scrolling group cuts off what sticks out of it. Its content is exactly as high as the group, so there is nothing to scroll.
+    Group { LayoutMode: TopScrolling; ScrollbarStyle: $S.@ClockScrollbar; Anchor: (Left: 2, Top: 2, Width: 1080, Height: 664); Group #Isles { Anchor: (Height: 664); } }
+    Group #Marks { Anchor: (Left: 2, Top: 2, Width: 1080, Height: 664); }
+    Group { Anchor: (Right: 14, Top: 12, Width: 44, Height: 44); Background: "SignIsland.png"; }
+    Label #NorthText { Anchor: (Right: 14, Top: 56, Width: 44, Height: 20); Text: "N"; Style: (...$S.@ValueLabel, FontSize: 15, HorizontalAlignment: Center); }
+    Group #Line {
+      Anchor: (Right: 18, Bottom: 14, Width: 240, Height: 30);
+      Label #LineText { Anchor: (Right: 0, Top: 0, Width: 240, Height: 20); Style: (...$S.@ValueLabel, FontSize: 14, HorizontalAlignment: End); }
+      Group #LineBar { Anchor: (Right: 0, Bottom: 2, Width: 167, Height: 3); Background: (Color: $S.@Title); }
+    }
+    $S.@StepCopperKey #North { @Text = "^"; @Anchor = (Top: 8, Left: 520, Width: 44); }
+    $S.@StepCopperKey #South { @Text = "v"; @Anchor = (Bottom: 8, Left: 520, Width: 44); }
+    $S.@StepCopperKey #West { @Text = "<"; @Anchor = (Left: 8, Top: 311, Width: 44); }
+    $S.@StepCopperKey #East { @Text = ">"; @Anchor = (Right: 8, Top: 311, Width: 44); }
+  }
+  Group { Anchor: (Left: 32, Top: 134, Width: 1088, Height: 3); Background: (Color: $S.@Gold); }
+  Group { Anchor: (Left: 32, Top: 803, Width: 1088, Height: 3); Background: (Color: $S.@Gold); }
+  Group { Anchor: (Left: 32, Top: 134, Width: 3, Height: 672); Background: (Color: $S.@Gold); }
+  Group { Anchor: (Left: 1117, Top: 134, Width: 3, Height: 672); Background: (Color: $S.@Gold); }
+
+  // ---- the card of the island that was clicked
+  Group #Card {
+    Anchor: (Left: 1140, Top: 136, Width: 366, Height: 668);
+    Group { Anchor: (Full: 0); Background: (TexturePath: "ClockBox.png", Border: 10); }
+    Label #CardEmpty { Anchor: (Left: 26, Right: 26, Top: 250, Height: 130); Style: (...$S.@HintWrapLabel, HorizontalAlignment: Center); }
+    Group #CardFull {
+      LayoutMode: Top;
+      Anchor: (Full: 0);
+      Padding: (Left: 16, Right: 16, Top: 14, Bottom: 12);
+      Visible: false;
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 154);
+        Group { Anchor: (Width: 163, Right: 8); Background: (Color: $S.@GoldDark); Group { Anchor: (Left: 2, Right: 2, Top: 2, Bottom: 2); Background: (Color: #2A2478); } Group #PicTop { Anchor: (Left: 8, Top: 8, Width: 147, Height: 138); } }
+        Group { Anchor: (Width: 163); Background: (Color: $S.@GoldDark); Group { Anchor: (Left: 2, Right: 2, Top: 2, Bottom: 2); Background: (Color: #2A2478); } Group #PicSide { Anchor: (Left: 8, Top: 8, Width: 147, Height: 138); } }
+      }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 22);
+        Label #PicTopText { Text: "Top"; Anchor: (Width: 171); Style: (...$S.@HintLabel, FontSize: 14, HorizontalAlignment: Center); }
+        Label #PicSideText { Text: "Side"; Anchor: (Width: 163); Style: (...$S.@HintLabel, FontSize: 14, HorizontalAlignment: Center); }
+      }
+      Label #IsleName { Anchor: (Height: 34, Top: 4); Style: (...$S.@TitleLabel, FontSize: 22, RenderUppercase: false, LetterSpacing: 0); }
+      Label #IsleOwner { Anchor: (Height: 24); Style: (...$S.@RowLabel, HorizontalAlignment: Center); }
+      Label #IsleOnline { Anchor: (Height: 22, Bottom: 6); Style: (...$S.@HintLabel, FontSize: 15, HorizontalAlignment: Center); }
+      Group #Facts { LayoutMode: Top; Anchor: (Height: 156); }
+      Group { FlexWeight: 1; }
+      $S.@PurpleKey #Visit { @Text = "Visit"; }
+      $S.@TealKey #OpenCard { @Text = "Island Card"; }
+      $S.@CopperKey #Mark { @Text = "Mark on my compass"; }
+      $S.@CopperKey #Unmark { @Text = "Take the mark away"; Visible: false; }
+    }
+  }
+
+  // ---- the bottom: zoom and filters
+  Group #Bottom {
+    LayoutMode: Left;
+    Anchor: (Left: 32, Top: 818, Width: 1476, Height: 62);
+    Group {
+      Anchor: (Width: 384, Height: 62);
+      $S.@StepCopperKey #Farther { @Text = "-"; @Anchor = (Left: 0, Top: 0, Width: 48); }
+      FloatSlider #Zoom { Anchor: (Left: 64, Top: 17, Width: 240, Height: 12); Style: $S.@ClockSliderStyle; Value: 0.7; Min: 0.0; Max: 1.0; Step: 0.001; }
+      $S.@StepCopperKey #Closer { @Text = "+"; @Anchor = (Left: 320, Top: 0, Width: 48); }
+      Label #ZoomText { Anchor: (Left: 48, Top: 42, Width: 272, Height: 20); Style: (...$S.@HintLabel, FontSize: 14, HorizontalAlignment: Center); }
+    }
+    Group #Filters {
+      LayoutMode: Left;
+      Anchor: (Width: 712, Height: 46);
+      $S.@SmallGoldKey #AllOn { @Text = "All"; @Anchor = (Width: 120, Right: 6); }
+      $S.@SmallOffKey #All { @Text = "All"; @Anchor = (Width: 120, Right: 6); Visible: false; }
+      $S.@SmallGoldKey #FriendsOn { @Text = "Friends"; @Anchor = (Width: 160, Right: 6); Visible: false; }
+      $S.@SmallOffKey #Friends { @Text = "Friends"; @Anchor = (Width: 160, Right: 6); }
+      $S.@SmallGoldKey #MineOn { @Text = "My islands"; @Anchor = (Width: 180, Right: 6); Visible: false; }
+      $S.@SmallOffKey #Mine { @Text = "My islands"; @Anchor = (Width: 180, Right: 6); }
+      $S.@SmallGoldKey #BestOn { @Text = "Best voted"; @Anchor = (Width: 180); Visible: false; }
+      $S.@SmallOffKey #Best { @Text = "Best voted"; @Anchor = (Width: 180); }
+    }
+    Group { FlexWeight: 1; }
+    $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 176, Right: 8); }
+    $S.@TealKey #Menu { @Text = "Menu"; @Anchor = (Width: 176); }
+  }
+
+  $S.@CloseKey #X {}
+  $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignMap.png"; }
+}

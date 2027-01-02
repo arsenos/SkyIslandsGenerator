@@ -258,6 +258,7 @@ public final class ChatFilter {
 
         // 4. batch 11: AFK ends on chat; island chat takes the message; rank and titles in front of it
         com.skyislands.social.Afk.activity(player);
+        com.skyislands.progress.Founders.acted(player.getUuid());
         if (com.skyislands.social.ChatTabs.redirect(player, clean) || com.skyislands.social.Chat.redirect(player, clean)) {   // Pull #49: PARTY, PSST!, WORLD, ADMIN
             setCancelled.invoke(event, true);
             noReaders(event);   // Pull #15 (item 23)
@@ -299,6 +300,7 @@ public final class ChatFilter {
             return null;
         }
         com.skyislands.social.Afk.activity(player);
+        com.skyislands.progress.Founders.acted(player.getUuid());
         return filter(text);
     }
 

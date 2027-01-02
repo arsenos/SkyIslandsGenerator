@@ -113,8 +113,8 @@ public final class TierAdminCommands {
                 IslandCommand.say(ctx, "Note: " + target.getUsername() + " still holds a higher tier through a permission group "
                         + "or the operator status, which takes priority.");
             }
-            target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] Your rank is now \"" + wanted.name() + "\": islands up to "
-                    + wanted.maxWidth() + " blocks wide, up to " + wanted.maxIslands() + " islands."));
+            target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] Your islands can now be up to " + wanted.maxWidth()
+                    + " blocks wide, and you can have up to " + wanted.maxIslands() + "."));
         }
 
         private void show(CommandContext ctx, PlayerRef target) {

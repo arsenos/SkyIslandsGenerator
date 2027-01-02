@@ -46,6 +46,8 @@ public final class SocialStore {
         public long firstSeen;
         public long lastSeen;
         public long playedMillis;
+        /** Draft 18: minutes they really played (progress/ActiveTime), for the free Founder places. */
+        public int activeMinutes;
         public int blocksPlaced;
         public int blocksBroken;
         public int islandsVisited;

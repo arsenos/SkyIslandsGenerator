@@ -1,0 +1,19 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// One thing on the shelf of a shop (ShopsPage): copper = buy it, gold = sell yours.
+Group {
+  Anchor: (Height: 58);
+  Group { Anchor: (Left: 0, Right: 0, Top: 2, Height: 54); Background: (TexturePath: "ClockRow.png", HorizontalBorder: 14, VerticalBorder: 8); }
+
+  Group {
+    LayoutMode: Left;
+    Anchor: (Full: 0);
+    Padding: (Left: 14, Right: 10);
+    Group { Anchor: (Width: 46, Height: 46, Top: 6, Right: 12); Background: (TexturePath: "ClockInset.png", Border: 10); ItemIcon #Icon { Anchor: (Full: 6); } }
+    Label #Name { Anchor: (Width: 360); Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+    Label #Stock { Anchor: (Width: 120); Style: $S.@HintLabel; }
+    Group { Anchor: (Width: 226); $S.@SmallCopperKey #Buy { @Text = "Buy"; @Anchor = (Width: 210, Top: 6); } }
+    Group { Anchor: (Width: 226); $S.@SmallGoldKey #Sell { @Text = "Sell"; @Anchor = (Width: 210, Top: 6); } }
+  }
+}

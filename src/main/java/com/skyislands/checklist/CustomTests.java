@@ -33,6 +33,8 @@ public final class CustomTests {
         public String give;
         public ChecklistData.Place place;
         public String addedBy = "";
+        /** What the game showed when it was added ({@link ChecklistReport#lines}), or null. Only read by {@link #add}. */
+        public List<String> debug;
     }
 
     private static final class File {
@@ -94,9 +96,62 @@ public final class CustomTests {
         t.give = blankToNull(in.give);
         t.place = in.place;
         t.source = "added in game by " + (in.addedBy == null || in.addedBy.isBlank() ? "an admin" : in.addedBy) + ", " + now;
+        t.debug = in.debug == null ? null : new ArrayList<>(in.debug);
         tests.add(t);
         save();
         return t;
+    }
+
+    /**
+     * BUG-004: starts a bug report in the group Bug Report, before any word is written. With {@code reuse}, the one this player
+     * started and never sent is brought up to date instead, so a player has at most one.
+     */
+    public synchronized ChecklistData.Test startBug(String uuid, String who, boolean reuse, String give, ChecklistData.Place place,
+                                                    List<String> debug, String now) throws IOException {
+        if (!knownGroup(ChecklistData.BUG_GROUP)) throw new IllegalArgumentException("The group Bug Report is not in the list.");
+        ChecklistData.Test t = null;
+        if (reuse) for (ChecklistData.Test old : tests) if (old.bug() && old.report == null && uuid.equals(old.byUuid)) t = old;
+        if (t == null) {
+            t = new ChecklistData.Test();
+            t.id = ChecklistData.OWN_PREFIX + UUID.randomUUID().toString().substring(0, 8);
+            tests.add(t);
+        }
+        t.category = ChecklistData.BUG_GROUP;
+        t.pull = "in game";
+        t.version = "in game";
+        t.kind = ChecklistData.BUG;
+        t.byUuid = uuid;
+        t.name = cut("Bug from " + who + ", " + now, MAX_NAME);
+        t.expect = "Nothing written yet.";
+        t.give = blankToNull(give);
+        t.place = place;
+        t.debug = new ArrayList<>(debug);
+        t.source = "bug menu, " + who + ", " + now;
+        save();
+        return t;
+    }
+
+    /** BUG-004: a started bug report was sent: its words, and the number the staff sees in /reports. Null when it isn't there, or was sent before. */
+    public synchronized ChecklistData.Test sentBug(String id, int report, String what, String expected, String again) throws IOException {
+        ChecklistData.Test t = find(id);
+        if (t == null || !t.bug() || t.report != null) return null;
+        List<String> words = new ArrayList<>();
+        words.add("What happened: " + what);
+        if (expected != null && !expected.isBlank()) words.add("Expected: " + expected);
+        if (again != null && !again.isBlank()) words.add("How to make it happen again: " + again);
+        t.report = report;
+        t.name = cut("Bug #" + report + ": " + what, MAX_NAME);
+        t.expect = cut(String.join("  ", words), MAX_EXPECT);   // the menu's Edit takes no more; the whole words are in the report file
+        List<String> all = new ArrayList<>(words);
+        if (t.debug != null) all.addAll(t.debug);
+        t.debug = all;
+        save();
+        return t;
+    }
+
+    private static String cut(String s, int most) {
+        String t = clean(s);
+        return t.length() <= most ? t : t.substring(0, most - 3).trim() + "...";
     }
 
     /** Changes a test added in the game. Keeps its id, its saved bug reports and who added it. */

@@ -286,6 +286,7 @@ public final class GriefLog {
     }
 
     private static void add(String islandId, Entry e) {
+        com.skyislands.cards.Cards.blockChanged(islandId);   // Pull #60
         rememberName(e.uuid(), e.name());
         Deque<Entry> q = LOGS.computeIfAbsent(islandId, k -> new ArrayDeque<>());
         boolean newFile;

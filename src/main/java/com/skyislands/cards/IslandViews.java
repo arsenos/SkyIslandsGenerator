@@ -27,6 +27,8 @@ public final class IslandViews {
     /** Colour per cell, 0 = air. Index (y * nz + z) * nx + x. */
     private final int[] cells;
     private int next;
+    /** Pull #60: the columns, one piece of land of 32 x 32 blocks after the other, so each piece is loaded once. */
+    private final int[] order;
 
     /** The box to look at, ends included. */
     public IslandViews(Blocks blocks, int x0, int y0, int z0, int x1, int y1, int z1) {
@@ -40,13 +42,36 @@ public final class IslandViews {
         this.ny = (y1 - y0) / stride + 1;
         this.nz = (z1 - z0) / stride + 1;
         this.cells = new int[nx * ny * nz];
+        this.order = java.util.stream.IntStream.range(0, nx * nz).boxed()
+                .sorted(java.util.Comparator.comparingInt((Integer c) -> blockZ(c) >> 5).thenComparingInt(c -> blockX(c) >> 5).thenComparingInt(c -> c))
+                .mapToInt(Integer::intValue).toArray();
     }
 
-    /** Samples for about this long; true when the whole island is done. */
+    private int blockX(int column) {
+        return x0 + column % nx * stride;
+    }
+
+    private int blockZ(int column) {
+        return z0 + column / nx * stride;
+    }
+
+    /** The pieces of land (x >> 5, z >> 5) in the order they are looked at. */
+    public java.util.List<int[]> land() {
+        java.util.List<int[]> out = new java.util.ArrayList<>();
+        for (int c : order) {
+            int x = blockX(c) >> 5, z = blockZ(c) >> 5;
+            if (out.isEmpty() || out.getLast()[0] != x || out.getLast()[1] != z) out.add(new int[]{x, z});
+        }
+        return out;
+    }
+
+    /** Looks at the land for about this long, to the end of this piece at most; true when the piece is done. */
     public boolean step(long nanos) {
         long end = System.nanoTime() + nanos;
-        while (next < nx * nz) {
-            int cx = next % nx, cz = next / nx;
+        if (next >= order.length) return true;
+        int px = blockX(order[next]) >> 5, pz = blockZ(order[next]) >> 5;
+        while (next < order.length) {
+            int cx = order[next] % nx, cz = order[next] / nx;
             int x = x0 + cx * stride, z = z0 + cz * stride;
             for (int y = y1; y >= y0; y--) {   // from the top: a cell gets its highest block, so grass wins over the dirt below
                 int cell = ((y - y0) / stride * nz + cz) * nx + cx;
@@ -57,9 +82,10 @@ public final class IslandViews {
                 cells[cell] = blocks.color(x, y, z);
             }
             next++;
-            if ((next & 7) == 0 && System.nanoTime() >= end) break;
+            if (next >= order.length || blockX(order[next]) >> 5 != px || blockZ(order[next]) >> 5 != pz) return true;
+            if ((next & 7) == 0 && System.nanoTime() >= end) return false;
         }
-        return next >= nx * nz;
+        return true;
     }
 
     /** True if nothing was found (the island isn't there). */
@@ -139,8 +165,44 @@ public final class IslandViews {
         return place(out, across, rows);
     }
 
+    /** World map: an island without its sky, cut to its edges. The middle and the size are in blocks. */
+    public record Cut(BufferedImage image, double middleX, double middleZ, int width, int height) {
+    }
+
+    private boolean raw;
+
+    /** World map: {@link #draw}, but see-through around the island. Null when there is nothing. At most {@link #CELLS} points across. */
+    public Cut cut(int view) {
+        raw = true;
+        try {
+            BufferedImage all = draw(view);
+            int l = all.getWidth(), t = all.getHeight(), r = -1, b = -1;
+            for (int y = 0; y < all.getHeight(); y++) {
+                for (int x = 0; x < all.getWidth(); x++) {
+                    if (all.getRGB(x, y) == 0) continue;
+                    l = Math.min(l, x);
+                    r = Math.max(r, x);
+                    t = Math.min(t, y);
+                    b = Math.max(b, y);
+                }
+            }
+            if (r < 0) return null;
+            int w = r - l + 1, h = b - t + 1;
+            return new Cut(all.getSubimage(l, t, w, h), x0 + (l + w / 2.0) * stride, view == 0 ? z0 + (t + h / 2.0) * stride : z0 + nz / 2.0 * stride, w * stride, h * stride);
+        } finally {
+            raw = false;
+        }
+    }
+
+    private BufferedImage place(int[] px, int w, int h) {
+        if (!raw) return onSky(px, w, h);
+        BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < w * h; i++) if (px[i] != 0) img.setRGB(i % w, i / w, px[i] | 0xFF000000);
+        return img;
+    }
+
     /** The drawing in the middle of a sky, as big as fits, pixels kept square. Empty pixels stay sky. */
-    private static BufferedImage place(int[] px, int w, int h) {
+    private static BufferedImage onSky(int[] px, int w, int h) {
         BufferedImage img = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
         double scale = Math.min((WIDTH - 24.0) / w, (HEIGHT - 24.0) / h);
         double left = (WIDTH - w * scale) / 2, top = (HEIGHT - h * scale) / 2;

@@ -1,0 +1,117 @@
+{
+ "Model": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat.blockymodel",
+ "Texture": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat.png",
+ "DefaultAttachments": [
+  {
+   "Model": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat_Body.blockymodel",
+   "Texture": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat_Body.png"
+  }
+ ],
+ "EyeHeight": 0.4,
+ "HitBox": {
+  "Max": {
+   "X": 0.469,
+   "Y": 0.984,
+   "Z": 0.672
+  },
+  "Min": {
+   "X": -0.469,
+   "Y": 0.0,
+   "Z": -0.672
+  }
+ },
+ "MinScale": 4,
+ "MaxScale": 4,
+ "Particles": [
+  {
+   "SystemId": "SkyIslands_Mount_Ghost_Pirate_Boat_Trail",
+   "TargetNodeName": "Trail"
+  },
+  {
+   "SystemId": "SkyIslands_Mount_Ghost_Pirate_Boat_Haze",
+   "TargetNodeName": "Haze"
+  }
+ ],
+ "AnimationSets": {
+  "Idle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat_FlyIdle.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Walk": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat_Fly.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fall": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat_FlyIdle.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "FlyIdle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat_FlyIdle.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fly": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat_Fly.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Boost": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat_Boost.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Drift": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat_Drift.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Tired": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat_Tired.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Call": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat_Call.blockyanim",
+     "Looping": false
+    }
+   ]
+  },
+  "Home": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Ghost_Pirate_Boat_Home.blockyanim",
+     "Looping": false
+    }
+   ]
+  }
+ }
+}

@@ -19,6 +19,49 @@ public final class MusicChoice {
     /** Songs that are off although their side is on. A new song is on by itself when its side is. */
     public Set<String> off = new LinkedHashSet<>();
 
+    /** Draft 16 (Sam, job 81): songs that don't take turns away from islands, although they are on. Play still plays them. Islands keep their owner's choice. */
+    public Set<String> notElsewhere = new LinkedHashSet<>();
+
+    private Set<String> notElsewhere() {
+        if (notElsewhere == null) notElsewhere = new LinkedHashSet<>();   // saved by an older version
+        return notElsewhere;
+    }
+
+    /** The Elsewhere switch of a song, as it stands. */
+    public boolean elsewhere(@Nonnull String song) {
+        return !notElsewhere().contains(song);
+    }
+
+    public void elsewhere(@Nonnull String song, boolean yes) {
+        if (yes) notElsewhere().remove(song);
+        else notElsewhere().add(song);
+    }
+
+    public void elsewhere(@Nonnull Collection<String> songs, boolean yes) {
+        if (yes) notElsewhere().removeAll(songs);
+        else notElsewhere().addAll(songs);
+    }
+
+    /** True when this song takes turns away from islands: it is on, and may play elsewhere. */
+    public boolean turnElsewhere(@Nonnull Side side, @Nonnull String song) {
+        return on(side, song) && elsewhere(song);
+    }
+
+    /** Every song of this side on, or every one off. */
+    public void all(@Nonnull Side side, boolean on, @Nonnull Collection<String> songs) {
+        if (on) off().removeAll(songs);
+        set(side, on, songs);
+    }
+
+    /** What the key over a column does next: true is "all on". A mixed column goes all on first. */
+    public boolean nextOn(@Nonnull Side side, @Nonnull Collection<String> songs) {
+        return !songs.stream().allMatch(s -> on(side, s));
+    }
+
+    public boolean nextElsewhere(@Nonnull Collection<String> songs) {
+        return !songs.stream().allMatch(this::elsewhere);
+    }
+
     public boolean on(@Nonnull Side side) {
         return side == Side.ISLES ? isles : hytale;
     }

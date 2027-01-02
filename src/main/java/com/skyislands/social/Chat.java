@@ -143,6 +143,6 @@ public final class Chat {
         String rank = Ranks.chatTag(player);
         if (Lang.FR.equals(lang) && rank.equals("Mod")) rank = "Modo";
         String titles = Achievements.chatPrefix(player, lang);
-        return (rank.isEmpty() ? "" : "[" + rank + "] ") + titles;
+        return (rank.isEmpty() ? "" : "[" + rank + "] ") + com.skyislands.progress.Founders.tag(player, lang) + titles;
     }
 }

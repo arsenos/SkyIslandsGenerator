@@ -49,6 +49,7 @@ public final class IslandCommand extends AbstractPlayerCommand {
         addSubCommand(new Delete(service));
         addSubCommand(new Copy(service));
         addSubCommand(new MapCmd(service));
+        addSubCommand(new WorldCmd(service));   // the world map, with every island as its own picture
         addSubCommand(new ListCmd(service));
         // trust/invite/untrust/trusted with levels (build|containers) + the old /island permissions.
         // Replaces IslandProtectCommands.addTo(this, service): don't call both (duplicate subcommands).
@@ -68,6 +69,7 @@ public final class IslandCommand extends AbstractPlayerCommand {
         addSubCommand(new UnstuckCommand(service));
         addSubCommand(new com.skyislands.arrival.WelcomeCommand(service));
         IslandCardCommands.addTo(this, service);   // Pull #22: nothing until the cards are on
+        addSubCommand(new com.skyislands.progress.Founders.Command());   // draft 18
         addSubCommand(new Help());   // Pull #14 (item 6): /i help and /i help
         addSubCommand(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // /i chat, in case another mod owns /chat
         addSubCommand(new com.skyislands.social.DiscordInvite.Cmd());   // Pull #22: /i discord (EssentialsPlus's invite)
@@ -254,6 +256,23 @@ static void say(CommandContext ctx, String text) {
         }
     }
 
+
+    /** /i world: the world map (ui/WorldMapPage). */
+    static final class WorldCmd extends AbstractPlayerCommand {
+        private final IslandService service;
+
+        WorldCmd(IslandService service) {
+            super("world", "Open the world map, with a picture of every island");
+            setPermissionGroup(GameMode.Adventure);
+            this.service = service;
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            com.skyislands.ui.WorldMapPage.open(service, player, ref, store);
+        }
+    }
 
     /** Pending delete confirmations: player uuid -> (plot id, time asked). */
     private static final java.util.Map<String, Object[]> PENDING_DELETE = new java.util.concurrent.ConcurrentHashMap<>();

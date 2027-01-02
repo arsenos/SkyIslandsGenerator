@@ -158,9 +158,9 @@ public final class IslandProtection {
     public static String whose(@Nonnull IslandPlot plot) {
         if (plot.isStarter()) {
             // Pull #58: an island that became the lobby or the market
-            if (com.skyislands.hub.Spots.isOn(com.skyislands.hub.Spots.Kind.MARKET, plot)) return "the market island";
+            if (com.skyislands.hub.Spots.isOn(com.skyislands.hub.Spots.Kind.MARKET, plot)) return "the Sky Market";
             if (com.skyislands.hub.Spots.isOn(com.skyislands.hub.Spots.Kind.LOBBY, plot)) return "the Starter Lobby";
-            if ("hub-trading".equals(plot.id())) return "the market island";   // batch 13 (item 6): old saves say Trading Island
+            if ("hub-trading".equals(plot.id())) return "the Sky Market";   // batch 13 (item 6): old saves say Trading Island
             return IslandRegistry.STARTER_ID.equals(plot.id()) || plot.ownerName().isEmpty()
                     ? "the Starter Lobby" : plot.ownerName();
         }

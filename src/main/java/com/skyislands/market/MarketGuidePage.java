@@ -43,7 +43,7 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
     private static List<Topic> topics(boolean fr) {
         if (fr) return List.of(
                 new Topic("Louer un kiosque", List.of(
-                        "1. Va sur l'île du marché avec /i market.",
+                        "1. Va au Marché du ciel avec /i market.",
                         "2. Clique le panneau d'un kiosque libre. Mon kiosque, en bas, prend le plus proche à ta place.",
                         "3. Le kiosque est à toi : toi seul peux y construire. Mon kiosque te dit où il est.",
                         "4. Tu n'en veux plus ? Vide son coffre, puis ouvre Mon kiosque et appuie sur Rendre mon kiosque.")),
@@ -53,14 +53,14 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
                         "3. Écris le prix à l'unité dans Mon kiosque, puis appuie sur Fixer le prix à côté de l'objet. Ne plus vendre l'enlève.",
                         "4. Ça se vend même quand tu es absent. L'argent t'attend : Prendre mon argent.")),
                 new Topic("Acheter", List.of(
-                        "1. Va sur l'île du marché et ouvre le coffre d'un kiosque, ou tape /market shop quand tu es devant.",
+                        "1. Va au Marché du ciel et ouvre le coffre d'un kiosque, ou tape /market shop quand tu es devant.",
                         "2. Le menu montre chaque objet, son prix et combien il en reste.",
                         "3. Acheter 1 prend un objet et te le donne tout de suite. Garde une case libre.",
                         "4. Tous les kiosques, dans Mon kiosque, montre ceux qui sont loués. Œufs d'animaux, sur la même page, en vend pour ton île.",
                         "5. Des pièces ? Tu en reçois avec la récompense du jour, les primes du ciel et tes propres ventes.")));
         return List.of(
                 new Topic("Rent a stall", List.of(
-                        "1. Go to the market island with /i market.",
+                        "1. Go to the Sky Market with /i market.",
                         "2. Click the sign of a free stall. My stall, below, takes the nearest one for you instead.",
                         "3. The stall is yours: only you can build there. My stall tells you where it is.",
                         "4. Done with it? Empty its chest, then open My stall and press Give up my stall.")),
@@ -70,7 +70,7 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
                         "3. Type the price for one in My stall, then press Set price next to the item. Stop selling takes it off.",
                         "4. It sells while you're away too. Your money waits for you: Collect my money.")),
                 new Topic("Buy", List.of(
-                        "1. Go to the market island and open a stall's chest, or type /market shop when you stand at it.",
+                        "1. Go to the Sky Market and open a stall's chest, or type /market shop when you stand at it.",
                         "2. The menu shows each item, its price and how many are left.",
                         "3. Buy 1 takes one item and gives it to you right away. Keep a slot free.",
                         "4. All stalls, in My stall, shows every rented stall. Animal eggs, on the same page, sells animals for your island.",
@@ -125,7 +125,7 @@ final class MarketGuidePage extends InteractiveCustomUIPage<MarketGuidePage.Data
     private void fill(UICommandBuilder cmd, UIEventBuilder events) {
         List<Topic> all = topics(Fr.isFrench(player));
         topic = Math.clamp(topic, 0, all.size() - 1);
-        Fr.ui(cmd, player, "#PageTitle.Text", "How the market works", "#Next.Text", "Next",
+        Fr.ui(cmd, player, "#PageTitle.Text", "How the Sky Market works", "#Next.Text", "Next",
                 "#Stall.Text", "My stall");
         for (int i = 0; i < all.size(); i++) {
             com.skyislands.ui.Clock.tab(cmd, "#Tab" + i, all.get(i).title(), i == topic);

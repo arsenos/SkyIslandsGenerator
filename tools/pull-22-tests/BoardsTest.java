@@ -80,7 +80,7 @@ public class BoardsTest {
         for (int i = 0; i < all.size(); i++) {
             BoardFace.Content c = all.get(i);
             BoardArt.Panel p = BoardArt.panel(c.title(), c.lines(), c.rows(), c.two(), c.foot(), false, BoardFace::sub);
-            List<BoardArt.Row> rows = c.rows() == 0 ? List.of() : c.two() ? List.of(new BoardArt.Row("M", "Île du marché", "Tape /i marché", "412 blocs NE"), new BoardArt.Row("P", "Portail", "", "3 blocs O"))
+            List<BoardArt.Row> rows = c.rows() == 0 ? List.of() : c.two() ? List.of(new BoardArt.Row("M", "Marché du ciel", "Tape /i marché", "412 blocs NE"), new BoardArt.Row("P", "Portail", "", "3 blocs O"))
                     : List.of(new BoardArt.Row("1", "L'île d'Éloïse_99", "", "12 votes"), new BoardArt.Row("2", "x".repeat(80), "", "1 vote"));
             int n = differ(build(BoardFace.pieces(c, rows, false, false), p.high()), BoardArt.picture(p, rows, c.two(), BoardFace::sub));
             ok("the pieces in the world are the picture: " + c.title() + " (" + n + " dots differ)", n == 0);

@@ -17,6 +17,7 @@ public final class Stats {
     public static void placed(@Nonnull PlayerRef player) {
         SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
         d.blocksPlaced++;
+        com.skyislands.progress.Founders.acted(player.getUuid());
         if (d.blocksPlaced % 100 == 0) {
             Achievements.check(player);
             SocialStore.savePlayers();
@@ -25,6 +26,7 @@ public final class Stats {
 
     public static void broken(@Nonnull PlayerRef player) {
         SocialStore.player(player.getUuid().toString()).blocksBroken++;
+        com.skyislands.progress.Founders.acted(player.getUuid());
     }
 
     /** First to beat a survival boss (BossLoot gives the killer's name). */

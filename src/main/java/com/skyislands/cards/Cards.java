@@ -69,7 +69,7 @@ public final class Cards {
         } catch (Exception e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read cards.json; the cards start empty (the old file is kept as cards.json.broken).");
         }
-        CardPictures.install(dir.resolve("card-pictures"));
+        CardPictures.install(dir.resolve("card-pictures"), service);
         PictureSender.install();
         java.util.Set<java.util.UUID> unknown = java.util.concurrent.ConcurrentHashMap.newKeySet();
         avatars = new AvatarPictures(dir.resolve("card-pictures").resolve("avatars"), id -> {
@@ -344,6 +344,17 @@ public final class Cards {
     public static String chatName(@Nonnull PlayerRef player) {
         CardStore.Card c = character(player);
         return c == null ? player.getUsername() : c.title() + " (" + player.getUsername() + ")";
+    }
+
+    /** Pull #60: a block changed on this island: its pictures are made again by themselves, once a day at most. */
+    public static void blockChanged(@Nonnull String plotId) {
+        if (store != null) CardPictures.changed(plotId);
+    }
+
+    /** False once an island is gone. */
+    static boolean exists(@Nonnull String plotId) {
+        IslandProtection p = protection;
+        return p != null && p.registry().findById(plotId).isPresent();
     }
 
     /** The island was deleted. */
