@@ -184,6 +184,14 @@ public class PortalGateTest {
         check("moving outward", Math.hypot(PortalGate.opening(6, 3.999)[0] - 0.125, PortalGate.opening(6, 3.999)[1] - 3.5 - 9.1) > 11);
         check("the locks only shake the isles", far(PortalGate.closed(0, 1.51), PortalGate.closed(0, -1)) > 0.1 && far(PortalGate.closed(0, 1.51), PortalGate.closed(0, -1)) < 0.6 && far(PortalGate.closed(3, 2.6), PortalGate.closed(3, -1)) == 0);
         check("a building comes down and stays", PortalGate.height(0) == 7 && PortalGate.height(0.3) == 0 && PortalGate.height(5) == 0 && PortalGate.starts(6, 11, 12) + 0.3 < PortalGate.DONE);
+        double mid = PortalGate.opening(6, 2)[0] * 0;   // on the middle line
+        double[] before = {mid, 0, 6}, behind = {mid, 0, -5}, beside = {14, 0, 6}, past = {14, 0, -5};
+        check("walking into the swirl counts", PortalGate.through(before, new double[]{mid, 0, 0}) && PortalGate.through(null, new double[]{mid, 0, -0.5}));
+        check("so does flying through it fast, both ways", PortalGate.through(before, behind) && PortalGate.through(behind, before));
+        check("walking past it doesn't", !PortalGate.through(beside, past) && !PortalGate.through(null, new double[]{14, 0, 0}));
+        check("standing in front of it doesn't", !PortalGate.through(null, before) && !PortalGate.through(before, new double[]{mid, 0, 3}));
+        check("a teleport past it doesn't", !PortalGate.through(new double[]{mid, 0, 40}, new double[]{mid, 0, -40}));
+        check("who comes back isn't taken again", !PortalGate.through(behind.clone(), new double[]{mid, 0, 60}) && !PortalGate.through(null, new double[]{mid, 0, PortalGate.BACK_Z}));
         check("a goblin hops and lands", PortalGate.hop(0.2) > 0.4 && PortalGate.hop(0) == 0 && PortalGate.hop(0.95) == 0);
         List<WorldPortalModels.Piece> plan = WorldPortalModels.plan();
         int isles = 0;

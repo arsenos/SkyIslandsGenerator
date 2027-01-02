@@ -39,6 +39,7 @@ final class SkyMarkers implements WorldMapManager.MarkerProvider {
     private record Kept(String world, long until, List<MapMarker> markers) {
     }
 
+    private static boolean zoomFailed;
     private final IslandService service;
     private final Map<UUID, Kept> kept = new ConcurrentHashMap<>();
     private final Map<IslandPlot, double[]> spots = new ConcurrentHashMap<>();
@@ -54,6 +55,27 @@ final class SkyMarkers implements WorldMapManager.MarkerProvider {
         for (World w : skyWorlds) {
             WorldMapManager map = w.getWorldMapManager();
             if (map != null && map.getMarkerProviders().get(KEY) != this) map.addMarkerProvider(KEY, this);
+            if (map != null) zoomOut(map);
+        }
+    }
+
+    /**
+     * Hytale's map (M) lets players zoom out to scale 32; a smaller number shows more of the sky at once. It stands in the settings every player gets on joining,
+     * so it is changed there, and sent once more to who is on already.
+     */
+    private static void zoomOut(WorldMapManager map) {
+        double want = SocialConfig.get().mapZoomOut;
+        if (want <= 0) return;
+        try {
+            var packet = map.getWorldMapSettings().getSettingsPacket();
+            float min = (float) Math.clamp(want, 8, 32);
+            if (packet == null || packet.minScale == min || packet.maxScale <= min) return;   // the smallest must stay under the largest
+            packet.minScale = min;
+            map.sendSettings();
+            LOG.at(Level.INFO).log("[SkyIslands] Hytale's map: players can zoom out to " + min + " now.");
+        } catch (RuntimeException | LinkageError e) {
+            if (!zoomFailed) LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Hytale's map keeps its own zoom (further errors hidden)");
+            zoomFailed = true;
         }
     }
 

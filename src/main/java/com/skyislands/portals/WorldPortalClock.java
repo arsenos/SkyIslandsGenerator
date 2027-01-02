@@ -70,12 +70,24 @@ final class WorldPortalClock {
     /** How far the opening has come: in its sounds, and in its sparks. */
     private static int cue, landed;
     private static boolean warned;
+    /** An admin holds it open (true) or closed (false); null: it decides by itself. */
+    private static volatile Boolean held;
+    /** Where each player was at the last look, in the plan: nobody flies through the swirl between two looks. */
+    private static final Map<UUID, double[]> WAS = new HashMap<>();
 
     /** {@code song}: the tick on which the portal's song started for them, or -1. */
     private record Here(PlayerRef player, int zone, double blocks, long song) {
     }
 
     private WorldPortalClock() {
+    }
+
+    static void hold(Boolean open) {
+        held = open;
+    }
+
+    static Boolean held() {
+        return held;
     }
 
     /** World thread. */
@@ -112,6 +124,7 @@ final class WorldPortalClock {
         models = null;
         for (Here h : HEAR.values()) IslandMusic.nearPortal(h.player(), s.getExternalData().getWorld(), PortalHearing.AWAY, 100);
         HEAR.clear();
+        WAS.clear();
     }
 
     private static synchronized void beat(Store<EntityStore> s, WorldPortalModels m, World w) {
@@ -138,12 +151,16 @@ final class WorldPortalClock {
     /** Who is near, and where. */
     private static void look(World w, long now) {
         Map<UUID, Here> here = new HashMap<>();
-        boolean holds = false, opens = false, unlocks = false;
+        boolean holds = false, opens = false, unlocks = false, way = gate == Gate.OPEN || gate == Gate.OPENING && (now - since) / (double) SECOND > PortalGate.SPIN;
+        Map<UUID, double[]> are = new HashMap<>();
+        List<PlayerRef> through = new ArrayList<>();
         for (PlayerRef p : new ArrayList<>(w.getPlayerRefs())) {
             Here h = HEAR.get(p.getUuid());
             if (h != null && h.player() != p) h = null;
             double[] at = models.plan(p.getTransform().getPosition());
             double blocks = Math.hypot(at[0], at[2]);
+            are.put(p.getUuid(), at);
+            if (way && PortalGate.through(WAS.get(p.getUuid()), at)) through.add(p);
             holds |= PortalHearing.holds(blocks, at[1]);
             int zone = PortalHearing.zone(h == null ? PortalHearing.AWAY : h.zone(), blocks, at[1]);
             if (zone != PortalHearing.AWAY || h != null) IslandMusic.nearPortal(p, w, zone, PortalHearing.left(zone, blocks));
@@ -158,6 +175,14 @@ final class WorldPortalClock {
         }
         HEAR.clear();
         HEAR.putAll(here);
+        WAS.clear();
+        WAS.putAll(are);
+        Boolean hold = held;
+        if (hold != null) {
+            holds = opens = hold;
+            unlocks &= hold;
+        }
+        for (PlayerRef p : through) WorldPortal.into(p);
         if (holds) seen = now;
         if (!unlocks) locks = -1;
         unlocking = unlocks;

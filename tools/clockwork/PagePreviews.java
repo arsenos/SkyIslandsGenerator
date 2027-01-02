@@ -359,6 +359,34 @@ public class PagePreviews {
         }
     }
 
+    /** Pull #62: /i rank, for a Skyfarer on the way to Storm Rider. */
+    static void new62() throws IOException {
+        open("SheetPage");
+        var all = com.skyislands.progress.RankRules.ALL;
+        int at = 3;
+        var n = all.get(at + 1);
+        ui.set("#PageTitle.Text", t("My rank")).set("#SignTrophy.Visible", true).set("#Hint.Visible", true).set("#Hint.Text", t("You earn ranks by playing. Nobody can buy one, and you never lose yours."));
+        ui.set("#Goal.Visible", true).set("#Goal #Progress #Bar.Value", (at + 1) / 10.0).set("#GoalText.Text", at + 1 + " / 10");
+        String[][] f = {{"Trophy", "Your rank", fr ? all.get(at).fr() : all.get(at).en()}, {"", "For the next rank", ""}, {"Star", "Next rank", fr ? n.fr() : n.en()}, {"Log", "Hours of play", "14 / " + n.hours()}, {"Map", "Islands you visited", "5 / " + n.islands()},
+                {"", "What you can have now", ""}, {"Home", "Widest island", "1000"}, {"Home", "How many islands", "4"}, {"Market", "Market stalls", "2"}, {"", "The ten ranks", ""}};
+        int i = 0;
+        for (String[] x : f) {
+            if (x[0].isEmpty()) {
+                ui.set(row("#Rows", i++, "SheetHead") + "#Title.Text", t(x[1]));
+                continue;
+            }
+            String r = row("#Rows", i++, "SheetFact");
+            ui.set(r + "#Icon" + x[0] + ".Visible", true).set(r + "#Text.Text", t(x[1])).set(r + "#Right.Text", x[2]);
+        }
+        for (int k = 0; k < all.size(); k++) {
+            String r = row("#Rows", i++, "SheetRow");
+            ui.set(r + "#Text.Text", fr ? all.get(k).fr() : all.get(k).en());
+            if (k >= at) ui.set(r + "#GemTeal.Visible", false).set(r + (k == at ? "#GemGold.Visible" : "#GemOff.Visible"), true);
+            if (all.get(k).hours() > 0) ui.set(r + "#Right.Text", all.get(k).hours() + " h").set(r + "#Right.Visible", true);
+        }
+        save("62 my rank");
+    }
+
     static void market() throws IOException {
         open("MarketGuidePage");
         tab("#Tab0", true);
@@ -1037,6 +1065,7 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         pages.put("market", PagePreviews::market);
         pages.put("new38", PagePreviews::new38);
         pages.put("new61", PagePreviews::new61);
+        pages.put("new62", PagePreviews::new62);
         pages.put("new39", PagePreviews::new39);
         pages.put("typed", PagePreviews::typed);
         pages.put("welcome", PagePreviews::welcome);

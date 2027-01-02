@@ -110,7 +110,7 @@ public final class TierAdminCommands {
                     + "\" (width up to " + IslandService.maxWidthFor(target) + ", up to "
                     + describeIslands(service.maxIslandsFor(target)) + " islands).");
             if (!IslandService.tierNameFor(target).equals(wanted.name())) {
-                IslandCommand.say(ctx, "Note: " + target.getUsername() + " still holds a higher tier through a permission group "
+                IslandCommand.say(ctx, "Note: " + target.getUsername() + " still has a higher tier through their rank, a permission group "
                         + "or the operator status, which takes priority.");
             }
             target.sendMessage(com.skyislands.social.Fr.raw(target, "[Sky Islands] Your islands can now be up to " + wanted.maxWidth()

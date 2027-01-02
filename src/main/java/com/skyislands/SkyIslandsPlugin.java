@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.41.0 (Pull #61)";
+    public static final String VERSION = "0.42.0 (Pull #62)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -128,6 +128,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.ghosts.WildGhosts.install(getDataDirectory());
         com.skyislands.lobby.LobbyClock.install(getDataDirectory());
         com.skyislands.lobby.LobbyPieces.install(getDataDirectory());
+        com.skyislands.portals.WorldPortal.install(getDataDirectory());
         com.skyislands.ambient.DayLife.install();                        // Pull #39: leaves and butterflies
         com.skyislands.music.IslandMusic.install(this);                 // Pull #39
         com.skyislands.prompts.ActionPrompts.install();                 // Pull #45: key hints at the bottom right
@@ -220,6 +221,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.social.BestVoted.stop();
         com.skyislands.ghosts.WildGhosts.stop();
         com.skyislands.lobby.LobbyClock.stop();
+        com.skyislands.portals.WorldPortal.stop();
         com.skyislands.mounts.Mounts.stop();   // before the rides: its riders get off first
         com.skyislands.ride.RideService.stop();
         if (builder != null) {

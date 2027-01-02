@@ -1258,6 +1258,19 @@
    },
    "lines": [
     {
+     "icon": "🎖️",
+     "en": {
+      "name": "Ten ranks",
+      "text": "Earn them by playing, from Windborn to Chronarch. Higher ranks open bigger islands. Nobody can buy one. See yours with `/i rank`."
+     },
+     "fr": {
+      "name": "Dix rangs",
+      "text": "Gagne-les en jouant, de Né du vent à Chronarque. Les meilleurs rangs ouvrent des îles plus grandes. Personne ne peut en acheter un. Vois le tien avec `/i rank`."
+     },
+     "state": "ok",
+     "since": "0.42.0"
+    },
+    {
      "icon": "👑",
      "en": {
       "name": "Island of the week",
@@ -1322,11 +1335,11 @@
      "icon": "🏅",
      "en": {
       "name": "Achievements and titles",
-      "text": "10 to earn, each with a title. See them with `/achievements`, then press My titles to show up to 2 in the chat."
+      "text": "11 to earn, each with a title. See them with `/achievements`, then press My titles to show up to 2 in the chat."
      },
      "fr": {
       "name": "Succès et titres",
-      "text": "10 à gagner, chacun avec un titre. Vois-les avec `/achievements`, puis appuie sur Mes titres pour en montrer jusqu'à 2 dans le chat."
+      "text": "11 à gagner, chacun avec un titre. Vois-les avec `/achievements`, puis appuie sur Mes titres pour en montrer jusqu'à 2 dans le chat."
      },
      "state": "ok"
     },
@@ -1529,6 +1542,19 @@
     "title": "⚔️ Monde de survie"
    },
    "lines": [
+    {
+     "icon": "🌌",
+     "en": {
+      "name": "The World portal",
+      "text": "A giant portal with little islands turning around it. Walk up its stairs and it opens."
+     },
+     "fr": {
+      "name": "Le Portail du monde",
+      "text": "Un portail géant avec de petites îles qui tournent autour. Monte son escalier et il s'ouvre."
+     },
+     "state": "soon",
+     "since": "0.42.0"
+    },
     {
      "icon": "🌀",
      "en": {

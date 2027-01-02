@@ -91,6 +91,11 @@ public final class SocialStore {
         public boolean chatGearKnown;
         /** Pull #45: this player turned the key hints at the bottom right off. */
         public boolean promptsOff;
+        /** Pull #62: the highest of the ten ranks they ever had (progress/SkyRanks); null = never counted. And the market and the survival world, once each. */
+        public Integer rank;
+        public Set<String> rankPlaces = new LinkedHashSet<>();
+        /** Pull #62: the day a missed day was last forgiven (social/DailyReward). */
+        public long forgivenOn;
     }
 
     /** Everything kept per island (by plot id). */
@@ -140,6 +145,7 @@ public final class SocialStore {
         if (d.achievements == null) d.achievements = new LinkedHashSet<>();
         if (d.shownTitles == null) d.shownTitles = new ArrayList<>();
         if (d.checklist == null) d.checklist = new LinkedHashSet<>();
+        if (d.rankPlaces == null) d.rankPlaces = new LinkedHashSet<>();
         if (d.name == null) d.name = "";
         if (d.lang == null) d.lang = "";
         if (d.lastWhatsNew == null) d.lastWhatsNew = "";

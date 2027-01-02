@@ -1,6 +1,9 @@
 {
-  "version": "0.41.0",
+  "version": "0.42.0",
   "en": [
+    "Ten ranks to earn by playing, from Windborn to Chronarch. Higher ranks open bigger islands. See yours with /i rank.",
+    "The map (M) zooms out twice as far.",
+    "Miss a day? One missed day a week no longer breaks your daily rewards.",
     "Six flying mounts! Open them with /mount or from /i. Your first one is a gift: the ghost, the bat or the kite.",
     "On a mount, the mouse wheel brings the camera closer or further away. Stand still to look all around you.",
     "The Sky Market has ten little shops with fixed prices. Open them from /i or type /market shops.",
@@ -18,6 +21,9 @@
     "Want Enter for our chat? Just unbind Toggle Chat in the game's Controls: Enter then opens ours by itself. T still works."
   ],
   "fr": [
+    "Dix rangs à gagner en jouant, de Né du vent à Chronarque. Les meilleurs rangs ouvrent des îles plus grandes. Vois le tien avec /i rank.",
+    "La carte (M) s'éloigne deux fois plus.",
+    "Un jour manqué ? Un jour manqué par semaine ne brise plus tes récompenses du jour.",
     "Six montures volantes ! Ouvre-les avec /monture ou dans /i. La première est un cadeau : le fantôme, la chauve-souris ou le cerf-volant.",
     "Sur une monture, la molette de la souris rapproche ou éloigne la caméra. Reste immobile pour regarder tout autour de toi.",
     "Le Marché du ciel a dix petites boutiques à prix fixes. Ouvre-les dans /i ou écris /market shops.",

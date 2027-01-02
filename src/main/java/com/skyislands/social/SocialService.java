@@ -260,7 +260,10 @@ public final class SocialService {
             SocialStore.PlayerData d = SocialStore.player(p.getUuid().toString());
             d.playedMillis += TICK_MS;
         }
-        if (ticks % 30 == 0) SocialStore.savePlayers();   // play time once a minute
+        if (ticks % 30 == 0) {
+            SocialStore.savePlayers();   // play time once a minute
+            for (PlayerRef p : online) com.skyislands.progress.SkyRanks.check(p);
+        }
         Afk.tick(c);
         com.skyislands.progress.Founders.tick(online);   // draft 18: active minutes
         // tips

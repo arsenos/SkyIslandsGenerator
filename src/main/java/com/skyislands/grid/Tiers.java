@@ -52,9 +52,15 @@ public final class Tiers {
         return null;
     }
 
-    /** The highest tier the player holds the permission for, else the default tier. */
+    /** The level that counts for this player: the one they were given, or the one their rank opens when that is higher (Pull #62). */
     @Nonnull
     public static Tier tierFor(@Nonnull PlayerRef player) {
+        return com.skyislands.progress.SkyRanks.level(player, given(player));
+    }
+
+    /** The highest tier the player holds the permission for, else the default tier. */
+    @Nonnull
+    private static Tier given(@Nonnull PlayerRef player) {
         List<Tier> list = tiers;
         for (int i = list.size() - 1; i >= 1; i--) {
             if (player.hasPermission(list.get(i).permission())) {

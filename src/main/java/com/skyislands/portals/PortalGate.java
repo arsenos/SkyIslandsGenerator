@@ -44,6 +44,22 @@ public final class PortalGate {
     private PortalGate() {
     }
 
+    /** Who comes back from the survival world stands this far in front of the swirl. */
+    static final double BACK_Z = 12;
+    private static final double SWIRL_Z = -0.25, SWIRL_R = 7.8, BODY_UP = 0.9;
+
+    /** Did somebody go into the swirl? {@code was} (may be null) and {@code is}: to the right, feet above the walkway, in front of the swirl. */
+    static boolean through(double[] was, double[] is) {
+        if (Math.abs(is[2] - SWIRL_Z) < 0.9 && round(is[0], is[1])) return true;
+        if (was == null || (was[2] - SWIRL_Z) * (is[2] - SWIRL_Z) >= 0 || Math.abs(was[2] - is[2]) > 40) return false;   // further is a teleport
+        double u = (was[2] - SWIRL_Z) / (was[2] - is[2]);
+        return round(was[0] + (is[0] - was[0]) * u, was[1] + (is[1] - was[1]) * u);
+    }
+
+    private static boolean round(double x, double feet) {
+        return Math.hypot(x - MIDDLE_X, feet + 1 + BODY_UP - MIDDLE_Y) < SWIRL_R;
+    }
+
     private static double smooth(double u) {
         double x = Math.clamp(u, 0, 1);
         return x * x * (3 - 2 * x);

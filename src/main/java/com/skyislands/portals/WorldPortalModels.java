@@ -162,6 +162,12 @@ public final class WorldPortalModels {
         return refs.size() + built.stream().mapToInt(List::size).sum();
     }
 
+    /** False when the game took them away with the land they stood on. */
+    boolean there() {
+        for (Ref<EntityStore> r : refs) if (r == null || !r.isValid()) return false;
+        return !refs.isEmpty();
+    }
+
     public void hide(@Nonnull Store<EntityStore> store) {
         for (Ref<EntityStore> r : refs) if (r != null && r.isValid()) store.removeEntity(r, RemoveReason.REMOVE);
         refs.clear();
