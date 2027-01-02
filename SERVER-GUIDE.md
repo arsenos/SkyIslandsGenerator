@@ -204,7 +204,7 @@ This pull request also contains batch 10 (and 9c, 9d): merge only this one. Not 
 
 **Ranks, titles, stats**
 - Ranks: Starter (everyone, islands up to 800 wide: config.json's first tier is renamed "starter"
-  and set to 800 once), Moderator, Admin. `/iadmin rank <player> <starter|moderator|admin>`.
+  and set to 800 once), Moderator, Admin. `/iadmin rank <player> <starter|moderator|admin>`. Since 0.42.0 Admin also gives 3000-wide islands and every `/iadmin` command, not more islands and no shorter wait; only operators and the console can make or remove an admin.
   Chat shows [Mod] / [Admin] in front of staff lines (Starters get no tag).
 - Achievements: First Flight, Sky Builder (1,000 blocks), Master Builder (10,000), Explorer (10
   islands), Good Neighbour (partners), Portal Raider (first to a survival boss), Island of the Week,
