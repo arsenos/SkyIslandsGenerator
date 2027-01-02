@@ -1,0 +1,31 @@
+{
+  "TranslationProperties": {
+    "Name": "skyislands.items.sign_shrine.name",
+    "Description": "skyislands.items.sign.description"
+  },
+  "Categories": [
+    "Blocks.Deco"
+  ],
+  "Icon": "Icons/ItemsGenerated/SkyIslands_Sign_Shrine.png",
+  "PlayerAnimationsId": "Block",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/SkyIslands/Place_Sign.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/SkyIslands/Sign_Shrine.png"
+      }
+    ],
+    "Light": {
+      "Color": "#bbb"
+    },
+    "HitboxType": "Painting",
+    "VariantRotation": "NESW",
+    "CubeShadingMode": "Standard",
+    "BlockParticleSetId": "Wood",
+    "BlockSoundSetId": "Wood",
+    "ParticleColor": "#12133C"
+  }
+}

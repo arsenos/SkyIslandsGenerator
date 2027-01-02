@@ -122,6 +122,7 @@ public final class ReportCommands {
         if (!r.again().isEmpty()) say(ctx, "  Again: " + r.again());
         say(ctx, "  Where: " + (r.world().isEmpty() ? "?" : r.world()) + " " + r.x() + " " + r.y() + " " + r.z());
         say(ctx, "  When: " + Reports.when(r.time()));
+        if (!r.testId().isEmpty()) say(ctx, "  In /testlist, group Bug Report: " + r.testId());
         if (!r.open() && !r.note().isEmpty()) say(ctx, "  Note: " + r.note());
     }
 

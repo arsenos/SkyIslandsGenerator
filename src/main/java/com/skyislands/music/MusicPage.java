@@ -10,6 +10,7 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
+import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
@@ -32,10 +33,11 @@ import com.skyislands.ui.Wanted;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * /i music (Pull #39). Pull #57 (Sam): "My island's music": the first song and the playlist of the player's island, for everybody on it. Pull #59 (Sam): that is
- * all /i music and the menu's Island music open. What the player hears elsewhere opens from My settings, one side at a time ({@link #songs}). World thread.
+ * all /i music and the menu's Island music open. What the player hears elsewhere opens from My settings: our songs and Hytale's in one menu, side by side ({@link #songs}, draft 16). World thread.
  */
 public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
 
@@ -47,7 +49,7 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
                 .append(new KeyedCodec<>(KEY_ACTION, Codec.STRING), (d, v) -> d.action = v, d -> d.action).add()
                 .append(new KeyedCodec<>(KEY_NUM, Codec.FLOAT), (d, v) -> d.num = v, d -> d.num).add()
                 .build();
-        /** "first:<song>:on", "play:<song>", "song:<song>:on", "side:HYTALE:off", "mute:me:on", "slide" or "slid". */
+        /** "first:<song>:on", "play:<song>", "song:<song>:on", "else:<song>:on", "allon:ISLES:on", "allelse:ISLES:on", "side:HYTALE:off", "mute:me:on", "slide" or "slid". */
         String action;
         /** Where the volume slider stands, 0 to 1. */
         Float num;
@@ -59,29 +61,30 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
     private final PlayerRef player;
     /** Whose music this menu sets: an island's, or null for the player's own ears. */
     private final IslandPlot plot;
-    /** The songs of the player's own list, or null for an island. */
-    private final MusicChoice.Side one;
     private final List<String> isles, hytale;
     /** The answer to the last press, in the player's language, or "". */
     private String said = "";
+    /** The song that had the gear at the last look, or null. */
+    private String shown;
+    /** A press is being answered: that answer shows the song too. */
+    private boolean answering;
 
-    private MusicPage(PlayerRef player, @Nullable IslandPlot plot, @Nullable MusicChoice.Side one) {
+    private MusicPage(PlayerRef player, @Nullable IslandPlot plot) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
         this.player = player;
         this.plot = plot;
-        this.one = one;
         this.isles = plot == null ? IslandMusic.songs(MusicChoice.Side.ISLES) : IslandMusic.songs(plot, MusicChoice.Side.ISLES);
         this.hytale = IslandMusic.songs(MusicChoice.Side.HYTALE);
     }
 
-    /** From My settings: the songs of one side this player hears away from islands. */
-    public static void songs(@Nonnull PlayerRef player, @Nonnull MusicChoice.Side side, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        OpenPages.show(store, ref, new MusicPage(player, null, side));
+    /** From My settings: every song this player can hear, ours on the left and Hytale's on the right. */
+    public static void songs(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        OpenPages.show(store, ref, new MusicPage(player, null));
     }
 
     /** The music of this island (the lobby or the market, from an admin's list of islands). Nothing when they may not set it. */
     public static void island(@Nonnull PlayerRef player, @Nonnull IslandPlot plot, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        MusicPage page = new MusicPage(player, plot, null);
+        MusicPage page = new MusicPage(player, plot);
         if (page.may()) OpenPages.show(store, ref, page);
     }
 
@@ -136,16 +139,26 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         said = "";
         cmd.append(UI + (plot == null ? "MusicPage.ui" : "IslandMusicPage.ui"));
-        cmd.set("#PageTitle.Text", t(plot == null ? one == MusicChoice.Side.HYTALE ? "Hytale Music" : "The Isles Music" : server(plot) ? "This island's music" : "My island's music"));
+        cmd.set("#PageTitle.Text", t(plot == null ? "Music" : server(plot) ? "This island's music" : "My island's music"));
         OpenPages.keys(cmd, events, player);
         // every key once: a key says what it wants, so a press that counts twice does no harm (Pulls #46 and #47)
         if (plot == null) {
-            Fr.ui(cmd, player, "#VolumeLabel.Text", "Volume", "#Mute.Text", "Mute", "#Muted.Text", "Muted", "#ListHead.Text", "Playlist");
+            Fr.ui(cmd, player, "#VolumeLabel.Text", "Volume", "#Mute.Text", "MUTE", "#Muted.Text", "MUTED", "#IslesTitle.Text", "MUSIC OF THE ISLES", "#HytaleTitle.Text", "HYTALE MUSIC");
+            Fr.ui(cmd, player, "#IslesActiveHead.Text", "ACTIVE", "#IslesElseHead.Text", "ELSEWHERE", "#HytaleActiveHead.Text", "ACTIVE", "#HytaleElseHead.Text", "ELSEWHERE");
+            for (String s : List.of("Isles", "Hytale")) {
+                Fr.ui(cmd, player, "#" + s + "ActiveOn.Text", "ALL ON", "#" + s + "ActiveOff.Text", "ALL OFF", "#" + s + "ElseOn.Text", "ALL ON", "#" + s + "ElseOff.Text", "ALL OFF");
+                String side = s.toUpperCase(java.util.Locale.ROOT);
+                bind(events, "#" + s + "ActiveOn", Wanted.key("allon", side, false));
+                bind(events, "#" + s + "ActiveOff", Wanted.key("allon", side, true));
+                bind(events, "#" + s + "ElseOn", Wanted.key("allelse", side, false));
+                bind(events, "#" + s + "ElseOff", Wanted.key("allelse", side, true));
+            }
             bind(events, "#Mute", Wanted.key("mute", "me", false));
             bind(events, "#Muted", Wanted.key("mute", "me", true));
             slider(events, "#Volume", Data.KEY_ACTION, Data.KEY_NUM);
             cmd.set("#Volume.Value", Loudness.slider(IslandMusic.level(player)));
-            rows(cmd, events, "#Songs", mine());
+            rows(cmd, events, "#Isles", isles);
+            rows(cmd, events, "#Hytale", hytale);
             fill(cmd);
             return;
         }
@@ -169,13 +182,8 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
         events.addEventBinding(CustomUIEventBindingType.MouseButtonReleased, id, new EventData().append(action, "slid").append(num, id + ".Value"), false);
     }
 
-    /** The songs of the player's own list. */
-    private List<String> mine() {
-        return one == MusicChoice.Side.HYTALE ? hytale : isles;
-    }
-
     private void rows(UICommandBuilder cmd, UIEventBuilder events, String list, List<String> songs) {
-        String play = t("Play now"), make = t("Play first"), first = t("First song"), on = t("On"), off = t("Off");
+        String play = t("PLAY"), make = t("Play first"), first = t("First song"), on = t(plot == null ? "YES" : "On"), off = t(plot == null ? "NO" : "Off");
         for (int i = 0; i < songs.size(); i++) {
             String row = list + "[" + i + "]", song = songs.get(i);
             cmd.append(list, UI + (plot == null ? "MusicSongRow.ui" : "IslandSongRow.ui"));
@@ -185,6 +193,10 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
             if (plot == null) {
                 cmd.set(row + " #Play.Text", play);
                 bind(events, row + " #Play", "play:" + song);
+                cmd.set(row + " #ElseOn.Text", on);
+                cmd.set(row + " #ElseOff.Text", off);
+                bind(events, row + " #ElseOn", Wanted.key("else", song, true));
+                bind(events, row + " #ElseOff", Wanted.key("else", song, false));
             } else {
                 cmd.set(row + " #Make.Text", make);
                 cmd.set(row + " #First.Text", first);
@@ -196,22 +208,40 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
         }
     }
 
+    /** World thread, when this player's song changes (Pull #60, Sam): an open music menu moves its gear along. Nothing with another menu open. */
+    static void changed(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        Player p = store.getComponent(ref, Player.getComponentType());
+        if (p == null || !(p.getPageManager().getCustomPage() instanceof MusicPage page) || page.answering) return;
+        String heard = IslandMusic.heard(player);
+        if (Objects.equals(heard, page.shown)) return;
+        if (heard != null) page.said = "";   // "It starts in a few seconds" has come true; in a pause the answer stays
+        UICommandBuilder cmd = new UICommandBuilder();
+        page.fill(cmd);
+        page.sendUpdate(cmd, false);
+    }
+
     /** How everything is now. No bindings here. */
     private void fill(UICommandBuilder cmd) {
         boolean muted = IslandMusic.muted(player);
         MusicChoice c = plot == null ? IslandMusic.choice(player) : IslandMusic.playlist(plot);
         String heard = IslandMusic.heard(player), name = heard == null ? null : IslandMusic.nameOf(heard);
+        shown = heard;
         String now = name == null ? t("Quiet for a moment, then the next song") : t("Now playing:") + " " + name;
         if (plot != null && !there()) now = t("These are the settings of:") + " " + Visits.labelOr(plot, t("Your first island"));
         cmd.set("#Now.Text", said.isEmpty() ? now : said);
         cmd.set("#Hint.Text", t(muted ? "All music is muted for you. Other players still hear it."
                 : plot == null ? "What you hear while you play. Only for your ears." : "First song: everyone who visits your island hears it once, when they arrive."));
-        cmd.set("#Hint2.Text", t(plot == null ? "On an island you hear the music its owner picked. These songs play everywhere else."
+        cmd.set("#Hint2.Text", t(plot == null ? "Elsewhere: the song takes turns away from islands. On an island you hear what its owner picked."
                 : "Playlist: the songs that are On follow in random order, with a pause in between."));
         if (plot == null) {
             show(cmd, "#Muted", "#Mute", muted);
             cmd.set("#VolumeText.Text", IslandMusic.level(player) + "%");
-            songs(cmd, "#Songs", mine(), one, c, heard);
+            songs(cmd, "#Isles", isles, MusicChoice.Side.ISLES, c, heard);
+            songs(cmd, "#Hytale", hytale, MusicChoice.Side.HYTALE, c, heard);
+            show(cmd, "#IslesActiveOn", "#IslesActiveOff", c.nextOn(MusicChoice.Side.ISLES, isles));
+            show(cmd, "#HytaleActiveOn", "#HytaleActiveOff", c.nextOn(MusicChoice.Side.HYTALE, hytale));
+            show(cmd, "#IslesElseOn", "#IslesElseOff", c.nextElsewhere(isles));
+            show(cmd, "#HytaleElseOn", "#HytaleElseOff", c.nextElsewhere(hytale));
             return;
         }
         show(cmd, "#IslesOn", "#IslesOff", c.on(MusicChoice.Side.ISLES));
@@ -225,6 +255,7 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
         for (int i = 0; i < songs.size(); i++) {
             String row = list + "[" + i + "] ";
             show(cmd, row + "#On", row + "#Off", c.on(side, songs.get(i)));
+            if (plot == null) show(cmd, row + "#ElseOn", row + "#ElseOff", c.elsewhere(songs.get(i)));
             if (plot != null) show(cmd, row + "#First", row + "#Make", songs.get(i).equals(first));
             boolean now = songs.get(i).equals(heard) && (plot == null || there());
             cmd.set(row + "#Now.Visible", now);
@@ -243,15 +274,33 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
         if (OpenPages.nav(player, this, a)) return;
         if (plot != null && !may()) return;
         said = "";
-        World w = store.getExternalData().getWorld();
+        answering = true;
+        try {
+            if (!press(a, data, store.getExternalData().getWorld())) return;
+        } finally {
+            answering = false;
+        }
+        UICommandBuilder cmd = new UICommandBuilder();
+        fill(cmd);
+        sendUpdate(cmd, false);
+    }
+
+    /** Does what a key says. False = nothing to show. */
+    private boolean press(String a, Data data, World w) {
         if (a.equals("slide") || a.equals("slid")) {
             if (data.num != null) IslandMusic.loud(player, Loudness.slid(data.num), a.equals("slid"));
-            if (a.equals("slide")) return;
+            if (a.equals("slide")) return false;
         } else if (plot == null && a.startsWith("play:")) {
             IslandMusic.playNow(player, w, a.substring("play:".length()));   // muted: the line on top says so
+        } else if (plot == null && Wanted.read("else", a) instanceof Wanted s) {
+            IslandMusic.elsewhere(player, w, s.what(), s.on());
+        } else if (plot == null && Wanted.read("allon", a) instanceof Wanted s) {
+            IslandMusic.all(player, w, s.what().equals("HYTALE") ? MusicChoice.Side.HYTALE : MusicChoice.Side.ISLES, false, s.on());
+        } else if (plot == null && Wanted.read("allelse", a) instanceof Wanted s) {
+            IslandMusic.all(player, w, s.what().equals("HYTALE") ? MusicChoice.Side.HYTALE : MusicChoice.Side.ISLES, true, s.on());
         } else if (Wanted.read("song", a) instanceof Wanted s) {
             MusicChoice.Side side = IslandMusic.side(s.what());
-            if (side == null) return;
+            if (side == null) return false;
             if (plot == null) IslandMusic.song(player, w, s.what(), s.on());
             else IslandMusic.playlist(plot, side, s.what(), s.on());
         } else if (Wanted.read("side", a) instanceof Wanted s) {
@@ -268,11 +317,9 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
                     : t("First song:") + " " + name + ". " + t(here ? "It starts in a few seconds." : "Visitors hear it when they arrive.");
             IslandMusic.hear(player, w);
         } else {
-            return;
+            return false;
         }
-        UICommandBuilder cmd = new UICommandBuilder();
-        fill(cmd);
-        sendUpdate(cmd, false);
+        return true;
     }
 
     public static final class Command extends AbstractPlayerCommand {
@@ -284,7 +331,7 @@ public final class MusicPage extends InteractiveCustomUIPage<MusicPage.Data> {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
             IslandPlot mine = mine(player);
-            if (mine != null) OpenPages.show(store, ref, new MusicPage(player, mine, null));
+            if (mine != null) OpenPages.show(store, ref, new MusicPage(player, mine));
             else com.skyislands.social.MySettingsPage.open(player, ref, store);   // no island: their own songs are there
         }
     }

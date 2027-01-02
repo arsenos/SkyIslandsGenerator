@@ -1,0 +1,2773 @@
+{
+ "_": "Where each model of the World portal stands, in blocks: x and z from the middle of the walkway, y from the walkway's floor block. closed = how far an isle moves when the portal is closed. Written by tools, not by hand.",
+ "pieces": [
+  {
+   "model": "SkyIslands_Portal_Island_1",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -6.5,
+   "y": -7.75,
+   "z": -19.375
+  },
+  {
+   "model": "SkyIslands_Portal_Island_2",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -1.75,
+   "y": -9.25,
+   "z": -23.125
+  },
+  {
+   "model": "SkyIslands_Portal_Island_3",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -12.125,
+   "y": -6.0,
+   "z": -13.75
+  },
+  {
+   "model": "SkyIslands_Portal_Island_4",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -1.75,
+   "y": -13.75,
+   "z": -12.0
+  },
+  {
+   "model": "SkyIslands_Portal_Island_5",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -1.0,
+   "y": -5.75,
+   "z": -13.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_6",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -16.125,
+   "y": 5.0,
+   "z": -21.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_7",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -15.5,
+   "y": -1.5,
+   "z": -12.5
+  },
+  {
+   "model": "SkyIslands_Portal_Island_8",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -17.0,
+   "y": 2.25,
+   "z": -12.5
+  },
+  {
+   "model": "SkyIslands_Portal_Island_9",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -1.625,
+   "y": -4.25,
+   "z": -26.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_10",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -1.0,
+   "y": 0.0,
+   "z": -23.75
+  },
+  {
+   "model": "SkyIslands_Portal_Island_11",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -1.375,
+   "y": -2.0,
+   "z": -12.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_12",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -12.875,
+   "y": -5.25,
+   "z": -7.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_13",
+   "kind": "island",
+   "scale": 8.0,
+   "x": -12.75,
+   "y": -4.0,
+   "z": -2.875
+  },
+  {
+   "model": "SkyIslands_Portal_Island_14",
+   "kind": "island",
+   "scale": 8.0,
+   "x": -0.25,
+   "y": -8.5,
+   "z": -5.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_15",
+   "kind": "island",
+   "scale": 8.0,
+   "x": -5.5,
+   "y": -2.25,
+   "z": -3.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_16",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 0.25,
+   "y": -3.25,
+   "z": -2.75
+  },
+  {
+   "model": "SkyIslands_Portal_Island_17",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -14.875,
+   "y": 1.5,
+   "z": -3.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_18",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -16.375,
+   "y": 4.75,
+   "z": -5.0
+  },
+  {
+   "model": "SkyIslands_Portal_Island_19",
+   "kind": "island",
+   "scale": 8.0,
+   "x": -13.5,
+   "y": -3.25,
+   "z": -0.75
+  },
+  {
+   "model": "SkyIslands_Portal_Island_20",
+   "kind": "island",
+   "scale": 8.0,
+   "x": -10.875,
+   "y": -3.25,
+   "z": -2.625
+  },
+  {
+   "model": "SkyIslands_Portal_Island_21",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 0.125,
+   "y": -0.25,
+   "z": -1.75
+  },
+  {
+   "model": "SkyIslands_Portal_Island_22",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 0.25,
+   "y": -2.5,
+   "z": -2.0
+  },
+  {
+   "model": "SkyIslands_Portal_Island_23",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 3.875,
+   "y": -8.0,
+   "z": -24.125
+  },
+  {
+   "model": "SkyIslands_Portal_Island_24",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 2.125,
+   "y": -4.25,
+   "z": -24.125
+  },
+  {
+   "model": "SkyIslands_Portal_Island_25",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 2.0,
+   "y": -13.5,
+   "z": -11.5
+  },
+  {
+   "model": "SkyIslands_Portal_Island_26",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 9.875,
+   "y": -9.0,
+   "z": -13.5
+  },
+  {
+   "model": "SkyIslands_Portal_Island_27",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 12.75,
+   "y": -2.75,
+   "z": -13.0
+  },
+  {
+   "model": "SkyIslands_Portal_Island_28",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 4.75,
+   "y": -4.5,
+   "z": -26.625
+  },
+  {
+   "model": "SkyIslands_Portal_Island_29",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 4.875,
+   "y": 2.0,
+   "z": -25.125
+  },
+  {
+   "model": "SkyIslands_Portal_Island_30",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 0.5,
+   "y": -0.25,
+   "z": -13.0
+  },
+  {
+   "model": "SkyIslands_Portal_Island_31",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 12.125,
+   "y": 4.25,
+   "z": -24.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_32",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 14.25,
+   "y": -0.5,
+   "z": -13.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_33",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 14.5,
+   "y": -1.5,
+   "z": -12.625
+  },
+  {
+   "model": "SkyIslands_Portal_Island_34",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 0.5,
+   "y": -9.0,
+   "z": -8.375
+  },
+  {
+   "model": "SkyIslands_Portal_Island_35",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 0.625,
+   "y": -2.5,
+   "z": -4.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_36",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 9.625,
+   "y": -9.0,
+   "z": -5.0
+  },
+  {
+   "model": "SkyIslands_Portal_Island_37",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 12.875,
+   "y": -2.75,
+   "z": -8.5
+  },
+  {
+   "model": "SkyIslands_Portal_Island_38",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 8.875,
+   "y": -2.25,
+   "z": -2.625
+  },
+  {
+   "model": "SkyIslands_Portal_Island_39",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 0.75,
+   "y": -0.25,
+   "z": -4.125
+  },
+  {
+   "model": "SkyIslands_Portal_Island_40",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 9.375,
+   "y": -1.5,
+   "z": 1.0
+  },
+  {
+   "model": "SkyIslands_Portal_Island_41",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 9.375,
+   "y": -1.5,
+   "z": 1.0
+  },
+  {
+   "model": "SkyIslands_Portal_Island_42",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 15.625,
+   "y": -1.5,
+   "z": -5.5
+  },
+  {
+   "model": "SkyIslands_Portal_Island_43",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 16.875,
+   "y": 0.25,
+   "z": -7.875
+  },
+  {
+   "model": "SkyIslands_Portal_Island_44",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 14.625,
+   "y": 7.5,
+   "z": -2.75
+  },
+  {
+   "model": "SkyIslands_Portal_Island_45",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -14.625,
+   "y": 4.0,
+   "z": -13.625
+  },
+  {
+   "model": "SkyIslands_Portal_Island_46",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -17.125,
+   "y": 13.0,
+   "z": -11.5
+  },
+  {
+   "model": "SkyIslands_Portal_Island_47",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -5.5,
+   "y": 4.0,
+   "z": -20.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_48",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -9.375,
+   "y": 22.0,
+   "z": -10.875
+  },
+  {
+   "model": "SkyIslands_Portal_Island_49",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -3.5,
+   "y": 22.0,
+   "z": -14.0
+  },
+  {
+   "model": "SkyIslands_Portal_Island_50",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -8.875,
+   "y": 14.0,
+   "z": -21.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_51",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -11.0,
+   "y": 31.0,
+   "z": -22.75
+  },
+  {
+   "model": "SkyIslands_Portal_Island_52",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -5.125,
+   "y": 29.0,
+   "z": -22.875
+  },
+  {
+   "model": "SkyIslands_Portal_Island_53",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -16.5,
+   "y": 25.75,
+   "z": -16.625
+  },
+  {
+   "model": "SkyIslands_Portal_Island_54",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -6.625,
+   "y": 24.25,
+   "z": -12.75
+  },
+  {
+   "model": "SkyIslands_Portal_Island_55",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -9.625,
+   "y": 26.75,
+   "z": -15.625
+  },
+  {
+   "model": "SkyIslands_Portal_Island_56",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -17.125,
+   "y": 5.75,
+   "z": -7.75
+  },
+  {
+   "model": "SkyIslands_Portal_Island_57",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -15.75,
+   "y": 12.0,
+   "z": -2.625
+  },
+  {
+   "model": "SkyIslands_Portal_Island_58",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -18.375,
+   "y": 22.0,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Island_59",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -15.0,
+   "y": 23.5,
+   "z": -7.125
+  },
+  {
+   "model": "SkyIslands_Portal_Island_60",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -15.875,
+   "y": 22.0,
+   "z": -4.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_61",
+   "kind": "island",
+   "scale": 8.0,
+   "x": -1.0,
+   "y": 12.25,
+   "z": -4.375
+  },
+  {
+   "model": "SkyIslands_Portal_Island_62",
+   "kind": "island",
+   "scale": 8.0,
+   "x": -7.875,
+   "y": 13.25,
+   "z": 2.125
+  },
+  {
+   "model": "SkyIslands_Portal_Island_63",
+   "kind": "island",
+   "scale": 8.0,
+   "x": -5.5,
+   "y": 15.0,
+   "z": 2.125
+  },
+  {
+   "model": "SkyIslands_Portal_Island_64",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -9.375,
+   "y": 22.5,
+   "z": -8.875
+  },
+  {
+   "model": "SkyIslands_Portal_Island_65",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -10.375,
+   "y": 24.0,
+   "z": -7.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_66",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -9.25,
+   "y": 22.5,
+   "z": -3.0
+  },
+  {
+   "model": "SkyIslands_Portal_Island_67",
+   "kind": "island",
+   "scale": 16.0,
+   "x": -0.125,
+   "y": 4.0,
+   "z": -24.5
+  },
+  {
+   "model": "SkyIslands_Portal_Island_68",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 1.875,
+   "y": 22.0,
+   "z": -14.5
+  },
+  {
+   "model": "SkyIslands_Portal_Island_69",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 13.25,
+   "y": 7.25,
+   "z": -22.625
+  },
+  {
+   "model": "SkyIslands_Portal_Island_70",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 14.0,
+   "y": 3.0,
+   "z": -12.625
+  },
+  {
+   "model": "SkyIslands_Portal_Island_71",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 19.875,
+   "y": 15.0,
+   "z": -13.375
+  },
+  {
+   "model": "SkyIslands_Portal_Island_72",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 0.0,
+   "y": 10.25,
+   "z": -4.375
+  },
+  {
+   "model": "SkyIslands_Portal_Island_73",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 0.5,
+   "y": 15.25,
+   "z": 2.625
+  },
+  {
+   "model": "SkyIslands_Portal_Island_74",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 5.625,
+   "y": 14.25,
+   "z": 2.375
+  },
+  {
+   "model": "SkyIslands_Portal_Island_75",
+   "kind": "island",
+   "scale": 8.0,
+   "x": 11.75,
+   "y": 14.25,
+   "z": -2.75
+  },
+  {
+   "model": "SkyIslands_Portal_Island_76",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 15.875,
+   "y": 7.75,
+   "z": -4.125
+  },
+  {
+   "model": "SkyIslands_Portal_Island_77",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 16.125,
+   "y": 22.0,
+   "z": -5.5
+  },
+  {
+   "model": "SkyIslands_Portal_Island_78",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 1.0,
+   "y": 24.0,
+   "z": -19.0
+  },
+  {
+   "model": "SkyIslands_Portal_Island_79",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 8.0,
+   "y": 24.25,
+   "z": -18.625
+  },
+  {
+   "model": "SkyIslands_Portal_Island_80",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 16.5,
+   "y": 23.75,
+   "z": -17.75
+  },
+  {
+   "model": "SkyIslands_Portal_Island_81",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 7.375,
+   "y": 23.0,
+   "z": -6.125
+  },
+  {
+   "model": "SkyIslands_Portal_Island_82",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 15.5,
+   "y": 23.5,
+   "z": -5.875
+  },
+  {
+   "model": "SkyIslands_Portal_Island_83",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 17.875,
+   "y": 23.5,
+   "z": -5.875
+  },
+  {
+   "model": "SkyIslands_Portal_Island_84",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 1.0,
+   "y": 28.0,
+   "z": -25.875
+  },
+  {
+   "model": "SkyIslands_Portal_Island_85",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 6.125,
+   "y": 23.5,
+   "z": -19.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_86",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 7.25,
+   "y": 23.5,
+   "z": -9.25
+  },
+  {
+   "model": "SkyIslands_Portal_Island_87",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 7.0,
+   "y": 23.5,
+   "z": -17.5
+  },
+  {
+   "model": "SkyIslands_Portal_Island_88",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 10.625,
+   "y": 36.25,
+   "z": -12.375
+  },
+  {
+   "model": "SkyIslands_Portal_Island_89",
+   "kind": "island",
+   "scale": 16.0,
+   "x": 10.625,
+   "y": 42.5,
+   "z": -12.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_1",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 28.0,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_1",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 23.0,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_1",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 21.5,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_2",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 33.0,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_2",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 28.0,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_2",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 26.5,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_3",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -0.125,
+   "y": 36.0,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_3",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -21.125,
+   "y": 31.0,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_3",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 20.875,
+   "y": 29.5,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_4",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 36.25,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_4",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 31.25,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_4",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 29.75,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_5",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -1.0,
+   "y": 33.0,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_5",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -22.0,
+   "y": 28.0,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_5",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 20.0,
+   "y": 26.5,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_6",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 33.0,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_6",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 28.0,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_6",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 26.5,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_7",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 33.0,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_7",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 28.0,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_7",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 26.5,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_8",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 33.0,
+   "z": -7.25
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_8",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 28.0,
+   "z": -6.25
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_8",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 26.5,
+   "z": -6.25
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_9",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 5.125,
+   "y": 38.75,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_9",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -15.875,
+   "y": 33.75,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_9",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 26.125,
+   "y": 32.25,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_10",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -5.5,
+   "y": 38.75,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_10",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -26.5,
+   "y": 33.75,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_10",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 15.5,
+   "y": 32.25,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_11",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 35.5,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_11",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 30.5,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_11",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 29.0,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_12",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 35.5,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_12",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 30.5,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_12",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 29.0,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_13",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 46.5,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_13",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 41.5,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_13",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 40.0,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_14",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 48.75,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_14",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 43.75,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_14",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 42.25,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_15",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 41.25,
+   "z": -6.875
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_15",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 36.25,
+   "z": -5.875
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_15",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 34.75,
+   "z": -5.875
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_16",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 50.75,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_16",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 45.75,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_16",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 44.25,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_17",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 35.5,
+   "z": -6.875
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_17",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 30.5,
+   "z": -5.875
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_17",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 29.0,
+   "z": -5.875
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_18",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 3.25,
+   "y": 49.5,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_18",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -17.75,
+   "y": 44.5,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_18",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 24.25,
+   "y": 43.0,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_19",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 0.125,
+   "y": 48.25,
+   "z": -4.875
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_19",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": -20.875,
+   "y": 43.25,
+   "z": -3.875
+  },
+  {
+   "model": "SkyIslands_Portal_Balloon_19",
+   "kind": "balloon",
+   "scale": 16.0,
+   "x": 21.125,
+   "y": 41.75,
+   "z": -3.875
+  },
+  {
+   "model": "SkyIslands_Portal_Ropes_1",
+   "kind": "ropes",
+   "scale": 8.0,
+   "x": -17.125,
+   "y": 23.25,
+   "z": -5.625
+  },
+  {
+   "model": "SkyIslands_Portal_Ropes_2",
+   "kind": "ropes",
+   "scale": 8.0,
+   "x": -9.625,
+   "y": 22.0,
+   "z": -5.375
+  },
+  {
+   "model": "SkyIslands_Portal_Ropes_3",
+   "kind": "ropes",
+   "scale": 8.0,
+   "x": -1.125,
+   "y": 24.5,
+   "z": -6.75
+  },
+  {
+   "model": "SkyIslands_Portal_Ropes_4",
+   "kind": "ropes",
+   "scale": 8.0,
+   "x": 4.75,
+   "y": 22.25,
+   "z": -6.125
+  },
+  {
+   "model": "SkyIslands_Portal_Ropes_5",
+   "kind": "ropes",
+   "scale": 8.0,
+   "x": 15.0,
+   "y": 24.0,
+   "z": -4.625
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_White_1",
+   "kind": "isle_white",
+   "scale": 8.0,
+   "x": 14.25,
+   "y": -13.25,
+   "z": 9.75,
+   "closed": [
+    -9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_White_2",
+   "kind": "isle_white",
+   "scale": 8.0,
+   "x": 15.0,
+   "y": -11.25,
+   "z": 9.875,
+   "closed": [
+    -9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_White_3",
+   "kind": "isle_white",
+   "scale": 8.0,
+   "x": 11.75,
+   "y": -12.75,
+   "z": 10.375,
+   "closed": [
+    -9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_White_4",
+   "kind": "isle_white",
+   "scale": 8.0,
+   "x": 14.5,
+   "y": -13.25,
+   "z": 11.0,
+   "closed": [
+    -9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_White_5",
+   "kind": "isle_white",
+   "scale": 8.0,
+   "x": 14.0,
+   "y": -9.0,
+   "z": 10.875,
+   "closed": [
+    -9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_White_6",
+   "kind": "isle_white",
+   "scale": 8.0,
+   "x": 11.875,
+   "y": -10.75,
+   "z": 7.75,
+   "closed": [
+    -9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_White_7",
+   "kind": "isle_white",
+   "scale": 8.0,
+   "x": 14.375,
+   "y": -10.5,
+   "z": 6.875,
+   "closed": [
+    -9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_White_8",
+   "kind": "isle_white",
+   "scale": 8.0,
+   "x": 10.625,
+   "y": -10.75,
+   "z": 10.125,
+   "closed": [
+    -9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_White_9",
+   "kind": "isle_white",
+   "scale": 8.0,
+   "x": 13.875,
+   "y": -10.5,
+   "z": 10.125,
+   "closed": [
+    -9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_White_10",
+   "kind": "isle_white",
+   "scale": 8.0,
+   "x": 16.375,
+   "y": -8.75,
+   "z": 10.25,
+   "closed": [
+    -9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Orange_1",
+   "kind": "isle_orange",
+   "scale": 8.0,
+   "x": -15.375,
+   "y": 14.5,
+   "z": 9.375,
+   "closed": [
+    10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Orange_2",
+   "kind": "isle_orange",
+   "scale": 8.0,
+   "x": -15.375,
+   "y": 14.25,
+   "z": 9.75,
+   "closed": [
+    10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Orange_3",
+   "kind": "isle_orange",
+   "scale": 8.0,
+   "x": -17.625,
+   "y": 21.25,
+   "z": 9.375,
+   "closed": [
+    10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Orange_4",
+   "kind": "isle_orange",
+   "scale": 8.0,
+   "x": -15.875,
+   "y": 21.25,
+   "z": 8.0,
+   "closed": [
+    10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Orange_5",
+   "kind": "isle_orange",
+   "scale": 8.0,
+   "x": -15.375,
+   "y": 21.0,
+   "z": 9.375,
+   "closed": [
+    10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Pink_1",
+   "kind": "isle_pink",
+   "scale": 8.0,
+   "x": -21.25,
+   "y": 1.0,
+   "z": 9.5,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Pink_2",
+   "kind": "isle_pink",
+   "scale": 8.0,
+   "x": -20.5,
+   "y": 0.75,
+   "z": 9.0,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Pink_3",
+   "kind": "isle_pink",
+   "scale": 8.0,
+   "x": -20.375,
+   "y": 4.25,
+   "z": 9.75,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Pink_4",
+   "kind": "isle_pink",
+   "scale": 8.0,
+   "x": -23.125,
+   "y": 1.0,
+   "z": 10.875,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Pink_5",
+   "kind": "isle_pink",
+   "scale": 8.0,
+   "x": -20.375,
+   "y": 1.0,
+   "z": 10.0,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Pink_6",
+   "kind": "isle_pink",
+   "scale": 8.0,
+   "x": -17.375,
+   "y": 1.0,
+   "z": 11.5,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Pink_7",
+   "kind": "isle_pink",
+   "scale": 8.0,
+   "x": -23.5,
+   "y": 5.0,
+   "z": 7.0,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Pink_8",
+   "kind": "isle_pink",
+   "scale": 8.0,
+   "x": -24.125,
+   "y": 4.0,
+   "z": 9.75,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Pink_9",
+   "kind": "isle_pink",
+   "scale": 8.0,
+   "x": -23.625,
+   "y": 7.75,
+   "z": 9.375,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Pink_10",
+   "kind": "isle_pink",
+   "scale": 8.0,
+   "x": -20.375,
+   "y": 6.0,
+   "z": 7.25,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Pink_11",
+   "kind": "isle_pink",
+   "scale": 8.0,
+   "x": -20.375,
+   "y": 5.25,
+   "z": 9.625,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Pink_12",
+   "kind": "isle_pink",
+   "scale": 8.0,
+   "x": -17.75,
+   "y": 5.25,
+   "z": 10.0,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Teal_1",
+   "kind": "isle_teal",
+   "scale": 8.0,
+   "x": 16.125,
+   "y": 3.75,
+   "z": 8.75,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Teal_2",
+   "kind": "isle_teal",
+   "scale": 8.0,
+   "x": 20.0,
+   "y": 2.0,
+   "z": 8.875,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Teal_3",
+   "kind": "isle_teal",
+   "scale": 8.0,
+   "x": 19.5,
+   "y": 0.25,
+   "z": 9.625,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Teal_4",
+   "kind": "isle_teal",
+   "scale": 8.0,
+   "x": 19.875,
+   "y": 3.75,
+   "z": 9.5,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Teal_5",
+   "kind": "isle_teal",
+   "scale": 8.0,
+   "x": 19.125,
+   "y": 2.0,
+   "z": 13.625,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Teal_6",
+   "kind": "isle_teal",
+   "scale": 8.0,
+   "x": 20.5,
+   "y": 1.75,
+   "z": 8.875,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Teal_7",
+   "kind": "isle_teal",
+   "scale": 8.0,
+   "x": 20.25,
+   "y": 4.25,
+   "z": 9.125,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Teal_8",
+   "kind": "isle_teal",
+   "scale": 8.0,
+   "x": 24.625,
+   "y": 4.25,
+   "z": 7.75,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Teal_9",
+   "kind": "isle_teal",
+   "scale": 8.0,
+   "x": 20.375,
+   "y": 1.0,
+   "z": 9.375,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Teal_10",
+   "kind": "isle_teal",
+   "scale": 8.0,
+   "x": 20.375,
+   "y": 4.5,
+   "z": 9.5,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Teal_11",
+   "kind": "isle_teal",
+   "scale": 8.0,
+   "x": 25.25,
+   "y": 4.25,
+   "z": 10.125,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Gold_1",
+   "kind": "isle_gold",
+   "scale": 8.0,
+   "x": -0.375,
+   "y": 17.5,
+   "z": 8.0,
+   "closed": [
+    0.0,
+    -12.75,
+    -3.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Gold_2",
+   "kind": "isle_gold",
+   "scale": 8.0,
+   "x": -0.5,
+   "y": 17.5,
+   "z": 9.125,
+   "closed": [
+    0.0,
+    -12.75,
+    -3.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Gold_3",
+   "kind": "isle_gold",
+   "scale": 8.0,
+   "x": 0.125,
+   "y": 17.5,
+   "z": 8.25,
+   "closed": [
+    0.0,
+    -12.75,
+    -3.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Gold_4",
+   "kind": "isle_gold",
+   "scale": 8.0,
+   "x": 0.625,
+   "y": 18.25,
+   "z": 9.625,
+   "closed": [
+    0.0,
+    -12.75,
+    -3.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Gold_5",
+   "kind": "isle_gold",
+   "scale": 8.0,
+   "x": -3.0,
+   "y": 25.25,
+   "z": 7.375,
+   "closed": [
+    0.0,
+    -12.75,
+    -3.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Gold_6",
+   "kind": "isle_gold",
+   "scale": 8.0,
+   "x": -2.75,
+   "y": 25.0,
+   "z": 8.625,
+   "closed": [
+    0.0,
+    -12.75,
+    -3.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Gold_7",
+   "kind": "isle_gold",
+   "scale": 8.0,
+   "x": 0.0,
+   "y": 25.0,
+   "z": 6.25,
+   "closed": [
+    0.0,
+    -12.75,
+    -3.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Gold_8",
+   "kind": "isle_gold",
+   "scale": 8.0,
+   "x": 0.125,
+   "y": 24.75,
+   "z": 8.625,
+   "closed": [
+    0.0,
+    -12.75,
+    -3.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Gold_9",
+   "kind": "isle_gold",
+   "scale": 8.0,
+   "x": 4.125,
+   "y": 25.5,
+   "z": 8.75,
+   "closed": [
+    0.0,
+    -12.75,
+    -3.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Purple_1",
+   "kind": "isle_purple",
+   "scale": 8.0,
+   "x": -14.375,
+   "y": -11.25,
+   "z": 8.75,
+   "closed": [
+    9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Purple_2",
+   "kind": "isle_purple",
+   "scale": 8.0,
+   "x": -13.875,
+   "y": -8.5,
+   "z": 10.0,
+   "closed": [
+    9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Purple_3",
+   "kind": "isle_purple",
+   "scale": 8.0,
+   "x": -14.25,
+   "y": -11.5,
+   "z": 10.25,
+   "closed": [
+    9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Purple_4",
+   "kind": "isle_purple",
+   "scale": 8.0,
+   "x": -14.0,
+   "y": -9.0,
+   "z": 10.125,
+   "closed": [
+    9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Purple_5",
+   "kind": "isle_purple",
+   "scale": 8.0,
+   "x": -13.625,
+   "y": -11.5,
+   "z": 9.25,
+   "closed": [
+    9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Purple_6",
+   "kind": "isle_purple",
+   "scale": 8.0,
+   "x": -13.875,
+   "y": -9.5,
+   "z": 10.125,
+   "closed": [
+    9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Purple_7",
+   "kind": "isle_purple",
+   "scale": 8.0,
+   "x": -13.25,
+   "y": -11.5,
+   "z": 10.5,
+   "closed": [
+    9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Purple_8",
+   "kind": "isle_purple",
+   "scale": 8.0,
+   "x": -13.75,
+   "y": -8.5,
+   "z": 10.75,
+   "closed": [
+    9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Green_1",
+   "kind": "house_green",
+   "scale": 8.0,
+   "x": 15.75,
+   "y": 21.0,
+   "z": 6.875,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Green_2",
+   "kind": "house_green",
+   "scale": 8.0,
+   "x": 14.875,
+   "y": 21.0,
+   "z": 9.625,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Green_3",
+   "kind": "house_green",
+   "scale": 8.0,
+   "x": 15.25,
+   "y": 25.0,
+   "z": 10.125,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Green_4",
+   "kind": "house_green",
+   "scale": 8.0,
+   "x": 16.25,
+   "y": 21.0,
+   "z": 7.5,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Green_5",
+   "kind": "house_green",
+   "scale": 8.0,
+   "x": 17.375,
+   "y": 21.0,
+   "z": 10.0,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Green_6",
+   "kind": "house_green",
+   "scale": 8.0,
+   "x": 16.125,
+   "y": 24.75,
+   "z": 10.375,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Green_7",
+   "kind": "house_green",
+   "scale": 8.0,
+   "x": 15.0,
+   "y": 27.25,
+   "z": 8.625,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Green_8",
+   "kind": "house_green",
+   "scale": 8.0,
+   "x": 16.125,
+   "y": 27.75,
+   "z": 8.875,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Green_9",
+   "kind": "house_green",
+   "scale": 8.0,
+   "x": 18.25,
+   "y": 27.25,
+   "z": 8.75,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Green_10",
+   "kind": "house_green",
+   "scale": 8.0,
+   "x": 15.0,
+   "y": 27.25,
+   "z": 9.0,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Green_11",
+   "kind": "house_green",
+   "scale": 8.0,
+   "x": 15.875,
+   "y": 27.5,
+   "z": 9.125,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Green_12",
+   "kind": "house_green",
+   "scale": 8.0,
+   "x": 17.75,
+   "y": 27.5,
+   "z": 10.125,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Green_1",
+   "kind": "isle_green",
+   "scale": 8.0,
+   "x": 14.625,
+   "y": 14.0,
+   "z": 7.625,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Green_2",
+   "kind": "isle_green",
+   "scale": 8.0,
+   "x": 15.375,
+   "y": 17.75,
+   "z": 7.75,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Green_3",
+   "kind": "isle_green",
+   "scale": 8.0,
+   "x": 18.125,
+   "y": 14.0,
+   "z": 7.75,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Green_4",
+   "kind": "isle_green",
+   "scale": 8.0,
+   "x": 16.125,
+   "y": 17.75,
+   "z": 8.0,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Green_5",
+   "kind": "isle_green",
+   "scale": 8.0,
+   "x": 13.625,
+   "y": 14.0,
+   "z": 10.5,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Green_6",
+   "kind": "isle_green",
+   "scale": 8.0,
+   "x": 13.625,
+   "y": 17.5,
+   "z": 10.125,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Green_7",
+   "kind": "isle_green",
+   "scale": 8.0,
+   "x": 16.0,
+   "y": 14.0,
+   "z": 10.375,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Green_8",
+   "kind": "isle_green",
+   "scale": 8.0,
+   "x": 15.625,
+   "y": 16.5,
+   "z": 9.75,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Isle_Green_9",
+   "kind": "isle_green",
+   "scale": 8.0,
+   "x": 15.75,
+   "y": 16.5,
+   "z": 13.0,
+   "closed": [
+    -10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Purple_1",
+   "kind": "house_purple",
+   "scale": 8.0,
+   "x": -17.0,
+   "y": -5.0,
+   "z": 9.875,
+   "closed": [
+    9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Purple_2",
+   "kind": "house_purple",
+   "scale": 8.0,
+   "x": -16.75,
+   "y": -1.0,
+   "z": 9.125,
+   "closed": [
+    9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Purple_3",
+   "kind": "house_purple",
+   "scale": 8.0,
+   "x": -11.875,
+   "y": -4.5,
+   "z": 9.625,
+   "closed": [
+    9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Purple_4",
+   "kind": "house_purple",
+   "scale": 8.0,
+   "x": -12.25,
+   "y": 0.0,
+   "z": 10.0,
+   "closed": [
+    9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Gold_1",
+   "kind": "house_gold",
+   "scale": 8.0,
+   "x": -0.25,
+   "y": 28.0,
+   "z": 8.125,
+   "closed": [
+    0.0,
+    -12.75,
+    -3.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Gold_2",
+   "kind": "house_gold",
+   "scale": 8.0,
+   "x": -0.5,
+   "y": 28.25,
+   "z": 7.875,
+   "closed": [
+    0.0,
+    -12.75,
+    -3.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Teal_1",
+   "kind": "house_teal",
+   "scale": 8.0,
+   "x": 20.0,
+   "y": 7.75,
+   "z": 8.25,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Teal_2",
+   "kind": "house_teal",
+   "scale": 8.0,
+   "x": 22.75,
+   "y": 7.75,
+   "z": 8.75,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Teal_3",
+   "kind": "house_teal",
+   "scale": 8.0,
+   "x": 22.625,
+   "y": 9.5,
+   "z": 8.625,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Teal_4",
+   "kind": "house_teal",
+   "scale": 8.0,
+   "x": 22.625,
+   "y": 12.75,
+   "z": 8.625,
+   "closed": [
+    -15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_White_1",
+   "kind": "house_white",
+   "scale": 8.0,
+   "x": 14.25,
+   "y": -4.75,
+   "z": 10.5,
+   "closed": [
+    -9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_White_2",
+   "kind": "house_white",
+   "scale": 8.0,
+   "x": 14.125,
+   "y": 0.0,
+   "z": 10.375,
+   "closed": [
+    -9.0,
+    0.5,
+    -4.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Hand_Cog27_Y_1_L",
+   "kind": "hand",
+   "scale": 8.0,
+   "x": 0.125,
+   "y": -8.375,
+   "z": -12.375
+  },
+  {
+   "model": "SkyIslands_Portal_Hand_Cog27_Y_2_L",
+   "kind": "hand",
+   "scale": 8.0,
+   "x": 0.125,
+   "y": -8.375,
+   "z": -12.375
+  },
+  {
+   "model": "SkyIslands_Portal_Hand_Cog27_Y_3_L",
+   "kind": "hand",
+   "scale": 8.0,
+   "x": 0.125,
+   "y": -8.375,
+   "z": -12.375
+  },
+  {
+   "model": "SkyIslands_Portal_House_Pink_1",
+   "kind": "house_pink",
+   "scale": 8.0,
+   "x": -18.625,
+   "y": 7.75,
+   "z": 8.375,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Pink_2",
+   "kind": "house_pink",
+   "scale": 8.0,
+   "x": -18.625,
+   "y": 11.0,
+   "z": 8.375,
+   "closed": [
+    15.0,
+    -3.25,
+    -3.25
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Orange_1",
+   "kind": "house_orange",
+   "scale": 8.0,
+   "x": -13.25,
+   "y": 21.25,
+   "z": 9.875,
+   "closed": [
+    10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_House_Orange_2",
+   "kind": "house_orange",
+   "scale": 8.0,
+   "x": -12.25,
+   "y": 28.0,
+   "z": 8.625,
+   "closed": [
+    10.75,
+    -11.5,
+    -3.5
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Gear_15_1_L",
+   "kind": "gear",
+   "scale": 8.0,
+   "x": 0.125,
+   "y": 26.875,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Gear_15_2_L",
+   "kind": "gear",
+   "scale": 8.0,
+   "x": 0.125,
+   "y": 26.875,
+   "z": -6.375
+  },
+  {
+   "model": "SkyIslands_Portal_Hand_Min_Z_1_L",
+   "kind": "hand",
+   "scale": 8.0,
+   "x": 10.625,
+   "y": 41.125,
+   "z": -17.375
+  },
+  {
+   "model": "SkyIslands_Portal_Hand_Min_Z_1_R",
+   "kind": "hand",
+   "scale": 8.0,
+   "x": 10.625,
+   "y": 41.125,
+   "z": -7.375
+  },
+  {
+   "model": "SkyIslands_Portal_Hand_Min_X_1_L",
+   "kind": "hand",
+   "scale": 8.0,
+   "x": 5.625,
+   "y": 41.125,
+   "z": -12.375
+  },
+  {
+   "model": "SkyIslands_Portal_Hand_Min_X_1_R",
+   "kind": "hand",
+   "scale": 8.0,
+   "x": 15.625,
+   "y": 41.125,
+   "z": -12.375
+  },
+  {
+   "model": "SkyIslands_Portal_Hand_Hour_Z_1_L",
+   "kind": "hand",
+   "scale": 8.0,
+   "x": 10.625,
+   "y": 41.125,
+   "z": -17.125
+  },
+  {
+   "model": "SkyIslands_Portal_Hand_Hour_Z_1_R",
+   "kind": "hand",
+   "scale": 8.0,
+   "x": 10.625,
+   "y": 41.125,
+   "z": -7.625
+  },
+  {
+   "model": "SkyIslands_Portal_Hand_Hour_X_1_L",
+   "kind": "hand",
+   "scale": 8.0,
+   "x": 5.875,
+   "y": 41.125,
+   "z": -12.375
+  },
+  {
+   "model": "SkyIslands_Portal_Hand_Hour_X_1_R",
+   "kind": "hand",
+   "scale": 8.0,
+   "x": 15.375,
+   "y": 41.125,
+   "z": -12.375
+  },
+  {
+   "model": "SkyIslands_Portal_Swirl",
+   "kind": "swirl",
+   "scale": 1.95,
+   "x": 0.125,
+   "y": 9.125,
+   "z": -0.25
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Fish",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": -4.875,
+   "y": -5.0,
+   "z": -3.08,
+   "look": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Fish2",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": -2.875,
+   "y": -5.0,
+   "z": -3.08,
+   "look": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Juggle",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": -5.375,
+   "y": -5.0,
+   "z": -4.4375,
+   "look": [
+    0.857,
+    0.514
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Laugh",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": -4.375,
+   "y": -5.0,
+   "z": -5.175,
+   "look": [
+    -0.958,
+    0.287
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Fish",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": 5.125,
+   "y": -5.0,
+   "z": -2.08,
+   "look": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Fish2",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": 3.125,
+   "y": -5.0,
+   "z": -2.08,
+   "look": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Dance",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": 4.9375,
+   "y": -5.0,
+   "z": -4.0,
+   "look": [
+    -0.371,
+    0.928
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Fish",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": -15.42,
+   "y": -2.0,
+   "z": -16.5,
+   "look": [
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Fish2",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": -15.42,
+   "y": -2.0,
+   "z": -14.625,
+   "look": [
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Wave",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": -14.0625,
+   "y": -1.75,
+   "z": -17.125,
+   "look": [
+    -0.894,
+    0.447
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Dance",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": -13.375,
+   "y": -1.75,
+   "z": -16.25,
+   "look": [
+    -0.958,
+    -0.287
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Fish",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": 13.42,
+   "y": -3.0,
+   "z": -15.125,
+   "look": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Fish2",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": 13.42,
+   "y": -3.0,
+   "z": -17.125,
+   "look": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Juggle",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": 12.0625,
+   "y": -2.75,
+   "z": -14.625,
+   "look": [
+    0.894,
+    -0.447
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Eat",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": 11.375,
+   "y": -2.75,
+   "z": -15.625,
+   "look": [
+    0.857,
+    0.514
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Fish",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": -9.625,
+   "y": -2.0,
+   "z": -21.92,
+   "look": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Fish2",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": -7.625,
+   "y": -2.0,
+   "z": -21.92,
+   "look": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Laugh",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": -10.125,
+   "y": -2.0,
+   "z": -20.5625,
+   "look": [
+    0.894,
+    -0.447
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Wave",
+   "kind": "goblin",
+   "scale": 0.9,
+   "x": -9.125,
+   "y": -2.0,
+   "z": -20.25,
+   "look": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Trumpet",
+   "kind": "goblin",
+   "scale": 1.9,
+   "x": -6.875,
+   "y": 22.0,
+   "z": 1.875,
+   "look": [
+    0.1,
+    0.995
+   ]
+  },
+  {
+   "model": "SkyIslands_Portal_Goblin_Trumpet2",
+   "kind": "goblin",
+   "scale": 1.9,
+   "x": 6.875,
+   "y": 22.0,
+   "z": 1.875,
+   "look": [
+    -0.1,
+    0.995
+   ]
+  }
+ ]
+}

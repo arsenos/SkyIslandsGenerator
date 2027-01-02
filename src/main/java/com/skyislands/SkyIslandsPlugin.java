@@ -104,7 +104,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.hub.Spots.install(getDataDirectory(), service);   // Pull #31: lobby, market and landing picked in the game
         com.skyislands.film.Films.install(this, service);   // Pull #39: films with the game's own camera
         com.skyislands.arrival.ArrivalService.install(this, service);   // first-join flying-boat arrival + Welcome page
-        com.skyislands.checklist.ChecklistService.install(this);   // staff only: /testlist, the Testing Checklist
+        com.skyislands.checklist.ChecklistService.install(this, service);   // staff only: /testlist, the Testing Checklist; for everybody: the bug report key
         com.skyislands.social.SocialService.install(this, service);    // batch 11: languages, stats, AFK, tips, restart...
         com.skyislands.moderation.Moderation.install(this, service);    // grief log, trust levels, bans, reports
         com.skyislands.cards.Cards.install(this, service);              // Pull #22: Character Cards and Island Cards
@@ -129,6 +129,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.prompts.ActionPrompts.install();                 // Pull #45: key hints at the bottom right
         com.skyislands.social.BestVoted.install(getDataDirectory());    // Pull #39: the best voted islands on Discord
         com.skyislands.portals.PortalService.install(this, service);
+        com.skyislands.mounts.Mounts.install(this, service);   // the 6 flying mounts
         com.skyislands.portals.BossLoot.install(this);
         com.skyislands.lore.ShrineService.hintProvider = i -> {
             var s = service.registry().starter();
@@ -167,6 +168,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         own(com.skyislands.moderation.ReportCommands.Bug::new);   // Pull #38
         own(com.skyislands.moderation.ReportCommands.ReportsCmd::new);
         own(com.skyislands.moderation.ModCommand::new);   // Pull #22
+        own(com.skyislands.mounts.MountCommand::new);
         PlayerJoinListener joinListener = new PlayerJoinListener(service);
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, joinListener::onPlayerReady);
     }
@@ -212,6 +214,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.music.IslandMusic.stop();
         com.skyislands.ambient.DayLife.stop();
         com.skyislands.social.BestVoted.stop();
+        com.skyislands.mounts.Mounts.stop();   // before the rides: its riders get off first
         com.skyislands.ride.RideService.stop();
         if (builder != null) {
             builder.shutdown();

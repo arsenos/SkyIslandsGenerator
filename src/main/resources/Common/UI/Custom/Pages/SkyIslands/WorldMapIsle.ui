@@ -1,0 +1,19 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// One island on the world map. The Java sets every place and size. #Plain is the shape while its picture isn't there yet.
+Group {
+  Anchor: (Full: 0);
+  Group #Ring { Anchor: (Left: 0, Top: 0, Width: 10, Height: 10); Background: "WorldMapRing.png"; Visible: false; }
+  Group #Plain { Anchor: (Left: 0, Top: 0, Width: 10, Height: 10); Background: "WorldMapPlain.png"; }
+  Group #Picture { Anchor: (Left: 0, Top: 0, Width: 10, Height: 10); Visible: false; }
+  Group #Picked { Anchor: (Left: 0, Top: 0, Width: 10, Height: 10); Background: (TexturePath: "WorldMapPicked.png", Border: 22); Visible: false; }
+  Group #Name {
+    Anchor: (Left: 0, Top: 0, Width: 100, Height: 22);
+    Background: (Color: #0A0B33(0.85));
+    Visible: false;
+    Group #NameBar { Anchor: (Left: 0, Right: 0, Top: 0, Height: 2); Background: (Color: $S.@Teal); }
+    Label #NameText { Anchor: (Full: 0); Style: (...$S.@ValueLabel, FontSize: 15, HorizontalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9); }
+  }
+  Button #Pick { Anchor: (Left: 0, Top: 0, Width: 10, Height: 10); Style: (Hovered: (Background: #F6E3A8(0.14)), Pressed: (Background: #F6E3A8(0.22)), Sounds: $C.@ButtonSounds); }
+}

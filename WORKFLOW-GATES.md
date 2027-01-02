@@ -15,13 +15,13 @@ A change passes each gate before the next. Say in the pull's report and in the h
 | 5 | **Test copy** | Boot the server on the test copy (`C:\SkyIslandsTestRun`) and read the log. Run the Testing Checklist (`/testlist`, F10). A plugin inside a copy of the jar can act as a pretend player. | `test-and-install.md`, `checklist/`, the "test plugin in a copy" trick (ran, see `build-tests.md`) | Crashes, dead buttons, stacked builds, lost saves |
 | 6 | **Together** | Boot the test copy with the other mods loaded. Look for clashes. | `run.sh` in `C:\SkyIslandsTestRun`: all the other mods are in its `mods` folder. First written record: Pull #31 | Two mods that work alone and break each other |
 | 7 | **Sam's game** | Only when Sam says Showtime: it covers the coding up to the live server. He tests there; then check his game log for refused pictures (0). Sam gets a short try list, each line tick or X. | `Showtime.bat` (only when Sam says so), `IN-GAME-TESTS.md`, the "section 6" lists in each `PULL-N-REPORT.md` | How it looks, moves and feels |
-| 8 | **Log it** | Fix the X's, bump the version in its four places, write the pull report, update the Discord feature list and Notion. | `PULL-N-REPORT.md`, `TEST-RESULTS.md`, `discord-features.json`, CLAUDE.md "Where it stands" | Lost history, "you said it worked" loops |
+| 8 | **Log it** | Fix the X's, bump the version in its four places, write the pull report, update the Discord feature list and `NEXT-PULL-LIST.md`. | `PULL-N-REPORT.md`, `TEST-RESULTS.md`, `discord-features.json`, CLAUDE.md "Where it stands" | Lost history, "you said it worked" loops |
 
 ## The habits from the guide that we add
 
 - **Words and colors only:** gates 5 and 6 may be skipped for a change that touches nothing else. Gate 4 always runs. Say in the report that they were skipped.
 - **Showtime covers every planned pull (set in cement, Sam, Dec 26, 2026):** when one pull is live, start the next at once, without waiting for his test. He tests in the game (gate 7) when he can. About 10 items per pull at most.
-- **Gate 8 twice per pull:** Notion is updated when the pull is ready to test, and again when it is on the server. Sam's list for the next pull is there too ("read my list").
+- **Gate 8 twice per pull:** `NEXT-PULL-LIST.md` (Drive) is updated when the pull is ready to test, and again when it is on the server. Sam's list for the next pull is there too ("read my list").
 
 - **Name the gate.** Every pull report and handoff says which gate was the last one passed, and which were skipped and why. If a gate can't run where Claude is working, say so; don't go quiet.
 - **Two failed fixes, stop.** After two failed attempts at the same problem, write down what is known, what was tried and what is still unknown, then change approach. Read the actual error before changing code.

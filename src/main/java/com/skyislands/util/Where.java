@@ -22,6 +22,12 @@ public final class Where {
         return far < CLOSE ? "very close" : far + " blocks, " + WAYS[way(x - fromX, z - fromZ)];
     }
 
+    /** The way something points, in words: "north-east". */
+    @Nonnull
+    public static String facing(double dx, double dz) {
+        return WAYS[way(dx, dz)];
+    }
+
     /** 0 = north, then clockwise to 7 = north-west: also the number of the arrow's picture. */
     public static int way(double dx, double dz) {
         double turn = Math.toDegrees(Math.atan2(dx, -dz));

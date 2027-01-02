@@ -25,6 +25,8 @@ public final class ChecklistData {
     public static final String RESOURCE = "/testing-checklist.json";
     /** Ids of tests added in the game start with this, so they can be told apart and edited or removed. */
     public static final String OWN_PREFIX = "own-";
+    /** The built-in group where the bug menu's reports go, and the kind of such a report. */
+    public static final String BUG_GROUP = "bugs", BUG = "bug";
 
     /** A group in the left column. */
     public static final class Category {
@@ -56,6 +58,16 @@ public final class ChecklistData {
         public String go;
         public Place place;
         public String source;
+        /** BUG-004, only for the ones added in the game: {@link #BUG} or null, the number of the staff's report, who sent it (uuid), and what the game showed then. */
+        public String kind;
+        public Integer report;
+        public String byUuid;
+        public List<String> debug;
+
+        /** True for a report from the bug menu. */
+        public boolean bug() {
+            return BUG.equals(kind);
+        }
 
         /** The items of "Get it", in order. Empty when the test needs none. */
         public List<Give> gives() {

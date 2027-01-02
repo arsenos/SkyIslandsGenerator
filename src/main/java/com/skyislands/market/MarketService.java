@@ -84,7 +84,7 @@ public final class MarketService {
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     static final String PREFIX = "[Sky Islands] ";
-    static final String ISLAND = "market island";
+    static final String ISLAND = "Sky Market";
     static final int MAX_OFFERS = 45;
     static final long MAX_PRICE = 1_000_000L;
     private static final long TICK_S = 5;
@@ -119,10 +119,14 @@ public final class MarketService {
         Map<String, Long> pending = new HashMap<>();
         /** owner uuid -> sale lines to show when they're next online */
         Map<String, List<String>> notes = new HashMap<>();
+        /** Job 98: what the ten shops paid each player on the day {@link #soldDay} (uuid -> coins). */
+        String soldDay;
+        Map<String, Long> sold = new HashMap<>();
     }
 
     private static IslandService service;
     private static MarketConfig cfg = new MarketConfig();
+    private static volatile SkyShops shops;
     private static Currency currency = new Currency.None();
     private static Path dataDir;
     private static Path file;
@@ -154,6 +158,7 @@ public final class MarketService {
         file = dataDir.resolve("market.json");
         cfg = MarketConfig.load(dataDir.resolve("market-config.json"));
         currency = cfg.makeCurrency();
+        loadShops();
         load();
         installRule();
         saver = Executors.newSingleThreadExecutor(r -> {
@@ -249,7 +254,7 @@ public final class MarketService {
         } catch (Throwable t) {
             ruleField = null;
             LOG.at(Level.WARNING).log("[SkyIslands] Market: IslandProtection.MARKET_RULE not found (" + t
-                    + "); stalls stay admin-only like the rest of the market island.");
+                    + "); stalls stay admin-only like the rest of the Sky Market.");
         }
     }
 
@@ -274,6 +279,7 @@ public final class MarketService {
                     if (s.stalls == null) s.stalls = new ArrayList<>();
                     if (s.pending == null) s.pending = new HashMap<>();
                     if (s.notes == null) s.notes = new HashMap<>();
+                    if (s.sold == null) s.sold = new HashMap<>();
                     s.stalls.removeIf(st -> st == null || st.owner == null);
                     for (Stall st : s.stalls) {
                         if (st.prices == null) st.prices = new LinkedHashMap<>();
@@ -379,11 +385,11 @@ public final class MarketService {
                         state.stalls.clear();
                     } else if (had && !state.stalls.isEmpty()) {
                         LOG.at(Level.WARNING).log("[SkyIslands] Market: the stall layout changed (island moved or stall settings edited). "
-                                + "Claimed stalls keep their numbers but may now be at a different spot; stall chests were reset.");
-                        for (Stall s : state.stalls) {
-                            s.chest = null;
-                            s.chestWorld = null;
-                            s.npc = null;
+                                + "Claimed stalls keep their numbers; a stall that is at another spot now lost its chest and seller.");
+                        for (Stall s : state.stalls) {   // Pull #60: more stalls in the settings used to take every chest away
+                            if (s.chest != null && g.indexAt(s.chest[0], s.chest[2]) != s.index) s.chest = null;
+                            if (s.chest == null) s.chestWorld = null;
+                            if (s.npc != null && g.indexAt((int) Math.floor(s.npc[0]), (int) Math.floor(s.npc[2])) != s.index) s.npc = null;
                         }
                     }
                     state.plotId = p.id();
@@ -406,7 +412,7 @@ public final class MarketService {
             if (changed) saveAsync();
         }
         LOG.at(Level.INFO).log("[SkyIslands] Market: " + (g.isCustom() ? g.count() + " stall slot(s) set up by hand"
-                : g.count() + " stalls of " + g.size + " x " + g.size + " laid out") + " on the " + ISLAND + " around "
+                : g.count() + " stalls of " + g.size + " x " + g.size + " laid out") + " at the " + ISLAND + " around "
                 + g.originX + ", " + g.originZ + ".");
         return g;
     }
@@ -440,6 +446,7 @@ public final class MarketService {
         if (dataDir == null) return;
         cfg = MarketConfig.load(dataDir.resolve("market-config.json"));
         currency = cfg.makeCurrency();
+        loadShops();
         grid = null;
         despawnAllNpcs();
         ensureGrid();
@@ -529,7 +536,7 @@ public final class MarketService {
 
     static String where(StallGrid g, int index, @Nullable double[] from) {
         // Pull #31: how far and which way, never coordinates
-        if (from == null) return "on the " + ISLAND;
+        if (from == null) return "at the " + ISLAND;
         double[] c = g.centre(index);
         return g.distance(index, from[0], from[2]) < 0.5 ? "you're standing in it" : com.skyislands.util.Where.of(from[0], from[2], c[0], c[1]);
     }
@@ -630,7 +637,7 @@ public final class MarketService {
                     }
                 }
             }
-            if (chosen < 0) return "Every stall on the " + ISLAND + " is taken. Try again later.";
+            if (chosen < 0) return "Every stall at the " + ISLAND + " is taken. Try again later.";
             Stall s = new Stall();
             s.index = chosen;
             s.owner = me;
@@ -644,13 +651,13 @@ public final class MarketService {
         LOG.at(Level.INFO).log("[SkyIslands] Market: " + player.getUsername() + " claimed stall #" + (chosen + 1));
         // Pull #15 (item 10): no corner posts any more (Sam: renters build walls one block in and decorate the
         // outer edge). The cornerPosts setting in market.json is ignored.
-        return "You claimed stall #" + (chosen + 1) + " on the " + ISLAND + ": " + where(g, chosen, pos)
+        return "You claimed stall #" + (chosen + 1) + " at the " + ISLAND + ": " + where(g, chosen, pos)
                 + ". Only you can build there. Place a chest in it to sell from, then /market price <item> <price>.";
     }
 
     /** Pull #36: how many stalls this player's rank may rent. */
     static int mostStalls(@Nonnull PlayerRef player) {
-        int most = Math.max(cfg.stallsPerPlayer, com.skyislands.grid.Tiers.tierFor(player).maxStalls());
+        int most = Math.max(cfg.stallsPerPlayer, com.skyislands.grid.Tiers.tierFor(player).maxStalls()) + com.skyislands.progress.Founders.moreStalls(player);   // draft 18: everybody 1, a Founder 2
         boolean staff = IslandProtection.isAdmin(player) || player.hasPermission(com.skyislands.moderation.Moderation.MODERATOR_PERMISSION);
         return staff ? Math.max(most, cfg.stallsForStaff) : most;
     }
@@ -1035,6 +1042,16 @@ public final class MarketService {
         return currency.enabled() ? (long) cfg.coinsPerBountyPoint * Math.max(0, points) : 0;
     }
 
+    /** Draft 21: the coins of the first vote of the week, 0 while there is no money on the server. */
+    public static long voteCoins() {
+        return currency.enabled() ? cfg.coinsPerVote : 0;
+    }
+
+    /** Draft 21: the Sky Renown of the first vote of the week. */
+    public static int voteRenown() {
+        return cfg.renownPerVote;
+    }
+
     /** Pull #38: coins somebody earned with something they did. One that fails waits with their stall money and is tried again. Any thread. */
     public static void earn(@Nonnull PlayerRef player, long amount, @Nonnull String what) {
         if (amount <= 0) return;
@@ -1090,6 +1107,126 @@ public final class MarketService {
             sale.undo();   // nothing when the egg was given
             told.accept(answer);
         });
+    }
+
+    // ------------------------------------------------------------------ job 98: the ten shops
+
+    /** An admin's file with a mistake in it never closes the shops: they keep the list they had, or the mod's own. */
+    private static void loadShops() {
+        try {
+            shops = SkyShops.load(dataDir);
+        } catch (java.io.IOException e) {
+            LOG.at(Level.WARNING).log("[SkyIslands] " + e.getMessage() + ". The shops keep the list they had.");
+            try {
+                if (shops == null) shops = SkyShops.load(null);
+            } catch (java.io.IOException worse) {
+                LOG.at(Level.WARNING).withCause(worse).log("[SkyIslands] The shops of the Sky Market are closed");
+            }
+        }
+    }
+
+    /** Null when even the mod's own list can't be read. */
+    @Nullable
+    public static SkyShops shops() {
+        return shops;
+    }
+
+    /** Coins the shops may still pay this player today. */
+    static int shopCoinsLeft(@Nonnull UUID who) {
+        SkyShops all = shops;
+        if (all == null) return 0;
+        synchronized (LOCK) {
+            return all.left(java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString().equals(state.soldDay) ? state.sold.getOrDefault(who.toString(), 0L) : 0);
+        }
+    }
+
+    @Nullable
+    private static com.hypixel.hytale.server.core.inventory.container.ItemContainer bag(@Nonnull Ref<EntityStore> ref) {
+        if (!ref.isValid()) return null;
+        Player p = ref.getStore().getComponent(ref, Player.getComponentType());
+        return p == null || p.getInventory() == null ? null : p.getInventory().getCombinedHotbarFirst();
+    }
+
+    /** How many of this item are in the bag. World thread. */
+    static int inBag(@Nonnull Ref<EntityStore> ref, @Nonnull String item) {
+        var bag = bag(ref);
+        return bag == null ? 0 : bag.countItemStacks(s -> item.equals(s.getItemId()));
+    }
+
+    /** "3 Bread", "Oak Table". */
+    static String some(@Nonnull SkyShops.Good g) {
+        return g.amount() == 1 ? pretty(g.item()) : g.amount() + " " + pretty(g.item());
+    }
+
+    /** Buys from one of the ten shops. Paid like an egg: nobody gets the money. World thread. */
+    static String buyGood(@Nonnull PlayerRef buyer, @Nonnull Ref<EntityStore> ref, @Nonnull World world, @Nonnull SkyShops.Good g, long shownPrice, @Nonnull Consumer<String> told) {
+        if (!currency.enabled()) return "Buying opens soon.";
+        if (!atMarket(buyer, world)) return "Go to the " + ISLAND + " to buy and sell.";
+        long price = g.buy();
+        if (price <= 0 || !itemExists(g.item())) return "That item isn't for sale any more.";
+        if (price != shownPrice) return "The price just changed to " + currency.format(price) + ". Check and buy again.";
+        var bag = bag(ref);
+        if (bag == null || !bag.canAddItemStack(new ItemStack(g.item(), g.amount()))) return "Your inventory is full.";
+        return charge(buyer, world, price, some(g), told, (paid, late) -> {
+            if (!paid) {
+                told.accept("You don't have " + currency.format(price) + ", or the payment didn't go through. Nothing was taken.");
+                return;
+            }
+            Sale sale = new Sale(() -> {
+            }, () -> refund(buyer.getUuid(), buyer.getUsername(), price));
+            String answer;
+            try {
+                var now = bag(ref);
+                ItemStack stack = new ItemStack(g.item(), g.amount());
+                if (late) {
+                    answer = "The payment came back too late, so nothing was bought. It has been given back to you.";
+                } else if (now != null && now.canAddItemStack(stack) && given(Player.giveItem(stack, ref, ref.getStore()))) {
+                    sale.given();
+                    answer = "Bought " + some(g) + " for " + currency.format(price) + ".";
+                    LOG.at(Level.INFO).log("[SkyIslands] Shop: " + buyer.getUsername() + " bought " + g.amount() + " " + g.item() + " for " + currency.format(price));
+                    refreshBalance(buyer.getUuid());
+                } else {
+                    answer = "Your inventory is full. Your money was given back.";
+                }
+            } catch (Throwable t) {
+                LOG.at(Level.WARNING).withCause(t).log("[SkyIslands] Shop: a purchase of " + buyer.getUsername() + " stopped halfway");
+                answer = "Something went wrong with this purchase. Your money was given back.";
+            }
+            sale.undo();   // nothing when the goods were given
+            told.accept(answer);
+        });
+    }
+
+    private static boolean given(@Nullable com.hypixel.hytale.server.core.inventory.transaction.ItemStackTransaction tx) {
+        return tx != null && tx.succeeded();
+    }
+
+    /** Sells to one of the ten shops: the goods leave the bag first, then the coins come. World thread. */
+    static String sellGood(@Nonnull PlayerRef seller, @Nonnull Ref<EntityStore> ref, @Nonnull World world, @Nonnull SkyShops.Good g, long shownPrice) {
+        if (!currency.enabled()) return "Buying opens soon.";
+        if (!atMarket(seller, world)) return "Go to the " + ISLAND + " to buy and sell.";
+        long price = g.sell();
+        if (price <= 0) return "This shop doesn't buy that.";
+        if (price != shownPrice) return "The price just changed to " + currency.format(price) + ". Check and sell again.";
+        if (inBag(ref, g.item()) < g.amount()) return "You don't have " + some(g) + ".";
+        String me = seller.getUuid().toString(), today = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString();
+        SkyShops all = shops;
+        var bag = bag(ref);
+        if (all == null || bag == null) return "Your inventory isn't available right now.";
+        synchronized (LOCK) {
+            if (!today.equals(state.soldDay)) {
+                state.soldDay = today;
+                state.sold.clear();
+            }
+            if (price > all.left(state.sold.getOrDefault(me, 0L))) return "The shops have paid you enough for today. Come back tomorrow.";
+            if (!com.skyislands.economy.Bounties.take(bag, g.item(), g.amount())) return "You don't have " + some(g) + ".";
+            state.sold.merge(me, price, Long::sum);
+        }
+        saveAsync();
+        earn(seller, price, "sold " + g.amount() + " " + g.item() + " to a shop");
+        LOG.at(Level.INFO).log("[SkyIslands] Shop: " + seller.getUsername() + " sold " + g.amount() + " " + g.item() + " for " + currency.format(price));
+        refreshBalance(seller.getUuid());
+        return "Sold " + some(g) + " for " + currency.format(price) + ".";
     }
 
     /** Pull #38: what an egg costs, 0 = not for sale. */
@@ -1657,7 +1794,7 @@ public final class MarketService {
         List<String> out = new ArrayList<>();
         StallGrid g = ensureGrid();
         IslandPlot p = plot();
-        out.add("Market island: " + cfg.islandId + (p == null ? " (not placed yet)" : p.built() ? " (built)" : " (being built)"));
+        out.add("Sky Market: " + cfg.islandId + (p == null ? " (not placed yet)" : p.built() ? " (built)" : " (being built)"));
         out.add("Stalls: " + (g == null ? "not laid out yet" : g.count() + " of " + g.size + " x " + g.size + ", "
                 + allStalls().size() + " claimed") + ". Currency: " + currency.id() + (currency.enabled() ? " (buying on)" : " (buying off)") + ".");
         out.add("Build rule: " + (ruleField != null ? "installed" : "not installed (IslandProtection.MARKET_RULE missing)")

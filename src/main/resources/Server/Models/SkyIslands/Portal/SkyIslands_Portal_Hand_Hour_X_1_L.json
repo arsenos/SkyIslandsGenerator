@@ -1,0 +1,61 @@
+{
+ "Model": "NPC/SkyIslands/Portal/Portal_Hand_Hour_X_1.blockymodel",
+ "Texture": "NPC/SkyIslands/Portal/Portal_Hand_Hour_X_1.png",
+ "EyeHeight": 0.1,
+ "HitBox": {
+  "Max": {
+   "X": 0.0469,
+   "Y": 0.2344,
+   "Z": 0.0469
+  },
+  "Min": {
+   "X": -0.0469,
+   "Y": -0.2344,
+   "Z": -0.0469
+  }
+ },
+ "MinScale": 8.0,
+ "MaxScale": 8.0,
+ "AnimationSets": {
+  "Idle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Spin_Hour_X_L.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Walk": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Spin_Hour_X_L.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fall": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Spin_Hour_X_L.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "FlyIdle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Spin_Hour_X_L.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fly": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Spin_Hour_X_L.blockyanim",
+     "Looping": true
+    }
+   ]
+  }
+ }
+}

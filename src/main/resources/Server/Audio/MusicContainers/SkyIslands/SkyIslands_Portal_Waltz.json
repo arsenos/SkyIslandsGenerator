@@ -1,0 +1,12 @@
+{
+  "Type": "SingleTrack",
+  "AudioCategory": "AudioCat_SkyIslands_Songs",
+  "Track": "Music/SkyIslands/Portal_Waltz.ogg",
+  "Volume": -10,
+  "LoopCount": 0,
+  "FadeInDuration": 0,
+  "FadeOutDuration": 1.5,
+  "TransitionType": "Immediate",
+  "TransitionDuration": 0,
+  "ResumeMemoryDuration": 0
+}

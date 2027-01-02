@@ -64,8 +64,9 @@ public final class IslandMenuPage extends InteractiveCustomUIPage<IslandMenuPage
             new Entry("#Characters", "Character Cards", "island character"),
             new Entry("#Card", "Island Cards", "island card"),
             new Entry("#List", "Islands to visit", "island list"),
-            new Entry("#Map", "Island map", "island map"),
-            new Entry("#Market", "Market island", "island market"),
+            new Entry("#Map", "World map", "island world"),   // the new world map; /i map stays for choosing a spot
+            new Entry("#Mounts", "Mounts", "mount"),
+            new Entry("#Market", "Sky Market", "island market"),
             new Entry("#Lobby", "Return to lobby", "island lobby"),
             new Entry("#GoHome", "Go home", "island home"),   // Pull #33: Explore has it too
             new Entry("#Stuck", "I'm stuck", "island unstuck"),

@@ -12,7 +12,7 @@ Group #Frame {
     Anchor: (Full: 0);
     Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
 
-    Label #PageTitle { Anchor: (Height: 34); Text: "How the market works"; Style: $S.@TitleLabel; }
+    Label #PageTitle { Anchor: (Height: 34); Text: "How the Sky Market works"; Style: $S.@TitleLabel; }
     $S.@GearRule { @Anchor = (Bottom: 6); }
 
     Group #Tabs {

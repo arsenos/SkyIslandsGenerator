@@ -1,0 +1,9 @@
+$S = "SkyStyle.ui";
+
+// One line of the island's card.
+Group {
+  Anchor: (Height: 38);
+  Group { Anchor: (Left: 0, Right: 0, Top: 1, Height: 36); Background: (Color: $S.@RowColor); }
+  Label #What { Anchor: (Left: 10, Width: 150, Height: 38); Style: (...$S.@HintLabel, FontSize: 15, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+  Label #Is { Anchor: (Right: 10, Width: 180, Height: 38); Style: (...$S.@RowLabel, FontSize: 15, HorizontalAlignment: End, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 9); }
+}

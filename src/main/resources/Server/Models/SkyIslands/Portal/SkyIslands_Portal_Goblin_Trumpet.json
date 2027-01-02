@@ -1,0 +1,69 @@
+{
+ "Model": "NPC/SkyIslands/Portal/Portal_Goblin_Trumpet.blockymodel",
+ "Texture": "NPC/SkyIslands/Portal/Portal_Goblin_Trumpet.png",
+ "EyeHeight": 0.1,
+ "HitBox": {
+  "Max": {
+   "X": 0.4737,
+   "Y": 2.4211,
+   "Z": 0.4737
+  },
+  "Min": {
+   "X": -0.4737,
+   "Y": 0.0,
+   "Z": -0.4737
+  }
+ },
+ "MinScale": 1.9,
+ "MaxScale": 1.9,
+ "AnimationSets": {
+  "Idle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Trumpet.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Walk": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Trumpet.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fall": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Trumpet.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "FlyIdle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Trumpet.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fly": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Trumpet.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "React": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Trumpet.blockyanim",
+     "Looping": true
+    }
+   ]
+  }
+ }
+}

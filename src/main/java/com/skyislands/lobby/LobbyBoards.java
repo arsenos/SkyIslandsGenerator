@@ -123,6 +123,8 @@ public final class LobbyBoards {
         boolean auto;
         /** Which look stands there: 38 = with a roof (Pull #38), 37 and 36 = flat night stone with a picture, less = older. */
         int look;
+        /** The blocks of a board from a file (BoardPrefabs), "x y z name", to take down exactly those; null = a look from the code. */
+        List<String> laid;
     }
 
     /** lobby-boards-placed.json */
@@ -163,6 +165,7 @@ public final class LobbyBoards {
         service = islandService;
         configFile = plugin.getDataDirectory().resolve("lobby-boards.json");
         stateFile = plugin.getDataDirectory().resolve("lobby-boards-placed.json");
+        readDesigns();
         loadConfig();
         loadState();
         // Pull #36: once the server is up and before anyone can join
@@ -222,9 +225,9 @@ public final class LobbyBoards {
             NEW_RIDE_FR = "Se déplacer : regarde le pont d'une baleine du ciel ou la nacelle d'une montgolfière et appuie sur F pour y monter, "
                     + "ou paie un voyage à une station de montgolfières.";
     /** Pull #38: buying is open, and there is a way to get coins. */
-    private static final String NEW_MARKET_EN = "The market: rent a stall on the market island by clicking its sign, then sell your items, even while you're offline. "
+    private static final String NEW_MARKET_EN = "The Sky Market: rent a stall there by clicking its sign, then sell your items, even while you're offline. "
             + "Buy from other players with coins: you get some every day, and more for Sky Bounties.",
-            NEW_MARKET_FR = "Le marché : loue un kiosque sur l'île du marché en cliquant sur son panneau, puis vends tes objets, même hors ligne. "
+            NEW_MARKET_FR = "Le Marché du ciel : loues-y un kiosque en cliquant sur son panneau, puis vends tes objets, même hors ligne. "
                     + "Achète aux autres joueurs avec des pièces : tu en reçois chaque jour, et plus avec les primes du ciel.";
     static final Map<String, String> CHANGED_LINES = new HashMap<>(Map.of(
             "Full rules: /rules", "Full rules: /i rules",   // Pull #22: /rules belongs to EssentialsPlus, which shows its own
@@ -244,6 +247,11 @@ public final class LobbyBoards {
                 + "Buy from other players' stalls with your coins.", NEW_MARKET_EN);
         CHANGED_LINES.put("Le marché : loue un kiosque sur l'île du marché en cliquant sur son panneau, puis vends tes objets, même hors ligne. "
                 + "Achète aux kiosques des autres joueurs avec tes pièces.", NEW_MARKET_FR);
+        // draft 21: the market is called Sky Market
+        CHANGED_LINES.put("The market: rent a stall on the market island by clicking its sign, then sell your items, even while you're offline. "
+                + "Buy from other players with coins: you get some every day, and more for Sky Bounties.", NEW_MARKET_EN);
+        CHANGED_LINES.put("Le marché : loue un kiosque sur l'île du marché en cliquant sur son panneau, puis vends tes objets, même hors ligne. "
+                + "Achète aux autres joueurs avec des pièces : tu en reçois chaque jour, et plus avec les primes du ciel.", NEW_MARKET_FR);
         CHANGED_LINES.put("/i partner: share the gap with a neighbor", "/i ally: share the gap with a neighbor");
         CHANGED_LINES.put("/i partner : partage l'espace avec un voisin", "/i ally : partage l'espace avec un voisin");
     }
@@ -496,6 +504,58 @@ public final class LobbyBoards {
         } catch (IOException e) {
             LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not save " + label);
         }
+    }
+
+    private static Path designs() {
+        return stateFile.resolveSibling("boards");
+    }
+
+    /** Reads the board designs again; a mistake is in the log and in /iadmin board looks. */
+    static void readDesigns() {
+        BoardPrefabs.load(designs());
+        for (String p : BoardPrefabs.problems()) LOG.at(Level.WARNING).log("[SkyIslands] Board design left out: " + p);
+    }
+
+    /** World thread. Keeps what stands at this board as the design for its height. Null when it worked, else why not. An older file is kept beside it. */
+    @Nullable
+    static String saveDesign(World w, Placed p) {
+        if (p.look < LOOK) return "Only a board with a roof can be kept as a design.";
+        List<BoardPrefabs.Block> b = BoardShape.read(w.getChunkStore(), p);
+        if (b == null) return "That board isn't loaded yet. Try again in a moment.";
+        String wrong = BoardPrefabs.wrong(b, p.height);
+        if (wrong != null) return "This board can't be kept: " + wrong + ".";
+        Path f = designs().resolve("board-" + p.height + ".prefab.json");
+        try {
+            if (Files.exists(f)) Files.copy(f, f.resolveSibling("before-" + System.currentTimeMillis() + "-" + f.getFileName()));
+        } catch (IOException e) {
+            return "The older design couldn't be copied, so nothing was changed.";
+        }
+        write(f, BoardPrefabs.json(b), f.getFileName().toString());
+        readDesigns();
+        return null;
+    }
+
+    /** World thread. Gives every board with a roof here the look its height has now. {done, not loaded}. */
+    static int[] restyle(World w) {
+        int done = 0, waiting = 0;
+        ChunkStore cs = w.getChunkStore();
+        for (Placed p : placedIn(w.getName())) {
+            if (p.look < LOOK) continue;
+            if (!BoardShape.clear(cs, p)) {
+                waiting++;
+                continue;
+            }
+            boolean up = BoardShape.build(cs, p);
+            synchronized (LOCK) {
+                for (Placed q : state.placed) if (q.id == p.id) {
+                    q.laid = p.laid;
+                    if (!up) q.look = 0;   // down and not up again: the 5-second tick builds it
+                }
+            }
+            done++;
+        }
+        saveState();
+        return new int[]{done, waiting};
     }
 
     /** Re-reads lobby-boards.json (after editing it by hand). */
@@ -762,6 +822,7 @@ public final class LobbyBoards {
         c.height = p.height;
         c.auto = p.auto;
         c.look = p.look;
+        c.laid = p.laid;
         return c;
     }
 
@@ -1057,6 +1118,7 @@ public final class LobbyBoards {
                     for (Placed q : state.placed) if (q.id == p.id) {
                         q.height = need;
                         q.look = grown.look;
+                        q.laid = grown.laid;
                     }
                 }
                 saveState();

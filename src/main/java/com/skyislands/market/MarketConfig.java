@@ -58,6 +58,8 @@ final class MarketConfig {
     int npcRange = 64;
     /** /market shop (no number) opens the stall you're in or within this many blocks of. */
     int shopRange = 8;
+    /** Most animals on one island that eggs may still add to. */
+    int animalsPerIsland = 40;
 
     /** Pull #38: version of the last default change applied to this file (38 = buying opens with EssentialsPlus's coins). */
     int version;
@@ -68,6 +70,9 @@ final class MarketConfig {
     int coinsPerDay = 25;
     /** Pull #38: coins for each point of Sky Renown a bounty gives: a bounty of 10 points pays 50 (0 = none). */
     int coinsPerBountyPoint = 5;
+    /** Draft 21: what the first vote of the week gives the one who votes. Sky Renown: as much as the smallest bounty. Coins: 0 until Sam has done the coin earn test. */
+    int renownPerVote = 5;
+    int coinsPerVote = 0;
     /** Pull #38: the egg shop, /market eggs: animal and price in coins. An animal that isn't in it, or costs 0, isn't sold. */
     Map<String, Integer> eggPrices = new LinkedHashMap<>(EGG_PRICES);
     /** TODO Thursday: Orbis Horizon's balance class and methods (see OrbisHorizonCurrency). */
@@ -86,7 +91,7 @@ final class MarketConfig {
             if (Files.exists(file)) {
                 String text = Files.readString(file, StandardCharsets.UTF_8);
                 c = GSON.fromJson(text, MarketConfig.class);
-                old = !text.contains("\"stallsForStaff\"") || !text.contains("\"eggPrices\"");   // so the new settings can be found in the file
+                old = !text.contains("\"stallsForStaff\"") || !text.contains("\"eggPrices\"") || !text.contains("\"animalsPerIsland\"") || !text.contains("\"coinsPerVote\"");   // so the new settings can be found in the file
                 old |= c != null && c.open38();
             }
         } catch (Exception e) {
@@ -121,6 +126,8 @@ final class MarketConfig {
     private MarketConfig clamp() {
         coinsPerDay = Math.clamp(coinsPerDay, 0, 1_000_000);
         coinsPerBountyPoint = Math.clamp(coinsPerBountyPoint, 0, 100_000);
+        renownPerVote = Math.clamp(renownPerVote, 0, 100);
+        coinsPerVote = Math.clamp(coinsPerVote, 0, 10_000);
         if (eggPrices == null) eggPrices = new LinkedHashMap<>();
         eggPrices.values().removeIf(p -> p == null);
         if (islandId == null || islandId.isBlank()) islandId = "hub-trading";
@@ -135,6 +142,8 @@ final class MarketConfig {
         if (npcRoles == null) npcRoles = new ArrayList<>();
         npcRange = Math.clamp(npcRange, 8, 256);
         shopRange = Math.clamp(shopRange, 0, 64);
+        animalsPerIsland = Math.clamp(animalsPerIsland, 1, 500);
+        com.skyislands.eggs.AnimalEggs.mostPerIsland = animalsPerIsland;
         if (currency == null) currency = "none";
         return this;
     }

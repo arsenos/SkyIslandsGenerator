@@ -114,6 +114,8 @@ public final class OpenPages {
         Player p = store.getComponent(ref, Player.getComponentType());
         if (p == null) return;
         cameFrom(page, p.getPageManager().getCustomPage());
+        PlayerRef who = store.getComponent(ref, PlayerRef.getComponentType());
+        if (who != null) com.skyislands.progress.Founders.acted(who.getUuid());   // draft 18: a menu is something they did
         p.getPageManager().openCustomPage(ref, store, page);
     }
     

@@ -212,7 +212,7 @@ public class PicturesTest {
         soon.add(new PictureQueue.Picture("x", new byte[1], 1), () -> { });
         check("now somebody does", soon.asked());
         for (int i = 0; i < 60; i++) soon.ahead(new PictureQueue.Picture("a" + i, new byte[1], 49_152));
-        int sent = 0;
+        int sent = -1;   // the first one, x, is a single pixel
         while (soon.delay(100_000) >= 0) { var some = soon.next(100_000); sent += some.size(); soon.arrived(some); }
         check("pictures sent ahead leave room (" + sent + ")", sent * 49_152 <= PictureQueue.AHEAD_PIXELS && sent >= 12);
         check("room for what is asked for", soon.add(new PictureQueue.Picture("asked", new byte[1], 49_152), () -> { }));
@@ -302,7 +302,7 @@ public class PicturesTest {
         names(java.resolve("cards/CardScreen.java"), ui.resolve("CardHud.ui"));
         names(java.resolve("cards/CharacterCard.java"), ui.resolve("CharacterHud.ui"));
         names(java.resolve("cards/CardsPage.java"), ui.resolve("CardsPage.ui"), ui.resolve("CardRow.ui"));
-        names(java.resolve("social/ChatLine.java"), ui.resolve("ChatHud.ui"), ui.resolve("ChatHudFaint.ui"));
+        names(java.resolve("social/ChatLine.java"), ui.resolve("ChatHud.ui"), ui.resolve("ChatHudFade1.ui"));
     }
 
     private static void names(Path code, Path... uis) throws Exception {

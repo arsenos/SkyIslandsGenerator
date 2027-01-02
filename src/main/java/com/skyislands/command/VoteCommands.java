@@ -204,6 +204,7 @@ public final class VoteCommands {
             com.skyislands.social.Notice.VOTE.show(player, (previous != null && !previous.equals(plot.id()) ? "Your vote this week has moved to " : "You voted for ")
                     + desc + ".", "It now has " + VoteService.votesFor(plot.id()) + " vote(s). Week " + VoteService.week() + ".");
             com.skyislands.util.Bursts.on(player, com.skyislands.util.Bursts.GOLD);
+            VoteService.thank(player);   // draft 21
         }
     }
 

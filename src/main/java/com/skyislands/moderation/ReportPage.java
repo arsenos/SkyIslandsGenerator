@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.Universe;
+import com.skyislands.checklist.BugReports;
 import com.skyislands.social.Fr;
 import com.skyislands.ui.Clock;
 import com.skyislands.ui.IslandMapPage;
@@ -50,6 +51,8 @@ public final class ReportPage extends InteractiveCustomUIPage<ReportPage.Data> i
     private final PlayerRef player;
     /** The tab: a bug, or a player. */
     private boolean bug;
+    /** BUG-004: the report this page started in the Testing Checklist, until it is sent; else null. */
+    private String testId;
 
     private ReportPage(@Nonnull PlayerRef player, boolean bug) {
         super(player, CustomPageLifetime.CanDismiss, Data.CODEC);
@@ -57,9 +60,11 @@ public final class ReportPage extends InteractiveCustomUIPage<ReportPage.Data> i
         this.bug = bug;
     }
 
-    /** World thread: on the tab for a bug. */
-    static void openBug(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        IslandMapPage.show(store, ref, new ReportPage(player, true));
+    /** World thread: on the tab for a bug (/bug and the bug key). What the game shows now is saved first, before the page is on the screen. */
+    public static void openBug(@Nonnull PlayerRef player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        ReportPage page = new ReportPage(player, true);
+        page.testId = BugReports.start(player, ref, store);
+        IslandMapPage.show(store, ref, page);
     }
 
     @Override
@@ -82,7 +87,8 @@ public final class ReportPage extends InteractiveCustomUIPage<ReportPage.Data> i
         cmd.set("#Player.Visible", !bug);
         cmd.set("#Bug.Visible", bug);
         cmd.set("#StatusText.Text", "");
-        cmd.set("#Hint.Text", Fr.text(player, bug ? "Something in the game is broken? Tell us. Where you stand and the time go along by themselves."
+        cmd.set("#Hint.Text", Fr.text(player, bug && testId != null ? "Your bug report is started. Where you are, what you hold and what you look at are saved. Now say what happened."
+                : bug ? "Something in the game is broken? Tell us. Where you stand and the time go along by themselves."
                 : "Only the staff sees it. Pick a player, or type the name of someone who left."));
         cmd.set("#Send.Visible", !bug);
         cmd.set("#SendBug.Visible", bug);
@@ -129,14 +135,19 @@ public final class ReportPage extends InteractiveCustomUIPage<ReportPage.Data> i
         if (com.skyislands.ui.OpenPages.nav(player, this, a)) return;
         if (a.startsWith("tab:")) {
             String was = step();
+            if (a.equals("tab:bug") && !bug && testId == null) testId = BugReports.start(player, ref, store);
             goTo(String.valueOf(a.equals("tab:bug")), ref, store);
             com.skyislands.ui.OpenPages.stepped(this, was);
             return;
         }
         if (a.equals("bug")) {
-            String answer = Reports.submitBug(player, data.reason == null ? "" : data.reason, data.expected == null ? "" : data.expected, data.again == null ? "" : data.again);
+            String answer = Reports.submitBug(player, data.reason == null ? "" : data.reason, data.expected == null ? "" : data.expected, data.again == null ? "" : data.again, testId);
+            if (answer.equals(Reports.BUG_SENT_TEXT)) {
+                testId = null;   // another one from the same page is a new report
+                tab(cmd);
+                for (String box : new String[]{"#WhatInput", "#ExpectedInput", "#AgainInput"}) cmd.set(box + ".Value", "");
+            }
             cmd.set("#StatusText.Text", Fr.text(player, answer));
-            if (answer.equals(Reports.BUG_SENT_TEXT)) for (String box : new String[]{"#WhatInput", "#ExpectedInput", "#AgainInput"}) cmd.set(box + ".Value", "");
         } else if (a.startsWith("pick:")) {
             cmd.set("#NameInput.Value", a.substring(5));
             cmd.set("#StatusText.Text", "");

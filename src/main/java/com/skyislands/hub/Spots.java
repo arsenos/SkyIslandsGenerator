@@ -109,6 +109,17 @@ public final class Spots {
         }
     }
 
+    /** Pull #60: what we build around the lobby (boards, shrines, gate, waypoint board) still stands at the first one. True when the lobby is on another island now. */
+    public static synchronized boolean lobbyMoved() {
+        Spot s = SPOTS.get(Kind.LOBBY);
+        return s != null && service != null && !s.island.equals(service.registry().starter().id());
+    }
+
+    /** Tells an admin so, after a command that builds there. Says nothing while the lobby is still the first one. */
+    public static void warnOldLobby(@Nonnull com.hypixel.hytale.server.core.command.system.CommandContext ctx) {
+        if (lobbyMoved()) ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "[Sky Islands] Careful: this builds on the first lobby, not on the lobby you have now."));
+    }
+
     private static void save() throws IOException {
         Map<String, Spot> out = new LinkedHashMap<>();
         SPOTS.forEach((k, s) -> out.put(k.id(), s));
@@ -144,17 +155,22 @@ public final class Spots {
 
     /**
      * Pull #58: the lobby or the market goes here, and its island becomes the server's: the owner and the players they trusted lose it.
-     * The lobby takes the landing of new players along. For the landing alone nobody loses anything. False = not saved, nothing changed.
+     * The lobby takes the landing of new players along, unless the landing is already on that island: then the arrival point
+     * stays where it was picked, apart from the return-to-lobby point. For the landing alone nobody loses anything.
+     * False = not saved, nothing changed.
      */
     static synchronized boolean move(@Nonnull IslandRegistry islands, @Nonnull Kind kind, @Nonnull Spot spot) {
         if (kind == Kind.LANDING) return set(kind, spot);
         IslandPlot plot = islands.findById(spot.island).orElse(null);
         if (plot == null) return false;
-        Was was = plot.isStarter() ? wasOf(spot.island) : new Was(plot.ownerUuid(), plot.ownerName(), List.copyOf(plot.trustedPlayers()));
+        Spot existing = SPOTS.get(kind);
+        Was was = existing != null && existing.island.equals(spot.island) ? existing.was
+                : plot.isStarter() ? wasOf(spot.island) : new Was(plot.ownerUuid(), plot.ownerName(), List.copyOf(plot.trustedPlayers()));
         Map<Kind, Spot> next = new EnumMap<>(Kind.class);
         next.putAll(SPOTS);
         next.put(kind, spot.with(was));
-        if (kind == Kind.LOBBY) next.put(Kind.LANDING, spot);
+        Spot landing = SPOTS.get(Kind.LANDING);
+        if (kind == Kind.LOBBY && (landing == null || !landing.island.equals(spot.island))) next.put(Kind.LANDING, spot);
         Spot left = SPOTS.get(kind);
         if (!replace(next)) return false;
         if (!plot.isStarter()) {

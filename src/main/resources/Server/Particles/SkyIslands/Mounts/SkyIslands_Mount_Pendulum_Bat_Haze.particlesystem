@@ -1,0 +1,10 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "SkyIslands_Mount_Pendulum_Bat_Haze"
+    }
+  ],
+  "CullDistance": 96,
+  "BoundingRadius": 6,
+  "IsImportant": false
+}

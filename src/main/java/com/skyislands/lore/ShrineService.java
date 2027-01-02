@@ -189,6 +189,7 @@ public final class ShrineService {
         protected void executeSync(@Nonnull CommandContext ctx) {
             DONE.clear();
             ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, "[Sky Islands] The lobby shrines will be rebuilt shortly. Stay on the lobby island so its chunks are loaded."));
+            com.skyislands.hub.Spots.warnOldLobby(ctx);
         }
     }
 

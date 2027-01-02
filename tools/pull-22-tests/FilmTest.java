@@ -84,7 +84,7 @@ public final class FilmTest {
                 if (at <= 24) mast = Math.min(mast, Math.hypot(k.x() - b[0], k.z() - b[2]));
                 double bl = Math.sqrt(Math.pow(b[0] - now[0], 2) + Math.pow(b[1] + 3 - now[1], 2) + Math.pow(b[2] - now[2], 2));
                 double cos = (now[3] * (b[0] - now[0]) + now[4] * (b[1] + 3 - now[1]) + now[5] * (b[2] - now[2])) / bl;
-                if (at < 3.1 || at > 5 && at < 13.5) sees = Math.min(sees, cos);
+                if (at <= BoatShot.VIEWS[0][1] || at >= BoatShot.VIEWS[1][0] && at <= BoatShot.VIEWS[2][1]) sees = Math.min(sees, cos);
                 if (was != null) {
                     fast = Math.max(fast, Math.sqrt(Math.pow(now[0] - was[0], 2) + Math.pow(now[1] - was[1], 2) + Math.pow(now[2] - was[2], 2)) / FilmShots.STEP);
                     turn = Math.max(turn, Math.toDegrees(Math.acos(Math.clamp(now[3] * was[3] + now[4] * was[4] + now[5] * was[5], -1.0, 1.0))) / FilmShots.STEP);

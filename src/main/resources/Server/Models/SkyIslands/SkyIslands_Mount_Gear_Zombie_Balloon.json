@@ -1,0 +1,117 @@
+{
+ "Model": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon.blockymodel",
+ "Texture": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon.png",
+ "DefaultAttachments": [
+  {
+   "Model": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon_Body.blockymodel",
+   "Texture": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon_Body.png"
+  }
+ ],
+ "EyeHeight": 0.4,
+ "HitBox": {
+  "Max": {
+   "X": 0.469,
+   "Y": 1.087,
+   "Z": 0.469
+  },
+  "Min": {
+   "X": -0.469,
+   "Y": 0.0,
+   "Z": -0.469
+  }
+ },
+ "MinScale": 4,
+ "MaxScale": 4,
+ "Particles": [
+  {
+   "SystemId": "SkyIslands_Mount_Gear_Zombie_Balloon_Trail",
+   "TargetNodeName": "Trail"
+  },
+  {
+   "SystemId": "SkyIslands_Mount_Gear_Zombie_Balloon_Haze",
+   "TargetNodeName": "Haze"
+  }
+ ],
+ "AnimationSets": {
+  "Idle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon_FlyIdle.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Walk": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon_Fly.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fall": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon_FlyIdle.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "FlyIdle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon_FlyIdle.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fly": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon_Fly.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Boost": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon_Boost.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Drift": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon_Drift.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Tired": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon_Tired.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Call": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon_Call.blockyanim",
+     "Looping": false
+    }
+   ]
+  },
+  "Home": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Gear_Zombie_Balloon_Home.blockyanim",
+     "Looping": false
+    }
+   ]
+  }
+ }
+}

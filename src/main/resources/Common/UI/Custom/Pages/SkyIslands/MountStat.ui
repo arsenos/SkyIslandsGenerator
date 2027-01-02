@@ -1,0 +1,14 @@
+$S = "SkyStyle.ui";
+
+// One number of a mount, as a bar and in words.
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 40);
+  Label #Name { Anchor: (Width: 176); Style: (...$S.@RowLabel, FontSize: 16, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+  Group {
+    Anchor: (Width: 210, Right: 14);
+    Group { Anchor: (Left: 0, Right: 0, Top: 7, Height: 26); Background: (TexturePath: "ClockBarTrack.png", Border: 8); }
+    ProgressBar #Bar { Anchor: (Left: 6, Right: 6, Top: 14, Height: 12); BarTexturePath: "ClockBarFill.png"; Value: 0.5; }
+  }
+  Label #Value { FlexWeight: 1; Style: (...$S.@ValueLabel, FontSize: 15, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+}

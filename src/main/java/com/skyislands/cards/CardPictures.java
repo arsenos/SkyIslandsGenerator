@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.hypixel.hytale.server.core.universe.world.storage.GetChunkFlags;
 import com.skyislands.grid.IslandPlot;
 import com.skyislands.protect.IslandProtection;
 import com.skyislands.worldgen.BlockPalette;
@@ -21,10 +22,12 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -44,7 +47,15 @@ final class CardPictures {
     private static final long SLICE_NANOS = 3_000_000L;
     private static final long LOAD_WAIT_MS = 10_000L;
 
+    /** The heights an island's pictures show. */
+    private static final int LOWEST = 12, HIGHEST = 300;
+    private static final long LOAD_LAND_S = 30;
+    /** When each island's pictures were made and when it was last changed, in card-pictures/. */
+    private static final String TIMES = "times.properties";
+    private static final PictureClock CLOCK = new PictureClock();
+
     private static volatile Path dir;
+    private static volatile com.skyislands.IslandService service;
     private static ScheduledExecutorService worker;
     private static final Set<String> DRAWING = ConcurrentHashMap.newKeySet();
     /** Pull #35: who waits for the views that are being drawn: more than one may ask. */
@@ -54,17 +65,22 @@ final class CardPictures {
     private CardPictures() {
     }
 
-    static synchronized void install(@Nonnull Path folder) {
+    static synchronized void install(@Nonnull Path folder, @Nonnull com.skyislands.IslandService islands) {
         dir = folder;
+        service = islands;
+        loadClock();
+        boolean first = worker == null;
         if (worker == null) worker = Executors.newScheduledThreadPool(2, r -> {
             Thread t = new Thread(r, "SkyIslands-CardPictures");
             t.setDaemon(true);
             return t;
         });
+        if (first) worker.scheduleWithFixedDelay(CardPictures::next, 90, 20, TimeUnit.SECONDS);   // once the worlds are there
     }
 
     static synchronized void stop() {
         if (worker != null) worker.shutdownNow();
+        saveClock();
         worker = null;
         DRAWING.clear();
         WAITING.clear();
@@ -89,6 +105,13 @@ final class CardPictures {
         return f != null && Files.exists(f) ? f : null;
     }
 
+    /** World map: map-top.png, map-side.png or map.txt of this island, or null when it isn't there yet. */
+    @Nullable
+    static Path mapFile(@Nonnull String plotId, @Nonnull String name) {
+        Path f = dir == null ? null : folder(plotId).resolve(name);
+        return f != null && Files.exists(f) ? f : null;
+    }
+
     private static String viewName(int view) {
         return view == 0 ? "top.png" : "side-" + view + ".png";
     }
@@ -96,12 +119,13 @@ final class CardPictures {
     // ------------------------------------------------------------------ the five views
 
     /**
-     * Draws the five views of an island again. Parts that aren't loaded right now are drawn from the island's own shape
-     * (without what was built there). {@code done} is called from a background thread, only when there are new pictures.
+     * Draws the five views of an island again. Pull #60: as it was saved, also what was built where nobody is now; land that was never
+     * made yet is drawn from the island's own shape. Not before the island is completely built: its pictures came out empty.
+     * {@code done} is called from a background thread, only when there are new pictures.
      */
     static void drawViews(@Nonnull World world, @Nonnull IslandPlot plot, @Nonnull Runnable done) {
         ScheduledExecutorService w = worker;
-        if (w == null) return;
+        if (w == null || !drawable(plot)) return;
         WAITING.computeIfAbsent(plot.id(), k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(done);
         if (!DRAWING.add(plot.id())) return;
         try {
@@ -113,6 +137,7 @@ final class CardPictures {
         } catch (IOException ignored) {
             // draw it
         }
+        long started = System.currentTimeMillis();
         w.execute(() -> {
             try {
                 IslandShaper shape = ShaperCache.get(plot);   // slow the first time, so not on the world thread
@@ -120,49 +145,174 @@ final class CardPictures {
                 int x0 = Math.max(c[0], shape.minX() - 8), z0 = Math.max(c[1], shape.minZ() - 8);
                 int x1 = Math.min(c[2], shape.maxX() + 8), z1 = Math.min(c[3], shape.maxZ() + 8);
                 if (x1 <= x0 || z1 <= z0) {
-                    forget(plot);
+                    failed(plot, new IllegalStateException("its shape is empty: " + x0 + ", " + z0 + " to " + x1 + ", " + z1));
                     return;
                 }
-                IslandViews views = new IslandViews(new Reader(world, shape), x0, 12, z0, x1, 300, z1);
-                slice(world, plot, views);
+                Reader reader = new Reader(world, shape);
+                IslandViews views = new IslandViews(reader, x0, LOWEST, z0, x1, HIGHEST, z1);
+                piece(world, plot, views, reader, views.land(), 0, started);
             } catch (RuntimeException e) {
                 failed(plot, e);
             }
         });
     }
 
-    private static void slice(World world, IslandPlot plot, IslandViews views) {
+    /** Loads the next piece of land, looks at it, and goes on to the one after; after the last one the pictures are drawn. */
+    private static void piece(World world, IslandPlot plot, IslandViews views, Reader reader, List<int[]> land, int n, long started) {
+        if (n >= land.size()) {
+            finish(plot, views, started);
+            return;
+        }
+        int bx = land.get(n)[0] << 5, bz = land.get(n)[1] << 5;
         world.execute(() -> {
-            boolean finished;
             try {
-                finished = views.step(SLICE_NANOS);
-            } catch (RuntimeException e) {
-                failed(plot, e);
-                return;
-            }
-            ScheduledExecutorService w = worker;
-            if (w == null || w.isShutdown()) return;
-            try {
-                if (!finished) {
-                    w.schedule(() -> slice(world, plot, views), 50, TimeUnit.MILLISECONDS);
-                    return;
+                List<CompletableFuture<Ref<ChunkStore>>> loads = new ArrayList<>();
+                for (int y = LOWEST >> 5; y <= HIGHEST >> 5; y++) {
+                    loads.add(world.getChunkStore().getChunkSectionReferenceAtBlockAsync(bx, y << 5, bz, GetChunkFlags.NO_GENERATE));
                 }
-                w.execute(() -> {
+                CompletableFuture.allOf(loads.toArray(CompletableFuture[]::new)).orTimeout(LOAD_LAND_S, TimeUnit.SECONDS).whenComplete((v, err) -> {
+                    if (err != null) {   // never a picture with a piece missing over a good one
+                        failed(plot, err);
+                        return;
+                    }
                     try {
-                        if (views.empty()) return;
-                        for (int v = 0; v < 5; v++) write(folder(plot.id()).resolve(viewName(v)), views.draw(v));
-                        List<Runnable> all = WAITING.remove(plot.id());
-                        if (all != null) all.forEach(Runnable::run);
-                    } catch (IOException | RuntimeException e) {
+                        world.execute(() -> {
+                            try {
+                                reader.take(loads);   // at once: land where nobody is goes away again quickly
+                                look(world, plot, views, reader, land, n, started);
+                            } catch (RuntimeException e) {
+                                failed(plot, e);
+                            }
+                        });
+                    } catch (RuntimeException e) {
                         failed(plot, e);
-                    } finally {
-                        forget(plot);
                     }
                 });
-            } catch (java.util.concurrent.RejectedExecutionException e) {
-                forget(plot);   // the server is stopping
+            } catch (RuntimeException e) {
+                failed(plot, e);
             }
         });
+    }
+
+    /** World thread. */
+    private static void look(World world, IslandPlot plot, IslandViews views, Reader reader, List<int[]> land, int n, long started) {
+        boolean finished = views.step(SLICE_NANOS);
+        ScheduledExecutorService w = worker;
+        if (w == null || w.isShutdown()) return;
+        try {
+            w.schedule(() -> {
+                try {
+                    if (finished) piece(world, plot, views, reader, land, n + 1, started);
+                    else world.execute(() -> {
+                        try {
+                            look(world, plot, views, reader, land, n, started);
+                        } catch (RuntimeException e) {
+                            failed(plot, e);
+                        }
+                    });
+                } catch (RuntimeException e) {
+                    failed(plot, e);
+                }
+            }, 20, TimeUnit.MILLISECONDS);
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            forget(plot);   // the server is stopping
+        }
+    }
+
+    /** Background thread. */
+    private static void finish(IslandPlot plot, IslandViews views, long started) {
+        try {
+            if (com.skyislands.grid.IslandRegistry.DELETING.contains(plot.id()) || !Cards.exists(plot.id())) return;   // gone while we looked
+            if (views.empty()) {
+                CLOCK.failed(plot.id(), System.currentTimeMillis() + PictureClock.DAY - PictureClock.RETRY);   // not before tomorrow
+                Cards.LOG.at(Level.INFO).log("[SkyIslands] No pictures of " + plot.id() + ": its land is saved, but it is all air");
+                return;
+            }
+            for (int v = 0; v < 5; v++) write(folder(plot.id()).resolve(viewName(v)), views.draw(v));
+            IslandViews.Cut top = views.cut(0), side = views.cut(3);   // 3: from the south, always (Sam's rule)
+            if (top != null && side != null) {
+                write(folder(plot.id()).resolve("map-top.png"), top.image());
+                write(folder(plot.id()).resolve("map-side.png"), side.image());
+                write(folder(plot.id()).resolve("map.txt"), (top.middleX() + " " + top.middleZ() + " " + top.width() + " " + top.height() + " " + side.height())
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                IslandPictures.changed(plot.id());
+            }
+            CLOCK.drawn(plot.id(), started);
+            saveClock();
+            List<Runnable> all = WAITING.remove(plot.id());
+            if (all != null) all.forEach(Runnable::run);
+        } catch (IOException | RuntimeException | LinkageError | OutOfMemoryError e) {
+            failed(plot, e);
+        } finally {
+            forget(plot);
+        }
+    }
+
+    private static boolean drawable(IslandPlot plot) {
+        return (plot.built() || plot.isStarter()) && !com.skyislands.grid.IslandRegistry.DELETING.contains(plot.id());
+    }
+
+    // ------------------------------------------------------------------ Pull #60: pictures by themselves
+
+    /** One island at a time, and never while islands are being built: looks every 20 seconds whether one needs new pictures. */
+    private static void next() {
+        try {
+            com.skyislands.IslandService s = service;
+            if (s == null || !Cards.pictures() || !DRAWING.isEmpty() || s.builder().queueSize() > 0) return;
+            World world = com.skyislands.IslandService.currentSkyWorld();
+            if (world == null) return;
+            String realm = com.skyislands.IslandService.realmOf(world);
+            List<PictureClock.Island> islands = new ArrayList<>();
+            for (IslandPlot p : s.registry().allPlots()) {
+                if (realm != null && !com.skyislands.grid.Realms.in(p, realm)) continue;
+                islands.add(new PictureClock.Island(p.id(), drawable(p), view(p.id(), CardStore.Picture.SIDE_1) != null && mapFile(p.id(), "map.txt") != null));
+            }
+            String id = CLOCK.next(islands, System.currentTimeMillis());
+            if (id != null) s.registry().findById(id).ifPresent(p -> drawViews(world, p, () ->
+                    Cards.LOG.at(Level.INFO).log("[SkyIslands] New pictures of island " + p.id())));
+            saveClock();
+        } catch (RuntimeException | LinkageError e) {
+            Cards.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not look for islands without pictures");
+        }
+    }
+
+    /** /iadmin pictures <island>: false when another one is being drawn. */
+    static boolean now(@Nonnull World world, @Nonnull IslandPlot plot, @Nonnull Runnable done) {
+        if (!DRAWING.isEmpty() || !drawable(plot)) return false;
+        drawViews(world, plot, done);
+        return DRAWING.contains(plot.id());
+    }
+
+    /** A block changed on this island. Any thread. */
+    static void changed(@Nonnull String plotId) {
+        CLOCK.changed(plotId, System.currentTimeMillis());
+    }
+
+    private static synchronized void saveClock() {
+        if (dir == null) return;
+        java.util.Properties p = CLOCK.save();
+        if (p == null) return;
+        try {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            p.store(out, "island = pictures made, last change (milliseconds)");
+            write(dir.resolve(TIMES), out.toByteArray());
+        } catch (IOException e) {
+            CLOCK.unsaved();
+            Cards.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not save when the island pictures were made");
+        }
+    }
+
+    private static void loadClock() {
+        java.util.Properties p = new java.util.Properties();
+        Path f = dir.resolve(TIMES);
+        if (Files.exists(f)) {
+            try (java.io.InputStream in = Files.newInputStream(f)) {
+                p.load(in);
+            } catch (IOException | IllegalArgumentException e) {
+                Cards.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not read when the island pictures were made: they are made again");
+            }
+        }
+        CLOCK.load(p);
     }
 
     private static void forget(IslandPlot plot) {
@@ -170,26 +320,38 @@ final class CardPictures {
         WAITING.remove(plot.id());
     }
 
-    private static void failed(IslandPlot plot, Exception e) {
+    private static void failed(IslandPlot plot, Throwable e) {
+        CLOCK.failed(plot.id(), System.currentTimeMillis());
         forget(plot);
         Cards.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not draw the pictures of " + plot.id());
     }
 
-    /** World thread: a block's colour from the world, or from the island's shape where the world isn't loaded. */
+    /** World thread: a block's colour from the world as it was saved, or from the island's shape where there is no land yet. */
     private static final class Reader implements IslandViews.Blocks {
         private final ChunkStore cs;
+        /** The piece of land we look at, from the lowest part up; null = never made yet. */
+        private final BlockSection[] sections = new BlockSection[(HIGHEST >> 5) + 1];
+        private final FluidSection[] waters = new FluidSection[sections.length];
         private final IslandShaper shape;
         private final Map<Integer, Integer> colors = new HashMap<>();
-        /** The section and the column read last: the views ask from top to bottom. */
-        private int sx = Integer.MIN_VALUE, sy, sz, cx = Integer.MIN_VALUE, cz;
-        private BlockSection section;
-        private FluidSection fluids;
+        /** The column read last: the views ask from top to bottom. */
+        private int cx = Integer.MIN_VALUE, cz;
         private IslandShaper.Column column;
         private int tint = BlockPalette.DEFAULT_TINT;
 
         Reader(World world, IslandShaper shape) {
             this.cs = world.getChunkStore();
             this.shape = shape;
+        }
+
+        /** Holds the piece of land that was just loaded, so it can be looked at in several ticks. */
+        void take(List<CompletableFuture<Ref<ChunkStore>>> loads) {
+            for (int i = 0; i < loads.size(); i++) {
+                Ref<ChunkStore> ref = loads.get(i).join();
+                boolean there = ref != null && ref.isValid();
+                sections[(LOWEST >> 5) + i] = there ? cs.getStore().getComponent(ref, BlockSection.getComponentType()) : null;
+                waters[(LOWEST >> 5) + i] = there ? cs.getStore().getComponent(ref, FluidSection.getComponentType()) : null;
+            }
         }
 
         @Override
@@ -199,17 +361,9 @@ final class CardPictures {
                 cz = z;
                 column = shape.column(x, z);
                 if (column != null) tint = shape.tintAt(column);
-                sx = Integer.MIN_VALUE;   // a later slice may find other sections loaded
             }
-            if (x >> 5 != sx || y >> 5 != sy || z >> 5 != sz) {
-                sx = x >> 5;
-                sy = y >> 5;
-                sz = z >> 5;
-                Ref<ChunkStore> ref = cs.getChunkSectionReferenceAtBlock(x, y, z);
-                boolean there = ref != null && ref.isValid();
-                section = there ? cs.getStore().getComponent(ref, BlockSection.getComponentType()) : null;
-                fluids = there ? cs.getStore().getComponent(ref, FluidSection.getComponentType()) : null;
-            }
+            BlockSection section = sections[y >> 5];
+            FluidSection fluids = waters[y >> 5];
             int block, fluid;
             if (section != null) {
                 block = section.get(x, y, z);
@@ -287,10 +441,12 @@ final class CardPictures {
 
     /** The island is gone: its pictures too. */
     static void forget(@Nonnull String plotId) {
+        CLOCK.forget(plotId);
         if (dir == null) return;
         Path f = folder(plotId);
         if (!Files.isDirectory(f)) return;
-        try (DirectoryStream<Path> files = Files.newDirectoryStream(f, "*.png")) {
+        IslandPictures.changed(plotId);
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(f, "*.{png,txt}")) {
             for (Path p : files) Files.deleteIfExists(p);
             Files.deleteIfExists(f);
         } catch (IOException ignored) {

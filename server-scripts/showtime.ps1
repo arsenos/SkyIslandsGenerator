@@ -1,5 +1,5 @@
 <#
-    showtime.ps1  -  Code, Merge, Backup, Build, Swap, Restart. Claude reads Notion, codes and tests before. Double-click Showtime.bat in the project folder.
+    showtime.ps1  -  Code, Merge, Backup, Build, Swap, Restart. Claude reads the list, codes and tests before. Double-click Showtime.bat in the project folder.
 
       1. Pull + Merge   Merge-Pull.bat: you pick a pull, it is built and tested, then merged on GitHub (you type MERGE).
       2. Backup         world, mods and settings of the server, as one zip in C:\HytaleBackups\manual.

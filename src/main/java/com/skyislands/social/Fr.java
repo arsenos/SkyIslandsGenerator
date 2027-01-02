@@ -61,9 +61,9 @@ public final class Fr {
                 {"use buckets", "utiliser des seaux"}, {"pick up items", "ramasser des objets"},
                 {"ride creatures", "monter les créatures"}, {"place water or lava", "poser de l'eau ou de la lave"},
                 {"This is the Starter Lobby (server island)", "C'est l'île de départ (île du serveur)"},
-                {"This is the market island (server island)", "C'est l'île du marché (île du serveur)"},
-                {"the Starter Lobby", "l'île de départ"}, {"the market island", "l'île du marché"},
-                {"market island", "île du marché"}, {"your island", "ton île"}, {"someone else's island", "l'île de quelqu'un d'autre"},
+                {"This is the Sky Market (server island)", "C'est le Marché du ciel (île du serveur)"},
+                {"the Starter Lobby", "l'île de départ"}, {"the Sky Market", "le Marché du ciel"},
+                {"Sky Market", "Marché du ciel"}, {"your island", "ton île"}, {"someone else's island", "l'île de quelqu'un d'autre"},
                 {"build", "construire"}, {"visit", "visiter"}, {"chest", "coffre"},
                 {"this island", "cette île"}, {"that island", "cette île"},
         };

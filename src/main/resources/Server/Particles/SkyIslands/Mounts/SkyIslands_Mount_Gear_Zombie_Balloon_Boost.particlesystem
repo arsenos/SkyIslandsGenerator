@@ -1,0 +1,17 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "SkyIslands_Mount_Gear_Zombie_Balloon_Gear_Boost"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Gear_Zombie_Balloon_Star_Boost"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Gear_Zombie_Balloon_Dot_Boost"
+    }
+  ],
+  "CullDistance": 96,
+  "BoundingRadius": 8,
+  "IsImportant": false,
+  "LifeSpan": 2.6
+}

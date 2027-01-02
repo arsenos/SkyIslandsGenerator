@@ -92,6 +92,7 @@ public final class SocialService {
         protection = new IslandProtection(islandService.registry());
         Path dir = plugin.getDataDirectory();
         SocialStore.load(dir);
+        com.skyislands.progress.Founders.install(dir);   // draft 18
         try {
             GuestBook.load(dir);   // Pull #39
         } catch (java.io.IOException e) {
@@ -181,6 +182,7 @@ public final class SocialService {
             DailyReward.onJoin(player);
             Achievements.check(player);
             Afk.activity(player);
+            com.skyislands.progress.Founders.gold(player);
         } catch (RuntimeException e) {
             SocialStore.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Join extras failed for " + player.getUsername());
         }
@@ -258,6 +260,7 @@ public final class SocialService {
         }
         if (ticks % 30 == 0) SocialStore.savePlayers();   // play time once a minute
         Afk.tick(c);
+        com.skyislands.progress.Founders.tick(online);   // draft 18: active minutes
         // tips
         if (c.tipsEnabled && !online.isEmpty() && now - lastTipAt >= c.tipMinutes * 60_000L) {
             lastTipAt = now;

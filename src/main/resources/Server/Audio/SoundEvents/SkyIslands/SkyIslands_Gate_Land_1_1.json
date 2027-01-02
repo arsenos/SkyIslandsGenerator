@@ -1,0 +1,22 @@
+{
+  "AudioCategory": "AudioCat_SFX",
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/SkyIslands/Gate_Land_1_1.ogg"
+      ],
+      "RandomSettings": {
+        "MinPitch": 0,
+        "MaxPitch": 0,
+        "MinVolume": 0
+      },
+      "StartDelay": 0,
+      "Volume": 0
+    }
+  ],
+  "Volume": 0,
+  "MaxDistance": 40,
+  "StartAttenuationDistance": 12,
+  "PreventSoundInterruption": true,
+  "MaxInstance": 3
+}

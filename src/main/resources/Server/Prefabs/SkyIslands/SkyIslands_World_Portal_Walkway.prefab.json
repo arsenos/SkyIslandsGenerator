@@ -1,0 +1,10737 @@
+{
+ "version": 8,
+ "blockIdVersion": 11,
+ "anchorX": 0,
+ "anchorY": 0,
+ "anchorZ": 0,
+ "blocks": [
+  {
+   "x": -3,
+   "y": -15,
+   "z": 17,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 17,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 20,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 20,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 24,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 24,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 28,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 28,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 31,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 31,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 32,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 32,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 33,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 33,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 34,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 34,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 36,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 36,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 37,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 37,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 38,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 38,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 39,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 39,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 41,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 41,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 42,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 42,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 43,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 43,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 44,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 44,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 45,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 45,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 46,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 46,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 47,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 47,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 47,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 47,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 47,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 47,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 47,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 47,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 47,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 48,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -15,
+   "z": 48,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -15,
+   "z": 48,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -15,
+   "z": 48,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -15,
+   "z": 48,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -15,
+   "z": 48,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -15,
+   "z": 48,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -15,
+   "z": 48,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 48,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 45,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 45,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 46,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 46,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 46,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 46,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 46,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 46,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 46,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 46,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 46,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 47,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -14,
+   "z": 47,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -14,
+   "z": 47,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -14,
+   "z": 47,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -14,
+   "z": 47,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -14,
+   "z": 47,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -14,
+   "z": 47,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -14,
+   "z": 47,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 47,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -14,
+   "z": 48,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -14,
+   "z": 48,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 36,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 36,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 37,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 37,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 38,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 38,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 39,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 39,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 41,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 41,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 42,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 42,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 43,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 43,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 45,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 45,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 45,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 45,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 45,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 45,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 45,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 45,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 45,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 46,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -13,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -13,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -13,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -13,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -13,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -13,
+   "z": 46,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 46,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -13,
+   "z": 48,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 4,
+   "y": -13,
+   "z": 48,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 36,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 36,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 37,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 37,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 38,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 38,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 39,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 39,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 41,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 41,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 42,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 42,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 44,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 44,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 44,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 44,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 44,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 44,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 44,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 44,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 44,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -12,
+   "z": 45,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -12,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -12,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -12,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -12,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -12,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -12,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -12,
+   "z": 45,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -12,
+   "z": 45,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 36,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 36,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 37,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 37,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 38,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 38,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 39,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 39,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 41,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 41,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 43,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 43,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 43,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 43,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 43,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 43,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 43,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 43,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 43,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 44,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -11,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -11,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -11,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -11,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -11,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -11,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -11,
+   "z": 44,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 44,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -11,
+   "z": 45,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -11,
+   "z": 45,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 36,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 36,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 37,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 37,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 42,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 42,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 42,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 42,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 42,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 42,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 42,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 42,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 42,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 43,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -10,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -10,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -10,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -10,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -10,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -10,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -10,
+   "z": 43,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 43,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -10,
+   "z": 45,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 4,
+   "y": -10,
+   "z": 45,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 36,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 36,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 38,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 38,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 38,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 38,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 38,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 38,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 38,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 38,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 38,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 39,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 39,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 39,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 39,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 39,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 39,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 39,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 39,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 39,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 40,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 40,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 40,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 40,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 40,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 40,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 40,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 40,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 40,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 41,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 41,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 41,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 41,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 41,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 41,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 41,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 41,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 41,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -9,
+   "z": 42,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -9,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -9,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -9,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -9,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -9,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -9,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -9,
+   "z": 42,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -9,
+   "z": 42,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -8,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -8,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -8,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -8,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -8,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -8,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -8,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -8,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -8,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -8,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -8,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -8,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -8,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -8,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -8,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -8,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -8,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -8,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -8,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -8,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -8,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -8,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -8,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -8,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -8,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -8,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -8,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -8,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -8,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -8,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -8,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -8,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -8,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -8,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -8,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -8,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -8,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -8,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -8,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -8,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -8,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -8,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -8,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -8,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -8,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -8,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -8,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -8,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -8,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -8,
+   "z": 37,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 37,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -8,
+   "z": 37,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -8,
+   "z": 37,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -8,
+   "z": 37,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -8,
+   "z": 37,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -8,
+   "z": 37,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 37,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -8,
+   "z": 37,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -8,
+   "z": 38,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -8,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -8,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -8,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -8,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -8,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 38,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -8,
+   "z": 38,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -8,
+   "z": 39,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -8,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -8,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -8,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -8,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -8,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 39,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -8,
+   "z": 39,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -8,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -8,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -8,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -8,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -8,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -8,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 40,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -8,
+   "z": 40,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -8,
+   "z": 41,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -8,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -8,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -8,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -8,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -8,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -8,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -8,
+   "z": 41,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -8,
+   "z": 41,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -7,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -7,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -7,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -7,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -7,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -7,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -7,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -7,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -7,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -7,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -7,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -7,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -7,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -7,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -7,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -7,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -7,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -7,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -7,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -7,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -7,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -7,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -7,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -7,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -7,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -7,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -7,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -7,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -7,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -7,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -7,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -7,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -7,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -7,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -7,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -7,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -7,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -7,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -7,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -7,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -7,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -7,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -7,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -7,
+   "z": 34,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -7,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -7,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -7,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -7,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -7,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -7,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -7,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -7,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -7,
+   "z": 36,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -7,
+   "z": 36,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -7,
+   "z": 36,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -7,
+   "z": 36,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -7,
+   "z": 36,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -7,
+   "z": 36,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -7,
+   "z": 36,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": 36,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -7,
+   "z": 36,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -7,
+   "z": 37,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -7,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -7,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -7,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -7,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -7,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -7,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": 37,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -7,
+   "z": 37,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -7,
+   "z": 39,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -7,
+   "z": 39,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -6,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -6,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -6,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -6,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -6,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -6,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -6,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -6,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -6,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -6,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -6,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -6,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -6,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -6,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -6,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -6,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -6,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -6,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -6,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -6,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -6,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -6,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -6,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -6,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -6,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -6,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -6,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -6,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -6,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -6,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -6,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -6,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -6,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -6,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -6,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -6,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -6,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -6,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -6,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -6,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -6,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -6,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -6,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -6,
+   "z": 33,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -6,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -6,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -6,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -6,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -6,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -6,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -6,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -6,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -6,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -6,
+   "z": 35,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -6,
+   "z": 35,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -6,
+   "z": 35,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -6,
+   "z": 35,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -6,
+   "z": 35,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -6,
+   "z": 35,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -6,
+   "z": 35,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -6,
+   "z": 35,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -6,
+   "z": 35,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -6,
+   "z": 36,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -6,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -6,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -6,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -6,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -6,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -6,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -6,
+   "z": 36,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -6,
+   "z": 36,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -6,
+   "z": 39,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 4,
+   "y": -6,
+   "z": 39,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -3,
+   "y": -5,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -5,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -5,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -5,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -5,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -5,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -5,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -5,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -5,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -5,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -5,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -5,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -5,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -5,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -5,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -5,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -5,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -5,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -5,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -5,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -5,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -5,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -5,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -5,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -5,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -5,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -5,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -5,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -5,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -5,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -5,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -5,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -5,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -5,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -5,
+   "z": 32,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -5,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -5,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -5,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -5,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -5,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -5,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -5,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -5,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -5,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -5,
+   "z": 34,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -5,
+   "z": 34,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -5,
+   "z": 34,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -5,
+   "z": 34,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -5,
+   "z": 34,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -5,
+   "z": 34,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -5,
+   "z": 34,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -5,
+   "z": 34,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -5,
+   "z": 34,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -5,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -5,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -5,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -5,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -5,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -5,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -5,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -5,
+   "z": 35,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -5,
+   "z": 35,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -4,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -4,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -4,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -4,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -4,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -4,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -4,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -4,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -4,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -4,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -4,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -4,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -4,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -4,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -4,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -4,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -4,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -4,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -3,
+   "y": -4,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -4,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -4,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -4,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -4,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -4,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -4,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -4,
+   "z": 31,
+   "name": "Rock_Runic_Blue_Brick"
+  },
+  {
+   "x": -4,
+   "y": -4,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -4,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -4,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -4,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -4,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -4,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -4,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -4,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -4,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -4,
+   "z": 33,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -4,
+   "z": 33,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -4,
+   "z": 33,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -4,
+   "z": 33,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -4,
+   "z": 33,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -4,
+   "z": 33,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -4,
+   "z": 33,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -4,
+   "z": 33,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -4,
+   "z": 33,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -4,
+   "z": 34,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -4,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -4,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -4,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -4,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -4,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -4,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -4,
+   "z": 34,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -4,
+   "z": 34,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -3,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -3,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -3,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -3,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -3,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -3,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -3,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -3,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -3,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -3,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -3,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -3,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -3,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -3,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -3,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -3,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -3,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -3,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -3,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -3,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -3,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -3,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -3,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -3,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -3,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -3,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -3,
+   "z": 32,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -3,
+   "z": 32,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -3,
+   "z": 32,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -3,
+   "z": 32,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -3,
+   "z": 32,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -3,
+   "z": 32,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -3,
+   "z": 32,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -3,
+   "z": 32,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -3,
+   "z": 32,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -3,
+   "z": 33,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -3,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -3,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -3,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -3,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -3,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -3,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -3,
+   "z": 33,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -3,
+   "z": 33,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -3,
+   "z": 34,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -3,
+   "z": 34,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -2,
+   "z": 17,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -2,
+   "z": 17,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -2,
+   "z": 20,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -2,
+   "z": 20,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -2,
+   "z": 24,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -2,
+   "z": 24,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -2,
+   "z": 28,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -2,
+   "z": 28,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -2,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -2,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": -2,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": -2,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": -2,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": -2,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": -2,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": -2,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": -2,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -2,
+   "z": 31,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -2,
+   "z": 31,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -2,
+   "z": 31,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -2,
+   "z": 31,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -2,
+   "z": 31,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -2,
+   "z": 31,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -2,
+   "z": 31,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -2,
+   "z": 31,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -2,
+   "z": 31,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -2,
+   "z": 32,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -2,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -2,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -2,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -2,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -2,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -2,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -2,
+   "z": 32,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -2,
+   "z": 32,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": -2,
+   "z": 34,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 4,
+   "y": -2,
+   "z": 34,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 17,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 17,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -1,
+   "z": 17,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -1,
+   "z": 17,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -1,
+   "z": 17,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -1,
+   "z": 17,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -1,
+   "z": 17,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 17,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 17,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 18,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 18,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -1,
+   "z": 18,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -1,
+   "z": 18,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -1,
+   "z": 18,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -1,
+   "z": 18,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -1,
+   "z": 18,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 18,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 18,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 19,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 19,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -1,
+   "z": 19,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -1,
+   "z": 19,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -1,
+   "z": 19,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -1,
+   "z": 19,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -1,
+   "z": 19,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 19,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 19,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 20,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 20,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -1,
+   "z": 20,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -1,
+   "z": 20,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -1,
+   "z": 20,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -1,
+   "z": 20,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -1,
+   "z": 20,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 20,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 20,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 21,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 21,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -1,
+   "z": 21,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -1,
+   "z": 21,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -1,
+   "z": 21,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -1,
+   "z": 21,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -1,
+   "z": 21,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 21,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 21,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 22,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 22,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 22,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 22,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 23,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 23,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 23,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 23,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 24,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 24,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 24,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 24,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 25,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 25,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -1,
+   "z": 25,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -1,
+   "z": 25,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -1,
+   "z": 25,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -1,
+   "z": 25,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -1,
+   "z": 25,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 25,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 25,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 26,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 26,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 26,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 26,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 27,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 27,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 27,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 27,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 28,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 28,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 28,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 28,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 29,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 29,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -1,
+   "z": 29,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -1,
+   "z": 29,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -1,
+   "z": 29,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -1,
+   "z": 29,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -1,
+   "z": 29,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 29,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 29,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 30,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 30,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": -1,
+   "z": 30,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": -1,
+   "z": 30,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": -1,
+   "z": 30,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": -1,
+   "z": 30,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": -1,
+   "z": 30,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 30,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 30,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": -1,
+   "z": 31,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": -1,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": -1,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": -1,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": -1,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": -1,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": -1,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": -1,
+   "z": 31,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": -1,
+   "z": 31,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 17,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 17,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 17,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 18,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 18,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 18,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 18,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 18,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 18,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 18,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 18,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 18,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 19,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 19,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 19,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 19,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 19,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 19,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 19,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 19,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 19,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 20,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 20,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 20,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 21,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 21,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 21,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 21,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 21,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 21,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 21,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 21,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 21,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 22,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 22,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 22,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 22,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 22,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 22,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 22,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 22,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 22,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 23,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 23,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 23,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 23,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 23,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 23,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 23,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 23,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 23,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 24,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 24,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 24,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 24,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 24,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 24,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 24,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 24,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 25,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 25,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 25,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 25,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 25,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 25,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 25,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 25,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 25,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 26,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 26,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 26,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 26,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 26,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 26,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 26,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 26,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 26,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 27,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 27,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 27,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 27,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 27,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 27,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 27,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 27,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 27,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 28,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 28,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 28,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 28,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 28,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 28,
+   "name": "Mcw_Windows_Clean_Glass_Block"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 28,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 28,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 29,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 29,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 29,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 29,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 29,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 29,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 29,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 29,
+   "name": "Rock_Marble_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 29,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 30,
+   "name": "Rock_Marble_Brick_Stairs"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 30,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 1,
+   "z": 17,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 17,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 1,
+   "z": 21,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 21,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 1,
+   "z": 25,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 25,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 1,
+   "z": 29,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 29,
+   "name": "Rock_Gold_Brick_Smooth"
+  },
+  {
+   "x": -4,
+   "y": 2,
+   "z": 17,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "z": 17,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -4,
+   "y": 2,
+   "z": 21,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "z": 21,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -4,
+   "y": 2,
+   "z": 25,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "z": 25,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -4,
+   "y": 2,
+   "z": 29,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "z": 29,
+   "name": "Furniture_Temple_Light_Lantern"
+  }
+ ]
+}

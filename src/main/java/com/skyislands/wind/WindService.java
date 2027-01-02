@@ -24,6 +24,9 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.IslandService;
 import com.skyislands.grid.IslandPlot;
+import com.skyislands.hub.Spots;
+import com.skyislands.worldgen.IslandShaper;
+import com.skyislands.worldgen.ShaperCache;
 import org.joml.Vector3d;
 
 import javax.annotation.Nonnull;
@@ -47,7 +50,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /**
- * Invisible wind lanes between neighbouring islands that push gliding players along, plus the
+ * The two layers of wind corridors over the island world (Pull #60, {@link WindField}), which push gliding players only, plus the
  * storm effects (sideways gusts on airborne players, lightning near players) that SkyEvents turns
  * on during a storm. One daemon ticker; every entity change runs on the world thread. Settings in
  * wind.json.
@@ -55,21 +58,18 @@ import java.util.logging.Level;
 public final class WindService {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
-    private static final long TICK_MS = 250L;
-    private static final long LANE_REBUILD_MS = 30_000L;
-
-    private record Lane(double ax, double ay, double az, double by, double dx, double dz, double len) {
-        double yAt(double t) {
-            return ay + (by - ay) * (t / len);
-        }
-    }
+    private static final long TICK_MS = 125L;
+    private static final double TICK = TICK_MS / 1000.0;
+    /** The storm was tuned for four pushes a second, and where somebody is going is measured that often too. */
+    private static final int SLOW = 2;
+    private static final long RISING_MS = 30_000L;
 
     private static final class WorldState {
-        volatile List<Lane> lanes = List.of();
-        long lanesBuiltAt;
+        volatile List<WindField.Rising> rising = List.of();
+        long risingAt;
         long tick;
         long nextLightningAt;
-        final Map<UUID, double[]> lastPos = new ConcurrentHashMap<>(); // x, y, z, millis
+        final Map<UUID, double[]> lastPos = new ConcurrentHashMap<>(); // x, y, z, millis, speed x, y, z
     }
 
     private static Path configFile;
@@ -97,8 +97,8 @@ public final class WindService {
             return t;
         });
         scheduler.scheduleWithFixedDelay(WindService::tick, 3_000L, TICK_MS, TimeUnit.MILLISECONDS);
-        LOG.at(Level.INFO).log("[SkyIslands] Wind lanes " + (config.enabled ? "enabled" : "disabled")
-                + " (strength " + config.strength + ", width " + config.width + ").");
+        LOG.at(Level.INFO).log("[SkyIslands] Wind corridors " + (config.enabled ? "enabled" : "disabled")
+                + " (" + config.speed + " blocks a second).");
     }
 
     public static void stop() {
@@ -167,12 +167,13 @@ public final class WindService {
     private static void tickWorld(World world, WorldState ws, Config c, boolean storm) {
         long now = System.currentTimeMillis();
         ws.tick++;
-        if (c.enabled && now - ws.lanesBuiltAt > LANE_REBUILD_MS) {
-            ws.lanes = buildLanes(c);
-            ws.lanesBuiltAt = now;
+        if (c.enabled && now - ws.risingAt > RISING_MS) {   // the lobby or the market may have moved
+            ws.rising = rising(world, c);
+            ws.risingAt = now;
         }
+        boolean slow = ws.tick % SLOW == 0;
         Store<EntityStore> store = world.getEntityStore().getStore();
-        boolean showParticles = c.enabled && c.showParticles && ws.tick % 4 == 0;
+        boolean showParticles = c.enabled && c.showParticles && ws.tick % 8 == 0;
         Set<UUID> seen = new HashSet<>();
         List<PlayerRef> players = new ArrayList<>(world.getPlayerRefs());
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
@@ -189,19 +190,16 @@ public final class WindService {
             }
             if (ref == null || !ref.isValid() || pos == null) continue;
             seen.add(id);
-            double[] last = ws.lastPos.put(id, new double[]{pos.x, pos.y, pos.z, now});
-            double vx = 0, vz = 0;
-            if (last != null) {
-                double dt = (now - last[3]) / 1000.0;
-                if (dt > 0.05 && dt < 2.0) {
-                    vx = (pos.x - last[0]) / dt;
-                    vz = (pos.z - last[2]) / dt;
+            double[] last = ws.lastPos.get(id);
+            if (last == null || slow) {
+                double[] next = {pos.x, pos.y, pos.z, now, 0, 0, 0};
+                double dt = last == null ? 0 : (now - last[3]) / 1000.0;
+                if (dt > 0.05 && dt < 2.0 && Math.hypot(pos.x - last[0], pos.z - last[2]) / dt <= Math.max(120, c.speed * 1.5)) {   // faster = a teleport
+                    for (int i = 0; i < 3; i++) next[4 + i] = (next[i] - last[i]) / dt;
                 }
-                if (Math.hypot(vx, vz) > 120) { // teleport
-                    vx = 0;
-                    vz = 0;
-                }
+                ws.lastPos.put(id, last = next);
             }
+            double vx = last[4], vz = last[6];
             MovementStatesComponent msc = store.getComponent(ref, MovementStatesComponent.getComponentType());
             MovementStates ms = msc == null ? null : msc.getMovementStates();
             boolean gliding = ms != null && ms.gliding;
@@ -210,14 +208,18 @@ public final class WindService {
 
             double addX = 0, addY = 0, addZ = 0;
             if (c.enabled && gliding) {
-                double[] push = lanePush(ws.lanes, c, pos, vx, vz);
-                if (push != null) {
+                double[] v = {last[4], last[5], last[6]};
+                WindField.Force f = c.force();
+                WindField.Wind wind = WindField.at(pos.x, pos.y, pos.z);
+                if (wind != null) {
+                    double[] push = WindField.push(wind, f, v, TICK);
                     addX += push[0];
                     addY += push[1];
                     addZ += push[2];
                 }
+                for (WindField.Rising r : ws.rising) addY += WindField.lift(r, f, pos.x, pos.y, pos.z, v[1], TICK);
             }
-            if (storm && airborne) {
+            if (storm && slow && airborne) {
                 double gust = 0.6 + 0.8 * (0.5 + 0.5 * Math.sin(now / 1300.0 + id.hashCode()));
                 double along = vx * stormDirX + vz * stormDirZ;
                 if (along < c.stormMaxSpeed) {
@@ -230,7 +232,7 @@ public final class WindService {
                 Velocity vel = store.getComponent(ref, Velocity.getComponentType());
                 if (vel != null) vel.addInstruction(new Vector3d(addX, addY, addZ), null, ChangeVelocityType.Add);
             }
-            if (showParticles) showLanes(ws.lanes, c, pos, ref, store, rnd);
+            if (showParticles) show(ws.rising, c, pos, ref, store, rnd);
         }
         ws.lastPos.keySet().retainAll(seen);
 
@@ -241,118 +243,83 @@ public final class WindService {
         }
     }
 
-    /** Velocity to add for a gliding player inside a lane and heading along it, or null. */
-    @Nullable
-    private static double[] lanePush(List<Lane> lanes, Config c, Vector3d pos, double vx, double vz) {
-        double speed = Math.hypot(vx, vz);
-        if (speed < 1.5) return null;
-        double half = c.width / 2.0;
-        Lane best = null;
-        double bestCos = c.minAlignment;
-        int bestSign = 1;
-        for (Lane l : lanes) {
-            double rx = pos.x - l.ax(), rz = pos.z - l.az();
-            double t = rx * l.dx() + rz * l.dz();
-            if (t < 0 || t > l.len()) continue;
-            double lat = Math.abs(rx * -l.dz() + rz * l.dx());
-            if (lat > half) continue;
-            double ly = l.yAt(t);
-            if (pos.y < ly - c.bandBelow || pos.y > ly + c.bandAbove) continue;
-            double cos = (vx * l.dx() + vz * l.dz()) / speed;
-            if (Math.abs(cos) > bestCos) {
-                bestCos = Math.abs(cos);
-                best = l;
-                bestSign = cos >= 0 ? 1 : -1;
-            }
-        }
-        if (best == null) return null;
-        double along = speed * bestCos;
-        if (along >= c.maxSpeed) return new double[]{0, c.lift, 0};
-        double k = Math.min(c.strength, c.maxSpeed - along);
-        return new double[]{best.dx() * bestSign * k, c.lift, best.dz() * bestSign * k};
-    }
-
-    private static void showLanes(List<Lane> lanes, Config c, Vector3d pos, Ref<EntityStore> viewer,
-                                  Store<EntityStore> store, ThreadLocalRandom rnd) {
+    /** Streaks of wind around a player in a corridor or up to 40 below one, and in the rising winds nearby. Only they see them. */
+    private static void show(List<WindField.Rising> rising, Config c, Vector3d pos, Ref<EntityStore> viewer, Store<EntityStore> store, ThreadLocalRandom rnd) {
         List<Ref<EntityStore>> to = List.of(viewer);
-        double half = c.width / 2.0;
-        for (Lane l : lanes) {
-            double rx = pos.x - l.ax(), rz = pos.z - l.az();
-            double t = rx * l.dx() + rz * l.dz();
-            if (t < -30 || t > l.len() + 30) continue;
-            double lat = Math.abs(rx * -l.dz() + rz * l.dx());
-            if (lat > 40) continue;
-            double ly = l.yAt(Math.max(0, Math.min(l.len(), t)));
-            if (Math.abs(pos.y - ly) > 45) continue;
-            float yaw = (float) Math.atan2(-l.dx(), -l.dz());
-            for (int i = 0; i < c.particlesPerLane; i++) {
-                double pt = Math.max(0, Math.min(l.len(), t + rnd.nextDouble(-26, 26)));
-                double off = rnd.nextDouble(-half, half);
-                double x = l.ax() + l.dx() * pt - l.dz() * off;
-                double z = l.az() + l.dz() * pt + l.dx() * off;
-                double y = l.yAt(pt) + rnd.nextDouble(-3, 3);
-                try {
-                    ParticleUtil.spawnParticleEffect(c.particle, x, y, z, yaw, 0f, 0f, null, to, store);
-                } catch (RuntimeException e) {
-                    return;
-                }
-            }
-        }
-    }
-
-    // ------------------------------------------------------------------ lanes
-
-    private static List<Lane> buildLanes(Config c) {
-        IslandService svc = service;
-        if (svc == null) return List.of();
-        List<IslandPlot> nodes = new ArrayList<>();
-        IslandPlot lobby = null;
         try {
-            for (IslandPlot p : svc.registry().allPlots()) {
-                if (p.isStarter()) {
-                    lobby = p;
-                    nodes.add(p);
-                } else if (p.built()) {
-                    nodes.add(p);
+            for (int i = 0; i < c.streaks; i++) {
+                double x = pos.x + rnd.nextDouble(-30, 30), y = Math.max(pos.y + rnd.nextDouble(-10, 14), WindField.LOW + 2), z = pos.z + rnd.nextDouble(-30, 30);
+                WindField.Wind w = y - pos.y > 40 ? null : WindField.at(x, y, z);
+                if (w != null) ParticleUtil.spawnParticleEffect(c.particle, x, y, z, (float) Math.atan2(-w.x(), -w.z()), 0f, 0f, null, to, store);
+            }
+            for (WindField.Rising r : rising) {
+                if (Math.hypot(pos.x - r.x(), pos.z - r.z()) > 90) continue;
+                for (int i = 0; i < c.streaks; i++) {
+                    double a = rnd.nextDouble(Math.PI * 2), far = r.radius() * Math.sqrt(rnd.nextDouble());
+                    double y = Math.clamp(pos.y + rnd.nextDouble(-12, 30), r.ground(), Math.max(r.ground(), WindField.LOW));
+                    ParticleUtil.spawnParticleEffect(c.particle, r.x() + Math.cos(a) * far, y, r.z() + Math.sin(a) * far, 0f, (float) (Math.PI / 2), 0f, null, to, store);
                 }
             }
         } catch (RuntimeException e) {
-            return List.of();
+            LOG.at(Level.FINE).withCause(e).log("[SkyIslands] Wind particle failed");
         }
-        Set<String> done = new HashSet<>();
-        List<Lane> out = new ArrayList<>();
-        double maxLen = Math.max(32, c.maxLaneLength);
-        for (IslandPlot a : nodes) {
-            List<IslandPlot> others = new ArrayList<>(nodes);
-            others.remove(a);
-            others.sort((p, q) -> Double.compare(dist(a, p), dist(a, q)));
-            int n = 0;
-            for (IslandPlot b : others) {
-                if (n >= Math.max(0, c.neighbours)) break;
-                if (dist(a, b) > maxLen) break;
-                addLane(out, done, a, b, c);
-                n++;
-            }
-            if (c.connectLobby && lobby != null && a != lobby && dist(a, lobby) <= maxLen) {
-                addLane(out, done, a, lobby, c);
+    }
+
+    // ------------------------------------------------------------------ rising winds
+
+    /** One at the lobby and one at the market, where they are now: a few blocks ahead of where people arrive. */
+    private static List<WindField.Rising> rising(World world, Config c) {
+        List<WindField.Rising> out = new ArrayList<>();
+        for (Spots.Kind k : new Spots.Kind[]{Spots.Kind.LOBBY, Spots.Kind.MARKET}) {
+            try {
+                Spots.Spot s = Spots.get(k);
+                double[] at;
+                double dx = 1, dz = 0;
+                if (s != null) {
+                    if (!s.world().equals(world.getName())) continue;
+                    at = s.at();
+                    Vector3d look = s.transform().getDirection();
+                    double l = Math.hypot(look.x, look.z);
+                    if (l > 1e-3) {
+                        dx = look.x / l;
+                        dz = look.z / l;
+                    }
+                } else {
+                    IslandPlot p = k == Spots.Kind.LOBBY ? Spots.lobby() : Spots.market();
+                    IslandShaper shape = p == null ? null : ShaperCache.ready(p);
+                    if (shape == null) continue;   // the next look finds it
+                    at = shape.spawnPoint();
+                }
+                out.add(new WindField.Rising(at[0] + dx * c.risingAhead, at[1], at[2] + dz * c.risingAhead, c.risingRadius));
+            } catch (RuntimeException e) {
+                LOG.at(Level.FINE).withCause(e).log("[SkyIslands] No rising wind at the " + k.id());
             }
         }
         return List.copyOf(out);
     }
 
-    private static double dist(IslandPlot a, IslandPlot b) {
-        return Math.hypot(a.centerWorldX() - b.centerWorldX(), a.centerWorldZ() - b.centerWorldZ());
+    // ------------------------------------------------------------------ for admins
+
+    /** /iadmin wind: the wind where an admin is, and how fast they go. World thread. */
+    @Nonnull
+    static String tell(@Nonnull PlayerRef p, @Nonnull World world) {
+        Vector3d pos = p.getTransform().getPosition();
+        WorldState ws = WORLDS.get(world.getName());
+        double[] last = ws == null ? null : ws.lastPos.get(p.getUuid());
+        long going = last == null ? 0 : Math.round(Math.sqrt(last[4] * last[4] + last[5] * last[5] + last[6] * last[6]));
+        String where = "You are at height " + (int) Math.floor(pos.y) + " and go " + going + " blocks a second. ";
+        if (!config.enabled) return where + "The wind is off.";
+        WindField.Wind w = IslandService.isSkyWorld(world) ? WindField.at(pos.x, pos.y, pos.z) : null;
+        if (w != null) return where + "The wind blows " + WindField.way(w) + ", up to " + Math.round(config.speed) + " blocks a second.";
+        if (ws != null) for (WindField.Rising r : ws.rising) if (r.share(pos.x, pos.y, pos.z) > 0) return where + "You are in a rising wind.";
+        return where + "No wind here. It blows from height " + WindField.LOW + " up.";
     }
 
-    private static void addLane(List<Lane> out, Set<String> done, IslandPlot a, IslandPlot b, Config c) {
-        String key = a.id().compareTo(b.id()) < 0 ? a.id() + "|" + b.id() : b.id() + "|" + a.id();
-        if (!done.add(key)) return;
-        double ax = a.centerWorldX() + 0.5, az = a.centerWorldZ() + 0.5;
-        double bx = b.centerWorldX() + 0.5, bz = b.centerWorldZ() + 0.5;
-        double len = Math.hypot(bx - ax, bz - az);
-        if (len < 1) return;
-        out.add(new Lane(ax, a.topElevationY() + c.heightOffset, az, b.topElevationY() + c.heightOffset,
-                (bx - ax) / len, (bz - az) / len, len));
+    /** /iadmin wind 110: how fast the corridors carry from now on. Saved. */
+    static void speed(double blocks) {
+        config.speed = Math.clamp(blocks, 20.0, 300.0);
+        config.gain = Math.max(20, config.speed / 4);   // full speed within about five seconds
+        config.save(configFile);
     }
 
     // ------------------------------------------------------------------ lightning
@@ -429,20 +396,16 @@ public final class WindService {
 
     static final class Config {
         boolean enabled = true;
-        double strength = 1.2;        // blocks/s added per tick (4 ticks/s) along the lane
-        double maxSpeed = 26.0;       // no more push once this fast along the lane (blocks/s)
-        double lift = 0.25;           // small upward push per tick while boosted
-        double width = 12.0;
-        double minAlignment = 0.7;    // cos of the max angle between heading and lane (~45 deg)
-        int neighbours = 2;
-        boolean connectLobby = true;
-        int maxLaneLength = 400;
-        double heightOffset = -2.0;   // lane centre line relative to the island tops
-        double bandBelow = 26.0;
-        double bandAbove = 12.0;
+        /** Pull #60: Sam picked a safe speed to start with, in place of 50 times the old one. */
+        volatile double speed = 100;      // blocks a second, in the direction of the corridor
+        volatile double gain = 25;        // how much faster each second
+        double lift = 8;                  // holds a level glide up, blocks a second each second
+        double rise = 14;                 // the rising winds at the lobby and the market
+        double risingRadius = 7;
+        double risingAhead = 24;          // blocks ahead of the arrival point
         boolean showParticles = true;
         String particle = "Wind";
-        int particlesPerLane = 2;
+        int streaks = 3;
         double stormStrength = 0.9;
         double stormMaxSpeed = 9.0;
         boolean lightningEnabled = true;
@@ -455,26 +418,25 @@ public final class WindService {
         int lightningMaxDist = 26;
         String thunderSound = "SFX_Global_Weather_Thunder";
 
+        WindField.Force force() {
+            return new WindField.Force(speed, gain, lift, rise);
+        }
+
         static Config load(Path file) {
             Config c = new Config();
             try {
                 if (Files.exists(file)) {
                     JsonObject r = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
                     c.enabled = b(r, "enabled", c.enabled);
-                    c.strength = d(r, "strength", c.strength);
-                    c.maxSpeed = d(r, "maxSpeed", c.maxSpeed);
-                    c.lift = d(r, "lift", c.lift);
-                    c.width = d(r, "width", c.width);
-                    c.minAlignment = d(r, "minAlignment", c.minAlignment);
-                    c.neighbours = (int) d(r, "neighbours", c.neighbours);
-                    c.connectLobby = b(r, "connectLobby", c.connectLobby);
-                    c.maxLaneLength = (int) d(r, "maxLaneLength", c.maxLaneLength);
-                    c.heightOffset = d(r, "heightOffset", c.heightOffset);
-                    c.bandBelow = d(r, "bandBelow", c.bandBelow);
-                    c.bandAbove = d(r, "bandAbove", c.bandAbove);
+                    c.speed = Math.clamp(d(r, "corridorSpeed", c.speed), 20.0, 300.0);   // the old lanes' settings are left out
+                    c.gain = Math.clamp(d(r, "corridorGain", c.gain), 1.0, 200.0);
+                    c.lift = Math.clamp(d(r, "corridorLift", c.lift), 0.0, 40.0);
+                    c.rise = Math.clamp(d(r, "risingSpeed", c.rise), 0.0, 40.0);
+                    c.risingRadius = Math.clamp(d(r, "risingRadius", c.risingRadius), 2.0, 40.0);
+                    c.risingAhead = Math.clamp(d(r, "risingAhead", c.risingAhead), -100.0, 100.0);
                     c.showParticles = b(r, "showParticles", c.showParticles);
                     c.particle = s(r, "particle", c.particle);
-                    c.particlesPerLane = (int) d(r, "particlesPerLane", c.particlesPerLane);
+                    c.streaks = Math.clamp((int) d(r, "streaks", c.streaks), 0, 12);
                     JsonElement se = r.get("storm");
                     JsonObject st = se != null && se.isJsonObject() ? se.getAsJsonObject() : new JsonObject();
                     c.stormStrength = d(st, "pushStrength", c.stormStrength);
@@ -499,20 +461,15 @@ public final class WindService {
         void save(Path file) {
             JsonObject r = new JsonObject();
             r.addProperty("enabled", enabled);
-            r.addProperty("strength", strength);
-            r.addProperty("maxSpeed", maxSpeed);
-            r.addProperty("lift", lift);
-            r.addProperty("width", width);
-            r.addProperty("minAlignment", minAlignment);
-            r.addProperty("neighbours", neighbours);
-            r.addProperty("connectLobby", connectLobby);
-            r.addProperty("maxLaneLength", maxLaneLength);
-            r.addProperty("heightOffset", heightOffset);
-            r.addProperty("bandBelow", bandBelow);
-            r.addProperty("bandAbove", bandAbove);
+            r.addProperty("corridorSpeed", speed);
+            r.addProperty("corridorGain", gain);
+            r.addProperty("corridorLift", lift);
+            r.addProperty("risingSpeed", rise);
+            r.addProperty("risingRadius", risingRadius);
+            r.addProperty("risingAhead", risingAhead);
             r.addProperty("showParticles", showParticles);
             r.addProperty("particle", particle);
-            r.addProperty("particlesPerLane", particlesPerLane);
+            r.addProperty("streaks", streaks);
             JsonObject st = new JsonObject();
             st.addProperty("pushStrength", stormStrength);
             st.addProperty("maxPushSpeed", stormMaxSpeed);

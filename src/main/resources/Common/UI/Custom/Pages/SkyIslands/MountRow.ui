@@ -1,0 +1,25 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// One mount in the mount menu. The green gear: it is out now. The gold star: the favorite.
+Group {
+  Anchor: (Height: 62);
+  Group #Plain { Anchor: (Left: 0, Right: 0, Top: 2, Height: 56); Background: (TexturePath: "ClockRow.png", HorizontalBorder: 14, VerticalBorder: 8); }
+  Group #Picked { Anchor: (Left: 0, Right: 0, Top: 2, Height: 56); Background: (TexturePath: "ClockRowSelected.png", HorizontalBorder: 14, VerticalBorder: 8); Visible: false; }
+
+  Button #Pick {
+    LayoutMode: Left;
+    Anchor: (Full: 0);
+    Padding: (Left: 18, Right: 14);
+    Style: (Hovered: (Background: #F6E3A8(0.10)), Pressed: (Background: #F6E3A8(0.18)), Sounds: $C.@ButtonSounds);
+    Group { Anchor: (Width: 36, Height: 36, Top: 12, Right: 10); Group #Online { Anchor: (Full: 0); Background: "GearOnline.png"; Visible: false; } Group #Away { Anchor: (Full: 0); Background: "GearAway.png"; } }
+    Group {
+      LayoutMode: Top;
+      FlexWeight: 1;
+      Padding: (Top: 7);
+      Label #Name { Anchor: (Height: 24); Style: (...$S.@RowLabel, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+      Label #Info { Anchor: (Height: 20); Style: (...$S.@HintLabel, FontSize: 14, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10); }
+    }
+    Group #Star { Anchor: (Width: 32, Height: 32, Top: 14); Background: "SignStar.png"; Visible: false; }
+  }
+}

@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.logging.Level;
 
 /**
- * Admin commands for the batch 12 lobby boards and landing circle (under /iadmin, so operators only):
+ * Admin commands for the batch 12 lobby boards (under /iadmin, so operators only):
  *
  * <pre>
  * /iadmin board list                         boards and where they stand
@@ -37,7 +37,9 @@ import java.util.logging.Level;
  * /iadmin board spawn &lt;board&gt;                a new copy of that board in front of you, facing you
  * /iadmin board delete &lt;board&gt;               takes down the nearest copy of that board (within 24 blocks)
  * /iadmin board defaults                     takes down the default boards here and puts them up again
- * /iadmin landing                            builds the landing circle at the lobby spawn again
+ * /iadmin board looks                        the board designs in the boards folder, and what is wrong with one
+ * /iadmin board save                         keeps the nearest board, as it stands, as the design for its height
+ * /iadmin board restyle                      reads the designs again and builds every board here with them
  * </pre>
  * Boards: welcome, rules, tutorial, commands, top.
  */
@@ -48,10 +50,9 @@ public final class BoardCommands {
     private BoardCommands() {
     }
 
-    /** Adds "board" and "landing" to /iadmin. */
+    /** Adds "board" to /iadmin. Landing lives in hub/SpotsPage: it sets the spot, builds nothing. */
     public static void addToAdmin(@Nonnull AbstractCommandCollection admin) {
         admin.addSubCommand(new Board());
-        admin.addSubCommand(new Landing());
     }
 
     static void say(CommandContext ctx, String text) {
@@ -98,6 +99,9 @@ public final class BoardCommands {
             addSubCommand(new Spawn());
             addSubCommand(new Delete());
             addSubCommand(new Defaults());
+            addSubCommand(new Looks());
+            addSubCommand(new Save());
+            addSubCommand(new Restyle());
         }
     }
 
@@ -424,23 +428,67 @@ public final class BoardCommands {
                 say(player, down + " default board(s) taken down" + (waiting > 0 ? " (" + waiting + " not loaded, left as they are)" : "")
                         + ". They go up again at their default spots within a few seconds. Boards you put up with spawn stay.");
             });
+            com.skyislands.hub.Spots.warnOldLobby(ctx);
         }
     }
 
-    static final class Landing extends CommandBase {
-        Landing() {
-            super("landing", "Build the landing circle at the lobby spawn again");
+    static final class Looks extends CommandBase {
+        Looks() {
+            super("looks", "The board designs in the boards folder, and what is wrong with one");
         }
 
         @Override
         protected void executeSync(@Nonnull CommandContext ctx) {
-            World w = IslandService.currentSkyWorld();
-            if (w == null) {
-                say(ctx, "The sky world isn't loaded.");
-                return;
-            }
-            LobbyBoards.clearLanding(w.getName());
-            say(ctx, "The landing circle at the lobby spawn will be built again within a few seconds (someone has to be near it).");
+            List<Integer> s = BoardPrefabs.sizes();
+            if (s.isEmpty()) say(ctx, "No board designs yet. Every board has the normal look.");
+            else for (int n : s) say(ctx, "Board design for " + n + " rows and more.");
+            for (String p : BoardPrefabs.problems()) say(ctx, "Left out: " + p);
+        }
+    }
+
+    static final class Save extends AbstractPlayerCommand {
+        Save() {
+            super("save", "Keep the nearest board, as it stands now, as the design for its height");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            world.execute(() -> {
+                Vector3d pos = player.getTransform().getPosition();
+                LobbyBoards.Placed best = null;
+                double bd = DELETE_RANGE;
+                for (LobbyBoards.Placed p : LobbyBoards.placedIn(world.getName())) {
+                    double d = Math.hypot(p.x + 0.5 - pos.x, p.z + 0.5 - pos.z);
+                    if (d <= bd) {
+                        bd = d;
+                        best = p;
+                    }
+                }
+                if (best == null) {
+                    say(player, "No board within " + (int) DELETE_RANGE + " blocks of you.");
+                    return;
+                }
+                String problem = LobbyBoards.saveDesign(world, best);
+                say(player, problem != null ? problem : "Kept as the design for " + best.height + " rows. /iadmin board restyle gives it to the other boards.");
+            });
+        }
+    }
+
+    static final class Restyle extends AbstractPlayerCommand {
+        Restyle() {
+            super("restyle", "Read the board designs again and build every board here with them");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            world.execute(() -> {
+                LobbyBoards.readDesigns();
+                int[] n = LobbyBoards.restyle(world);
+                say(player, n[0] + " board(s) built again.");
+                if (n[1] > 0) say(player, n[1] + " board(s) aren't loaded. Go near them and do it again.");
+            });
         }
     }
 }

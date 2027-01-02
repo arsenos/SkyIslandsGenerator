@@ -204,6 +204,33 @@ public class ChecklistTest {
         check("the merged list has the built-in and the in-game tests", merged.tests().size() == data.tests().size() + reread.tests().size());
         check("a built-in test cannot be removed here", !reread.remove(data.tests().get(0).id));
         check("an in-game test can be removed", reread.remove(mine.id) && reread.find(mine.id) == null);
+        // BUG-004: the bug menu's reports
+        ChecklistReport.Snapshot seen = new ChecklistReport.Snapshot();
+        seen.time = "2027-01-01 12:00:00";
+        seen.version = "test";
+        seen.world = "Sky";
+        seen.facing = "north (yaw 0, pitch 0)";
+        seen.recentErrors = List.of("12:00:00 WARNING [SkyIslands] a test error");
+        List<String> dbg = ChecklistReport.lines(seen);
+        ChecklistData.Test b1 = reread.startBug("u1", "Tomo", true, "Food_Bread", in.place, dbg, "t1");
+        ChecklistData.Test b2 = reread.startBug("u1", "Tomo", true, null, null, dbg, "t2");
+        check("a player has one report that isn't sent", b1.id.equals(b2.id) && b2.name.contains("t2") && b2.give == null);
+        check("somebody else has their own, and an admin a new one each time", !reread.startBug("u2", "Ana", true, null, null, dbg, "t").id.equals(b1.id)
+                && !reread.startBug("u1", "Tomo", false, null, null, dbg, "t").id.equals(b1.id));
+        ChecklistData.Test sent = reread.sentBug(b1.id, 12, "The door is gone " + "x".repeat(280), "A door", "");
+        check("a sent one has its number and short words", sent != null && sent.report == 12 && sent.name.startsWith("Bug #12: The door") && sent.name.length() <= CustomTests.MAX_NAME
+                && sent.expect.length() <= CustomTests.MAX_EXPECT && sent.category.equals(ChecklistData.BUG_GROUP));
+        check("it is sent once", reread.sentBug(b1.id, 13, "again", "", "") == null && reread.sentBug("own-none", 13, "again", "", "") == null);
+        String bugFile = Files.readString(ChecklistReport.writeAdded(dir, sent));
+        check("its file has the whole words, the snapshot and the errors", bugFile.contains("x".repeat(280)) && bugFile.contains("World: Sky") && bugFile.contains("Facing: north")
+                && bugFile.contains("a test error") && bugFile.contains("Staff report: #12"));
+        check("an X later keeps the snapshot", ChecklistReport.text(sent, s).contains("World: Sky"));
+        check("the menu shows the errors as a number", ChecklistReport.shortDebug(sent).endsWith("Mod errors: 1") && !ChecklistReport.shortDebug(sent).contains("The door"));
+        CustomTests bugsAgain = new CustomTests(custFile, data);
+        bugsAgain.load();
+        check("the number and the snapshot survive a restart", bugsAgain.find(b1.id).report == 12 && bugsAgain.find(b1.id).debug.contains("World: Sky"));
+        check("the list with bug reports is valid", ChecklistData.merged(data, bugsAgain.categories(), bugsAgain.tests()).inCategory(ChecklistData.BUG_GROUP).contains(bugsAgain.find(b1.id)));
+
         Files.writeString(custFile, "\0\0\0\0");
         CustomTests broken2 = new CustomTests(custFile, data);
         broken2.load();

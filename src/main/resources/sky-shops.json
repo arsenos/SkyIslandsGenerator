@@ -1,0 +1,103 @@
+{
+  "help": "The ten shops of the Sky Market. goods: item, how many, what a player pays (0 = not for sale), what the shop pays (0 = it does not buy it). A copy of this file in the mod's data folder wins: change it there, then /iadmin market reload.",
+  "coinsADay": 100,
+  "shops": [
+    {"id": "steam-kettle", "en": "The Steam Kettle", "fr": "La Bouilloire à vapeur", "lineEn": "Sit down for tea.", "lineFr": "Viens prendre un thé.", "icon": "Deco_Mug", "goods": [
+      ["Deco_Mug", 1, 12, 4],
+      ["Deco_Plate", 1, 10, 3],
+      ["Deco_Tankard", 1, 16, 5],
+      ["Food_Cheese", 2, 14, 5],
+      ["Food_Salad_Berry", 1, 16, 5],
+      ["Plant_Fruit_Berries_Red", 5, 0, 4],
+      ["Furniture_Ancient_Candle", 1, 20, 6]
+    ]},
+    {"id": "cloud-noodle", "en": "Cloud Noodle Bar", "fr": "Nouilles des nuages", "lineEn": "Hot food, open counter.", "lineFr": "Plats chauds, au comptoir.", "icon": "Food_Kebab_Vegetable", "goods": [
+      ["Food_Kebab_Vegetable", 2, 14, 5],
+      ["Food_Kebab_Mushroom", 2, 14, 5],
+      ["Food_Kebab_Meat", 2, 20, 7],
+      ["Food_Vegetable_Cooked", 2, 10, 3],
+      ["Food_Salad_Mushroom", 1, 16, 5],
+      ["Plant_Crop_Chilli_Item", 5, 0, 5],
+      ["Plant_Crop_Carrot_Item", 5, 0, 4]
+    ]},
+    {"id": "map-shop", "en": "Stargazer's Map Shop", "fr": "Cartes de l'astronome", "lineEn": "Maps and stars.", "lineFr": "Des cartes et des étoiles.", "icon": "Tool_Spyglass", "goods": [
+      ["Tool_Spyglass", 1, 120, 0],
+      ["Tool_Map", 1, 40, 0],
+      ["Deco_Map", 1, 30, 8],
+      ["Deco_Scroll", 1, 18, 5],
+      ["Deco_Inkwell", 1, 15, 5],
+      ["Deco_Book_Pile_Small", 1, 25, 8],
+      ["Deco_Lantern", 1, 30, 8]
+    ]},
+    {"id": "greenhouse", "en": "Moonpetal Greenhouse", "fr": "Serre Pétale de lune", "lineEn": "Flowers and young trees.", "lineFr": "Des fleurs et de jeunes arbres.", "icon": "Plant_Flower_Orchid_Purple", "goods": [
+      ["Plant_Flower_Orchid_Purple", 4, 16, 4],
+      ["Plant_Flower_Orchid_Cyan", 4, 16, 4],
+      ["Plant_Flower_Water_Purple", 4, 16, 4],
+      ["Plant_Flower_Tall_Purple", 4, 12, 3],
+      ["Plant_Sapling_Wisteria_Wild", 1, 60, 0],
+      ["Plant_Sapling_Crystal", 1, 150, 0],
+      ["Tool_Watering_Can", 1, 45, 0],
+      ["Tool_Fertilizer", 1, 8, 0]
+    ]},
+    {"id": "bakery", "en": "Skyloaf Bakery", "fr": "Boulangerie du ciel", "lineEn": "Fresh bread and pies.", "lineFr": "Du pain frais et des tartes.", "icon": "Food_Bread", "goods": [
+      ["Food_Bread", 3, 15, 5],
+      ["Food_Pie_Apple", 1, 22, 7],
+      ["Food_Pie_Pumpkin", 1, 22, 7],
+      ["Food_Pie_Meat", 1, 28, 9],
+      ["Food_Popcorn", 2, 12, 3],
+      ["Food_Candy_Cane", 2, 20, 0],
+      ["Food_Egg", 5, 0, 5],
+      ["Plant_Crop_Wheat_Item", 10, 0, 5]
+    ]},
+    {"id": "flying-catch", "en": "The Flying Catch", "fr": "La Pêche volante", "lineEn": "Grilled fish, and we buy yours.", "lineFr": "Du poisson grillé, et on achète le tien.", "icon": "Food_Fish_Grilled", "goods": [
+      ["Food_Fish_Grilled", 2, 16, 5],
+      ["Tool_Fishing_Trap", 1, 60, 15],
+      ["Tool_Trap_Bait", 4, 20, 5],
+      ["Deco_Starfish", 1, 18, 5],
+      ["Deco_Coral_Shell_Purple", 1, 24, 7],
+      ["Food_Fish_Raw", 3, 0, 5],
+      ["Fish_Salmon_Item", 1, 0, 6],
+      ["Fish_Lobster_Item", 1, 0, 10]
+    ]},
+    {"id": "forge", "en": "Gearwright's Forge", "fr": "Forge aux engrenages", "lineEn": "Tools and gears.", "lineFr": "Outils et engrenages.", "icon": "Tool_Pickaxe_Iron", "goods": [
+      ["Tool_Pickaxe_Iron", 1, 90, 0],
+      ["Tool_Hatchet_Iron", 1, 90, 0],
+      ["Tool_Shovel_Iron", 1, 70, 0],
+      ["Tool_Shears_Basic", 1, 35, 0],
+      ["Tool_Repair_Kit_Iron", 1, 60, 0],
+      ["Deco_Iron_Chains", 4, 20, 5],
+      ["Ingredient_Bar_Copper", 5, 0, 8],
+      ["Ingredient_Bar_Iron", 5, 0, 12]
+    ]},
+    {"id": "bottled-moon", "en": "The Bottled Moon", "fr": "La Lune en bouteille", "lineEn": "Potions, some of them silly.", "lineFr": "Des potions, dont des rigolotes.", "icon": "Potion_Morph_Frog", "goods": [
+      ["Potion_Health_Small", 1, 15, 0],
+      ["Potion_Regen_Stamina_Small", 1, 15, 0],
+      ["Potion_Antidote", 1, 18, 0],
+      ["Potion_Morph_Frog", 1, 60, 0],
+      ["Potion_Morph_Mouse", 1, 60, 0],
+      ["Potion_Morph_Pigeon", 1, 60, 0],
+      ["Potion_Morph_Dog", 1, 60, 0],
+      ["Rock_Crystal_Purple_Small", 2, 40, 10]
+    ]},
+    {"id": "gramophone", "en": "The Gramophone", "fr": "Le Gramophone", "lineEn": "Toys and party lights. Records come later.", "lineFr": "Jouets et lumières de fête. Les disques arrivent plus tard.", "icon": "Deco_Goblin_Plush", "goods": [
+      ["Deco_Goblin_Plush", 1, 120, 0],
+      ["Deco_Bat_Plush", 1, 120, 0],
+      ["Deco_Kweebec_Plush", 1, 120, 0],
+      ["Deco_Penguin_Plush", 1, 120, 0],
+      ["Deco_Halloween_Lights", 4, 40, 10],
+      ["Deco_Halloween_Pumpkin_Cute", 1, 40, 10],
+      ["Deco_Halloween_Pumpkin_Lamp_Orange", 1, 45, 12],
+      ["Furniture_Royal_Magic_Carpet", 1, 200, 0]
+    ]},
+    {"id": "quarter-hour", "en": "The Quarter Hour", "fr": "Le Quart d'heure", "lineEn": "Dinner with a view.", "lineFr": "Un souper avec vue.", "icon": "Food_Wildmeat_Cooked", "goods": [
+      ["Food_Wildmeat_Cooked", 2, 20, 7],
+      ["Food_Salad_Caesar", 1, 20, 7],
+      ["Food_Kebab_Fruit", 2, 16, 5],
+      ["Furniture_Tavern_Table", 1, 45, 12],
+      ["Furniture_Tavern_Chair", 1, 30, 8],
+      ["Furniture_Ancient_Candle", 2, 36, 0],
+      ["Plant_Crop_Corn_Item", 5, 0, 5],
+      ["Food_Beef_Raw", 3, 0, 6]
+    ]}
+  ]
+}

@@ -86,7 +86,7 @@ public class CommandsTest {
     }
 
     static final String NAMES = "i|island|market|mod|iadmin|islandadmin|lang|chat|en|fr|all|ic|title|achievements|stats|checklist"
-            + "|report|reports|unstuck|skip|createisland|welcome|rules|testlist";
+            + "|report|reports|unstuck|skip|createisland|welcome|rules|testlist|pad|mount|worldportal|autotest|dm|bug|friends";
 
     /** Every command the mod registers (SkyIslandsPlugin, ArrivalService, WelcomeService, ChecklistService). */
     static void roots() {
@@ -115,6 +115,7 @@ public class CommandsTest {
         root(new com.skyislands.arrival.SkipCommand());
         root(new com.skyislands.welcome.RulesCommand());
         root(new com.skyislands.checklist.ChecklistCommand(null, null, null, null));
+        root(new com.skyislands.mounts.MountCommand());
     }
 
     @SuppressWarnings("unchecked")
@@ -168,7 +169,7 @@ public class CommandsTest {
         for (String r : new String[]{"whatsnew.json", "discord-features.json", "commands.json", "lang/fr-ui.txt", "lang/fr-messages.txt"}) {
             files.add(Path.of("src/main/resources", r));
         }
-        Pattern mention = Pattern.compile("(?<![\\w/.<])/((?:" + NAMES + ")\\b(?: (?:<[^>]+>|\\[[^\\]]+\\]|[a-zA-Z]+(?:\\|[a-zA-Z]+)*|--\\w+=\\S+|\\d+))*)");
+        Pattern mention = Pattern.compile("(?<![\\w/.<])/((?:" + NAMES + ")\\b(?: (?:<[^>]+>|\\[[^\\]]+\\]|[a-zA-Z_]+(?:\\|[a-zA-Z_]+)*|--\\w+=\\S+|\\d+))*)");
         Pattern literal = Pattern.compile("\"((?:[^\"\\\\\\n]|\\\\.)*)\"");
         TreeSet<String> bad = new TreeSet<>();
         int seen = 0;
@@ -189,6 +190,12 @@ public class CommandsTest {
                     if (why != null) bad.add("/" + q.group(1) + " (" + f.getFileName() + "): " + why);
                 }
             }
+        }
+        // draft 22: what the automatic test types. "i zzz" and the like are wrong on purpose
+        Matcher run = Pattern.compile("\"run ([^\"]+)\"").matcher(Files.readString(Path.of("src/main/resources/testing-checklist.json")));
+        while (run.find()) {
+            String why = run.group(1).matches(".*\\b(zzz|xyz|banana|abc)\\b.*") ? null : problem(run.group(1));
+            if (why != null) bad.add("/" + run.group(1) + " (testing-checklist.json): " + why);
         }
         bad.forEach(b -> System.out.println("FAIL " + b));
         failures += bad.size();
@@ -233,5 +240,5 @@ public class CommandsTest {
     }
 
     /** Words that follow a command's name in our sentences. */
-    static final java.util.Set<String> PLAIN = java.util.Set.of("alone", "is", "opens", "or", "ou", "ouvre", "tout", "for", "est");
+    static final java.util.Set<String> PLAIN = java.util.Set.of("alone", "is", "opens", "or", "ou", "ouvre", "tout", "for", "est", "and", "et");
 }

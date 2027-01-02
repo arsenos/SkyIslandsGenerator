@@ -17,13 +17,13 @@ Sam's rules, Dec 25, 2026. They win over older notes.
 - **SET IN CEMENT (Sam, Dec 26, 2026): Showtime covers EVERY planned pull, one after the other.** About 10 items each; when one is live, start the next at once. No waiting for his test or a new "Showtime". On hold rows stay out.
 - **Order:** check in Hytale's files, then code, then build and test on the test copy (`C:\SkyIslandsTestRun`). Never code a guess about Hytale.
   Skip the full test copy only when a change is just words or colors. The build and the automatic tests still run.
-- **Showtime** (Sam, Dec 26, 2026; it was CMBBSR, MBBSR and PMBBSR, those names mean the same). He says "it's showtime!", "run Showtime" or "execute Showtime", and that is the go for the whole job. All steps, in this order: 1. read every Notion row of the pull in detail (title, text, pictures, comments), 2. code, 3. test on the test copy, 4. merge, 5. backup, 6. build, 7. swap, 8. restart, 9. check the log, update Notion and tell Sam to test on the live server.
+- **Showtime** (Sam, Dec 26, 2026; it was CMBBSR, MBBSR and PMBBSR, those names mean the same). He says "it's showtime!", "run Showtime" or "execute Showtime", and that is the go for the whole job. All steps, in this order: 1. read every item of the pull in the list in detail (title, text, pictures, notes), 2. code, 3. test on the test copy, 4. merge, 5. backup, 6. build, 7. swap, 8. restart, 9. check the log, update the list and tell Sam to test on the live server.
   If players are on, ask first.
 - **Players' texts** in English and French. Lists are menus, not chat text. Clockwork style for every visual (`CLAUDE.md`).
-- **In cement (Dec 26, 2026):** read every Notion row whole before coding and before Done: title, all text, pictures AND comments (`notion-get-comments`). One checklist line per wish.
+- **In cement (Dec 26, 2026):** read every item of the list whole before coding and before Done: title, all text, pictures AND notes. One checklist line per wish.
 - **In cement (Dec 26, 2026):** proposing something that can be seen = showing a drawing of it in the same answer, without being asked. Draw in a copy outside the repo.
 - **Each pull:** a full PR description in plain words, and a `/testlist` line per change.
-- **Twice per pull** (ready to test, on the server): update Notion. The Discord feature text (`discord-features.json`, English and French) goes out with the pull. Sam's list for the next pull is the rows under "Next pull" in the Notion To-do list, link and steps in CLAUDE.md ("read my list"). Never tick Sam's own test lines.
+- **Twice per pull** (ready to test, on the server): update the list. The Discord feature text (`discord-features.json`, English and French) goes out with the pull. The list is `D:\My Drive\SkyIslandsBridge\NEXT-PULL-LIST.md`, steps in CLAUDE.md ("read my list"). Never tick Sam's own test lines.
 - **Effort:** high; extra high on a second try at a fix.
 - **Questions:** pick a sensible default and say which. Ask only what is really Sam's call, one question at a time. Sam answers right in your session, not through another chat.
 - **Answers:** short, in simple full words, with a short recap (Sam forgets fast). "Whats up" = what is running, what waits on Sam, what's next.

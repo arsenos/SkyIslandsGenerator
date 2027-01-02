@@ -1,0 +1,17 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "SkyIslands_Mount_Clocksheet_Ghost_Wisp_Boost"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Clocksheet_Ghost_Hand_Boost"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Clocksheet_Ghost_Dot_Boost"
+    }
+  ],
+  "CullDistance": 96,
+  "BoundingRadius": 8,
+  "IsImportant": false,
+  "LifeSpan": 2.6
+}

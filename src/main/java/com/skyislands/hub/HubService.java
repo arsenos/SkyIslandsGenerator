@@ -62,7 +62,7 @@ public final class HubService {
 
     private static final HytaleLogger LOG = HytaleLogger.getLogger();
     public static final String TRADING_ID = "hub-trading";
-    static final String TRADING_NAME = "Market Island";
+    static final String TRADING_NAME = "Sky Market";
     private static final int TRADING_WIDTH = 200;
     /**
      * Centre-to-centre distance from the lobby. The lobby is 400 wide and the trading island 200, so
@@ -512,7 +512,7 @@ public final class HubService {
         if (trading != null) {
             Spots.Spot moved = Spots.get(Spots.Kind.MARKET);
             String how = fr ? com.skyislands.command.FrenchCommands.in("Tape /i market").replace("marche", "marché") : "Type /i market";
-            out.add(new com.skyislands.lobby.BoardArt.Row("M", fr ? "Île du marché" : "Market Island", trading.built() ? how : fr ? "en construction" : "being built",
+            out.add(new com.skyislands.lobby.BoardArt.Row("M", fr ? "Marché du ciel" : "Sky Market", trading.built() ? how : fr ? "en construction" : "being built",
                     distance(from[0], from[2], moved == null ? trading.centerWorldX() : moved.x(), moved == null ? trading.centerWorldZ() : moved.z(), fr)));
         }
         int gates = 0;
@@ -714,7 +714,7 @@ public final class HubService {
         m.appendTail(sb);
         return sb.toString()
                 .replace("~ Sky Waypoints ~", "~ Repères du ciel ~")
-                .replaceFirst("^Market Island:", "Île du marché :")
+                .replaceFirst("^Sky Market:", "Marché du ciel :")
                 .replace("  (being built)", "  (en construction)")
                 .replaceFirst("^" + java.util.regex.Pattern.quote("Survival Gate"), "Portail de survie")
                 .replace("(found by ", "(trouvé par ")
@@ -752,7 +752,7 @@ public final class HubService {
         IslandPlot trading = tradingPlot();
         if (trading != null) {
             Spots.Spot moved = Spots.get(Spots.Kind.MARKET);
-            out.add("Market Island: " + where(from, moved == null ? trading.centerWorldX() : moved.x(), moved == null ? trading.centerWorldZ() : moved.z())
+            out.add("Sky Market: " + where(from, moved == null ? trading.centerWorldX() : moved.x(), moved == null ? trading.centerWorldZ() : moved.z())
                     + (trading.built() ? "  (/i market)" : "  (being built)"));
         }
         int gates = 0;
@@ -804,7 +804,7 @@ public final class HubService {
         private final IslandService svc;
 
         Trade(IslandService svc) {
-            super("market", "Go to the market island near the lobby");
+            super("market", "Go to the Sky Market near the lobby");
             setPermissionGroup(GameMode.Adventure);
             this.svc = svc;
         }
@@ -815,7 +815,7 @@ public final class HubService {
             if (Spots.send(Spots.Kind.MARKET, player)) return;   // Pull #31: where an admin put it
             IslandPlot p = tradingPlot();
             if (p == null || !p.built()) {
-                say(ctx, "The market island is still being built. Try again in a minute.");
+                say(ctx, "The Sky Market is still being built. Try again in a minute.");
                 return;
             }
             World target = IslandService.skyWorldFor(player);
@@ -870,6 +870,7 @@ public final class HubService {
                     save();
                     linesAt = 0;
                     say(ctx, "Market and waypoint board will be rebuilt when a player is near them.");
+                    Spots.warnOldLobby(ctx);
                 }
                 case "refresh" -> {
                     linesAt = 0;

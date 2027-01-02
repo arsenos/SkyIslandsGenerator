@@ -1,0 +1,61 @@
+{
+ "Model": "NPC/SkyIslands/Portal/Portal_Goblin_Fish2.blockymodel",
+ "Texture": "NPC/SkyIslands/Portal/Portal_Goblin_Fish2.png",
+ "EyeHeight": 0.1,
+ "HitBox": {
+  "Max": {
+   "X": 2.4444,
+   "Y": 2.4444,
+   "Z": 2.4444
+  },
+  "Min": {
+   "X": -2.4444,
+   "Y": -5.1111,
+   "Z": -2.4444
+  }
+ },
+ "MinScale": 0.9,
+ "MaxScale": 0.9,
+ "AnimationSets": {
+  "Idle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Fish2.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Walk": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Fish2.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fall": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Fish2.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "FlyIdle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Fish2.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fly": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Portal/Portal_Goblin_Fish2.blockyanim",
+     "Looping": true
+    }
+   ]
+  }
+ }
+}

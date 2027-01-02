@@ -34,6 +34,6 @@ public final class Loudness {
      * beside Hytale's in-game music, not below it: that one is at -14 dB.
      */
     static float volume(float normal, int percent) {
-        return normal * of(percent) / 100f;
+        return normal * Math.clamp(percent, LOWEST, HIGHEST) / 100f;   // Pull #60: also between the steps of the slider, for a fade
     }
 }

@@ -1,0 +1,71 @@
+$C = "../../Common.ui";
+$S = "SkyStyle.ui";
+
+// The mount menu (mounts/MountsPage): the 6 mounts on the left, the picked one on the right with its numbers, or how to fly it.
+$C.@PageOverlay {}
+
+Group #Frame {
+  Anchor: (Width: 1160, Height: 760);
+  $S.@Frame {}
+
+  Group #Panel {
+    LayoutMode: Top;
+    Anchor: (Full: 0);
+    Padding: (Left: 34, Right: 34, Top: 90, Bottom: 30);
+
+    Label #PageTitle { Anchor: (Height: 34); Text: "Your mounts"; Style: $S.@TitleLabel; }
+    $S.@GearRule { @Anchor = (Bottom: 6); }
+    Label #Hint { Anchor: (Height: 26, Bottom: 6); Style: (...$S.@HintLabel, HorizontalAlignment: Center); }
+
+    Group {
+      LayoutMode: Left;
+      FlexWeight: 1;
+
+      Group #Rows { LayoutMode: Top; Anchor: (Width: 420, Right: 20); }
+
+      Group {
+        FlexWeight: 1;
+        Group { Anchor: (Full: 0); Background: (TexturePath: "ClockBox.png", Border: 10); }
+        Group {
+          LayoutMode: Top;
+          Anchor: (Full: 0);
+          Padding: (Left: 26, Right: 26, Top: 18, Bottom: 14);
+
+          Label #PickedName { Anchor: (Height: 32); Style: (...$S.@InfoTitleLabel, FontSize: 22, TextColor: $S.@Title); }
+          Label #About { Anchor: (Height: 46, Bottom: 6); Style: $S.@HintWrapLabel; }
+          $S.@ThinRule { @Anchor = (Bottom: 8); }
+
+          Group #Stats { LayoutMode: Top; Anchor: (Height: 250); }
+          Group #Keys { LayoutMode: Top; Anchor: (Height: 250); Visible: false; }
+
+          Group {
+            LayoutMode: Left;
+            Anchor: (Height: 46, Top: 8);
+            $S.@SmallIceKey #ShowKeys { @Text = "How to fly"; @Anchor = (Width: 210, Right: 8); }
+            $S.@SmallIceKey #ShowStats { @Text = "Its numbers"; @Anchor = (Width: 210, Right: 8); Visible: false; }
+            $S.@SmallGoldKey #Favorite { @Text = "Make favorite"; @Anchor = (Width: 256); }
+            $S.@SmallGoldKey #FavoriteOff { @Text = "Not my favorite"; @Anchor = (Width: 256); Visible: false; }
+          }
+        }
+      }
+    }
+
+    Label #StatusText { Anchor: (Height: 28, Top: 6); Style: (...$S.@ValueLabel, FontSize: 16, HorizontalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+
+    Group #Footer {
+      LayoutMode: Left;
+      Anchor: (Height: 60, Top: 4);
+      $S.@TealKey #Back { @Text = "Back"; @Anchor = (Width: 150, Right: 8); }
+      $S.@TealKey #Menu { @Text = "Menu"; @Anchor = (Width: 150, Right: 8); }
+      $S.@TealKey #Settings { @Text = "Settings"; @Anchor = (Width: 190); Visible: false; }
+      Group { FlexWeight: 1; }
+      $S.@CopperKey #Home { @Text = "Send home"; @Anchor = (Width: 230, Right: 8); Visible: false; }
+      $S.@CopperKey #Call { @Text = "Call it"; @Anchor = (Width: 230); }
+      $S.@OffKey #CallOff { @Text = "Call it"; @Anchor = (Width: 230); Visible: false; }
+    }
+  }
+
+  $S.@CloseKey #X {}
+  $S.@TopGears {}
+  Group { Anchor: (Top: 22, Width: 44, Height: 44); Background: "SignVisitor.png"; }
+}

@@ -1,0 +1,19 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "SkyIslands_Mount_Pendulum_Bat_V"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Pendulum_Bat_X"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Pendulum_Bat_I"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Pendulum_Bat_Dust"
+    }
+  ],
+  "CullDistance": 96,
+  "BoundingRadius": 8,
+  "IsImportant": false
+}

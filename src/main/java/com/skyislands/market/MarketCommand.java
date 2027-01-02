@@ -26,7 +26,7 @@ import java.util.Locale;
 public final class MarketCommand extends AbstractCommandCollection {
 
     public MarketCommand() {
-        super("market", "Player market stalls on the market island");
+        super("market", "Player market stalls at the Sky Market");
         setPermissionGroup(GameMode.Adventure);
         addSubCommand(new Claim());
         addSubCommand(new Unclaim());
@@ -41,6 +41,7 @@ public final class MarketCommand extends AbstractCommandCollection {
         addSubCommand(new Earnings());
         addSubCommand(new Help());   // Pull #21
         addSubCommand(new Eggs());   // Pull #38
+        addSubCommand(new Shops());   // job 98
     }
 
     /** For /iadmin: market status | release <stall number> | reload. */
@@ -93,6 +94,19 @@ public final class MarketCommand extends AbstractCommandCollection {
         }
     }
 
+    /** Job 98: the ten shops. */
+    static final class Shops extends Sub {
+        Shops() {
+            super("shops", "The ten shops: what they sell and buy / Les dix boutiques : ce qu'elles vendent et achètent");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
+            ShopsPage.open(player, ref, store);
+        }
+    }
+
     static final class Claim extends Sub {
         Claim() {
             super("claim", "Claim the nearest free market stall (12 x 12, only you build there)");
@@ -131,7 +145,7 @@ public final class MarketCommand extends AbstractCommandCollection {
 
     static final class ListCmd extends Sub {
         ListCmd() {
-            super("list", "Every claimed stall on the market island");
+            super("list", "Every claimed stall at the Sky Market");
         }
 
         @Override
@@ -232,7 +246,7 @@ public final class MarketCommand extends AbstractCommandCollection {
             } else {
                 idx = MarketService.stallNear(player);
                 if (idx < 0) {
-                    say(ctx, "Stand at a stall on the " + MarketService.ISLAND + ", or use /market shop <number> (see /market list).");
+                    say(ctx, "Stand at a stall at the " + MarketService.ISLAND + ", or use /market shop <number> (see /market list).");
                     return;
                 }
             }

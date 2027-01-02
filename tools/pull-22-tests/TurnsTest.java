@@ -78,6 +78,30 @@ public class TurnsTest {
             }
             if (seed == 0 || again || !order) check("six hours, " + day.size() + " songs: never one of the last 4 again, the quiet grows by 15 seconds up to " + most, !again && order && most <= 301);
         }
+        Turns rise = new Turns(new Random(1));
+        Turns.Track same = new Turns.Track("same", 20), otherSong = new Turns.Track("other", 20);
+        rise.now(List.of(same), null, "", 0);
+        rise.now(List.of(same), null, "", 4_000);
+        rise.now(List.of(same), null, "", 20_000);
+        rise.now(List.of(same), null, "", 35_000);
+        rise.now(List.of(same), null, "", 51_000);
+        rise.now(List.of(otherSong), otherSong, "another-isle", 60_000);
+        rise.now(List.of(same), null, "another-isle", 76_000);
+        check("another island starts the quiet at 15 seconds again", same.equals(rise.now(List.of(same), null, "another-isle", 91_000)));
+        // Pull #60: the gaps of an island's playlist, however long the quiet has become elsewhere
+        List<Turns.Track> pool = List.of(new Turns.Track("one", 20), new Turns.Track("two", 20));
+        for (boolean first : new boolean[]{true, false}) {
+            Turns gaps = new Turns(new Random(3));
+            run(gaps, pool, false, 0, 3 * 3600);
+            int come = 3 * 3600, heard = -1, silent = 0, most = 0;
+            for (int s = come; s < come + 120; s++) {
+                Turns.Track x = gaps.now(pool, first ? new Turns.Track("hello", 20) : null, "isle", s * 1000L);
+                if (x != null && heard < 0) heard = s - come;
+                silent = x == null ? silent + 1 : 0;
+                most = Math.max(most, silent);
+            }
+            check("an island " + (first ? "with" : "without") + " a first song: music after " + heard + " s, longest quiet in two minutes " + most + " s", heard >= 0 && heard <= (first ? 0 : 9) && most <= 46);
+        }
         check("two players hear another order", !run(new Turns(new Random(1)), many, false, 0, 3600).equals(run(new Turns(new Random(2)), many, false, 0, 3600)));
         check("the first one waits a few seconds", at(run(new Turns(), many, false, 0, 60).get(0)) == 4);
         List<String> two = run(new Turns(), many.subList(0, 2), false, 0, 7200);
@@ -129,6 +153,32 @@ public class TurnsTest {
         check("the last one off: the side is off", !c.on(MusicChoice.Side.HYTALE));
         c.set(MusicChoice.Side.HYTALE, true, hy);
         check("the side on again: all of them, not none", hy.stream().allMatch(x -> c.on(MusicChoice.Side.HYTALE, x)));
+
+        // draft 16 (Sam, job 81): Elsewhere, and the one key over each column
+        MusicChoice m = new MusicChoice();
+        List<String> our = List.of("x", "y", "z");
+        MusicChoice.Side is = MusicChoice.Side.ISLES, ht = MusicChoice.Side.HYTALE;
+        check("Elsewhere starts at yes: a player's music stays as it was", our.stream().allMatch(s -> m.turnElsewhere(is, s)) && hy.stream().noneMatch(s -> m.turnElsewhere(ht, s)));
+        m.elsewhere("y", false);
+        check("Elsewhere no: still active, no turn away from islands", m.on(is, "y") && !m.turnElsewhere(is, "y") && m.turnElsewhere(is, "x"));
+        m.set(is, "x", false, our);
+        check("Active no: no turn either, and its Elsewhere stays", !m.turnElsewhere(is, "x") && m.elsewhere("x"));
+        check("mixed columns: the first press is all on", m.nextOn(is, our) && m.nextElsewhere(our));
+        m.all(is, m.nextOn(is, our), our);
+        check("all on", our.stream().allMatch(s -> m.on(is, s)) && !m.elsewhere("y"));
+        m.all(is, m.nextOn(is, our), our);
+        check("then all off, and only on this side", our.stream().noneMatch(s -> m.on(is, s)) && m.nextOn(is, our));
+        m.all(ht, true, hy);
+        check("Hytale's column alone", hy.stream().allMatch(s -> m.on(ht, s)) && our.stream().noneMatch(s -> m.on(is, s)));
+        m.elsewhere(our, m.nextElsewhere(our));
+        check("Elsewhere all on", our.stream().allMatch(m::elsewhere) && !m.nextElsewhere(our));
+        m.elsewhere(our, m.nextElsewhere(our));
+        check("Elsewhere all off", our.stream().noneMatch(m::elsewhere) && hy.stream().allMatch(m::elsewhere));
+        m.all(is, true, our);
+        m.all(is, true, our);
+        check("a press that counts twice does no harm", our.stream().allMatch(s -> m.on(is, s)));
+        m.notElsewhere = null;
+        check("saved by an older version: nothing breaks", m.elsewhere("x") && m.turnElsewhere(is, "x"));
 
         check("saved, and read back", OurSongs.set(carousel, true, OurSongs.Place.LOBBY) && Files.exists(dir.resolve("our-songs.json")));
         OurSongs.load(dir);

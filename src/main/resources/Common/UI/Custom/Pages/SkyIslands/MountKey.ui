@@ -1,0 +1,9 @@
+$S = "SkyStyle.ui";
+
+// One key and what it does.
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 30);
+  Label #Key { Anchor: (Width: 136); Style: (...$S.@ValueLabel, FontSize: 16, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+  Label #Does { FlexWeight: 1; Style: (...$S.@HintLabel, FontSize: 15, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11); }
+}
