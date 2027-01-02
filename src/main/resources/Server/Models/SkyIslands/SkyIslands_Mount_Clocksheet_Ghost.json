@@ -24,10 +24,6 @@
  "MaxScale": 4,
  "Particles": [
   {
-   "SystemId": "SkyIslands_Mount_Clocksheet_Ghost_Trail",
-   "TargetNodeName": "Trail"
-  },
-  {
    "SystemId": "SkyIslands_Mount_Clocksheet_Ghost_Haze",
    "TargetNodeName": "Haze"
   }

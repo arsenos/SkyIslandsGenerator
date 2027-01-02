@@ -1,0 +1,31 @@
+{
+  "TranslationProperties": {
+    "Name": "skyislands.items.rank_03.name",
+    "Description": "skyislands.items.rank.description"
+  },
+  "Categories": [
+    "Blocks.Deco"
+  ],
+  "Icon": "Icons/ItemsGenerated/SkyIslands_Rank_03.png",
+  "PlayerAnimationsId": "Block",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/SkyIslands/Rank_Picture.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/SkyIslands/Rank_03.png"
+      }
+    ],
+    "Light": {
+      "Color": "#bbb"
+    },
+    "HitboxType": "Painting",
+    "VariantRotation": "NESW",
+    "CubeShadingMode": "Standard",
+    "BlockParticleSetId": "Wood",
+    "BlockSoundSetId": "Wood",
+    "ParticleColor": "#12133C"
+  }
+}

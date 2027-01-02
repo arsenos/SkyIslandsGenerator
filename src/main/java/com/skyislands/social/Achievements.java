@@ -65,6 +65,8 @@ public final class Achievements {
                 "Log in 7 days in a row", "Connecte-toi 7 jours de suite", d -> d.streak >= 7));
         add(new Achievement("popular", "Popular", "Populaire", "Star", "Vedette",
                 "Get 25 visits on your islands", "Reçois 25 visites sur tes îles", d -> d.visitsReceived >= 25));
+        add(new Achievement("ghost_friend", "Ghost Friend", "Ami des fantômes", "Ghost Friend", "Ami des fantômes",
+                "Meet all three wild ghosts at night", "Rencontre les trois fantômes, la nuit", d -> d.ghostsMet != null && d.ghostsMet.size() >= 3));
     }
 
     private Achievements() {

@@ -126,8 +126,8 @@ final class WorldPortalClock {
                 tick(s, w);
             }
             move(s, w, now);
-            List<Vector3d> where = new ArrayList<>();
-            for (Here h : HEAR.values()) where.add(h.player().getTransform().getPosition());
+            List<WorldPortalModels.Visitor> where = new ArrayList<>();
+            for (Here h : HEAR.values()) where.add(new WorldPortalModels.Visitor(h.player().getTransform().getPosition(), com.skyislands.social.Fr.isFrench(h.player())));
             m.goblins(s, where, look, now);
         } catch (RuntimeException | LinkageError e) {
             if (!warned) LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] The World portal's clock failed (further errors hidden)");

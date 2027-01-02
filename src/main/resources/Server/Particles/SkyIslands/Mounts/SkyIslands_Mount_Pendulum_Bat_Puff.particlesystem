@@ -1,0 +1,20 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "SkyIslands_Mount_Pendulum_Bat_V_Puff"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Pendulum_Bat_X_Puff"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Pendulum_Bat_I_Puff"
+    },
+    {
+      "SpawnerId": "SkyIslands_Mount_Pendulum_Bat_Dust_Puff"
+    }
+  ],
+  "CullDistance": 96,
+  "BoundingRadius": 8,
+  "IsImportant": false,
+  "LifeSpan": 2.6
+}

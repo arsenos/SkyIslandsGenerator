@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.skyislands.protect.IslandProtection;
 import com.skyislands.social.Fr;
+import com.skyislands.ui.Ask;
 import com.skyislands.ui.Clock;
 import com.skyislands.ui.OpenPages;
 
@@ -34,12 +35,12 @@ public final class MountsPage extends InteractiveCustomUIPage<MountsPage.Data> {
 
     /** The keys, as they are at the start. Each player can change them in the game's Controls settings. */
     private static final String[][] KEYS = {
-            {"W", "Fly forward"}, {"Mouse", "Steer: the mount turns to where you look"}, {"A and D", "Turn without the mouse"}, {"Space", "Go up"},
-            {"Ctrl", "Go down"}, {"Shift", "Boost: faster, but it gets tired sooner"}, {"Alt in a turn", "Drift: slide through the turn"}, {"F", "Step off"}};
+            {"W key", "Fly forward"}, {"Mouse", "Steer: the mount turns to where you look"}, {"A and D", "Go sideways"}, {"Space", "Go up"},
+            {"Ctrl", "Go down"}, {"Shift", "Boost: faster, but it gets tired sooner"}, {"Alt in a turn", "Drift: slide through the turn"}, {"Wheel", "Camera closer or further"}, {"F key", "Get off your mount"}};
 
     private final PlayerRef player;
     private MountKind picked;
-    private boolean keys;
+    private boolean keys, asking;
     private String status = "";
 
     private MountsPage(PlayerRef player) {
@@ -69,8 +70,8 @@ public final class MountsPage extends InteractiveCustomUIPage<MountsPage.Data> {
         cmd.append(UI + "MountsPage.ui");
         OpenPages.keys(cmd, events, player);
         Fr.ui(cmd, player, "#PageTitle.Text", "Your mounts", "#ShowKeys.Text", "How to fly", "#ShowStats.Text", "Its numbers", "#Favorite.Text", "Make favorite",
-                "#FavoriteOff.Text", "Not my favorite", "#Settings.Text", "Settings", "#Home.Text", "Send home", "#Call.Text", "Call it", "#CallOff.Text", "Call it");
-        for (String[] b : new String[][]{{"#ShowKeys", "keys"}, {"#ShowStats", "stats"}, {"#Favorite", "favorite"}, {"#FavoriteOff", "favorite"}, {"#Home", "home"}, {"#Call", "call"}, {"#Settings", "settings"}}) bind(events, b[0], b[1]);
+                "#FavoriteOff.Text", "Not my favorite", "#Settings.Text", "Settings", "#Home.Text", "Send home", "#Call.Text", "Call it", "#CallOff.Text", "Call it", "#Gift.Text", "Take my gift");
+        for (String[] b : new String[][]{{"#ShowKeys", "keys"}, {"#ShowStats", "stats"}, {"#Favorite", "favorite"}, {"#FavoriteOff", "favorite"}, {"#Home", "home"}, {"#Call", "call"}, {"#Settings", "settings"}, {"#Gift", "gift"}}) bind(events, b[0], b[1]);
         int i = 0;
         for (MountKind k : MountKind.values()) {
             cmd.append("#Rows", UI + "MountRow.ui");
@@ -84,6 +85,14 @@ public final class MountsPage extends InteractiveCustomUIPage<MountsPage.Data> {
             cmd.set("#Keys[" + j + "] #Does.Text", t(KEYS[j][1]));
         }
         fill(cmd);
+        if (asking) ask(cmd, events);
+    }
+
+    /** Are you sure: a first mount is for good. */
+    private void ask(UICommandBuilder cmd, UIEventBuilder events) {
+        Ask.show(cmd, events, player, false, "Your first mount", "", null, "Yes, this one", "No");
+        String name = MountCommand.name(player, picked);
+        Ask.text(cmd, Fr.isFrench(player) ? "Choisir " + name + " ? Tu ne peux pas changer après." : "Pick " + name + "? You can't change it later.");
     }
 
     /** How everything is now. No bindings here, so a press that counts twice does no harm. */
@@ -91,11 +100,12 @@ public final class MountsPage extends InteractiveCustomUIPage<MountsPage.Data> {
         var id = player.getUuid();
         MountKind out = Mounts.out(id), best = Mounts.favorite(id);
         int mine = Mounts.mountsOf(id).size(), i = 0;
-        cmd.set("#Hint.Text", mine == 0 ? t("You have no mount yet. You earn your first one by playing.") : mine + " / 6");
+        boolean gift = Mounts.giftOpen(id);
+        cmd.set("#Hint.Text", gift ? t("Your first mount. It is a gift. Pick one. You can't change it later.") : mine + " / 6");
         for (MountKind k : MountKind.values()) {
             String row = "#Rows[" + i++ + "]";
             boolean has = Mounts.has(id, k);
-            cmd.set(row + " #Info.Text", t(k == out ? "It is out now" : has ? "Ready" : unlock(k)));
+            cmd.set(row + " #Info.Text", t(k == out ? "It is out now" : has ? "Ready" : gift && k.size() == MountKind.Size.SMALL ? "Free gift: pick one" : unlock(k)));
             cmd.set(row + " #Picked.Visible", k == picked);
             cmd.set(row + " #Plain.Visible", k != picked);
             cmd.set(row + " #Star.Visible", k == best);
@@ -120,7 +130,9 @@ public final class MountsPage extends InteractiveCustomUIPage<MountsPage.Data> {
         cmd.set("#Home.Visible", out != null);
         cmd.set("#Call.Visible", has && picked != out);
         String off = "#CallOff";   // gray, no click
-        cmd.set(off + ".Visible", !has);
+        boolean take = gift && !has && picked.size() == MountKind.Size.SMALL;
+        cmd.set("#Gift.Visible", take);
+        cmd.set(off + ".Visible", !has && !take);
         cmd.set("#Settings.Visible", IslandProtection.isAdmin(player));
         cmd.set("#StatusText.Text", status.isEmpty() ? "" : t(status));
     }
@@ -156,8 +168,28 @@ public final class MountsPage extends InteractiveCustomUIPage<MountsPage.Data> {
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Data data) {
         String a = data.action == null ? "" : data.action;
         if (OpenPages.nav(player, this, a)) return;
+        if (asking) {
+            if (!a.equals(Ask.MORE) && !a.equals(Ask.NO)) return;
+            asking = false;
+            status = a.equals(Ask.MORE) ? Mounts.gift(player, picked) : "";
+            UICommandBuilder c = new UICommandBuilder();
+            Ask.hide(c);
+            fill(c);
+            sendUpdate(c, false);
+            return;
+        }
         status = "";
-        if (a.startsWith("pick:")) {
+        if (a.equals("gift")) {
+            if (!Mounts.giftOpen(player.getUuid())) status = "You already have your gift.";
+            else if (picked.size() == MountKind.Size.SMALL && !Mounts.has(player.getUuid(), picked)) {
+                asking = true;
+                UICommandBuilder c = new UICommandBuilder();
+                UIEventBuilder ev = new UIEventBuilder();
+                ask(c, ev);
+                sendUpdate(c, ev, false);
+                return;
+            }
+        } else if (a.startsWith("pick:")) {
             MountKind k = MountKind.of(a.substring(5));
             if (k != null) picked = k;
         } else if (a.equals("keys") || a.equals("stats")) keys = a.equals("keys");

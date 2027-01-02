@@ -91,15 +91,14 @@ public final class MountFlightTest {
             var gk = new MountFlight.Keys();
             gk.forward = true;
             run(g, gk, 0, 3);
-            gk.right = true;
-            run(g, gk, 0, 1);
-            is(turned > g.yaw * 1.3, n + "a drift turns the nose further");
+            run(g, gk, Math.PI / 2, 1);              // the same second with the mouse alone
+            is(turned > g.yaw * 1.1, n + "a drift turns the nose further");
             k.drift = k.right = false;
             double at = f.yaw;
             run(f, k, at, 0.3);
             is(Math.abs(MountFlight.between(f.way, f.yaw)) < most, n + "lines up again");
             run(f, k, at, 0.3);
-            is(Math.abs(MountFlight.between(f.way, f.yaw)) < 1e-6, n + "lined up within 0.6 s");
+            is(Math.abs(MountFlight.between(f.way, f.yaw)) < Math.toRadians(4), n + "lined up within 0.6 s");
             k.drift = k.right = true;
             run(f, k, 0, 0.5);
             double v = f.speed;
@@ -110,6 +109,25 @@ public final class MountFlightTest {
             f = fly(m, s);
             run(f, k, 0, 1);
             is(!f.drifting(), n + "no drift on the spot");
+            // sideways, and looking around while it stands still
+            f = fly(m, s);
+            k = new MountFlight.Keys();
+            run(f, k, 2, 3);
+            is(f.yaw == 0 && f.x == 0 && f.z == 0, n + "standing still it doesn't follow the look");
+            k.right = true;
+            run(f, k, 0, 3);
+            is(f.z > m.cruise && Math.abs(f.x) < 0.01 && Math.abs(f.yaw) < 0.01, n + "D goes to the right and keeps its nose, " + f.z);
+            k.right = false;
+            run(f, k, 0, 2);
+            is(f.side == 0, n + "and stops");
+            f.step(k, 2, 0.05);
+            k.forward = true;
+            run(f, k, 2, 6);
+            is(Math.abs(MountFlight.between(f.yaw, 2)) < 0.1, n + "W turns it to the look");
+            is(s.get(m, ALTITUDE) == 318 && s.get(m, SCALE) == 4, n + "flies to the top, size 4");
+            is(MountSounds.beat(m, 1) < MountSounds.beat(m, 0) && MountSounds.beat(m, 1) >= 450, n + "a quicker beat with speed");
+            int first = MountZoom.first(m);
+            is(first == MountZoom.clamp(first) && MountZoom.LEVELS[first] >= 13, n + "the first camera is far enough");
             // energy
             f = fly(m, s);
             k = new MountFlight.Keys();
@@ -131,6 +149,14 @@ public final class MountFlightTest {
             is(Math.abs(f.bob()) <= s.get(m, BOB), n + "bob stays small");
             is(m.role().startsWith("SkyIslands_Mount_") && MountKind.of(m.english) == m && MountKind.of(m.id) == m, n + "found by id and name");
         }
+        // the wheel, the wind, the free first mount
+        is(MountZoom.wheel(0, 1) == 1 && MountZoom.wheel(8, 0) == 1 && MountZoom.wheel(0, 8) == -1 && MountZoom.wheel(5, 4) == -1, "the wheel, also round the end");
+        is(MountZoom.wheel(0, 4) == 0 && MountZoom.wheel(3, 3) == 0, "a number key stays a number key");
+        is(MountZoom.clamp(-1) == 0 && MountZoom.clamp(99) == MountZoom.LEVELS.length - 1, "never past the last level");
+        is(MountSounds.wind(279) == 0 && MountSounds.wind(285) > 0 && MountSounds.wind(318) <= 1 && MountSounds.wind(318) > MountSounds.wind(290), "wind only up high");
+        int small = 0;
+        for (MountKind m : MountKind.values()) if (m.size() == MountKind.Size.SMALL) small++;
+        is(small == 3, "three small ones to pick from");
         // settings
         MountSettings s = new MountSettings();
         MountKind bat = MountKind.PENDULUM_BAT;

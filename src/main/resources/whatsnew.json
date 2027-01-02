@@ -1,6 +1,12 @@
 {
-  "version": "0.40.0",
+  "version": "0.41.0",
   "en": [
+    "Six flying mounts! Open them with /mount or from /i. Your first one is a gift: the ghost, the bat or the kite.",
+    "On a mount, the mouse wheel brings the camera closer or further away. Stand still to look all around you.",
+    "The Sky Market has ten little shops with fixed prices. Open them from /i or type /market shops.",
+    "A notice board tells you what's going on: type /i news.",
+    "A new world map shows every island with its own picture: type /i world.",
+    "Voting for an island gives you coins now.",
     "Your own music is in My settings now: our songs and Hytale's side by side. Press Songs to play one right away or to pick your playlist.",
     "The music is much louder, and it can go louder still: the slider is in My settings.",
     "Five of our songs have a brand new melody: Gears Turning, Golden Morning, Lantern Night, Midnight Gate and Open Sky.",
@@ -9,15 +15,15 @@
     "The boat ride of the arrival is smoother, and you land on the plaza right after your jump. The World chat is always on.",
     "The chat keeps its frame when you join, and shows the older message at the top too.",
     "The messages in the chat no longer jump when you open it.",
-    "Want Enter for our chat? Just unbind Toggle Chat in the game's Controls: Enter then opens ours by itself. T still works.",
-    "Wrote in Hytale's old chat by mistake? Your words now move to ours, and a page shows how to open ours with Enter.",
-    "Repaired: /i, /market, /title and more commands work again, and so do the menu buttons that use them, like Replay the arrival.",
-    "Our own chat is now the only chat. It stays at the bottom left: press T to write, and click the tabs.",
-    "Click a tab to turn a chat on or off. The gold button picks where you talk. Scroll back with the mouse wheel, and use the two small arrows to make the chat taller or wider.",
-    "A new Chat settings menu: click the gear on the chat, or open it from My settings.",
-    "The chat fades away 6 seconds after the last message, until it's gone. A new message or T brings it back. You can switch that off."
+    "Want Enter for our chat? Just unbind Toggle Chat in the game's Controls: Enter then opens ours by itself. T still works."
   ],
   "fr": [
+    "Six montures volantes ! Ouvre-les avec /monture ou dans /i. La première est un cadeau : le fantôme, la chauve-souris ou le cerf-volant.",
+    "Sur une monture, la molette de la souris rapproche ou éloigne la caméra. Reste immobile pour regarder tout autour de toi.",
+    "Le Marché du ciel a dix petites boutiques à prix fixes. Ouvre-les dans /i ou écris /market shops.",
+    "Un tableau d'annonces te dit ce qui se passe : écris /i news.",
+    "Une nouvelle carte du monde montre chaque île avec sa propre image : écris /i world.",
+    "Voter pour une île te donne maintenant des pièces.",
     "Ta propre musique est maintenant dans Mes réglages : nos chansons et celles de Hytale côte à côte. Appuie sur Chansons pour en jouer une tout de suite ou choisir ta liste.",
     "La musique est beaucoup plus forte, et elle peut encore monter : le curseur est dans Mes réglages.",
     "Cinq de nos chansons ont une toute nouvelle mélodie : Gears Turning, Golden Morning, Lantern Night, Midnight Gate et Open Sky.",
@@ -26,12 +32,6 @@
     "Le voyage en bateau de l'arrivée est plus fluide, et tu atterris sur la place juste après ton saut. Le chat Monde est toujours activé.",
     "Le chat garde son cadre quand tu arrives, et montre aussi le message plus ancien en haut.",
     "Les messages du chat ne sautent plus quand tu l'ouvres.",
-    "Tu veux Entrée pour notre chat ? Enlève la touche d'Activer/désactiver le chat dans les Contrôles du jeu : Entrée ouvre alors le nôtre. T marche toujours.",
-    "Tu as écrit dans l'ancien chat de Hytale par erreur ? Tes mots passent maintenant dans le nôtre, et une page montre comment ouvrir le nôtre avec Entrée.",
-    "Réparé : /i, /market, /title et d'autres commandes marchent de nouveau, et aussi les boutons du menu qui les utilisent, comme Revoir l'arrivée.",
-    "Notre chat est maintenant le seul chat. Il reste en bas à gauche : appuie sur T pour écrire, et clique les onglets.",
-    "Clique un onglet pour activer ou couper un chat. Le bouton doré choisit où tu parles. Remonte avec la molette, et agrandis le chat avec les deux petites flèches.",
-    "Un nouveau menu Réglages du chat : clique l'engrenage du chat, ou ouvre-le depuis Mes réglages.",
-    "Le chat s'efface 6 secondes après le dernier message, jusqu'à disparaître. Un nouveau message ou T le ramène. Tu peux couper ça."
+    "Tu veux Entrée pour notre chat ? Enlève la touche d'Activer/désactiver le chat dans les Contrôles du jeu : Entrée ouvre alors le nôtre. T marche toujours."
   ]
 }

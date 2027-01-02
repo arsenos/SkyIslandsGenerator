@@ -1,0 +1,2539 @@
+{
+ "version": 8,
+ "blockIdVersion": 11,
+ "anchorX": 0,
+ "anchorY": 0,
+ "anchorZ": 0,
+ "blocks": [
+  {
+   "x": -14,
+   "y": -3,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -14,
+   "y": -3,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -10,
+   "y": -3,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -10,
+   "y": -3,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -6,
+   "y": -3,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -6,
+   "y": -3,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -2,
+   "y": -3,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -2,
+   "y": -3,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": 2,
+   "y": -3,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": 2,
+   "y": -3,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": 6,
+   "y": -3,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": 6,
+   "y": -3,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -14,
+   "y": -2,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -14,
+   "y": -2,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -10,
+   "y": -2,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -10,
+   "y": -2,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -6,
+   "y": -2,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -6,
+   "y": -2,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -2,
+   "y": -2,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -2,
+   "y": -2,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": 2,
+   "y": -2,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": 2,
+   "y": -2,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": 6,
+   "y": -2,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": 6,
+   "y": -2,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -14,
+   "y": -1,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -14,
+   "y": -1,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -10,
+   "y": -1,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -10,
+   "y": -1,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -6,
+   "y": -1,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -6,
+   "y": -1,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -2,
+   "y": -1,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -2,
+   "y": -1,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": 2,
+   "y": -1,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": 2,
+   "y": -1,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": 6,
+   "y": -1,
+   "z": -3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": 6,
+   "y": -1,
+   "z": 3,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -22,
+   "y": 0,
+   "z": -1,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -22,
+   "y": 0,
+   "z": 0,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -22,
+   "y": 0,
+   "z": 1,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -21,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -21,
+   "y": 0,
+   "z": -2,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -21,
+   "y": 0,
+   "z": -1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -21,
+   "y": 0,
+   "z": 0,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -21,
+   "y": 0,
+   "z": 1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -21,
+   "y": 0,
+   "z": 2,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -21,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -20,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -20,
+   "y": 0,
+   "z": -2,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -20,
+   "y": 0,
+   "z": -1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -20,
+   "y": 0,
+   "z": 0,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -20,
+   "y": 0,
+   "z": 1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -20,
+   "y": 0,
+   "z": 2,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -20,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -19,
+   "y": 0,
+   "z": -4,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -19,
+   "y": 0,
+   "z": -3,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -19,
+   "y": 0,
+   "z": -2,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -19,
+   "y": 0,
+   "z": -1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -19,
+   "y": 0,
+   "z": 0,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -19,
+   "y": 0,
+   "z": 1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -19,
+   "y": 0,
+   "z": 2,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -19,
+   "y": 0,
+   "z": 3,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -19,
+   "y": 0,
+   "z": 4,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -18,
+   "y": 0,
+   "z": -4,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -18,
+   "y": 0,
+   "z": -3,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -18,
+   "y": 0,
+   "z": -2,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -18,
+   "y": 0,
+   "z": -1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -18,
+   "y": 0,
+   "z": 0,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -18,
+   "y": 0,
+   "z": 1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -18,
+   "y": 0,
+   "z": 2,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -18,
+   "y": 0,
+   "z": 3,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -18,
+   "y": 0,
+   "z": 4,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -17,
+   "y": 0,
+   "z": -4,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -17,
+   "y": 0,
+   "z": -3,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -17,
+   "y": 0,
+   "z": -2,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -17,
+   "y": 0,
+   "z": -1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -17,
+   "y": 0,
+   "z": 0,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -17,
+   "y": 0,
+   "z": 1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -17,
+   "y": 0,
+   "z": 2,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -17,
+   "y": 0,
+   "z": 3,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -17,
+   "y": 0,
+   "z": 4,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -16,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -16,
+   "y": 0,
+   "z": -2,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -16,
+   "y": 0,
+   "z": -1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -16,
+   "y": 0,
+   "z": 0,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -16,
+   "y": 0,
+   "z": 1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -16,
+   "y": 0,
+   "z": 2,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -16,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -15,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -15,
+   "y": 0,
+   "z": -2,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -15,
+   "y": 0,
+   "z": -1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -15,
+   "y": 0,
+   "z": 0,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -15,
+   "y": 0,
+   "z": 1,
+   "name": "Blackwood_Versailles"
+  },
+  {
+   "x": -15,
+   "y": 0,
+   "z": 2,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -15,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -14,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -14,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -14,
+   "y": 0,
+   "z": -1,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -14,
+   "y": 0,
+   "z": 0,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -14,
+   "y": 0,
+   "z": 1,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -14,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -14,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -13,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -13,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -13,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -13,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -13,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -13,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -13,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": -8,
+   "name": "Metal_Copper_Decorative"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": -7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": -6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": -5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": -4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": 4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": 5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": 6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": 7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -12,
+   "y": 0,
+   "z": 8,
+   "name": "Metal_Copper_Decorative"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": -8,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": -7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": -6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": -5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": -4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": 4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": 5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": 6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": 7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -11,
+   "y": 0,
+   "z": 8,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": -8,
+   "name": "Metal_Copper_Decorative"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": -7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": -6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": -5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": -4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": 4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": 5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": 6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": 7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -10,
+   "y": 0,
+   "z": 8,
+   "name": "Metal_Copper_Decorative"
+  },
+  {
+   "x": -9,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -9,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -9,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -9,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -9,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -9,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -9,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -8,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -8,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -8,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -8,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -8,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -8,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -8,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -7,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -7,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -7,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -7,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -7,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -7,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -7,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -6,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -6,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -6,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -6,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -6,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -6,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -6,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -5,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -5,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -5,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -5,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -5,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -5,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -5,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": -8,
+   "name": "Metal_Copper_Decorative"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": -7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": -6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": -5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": -4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -4,
+   "y": 0,
+   "z": 8,
+   "name": "Metal_Copper_Decorative"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": -8,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": -7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": -6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": -5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": -4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 8,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": -8,
+   "name": "Metal_Copper_Decorative"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": -7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": -6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": -5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": -4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 8,
+   "name": "Metal_Copper_Decorative"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": -1,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": -8,
+   "name": "Metal_Copper_Decorative"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": -7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": -6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": -5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": -4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 8,
+   "name": "Metal_Copper_Decorative"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": -8,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": -7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": -6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": -5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": -4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": 4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": 5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": 6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": 7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": 8,
+   "name": "NoCube_Neon_Block_Cyan"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": -8,
+   "name": "Metal_Copper_Decorative"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": -7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": -6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": -5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": -4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": 4,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": 5,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": 6,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": 7,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": 8,
+   "name": "Metal_Copper_Decorative"
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 9,
+   "y": 0,
+   "z": -3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": 9,
+   "y": 0,
+   "z": -2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 9,
+   "y": 0,
+   "z": -1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 9,
+   "y": 0,
+   "z": 0,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 9,
+   "y": 0,
+   "z": 1,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 9,
+   "y": 0,
+   "z": 2,
+   "name": "Wood_Blackwood_Planks"
+  },
+  {
+   "x": 9,
+   "y": 0,
+   "z": 3,
+   "name": "Rock_Runic_Teal_Brick"
+  },
+  {
+   "x": -18,
+   "y": 1,
+   "z": 0,
+   "name": "Metal_Gold_Pipe_Large_Mouthpiece"
+  },
+  {
+   "x": -14,
+   "y": 1,
+   "z": -3,
+   "name": "Rock_Marble_Brick_Ornate"
+  },
+  {
+   "x": -14,
+   "y": 1,
+   "z": 3,
+   "name": "Rock_Marble_Brick_Ornate"
+  },
+  {
+   "x": -10,
+   "y": 1,
+   "z": -4,
+   "name": "Rock_Gold_Brick_Decorative"
+  },
+  {
+   "x": -10,
+   "y": 1,
+   "z": 4,
+   "name": "Rock_Gold_Brick_Decorative"
+  },
+  {
+   "x": -6,
+   "y": 1,
+   "z": -3,
+   "name": "Rock_Marble_Brick_Ornate"
+  },
+  {
+   "x": -6,
+   "y": 1,
+   "z": 3,
+   "name": "Rock_Marble_Brick_Ornate"
+  },
+  {
+   "x": -2,
+   "y": 1,
+   "z": -4,
+   "name": "Rock_Gold_Brick_Decorative"
+  },
+  {
+   "x": -2,
+   "y": 1,
+   "z": 4,
+   "name": "Rock_Gold_Brick_Decorative"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": -3,
+   "name": "Rock_Marble_Brick_Ornate"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": 3,
+   "name": "Rock_Marble_Brick_Ornate"
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "z": -4,
+   "name": "Rock_Gold_Brick_Decorative"
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "z": 4,
+   "name": "Rock_Gold_Brick_Decorative"
+  },
+  {
+   "x": -18,
+   "y": 2,
+   "z": 0,
+   "name": "Metal_Gold_Pipe_Large"
+  },
+  {
+   "x": -14,
+   "y": 2,
+   "z": -3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -14,
+   "y": 2,
+   "z": 3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -6,
+   "y": 2,
+   "z": -3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -6,
+   "y": 2,
+   "z": 3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "z": -3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "z": 3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -18,
+   "y": 3,
+   "z": 0,
+   "name": "Metal_Gold_Pipe_Large"
+  },
+  {
+   "x": -18,
+   "y": 4,
+   "z": 0,
+   "name": "Metal_Gold_Pipe_Large"
+  },
+  {
+   "x": -18,
+   "y": 5,
+   "z": 0,
+   "name": "Metal_Gold_Pipe_Large"
+  },
+  {
+   "x": -18,
+   "y": 6,
+   "z": 0,
+   "name": "Metal_Gold_Pipe_Large"
+  },
+  {
+   "x": -18,
+   "y": 7,
+   "z": -4,
+   "name": "Cloth_Block_Wool_Purple_Half",
+   "rotation": 5
+  },
+  {
+   "x": -18,
+   "y": 7,
+   "z": -3,
+   "name": "Cloth_Block_Wool_White_Half",
+   "rotation": 5
+  },
+  {
+   "x": -18,
+   "y": 7,
+   "z": -2,
+   "name": "Cloth_Block_Wool_Purple_Half",
+   "rotation": 5
+  },
+  {
+   "x": -18,
+   "y": 7,
+   "z": -1,
+   "name": "Cloth_Block_Wool_White_Half",
+   "rotation": 5
+  },
+  {
+   "x": -18,
+   "y": 7,
+   "z": 0,
+   "name": "Metal_Gold_Pipe_Large"
+  },
+  {
+   "x": -18,
+   "y": 8,
+   "z": 0,
+   "name": "Metal_Gold_Pipe_Large_Mouthpiece"
+  },
+  {
+   "x": -18,
+   "y": 9,
+   "z": 0,
+   "name": "Rock_Gold_Brick_Decorative"
+  },
+  {
+   "x": -18,
+   "y": 10,
+   "z": 0,
+   "name": "Rock_Crystal_Cyan_Large"
+  },
+  {
+   "x": -10,
+   "y": 2,
+   "z": -4,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -10,
+   "y": 2,
+   "z": 4,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -2,
+   "y": 2,
+   "z": -4,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -2,
+   "y": 2,
+   "z": 4,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 6,
+   "y": 2,
+   "z": -4,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 6,
+   "y": 2,
+   "z": 4,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -17,
+   "y": 2,
+   "z": 0,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -17,
+   "y": 3,
+   "z": 0,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -17,
+   "y": 6,
+   "z": 0,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -17,
+   "y": 7,
+   "z": 0,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -19,
+   "y": 2,
+   "z": 0,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -19,
+   "y": 3,
+   "z": 0,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -19,
+   "y": 6,
+   "z": 0,
+   "name": "Metal_Copper"
+  },
+  {
+   "x": -19,
+   "y": 7,
+   "z": 0,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -12,
+   "y": 1,
+   "z": -5,
+   "name": "Furniture_Tavern_Barrel"
+  },
+  {
+   "x": -12,
+   "y": 1,
+   "z": -4,
+   "name": "Furniture_Village_Crate"
+  },
+  {
+   "x": -12,
+   "y": 2,
+   "z": -4,
+   "name": "Deco_Bucket"
+  },
+  {
+   "x": -4,
+   "y": 1,
+   "z": -5,
+   "name": "Fantasy_Crate_Gear"
+  },
+  {
+   "x": -4,
+   "y": 1,
+   "z": -4,
+   "name": "Furniture_Ancient_Sack"
+  },
+  {
+   "x": -12,
+   "y": 1,
+   "z": 5,
+   "name": "Fantasy_Crate_Gear"
+  },
+  {
+   "x": -12,
+   "y": 1,
+   "z": 4,
+   "name": "Furniture_Tavern_Barrel"
+  },
+  {
+   "x": -4,
+   "y": 1,
+   "z": 5,
+   "name": "Furniture_Tavern_Barrel"
+  },
+  {
+   "x": -4,
+   "y": 1,
+   "z": 4,
+   "name": "Furniture_Village_Crate"
+  },
+  {
+   "x": -4,
+   "y": 2,
+   "z": 4,
+   "name": "Aures_Barrel_Small"
+  },
+  {
+   "x": -20,
+   "y": 1,
+   "z": -3,
+   "name": "Furniture_Tavern_Barrel"
+  },
+  {
+   "x": -19,
+   "y": 1,
+   "z": -3,
+   "name": "Furniture_Tavern_Barrel"
+  },
+  {
+   "x": -20,
+   "y": 1,
+   "z": 3,
+   "name": "Furniture_Village_Crate"
+  },
+  {
+   "x": -19,
+   "y": 1,
+   "z": 3,
+   "name": "Furniture_Ancient_Sack"
+  },
+  {
+   "x": -20,
+   "y": 2,
+   "z": 3,
+   "name": "Deco_Bucket"
+  },
+  {
+   "x": -19,
+   "y": 5,
+   "z": 0,
+   "name": "NoCube_Neon_Block_White"
+  },
+  {
+   "x": -19,
+   "y": 9,
+   "z": 0,
+   "name": "NoCube_Neon_Block_White"
+  },
+  {
+   "x": -18,
+   "y": 5,
+   "z": -1,
+   "name": "NoCube_Neon_Block_White"
+  },
+  {
+   "x": -18,
+   "y": 5,
+   "z": 1,
+   "name": "NoCube_Neon_Block_White"
+  },
+  {
+   "x": -18,
+   "y": 9,
+   "z": -1,
+   "name": "NoCube_Neon_Block_White"
+  },
+  {
+   "x": -18,
+   "y": 9,
+   "z": 1,
+   "name": "NoCube_Neon_Block_White"
+  },
+  {
+   "x": -17,
+   "y": 5,
+   "z": 0,
+   "name": "NoCube_Neon_Block_White"
+  },
+  {
+   "x": -17,
+   "y": 9,
+   "z": 0,
+   "name": "NoCube_Neon_Block_White"
+  }
+ ]
+}

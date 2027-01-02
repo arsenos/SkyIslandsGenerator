@@ -35,6 +35,17 @@ public enum MountKind {
         this.weight = weight;
     }
 
+    /** How big it is: the small ones are the free first mount. */
+    public enum Size {SMALL, MEDIUM, BIG}
+
+    public Size size() {
+        return switch (this) {
+            case CLOCKSHEET_GHOST, PENDULUM_BAT, CRYSTAL_COFFIN_KITE -> Size.SMALL;
+            case GEAR_ZOMBIE_BALLOON -> Size.MEDIUM;
+            case GHOST_PIRATE_BOAT, TOY_TRAIN_WHALE -> Size.BIG;
+        };
+    }
+
     /** The role and the model of this mount in our files: SkyIslands_Mount_Clocksheet_Ghost. */
     public String role() {
         StringBuilder s = new StringBuilder("SkyIslands_").append("Mount");

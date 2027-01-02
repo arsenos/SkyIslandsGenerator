@@ -1,0 +1,108 @@
+{
+ "Model": "NPC/SkyIslands/Mounts/Mount_Clocksheet_Ghost.blockymodel",
+ "Texture": "NPC/SkyIslands/Ghosts/Wild_Ghost_Tock.png",
+ "DefaultAttachments": [
+  {
+   "Model": "NPC/SkyIslands/Mounts/Mount_Clocksheet_Ghost_Body.blockymodel",
+   "Texture": "NPC/SkyIslands/Ghosts/Wild_Ghost_Tock_Body.png"
+  }
+ ],
+ "EyeHeight": 0.4,
+ "HitBox": {
+  "Max": {
+   "X": 0.219,
+   "Y": 0.553,
+   "Z": 0.359
+  },
+  "Min": {
+   "X": -0.219,
+   "Y": 0.0,
+   "Z": -0.359
+  }
+ },
+ "MinScale": 2,
+ "MaxScale": 2,
+ "Particles": [],
+ "AnimationSets": {
+  "Idle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Clocksheet_Ghost_FlyIdle.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Walk": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Clocksheet_Ghost_Fly.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fall": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Clocksheet_Ghost_FlyIdle.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "FlyIdle": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Clocksheet_Ghost_FlyIdle.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Fly": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Clocksheet_Ghost_Fly.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Boost": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Clocksheet_Ghost_Boost.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Drift": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Clocksheet_Ghost_Drift.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Tired": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Clocksheet_Ghost_Tired.blockyanim",
+     "Looping": true
+    }
+   ]
+  },
+  "Call": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Clocksheet_Ghost_Call.blockyanim",
+     "Looping": false
+    }
+   ]
+  },
+  "Home": {
+   "Animations": [
+    {
+     "Animation": "NPC/SkyIslands/Mounts/Mount_Clocksheet_Ghost_Home.blockyanim",
+     "Looping": false
+    }
+   ]
+  }
+ }
+}

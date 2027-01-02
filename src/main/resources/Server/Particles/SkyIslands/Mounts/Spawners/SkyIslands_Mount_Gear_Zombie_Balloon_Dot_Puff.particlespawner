@@ -1,0 +1,128 @@
+{
+  "RenderMode": "BlendLinear",
+  "EmitOffset": {
+    "X": {
+      "Min": -0.45,
+      "Max": 0.45
+    },
+    "Y": {
+      "Min": -0.248,
+      "Max": 0.248
+    },
+    "Z": {
+      "Min": -0.135,
+      "Max": 0.135
+    }
+  },
+  "ParticleRotationInfluence": "Billboard",
+  "LinearFiltering": false,
+  "LightInfluence": 0,
+  "ParticleRotateWithSpawner": false,
+  "TrailSpawnerPositionMultiplier": 0,
+  "TrailSpawnerRotationMultiplier": 0,
+  "MaxConcurrentParticles": 12,
+  "ParticleLifeSpan": {
+    "Min": 1.25,
+    "Max": 1.9
+  },
+  "SpawnRate": {
+    "Min": 4.68,
+    "Max": 7.02
+  },
+  "InitialVelocity": {
+    "Yaw": {
+      "Min": 0,
+      "Max": 360
+    },
+    "Pitch": {
+      "Min": -90,
+      "Max": -60
+    },
+    "Speed": {
+      "Min": 0.36,
+      "Max": 0.83
+    }
+  },
+  "Particle": {
+    "Texture": "Particles/Textures/SkyIslands/Mounts/SkyIslands_Mount_Gear_Zombie_Balloon_Dot.png",
+    "FrameSize": {
+      "Width": 16,
+      "Height": 16
+    },
+    "ScaleRatioConstraint": "OneToOne",
+    "Animation": {
+      "0": {
+        "Opacity": 0.4,
+        "Scale": {
+          "X": {
+            "Min": 1,
+            "Max": 1
+          },
+          "Y": {
+            "Min": 1,
+            "Max": 1
+          }
+        },
+        "Rotation": {
+          "Z": {
+            "Min": 0,
+            "Max": 0
+          }
+        }
+      },
+      "12": {
+        "Opacity": 1
+      },
+      "55": {
+        "Opacity": 0.85
+      },
+      "100": {
+        "Opacity": 0,
+        "Scale": {
+          "X": {
+            "Min": 0.55,
+            "Max": 0.55
+          },
+          "Y": {
+            "Min": 0.55,
+            "Max": 0.55
+          }
+        },
+        "Rotation": {
+          "Z": {
+            "Min": -0.0,
+            "Max": 0.0
+          }
+        }
+      }
+    },
+    "InitialAnimationFrame": {
+      "Rotation": {
+        "X": {
+          "Min": 0,
+          "Max": 0
+        },
+        "Y": {
+          "Min": 0,
+          "Max": 0
+        },
+        "Z": {
+          "Min": 0,
+          "Max": 0
+        }
+      },
+      "Scale": {
+        "X": {
+          "Min": 0.384,
+          "Max": 0.64
+        },
+        "Y": {
+          "Min": 0.384,
+          "Max": 0.64
+        }
+      },
+      "Opacity": 0.95
+    }
+  },
+  "LifeSpan": 0.5
+}
