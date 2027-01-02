@@ -2,6 +2,7 @@
   "version": "0.42.0",
   "en": [
     "Ten ranks to earn by playing, from Windborn to Chronarch. Higher ranks open bigger islands. See yours with /i rank.",
+    "Enter your island in the weekly contest with /i contest. Only islands that entered can win.",
     "The map (M) zooms out twice as far.",
     "Miss a day? One missed day a week no longer breaks your daily rewards.",
     "Six flying mounts! Open them with /mount or from /i. Your first one is a gift: the ghost, the bat or the kite.",
@@ -22,6 +23,7 @@
   ],
   "fr": [
     "Dix rangs à gagner en jouant, de Né du vent à Chronarque. Les meilleurs rangs ouvrent des îles plus grandes. Vois le tien avec /i rank.",
+    "Inscris ton île au concours de la semaine avec /i contest. Seules les îles inscrites peuvent gagner.",
     "La carte (M) s'éloigne deux fois plus.",
     "Un jour manqué ? Un jour manqué par semaine ne brise plus tes récompenses du jour.",
     "Six montures volantes ! Ouvre-les avec /monture ou dans /i. La première est un cadeau : le fantôme, la chauve-souris ou le cerf-volant.",

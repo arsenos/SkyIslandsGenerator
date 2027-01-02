@@ -53,6 +53,10 @@ public final class VoteService {
     private static final java.util.Set<String> counted = new java.util.HashSet<>();
     /** Draft 21: who already got the thanks for voting this week. */
     private static final java.util.Set<String> thanked = new java.util.HashSet<>();
+    /** Pull #62: owner uuid -> the island they entered in this week's contest. Only these can win. */
+    private static final Map<String, String> entered = new HashMap<>();
+    /** False in the week this rule came: votes of before it still count the old way. */
+    private static boolean entering = true;
     private static String lastWeek;
     private static String lastPlotId;
     private static String lastOwner;
@@ -79,6 +83,35 @@ public final class VoteService {
     public static VoteTheme lastTheme() {
         synchronized (LOCK) {
             return lastPlotId == null ? null : lastTheme;
+        }
+    }
+
+    /** Pull #62: an owner enters an island; another one of theirs takes its place. */
+    public static void enter(@Nonnull IslandPlot plot) {
+        synchronized (LOCK) {
+            entered.put(plot.ownerUuid(), plot.id());
+            save();
+        }
+    }
+
+    public static boolean entered(@Nonnull IslandPlot plot) {
+        synchronized (LOCK) {
+            return plot.id().equals(entered.get(plot.ownerUuid()));
+        }
+    }
+
+    /** True when only entered islands can win this week. */
+    public static boolean entering() {
+        synchronized (LOCK) {
+            return entering;
+        }
+    }
+
+    /** Pull #62: who can win this week, best first. */
+    public static List<Entry> contest() {
+        List<Entry> all = ranking();
+        synchronized (LOCK) {
+            return entering ? all.stream().filter(e -> entered.containsValue(e.plot().id())).toList() : all;
         }
     }
 
@@ -247,7 +280,7 @@ public final class VoteService {
         synchronized (LOCK) {
             closed = week;
         }
-        List<Entry> ranked = ranking();
+        List<Entry> ranked = contest();
         if (!ranked.isEmpty()) winner = ranked.get(0);
         synchronized (LOCK) {
             if (winner != null) {
@@ -258,7 +291,9 @@ public final class VoteService {
                 lastVotes = winner.votes();
                 lastTheme = theme;
             }
-            theme = VoteTheme.next(themes, theme.en());
+            theme = VoteTheme.next(themesNow(), theme.en());
+            entered.clear();
+            entering = true;
             votes.clear();
             counted.clear();
             thanked.clear();
@@ -278,9 +313,16 @@ public final class VoteService {
                 log("Could not place the vote trophy: " + e);
             }
         } else {
-            log("Vote week " + closed + " closed with no votes.");
+            log("Vote week " + closed + " closed without a winner.");
             newTheme();
         }
+    }
+
+    /** Pull #62: in a season its own themes, when they are in the list. */
+    private static List<VoteTheme> themesNow() {
+        com.skyislands.season.Season s = com.skyislands.season.Seasons.today();
+        List<VoteTheme> its = s == null || s.themes() == null ? List.of() : themes.stream().filter(t -> s.themes().contains(t.en())).toList();
+        return its.isEmpty() ? themes : its;
     }
 
     /** Pull #38: everyone online hears this week's theme. */
@@ -289,7 +331,7 @@ public final class VoteService {
         log("Contest theme of " + week() + ": " + t.en());
         try {
             for (PlayerRef p : Universe.get().getPlayers()) {
-                com.skyislands.social.Notice.TROPHY.show(p, "The theme of this week's contest: " + t.name(com.skyislands.social.Fr.isFrench(p)));
+                com.skyislands.social.Notice.TROPHY.show(p, "The theme of this week's contest: " + t.name(com.skyislands.social.Fr.isFrench(p)), "Enter your island with /i contest.");
             }
         } catch (RuntimeException e) {
             log("Could not tell the players the new theme: " + e);
@@ -312,6 +354,8 @@ public final class VoteService {
         votes.clear();
         counted.clear();
         thanked.clear();
+        entered.clear();
+        entering = true;
         week = currentWeek();
         lastPlotId = null;
         lastTheme = null;
@@ -327,6 +371,8 @@ public final class VoteService {
             votes.forEach((who, island) -> counted.add(who + "|" + island));   // a file of an older version
             if (root.has("counted")) for (com.google.gson.JsonElement e : root.getAsJsonArray("counted")) counted.add(e.getAsString());
             if (root.has("thanked")) for (com.google.gson.JsonElement e : root.getAsJsonArray("thanked")) thanked.add(e.getAsString());
+            entering = root.has("entered") || votes.isEmpty();
+            if (root.has("entered")) root.getAsJsonObject("entered").entrySet().forEach(e -> entered.put(e.getKey(), e.getValue().getAsString()));
             JsonObject lw = root.getAsJsonObject("lastWinner");
             if (lw != null && lw.has("plotId")) {
                 lastPlotId = lw.get("plotId").getAsString();
@@ -354,6 +400,7 @@ public final class VoteService {
             root.add("votes", v);
             root.add("counted", GSON.toJsonTree(counted));
             root.add("thanked", GSON.toJsonTree(thanked));
+            if (entering) root.add("entered", GSON.toJsonTree(entered));   // without it the old rule goes on until the week ends
             if (lastPlotId != null) {
                 JsonObject lw = new JsonObject();
                 lw.addProperty("week", lastWeek);

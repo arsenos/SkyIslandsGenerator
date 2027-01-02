@@ -31,7 +31,7 @@ public final class VoteCommands {
         island.addSubCommand(new Visit(service));
         island.addSubCommand(new Vote(service));
         island.addSubCommand(new Top(service));
-        island.addSubCommand(new Contest());
+        island.addSubCommand(new Contest(service));
         island.addSubCommand(new Surprise(service));
         island.addSubCommand(new com.skyislands.film.FilmCommands.Tour(service));   // Pull #39
         island.addSubCommand(new com.skyislands.film.FilmCommands.Top());
@@ -267,9 +267,23 @@ public final class VoteCommands {
 
     /** Pull #38: /island contest: this week's theme, who is ahead, and who won last. */
     static final class Contest extends AbstractPlayerCommand {
-        Contest() {
+        private final IslandService service;
+
+        Contest(IslandService service) {
             super("contest", "This week's contest: the theme and who is ahead");
             setPermissionGroup(GameMode.Adventure);
+            com.skyislands.moderation.CommandText.allowExtraWords(this);
+            this.service = service;
+        }
+
+        /** Pull #62: the island they stand on when it's theirs, else their first one. Null when they have none that stands. */
+        @Nullable
+        private IslandPlot mine(PlayerRef player) {
+            String me = player.getUuid().toString();
+            IslandPlot under = plotUnder(service, player);
+            if (under != null && under.built() && under.ownerUuid().equals(me)) return under;
+            for (IslandPlot p : service.registry().findAllByOwner(me)) if (p.built() && !p.isStarter()) return p;
+            return null;
         }
 
         @Override
@@ -279,13 +293,25 @@ public final class VoteCommands {
             com.skyislands.vote.VoteTheme theme = VoteService.theme();
             long hours = VoteService.hoursLeft(), days = hours / 24;
             com.skyislands.ui.Sheet sheet = new com.skyislands.ui.Sheet("Weekly contest").sign(com.skyislands.ui.Sheet.Sign.TROPHY)
-                    .hint("A new theme every week. Vote for the island that shows it best.").go("Islands to visit", "island list");
+                    .hint("A new theme every week. Enter your island, and vote for the one that shows it best.").go("Islands to visit", "island list");
+            IslandPlot mine = mine(player);
+            if (mine != null && com.skyislands.command.FrenchCommands.word(com.skyislands.moderation.CommandText.rest(ctx, getName(), 0, "").strip()).equalsIgnoreCase("enter")) {
+                VoteService.enter(mine);
+                com.skyislands.util.Bursts.on(player, com.skyislands.util.Bursts.GOLD);
+            }
+            if (!VoteService.entering()) sheet.line(com.skyislands.ui.Sheet.Gem.TEAL, "This week every island can win. From next week on, you enter yours here.", "");
+            else if (mine == null) sheet.line(com.skyislands.ui.Sheet.Gem.OFF, "Make an island first, then you can enter it.", "");
+            else if (VoteService.entered(mine)) sheet.line(com.skyislands.ui.Sheet.Gem.TEAL, "Your island is in this week's contest. Good luck!", "");
+            else {
+                sheet.line(com.skyislands.ui.Sheet.Gem.OFF, "Your island is not in the contest yet.", "");
+                sheet.act("Enter my island", "island contest enter");
+            }
             sheet.head("This week's theme").line(com.skyislands.ui.Sheet.Gem.GOLD, theme.name(fr),
                     days >= 2 ? "ends in " + days + " days" : hours == 1 ? "ends in 1 hour" : "ends in " + hours + " hours");
             if (!theme.about(fr).isEmpty()) sheet.line(theme.about(fr));
             sheet.head("Ahead right now");
-            List<VoteService.Entry> ranked = VoteService.ranking();
-            if (ranked.isEmpty()) sheet.line(com.skyislands.ui.Sheet.Gem.OFF, "No votes yet this week. Yours can be the first.", "");
+            List<VoteService.Entry> ranked = VoteService.contest();
+            if (ranked.isEmpty()) sheet.line(com.skyislands.ui.Sheet.Gem.OFF, "No island in the contest has a vote yet.", "");
             for (int i = 0; i < Math.min(3, ranked.size()); i++) {
                 VoteService.Entry e = ranked.get(i);
                 String owner = e.plot().ownerName();

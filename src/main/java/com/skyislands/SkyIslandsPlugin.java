@@ -94,6 +94,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.moderation.ChatFilter.install(this);    // chat word filter, anti-spam, mutes
         com.skyislands.moderation.ModBans.install(getDataDirectory());   // Pull #22, item 7: a Moderator's temporary bans
         com.skyislands.economy.Bounties.install(this);         // weekly Sky Bounties
+        com.skyislands.season.Seasons.load(getDataDirectory());   // Pull #62, before the vote: it asks for the themes
         com.skyislands.vote.VoteService.install(this, service);
         com.skyislands.lore.ShrineService.install(this, service);
         com.skyislands.events.SkyEvents.install(this, service);

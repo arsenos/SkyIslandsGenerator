@@ -620,3 +620,4 @@ Sold {} {} for {}. => Vendu : {} {} pour {}.
 The price just changed to {}. Check and sell again. => Le prix vient de passer à {}. Vérifie, puis vends de nouveau.
 The shops have paid you enough for today. Come back tomorrow. => Les boutiques t'ont assez payé pour aujourd'hui. Reviens demain.
 This shop doesn't buy that. => Cette boutique n'achète pas ça.
+Only an operator can make or remove an admin. => Seul un opérateur peut nommer ou retirer un admin.

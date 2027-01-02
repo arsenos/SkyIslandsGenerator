@@ -59,7 +59,8 @@ public final class LobbyPieces {
         SIGN_MARKET("sign market", "SkyIslands/SkyIslands_Place_Sign_Market.prefab.json"), SIGN_LIGHTHOUSE("sign lighthouse", "SkyIslands/SkyIslands_Place_Sign_Lighthouse.prefab.json"),
         SIGN_SHRINE("sign shrine", "SkyIslands/SkyIslands_Place_Sign_Shrine.prefab.json"), SIGN_LANDING("sign landing", "SkyIslands/SkyIslands_Place_Sign_Landing.prefab.json"),
         SIGN_CLOCK("sign clock", "SkyIslands/SkyIslands_Place_Sign_Clock_Tower.prefab.json"),
-        RANKS("ranks", "SkyIslands/SkyIslands_Rank_Wall.prefab.json"),
+        /** Pull #62: in the lobby's garden, its front to the clock tower. Its height is the ground there. */
+        RANKS("ranks", "SkyIslands/SkyIslands_Rank_Wall.prefab.json", -20, -2, 36, false),
         /** Pull #61: these two belong to the landing tower, so they have one spot, already turned the right way in their files. */
         DOCK("dock", "SkyIslands/SkyIslands_Sky_Dock.prefab.json", -81, 71, -65, true), HUT("hut", "SkyIslands/SkyIslands_Pilot_Hut.prefab.json", -65, 72, -54, false);
 
@@ -177,6 +178,31 @@ public final class LobbyPieces {
         return good * 4 >= MARKS.size() * 3;
     }
 
+    /** The first free height on the highest ground under the rank wall, near {@code y}; -1 when there is none. */
+    private static int ground(ChunkStore cs, IPrefabBuffer b, int x, int y, int z) {
+        int far = far(b), best = -1;
+        if (!PortalFrames.ensureLoaded(cs, x - far, y - 6, z - far, x + far, y + 6, z + far)) return -1;
+        for (int i = x - b.getMaxX(); i <= x - b.getMinX(); i++) for (int k = z - b.getMaxZ(); k <= z - b.getMinZ(); k++)
+            for (int j = y + 5; j > y - 6; j--) if (!open(PortalFrames.blockAt(cs, i, j, k)) && open(PortalFrames.blockAt(cs, i, j + 1, k))) {
+                best = Math.max(best, j + 1);
+                break;
+            }
+        return best;
+    }
+
+    /** Pull #62: is this piece standing in this world? It was put down with the command and not taken away. */
+    public static boolean stands(@Nonnull World world, @Nonnull Piece piece) {
+        synchronized (DONE) {
+            return DONE.stream().anyMatch(d -> d.piece.equals(piece.words) && d.world.equals(world.getName()));
+        }
+    }
+
+    /** Where the middle of our lobby stands. */
+    @Nonnull
+    public static int[] lobby() {
+        return LOBBY.clone();
+    }
+
     /** Puts a piece with its middle at (x, y, z), its front to (fx, fz). Null when it stands, else why not. */
     private static String put(World world, Piece piece, IPrefabBuffer b, int x, int y, int z, int fx, int fz) {
         synchronized (DONE) {
@@ -186,14 +212,19 @@ public final class LobbyPieces {
         int far = far(b);
         int y0 = y + b.getMinY(), y1 = y + b.getMaxY();
         if (y0 < 1 || y1 > 319) return "That is too high or too low for the world.";
-        if (!PortalFrames.ensureLoaded(cs, x - far, y0 - 1, z - far, x + far, y1, z + far)) return "That spot isn't loaded yet. Try again in a moment.";
+        if (!PortalFrames.ensureLoaded(cs, x - far, y0 - 2, z - far, x + far, y1, z + far)) return "That spot isn't loaded yet. Try again in a moment.";
         if (piece.spot != null && !ours(cs)) return "The landing tower isn't where I expect it, so nothing was placed.";
         int[] a = Builds.facing(b.getMinX(), b.getMinZ(), fx, fz), c = Builds.facing(b.getMaxX(), b.getMaxZ(), fx, fz);
         int x0 = x + Math.min(a[0], c[0]), x1 = x + Math.max(a[0], c[0]), z0 = z + Math.min(a[1], c[1]), z1 = z + Math.max(a[1], c[1]);
         int holes = 0;
         List<Cell> soft = new ArrayList<>();
+        List<int[]> fill = new ArrayList<>();   // Pull #62: the rank wall's ground is one block lower here and there
         for (int i = x0; i <= x1; i++) for (int k = z0; k <= z1; k++) {
-            if (open(PortalFrames.blockAt(cs, i, y0 - 1, k))) holes++;
+            if (open(PortalFrames.blockAt(cs, i, y0 - 1, k))) {
+                int under = piece == Piece.RANKS ? PortalFrames.blockAt(cs, i, y0 - 2, k) : 0;
+                if (open(under)) holes++;
+                else fill.add(new int[]{i, k, under});
+            }
             for (int j = y0; j <= y1; j++) {
                 int id = PortalFrames.blockAt(cs, i, j, k);
                 if (id == 0) continue;
@@ -202,7 +233,9 @@ public final class LobbyPieces {
             }
         }
         if (holes > 0 && !piece.hangs) return "The ground is not flat here: " + holes + " blocks are missing under it. Pick a flat spot.";
+        for (int[] f : fill) soft.add(new Cell(f[0], y0 - 1, f[1], name(PortalFrames.blockAt(cs, f[0], y0 - 1, f[1])), PortalFrames.rotationAt(cs, f[0], y0 - 1, f[1]), null));
         for (Cell s : soft) PortalFrames.setAt(cs, s.x, s.y, s.z, 0);
+        for (int[] f : fill) PortalFrames.setAt(cs, f[0], y0 - 1, f[1], f[2]);
         boolean whole = true;
         try {
             PrefabUtil.paste(b, world, new Vector3i(x, y, z), Rotation.VALUES[Builds.quarters(fx, fz)], new Random(1), world.getEntityStore().getStore());
@@ -335,9 +368,10 @@ public final class LobbyPieces {
                 }
                 IPrefabBuffer b = PrefabBufferUtil.getCached(file);
                 if (p.spot != null) {
-                    int x = LOBBY[0] + p.spot[0], y = LOBBY[1] + p.spot[1], z = LOBBY[2] + p.spot[2];
-                    String no = put(world, p, b, x, y, z, 0, 1);
-                    say(player, no != null ? no : "It stands at " + x + ", " + y + ", " + z + ", at the landing tower. /iadmin piece undo takes it away.");
+                    boolean wall = p == Piece.RANKS;
+                    int x = LOBBY[0] + p.spot[0], z = LOBBY[2] + p.spot[2], y = wall ? ground(world.getChunkStore(), b, x, LOBBY[1] + p.spot[1], z) : LOBBY[1] + p.spot[1];
+                    String no = y < 0 ? "I can't find the ground there. Go closer and try again." : put(world, p, b, x, y, z, 0, wall ? -1 : 1);
+                    say(player, no != null ? no : "It stands at " + x + ", " + y + ", " + z + ", on its own spot. /iadmin piece undo takes it away.");
                     return;
                 }
                 Vector3d at = player.getTransform().getPosition();
@@ -358,8 +392,8 @@ public final class LobbyPieces {
             s.line(Sheet.Gem.TEAL, "Storage shed", "/iadmin piece shed");
             s.line(Sheet.Gem.TEAL, "Teleport pad (only the building for now)", "/iadmin piece pad");
             s.line(Sheet.Gem.TEAL, "Respawn shrine (only the building for now)", "/iadmin piece shrine");
+            s.head("On their own spot");
             s.line(Sheet.Gem.TEAL, "Rank wall, with the ten ranks", "/iadmin piece ranks");
-            s.head("At the landing tower");
             s.line(Sheet.Gem.TEAL, "Sky dock (goes to its own spot)", "/iadmin piece dock");
             s.line(Sheet.Gem.TEAL, "Pilot hut (goes to its own spot)", "/iadmin piece hut");
             s.head("Place signs");

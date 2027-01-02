@@ -1258,6 +1258,19 @@
    },
    "lines": [
     {
+     "icon": "🍂",
+     "en": {
+      "name": "Four seasons",
+      "text": "Winter Lanterns, Spring Bloom, Summer Winds and Haunted Harvest, each with its own contest themes and song."
+     },
+     "fr": {
+      "name": "Quatre saisons",
+      "text": "Lanternes d'hiver, Éclosion du printemps, Vents d'été et Récolte hantée, chacune avec ses thèmes de concours et sa chanson."
+     },
+     "state": "soon",
+     "since": "0.42.0"
+    },
+    {
      "icon": "🎖️",
      "en": {
       "name": "Ten ranks",
@@ -1286,11 +1299,11 @@
      "icon": "🎨",
      "en": {
       "name": "Weekly contest theme",
-      "text": "Every week has its own theme, like a floating garden. `/i contest` shows the theme, who is ahead and how long it lasts."
+      "text": "Every week has its own theme, like a floating garden. `/i contest` shows the theme, who is ahead and how long it lasts. Enter your island there to win."
      },
      "fr": {
       "name": "Thème du concours",
-      "text": "Chaque semaine a son thème, comme un jardin flottant. `/i contest` montre le thème, qui est en tête et combien de temps il reste."
+      "text": "Chaque semaine a son thème, comme un jardin flottant. `/i contest` montre le thème, qui est en tête et combien de temps il reste. Inscris-y ton île pour gagner."
      },
      "since": "0.29.0",
      "state": "ok"

@@ -1,6 +1,6 @@
 # Pull #62, version 0.42.0 (January 2, 2027, branch pull-62)
 
-It holds Pull #61 too. It compiles, and all 51 automatic test files pass. **Nobody has seen any of it in the game yet.**
+It holds Pull #61 too. It compiles, and all 52 automatic test files pass. **Nobody has seen any of it in the game yet.**
 
 ## What is in it
 1. **The World portal can be placed and used.** `/iadmin worldportal place` puts it in front of you, the way you look (flat ground, 55 wide, 66 high, one on the server).
@@ -16,20 +16,30 @@ It holds Pull #61 too. It compiles, and all 51 automatic test files pass. **Nobo
 5. **Daily reward:** one missed day is forgiven, once every seven days.
 6. French, help, test list, What's new and the Discord feature list.
 
+## Added on January 2, 2027, second round (jobs 161, 164 and 168)
+7. **The arrival boat moors at the dock.** The film and the jump are as they were. After the jump the empty boat rises, goes wide around the landing tower, comes down beside the sky dock, rests three minutes and flies away. Only when the dock has been placed. `"moorAtDock": false` in the arrival settings switches it off.
+8. **The contest has entries.** `/i contest`, key Enter my island: only entered islands can win, one per player. In the week of the update the old rule still counts.
+9. **Seasons**, off until `/iadmin season on`: winter, spring, summer, autumn. A line for who joins, something that falls on the lobby, four contest themes and a first song for each. `/iadmin season test autumn` shows one now. The days are in `seasons.json`. No Season Isle: it needs a drawing first.
+10. **The rank wall has its own spot** in the garden: 20 west and 36 south of the clock tower, its front to the tower.
+11. **White lanterns** on the storage shed, five signs, teleport pad and respawn shrine, as Samuel locked them. The lantern files were made on the pieces from before the repairs of Pull #60, so only the lanterns were taken over.
+12. **The admin rank is whole:** `/iadmin rank <player> admin` now gives 3000 wide islands and every `/iadmin` command. Only an operator can make or remove an admin. Who is admin already gets the width at once, and the commands when an operator gives the rank again.
+
 ## Picks made without asking
 - Ranks are on. `"ranks": false` in `social.json` switches them off.
-- Fame for the last three ranks: 20, 30 and 45. Titles for the last four: 2, 3, 4 and 5. Nobody approved these numbers.
+- Fame for the last three ranks: 20, 30 and 45, until they are tried in the game. (Titles 2, 3, 4 and 5 are Samuel's own pick.)
+- The boat rests three minutes at the dock. Seasons start switched off.
+- Only operators make admins: with every /iadmin command an admin could else make more admins.
 - The hours are all hours of play, standing still too long (AFK) not counted.
 - The rank sound is the small one of a private message.
 - The World portal is "soon" in the Discord list until it is placed.
 
 ## Only the game can tell
+- Does the empty boat look right on its way to the dock? The way was measured against the blocks of the lobby, the dock and the hut: nothing closer than 5 blocks.
 - Does the swirl take you along at the right spot, and do you come back in front of it?
 - Does the map stay smooth when it is zoomed out all the way?
 
 ## Not in it
 - Wind corridors stay off: locked. The code is kept.
-- The hub sheet (its plan says Samuel must say yes first), a Season Isle and seasons (need a drawing), a contest that islands must enter.
+- The hub sheet (its plan says Samuel must say yes first), a Season Isle (needs a drawing).
 - Discord: all webhook links and the bot token are empty in the server's files, so nothing is posted until they are filled in.
 - Placing the market, the lobby pieces and the World portal on the real server.
-- The arrival boat still doesn't moor at the new dock.

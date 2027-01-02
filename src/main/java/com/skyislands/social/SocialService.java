@@ -173,6 +173,7 @@ public final class SocialService {
                 Visits.awaySummary(player);
                 whatsNew(player, d);
                 resetLine(player);
+                com.skyislands.season.Seasons.greet(player);   // Pull #62
                 ChatChannels.showWhere(player);   // Pull #21
                 if (!Checklist.finished(player) && hasIsland) Checklist.show(player);
             } else {
@@ -278,7 +279,10 @@ public final class SocialService {
         }
         // sparkles and snow
         if (c.borderSparkles) sparkles(online);
-        if (c.holidaySnow && ticks % 2 == 0 && inSnowSeason(c)) snow(online);
+        boolean snowing = c.holidaySnow && inSnowSeason(c);
+        if (snowing && ticks % 2 == 0) snow(online);
+        String falls = ticks % 2 == 0 ? com.skyislands.season.Seasons.particle() : null;   // Pull #62
+        if (falls != null && !(snowing && falls.startsWith("Snow"))) fall(falls, falls.startsWith("Snow") ? 10 : 3, online);
         // daily restart
         if (c.dailyRestartEnabled) restartTimer(now);
     }
@@ -478,7 +482,11 @@ public final class SocialService {
                     ? "[SkyIslands] Holiday snow: no snow particle found on this server (tried " + String.join(", ", SNOW_SYSTEMS) + "); snow is off."
                     : "[SkyIslands] Holiday snow on the Starter Lobby, using particle " + snowSystem + ".");
         }
-        if (snowSystem == null) return;
+        if (snowSystem != null) fall(snowSystem, 10, online);
+    }
+
+    /** This many of them above every player on the lobby. */
+    private static void fall(String system, int many, List<PlayerRef> online) {
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         for (PlayerRef p : online) {
             IslandPlot plot = Chat.islandUnder(p);
@@ -490,8 +498,8 @@ public final class SocialService {
                 continue;
             }
             // batch 13: more snow, spread wider and closer above the player (3 small systems were never seen)
-            for (int i = 0; i < 10; i++) {
-                sendParticle(snowSystem, pos.x + rnd.nextDouble(-16, 16), pos.y + rnd.nextDouble(5, 10),
+            for (int i = 0; i < many; i++) {
+                sendParticle(system, pos.x + rnd.nextDouble(-16, 16), pos.y + rnd.nextDouble(5, 10),
                         pos.z + rnd.nextDouble(-16, 16), 2f, List.of(p));
             }
         }

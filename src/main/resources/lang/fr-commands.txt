@@ -88,6 +88,7 @@ iadmin founder => fondateurs
 iadmin donator => donateurs
 iadmin ghosts => fantomes
 iadmin clock => horloge
+iadmin season => saison
 iadmin worldportal => portailmonde
 iadmin chatfilter => filtrechat
 iadmin chat => discussion

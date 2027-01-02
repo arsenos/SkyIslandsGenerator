@@ -281,9 +281,9 @@ public final class IslandService {
         }
     }
 
-    /** Admins (unlimited permission) may go up to the hard cap, for testing giant islands. */
+    /** Admins (the admin rank too, Pull #62) may go up to the hard cap, for giant islands. */
     public static int maxWidthFor(@Nonnull PlayerRef player) {
-        if (player.hasPermission(SkyGrid.UNLIMITED_PERMISSION)) {
+        if (com.skyislands.protect.IslandProtection.isAdmin(player)) {
             return SkyGrid.ADMIN_MAX_ISLAND_WIDTH;
         }
         return Math.min(SkyGrid.MAX_NEW_ISLAND_WIDTH, com.skyislands.grid.Tiers.tierFor(player).maxWidth()) + com.skyislands.progress.Founders.moreWidth(player);   // a Founder's 400 come on top: 1800 at most

@@ -1873,6 +1873,96 @@
    "z": 0,
    "name": "Rock_Gold_Brick_Roof",
    "rotation": 2
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 5,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 5,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -2,
+   "y": 1,
+   "z": -4,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": -4,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -4,
+   "y": 1,
+   "z": 0,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 0,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -4,
+   "y": 8,
+   "z": 0,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": 4,
+   "y": 8,
+   "z": 0,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": -4,
+   "y": 4,
+   "z": -4,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": -4,
+   "y": 4,
+   "z": 4,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": 4,
+   "y": 4,
+   "z": -4,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": 4,
+   "y": 4,
+   "z": 4,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": 0,
+   "y": 4,
+   "z": -4,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": 0,
+   "y": 7,
+   "z": -1,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": 0,
+   "y": 7,
+   "z": 1,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
   }
  ]
 }

@@ -233,7 +233,16 @@ public final class Ranks {
             UUID uuid = target.getUuid();
             try {
                 PermissionsModule perms = PermissionsModule.get();
+                // Pull #62: an admin has every /iadmin command too, so only who has all rights (operator, console) makes or unmakes one
+                if ((admin || target.hasPermission(IslandProtection.ADMIN_PERMISSION)) && !ctx.sender().hasPermission(com.skyislands.grid.SkyGrid.UNLIMITED_PERMISSION)) {
+                    ctx.sendMessage(com.skyislands.social.Fr.raw(ctx, SocialStore.PREFIX + "Only an operator can make or remove an admin."));
+                    return;
+                }
+                String all = com.skyislands.command.IslandAdminCommand.allOfIt();
+                Set<String> tools = all == null ? Set.of() : Set.of(all, all + ".*");
                 perms.removeUserPermission(uuid, Set.of(Moderation.MODERATOR_PERMISSION, IslandProtection.ADMIN_PERMISSION));
+                if (!tools.isEmpty()) perms.removeUserPermission(uuid, tools);
+                if (admin && !tools.isEmpty()) perms.addUserPermission(uuid, tools);
                 if (mod) perms.addUserPermission(uuid, Set.of(Moderation.MODERATOR_PERMISSION));
                 if (admin) perms.addUserPermission(uuid, Set.of(IslandProtection.ADMIN_PERMISSION, Moderation.MODERATOR_PERMISSION));
             } catch (Throwable t) {

@@ -148,6 +148,8 @@ public final class ArrivalService {
         /** What was on their screen before the film, or null. */
         java.util.Set<com.hypixel.hytale.protocol.packets.interface_.HudComponent> bars;
         long jumpedAt, sailedAt;
+        /** Pull #62: its way to the dock, once the player is off. */
+        MoorPath way;
         /** Pull #28: the Skip key on the screen, or null. */
         RideSkipPage skipPage;
 
@@ -219,6 +221,12 @@ public final class ArrivalService {
 
     /** Server stop: boats removed. Riders stay listed, so they're put on the plaza when they next join. */
     public static synchronized void stop() {
+        Flight m = moored;
+        if (m != null) try {
+            onWorld(m.world, () -> leave(m));
+        } catch (Throwable ignored) {
+            // world already stopped
+        }
         for (Flight f : new ArrayList<>(FLIGHTS.values())) {
             try {
                 onWorld(f.world, () -> {
@@ -387,13 +395,15 @@ public final class ArrivalService {
 
     private static void safeTick() {
         try {
-            if (FLIGHTS.isEmpty()) {
+            Flight m = moored;
+            if (FLIGHTS.isEmpty() && m == null) {
                 long now = System.currentTimeMillis();
                 NO_FALL.values().removeIf(until -> until < now);
                 return;
             }
             Set<World> worlds = new HashSet<>();
             for (Flight f : FLIGHTS.values()) worlds.add(f.world);
+            if (m != null) worlds.add(m.world);
             for (World w : worlds) {
                 String key = w.getName();
                 if (!BUSY_WORLDS.add(key)) continue;   // last tick's job hasn't run yet
@@ -417,6 +427,7 @@ public final class ArrivalService {
     /** World thread. */
     private static void tickWorld(World world) {
         long now = System.currentTimeMillis();
+        moor(world, now);
         for (Flight f : new ArrayList<>(FLIGHTS.values())) {
             if (f.world != world || FLIGHTS.get(f.player) != f) continue;
             try {
@@ -432,6 +443,50 @@ public final class ArrivalService {
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------------ the dock (Pull #62)
+
+    /** The boat that is on its way to the sky dock or rests there: one at a time. */
+    private static volatile Flight moored;
+
+    /** World thread. Their player has jumped and landed: the empty boat goes to the dock, when that stands and is free; else it is gone, as before. */
+    private static void toDock(Flight f, long now) {
+        if (moored != null || !config.moorAtDock || f.boat == null || !f.boat.isValid() || f.boatPos == null
+                || !com.skyislands.lobby.LobbyPieces.stands(f.world, com.skyislands.lobby.LobbyPieces.Piece.DOCK)) {
+            removeBoat(f);
+            return;
+        }
+        int[] lobby = com.skyislands.lobby.LobbyPieces.lobby();
+        if (Math.hypot(f.boatPos.x - lobby[0], f.boatPos.z - lobby[2]) > 200) {   // they arrive somewhere else now
+            removeBoat(f);
+            return;
+        }
+        f.way = new MoorPath(lobby, f.boatPos.x, f.boatPos.y, f.boatPos.z, f.exitDx, f.exitDz, f.plazaY);
+        f.phaseStart = now;
+        moored = f;
+    }
+
+    private static void moor(World world, long now) {
+        Flight f = moored;
+        if (f == null || f.world != world) return;
+        try {
+            double s = (now - f.phaseStart) / 1000.0;
+            if (f.boat == null || !f.boat.isValid() || s > MoorPath.ALL) {
+                leave(f);
+                return;
+            }
+            double[] at = f.way.at(s);
+            moveBoat(f.boat.getStore(), f.boat, new Vector3d(at[0], at[1], at[2]), at[3], at[4], world);
+        } catch (RuntimeException | LinkageError e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Arrival: the boat could not stay at the dock");
+            leave(f);
+        }
+    }
+
+    private static void leave(Flight f) {
+        moored = null;
+        removeBoat(f);
     }
 
     private static void tickFlight(Flight f, long now) {
@@ -757,7 +812,7 @@ public final class ArrivalService {
     private static void landed(Flight f, PlayerRef p, Store<EntityStore> store, long now, Vector3d at) {
         FLIGHTS.remove(f.player, f);
         hideSkip(f, p);
-        removeBoat(f);
+        toDock(f, now);
         NO_FALL.put(f.player, now + AFTER_LANDING_MS);
         finish(f);
         impact(p, store, at);
