@@ -70,6 +70,7 @@ public final class IslandCommand extends AbstractPlayerCommand {
         addSubCommand(new com.skyislands.arrival.WelcomeCommand(service));
         IslandCardCommands.addTo(this, service);   // Pull #22: nothing until the cards are on
         addSubCommand(new com.skyislands.progress.Founders.Command());   // draft 18
+        addSubCommand(new com.skyislands.progress.SkyRanks.Command());   // Pull #62
         addSubCommand(new Help());   // Pull #14 (item 6): /i help and /i help
         addSubCommand(new com.skyislands.social.PlayerCommands.LanguageChatCmd("chat"));   // /i chat, in case another mod owns /chat
         addSubCommand(new com.skyislands.social.DiscordInvite.Cmd());   // Pull #22: /i discord (EssentialsPlus's invite)

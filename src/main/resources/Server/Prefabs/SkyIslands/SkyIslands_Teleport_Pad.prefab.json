@@ -724,6 +724,30 @@
    "y": 2,
    "z": 4,
    "name": "Rock_Crystal_Cyan_Large"
+  },
+  {
+   "x": -2,
+   "y": 1,
+   "z": -3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -2,
+   "y": 1,
+   "z": 3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": -3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": 3,
+   "name": "Furniture_Temple_Light_Lantern"
   }
  ]
 }

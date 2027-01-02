@@ -1324,21 +1324,24 @@ public final class PortalService {
         return false;
     }
 
-    private static void enterGate(PlayerRef pr, PortalState.Portal p, long now) {
+    private static boolean enterGate(PlayerRef pr, PortalState.Portal p, long now) {
         COOLDOWN.put(pr.getUuid(), now + ENTRY_COOLDOWN_MS);
         World sw = Universe.get().getWorld(p.survivalWorld);
         if (sw == null || !p.spawnKnown || reset != null) {
             pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + "The gate is dormant. It will awaken shortly."));
-            return;
+            return false;
         }
         discover(pr, p);
         com.skyislands.util.Bursts.on(pr, com.skyislands.util.Bursts.PURPLE);   // Pull #26: for the players who stay behind
         IslandService.teleport(pr, sw, new Transform(p.spawnX, p.spawnY, p.spawnZ));
         com.skyislands.social.Checklist.tick(pr, com.skyislands.social.Checklist.PORTAL);
+        com.skyislands.social.Checklist.tick(pr, com.skyislands.social.Checklist.VISIT);
+        com.skyislands.progress.SkyRanks.saw(pr, com.skyislands.progress.SkyRanks.SURVIVAL);
+        return true;
     }
 
     /** Pull #33: the Survival world button of the menu: the same as walking through the gate. World thread of the player. */
-    public static void visit(@Nonnull PlayerRef pr) {
+    public static boolean visit(@Nonnull PlayerRef pr) {
         PortalState.Portal p;
         synchronized (LOCK) {
             p = state.enabled ? state.portal(KEY) : null;
@@ -1346,14 +1349,25 @@ public final class PortalService {
         World here = pr.getWorldUuid() == null ? null : Universe.get().getWorld(pr.getWorldUuid());
         if (p == null || p.survivalWorld == null) {
             pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + "The survival world isn't open right now."));
-            return;
+            COOLDOWN.put(pr.getUuid(), System.currentTimeMillis() + ENTRY_COOLDOWN_MS);
+            return false;
         }
         if (here != null && p.survivalWorld.equalsIgnoreCase(here.getName())) {
             pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + "You're already in the survival world."));
-            return;
+            return false;
         }
         if (here != null && holdsLobby(here)) ORIGIN.put(pr.getUuid(), here.getName());   // the return gate leads back there
-        enterGate(pr, p, System.currentTimeMillis());
+        return enterGate(pr, p, System.currentTimeMillis());
+    }
+
+    /** They went through a gate a moment ago. */
+    static boolean resting(@Nonnull UUID player) {
+        Long until = COOLDOWN.get(player);
+        return until != null && System.currentTimeMillis() < until;
+    }
+
+    /** Where the way back leads, when it isn't the old gate. */
+    record Back(@Nonnull World world, @Nonnull Transform at) {
     }
 
     private static void discover(PlayerRef pr, PortalState.Portal p) {
@@ -1370,6 +1384,12 @@ public final class PortalService {
 
     /** Return gate: back to the gate on the Starter Lobby, in the sky world the player came from. */
     private static void sendToLobbyGate(PlayerRef pr, PortalState.Portal p) {
+        Back portal = WorldPortal.back(pr);   // Pull #62: who came through the World portal goes back to it
+        if (portal != null) {
+            com.skyislands.util.Bursts.on(pr, com.skyislands.util.Bursts.PURPLE);
+            IslandService.teleport(pr, portal.world(), portal.at());
+            return;
+        }
         World w = lobbyWorldFor(pr);
         if (w == null) {
             pr.sendMessage(com.skyislands.social.Fr.raw(pr, PREFIX + "The way back is closed for now. Try /i lobby."));

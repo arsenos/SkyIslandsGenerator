@@ -306,6 +306,87 @@ public class PagePreviews {
         save("38 contest");
     }
 
+    /** Pull #61: the ten shops, one shelf, the notice board. */
+    static void new61() throws IOException {
+        com.skyislands.market.SkyShops all = com.skyislands.market.SkyShops.load(null);
+        String money = fr ? " pièces" : " coins";
+        open("ShopsPage");
+        ui.set("#PageTitle.Text", t("The ten shops")).set("#Hint.Text", t("Each one sells its own things, and buys some of yours.")).set("#Money.Text", fr ? "Ton solde : 135 pièces" : "Your balance: 135 coins");
+        for (int i = 0; i < all.shops.size(); i++) {
+            var s = all.shops.get(i);
+            String r = row(i % 2 == 0 ? "#ShopsLeft" : "#ShopsRight", i / 2, "ShopCard");
+            ui.set(r + "#Name.Text", s.name(fr)).set(r + "#Line.Text", s.line(fr)).set(r + "#Icon.ItemId", s.icon()).set(r + "#Look.Text", t("Look inside"));
+        }
+        ui.set("#StatusText.Text", fr ? "Les boutiques te paient encore jusqu'à 100 pièces aujourd'hui." : "The shops still pay you up to 100 coins today.");
+        save("61 shops");
+        var s = all.shop("greenhouse");
+        open("ShopsPage");
+        ui.set("#PageTitle.Text", s.name(fr)).set("#Hint.Text", s.line(fr)).set("#Money.Text", fr ? "Ton solde : 135 pièces" : "Your balance: 135 coins").set("#Shops.Visible", false).set("#Columns.Visible", true).set("#Rows.Visible", true);
+        for (int i = 0; i < s.goods().size(); i++) {
+            var g = s.goods().get(i);
+            String r = row("#Rows", i, "ShopRow");
+            ui.set(r + "#Name.Text", (g.amount() == 1 ? "" : g.amount() + " x ") + g.item().replace('_', ' ')).set(r + "#Icon.ItemId", g.item()).set(r + "#Stock.Text", i == 1 ? "12" : "");
+            ui.set(r + "#Buy.Visible", g.buy() > 0).set(r + "#Buy.Text", g.buy() + money).set(r + "#Sell.Visible", g.sell() > 0).set(r + "#Sell.Text", "+ " + g.sell() + money);
+        }
+        save("61 shelf");
+        open("SheetPage");
+        ui.set("#PageTitle.Text", t("Notice board")).set("#Hint.Visible", true).set("#Hint.Text", t("What is new, what we are repairing, and what comes next."));
+        int i = 0;
+        for (var p : com.skyislands.social.NoticeBoard.parts(fr)) {
+            ui.set(row("#Rows", i++, "SheetHead") + "#Title.Text", p.title());
+            for (String l : p.lines().isEmpty() ? List.of(t("Nothing that we know of.")) : p.lines()) ui.set(row("#Rows", i++, "SheetRow") + "#Text.Text", fr ? com.skyislands.command.FrenchCommands.in(l) : l);
+        }
+        save("61 notice board");
+        for (int keys = 0; keys < 2; keys++) {
+            open("MountsPage");
+            ui.set("#Hint.Text", t("Your first mount. It is a gift. Pick one. You can't change it later."));
+            String[][] m = {{"Clocksheet Ghost", "Fantôme au drap"}, {"Pendulum Bat", "Chauve-souris pendule"}, {"Crystal Coffin Kite", "Cerf-volant cercueil"}, {"Gear Zombie Balloon", "Ballon zombie"}, {"Ghost Pirate Boat", "Bateau pirate"}, {"Toy Train Whale", "Baleine-train"}};
+            for (int k = 0; k < 6; k++) {
+                String r = row("#Rows", k, "MountRow");
+                ui.set(r + "#Name.Text", m[k][fr ? 1 : 0]).set(r + "#Info.Text", t(k < 3 ? "Free gift: pick one" : "Ready")).set(r + "#Picked.Visible", k == 0).set(r + "#Plain.Visible", k != 0).set(r + "#Star.Visible", false);
+            }
+            ui.set("#PickedName.Text", m[0][fr ? 1 : 0]).set("#Stats.Visible", keys == 0).set("#Keys.Visible", keys == 1).set("#ShowStats.Visible", keys == 1).set("#ShowKeys.Visible", keys == 0);
+            String[][] st = {{"Speed", "8"}, {"Boost", "14"}, {"Turning", "90"}, {"Gliding", "6 / 10"}, {"Energy", "300"}, {"Seats", "1"}};
+            for (String[] one : st) ui.set(row("#Stats", java.util.Arrays.asList(st).indexOf(one), "MountStat") + "#Name.Text", t(one[0])).set("#Stats[" + java.util.Arrays.asList(st).indexOf(one) + "] #Value.Text", one[1]);
+            String[][] q = {{"W key", "Fly forward"}, {"Mouse", "Steer: the mount turns to where you look"}, {"A and D", "Go sideways"}, {"Space", "Go up"}, {"Ctrl", "Go down"}, {"Shift", "Boost: faster, but it gets tired sooner"}, {"Alt in a turn", "Drift: slide through the turn"}, {"Wheel", "Camera closer or further"}, {"F key", "Get off your mount"}};
+            for (int k = 0; k < q.length; k++) {
+                String r = row("#Keys", k, "MountKey");
+                ui.set(r + "#Key.Text", t(q[k][0])).set(r + "#Does.Text", t(q[k][1]));
+            }
+            for (String off : new String[]{"#Favorite", "#FavoriteOff", "#Home", "#Call", "#CallOff", "#Settings"}) ui.set(off + ".Visible", false);
+            ui.set("#Gift.Visible", true).set("#StatusText.Text", "");
+            save(keys == 0 ? "61 mounts" : "61 mounts keys");
+        }
+    }
+
+    /** Pull #62: /i rank, for a Skyfarer on the way to Storm Rider. */
+    static void new62() throws IOException {
+        open("SheetPage");
+        var all = com.skyislands.progress.RankRules.ALL;
+        int at = 3;
+        var n = all.get(at + 1);
+        ui.set("#PageTitle.Text", t("My rank")).set("#SignTrophy.Visible", true).set("#Hint.Visible", true).set("#Hint.Text", t("You earn ranks by playing. Nobody can buy one, and you never lose yours."));
+        ui.set("#Goal.Visible", true).set("#Goal #Progress #Bar.Value", (at + 1) / 10.0).set("#GoalText.Text", at + 1 + " / 10");
+        String[][] f = {{"Trophy", "Your rank", fr ? all.get(at).fr() : all.get(at).en()}, {"", "For the next rank", ""}, {"Star", "Next rank", fr ? n.fr() : n.en()}, {"Log", "Hours of play", "14 / " + n.hours()}, {"Map", "Islands you visited", "5 / " + n.islands()},
+                {"", "What you can have now", ""}, {"Home", "Widest island", "1000"}, {"Home", "How many islands", "4"}, {"Market", "Market stalls", "2"}, {"", "The ten ranks", ""}};
+        int i = 0;
+        for (String[] x : f) {
+            if (x[0].isEmpty()) {
+                ui.set(row("#Rows", i++, "SheetHead") + "#Title.Text", t(x[1]));
+                continue;
+            }
+            String r = row("#Rows", i++, "SheetFact");
+            ui.set(r + "#Icon" + x[0] + ".Visible", true).set(r + "#Text.Text", t(x[1])).set(r + "#Right.Text", x[2]);
+        }
+        for (int k = 0; k < all.size(); k++) {
+            String r = row("#Rows", i++, "SheetRow");
+            ui.set(r + "#Text.Text", fr ? all.get(k).fr() : all.get(k).en());
+            if (k >= at) ui.set(r + "#GemTeal.Visible", false).set(r + (k == at ? "#GemGold.Visible" : "#GemOff.Visible"), true);
+            if (all.get(k).hours() > 0) ui.set(r + "#Right.Text", all.get(k).hours() + " h").set(r + "#Right.Visible", true);
+        }
+        save("62 my rank");
+    }
+
     static void market() throws IOException {
         open("MarketGuidePage");
         tab("#Tab0", true);
@@ -983,6 +1064,8 @@ ui.set("#Rows[0] #Name.Text", fr ? "1. Île de Miri" : "1. Miri's island").set("
         pages.put("language", PagePreviews::language);
         pages.put("market", PagePreviews::market);
         pages.put("new38", PagePreviews::new38);
+        pages.put("new61", PagePreviews::new61);
+        pages.put("new62", PagePreviews::new62);
         pages.put("new39", PagePreviews::new39);
         pages.put("typed", PagePreviews::typed);
         pages.put("welcome", PagePreviews::welcome);

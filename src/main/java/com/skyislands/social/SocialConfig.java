@@ -104,6 +104,10 @@ public final class SocialConfig {
     public boolean clockworkTitles = true;
     /** Pull #26: our gear markers on Hytale's map and compass (lobby, market, gate, your islands). */
     public boolean mapMarkers = true;
+    /** Pull #62: how far players can zoom out on Hytale's own map (M): 32 is Hytale's own, 16 shows twice as far. Not under 8; 0 = leave it alone. */
+    public double mapZoomOut = 16;
+    /** Pull #62: the ten ranks that players earn by playing (/i rank) and the bigger islands they open; false = only the levels an admin gives. */
+    public boolean ranks = true;
     /** Pull #45: small key hints at the bottom right that change with what a player is doing (each player can turn theirs off); false = Hytale's own list. */
     public boolean actionPrompts = true;
     /** Pull #51: whose chat box everybody gets: "ours", "hytale" or "normal" (/iadmin chat, {@link ChatMode}). */

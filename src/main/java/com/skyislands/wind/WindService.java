@@ -395,7 +395,11 @@ public final class WindService {
     // ------------------------------------------------------------------ config
 
     static final class Config {
-        boolean enabled = true;
+        /**
+         * Off since Jan 2, 2027 (Sam: the air currents are disabled, the code stays). Kept under a new name in wind.json, "corridorsOn", so the
+         * "enabled": true of an older file doesn't switch them on again. To bring them back: put "corridorsOn": true there and restart.
+         */
+        boolean enabled = false;
         /** Pull #60: Sam picked a safe speed to start with, in place of 50 times the old one. */
         volatile double speed = 100;      // blocks a second, in the direction of the corridor
         volatile double gain = 25;        // how much faster each second
@@ -427,7 +431,7 @@ public final class WindService {
             try {
                 if (Files.exists(file)) {
                     JsonObject r = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
-                    c.enabled = b(r, "enabled", c.enabled);
+                    c.enabled = b(r, "corridorsOn", c.enabled);
                     c.speed = Math.clamp(d(r, "corridorSpeed", c.speed), 20.0, 300.0);   // the old lanes' settings are left out
                     c.gain = Math.clamp(d(r, "corridorGain", c.gain), 1.0, 200.0);
                     c.lift = Math.clamp(d(r, "corridorLift", c.lift), 0.0, 40.0);
@@ -460,7 +464,7 @@ public final class WindService {
 
         void save(Path file) {
             JsonObject r = new JsonObject();
-            r.addProperty("enabled", enabled);
+            r.addProperty("corridorsOn", enabled);
             r.addProperty("corridorSpeed", speed);
             r.addProperty("corridorGain", gain);
             r.addProperty("corridorLift", lift);

@@ -2387,6 +2387,78 @@
    "y": 12,
    "z": 0,
    "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -2,
+   "y": 2,
+   "z": -3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -2,
+   "y": 2,
+   "z": 3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "z": -3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "z": 3,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -3,
+   "y": 0,
+   "z": 5,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 5,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -2,
+   "y": 6,
+   "z": -3,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": -2,
+   "y": 6,
+   "z": 3,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": 2,
+   "y": 6,
+   "z": -3,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": 2,
+   "y": 6,
+   "z": 3,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": -4,
+   "y": 6,
+   "z": 0,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
+  },
+  {
+   "x": 4,
+   "y": 6,
+   "z": 0,
+   "name": "Furniture_Temple_Light_Lantern_Ceiling"
   }
  ]
 }

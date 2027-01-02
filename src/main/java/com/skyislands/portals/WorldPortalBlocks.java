@@ -33,6 +33,50 @@ public final class WorldPortalBlocks {
     private WorldPortalBlocks() {
     }
 
+    /** What stood in a place before the portal did. */
+    record Before(int x, int y, int z, String block, int turn) {
+    }
+
+    /** Every block that stands where the portal will, plants beside it too, or null: a spot isn't loaded yet. Call it before {@link #build}. */
+    static List<Before> before(@Nonnull ChunkStore cs, int x, int y, int z, int fx, int fz) throws IOException {
+        java.util.Map<List<Integer>, Before> was = new java.util.LinkedHashMap<>();
+        for (Cell c : cells(x, y, z, fx, fz)) for (int[] d : new int[][]{{0, 0, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, 2, 0}}) {
+            List<Integer> at = List.of(c.x + d[0], c.y + d[1], c.z + d[2]);
+            if (was.containsKey(at)) continue;
+            int id = PortalFrames.blockAt(cs, at.get(0), at.get(1), at.get(2));
+            if (id < 0) return null;
+            BlockType t = id == 0 ? null : BlockType.getAssetMap().getAsset(id);
+            if (t != null) was.put(at, new Before(at.get(0), at.get(1), at.get(2), t.getId(), PortalFrames.rotationAt(cs, at.get(0), at.get(1), at.get(2))));
+        }
+        return new ArrayList<>(was.values());
+    }
+
+    /** Puts back what stood there, where nothing else stands now. */
+    static int restore(@Nonnull ChunkStore cs, @Nonnull List<Before> was) {
+        int back = 0;
+        for (Before b : was) {
+            int id = PortalFrames.blockIdByName(new String[]{b.block()});
+            if (id > 0 && PortalFrames.blockAt(cs, b.x(), b.y(), b.z()) == 0 && PortalFrames.setAtIndex(cs, b.x(), b.y(), b.z(), id, b.turn())) back++;
+        }
+        return back;
+    }
+
+    /** The first solid block where the portal's blocks go, or inside its island and isles (every second block is looked at). Null: the way is free. */
+    static int[] inTheWay(@Nonnull ChunkStore cs, int x, int y, int z, int fx, int fz) throws IOException {
+        for (Cell c : cells(x, y, z, fx, fz)) if (solid(cs, c.x, c.y, c.z)) return new int[]{c.x, c.y, c.z};
+        for (int a = -26; a <= 26; a += 2) for (int b = -26; b <= 14; b += 2) for (int up = -13; up <= 50; up += 2) {
+            int[] at = Builds.facing(a, b, fx, fz);
+            if (y + up < 320 && solid(cs, x + at[0], y + up, z + at[1])) return new int[]{x + at[0], y + up, z + at[1]};
+        }
+        return null;
+    }
+
+    private static boolean solid(ChunkStore cs, int x, int y, int z) {
+        int id = PortalFrames.blockAt(cs, x, y, z);
+        BlockType t = id <= 0 ? null : BlockType.getAssetMap().getAsset(id);
+        return t != null && t.getMaterial() != BlockMaterial.Empty;
+    }
+
     /** Builds it, or mends it: how many blocks were not right before. -1: a spot isn't loaded yet, call again. x, y, z = the walkway's floor block under the swirl. */
     public static int build(@Nonnull ChunkStore cs, int x, int y, int z, int fx, int fz) throws IOException {
         List<Cell> wrong = new ArrayList<>(), all = cells(x, y, z, fx, fz);

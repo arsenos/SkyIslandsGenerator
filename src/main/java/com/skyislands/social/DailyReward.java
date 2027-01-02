@@ -91,8 +91,8 @@ public final class DailyReward {
             return;
         }
         boolean today = d.lastRewardDay == SocialStore.today();
-        int streak = today || d.lastRewardDay == SocialStore.today() - 1 ? d.streak : 0;
-        sheet.hint(today ? "You got today's reward. Come back tomorrow for the next one; a missed day starts over."
+        int streak = today ? d.streak : run(d, SocialStore.today()).days() - 1;
+        sheet.hint(today ? "You got today's reward. Come back tomorrow for the next one; one missed day a week is forgiven."
                 : "Your bag is full. Make room, then press Daily reward again.").progress(Math.min(streak, top), top);
         sheet.fact(com.skyislands.ui.Sheet.Sign.LOG, "Days in a row", String.valueOf(streak));
         long coins = com.skyislands.market.MarketService.dayCoins();
@@ -107,12 +107,18 @@ public final class DailyReward {
         sheet.open(player);
     }
 
+    /** Pull #62: one missed day is forgiven, once every seven days. */
+    private static com.skyislands.progress.FairRules.Run run(SocialStore.PlayerData d, long today) {
+        return com.skyislands.progress.FairRules.login(new com.skyislands.progress.FairRules.Run(d.streak, d.forgivenOn), d.lastRewardDay, today);
+    }
+
     /** World thread, at login. Gives today's reward if not given yet today. */
     public static void onJoin(@Nonnull PlayerRef player) {
         SocialStore.PlayerData d = SocialStore.player(player.getUuid().toString());
         long today = SocialStore.today();
         if (d.lastRewardDay == today || rewards.isEmpty()) return;
-        int streak = d.lastRewardDay == today - 1 ? d.streak + 1 : 1;
+        com.skyislands.progress.FairRules.Run run = run(d, today);
+        int streak = run.days();
         Reward r = rewards.get(Math.min(streak, rewards.size()) - 1);
         Ref<EntityStore> ref = player.getReference();
         if (ref == null || !ref.isValid()) return;
@@ -134,6 +140,7 @@ public final class DailyReward {
         }
         d.lastRewardDay = today;
         d.streak = streak;
+        d.forgivenOn = run.forgivenOn();
         SocialStore.savePlayers();
         long coins = com.skyislands.market.MarketService.dayCoins();   // Pull #38: something to spend at the market
         com.skyislands.market.MarketService.earn(player, coins, "a daily reward");

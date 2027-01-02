@@ -46,6 +46,9 @@ public final class ArrivalConfig {
     /** How wide the ride swings sideways (0 = straight line, 0.35 = a gentle curve). */
     public double sweep = 0.35;
 
+    /** Pull #62: after the jump the empty boat goes to the sky dock and rests there for three minutes, when the dock stands (/iadmin piece dock). */
+    public boolean moorAtDock = true;
+
     /** Push when jumping off: up and forward, in blocks per second. */
     public double jumpUp = 6;
     public double jumpForward = 1.5;

@@ -13,6 +13,21 @@ import java.util.List;
 /** Pull #36: every lobby board with its own drawing code and the texts that come with the mod: {@code BoardPreview <folder>}. Example names. */
 public class BoardPreview {
     public static void main(String[] a) throws Exception {
+        if (a.length == 1 && a[0].endsWith("more")) {   // Pull #61: the boards an admin puts up by hand
+            new File(a[0]).mkdirs();
+            List<BufferedImage> all = new ArrayList<>();
+            for (String b : LobbyBoards.names()) {
+                if (LobbyBoards.NAMES.contains(b)) continue;
+                LobbyBoards.BoardText t = LobbyBoards.handText(b);
+                List<String> lines = new ArrayList<>();
+                for (String l : t.lines) lines.add(b.endsWith("-fr") ? FrenchCommands.in(l) : l);
+                BoardArt.Panel p = BoardArt.panel(t.title, lines, 0, false, "", false, BoardFace::sub);
+                all.add(BoardArt.picture(p, List.of(), true, BoardFace::sub));
+                System.out.println(b + ": " + p.blocks() + " blocks high");
+            }
+            for (int i = 0; i < all.size(); i++) ImageIO.write(all.get(i), "png", new File(a[0], String.format("%02d.png", i)));
+            return;
+        }
         LobbyBoards.Config d = LobbyBoards.defaults();
         for (boolean fr : new boolean[]{false, true}) {
             List<BufferedImage> all = new ArrayList<>();

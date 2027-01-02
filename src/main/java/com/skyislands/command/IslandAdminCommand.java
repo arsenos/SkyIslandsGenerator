@@ -41,8 +41,19 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         return OLD_NAME;
     }
 
+    private static volatile IslandAdminCommand now;
+
+    /** Pull #62: the permission of every /iadmin command, for the admin rank. Null before the command is registered. */
+    @javax.annotation.Nullable
+    public static String allOfIt() {
+        IslandAdminCommand c = now;
+        String node = c == null ? null : c.getPermission();
+        return node == null || node.isBlank() ? null : node;
+    }
+
     public IslandAdminCommand(@Nonnull IslandService service) {
         super("iadmin", "Sky Islands admin tools");
+        now = this;
         addAliases(OLD_NAME);
         addSubCommand(new Limit(service));
         addSubCommand(new MapInfo());
@@ -75,6 +86,11 @@ public final class IslandAdminCommand extends AbstractCommandCollection {
         addSubCommand(new com.skyislands.wind.WindCommand());   // Pull #60
         addSubCommand(new com.skyislands.lobby.LobbyPieces.Command());   // Pull #60
         addSubCommand(new com.skyislands.progress.Founders.Admin());   // draft 18
+        addSubCommand(new com.skyislands.season.Seasons.Admin());   // Pull #62
+        addSubCommand(new com.skyislands.progress.Donators.Admin());
+        addSubCommand(new com.skyislands.ghosts.WildGhosts.Admin());
+        addSubCommand(new com.skyislands.lobby.LobbyClock.Admin());
+        addSubCommand(new com.skyislands.portals.WorldPortal.Admin());   // Pull #62
         addSubCommand(new com.skyislands.music.OurSongsPage.Command());   // Pull #43
         com.skyislands.lobby.BoardCommands.addToAdmin(this);          // batch 12: board, landing
         com.skyislands.market.StallSetup.addToAdmin(this);            // batch 12: stall

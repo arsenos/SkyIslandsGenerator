@@ -1,0 +1,11 @@
+{
+  "help": "The notice board of /i news and of the lobby board 'news'. A copy of this file in the mod's data folder wins: change it there and the menu shows it at once, the lobby board at the next start. Each line: English, then French.",
+  "news": [
+    ["The ten shops of the Sky Market are open. See what they sell: /market shops", "Les dix boutiques du Marché du ciel sont ouvertes : /market shops"],
+    ["There is a map of the whole sky, with every island: /i world", "Il y a une carte de tout le ciel, avec chaque île : /i world"],
+    ["Flying mounts are here, and your first one is a gift: /mount", "Les montures volantes sont là, et la première est un cadeau : /mount"]
+  ],
+  "broken": [],
+  "next": [],
+  "previews": []
+}

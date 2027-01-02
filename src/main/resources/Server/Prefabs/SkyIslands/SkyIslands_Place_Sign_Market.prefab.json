@@ -274,6 +274,24 @@
    "y": 6,
    "z": 0,
    "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": -2,
+   "y": 0,
+   "z": 1,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 1,
+   "name": "Furniture_Temple_Light_Lantern"
+  },
+  {
+   "x": 0,
+   "y": 6,
+   "z": 0,
+   "name": "Furniture_Temple_Light_Lantern"
   }
  ]
 }

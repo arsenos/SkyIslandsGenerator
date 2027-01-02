@@ -372,7 +372,8 @@ public final class IslandMusic {
 
     /** The first song of this island, or null. */
     private static Turns.Track first(IslandPlot plot) {
-        String song = songOf(plot);
+        String season = Spots.isOn(Spots.Kind.LOBBY, plot) ? com.skyislands.season.Seasons.song() : "";   // Pull #62: a season starts the lobby's music
+        String song = !season.isEmpty() && known(season) && side(season) != null ? season : songOf(plot);
         return !song.isEmpty() && known(song) && side(song) != null ? track(song) : null;
     }
 

@@ -140,7 +140,7 @@ public final class Founders {
             s.head("What a Founder gets");
             s.line("Your name in gold, and the Founder tag in the chat.");
             s.line("Soon: a Founder lantern and a Founder sign for your island.");
-            if (FounderBook.MORE_WIDTH > 0) s.fact(Sheet.Sign.HOME, "Wider islands", "+" + FounderBook.MORE_WIDTH + ", up to " + com.skyislands.grid.SkyGrid.MAX_NEW_ISLAND_WIDTH);
+            if (FounderBook.MORE_WIDTH > 0) s.fact(Sheet.Sign.HOME, "Wider islands", "+" + FounderBook.MORE_WIDTH + ", up to " + (com.skyislands.grid.SkyGrid.MAX_NEW_ISLAND_WIDTH + FounderBook.MORE_WIDTH));
             s.fact(Sheet.Sign.HOME, "More islands", "+" + FounderBook.MORE_ISLANDS);
             s.fact(Sheet.Sign.MARKET, "More market stalls", "+" + FounderBook.MORE_STALLS);
             s.open(me);

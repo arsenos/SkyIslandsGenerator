@@ -803,6 +803,12 @@ public final class HubService {
     static final class Trade extends AbstractPlayerCommand {
         private final IslandService svc;
 
+        /** Pull #62: a first step, and one island for their rank. */
+        private static void saw(PlayerRef player) {
+            com.skyislands.social.Checklist.tick(player, com.skyislands.social.Checklist.VISIT);
+            com.skyislands.progress.SkyRanks.saw(player, com.skyislands.progress.SkyRanks.MARKET);
+        }
+
         Trade(IslandService svc) {
             super("market", "Go to the Sky Market near the lobby");
             setPermissionGroup(GameMode.Adventure);
@@ -812,12 +818,16 @@ public final class HubService {
         @Override
         protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
                                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef player, @Nonnull World world) {
-            if (Spots.send(Spots.Kind.MARKET, player)) return;   // Pull #31: where an admin put it
+            if (Spots.send(Spots.Kind.MARKET, player)) {   // Pull #31: where an admin put it
+                saw(player);
+                return;
+            }
             IslandPlot p = tradingPlot();
             if (p == null || !p.built()) {
                 say(ctx, "The Sky Market is still being built. Try again in a minute.");
                 return;
             }
+            saw(player);
             World target = IslandService.skyWorldFor(player);
             Integer y0 = null;
             if (target != null) {

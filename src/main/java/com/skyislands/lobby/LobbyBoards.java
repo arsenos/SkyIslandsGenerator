@@ -76,6 +76,54 @@ public final class LobbyBoards {
     public static final List<String> NAMES = List.of(WELCOME, RULES, TUTORIAL, COMMANDS, TOP,
             WELCOME + FR, RULES + FR, TUTORIAL + FR, COMMANDS + FR, TOP + FR);
 
+    /** Pull #61: boards an admin puts up by hand, never by themselves: the notice board, the bounties, and a sign for each of the ten shops. */
+    static final String NEWS = "news", BOUNTIES = "bounties", SHOP = "shop-";
+
+    /** Every board there is, the ones put up by hand last. */
+    static List<String> names() {
+        List<String> out = new ArrayList<>(NAMES);
+        List<String> more = new ArrayList<>(List.of(NEWS, BOUNTIES));
+        com.skyislands.market.SkyShops shops = shops();
+        if (shops != null) for (com.skyislands.market.SkyShops.Shop s : shops.shops) more.add(SHOP + s.id());
+        for (String b : more) {
+            out.add(b);
+            out.add(b + FR);
+        }
+        return out;
+    }
+
+    private static com.skyislands.market.SkyShops shops() {
+        com.skyislands.market.SkyShops s = com.skyislands.market.MarketService.shops();
+        if (s != null) return s;
+        try {
+            return com.skyislands.market.SkyShops.load(null);
+        } catch (java.io.IOException e) {
+            return null;
+        }
+    }
+
+    /** What a board put up by hand says when lobby-boards.json has no words for it; null = not such a board. */
+    @Nullable
+    static BoardText handText(String board) {
+        String base = baseOf(board);
+        boolean french = !base.equals(board);
+        if (NEWS.equals(base)) {
+            BoardText t = new BoardText(french ? "Quoi de neuf ?" : "Notice board");
+            t.lines.addAll(com.skyislands.social.NoticeBoard.boardLines(french));
+            return t;
+        }
+        if (BOUNTIES.equals(base)) return french
+                ? new BoardText("Primes du ciel", "Apporte ce que le panneau demande. Reçois de la renommée, des pièces et un prix.", "",
+                "Trois primes à la fois : une facile, une moyenne, une difficile.", "De nouvelles chaque semaine. Chacune compte une fois pour toi.", "",
+                "Garde les objets dans ton sac, puis tape /i turnin", "Vois les trois de la semaine : /i bounties")
+                : new BoardText("Sky Bounties", "Bring what the board asks for. Get renown, coins and a prize.", "",
+                "Three bounties at a time: one easy, one medium, one hard.", "New ones every week. Each one counts once for you.", "",
+                "Carry the items in your bag, then type /i turnin", "See the three of this week: /i bounties");
+        com.skyislands.market.SkyShops shops = base.startsWith(SHOP) ? shops() : null;
+        com.skyislands.market.SkyShops.Shop s = shops == null ? null : shops.shop(base.substring(SHOP.length()));
+        return s == null ? null : new BoardText(s.name(french), s.line(french), "", french ? "Prix : /market shops" : "Prices: /market shops");
+    }
+
     static String baseOf(String board) {
         return board != null && board.endsWith(FR) ? board.substring(0, board.length() - FR.length()) : board;
     }
@@ -171,7 +219,7 @@ public final class LobbyBoards {
         // Pull #36: once the server is up and before anyone can join
         plugin.getEventRegistry().register(com.hypixel.hytale.server.core.event.events.BootEvent.class, event -> {
             List<BoardFace.Content> all = new ArrayList<>();
-            for (String b : NAMES) all.add(content(b));
+            for (String b : names()) all.add(content(b));
             all.add(com.skyislands.hub.HubService.boardContent(false));
             all.add(com.skyislands.hub.HubService.boardContent(true));
             String pack = plugin.getIdentifier().toString();
@@ -569,7 +617,7 @@ public final class LobbyBoards {
     static String boardName(String typed) {
         if (typed == null) return null;
         String t = com.skyislands.command.FrenchCommands.word(typed).strip().toLowerCase(Locale.ROOT);
-        if (NAMES.contains(t)) return t;
+        if (names().contains(t)) return t;
         if (t.endsWith(FR) || t.endsWith("-french")) {
             String b = boardName(t.substring(0, t.lastIndexOf('-')));
             return b == null || b.endsWith(FR) ? null : b + FR;
@@ -601,7 +649,9 @@ public final class LobbyBoards {
     static void editText(String board, java.util.function.Consumer<BoardText> edit) {
         synchronized (LOCK) {
             BoardText t = config.boards.get(board);
+            if (t == null) t = handText(board);
             if (t == null) return;
+            config.boards.put(board, t);
             edit.accept(t);
         }
         saveConfig();
@@ -610,9 +660,10 @@ public final class LobbyBoards {
 
     static void resetText(String board) {
         BoardText d = defaults().boards.get(board);
-        if (d == null) return;
+        if (d == null && handText(board) == null) return;
         synchronized (LOCK) {
-            config.boards.put(board, d);
+            if (d == null) config.boards.remove(board);   // its own words again
+            else config.boards.put(board, d);
         }
         saveConfig();
         topAt = 0;
@@ -639,6 +690,8 @@ public final class LobbyBoards {
             en = config.boards.get(base);
             topCount = config.topCount;
         }
+        BoardText hand = t == null ? handText(board) : null;
+        if (hand != null) t = hand;
         boolean auto = french && (t == null || ((t.title == null || t.title.isBlank()) && (t.lines == null || t.lines.isEmpty())));
         if (auto) t = en;
         if (t == null) t = new BoardText("");
@@ -650,7 +703,7 @@ public final class LobbyBoards {
         while (!lines.isEmpty() && lines.getLast().isBlank()) lines.removeLast();
         if (TOP.equals(base)) lines.addFirst(themeLine(french));
         String title = t.title == null ? "" : auto ? com.skyislands.social.Fr.toFrench(t.title.strip()) : t.title.strip();
-        return new BoardFace.Content(title, List.copyOf(lines), french ? "" : FRENCH_SIDE, TOP.equals(base) ? Math.clamp(topCount, 1, 9) : 0, false);
+        return new BoardFace.Content(title, List.copyOf(lines), french || !NAMES.contains(base) ? "" : FRENCH_SIDE, TOP.equals(base) ? Math.clamp(topCount, 1, 9) : 0, false);
     }
 
     /** Pull #36: "Arseno's island", "L'île d'Arseno", or the island's own name; with its number when it isn't the first (0 = never). */
@@ -727,6 +780,8 @@ public final class LobbyBoards {
             topCount = config.topCount;
         }
         // a French board with no text of its own shows the English text, translated
+        BoardText hand = t == null ? handText(board) : null;
+        if (hand != null) t = hand;
         boolean auto = french && (t == null || ((t.title == null || t.title.isBlank()) && (t.lines == null || t.lines.isEmpty())));
         if (auto) t = en;
         List<String> out = new ArrayList<>();
@@ -734,7 +789,7 @@ public final class LobbyBoards {
         // batch 13: each side says which language it is and where the other one is
         // Pull #14 (item 16): the first line only in the board's own language (Sam read the old mixed line as the
         // titles being swapped)
-        if (!french) {   // Pull #36: no such line on the French boards (Sam)
+        if (!french && NAMES.contains(base)) {   // Pull #36: no such line on the French boards (Sam)
             out.add("[ English ]  " + FRENCH_SIDE);
             out.add("");
         }
@@ -1198,7 +1253,7 @@ public final class LobbyBoards {
         Map<String, Integer> counts = new HashMap<>();
         List<Placed> all = allPlaced();
         for (Placed p : all) counts.merge(p.board, 1, Integer::sum);
-        out.add("Boards: " + String.join(", ", NAMES) + ". Text in lobby-boards.json.");
+        out.add("Boards: " + String.join(", ", names()) + ". Text in lobby-boards.json.");
         for (Placed p : all) {
             out.add("  " + p.board + " at " + p.x + ", " + p.y + ", " + p.z + " in " + p.world
                     + " (facing " + facingName(p.fx, p.fz) + (p.auto ? ", default spot" : "") + ")");

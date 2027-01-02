@@ -23,7 +23,7 @@ import java.util.List;
 public class SkyIslandsPlugin extends JavaPlugin {
 
     /** Shown in the server log at startup, so you can tell which jar is running. Keep in step with manifest.json. */
-    public static final String VERSION = "0.40.0 (Pull #59)";
+    public static final String VERSION = "0.42.0 (Pull #62)";
 
     private IslandService service;
     private IslandBuilder builder;
@@ -94,6 +94,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.moderation.ChatFilter.install(this);    // chat word filter, anti-spam, mutes
         com.skyislands.moderation.ModBans.install(getDataDirectory());   // Pull #22, item 7: a Moderator's temporary bans
         com.skyislands.economy.Bounties.install(this);         // weekly Sky Bounties
+        com.skyislands.season.Seasons.load(getDataDirectory());   // Pull #62, before the vote: it asks for the themes
         com.skyislands.vote.VoteService.install(this, service);
         com.skyislands.lore.ShrineService.install(this, service);
         com.skyislands.events.SkyEvents.install(this, service);
@@ -116,6 +117,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         // Pull #37: every island's shape is calculated in the background when the server is up, not while somebody plays
         getEventRegistry().register(com.hypixel.hytale.server.core.event.events.BootEvent.class, event -> com.skyislands.worldgen.ShaperCache.warm(service.registry().allPlots()));
         com.skyislands.lobby.LobbyBoards.install(this, service);        // batch 12: landing circle + lobby boards
+        com.skyislands.social.NoticeBoard.start(getDataDirectory());   // job 100: before the boards make their pictures at the start
         com.skyislands.market.MarketService.install(this, service);     // player market stalls
         com.skyislands.market.MarketService.registerSystems(getEntityStoreRegistry());
         com.skyislands.market.StallSetup.install(this);                 // batch 12: stalls set up by hand + rent signs
@@ -124,6 +126,10 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.clouds.CloudService.install(this, service);
         com.skyislands.wind.WindService.install(this, service);
         com.skyislands.ambient.FireflyService.install(this, service);
+        com.skyislands.ghosts.WildGhosts.install(getDataDirectory());
+        com.skyislands.lobby.LobbyClock.install(getDataDirectory());
+        com.skyislands.lobby.LobbyPieces.install(getDataDirectory());
+        com.skyislands.portals.WorldPortal.install(getDataDirectory());
         com.skyislands.ambient.DayLife.install();                        // Pull #39: leaves and butterflies
         com.skyislands.music.IslandMusic.install(this);                 // Pull #39
         com.skyislands.prompts.ActionPrompts.install();                 // Pull #45: key hints at the bottom right
@@ -214,6 +220,9 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.music.IslandMusic.stop();
         com.skyislands.ambient.DayLife.stop();
         com.skyislands.social.BestVoted.stop();
+        com.skyislands.ghosts.WildGhosts.stop();
+        com.skyislands.lobby.LobbyClock.stop();
+        com.skyislands.portals.WorldPortal.stop();
         com.skyislands.mounts.Mounts.stop();   // before the rides: its riders get off first
         com.skyislands.ride.RideService.stop();
         if (builder != null) {

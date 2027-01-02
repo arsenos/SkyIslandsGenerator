@@ -1,0 +1,22 @@
+{
+  "AudioCategory": "AudioCat_SFX",
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/SkyIslands/Mount_Gear_Zombie_Balloon_Home.ogg"
+      ],
+      "RandomSettings": {
+        "MinPitch": 0,
+        "MaxPitch": 0,
+        "MinVolume": 0
+      },
+      "StartDelay": 0,
+      "Volume": 0
+    }
+  ],
+  "Volume": -3,
+  "MaxDistance": 24,
+  "StartAttenuationDistance": 6,
+  "PreventSoundInterruption": true,
+  "MaxInstance": 3
+}

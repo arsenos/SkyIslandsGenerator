@@ -157,6 +157,8 @@ public final class PlayerCommands {
                     .fact(com.skyislands.ui.Sheet.Sign.VISITOR, (fr ? "Visites reçues" : "Visits received"), String.valueOf(d.visitsReceived))
                     .fact(com.skyislands.ui.Sheet.Sign.TROPHY, (fr ? "Succès" : "Achievements"), String.valueOf(d.achievements.size() + " / " + Achievements.ALL.size()))
                     .fact(com.skyislands.ui.Sheet.Sign.CHECK, (fr ? "Jours de suite" : "Login streak"), String.valueOf(d.streak));
+            String rank = com.skyislands.progress.SkyRanks.name(d, fr);
+            if (!rank.isEmpty()) sheet.fact(com.skyislands.ui.Sheet.Sign.TROPHY, "Rank", rank);
             if (self) {
                 int top = DailyReward.days();
                 if (top > 0) sheet.hint("Your daily rewards grow with your login streak: " + Math.min(d.streak, top) + " of " + top + " days.")
