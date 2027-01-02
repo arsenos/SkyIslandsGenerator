@@ -1,7 +1,9 @@
 package com.skyislands.lobby;
 
+import com.google.gson.Gson;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.protocol.BlockMaterial;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.Rotation;
@@ -31,18 +33,22 @@ import org.joml.Vector3d;
 import org.joml.Vector3i;
 
 import javax.annotation.Nonnull;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Random;
 import java.util.logging.Level;
 
 /**
  * Pull #60: the lobby's small buildings (Server/Prefabs/SkyIslands, drawn from Sam's picks): an admin puts one in front of them with
- * /iadmin piece. Only on free, flat ground; plants in the way go, and come back with undo. Buildings only: the pad carries nobody yet
+ * /iadmin piece. Pull #61: the rank wall, and the dock and the hut at their own spot; undo is kept in lobby-pieces.json. Only on free, flat ground; plants in the way go, and come back with undo. Buildings only: the pad carries nobody yet
  * and the shrine brings nobody back yet. World thread only.
  */
 public final class LobbyPieces {
@@ -52,42 +58,136 @@ public final class LobbyPieces {
         KIOSK("kiosk", "SkyIslands/SkyIslands_Kiosk.prefab.json"), SHED("shed", "SkyIslands/SkyIslands_Storage_Shed.prefab.json"), PAD("pad", "SkyIslands/SkyIslands_Teleport_Pad.prefab.json"), SHRINE("shrine", "SkyIslands/SkyIslands_Respawn_Shrine.prefab.json"),
         SIGN_MARKET("sign market", "SkyIslands/SkyIslands_Place_Sign_Market.prefab.json"), SIGN_LIGHTHOUSE("sign lighthouse", "SkyIslands/SkyIslands_Place_Sign_Lighthouse.prefab.json"),
         SIGN_SHRINE("sign shrine", "SkyIslands/SkyIslands_Place_Sign_Shrine.prefab.json"), SIGN_LANDING("sign landing", "SkyIslands/SkyIslands_Place_Sign_Landing.prefab.json"),
-        SIGN_CLOCK("sign clock", "SkyIslands/SkyIslands_Place_Sign_Clock_Tower.prefab.json");
+        SIGN_CLOCK("sign clock", "SkyIslands/SkyIslands_Place_Sign_Clock_Tower.prefab.json"),
+        RANKS("ranks", "SkyIslands/SkyIslands_Rank_Wall.prefab.json"),
+        /** Pull #61: these two belong to the landing tower, so they have one spot, already turned the right way in their files. */
+        DOCK("dock", "SkyIslands/SkyIslands_Sky_Dock.prefab.json", -81, 71, -65, true), HUT("hut", "SkyIslands/SkyIslands_Pilot_Hut.prefab.json", -65, 72, -54, false);
 
         final String words, file;
+        /** Its one spot, counted from the middle of the lobby's clock tower; null = in front of the admin. */
+        final int[] spot;
+        /** Stands out over an edge: no ground needed under it. */
+        final boolean hangs;
 
         Piece(String words, String file) {
             this.words = words;
             this.file = file;
+            this.spot = null;
+            this.hangs = false;
+        }
+
+        Piece(String words, String file, int x, int y, int z, boolean hangs) {
+            this.words = words;
+            this.file = file;
+            this.spot = new int[]{x, y, z};
+            this.hangs = hangs;
         }
     }
 
-    /** One block that changed: what was there before, and what stands there now. */
-    private record Cell(int x, int y, int z, int before, int turn, int now) {
+    /** Where the middle of our lobby (Wardens_Lobby_V11) was put in the sky world. {@link #ours} checks that it still stands there. */
+    static final int[] LOBBY = {2179, 124, 3197};
+
+    private record Mark(int x, int y, int z, String name) {
     }
 
-    private record Done(World world, List<Cell> cells) {
+    /** Blocks of the landing tower, counted like a spot. */
+    private static final List<Mark> MARKS = List.of(new Mark(-64, 69, -74, "Rock_Marble_Brick_Decorative"), new Mark(-65, 71, -63, "Rock_Marble_Brick_Smooth"),
+            new Mark(-66, 69, -57, "Rock_Marble_Brick_Decorative"), new Mark(-63, 70, -64, "N1F_Wallpaper_Block_White"), new Mark(-66, 71, -59, "N1F_Wallpaper_Block_White"),
+            new Mark(-65, 71, -65, "Rock_Marble_Brick_Smooth"), new Mark(-70, 71, -73, "Rock_Marble_Brick_Ornate"), new Mark(-61, 71, -73, "N1F_Wood_Bluewood_Planks"),
+            new Mark(-70, 70, -68, "Rock_Marble_Brick_Ornate"), new Mark(-60, 71, -56, "N1F_Wood_Bluewood_Planks"), new Mark(-60, 71, -57, "NoCube_Neon_Block_Purple"),
+            new Mark(-63, 71, -66, "NoCube_Neon_Block_Purple"));
+
+    /** One block that changed: what was there before (null = nothing), and what stands there now. By name: the numbers can change at a restart. */
+    record Cell(int x, int y, int z, String before, int turn, String now) {
     }
 
-    // ponytail: only until the next restart. Save it in a file if Sam wants to undo older ones.
+    record Done(String world, String piece, List<Cell> cells) {
+    }
+
+    private static final HytaleLogger LOG = LobbyBoards.LOG;
+    private static final Gson GSON = new Gson();
+    private static final int KEPT = 50;
     private static final Deque<Done> DONE = new ArrayDeque<>();
+    private static Path file;
+    private static boolean broken;
 
     private LobbyPieces() {
     }
 
-    /** Puts a piece with its middle at (x, y, z), its front to (fx, fz). Null when it stands, else why not. */
-    public static String put(@Nonnull World world, @Nonnull Piece piece, int x, int y, int z, int fx, int fz) {
-        Path file = PrefabStore.get().findAssetPrefabPath(piece.file);
-        if (file == null) return "This piece is not in the mod's files.";
-        return put(world, PrefabBufferUtil.getCached(file), x, y, z, fx, fz);
+    /** Reads the pieces placed before (lobby-pieces.json), so undo still knows them after a restart. */
+    public static void install(@Nonnull Path folder) {
+        synchronized (DONE) {
+            file = folder.resolve("lobby-pieces.json");
+            broken = false;
+            DONE.clear();
+            if (!Files.exists(file)) return;
+            try {
+                Done[] read = GSON.fromJson(Files.readString(file), Done[].class);
+                if (read == null) throw new IOException("it is empty");
+                for (Done d : read) {
+                    if (d == null || d.world == null || d.cells == null || d.cells.contains(null)) throw new IOException("a piece is not complete");
+                    DONE.addLast(d);
+                }
+            } catch (IOException | RuntimeException e) {
+                DONE.clear();
+                broken = true;   // never written over
+                LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] lobby-pieces.json can't be read: no lobby piece is placed until it is repaired or moved away");
+            }
+        }
     }
 
-    private static String put(World world, IPrefabBuffer b, int x, int y, int z, int fx, int fz) {
+    /** False when it couldn't be written: undo then works until the next restart. Hold DONE. */
+    private static boolean save() {
+        if (file == null || broken) return false;
+        try {
+            Path part = file.resolveSibling(file.getFileName() + ".part");
+            Files.writeString(part, GSON.toJson(DONE.toArray(new Done[0])));
+            Files.move(part, file, StandardCopyOption.REPLACE_EXISTING);
+            return true;
+        } catch (IOException e) {
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] Could not save lobby-pieces.json");
+            return false;
+        }
+    }
+
+    static List<Done> placed() {
+        synchronized (DONE) {
+            return List.copyOf(DONE);
+        }
+    }
+
+    static boolean remember(Done d) {
+        synchronized (DONE) {
+            DONE.addLast(d);
+            while (DONE.size() > KEPT) DONE.removeFirst();
+            return save();
+        }
+    }
+
+    private static String name(int id) {
+        BlockType t = id <= 0 ? null : BlockType.getAssetMap().getAsset(id);
+        return t == null ? null : t.getId();
+    }
+
+    /** Is our lobby still where we put it? At least 9 of the 12 marks: an admin may have changed a few. */
+    private static boolean ours(ChunkStore cs) {
+        if (!PortalFrames.ensureLoaded(cs, LOBBY[0] - 70, LOBBY[1] + 69, LOBBY[2] - 74, LOBBY[0] - 60, LOBBY[1] + 71, LOBBY[2] - 56)) return false;
+        int good = 0;
+        for (Mark m : MARKS) if (m.name.equals(name(PortalFrames.blockAt(cs, LOBBY[0] + m.x, LOBBY[1] + m.y, LOBBY[2] + m.z)))) good++;
+        return good * 4 >= MARKS.size() * 3;
+    }
+
+    /** Puts a piece with its middle at (x, y, z), its front to (fx, fz). Null when it stands, else why not. */
+    private static String put(World world, Piece piece, IPrefabBuffer b, int x, int y, int z, int fx, int fz) {
+        synchronized (DONE) {
+            if (broken) return "lobby-pieces.json can't be read, so undo would not work. Nothing was placed.";
+        }
         ChunkStore cs = world.getChunkStore();
         int far = far(b);
         int y0 = y + b.getMinY(), y1 = y + b.getMaxY();
         if (y0 < 1 || y1 > 319) return "That is too high or too low for the world.";
         if (!PortalFrames.ensureLoaded(cs, x - far, y0 - 1, z - far, x + far, y1, z + far)) return "That spot isn't loaded yet. Try again in a moment.";
+        if (piece.spot != null && !ours(cs)) return "The landing tower isn't where I expect it, so nothing was placed.";
         int[] a = Builds.facing(b.getMinX(), b.getMinZ(), fx, fz), c = Builds.facing(b.getMaxX(), b.getMaxZ(), fx, fz);
         int x0 = x + Math.min(a[0], c[0]), x1 = x + Math.max(a[0], c[0]), z0 = z + Math.min(a[1], c[1]), z1 = z + Math.max(a[1], c[1]);
         int holes = 0;
@@ -98,27 +198,31 @@ public final class LobbyPieces {
                 int id = PortalFrames.blockAt(cs, i, j, k);
                 if (id == 0) continue;
                 if (!open(id)) return "Something is in the way at " + i + ", " + j + ", " + k + ". Pick a free spot.";
-                soft.add(new Cell(i, j, k, id, PortalFrames.rotationAt(cs, i, j, k), 0));
+                soft.add(new Cell(i, j, k, name(id), PortalFrames.rotationAt(cs, i, j, k), null));
             }
         }
-        if (holes > 0) return "The ground is not flat here: " + holes + " blocks are missing under it. Pick a flat spot.";
+        if (holes > 0 && !piece.hangs) return "The ground is not flat here: " + holes + " blocks are missing under it. Pick a flat spot.";
         for (Cell s : soft) PortalFrames.setAt(cs, s.x, s.y, s.z, 0);
-        PrefabUtil.paste(b, world, new Vector3i(x, y, z), Rotation.VALUES[Builds.quarters(fx, fz)], new Random(1), world.getEntityStore().getStore());
+        boolean whole = true;
+        try {
+            PrefabUtil.paste(b, world, new Vector3i(x, y, z), Rotation.VALUES[Builds.quarters(fx, fz)], new Random(1), world.getEntityStore().getStore());
+        } catch (RuntimeException | LinkageError e) {
+            whole = false;   // what did get placed is remembered below, so undo can clear it
+            LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] lobby piece " + piece.words + " stopped halfway");
+        }
         List<Cell> cells = new ArrayList<>();
         for (int i = x0; i <= x1; i++) for (int j = y0; j <= y1; j++) for (int k = z0; k <= z1; k++) {
             int id = PortalFrames.blockAt(cs, i, j, k);
-            if (id > 0) cells.add(new Cell(i, j, k, 0, 0, id));
+            if (id > 0) cells.add(new Cell(i, j, k, null, 0, name(id)));
         }
         for (Cell s : soft) {
             cells.removeIf(n -> n.x == s.x && n.y == s.y && n.z == s.z);
-            cells.add(new Cell(s.x, s.y, s.z, s.before, s.turn, Math.max(0, PortalFrames.blockAt(cs, s.x, s.y, s.z))));
+            cells.add(new Cell(s.x, s.y, s.z, s.before, s.turn, name(PortalFrames.blockAt(cs, s.x, s.y, s.z))));
         }
-        synchronized (DONE) {
-            DONE.addLast(new Done(world, cells));
-            while (DONE.size() > 50) DONE.removeFirst();
-        }
+        boolean kept = remember(new Done(world.getName(), piece.words, cells));
         changed(x, z);
-        return null;
+        if (!whole) return "It stopped halfway. /iadmin piece undo clears what was placed.";
+        return kept ? null : "It stands, but it could not be written down: undo only works until the server restarts.";
     }
 
     /** Takes the last piece away again and puts the plants back. A block somebody changed since stays. Null when it's done, else why not. */
@@ -127,8 +231,12 @@ public final class LobbyPieces {
         synchronized (DONE) {
             d = DONE.peekLast();
         }
-        if (d == null) return "There is no piece to take away. Undo only remembers the pieces placed since the server started.";
-        if (d.world != world) return "The last piece stands in another world. Go there first.";
+        if (d == null) return "There is no piece to take away.";
+        if (d.cells.isEmpty()) {
+            forget(d);
+            return null;
+        }
+        if (!d.world.equals(world.getName())) return "The last piece stands in another world. Go there first.";
         ChunkStore cs = world.getChunkStore();
         int x0 = Integer.MAX_VALUE, y0 = x0, z0 = x0, x1 = Integer.MIN_VALUE, y1 = x1, z1 = x1;
         for (Cell c : d.cells) {
@@ -141,14 +249,22 @@ public final class LobbyPieces {
         }
         if (!PortalFrames.ensureLoaded(cs, x0, y0, z0, x1, y1, z1)) return "That spot isn't loaded yet. Try again in a moment.";
         // Read all of it first: taking one cell of a wide block away can take its other cells along.
-        List<Cell> mine = d.cells.stream().filter(c -> PortalFrames.blockAt(cs, c.x, c.y, c.z) == c.now).toList();
+        List<Cell> mine = d.cells.stream().filter(c -> Objects.equals(name(PortalFrames.blockAt(cs, c.x, c.y, c.z)), c.now)).toList();
         for (Cell c : mine) PortalFrames.setAt(cs, c.x, c.y, c.z, 0);
-        for (Cell c : mine) if (c.before > 0) PortalFrames.setAtIndex(cs, c.x, c.y, c.z, c.before, c.turn);
-        synchronized (DONE) {
-            DONE.removeLastOccurrence(d);
+        for (Cell c : mine) {
+            int id = c.before == null ? -1 : PortalFrames.blockIdByName(new String[]{c.before});
+            if (id > 0) PortalFrames.setAtIndex(cs, c.x, c.y, c.z, id, c.turn);
         }
+        forget(d);
         changed((x0 + x1) / 2, (z0 + z1) / 2);
         return null;
+    }
+
+    private static void forget(Done d) {
+        synchronized (DONE) {
+            DONE.removeLastOccurrence(d);
+            save();
+        }
     }
 
     /** Air, or something you walk through (grass, flowers). */
@@ -218,11 +334,17 @@ public final class LobbyPieces {
                     return;
                 }
                 IPrefabBuffer b = PrefabBufferUtil.getCached(file);
+                if (p.spot != null) {
+                    int x = LOBBY[0] + p.spot[0], y = LOBBY[1] + p.spot[1], z = LOBBY[2] + p.spot[2];
+                    String no = put(world, p, b, x, y, z, 0, 1);
+                    say(player, no != null ? no : "It stands at " + x + ", " + y + ", " + z + ", at the landing tower. /iadmin piece undo takes it away.");
+                    return;
+                }
                 Vector3d at = player.getTransform().getPosition();
                 int[] d = BoardCommands.lookCardinal(store, ref);
                 int away = b.getMaxZ() + 3;   // its front stays 3 blocks from the admin
                 int x = (int) Math.floor(at.x) + d[0] * away, y = (int) Math.floor(at.y + 0.01), z = (int) Math.floor(at.z) + d[1] * away;
-                String no = put(world, b, x, y, z, -d[0], -d[1]);
+                String no = put(world, p, b, x, y, z, -d[0], -d[1]);
                 say(player, no != null ? no : "It stands at " + x + ", " + y + ", " + z + ", facing you. /iadmin piece undo takes it away.");
             } catch (RuntimeException | LinkageError e) {
                 LobbyBoards.LOG.at(Level.WARNING).withCause(e).log("[SkyIslands] lobby piece failed");
@@ -236,6 +358,10 @@ public final class LobbyPieces {
             s.line(Sheet.Gem.TEAL, "Storage shed", "/iadmin piece shed");
             s.line(Sheet.Gem.TEAL, "Teleport pad (only the building for now)", "/iadmin piece pad");
             s.line(Sheet.Gem.TEAL, "Respawn shrine (only the building for now)", "/iadmin piece shrine");
+            s.line(Sheet.Gem.TEAL, "Rank wall, with the ten ranks", "/iadmin piece ranks");
+            s.head("At the landing tower");
+            s.line(Sheet.Gem.TEAL, "Sky dock (goes to its own spot)", "/iadmin piece dock");
+            s.line(Sheet.Gem.TEAL, "Pilot hut (goes to its own spot)", "/iadmin piece hut");
             s.head("Place signs");
             s.line(Sheet.Gem.TEAL, "Sign: Market", "/iadmin piece sign market");
             s.line(Sheet.Gem.TEAL, "Sign: Lighthouse", "/iadmin piece sign lighthouse");

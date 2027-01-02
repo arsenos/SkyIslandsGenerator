@@ -127,6 +127,7 @@ public class SkyIslandsPlugin extends JavaPlugin {
         com.skyislands.ambient.FireflyService.install(this, service);
         com.skyislands.ghosts.WildGhosts.install(getDataDirectory());
         com.skyislands.lobby.LobbyClock.install(getDataDirectory());
+        com.skyislands.lobby.LobbyPieces.install(getDataDirectory());
         com.skyislands.ambient.DayLife.install();                        // Pull #39: leaves and butterflies
         com.skyislands.music.IslandMusic.install(this);                 // Pull #39
         com.skyislands.prompts.ActionPrompts.install();                 // Pull #45: key hints at the bottom right
